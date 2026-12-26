@@ -103,3 +103,36 @@ async def test_article_titles_require_their_own_same_origin_apply_link(settings,
     finally:
         await gateway.close()
     assert seen == [("GET", "https://dsairhvac.com/careers")]
+
+
+@pytest.mark.parametrize(
+    ("words", "titles", "empty"),
+    [
+        ("No current job openings", "", True),
+        ("No current job openings", "<h3>Installer</h3>", False),
+        ("Current job openings", "", False),
+    ],
+)
+async def test_a_branch_page_is_empty_only_when_it_says_so(settings, words, titles, empty):
+    page = (
+        '<script type="application/ld+json">{"@type": "BreadcrumbList", '
+        '"name": "Mr. Duct Heating & Air Conditioning"}</script>'
+        "<p>2037 W Belle Plaine Ave. Chicago IL 60618</p><p>Application for employment</p>"
+        f"<p>{words}</p><div id='collapsibles'>{titles}</div>"
+    )
+    gateway = HttpGateway(
+        settings,
+        transport=httpx.MockTransport(lambda request: httpx.Response(200, text=page)),
+        resolve_dns=False,
+    )
+    try:
+        jobs = CareerPages(gateway).execute(
+            "jobs.list", CareerOptions(employer="mr-duct"), request_id="check"
+        )
+        if empty:
+            assert (await jobs).primitives == []
+        else:
+            with pytest.raises(UpstreamError):
+                await jobs
+    finally:
+        await gateway.close()

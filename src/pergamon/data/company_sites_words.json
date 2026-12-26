@@ -1,0 +1,328 @@
+{
+ "numbers": {
+  "units_managed": {
+   "nouns": "rental units|apartment units|apartment homes|rental homes|rental properties|vacation rentals|single[- ]family homes|units|doors|homes|apartments|rentals|properties|condos|condominiums|hoas|associations|communities",
+   "needs": "manag|portfolio|oversee|under our care|rental|look(?:s|ing)? after|car(?:e|es|ing) for|owned and operated|own and operate|units?[- ](?:portfolio|manage)",
+   "adjectives": "managed|rental|residential|multifamily|multi-family|single-family|commercial|vacation|affordable|student|apartment|condo|condominium|townhome|homeowner|community|hoa|investment",
+   "pages": "portfolio|property management|management services",
+   "one": "unit|door|home|apartment|rental|property|association|community",
+   "bodies": "portfolio",
+   "verbs": "looks? after|cares for|(?:(?<![a-z] )|(?<=\\band )|(?<=\\balso )|(?<=\\bproudly )|(?<=\\bnow )|(?<=\\bcurrently )|(?<=\\bteam )|(?<=\\bstaff )|(?<=\\bmanagers )|(?<=\\bexperts )|(?<=\\bprofessionals ))care for|look(?:ing)? after|caring for|maintains?|provid(?:es?|ing) (?:(?!(?:pest|waste|trash|water|stormwater|landscap\\w*|lawn|turf|tree|vegetation|snow|pool|pond|lake|energy|construction|project|parking|risk|health|medical|pain|disease|fleet|facility|facilities|security|data|it|software|wildlife|mold|air|floor|linen|cleaning)\\b)[\\w,&-]+ ){0,5}?management (?:services? )?(?:for|to|of)|provid(?:es?|ing) (?:(?:and|the|best|expert|full|full-service|complete|professional|personal|quality|exceptional|dedicated|attentive|local|great|hands-on|on-site|round-the-clock),? ){0,5}care (?:for|to)"
+  },
+  "trucks": {
+   "nouns": "tractor[- ]trailers|semi-trucks|semi-tractors|trucks|tractors|power units|vehicles|vans|semis|rigs",
+   "fleet": "fleet of",
+   "adjectives": "box|dump|service|moving|delivery|semi|tow|vacuum|pump|pumper|flatbed|reefer|refrigerated|garbage|roll-off|rolloff|front-load|rear-load|company|company-owned|day|cab|bucket|crane|concrete|mixer|tanker|tank|straight|electric|diesel|branded|wrapped|heavy-duty|heavy|light|duty|commercial|cargo|sleeper",
+   "pages": "fleet|trucks|equipment",
+   "one": "truck|tractor|vehicle|van",
+   "size": "fleet size|size of fleet",
+   "group": "fleet|trucks|vehicles|tractors",
+   "bodies": "fleet"
+  },
+  "locations": {
+   "nouns": "locations|offices|branches|stores|showrooms|warehouses|facilities|plants|clinics|terminals|depots|shops|dealerships|restaurants|distribution centers|service centers|recycling centers|recycling facilities|transfer stations|landfills",
+   "adjectives": "retail|convenient|branch|office|store|regional|local|corporate|manufacturing|distribution|company-owned|franchise|franchised|warehouse|service|production|repair|clinic|dental|medical|neighborhood|strategic|strategically|located|physical|global|nationwide",
+   "pages": "locations|location|branches|offices|stores|find us",
+   "one": "location|office|branch|store|showroom|warehouse|facility|plant|clinic|terminal|shop",
+   "bodies": "dealership|practice|restaurant group|dental group|franchisee|retailer|dealer"
+  },
+  "technicians": {
+   "nouns": "technicians|techs|mechanics|electricians|plumbers|installers|field engineers",
+   "adjectives": "service|field|field-service|hvac|plumbing|electrical|diesel|automotive|master|journeyman|repair|install|installation|maintenance|refrigeration|pool|pest|control|ase",
+   "pages": "team|technicians",
+   "one": "technician|mechanic|electrician|plumber|installer",
+   "bodies": "team|crew|shop"
+  },
+  "employees": {
+   "nouns": "employees|team members|staff members|crew members|teammates|associates|workers|personnel|professionals|people|staff",
+   "fleet": "team of|staff of|crew of|workforce of|employs|employ|employing|employed",
+   "loose": "associates|professionals|people|workers|personnel",
+   "needs_loose": "team|staff|employ|crew|workforce",
+   "adjectives": "office|field|warehouse|dedicated|talented|passionate|hardworking|hard-working|loyal|remote|seasonal|manufacturing|production|union|non-union|salaried|hourly|real|estate|industry",
+   "pages": "team|our people|careers",
+   "one": "employee|team member|person",
+   "size": "team size|staff size|company size|headcount|workforce",
+   "group": "staff|team|workforce|crew|employees|headcount"
+  },
+  "service_bays": {
+   "nouns": "service bays|repair bays|bays|lifts|work bays",
+   "adjectives": "service|repair|truck|drive-through|drive-thru|pull-through|heavy-duty|heavy|duty|indoor|heated|large|oversized|mechanical|mechanic|wash|tire|alignment|shop|work|maintenance|diesel|semi|trailer|enclosed|covered|vehicle|hydraulic",
+   "pages": "locations?|facility|facilities|shop|shop tour|services|truck repair|service center",
+   "verbs": "houses?|contains?|equipped with",
+   "one": "bay|lift",
+   "bodies": "shop|facility|garage|service center|repair shop|location"
+  },
+  "aircraft": {
+   "group": "fleet|aircraft",
+   "nouns": "aircraft|airplanes|planes|helicopters|jets|training aircraft|cessnas|pipers|diamonds|simulators",
+   "fleet": "fleet of",
+   "adjectives": "training|trainer|single-engine|multi-engine|twin-engine|single|multi|engine|technically|advanced|glass|cockpit|complex|cessna|piper|diamond|cirrus|beechcraft|flight|rental|light|jet|turbine|charter|based",
+   "pages": "fleet|aircraft|our fleet|airplanes|planes|rental|rates",
+   "one": "airplane|plane|helicopter|jet|simulator",
+   "size": "fleet size|size of fleet",
+   "bodies": "fleet|flight school|school"
+  },
+  "customers_served": {
+   "nouns": "customers|clients|accounts|pools|swimming pools|households|families|homeowners|homes|businesses|residents|subscribers|members|patients|students",
+   "needs": "serv|clean|maintain|servic|customers|clients|accounts|trust|care|enrolled|route|member|student|patient",
+   "adjectives": "residential|commercial|weekly|recurring|monthly|happy|satisfied|loyal|repeat|valued|business|industrial|municipal|swimming|pool|service|route|local|homeowner|household",
+   "pages": "services|pool service|commercial|residential|service areas?|clients|customers",
+   "verbs": "serves?|serving|services?|servicing|maintains?|maintaining|cleans?|cleaning|treats?|supports?|teach(?:es)?|trains?|cares? for|looks? after|trusted by|protects?",
+   "one": "customer|client|account|pool|household|home|business|member"
+  },
+  "courts": {
+   "nouns": "pickleball courts|tennis courts|padel courts|basketball courts|volleyball courts|courts",
+   "adjectives": "indoor|outdoor|covered|lighted|lit|climate-controlled|championship|tournament|clay|hard|har-tru|cushioned|pickleball|tennis|padel|basketball|volleyball|squash|racquetball|air-conditioned|permanent|public",
+   "pages": "courts|facility|facilities|amenities|club|about the club|pickleball|locations?",
+   "verbs": "houses?|contains?|home to",
+   "one": "court",
+   "bodies": "facility|club|venue|complex"
+  },
+  "hotels_managed": {
+   "nouns": "hotels and resorts|hotels & resorts|hotel properties|hotels|resorts|inns",
+   "adjectives": "hotel|branded|franchised|premium|premium-branded|select-service|full-service|limited-service|extended-stay|focused-service|lifestyle|boutique|luxury|upscale|independent|managed|third-party|award-winning|hospitality|resort",
+   "pages": "portfolio|hotels|our hotels|properties|management|hotel management|third-party management",
+   "verbs": "looks? after|maintains?",
+   "one": "hotel|resort",
+   "bodies": "portfolio"
+  },
+  "guest_rooms": {
+   "nouns": "guest rooms and suites|guest rooms|guestrooms|hotel rooms|guest suites|rooms and suites|rooms & suites|rooms|suites|keys",
+   "needs": "guest|hotel|suite|resort|\\binn\\b|lodg",
+   "adjectives": "guest|hotel|spacious|comfortable|modern|elegant|luxurious|luxury|beautifully|appointed|renovated|newly|historic|boutique|non-smoking|smoke-free|well-appointed|oceanfront",
+   "pages": "rooms|accommodations|rooms & suites|about the hotel|fact sheet",
+   "verbs": "houses?|contains?|features?|offers?",
+   "one": "guest room|guestroom",
+   "bodies": "hotel|resort|inn|property"
+  },
+  "machines": {
+   "nouns": "machining centers|turning centers|press brakes|injection molding machines|machines|mills|lathes|presses|robots|looms|extruders|grinders|spindles|laser cutters|lasers|welders|edms",
+   "adjectives": "cnc|manual|vertical|horizontal|swiss|swiss-type|turning|milling|grinding|injection|molding|stamping|punch|laser|robotic|welding|wire|sinker|edm|multi-axis|cutting|sewing|knitting|turret|boring|machine|tools|tool",
+   "pages": "equipment(?: lists?)?|machine(?: lists?)?|(?<!washing )machines|machinery|capabilities|facility|facilities|shop tour",
+   "verbs": "houses?|contains?|home to|equipped with",
+   "one": "machine|mill|lathe|press|robot",
+   "bodies": "shop|facility|plant|machine shop|job shop"
+  }
+ },
+ "common_adjectives": "of our own|own|full-time|part-time|full|part|time|active|modern|new|newer|late-model|well-maintained|maintained|clean|fully|equipped|fully-equipped|stocked|state-of-the-art|different|separate|total|highly|trained|highly-trained|skilled|certified|licensed|factory-trained|experienced|expert|professional|qualified|high-quality|large|small|local|friendly|great|amazing|in-house|leased|owned|company|total|combined|plus|other|additional|more|late model|dedicated|growing",
+ "standards": [
+  {
+   "name": "SQF",
+   "topics": [
+    "food_safety"
+   ],
+   "pattern": "(?<!\\d )(?<!\\d)(?<!sq )\\bSQF\\b(?! (?:building|facility|warehouse|space|of)\\b)|\\bSafe Quality Food\\b"
+  },
+  {
+   "name": "BRCGS",
+   "topics": [
+    "food_safety"
+   ],
+   "pattern": "\\bBRCGS\\b|\\bBRC\\b(?=[ -](?:Global|certif|food|grade|A{1,2}\\b|accredit))"
+  },
+  {
+   "name": "FSSC 22000",
+   "topics": [
+    "food_safety"
+   ],
+   "pattern": "\\bFSSC(?:[ -]?22000)?\\b"
+  },
+  {
+   "name": "IFS",
+   "topics": [
+    "food_safety"
+   ],
+   "pattern": "\\bIFS(?= (?:Food|Broker|Logistics|HPC|certif))"
+  },
+  {
+   "name": "HACCP",
+   "topics": [
+    "food_safety"
+   ],
+   "pattern": "\\bHACCP\\b"
+  },
+  {
+   "name": "GFSI",
+   "topics": [
+    "food_safety"
+   ],
+   "pattern": "\\bGFSI\\b"
+  },
+  {
+   "name": "ISO 22000",
+   "topics": [
+    "food_safety"
+   ],
+   "pattern": "\\bISO[ -]?22000\\b"
+  },
+  {
+   "name": "PrimusGFS",
+   "topics": [
+    "food_safety"
+   ],
+   "pattern": "\\bPrimus[ ]?GFS\\b"
+  },
+  {
+   "name": "GMP",
+   "topics": [
+    "food_safety"
+   ],
+   "pattern": "\\bc?GMPs?\\b"
+  },
+  {
+   "name": "AS9100",
+   "topics": [
+    "aerospace_quality"
+   ],
+   "pattern": "\\bAS[ -]?9100(?: ?Rev(?:ision|\\.)? ?[A-D]|[A-D])?\\b"
+  },
+  {
+   "name": "AS9120",
+   "topics": [
+    "aerospace_quality"
+   ],
+   "pattern": "\\bAS[ -]?9120[AB]?\\b"
+  },
+  {
+   "name": "AS9110",
+   "topics": [
+    "aerospace_quality"
+   ],
+   "pattern": "\\bAS[ -]?9110[A-C]?\\b"
+  },
+  {
+   "name": "Nadcap",
+   "topics": [
+    "aerospace_quality"
+   ],
+   "pattern": "\\bNADCAP\\b"
+  },
+  {
+   "name": "ISO 9001",
+   "topics": [
+    "aerospace_quality"
+   ],
+   "pattern": "\\bISO[ -]?9001(?::20\\d\\d)?\\b"
+  },
+  {
+   "name": "ISO 13485",
+   "topics": [
+    "aerospace_quality"
+   ],
+   "pattern": "\\bISO[ -]?13485(?::20\\d\\d)?\\b"
+  },
+  {
+   "name": "IATF 16949",
+   "topics": [
+    "aerospace_quality"
+   ],
+   "pattern": "\\b(?:IATF|TS)[ -]?16949\\b"
+  },
+  {
+   "name": "ITAR",
+   "topics": [
+    "aerospace_quality"
+   ],
+   "pattern": "\\bITAR\\b"
+  },
+  {
+   "name": "CMMC",
+   "topics": [
+    "aerospace_quality",
+    "security_compliance"
+   ],
+   "pattern": "\\bCMMC\\b"
+  },
+  {
+   "name": "NIST 800-171",
+   "topics": [
+    "aerospace_quality",
+    "security_compliance"
+   ],
+   "pattern": "\\bNIST(?: SP)?[ -]?800-171\\b"
+  },
+  {
+   "name": "SOC 2",
+   "topics": [
+    "security_compliance"
+   ],
+   "pattern": "\\bSOC[ -]?2(?: Type (?:I{1,2}|1|2))?\\b"
+  },
+  {
+   "name": "SOC 1",
+   "topics": [
+    "security_compliance"
+   ],
+   "pattern": "\\bSOC[ -]?1(?: Type (?:I{1,2}|1|2))?\\b"
+  },
+  {
+   "name": "SOC 3",
+   "topics": [
+    "security_compliance"
+   ],
+   "pattern": "\\bSOC[ -]?3\\b"
+  },
+  {
+   "name": "ISO 27001",
+   "topics": [
+    "security_compliance"
+   ],
+   "pattern": "\\bISO(?:/IEC)?[ -]?27001(?::20\\d\\d)?\\b"
+  },
+  {
+   "name": "ISO 27701",
+   "topics": [
+    "security_compliance"
+   ],
+   "pattern": "\\bISO(?:/IEC)?[ -]?27701\\b"
+  },
+  {
+   "name": "HIPAA",
+   "topics": [
+    "security_compliance"
+   ],
+   "pattern": "\\bHIPAA\\b"
+  },
+  {
+   "name": "HITRUST",
+   "topics": [
+    "security_compliance"
+   ],
+   "pattern": "\\bHITRUST\\b"
+  },
+  {
+   "name": "PCI DSS",
+   "topics": [
+    "security_compliance"
+   ],
+   "pattern": "\\bPCI[ -]?DSS\\b|\\bPCI(?= (?:compliant|compliance|certified|level))"
+  },
+  {
+   "name": "GDPR",
+   "topics": [
+    "security_compliance"
+   ],
+   "pattern": "\\bGDPR\\b"
+  },
+  {
+   "name": "FedRAMP",
+   "topics": [
+    "security_compliance"
+   ],
+   "pattern": "\\bFedRAMP\\b"
+  }
+ ],
+ "standard_pages": {
+  "food_safety": "quality(?! of| test)|food safety|certifications?|certificates?(?! of)|accreditations?",
+  "aerospace_quality": "iso|iso certifications?|quality(?! of| test)|certifications?|certificates?(?! of)|accreditations?|capabilities",
+  "security_compliance": "security|(?<!zero )(?<!anti )trust|compliance|certifications?"
+ },
+ "software_pages": {
+  "login": "(?:(?:client|customer|homeowner|owner|patient|renter|resident|tenant)s? )?(?:portal|login|log in|sign in)",
+  "portal": "resident|residents|tenant|tenants|owner|owners|homeowners?(?! associations?| insurance)|renter|renters|patient|patients|portal|portals|client hub|login|log in|sign in|signin|member login|(?<!affiliate )(?<!supplier )(?<!board )(?<!staff )(?<!team )(?<!find )members",
+  "booking": "book|booking|bookings|book online|reserve(?! stud| fund| analys| account| requirement)|reservation|reservations|(?<!course )(?<!class )(?<!event )(?<!training )(?<!education )(?<!gsa )(?<!award )(?<!conference )(?<!fee )(?<!game )schedule|appointment|appointments|request service|(?:maintenance|repair|service) requests?|request (?:maintenance|repairs?)|quote|quotes|estimate|rfq|order online|courts",
+  "payment": "pay(?! equity| gap| transparency| scale| grade| stub)|payment|payments|pay online|pay rent|pay bill|customer center",
+  "listings": "available rentals|available homes|rentals|vacancies|homes for rent|houses for rent|apartments for rent|availability|apply|apply now|application|rental listings|rental search|properties|vacation rentals"
+ },
+ "about_pages": "(?<!learn )(?<!read )(?<!more )(?<!out )(?<!all )(?<!talk )about|about us|who we are|our company|our story|history|why us|company"
+}

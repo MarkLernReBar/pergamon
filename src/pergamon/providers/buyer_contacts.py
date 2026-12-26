@@ -201,10 +201,16 @@ async def lookup_buyer_contacts(
         )
         if party_id is not None
     }
+    parties = _object_list(release.get("parties"), context="OCDS parties")
+    if not bound_ids or not parties:
+        raise UpstreamError(
+            "Contracts Finder notice names no buyer or no parties, so it is not evidence "
+            "that no contact was published"
+        )
 
     contacts: list[BuyerContact] = []
     skipped = 0
-    for party in _object_list(release.get("parties"), context="OCDS parties"):
+    for party in parties:
         party_id = text_value(party.get("id"))
         roles = _roles(party)
         if (

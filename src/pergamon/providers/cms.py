@@ -12,7 +12,13 @@ from pergamon.http import HttpGateway, ensure_allowed_url, ensure_success
 from pergamon.primitive_utils import stable_id
 from pergamon.primitives import Entity, Primitive
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.utils import as_list, as_object, optional_int, optional_object
+from pergamon.providers.utils import (
+    as_list,
+    as_object,
+    identified,
+    optional_int,
+    optional_object,
+)
 
 
 class WordPressPostsOptions(BaseModel):
@@ -219,8 +225,9 @@ class WordPressAdapter(SourceAdapter):
         if result.status_code == 404:
             raise ResourceNotFound(f"WordPress {resource} item not found: {item_id}")
         ensure_success(result, provider=self.provider_id)
+        record = as_object(result.json(), context=f"WordPress {resource}")
         return AdapterResult(
-            data={resource[:-1]: as_object(result.json(), context=f"WordPress {resource}")},
+            data={resource[:-1]: identified(record, "id", context=f"WordPress {resource[:-1]}")},
             source_urls=[result.url],
             attribution=f"WordPress site: {site}",
         )
@@ -331,8 +338,10 @@ class WikipediaAdapter(SourceAdapter):
         )
         ensure_success(result, provider=self.provider_id)
         payload = as_object(result.json(), context="Wikipedia search")
-        query = as_object(payload.get("query"), context="Wikipedia query")
-        pages = as_list(query.get("pages"), context="Wikipedia pages")
+        # A finished search without a match has no query part.
+        no_match = payload.get("batchcomplete") is True and not payload.keys() & {"query", "error"}
+        query = {} if no_match else as_object(payload.get("query"), context="Wikipedia query")
+        pages = [] if no_match else as_list(query.get("pages"), context="Wikipedia pages")
         searchinfo = optional_object(query.get("searchinfo")) or {}
         total = optional_int(searchinfo.get("totalhits"))
         continuation = optional_object(payload.get("continue")) or {}
@@ -381,8 +390,10 @@ class WikipediaAdapter(SourceAdapter):
         if not pages:
             raise ResourceNotFound(f"Wikipedia page not found: {options.title}")
         page = as_object(pages[0], context="Wikipedia page")
-        if page.get("missing") is True:
+        if page.get("missing") is True or page.get("invalid") is True:
             raise ResourceNotFound(f"Wikipedia page not found: {options.title}")
+        if not page.get("pageid"):
+            raise UpstreamError(f"Wikipedia page could not be read: {options.title}")
         return AdapterResult(
             data={"page": page, "language": language},
             source_urls=[result.url],
@@ -491,7 +502,9 @@ class WikidataAdapter(SourceAdapter):
         payload = as_object(result.json(), context="Wikidata entity response")
         entities = as_object(payload.get("entities"), context="Wikidata entities")
         entity = entities.get(entity_id)
-        if not isinstance(entity, dict) or "missing" in entity:
+        if not isinstance(entity, dict):
+            raise UpstreamError(f"Wikidata sent no answer for {entity_id}")
+        if "missing" in entity:
             raise ResourceNotFound(f"Wikidata entity not found: {entity_id}")
         return AdapterResult(
             data={"entity": entity},

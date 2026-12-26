@@ -962,6 +962,24 @@ def _spans(row: Mapping[str, Any]) -> Row:
     }
 
 
+# The report parts that the history lists come from. ECHO names a part even when it is empty.
+_HISTORY_PARTS = (
+    "AirCompliance",
+    "RCRACompliance",
+    "ViolationsEnforcementActions",
+    "FormalActions",
+    "ICISFormalActions",
+    "Notices",
+    "ComplianceHistory",
+    "CWAEffluentComplianceEXP",
+    "TRIHistory",
+    "TRIReleases",
+    "DmrPollLoads",
+    "RCRAWasteHistory",
+    "WebFireDocuments",
+)
+
+
 def _violations(report: Mapping[str, Any]) -> list[Row]:
     found: list[Row] = []
     for section, key, law, fields in (
@@ -1372,7 +1390,8 @@ class EpaFacilitiesAdapter(SourceAdapter):
         facts = [_echo_row(row) for _, row in shown]
         if options.name:
             for (_, row), plant in zip(shown, facts, strict=True):
-                plant["matched_name"] = self._matched(options.name, row)
+                plant["matched_name"] = matched = self._matched(options.name, row)
+                plant["name_is_current"] = matched == plant["name"] if matched else None
         more = len(kept) > options.limit or read < last
         end = shown[-1][0] + 1 if len(kept) >= options.limit else read
         whole = read == last and options.offset == 0
@@ -1398,7 +1417,8 @@ class EpaFacilitiesAdapter(SourceAdapter):
             notes.append(
                 "A site fits when the name is part of any name on its permits, a street or an "
                 "older owner included. matched_name shows it, or null for a name that ECHO keeps "
-                "to itself. A shorter name finds more."
+                "to itself. name_is_current is false when only another name fits, and then the "
+                "site can belong to someone else today. A shorter name finds more."
             )
         if not facts and options.offset >= listed > 0:
             notes.append(f"offset {options.offset} is past the last match.")
@@ -1534,6 +1554,14 @@ class EpaFacilitiesAdapter(SourceAdapter):
                 (_pick(row, _AIR_REPORT) for row in _part(report, "WebFireDocuments")), "date"
             ),
         }
+        absent = [name for name in _HISTORY_PARTS if name not in report]
+        if len(absent) == len(_HISTORY_PARTS):
+            raise UpstreamError("EPA ECHO sent a facility report without its history")
+        if absent:
+            notes.append(
+                f"ECHO sent no {', '.join(absent)} part for this site, so an empty list built "
+                "from it is not proof of none."
+            )
         counts = {name: len(rows) for name, rows in sections.items()}
         if cut := [name for name, count in counts.items() if count > options.history_limit]:
             notes.append(

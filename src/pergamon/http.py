@@ -5,6 +5,7 @@ import ipaddress
 import json
 import math
 import random
+import re
 import socket
 import time
 from collections.abc import AsyncIterator, Mapping
@@ -21,6 +22,7 @@ from pydantic import JsonValue
 
 from pergamon.config import Settings
 from pergamon.errors import (
+    NetworkRefused,
     UnsafeUpstreamURL,
     UpstreamError,
     UpstreamRateLimited,
@@ -90,6 +92,15 @@ def _host_matches(host: str, pattern: str) -> bool:
         suffix = pattern[1:]
         return host.endswith(suffix) and host != suffix[1:]
     return host == pattern
+
+
+def _network_refused(host: str) -> NetworkRefused:
+    return NetworkRefused(
+        f"The proxy or network on this machine refused the connection to {host}. The publisher "
+        "was not reached, so this says nothing about the record. Allow the host or use a tool "
+        "that reads another one.",
+        details={"host": host, "publisher_reached": False},
+    )
 
 
 def ensure_allowed_url(url: str, allowed_hosts: tuple[str, ...]) -> str:
@@ -320,6 +331,13 @@ class HttpGateway:
             except CurlTimeout as exc:
                 raise httpx.TimeoutException("Browser upstream request timed out") from exc
             except RequestException as exc:
+                if "CONNECT tunnel failed" in str(exc) or "from proxy" in str(exc):
+                    # The status comes first, as in httpx's own error, so that a proxy fault is
+                    # told apart from a refusal.
+                    status = re.search(r"(?:response|code) (\d{3})", str(exc))
+                    raise httpx.ProxyError(
+                        f"{status[1] if status else '403'} from the proxy"
+                    ) from exc
                 raise httpx.NetworkError("Browser upstream request failed") from exc
         content = response.content or b""
         if len(content) > self._settings.max_response_bytes:
@@ -378,13 +396,30 @@ class HttpGateway:
                             timeout_seconds=timeout_seconds,
                             max_bytes=max_bytes,
                         )
+                except httpx.ProxyError as exc:
+                    host = urlsplit(current_url).hostname or ""
+                    if not str(exc).lstrip().startswith("5"):
+                        # A rule of this network. Asking again cannot change it.
+                        raise _network_refused(host) from exc
+                    if attempt + 1 >= attempts:
+                        raise UpstreamError(
+                            f"Upstream request failed: the proxy could not reach {host}"
+                        ) from exc
+                    await asyncio.sleep(self._retry_delay(attempt))
+                    continue
                 except (
                     httpx.TimeoutException,
                     httpx.NetworkError,
                     httpx.RemoteProtocolError,
                 ) as exc:
                     if attempt + 1 >= attempts:
-                        raise UpstreamError("Upstream request failed") from exc
+                        host = urlsplit(current_url).hostname or ""
+                        what = (
+                            "did not answer in time"
+                            if isinstance(exc, httpx.TimeoutException)
+                            else "could not be reached"
+                        )
+                        raise UpstreamError(f"Upstream request failed: {host} {what}") from exc
                     await asyncio.sleep(self._retry_delay(attempt))
                     continue
                 if result.status_code not in _TRANSIENT_STATUSES or attempt + 1 >= attempts:

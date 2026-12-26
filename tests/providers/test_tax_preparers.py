@@ -731,3 +731,32 @@ def test_the_descriptor_states_the_terms(desk: Desk) -> None:
     described = desk.adapter.descriptor
     assert "no license and no condition of use" in str(described.license)
     assert desk.adapter.primitive_capabilities() == {c.id for c in described.capabilities}
+
+
+async def test_a_changed_state_file_is_an_error(settings: Settings) -> None:
+    no_phone = [column for column in COLUMNS if column != "BUS_PHNE_NBR"]
+    codes = [_row("Abel", held="LICENSE 1"), _row("Birch", held="LICENSE 2")]
+    for content, message in (
+        (_pack([]), "empty"),
+        (_pack(_delaware(), columns=no_phone), "BUS_PHNE_NBR"),
+        (_pack(codes), "LICENSE 1"),
+    ):
+        desk = Desk(settings, Site(delaware=content))
+        for capability in (PEOPLE, FIRMS):
+            with pytest.raises(UpstreamError, match=message):
+                await desk.ask(capability, state="DE")
+
+
+@pytest.mark.parametrize("rows", [[], [_row("Abel", held="LICENSE 1")]])
+async def test_changed_files_never_count_as_no_preparers(
+    settings: Settings, rows: list[dict[str, str]]
+) -> None:
+    desk = Desk(settings, Site(delaware=_pack(rows), other=_pack(rows)))
+    with pytest.raises(UpstreamError):
+        await desk.ask(AREAS, group_by="state")
+
+
+async def test_people_without_credentials_are_an_empty_answer(settings: Settings) -> None:
+    desk = Desk(settings, Site(delaware=_pack([_row("Abel"), _row("Birch")])))
+    result = await desk.ask(PEOPLE, state="DE", credentials=["CPA"])
+    assert (result.data["preparers"], result.data["total"]) == ([], 0)

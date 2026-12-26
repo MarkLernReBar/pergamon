@@ -22,7 +22,7 @@ from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from difflib import SequenceMatcher, get_close_matches
-from itertools import accumulate
+from itertools import accumulate, chain
 from sys import intern
 from typing import Annotated, Any, Literal, cast
 
@@ -617,6 +617,16 @@ def _credentials(text: str) -> tuple[str, ...]:
     return tuple(_CREDENTIALS.get(code, code) for code in codes)
 
 
+def _check_codes(texts: Iterable[str]) -> None:
+    """Raise when people have credentials and not one is written the way it was."""
+    codes = {code.strip().upper() for text in texts for code in text.split(",")} - {""}
+    if codes and codes.isdisjoint(_CREDENTIALS):
+        raise UpstreamError(
+            f"The IRS changed how it writes credentials, for example to {min(codes)!r}, so this is "
+            "not evidence that nobody has one"
+        )
+
+
 def _inside(short: str, long: str) -> bool:
     """Whether short is long with letters left out, as in ftlauderdale for fortlauderdale."""
     letters = iter(long)
@@ -784,6 +794,10 @@ def _parse(file: BulkFile, slug: str) -> _File:
     raw = list(rows)
     if not raw:
         raise UpstreamError("The IRS returned an empty preparer file")
+    # Only the international file is published without phone numbers.
+    if slug != "international" and "BUS_PHNE_NBR" not in raw[0]:
+        raise UpstreamError("The IRS changed its preparer file. Missing: ['BUS_PHNE_NBR']")
+    _check_codes({row["PROFESSION"] for row in raw})
     joined = {text: _joined(text) for text in {row["BUS_ADDR_CITY"] for row in raw}}
     spelled: defaultdict[str, Counter[str]] = defaultdict(Counter)
     for row in raw:
@@ -853,10 +867,16 @@ def _count(
     Of the international file it counts only the people in US territories.
     """
     rows, file_date = _rows(file)
+    first = next(rows, None)
+    if first is None:
+        raise UpstreamError("The IRS returned an empty preparer file")
     place = "BUS_CNTRY_CDE" if abroad else "BUS_ST_CODE"
     plain = Counter(
-        (row[place], row["PROFESSION"]) for row in rows if not abroad or row[place] in _ISLAND_CODES
+        (row[place], row["PROFESSION"])
+        for row in chain([first], rows)
+        if not abroad or row[place] in _ISLAND_CODES
     )
+    _check_codes({held for _, held in plain})
     return Counter({(s, _credentials(p)): n for (s, p), n in plain.items()}), file_date
 
 
@@ -1508,8 +1528,9 @@ class TaxPreparersAdapter(SourceAdapter):
                 days.update([answer[1]] if answer[1] and slug != "international" else [])
                 for (state, held), number in answer[0].items():
                     totals[state][held] += number
-        if len(failed) == len(slugs):
-            raise cast(PergamonError, answers[0])
+        # Without any state file the international one alone would look like no preparers.
+        if {*slugs} <= {*failed, "international"}:
+            raise next(answer for answer in answers if isinstance(answer, PergamonError))
         notes = [f"The IRS did not return the files for {', '.join(failed)}."] if failed else []
         notes.append(
             f"Read from {len(slugs) - len(failed)} files on the IRS page. Counts are not adjusted "

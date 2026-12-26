@@ -1,0 +1,5 @@
+[
+  {"provider": "state-company-registers", "capability": "companies.search", "options": {"city": "Portland", "registered_from": "2026-12-01", "business_type": "llc", "limit": 2}},
+  {"provider": "state-company-registers", "capability": "companies.get", "options": {"state": "CO", "business_id": "20071200699", "filing_limit": 2}},
+  {"provider": "state-company-registers", "capability": "principals.search", "options": {"name": "Holland & Hart", "limit": 2}}
+]

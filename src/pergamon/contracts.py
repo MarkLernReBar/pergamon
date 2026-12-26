@@ -165,8 +165,25 @@ class CapabilityMatch(BaseModel):
         }
 
 
+class NotCoveredMatch(BaseModel):
+    """The honest answer to a question about a fact that no source of Pergamon holds."""
+
+    kind: Literal["not_covered"] = "not_covered"
+    fact: str
+    source: str = Field(description="Who holds the fact, or why nobody publishes it")
+    instead: list[str] = Field(
+        default_factory=list, description="provider:capability that gives something near"
+    )
+    help: str | None = Field(default=None, description="What those tools can tell you")
+    provider: None = Field(default=None, description="Always null. There is nothing to run.")
+    capability: None = None
+
+
 class DiscoveryResponse(BaseModel):
     providers: list[ProviderSummary]
+    not_covered: list[NotCoveredMatch] = Field(
+        default_factory=list, description="Facts in the question that no source holds"
+    )
     capabilities: list[CapabilityMatch]
     catalog: list[CatalogEntry]
 

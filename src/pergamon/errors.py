@@ -65,6 +65,13 @@ class UpstreamRejected(UpstreamError):
     retryable = False
 
 
+class NetworkRefused(UpstreamError):
+    """A proxy or firewall on the caller's side refused the host. The publisher never answered."""
+
+    code = "network_refused"
+    retryable = False
+
+
 class UpstreamRateLimited(UpstreamError):
     status_code = 429
     code = "upstream_rate_limited"

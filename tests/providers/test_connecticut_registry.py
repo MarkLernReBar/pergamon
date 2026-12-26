@@ -494,7 +494,8 @@ async def test_too_many_former_names_are_reported(portal, monkeypatch):
 
 
 async def test_details_add_principals_and_agents(portal):
-    result = await ask(portal, SEARCH, name="Oak Street", include_details=True)
+    options = {"include_details": True, "include_home_addresses": True}
+    result = await ask(portal, SEARCH, name="Oak Street", **options)
     (row,) = result.data["businesses"]
     assert row["principals"] == [
         {
@@ -665,12 +666,14 @@ async def test_a_lien_gathers_its_filings_and_parties(portal):
             {
                 "name": "Sample Tractor Credit Corporation",
                 "party_type": "organization",
+                "lender_type": "other",
                 "address": lender,
             },
             {
                 "name": "CORPORATION SERVICE COMPANY, AS REPRESENTATIVE",
                 "party_type": "organization",
                 "party_label": "This is a filing service. The real lender is not named here.",
+                "lender_type": "agent",
                 "address": lender,
             },
         ],
@@ -713,10 +716,54 @@ async def test_a_lien_gathers_its_filings_and_parties(portal):
         ({"secured_party": "M & T Bank", "debtor_type": "any"}, ["30"]),
         ({"lien_number": "0030"}, ["30"]),
         ({"lien_number": "0000000015"}, ["10"]),
+        ({"lender_type": "government"}, ["20"]),
+        ({"lender_type": ["agent", "bank"]}, ["10"]),
+        ({"lender_type": "bank", "debtor_type": "any"}, ["30"]),
+        ({"lender_type": "other"}, ["10"]),
+        ({"lender_type": "equipment"}, []),
+        # Both spellings of a name match, with or without its comma and dots.
+        ({"industry": "bakeries"}, ["20", "10"]),
+        ({"industry": "311811", "lender_type": "agent"}, ["10"]),
     ],
 )
 async def test_lien_filters(portal, options, expected):
     assert await lien_numbers(portal, **options) == expected
+
+
+async def test_liens_by_industry_name_their_limits(portal, monkeypatch):
+    result = await ask(portal, LIENS, industry="bakeries", lender_type="agent")
+    assert "active companies that report bakeries" in result.data["note"]
+    assert "read from the lender's name" in result.data["note"]
+    with pytest.raises(InvalidOptions, match="No active Connecticut company reports"):
+        await ask(portal, LIENS, industry="shipbuilding")
+    with pytest.raises(ValidationError, match="debtor_type"):
+        await ask(portal, LIENS, industry="bakeries", debtor_type="person")
+    monkeypatch.setattr(module, "_MAX_COMPANIES", 0)
+    with pytest.raises(InvalidOptions, match="Add a town"):
+        await ask(portal, LIENS, industry="bakeries")
+
+
+@pytest.mark.parametrize(
+    ("name", "kind"),
+    [
+        ("Example Equipment Finance, a division of Example Bank", "equipment"),
+        ("First Bank of San Francisco", "bank"),
+        ("Example Merchant Funding LLC", "advance_funder"),
+        ("TOWN OF EXAMPLE TAX COLLECTOR", "government"),
+        ("Example Holdings LLC", "other"),
+    ],
+)
+def test_lender_kinds(name, kind):
+    assert module._lender_kind(name) == kind
+
+
+async def test_home_addresses_are_shown_only_when_asked(portal):
+    hidden = (await ask(portal, SEARCH, include_details=True)).data["businesses"]
+    shown = await ask(portal, SEARCH, include_details=True, include_home_addresses=True)
+    people = [one for row in hidden for one in row["principals"] if one["party_type"] == "person"]
+    assert not any("home_address" in one for one in people)
+    assert any("include_home_addresses" in one.get("home_address_label", "") for one in people)
+    assert any("home_address" in one for r in shown.data["businesses"] for one in r["principals"])
 
 
 async def test_lien_labels_counts_and_pages(portal, monkeypatch):
@@ -924,6 +971,7 @@ async def test_liens_on_the_nearest_debtor_come_first(portal):
         ("auto", ["General Automotive Repair (811111)"]),
         ("goods", ["Freight (except Used Goods) Trucking (484220)"]),
         ("glass", ["Glass and Glazing Contractors (238150)"]),
+        ("cabinet makers", ["Wood Kitchen Cabinet and Countertop Manufacturing (337110)"]),
     ],
 )
 async def test_an_industry_word_is_a_whole_word(portal, typed, expected):
@@ -941,6 +989,7 @@ async def test_an_industry_word_is_a_whole_word(portal, typed, expected):
         "General Automotive Repair (811111)",
         "Freight (except Used Goods) Trucking (484220)",
         "Glass and Glazing Contractors (238150)",
+        "Wood Kitchen Cabinet and Countertop Manufacturing (337110)",
     ]
     rows = [firm(20 + i, f"{title} LLC", naics_code=title) for i, title in enumerate(titles)]
     portal.add(module.BUSINESSES, *rows)
@@ -1044,3 +1093,44 @@ async def test_every_entry_of_a_principal_is_returned(portal):
     (other,) = row["other_entries"]
     assert other["business_address"] == "77 Second Ave, Hartford, CT, 06103"
     assert other["designation"] == "President"
+
+
+@pytest.mark.parametrize(
+    ("capability", "options"),
+    [
+        (SEARCH, {}),
+        (SEARCH, {"name": "oak"}),
+        (GET, {"business_id": key(1)}),
+        (PEOPLE, {"name": "sample"}),
+        (LIENS, {"debtor": "oak"}),
+    ],
+)
+async def test_rows_of_another_table_are_not_an_empty_answer(capability, options):
+    with pytest.raises(UpstreamError) as error:
+        await ask(lambda _: httpx.Response(200, json=[{"other": "1"}]), capability, **options)
+    assert not isinstance(error.value, ResourceNotFound)
+
+
+@pytest.mark.parametrize(
+    ("capability", "options"),
+    [(SEARCH, {}), (SEARCH, {"name": "oak"}), (LIENS, {"debtor": "oak"})],
+)
+async def test_matches_without_their_details_are_not_an_empty_answer(portal, capability, options):
+    def handler(request: httpx.Request) -> httpx.Response:
+        whole_rows = re.match(r"select \*(?!,)", request.url.params["$query"])
+        return httpx.Response(200, json=[]) if whole_rows else portal(request)
+
+    with pytest.raises(UpstreamError, match="not evidence that nothing fits"):
+        await ask(handler, capability, **options)
+
+
+async def test_people_without_their_details_are_not_an_empty_answer(portal):
+    def handler(request: httpx.Request) -> httpx.Response:
+        whole_rows = request.url.params["$query"].startswith("select *,:id")
+        return httpx.Response(200, json=[]) if whole_rows else portal(request)
+
+    ((first, last),) = portal.db.execute(
+        f"select firstname,lastname from \"{module.PRINCIPALS}\" where firstname != '' limit 1"
+    )
+    with pytest.raises(UpstreamError, match="not evidence that nothing fits"):
+        await ask(handler, PEOPLE, name=f"{first} {last}")

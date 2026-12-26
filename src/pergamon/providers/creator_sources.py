@@ -28,7 +28,7 @@ from pergamon.primitive_utils import (
 )
 from pergamon.primitives import Discussion, Observation, Person, Primitive
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.utils import as_object
+from pergamon.providers.utils import as_object, unread_note
 
 BLUESKY_HOSTS = ("public.api.bsky.app",)
 STEAM_HOSTS = ("api.steampowered.com",)
@@ -216,11 +216,12 @@ class BlueskyAdapter(SourceAdapter):
         terms = _terms(options.query)
         records: list[dict[str, JsonValue]] = []
         people: list[Primitive] = []
-        without_evidence = 0
+        without_evidence = unread = 0
         for did in dids:
             profile = profiles.get(did)
             record = _profile_record(profile, retrieved_at) if profile is not None else None
             if profile is None or record is None:
+                unread += 1
                 continue
             evidence = _topic_evidence(profile, terms)
             if options.require_topic_evidence and not evidence["matched_terms"]:
@@ -229,6 +230,9 @@ class BlueskyAdapter(SourceAdapter):
             record["topic_evidence"] = evidence
             records.append(record)
             people.append(_person(self.provider_id, record))
+        note = unread_note(
+            len(actors) - len(dids) + unread, len(actors), context="the Bluesky search"
+        )
         return AdapterResult(
             data={
                 "query": options.query,
@@ -236,7 +240,7 @@ class BlueskyAdapter(SourceAdapter):
                 "count": len(records),
                 "searched": len(dids),
                 "excluded_without_topic_evidence": without_evidence,
-                "notice": BLUESKY_NOTICE,
+                "notice": " ".join([BLUESKY_NOTICE, *(str(text) for text in note.values())]),
             },
             source_urls=source_urls,
             upstream_status=found.status_code,
@@ -356,6 +360,12 @@ class SteamReviewsAdapter(SourceAdapter):
                         dimensions={k: v for k, v in counts.items() if k != "total_reviews"},
                     )
                 )
+        # Steam answers an unknown app with an empty object.
+        if body and not reviews and counts is None and (summary or "reviews" not in body):
+            raise UpstreamError(
+                "Steam sent no readable reviews or totals, so this is not evidence that the app "
+                "has none"
+            )
         recent: list[dict[str, JsonValue]] = []
         for item in reviews:
             review = as_dict(item)
@@ -394,6 +404,7 @@ class SteamReviewsAdapter(SourceAdapter):
                     attributes=record,
                 )
             )
+        note = unread_note(len(reviews) - len(recent), len(reviews), context="the Steam reviews")
         return AdapterResult(
             data={
                 "app_id": app,
@@ -401,7 +412,7 @@ class SteamReviewsAdapter(SourceAdapter):
                 "reviews": recent,
                 "count": len(recent),
                 "retrieved_at": retrieved_at.isoformat(timespec="seconds"),
-                "notice": STEAM_NOTICE,
+                "notice": " ".join([STEAM_NOTICE, *(str(text) for text in note.values())]),
             },
             source_urls=[result.url],
             upstream_status=result.status_code,

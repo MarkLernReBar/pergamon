@@ -355,3 +355,54 @@ async def test_options_reject_unknown_and_invalid_fields(settings) -> None:
             {"name": "Kataguiri", "page": 0}
         )
     await http.close()
+
+
+CHANGED_AND_EMPTY = [
+    (UkParliamentAdapter, "members.search", {"name": "Smith"}, "items", {"member": {"no": 1}}),
+    (EuParliamentAdapter, "meps.search", {}, "data", {"name": "A"}),
+    (CanadaOpenParliamentAdapter, "politicians.list", {}, "objects", {"title": "A"}),
+    (CanadaOpenParliamentAdapter, "votes.list", {}, "objects", {"title": "A"}),
+    (OireachtasAdapter, "members.list", {}, "results", {"person": {"fullName": "A"}}),
+    (OireachtasAdapter, "legislation.list", {}, "results", {"act": {"billNo": "1"}}),
+    (OireachtasAdapter, "divisions.list", {}, "results", {"vote": {"voteId": "1"}}),
+    (CamaraDeputadosAdapter, "deputies.search", {"name": "Silva"}, "dados", {"name": "A"}),
+    (ScotlandParliamentAdapter, "members.search", {"query": "Smith"}, None, {"Name": "Smith"}),
+]
+
+
+@pytest.mark.parametrize(("adapter_type", "capability", "options", "key", "row"), CHANGED_AND_EMPTY)
+async def test_changed_rows_raise_and_an_empty_list_stays_empty(
+    settings, adapter_type, capability, options, key, row
+) -> None:
+    async def ask(rows: list[Any]) -> Any:
+        body = {key: rows} if key else rows
+        http = _gateway(settings, lambda request: httpx.Response(200, json=body))
+        try:
+            return await call_adapter(adapter_type(http), capability, options)
+        finally:
+            await http.close()
+
+    with pytest.raises(UpstreamError, match="not evidence"):
+        await ask([row, "text"])
+    empty = await ask([])
+    assert empty.data["count"] == 0
+    assert "note" not in empty.data
+
+
+async def test_a_partly_unreadable_page_keeps_the_good_rows(settings) -> None:
+    rows = [{"id": 1, "nome": "Ana Silva"}, {"name": "B"}]
+    http = _gateway(settings, lambda request: httpx.Response(200, json={"dados": rows}))
+    result = await call_adapter(
+        CamaraDeputadosAdapter(http), "deputies.search", {"name": "Silva", "items": 2}
+    )
+    await http.close()
+    assert result.data["count"] == 1
+    assert "1 of 2 rows" in result.data["note"]
+    assert result.page.next_cursor == "2"
+
+
+async def test_uk_member_without_a_name_raises(settings) -> None:
+    http = _gateway(settings, lambda request: httpx.Response(200, json={"value": {"no": 4514}}))
+    with pytest.raises(UpstreamError):
+        await call_adapter(UkParliamentAdapter(http), "members.get", {"member_id": 4514})
+    await http.close()

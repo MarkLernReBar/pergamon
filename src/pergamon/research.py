@@ -522,6 +522,11 @@ def _related(item: Primitive) -> list[ExecuteRequest]:
 _NOTED_SOURCES = frozenset({
     "fmcsa-fleets", "sec-form-d", "census-business-counts", "census-government-units",
     "dotgov-domains", "fedramp-marketplace", "cms-ownership", "sec-fulltext", "sam-opportunities",
+    "us-lobbying",
+    "grants-gov", "job-ad-tools",
+    "france-bodacc", "census-geocoder",
+    "fda-device-registrations", "all-the-places", "wordpress-plugins",
+    "pcaob-form-ap", "us-schools", "state-company-registers",
     "uk-company-lists", "uk-find-a-tender",
     "epa-plants", "cms-care-compare", "cms-open-payments", "faa-aircraft", "sam-gov",
     "irs-tax-preparers", "ncua-credit-unions",
@@ -675,6 +680,40 @@ _SOURCE_FACTS = {
         "extension", "how_to_apply", "suitable_for_small_business", "location", "notice_type",
         "reference",
     ),
+    "us-schools": (
+        "students", "phone", "chief_administrator", "chief_administrator_title", "website",
+        "staff", "finance", "students_per_teacher", "enrollment_change_percent", "child_poverty",
+        "low_income_percent", "school_count", "district", "type", "grades", "address", "tuition",
+        "school_year",
+    ),
+    "state-company-registers": (
+        "register_state", "status", "registered", "business_type", "legal_name", "address",
+        "place_label", "agents", "principals", "chief_executive", "former_names", "role",
+        "company", "filing_count",
+    ),
+    "pcaob-form-ap": (
+        "firm", "partner", "partner_label", "auditor_since_period", "partner_since_period",
+        "old_firm", "new_firm", "old_partner", "new_partner", "change_filed", "period_end",
+        "office_city", "office_state", "signed_by", "signer_title", "signer_phone", "signer_email",
+        "signer_label", "clients_now", "gained", "lost", "net", "issuer_type",
+    ),
+    "fda-device-registrations": (
+        "company", "contact", "device_name", "trade_name", "decision", "decision_date",
+        "device_type", "activities", "owner_operator", "official_correspondent", "us_agent",
+        "brand_names", "device_types", "listings", "establishment", "devices", "city", "state",
+        "address", "registration_status", "registered_through", "specialty", "establishments",
+    ),
+    "all-the-places": (
+        "brand", "branch", "kind", "status", "street", "city", "state", "zip", "phone", "email",
+        "hours", "locations", "store_number", "website", "opened_on", "opening_date",
+        "closing_date", "operator", "crawl_date", "categories",
+    ),
+    "wordpress-plugins": (
+        "maker", "installs_band", "active_installs", "total_installs_band", "total_installs",
+        "website", "last_updated", "possibly_abandoned", "business_model", "open_support_threads",
+        "support_threads", "plugins_count", "website_domains", "version", "added",
+        "downloads_all_time",
+    ),
     "epa-plants": (
         "address", "parent_company", "marked_closed", "site_type", "operating_status",
         "reporting_year", "chemicals", "epa_registry_id",
@@ -694,6 +733,28 @@ _SOURCE_FACTS = {
         "place_of_performance", "contacts", "solicitation_number", "dba_name", "cage_code",
         "registered", "registration_expires", "excluded_from_contracts", "website",
         "primary_naics", "business_types", "sba_certifications",
+    ),
+    "france-bodacc": (
+        "event", "published_on", "kind", "name", "town", "postal_code", "department_name",
+        "price_eur", "parties", "businesses", "court", "legal_form", "address", "managers",
+        "managers_label", "activity", "registered_in", "notices_by_kind", "deed",
+    ),
+    "census-geocoder": (
+        "county", "city", "state", "metro_area", "congressional_district", "school_districts",
+        "state_senate_district", "state_house_district", "county_subdivision", "census_tract",
+        "zip_area",
+    ),
+    "grants-gov": (
+        "title", "number", "status", "agency", "closes", "days_left", "posted", "who_can_apply",
+        "award_floor", "award_ceiling", "total_funding", "contact", "description",
+    ),
+    "job-ad-tools": (
+        "product", "vendor", "category", "how_named", "sentence", "job_title", "posted", "link",
+        "company",
+    ),
+    "us-lobbying": (
+        "client", "firm", "amount", "period", "quarters", "issues", "agencies", "lobbyists",
+        "firms", "total", "state", "new_client",
     ),
     "osha-ita": (
         "establishment_name", "annual_average_employees", "total_hours_worked", "year_filing_for",
@@ -738,7 +799,7 @@ _SOURCE_FACTS = {
         "specialty_code", "business_type",
     ),
     "cms-hospitals": (
-        "beds", "bed_measure", "beds_total", "beds_hospital", "beds_adults_peds",
+        "beds", "bed_measure", "beds_total", "beds_hospital", "beds_adults_peds", "bed_note",
         "fiscal_year_begin", "fiscal_year_end", "report_year", "facility_type", "county",
     ),
     "fdic-banks": (

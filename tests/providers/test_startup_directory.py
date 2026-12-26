@@ -847,3 +847,19 @@ def test_descriptor_states_the_license(settings: Settings) -> None:
     adapter = build_adapters(settings, HttpGateway(settings))[0]
     assert "No license is stated" in str(adapter.descriptor.license)
     assert adapter.primitive_capabilities() == {c.id for c in adapter.descriptor.capabilities}
+
+
+@pytest.mark.parametrize(
+    ("column", "value"),
+    [("tags", "Payroll"), ("all_locations", [SF]), ("website", {"url": "https://a.example"})],
+)
+async def test_a_column_in_a_new_shape_is_not_an_empty_one(
+    settings: Settings, column: str, value: Any
+) -> None:
+    with pytest.raises(UpstreamError, match=f"no usable {column}"):
+        await _ask(Site([row | {column: value} for row in _rows()]), settings)
+
+
+async def test_companies_without_tags_are_still_read(settings: Settings) -> None:
+    result = await _ask(Site([row | {"tags": []} for row in _rows()]), settings, query="Tempo")
+    assert result.data["companies"][0]["tags"] == []

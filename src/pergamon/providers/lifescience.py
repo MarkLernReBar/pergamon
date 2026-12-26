@@ -9,7 +9,7 @@ from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, Provid
 from pergamon.errors import ResourceNotFound, UpstreamError
 from pergamon.http import HttpGateway, ensure_success
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.utils import as_list, as_object, optional_int
+from pergamon.providers.utils import as_list, as_object, identified, optional_int
 
 
 class UniProtSearchOptions(BaseModel):
@@ -111,8 +111,9 @@ class UniProtAdapter(SourceAdapter):
         if result.status_code == 404:
             raise ResourceNotFound(f"UniProt accession not found: {accession}")
         ensure_success(result, provider=self.provider_id)
+        record = as_object(result.json(), context="UniProt entry")
         return AdapterResult(
-            data={"protein": as_object(result.json(), context="UniProt entry")},
+            data={"protein": identified(record, "primaryAccession", context="UniProt entry")},
             source_urls=[result.url],
             license="CC BY 4.0",
             attribution="UniProt Consortium",
@@ -244,8 +245,9 @@ class ChEMBLAdapter(SourceAdapter):
         if result.status_code == 404:
             raise ResourceNotFound(f"ChEMBL molecule not found: {chembl_id}")
         ensure_success(result, provider=self.provider_id)
+        record = as_object(result.json(), context="ChEMBL molecule")
         return AdapterResult(
-            data={"molecule": as_object(result.json(), context="ChEMBL molecule")},
+            data={"molecule": identified(record, "molecule_chembl_id", context="ChEMBL molecule")},
             source_urls=[result.url],
             license="CC BY-SA 3.0",
             attribution="ChEMBL / EMBL-EBI",

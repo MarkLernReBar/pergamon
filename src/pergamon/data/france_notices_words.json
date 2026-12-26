@@ -1,0 +1,1302 @@
+{
+ "departments": {
+  "01": [
+   "Ain",
+   "Auvergne-Rhône-Alpes"
+  ],
+  "02": [
+   "Aisne",
+   "Hauts-de-France"
+  ],
+  "03": [
+   "Allier",
+   "Auvergne-Rhône-Alpes"
+  ],
+  "04": [
+   "Alpes-de-Haute-Provence",
+   "Provence-Alpes-Côte d'Azur"
+  ],
+  "05": [
+   "Hautes-Alpes",
+   "Provence-Alpes-Côte d'Azur"
+  ],
+  "06": [
+   "Alpes-Maritimes",
+   "Provence-Alpes-Côte d'Azur"
+  ],
+  "07": [
+   "Ardèche",
+   "Auvergne-Rhône-Alpes"
+  ],
+  "08": [
+   "Ardennes",
+   "Grand Est"
+  ],
+  "09": [
+   "Ariège",
+   "Occitanie"
+  ],
+  "10": [
+   "Aube",
+   "Grand Est"
+  ],
+  "11": [
+   "Aude",
+   "Occitanie"
+  ],
+  "12": [
+   "Aveyron",
+   "Occitanie"
+  ],
+  "13": [
+   "Bouches-du-Rhône",
+   "Provence-Alpes-Côte d'Azur"
+  ],
+  "14": [
+   "Calvados",
+   "Normandie"
+  ],
+  "15": [
+   "Cantal",
+   "Auvergne-Rhône-Alpes"
+  ],
+  "16": [
+   "Charente",
+   "Nouvelle-Aquitaine"
+  ],
+  "17": [
+   "Charente-Maritime",
+   "Nouvelle-Aquitaine"
+  ],
+  "18": [
+   "Cher",
+   "Centre-Val de Loire"
+  ],
+  "19": [
+   "Corrèze",
+   "Nouvelle-Aquitaine"
+  ],
+  "21": [
+   "Côte-d'Or",
+   "Bourgogne-Franche-Comté"
+  ],
+  "22": [
+   "Côtes-d'Armor",
+   "Bretagne"
+  ],
+  "23": [
+   "Creuse",
+   "Nouvelle-Aquitaine"
+  ],
+  "24": [
+   "Dordogne",
+   "Nouvelle-Aquitaine"
+  ],
+  "25": [
+   "Doubs",
+   "Bourgogne-Franche-Comté"
+  ],
+  "26": [
+   "Drôme",
+   "Auvergne-Rhône-Alpes"
+  ],
+  "27": [
+   "Eure",
+   "Normandie"
+  ],
+  "28": [
+   "Eure-et-Loir",
+   "Centre-Val de Loire"
+  ],
+  "29": [
+   "Finistère",
+   "Bretagne"
+  ],
+  "2A": [
+   "Corse-du-Sud",
+   "Corse"
+  ],
+  "2B": [
+   "Haute-Corse",
+   "Corse"
+  ],
+  "30": [
+   "Gard",
+   "Occitanie"
+  ],
+  "31": [
+   "Haute-Garonne",
+   "Occitanie"
+  ],
+  "32": [
+   "Gers",
+   "Occitanie"
+  ],
+  "33": [
+   "Gironde",
+   "Nouvelle-Aquitaine"
+  ],
+  "34": [
+   "Hérault",
+   "Occitanie"
+  ],
+  "35": [
+   "Ille-et-Vilaine",
+   "Bretagne"
+  ],
+  "36": [
+   "Indre",
+   "Centre-Val de Loire"
+  ],
+  "37": [
+   "Indre-et-Loire",
+   "Centre-Val de Loire"
+  ],
+  "38": [
+   "Isère",
+   "Auvergne-Rhône-Alpes"
+  ],
+  "39": [
+   "Jura",
+   "Bourgogne-Franche-Comté"
+  ],
+  "40": [
+   "Landes",
+   "Nouvelle-Aquitaine"
+  ],
+  "41": [
+   "Loir-et-Cher",
+   "Centre-Val de Loire"
+  ],
+  "42": [
+   "Loire",
+   "Auvergne-Rhône-Alpes"
+  ],
+  "43": [
+   "Haute-Loire",
+   "Auvergne-Rhône-Alpes"
+  ],
+  "44": [
+   "Loire-Atlantique",
+   "Pays de la Loire"
+  ],
+  "45": [
+   "Loiret",
+   "Centre-Val de Loire"
+  ],
+  "46": [
+   "Lot",
+   "Occitanie"
+  ],
+  "47": [
+   "Lot-et-Garonne",
+   "Nouvelle-Aquitaine"
+  ],
+  "48": [
+   "Lozère",
+   "Occitanie"
+  ],
+  "49": [
+   "Maine-et-Loire",
+   "Pays de la Loire"
+  ],
+  "50": [
+   "Manche",
+   "Normandie"
+  ],
+  "51": [
+   "Marne",
+   "Grand Est"
+  ],
+  "52": [
+   "Haute-Marne",
+   "Grand Est"
+  ],
+  "53": [
+   "Mayenne",
+   "Pays de la Loire"
+  ],
+  "54": [
+   "Meurthe-et-Moselle",
+   "Grand Est"
+  ],
+  "55": [
+   "Meuse",
+   "Grand Est"
+  ],
+  "56": [
+   "Morbihan",
+   "Bretagne"
+  ],
+  "57": [
+   "Moselle",
+   "Grand Est"
+  ],
+  "58": [
+   "Nièvre",
+   "Bourgogne-Franche-Comté"
+  ],
+  "59": [
+   "Nord",
+   "Hauts-de-France"
+  ],
+  "60": [
+   "Oise",
+   "Hauts-de-France"
+  ],
+  "61": [
+   "Orne",
+   "Normandie"
+  ],
+  "62": [
+   "Pas-de-Calais",
+   "Hauts-de-France"
+  ],
+  "63": [
+   "Puy-de-Dôme",
+   "Auvergne-Rhône-Alpes"
+  ],
+  "64": [
+   "Pyrénées-Atlantiques",
+   "Nouvelle-Aquitaine"
+  ],
+  "65": [
+   "Hautes-Pyrénées",
+   "Occitanie"
+  ],
+  "66": [
+   "Pyrénées-Orientales",
+   "Occitanie"
+  ],
+  "67": [
+   "Bas-Rhin",
+   "Grand Est"
+  ],
+  "68": [
+   "Haut-Rhin",
+   "Grand Est"
+  ],
+  "69": [
+   "Rhône",
+   "Auvergne-Rhône-Alpes"
+  ],
+  "70": [
+   "Haute-Saône",
+   "Bourgogne-Franche-Comté"
+  ],
+  "71": [
+   "Saône-et-Loire",
+   "Bourgogne-Franche-Comté"
+  ],
+  "72": [
+   "Sarthe",
+   "Pays de la Loire"
+  ],
+  "73": [
+   "Savoie",
+   "Auvergne-Rhône-Alpes"
+  ],
+  "74": [
+   "Haute-Savoie",
+   "Auvergne-Rhône-Alpes"
+  ],
+  "75": [
+   "Paris",
+   "Île-de-France"
+  ],
+  "76": [
+   "Seine-Maritime",
+   "Normandie"
+  ],
+  "77": [
+   "Seine-et-Marne",
+   "Île-de-France"
+  ],
+  "78": [
+   "Yvelines",
+   "Île-de-France"
+  ],
+  "79": [
+   "Deux-Sèvres",
+   "Nouvelle-Aquitaine"
+  ],
+  "80": [
+   "Somme",
+   "Hauts-de-France"
+  ],
+  "81": [
+   "Tarn",
+   "Occitanie"
+  ],
+  "82": [
+   "Tarn-et-Garonne",
+   "Occitanie"
+  ],
+  "83": [
+   "Var",
+   "Provence-Alpes-Côte d'Azur"
+  ],
+  "84": [
+   "Vaucluse",
+   "Provence-Alpes-Côte d'Azur"
+  ],
+  "85": [
+   "Vendée",
+   "Pays de la Loire"
+  ],
+  "86": [
+   "Vienne",
+   "Nouvelle-Aquitaine"
+  ],
+  "87": [
+   "Haute-Vienne",
+   "Nouvelle-Aquitaine"
+  ],
+  "88": [
+   "Vosges",
+   "Grand Est"
+  ],
+  "89": [
+   "Yonne",
+   "Bourgogne-Franche-Comté"
+  ],
+  "90": [
+   "Territoire de Belfort",
+   "Bourgogne-Franche-Comté"
+  ],
+  "91": [
+   "Essonne",
+   "Île-de-France"
+  ],
+  "92": [
+   "Hauts-de-Seine",
+   "Île-de-France"
+  ],
+  "93": [
+   "Seine-Saint-Denis",
+   "Île-de-France"
+  ],
+  "94": [
+   "Val-de-Marne",
+   "Île-de-France"
+  ],
+  "95": [
+   "Val-d'Oise",
+   "Île-de-France"
+  ],
+  "971": [
+   "Guadeloupe",
+   "Guadeloupe"
+  ],
+  "972": [
+   "Martinique",
+   "Martinique"
+  ],
+  "973": [
+   "Guyane",
+   "Guyane"
+  ],
+  "974": [
+   "La Réunion",
+   "La Réunion"
+  ],
+  "975": [
+   "Saint-Pierre-et-Miquelon",
+   "Saint-Pierre-et-Miquelon"
+  ],
+  "976": [
+   "Mayotte",
+   "Mayotte"
+  ],
+  "986": [
+   "Wallis et Futuna",
+   "Wallis et Futuna"
+  ]
+ },
+ "judgments": {
+  "jugement d ouverture de liquidation judiciaire": "Liquidation ordered",
+  "jugement d ouverture d une procedure de redressement judiciaire": "Court-supervised reorganisation opened",
+  "jugement d ouverture d une procedure de sauvegarde": "Safeguard proceedings opened, before the company stopped paying",
+  "autre jugement d ouverture": "Proceedings opened",
+  "jugement d extension de liquidation judiciaire": "Liquidation extended to another company or person",
+  "jugement de designation des organes de la procedure": "Administrator or liquidator named",
+  "jugement de conversion en liquidation judiciaire": "Reorganisation turned into liquidation",
+  "jugement de conversion en liquidation judiciaire de la procedure de sauvegarde": "Safeguard proceedings turned into liquidation",
+  "jugement de conversion en redressement judiciaire de la procedure de sauvegarde": "Safeguard proceedings turned into reorganisation",
+  "jugement prononcant la resolution du plan de redressement et la liquidation judiciaire": "Reorganisation plan failed and liquidation ordered",
+  "jugement prononcant la resolution du plan de sauvegarde et la liquidation judiciaire": "Safeguard plan failed and liquidation ordered",
+  "jugement prononcant la resolution du plan de sauvegarde et le redressement judiciaire": "Safeguard plan failed and reorganisation opened",
+  "autre jugement prononcant": "Other court decision",
+  "autre jugement et ordonnance": "Other court decision",
+  "autres jugements et ordonnances": "Other court decision",
+  "jugement de plan de redressement": "Reorganisation plan approved",
+  "jugement arretant le plan de sauvegarde": "Safeguard plan approved",
+  "jugement arretant un plan de cession": "Sale of the business to a buyer approved",
+  "jugement modifiant le plan de redressement": "Reorganisation plan changed",
+  "jugement modifiant le plan de continuation": "Reorganisation plan changed",
+  "jugement modifiant le plan de sauvegarde": "Safeguard plan changed",
+  "jugement modifiant la date de cessation des paiements": "Date when payments stopped was changed",
+  "jugement mettant fin a la procedure de redressement judiciaire": "Reorganisation ended",
+  "jugement mettant fin a la procedure de sauvegarde": "Safeguard proceedings ended",
+  "jugement de reprise de la procedure de liquidation judiciaire": "Liquidation reopened",
+  "jugement de cloture pour insuffisance d actif": "Liquidation closed, assets did not cover the debts",
+  "jugement de cloture pour extinction du passif": "Liquidation closed, debts paid",
+  "jugement d interdiction de gerer": "A manager was banned from running companies",
+  "jugement d interdiction de gerer loi de 1985": "A manager was banned from running companies",
+  "jugement de faillite personnelle": "Personal bankruptcy of a manager",
+  "depot de l etat des creances": "List of claims filed",
+  "depot de l etat des creances loi de 1985": "List of claims filed",
+  "depot de l etat des creances et du projet de repartition": "List of claims and payout plan filed",
+  "depot du projet de repartition": "Payout plan filed",
+  "depot de l etat de collocation": "Ranking of creditors filed",
+  "liste des creances nees apres le jugement d ouverture d une procedure de liquidation judiciaire": "List of debts since the liquidation filed",
+  "liste des creances nees apres le jugement d ouverture d une procedure de redressement judiciaire": "List of debts since the reorganisation filed",
+  "autre avis de depot": "Other list filed with the court",
+  "arret de la cour d appel infirmant une decision soumise a publicite": "Appeal court overturned an earlier decision",
+  "autre arret de la cour d appel": "Other appeal court decision",
+  "jugement d homologation de l accord": "Agreement with creditors approved by the court",
+  "jugement prononcant la cloture de la procedure de retablissement professionnel": "Debts of a trader written off and the case closed",
+  "retractation de prononce de liquidation judiciaire sur tierce opposition": "Liquidation order withdrawn after an objection",
+  "jugement prononcant la resolution du plan de traitement de sortie de crise et la liquidation judiciaire": "Crisis plan failed and liquidation ordered",
+  "jugement d extension d une procedure de redressement judiciaire": "Reorganisation extended to another company or person",
+  "jugement de cloture pour insuffisance d actif et autorisant la reprise des poursuites individuelles": "Liquidation closed, assets did not cover the debts",
+  "jugement de cloture de la procedure de sauvegarde": "Safeguard proceedings ended"
+ },
+ "categories": {
+  "achat d un fonds par une personne morale insertion provisoire": "Business bought by a company",
+  "achat d un fonds par une personne physique insertion provisoire": "Business bought by a sole trader",
+  "mise en activite d une societe suite a achat": "Company started trading with a business it bought",
+  "achat d un etablissement principal par une personne morale lors de l immatriculation": "Main business bought by a new company",
+  "achat d un etablissement principal par une personne physique immatriculation": "Main business bought by a new sole trader",
+  "achat d un etablissement secondaire ou complementaire par une personne morale": "Extra branch bought by a company",
+  "achat d un etablissement secondaire ou complementaire par une personne physique": "Extra branch bought by a sole trader",
+  "achat d un fonds par le locataire gerant personne morale": "Business bought by the company that rented it",
+  "achat d un fonds par le locataire gerant personne physique": "Business bought by the sole trader who rented it",
+  "apport d un etablissement principal immatriculation d une personne morale uniquement": "Main business put into a new company as capital",
+  "apport d un etablissement secondaire complementaire personne morale uniquement": "Extra branch put into a company as capital",
+  "autre achat apport attribution immatriculation d une personne morale uniquement": "Other purchase, contribution or transfer",
+  "autre achat apport attribution immatriculation d une personne physique uniquement": "Other purchase, contribution or transfer",
+  "autre achat apport attribution": "Other purchase, contribution or transfer",
+  "immatriculation d une personne morale suite a transfert de son siege social": "Company moved its head office here from another court district",
+  "immatriculation d une personne physique suite a transfert de l etablissement principal": "Sole trader moved here from another court district",
+  "immatriculation d une personne morale etablissement principal recu en location gerance": "Company took over a business on a lease",
+  "immatriculation d une personne physique etablissement principal recu en location gerance": "Sole trader took over a business on a lease",
+  "immatriculation d une personne morale apres 1er avis": "Company registered after a first notice",
+  "immatriculation d une personne physique apres 1er avis": "Sole trader registered after a first notice",
+  "immatriculation d une personne physique etablissement principal precedemment exploite par le conjoint": "Sole trader took over the business of a spouse",
+  "immatriculation d une personne physique etablissement principal herite recu par donation": "Sole trader inherited or was given the business",
+  "immatriculation avec origine de fonds achat": "Registered with a business that was bought",
+  "immatriculation avec origine du fonds creation": "Registered with a new business",
+  "autre immatriculation personne morale": "Other company registration",
+  "autre immatriculation personne physique": "Other sole trader registration",
+  "immatriculation d une personne morale b c d suite a creation d un etablissement principal": "New company with a new business",
+  "immatriculation d une personne physique suite a creation d un etablissement principal": "New sole trader",
+  "immatriculation d une personne morale b d sans activite": "New company that does not trade yet",
+  "transformation d un gaec": "Farm partnership changed into another form"
+ },
+ "changes": [
+  [
+   "dissolution",
+   "Being wound up"
+  ],
+  [
+   "cessation d activite",
+   "Stopped trading"
+  ],
+  [
+   "cessation activite",
+   "Stopped trading"
+  ],
+  [
+   "liquidateur",
+   "Liquidator named or changed"
+  ],
+  [
+   "administration",
+   "Managers changed"
+  ],
+  [
+   "representant",
+   "Managers changed"
+  ],
+  [
+   "gerant",
+   "Managers changed"
+  ],
+  [
+   "president",
+   "Managers changed"
+  ],
+  [
+   "dirigeant",
+   "Managers changed"
+  ],
+  [
+   "administrateur",
+   "Managers changed"
+  ],
+  [
+   "nomination",
+   "Managers changed"
+  ],
+  [
+   "commissaire aux comptes",
+   "Auditor changed"
+  ],
+  [
+   "capital",
+   "Share capital changed"
+  ],
+  [
+   "siege",
+   "Head office moved"
+  ],
+  [
+   "denomination",
+   "Company renamed"
+  ],
+  [
+   "nom commercial",
+   "Trade name changed"
+  ],
+  [
+   "enseigne",
+   "Shop sign changed"
+  ],
+  [
+   "sigle",
+   "Short name changed"
+  ],
+  [
+   "transformation",
+   "Legal form changed"
+  ],
+  [
+   "forme",
+   "Legal form changed"
+  ],
+  [
+   "mise en activite",
+   "Started trading"
+  ],
+  [
+   "reprise de l activite",
+   "Started trading again"
+  ],
+  [
+   "debut d activite",
+   "Start date changed"
+  ],
+  [
+   "modification de l activite",
+   "Activity changed"
+  ],
+  [
+   "sur l activite",
+   "Activity changed"
+  ],
+  [
+   "changement activite",
+   "Activity changed"
+  ],
+  [
+   "adjonction d activite",
+   "Activity added"
+  ],
+  [
+   "suppression partielle d activite",
+   "Part of the activity stopped"
+  ],
+  [
+   "objet",
+   "Activity changed"
+  ],
+  [
+   "transfert",
+   "Place of business moved"
+  ],
+  [
+   "etablissement",
+   "Place of business changed"
+  ],
+  [
+   "fusion",
+   "Merger"
+  ],
+  [
+   "apport",
+   "Business or assets put into the company"
+  ],
+  [
+   "location gerance",
+   "Business leased out or taken on lease"
+  ],
+  [
+   "achat",
+   "Bought a business"
+  ],
+  [
+   "vente",
+   "Sold a business"
+  ],
+  [
+   "cession",
+   "Sold a business"
+  ]
+ ],
+ "trades": {
+  "restaurant": {
+   "also": [
+    "caterer",
+    "diner",
+    "eatery",
+    "fast food",
+    "pizza",
+    "pizzeria",
+    "restaurants",
+    "restauration",
+    "resto",
+    "takeaway",
+    "traiteur"
+   ],
+   "words": [
+    "restaurant",
+    "restaurants",
+    "restauration",
+    "pizzeria",
+    "brasserie",
+    "creperie",
+    "sushi",
+    "kebab",
+    "traiteur"
+   ]
+  },
+  "cafe or bar": {
+   "also": [
+    "bar",
+    "bars",
+    "cafe",
+    "cafe and bar",
+    "cafes",
+    "coffee",
+    "coffee shop",
+    "pub",
+    "pubs",
+    "tea room"
+   ],
+   "words": [
+    "bar",
+    "cafe",
+    "debit de boissons",
+    "brasserie",
+    "pub",
+    "salon de the"
+   ]
+  },
+  "bakery": {
+   "also": [
+    "baker",
+    "bakeries",
+    "boulangerie",
+    "pastry shop",
+    "patisserie"
+   ],
+   "words": [
+    "boulangerie",
+    "patisserie",
+    "boulanger",
+    "viennoiserie"
+   ]
+  },
+  "butcher": {
+   "also": [
+    "boucherie",
+    "butchers",
+    "charcuterie"
+   ],
+   "words": [
+    "boucherie",
+    "charcuterie",
+    "boucher"
+   ]
+  },
+  "food shop": {
+   "also": [
+    "convenience store",
+    "delicatessen",
+    "epicerie",
+    "food shops",
+    "food store",
+    "greengrocer",
+    "grocer",
+    "groceries",
+    "grocery",
+    "supermarket",
+    "supermarkets"
+   ],
+   "words": [
+    "epicerie",
+    "supermarche",
+    "superette",
+    "alimentation generale",
+    "primeur",
+    "fromagerie",
+    "caviste"
+   ]
+  },
+  "clothing shop": {
+   "also": [
+    "clothes",
+    "clothes shop",
+    "clothing",
+    "clothing shops",
+    "clothing store",
+    "fashion",
+    "shoe shop",
+    "shoes",
+    "vetements"
+   ],
+   "words": [
+    "pret a porter",
+    "vetements",
+    "chaussures",
+    "maroquinerie"
+   ]
+  },
+  "shop": {
+   "also": [
+    "boutique",
+    "magasin",
+    "retail",
+    "retailer",
+    "shops",
+    "store",
+    "stores"
+   ],
+   "words": [
+    "commerce de detail",
+    "vente au detail",
+    "magasin",
+    "boutique",
+    "epicerie",
+    "pret a porter"
+   ]
+  },
+  "florist": {
+   "also": [
+    "fleuriste",
+    "florists",
+    "flowers"
+   ],
+   "words": [
+    "fleuriste",
+    "fleurs"
+   ]
+  },
+  "pharmacy": {
+   "also": [
+    "chemist",
+    "pharmacie",
+    "pharmacies"
+   ],
+   "words": [
+    "pharmacie",
+    "officine"
+   ]
+  },
+  "optician": {
+   "also": [
+    "opticians",
+    "opticien",
+    "optique"
+   ],
+   "words": [
+    "opticien",
+    "optique",
+    "lunetterie"
+   ]
+  },
+  "hairdresser": {
+   "also": [
+    "barber",
+    "barbers",
+    "coiffeur",
+    "coiffure",
+    "hair salon",
+    "hair salons",
+    "hairdressers"
+   ],
+   "words": [
+    "coiffure",
+    "coiffeur",
+    "barbier"
+   ]
+  },
+  "beauty salon": {
+   "also": [
+    "beauty",
+    "beauty salons",
+    "esthetique",
+    "nail salon",
+    "nails",
+    "spa"
+   ],
+   "words": [
+    "esthetique",
+    "beaute",
+    "onglerie",
+    "spa"
+   ]
+  },
+  "hotel": {
+   "also": [
+    "hotellerie",
+    "hotels",
+    "lodging"
+   ],
+   "words": [
+    "hotellerie",
+    "hoteliere",
+    "hotel restaurant",
+    "hotel meuble",
+    "exploitation hotel",
+    "residence hoteliere"
+   ]
+  },
+  "gym": {
+   "also": [
+    "fitness",
+    "fitness club",
+    "gyms",
+    "sports club"
+   ],
+   "words": [
+    "fitness",
+    "musculation",
+    "salle de sport"
+   ]
+  },
+  "garage": {
+   "also": [
+    "auto repair",
+    "body shop",
+    "car mechanic",
+    "car repair",
+    "garages",
+    "mechanic"
+   ],
+   "words": [
+    "garage",
+    "carrosserie",
+    "reparation automobile",
+    "mecanique automobile",
+    "reparation vehicules"
+   ]
+  },
+  "car dealer": {
+   "also": [
+    "car dealers",
+    "car sales",
+    "dealership",
+    "used cars"
+   ],
+   "words": [
+    "vente vehicules",
+    "negoce vehicules",
+    "concessionnaire automobile"
+   ]
+  },
+  "taxi or driver": {
+   "also": [
+    "chauffeur",
+    "driver",
+    "taxi",
+    "taxis",
+    "vtc"
+   ],
+   "words": [
+    "taxi",
+    "vtc",
+    "voiture de transport avec chauffeur"
+   ]
+  },
+  "haulage": {
+   "also": [
+    "freight",
+    "haulier",
+    "logistics",
+    "movers",
+    "removals",
+    "transport",
+    "trucking",
+    "trucks"
+   ],
+   "words": [
+    "transport de marchandises",
+    "transport routier",
+    "transports routiers",
+    "demenagement",
+    "messagerie"
+   ]
+  },
+  "builder": {
+   "also": [
+    "batiment",
+    "builders",
+    "building",
+    "carpenter",
+    "construction",
+    "contractor",
+    "contractors",
+    "mason",
+    "roofer"
+   ],
+   "words": [
+    "maconnerie",
+    "gros oeuvre",
+    "travaux construction",
+    "travaux batiment",
+    "travaux renovation",
+    "corps etat",
+    "charpente",
+    "couverture"
+   ]
+  },
+  "plumber": {
+   "also": [
+    "heating",
+    "plomberie",
+    "plumbers",
+    "plumbing"
+   ],
+   "words": [
+    "plomberie",
+    "chauffage",
+    "plombier"
+   ]
+  },
+  "electrician": {
+   "also": [
+    "electrical",
+    "electricians",
+    "electricite"
+   ],
+   "words": [
+    "electricite",
+    "electricien"
+   ]
+  },
+  "cleaning": {
+   "also": [
+    "cleaner",
+    "cleaners",
+    "cleaning company",
+    "nettoyage"
+   ],
+   "words": [
+    "nettoyage",
+    "entretien de locaux",
+    "proprete"
+   ]
+  },
+  "estate agent": {
+   "also": [
+    "estate agents",
+    "immobilier",
+    "property agent",
+    "real estate",
+    "real estate agency",
+    "realtor"
+   ],
+   "words": [
+    "agence immobiliere",
+    "transaction immobiliere",
+    "transactions immobilieres",
+    "gestion immobiliere"
+   ]
+  },
+  "travel agent": {
+   "also": [
+    "travel",
+    "travel agency",
+    "travel agents"
+   ],
+   "words": [
+    "agence de voyages",
+    "agence de voyage"
+   ]
+  },
+  "software": {
+   "also": [
+    "informatique",
+    "it",
+    "it services",
+    "saas",
+    "software company"
+   ],
+   "words": [
+    "logiciel",
+    "logiciels",
+    "informatique"
+   ]
+  },
+  "medical": {
+   "also": [
+    "clinic",
+    "clinics",
+    "doctor",
+    "doctors",
+    "health",
+    "medecin"
+   ],
+   "words": [
+    "medecin",
+    "clinique",
+    "cabinet medical",
+    "medicale"
+   ]
+  },
+  "farm": {
+   "also": [
+    "agricole",
+    "agriculture",
+    "farming",
+    "farms"
+   ],
+   "words": [
+    "exploitation agricole",
+    "agricole",
+    "elevage",
+    "viticulture"
+   ]
+  },
+  "wholesaler": {
+   "also": [
+    "grossiste",
+    "wholesale",
+    "wholesalers"
+   ],
+   "words": [
+    "commerce de gros",
+    "negoce",
+    "grossiste"
+   ]
+  }
+ },
+ "removals": [
+  [
+   "office",
+   "Struck off by the court registry on its own decision"
+  ],
+  [
+   "liquidation",
+   "Struck off after the liquidation ended"
+  ],
+  [
+   "fusion",
+   "Struck off after a merger"
+  ],
+  [
+   "transfert",
+   "Struck off here because it moved"
+  ]
+ ],
+ "steps": [
+  [
+   "infirme",
+   "Appeal court overturned an earlier decision"
+  ],
+  [
+   "infirma",
+   "Appeal court overturned an earlier decision"
+  ],
+  [
+   "cour appel",
+   "Other appeal court decision"
+  ],
+  [
+   "avoir lieu ouv",
+   "Court decided not to open a case"
+  ],
+  [
+   "depot etat creance",
+   "List of claims filed"
+  ],
+  [
+   "depot liste creance",
+   "List of claims filed"
+  ],
+  [
+   "publication etat creance",
+   "List of claims filed"
+  ],
+  [
+   "collocation",
+   "Ranking of creditors filed"
+  ],
+  [
+   "ouv liquidation cloture retablissement",
+   "Debt relief ended and liquidation ordered"
+  ],
+  [
+   "ouv retablissement professionnel",
+   "Debt relief for a trader opened"
+  ],
+  [
+   "cloture insuffisance",
+   "Liquidation closed, assets did not cover the debts"
+  ],
+  [
+   "cloture extinction",
+   "Liquidation closed, debts paid"
+  ],
+  [
+   "cloture retablissement",
+   "Debts of a trader written off and the case closed"
+  ],
+  [
+   "cloture redressement",
+   "Reorganisation ended"
+  ],
+  [
+   "cloture sauvegarde",
+   "Safeguard proceedings ended"
+  ],
+  [
+   "reprise liquidation",
+   "Liquidation reopened"
+  ],
+  [
+   "fin application regles liquidation",
+   "Liquidation changed to the full procedure"
+  ],
+  [
+   "conver liquidation ordinaire",
+   "Liquidation changed to the full procedure"
+  ],
+  [
+   "conver regime general",
+   "Liquidation changed to the full procedure"
+  ],
+  [
+   "conver sauvegarde liquidation",
+   "Safeguard proceedings turned into liquidation"
+  ],
+  [
+   "conver sauvegarde redressement",
+   "Safeguard proceedings turned into reorganisation"
+  ],
+  [
+   "conver liquidation",
+   "Reorganisation turned into liquidation"
+  ],
+  [
+   "resolution liquidation",
+   "Plan failed and liquidation ordered"
+  ],
+  [
+   "resolution redressement ouv",
+   "Plan failed and reorganisation opened"
+  ],
+  [
+   "resolution plan",
+   "Plan failed and was ended"
+  ],
+  [
+   "exten liquidation",
+   "Liquidation extended to another company or person"
+  ],
+  [
+   "exten redressement",
+   "Reorganisation extended to another company or person"
+  ],
+  [
+   "arret plan cession",
+   "Sale of the business to a buyer approved"
+  ],
+  [
+   "modif plan redressement",
+   "Reorganisation plan changed"
+  ],
+  [
+   "modif plan sauvegarde",
+   "Safeguard plan changed"
+  ],
+  [
+   "constat execution plan",
+   "Plan carried out in full"
+  ],
+  [
+   "arret plan traitement",
+   "Crisis plan approved"
+  ],
+  [
+   "arret plan redressement",
+   "Reorganisation plan approved"
+  ],
+  [
+   "arret plan sauvegarde",
+   "Safeguard plan approved"
+  ],
+  [
+   "ouv sauvegarde",
+   "Safeguard proceedings opened, before the company stopped paying"
+  ],
+  [
+   "ouv redressement",
+   "Court-supervised reorganisation opened"
+  ],
+  [
+   "ouv liquidation",
+   "Liquidation ordered"
+  ],
+  [
+   "prononc liquidation",
+   "Liquidation ordered"
+  ],
+  [
+   "homolog accord",
+   "Agreement with creditors approved by the court"
+  ],
+  [
+   "interdiction gerer",
+   "A manager was banned from running companies"
+  ],
+  [
+   "faillite personnelle",
+   "Personal bankruptcy of a manager"
+  ],
+  [
+   "dessais profit",
+   "Case passed to another court"
+  ],
+  [
+   "prorog observation",
+   "Observation period extended"
+  ],
+  [
+   "prolong observation",
+   "Observation period extended"
+  ],
+  [
+   "renouvel observation",
+   "Observation period extended"
+  ],
+  [
+   "loi 1965",
+   "Temporary administrator for a block of flats"
+  ],
+  [
+   "repartition",
+   "Payout plan filed"
+  ],
+  [
+   "liste creance",
+   "List of claims filed"
+  ],
+  [
+   "ordonnance juge commissaire",
+   "Order by the judge in charge of the case"
+  ]
+ ]
+}

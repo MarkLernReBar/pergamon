@@ -39,7 +39,11 @@
         "accountant",
         "UK employer",
         "importer",
-        "exporter"
+        "exporter",
+        "company register",
+        "registered agent",
+        "insolvency",
+        "business sales"
       ],
       "example_question": "Find a company's public directory profile, phone and listed contacts.",
       "providers": [
@@ -75,7 +79,14 @@
         "form5500-services",
         "irs-tax-preparers",
         "uk-company-lists",
-        "faa-aircraft"
+        "state-company-registers",
+        "faa-aircraft",
+        "france-bodacc",
+        "company-site",
+        "rental-managers",
+        "hotel-operators",
+        "employer-registers",
+        "industry-directories"
       ]
     },
     {
@@ -129,7 +140,9 @@
         "new companies",
         "business survival",
         "job growth",
-        "credit union"
+        "credit union",
+        "auditor",
+        "audit partner"
       ],
       "example_question": "Read a company's SEC filing or check bank, exchange-rate or macro statistics.",
       "providers": [
@@ -157,7 +170,9 @@
         "census-business-counts",
         "sba-loans",
         "census-business-dynamics",
-        "ncua-credit-unions"
+        "ncua-credit-unions",
+        "pcaob-form-ap",
+        "census-languages"
       ]
     },
     {
@@ -184,7 +199,11 @@
         "county",
         "school district",
         "special district",
-        ".gov"
+        ".gov",
+        "public school",
+        "college",
+        "university",
+        "lobbying"
       ],
       "example_question": "Find a court opinion, regulation, patent or parliamentary record.",
       "providers": [
@@ -206,7 +225,9 @@
         "us-reports",
         "wa-bills",
         "census-government-units",
-        "dotgov-domains"
+        "dotgov-domains",
+        "us-schools",
+        "us-lobbying"
       ]
     },
     {
@@ -232,7 +253,9 @@
         "subcontractor",
         "prime contractor",
         "UK tender",
-        "contract end date"
+        "contract end date",
+        "grants",
+        "funding opportunities"
       ],
       "example_question": "Find a federal contract award or public procurement notice.",
       "providers": [
@@ -245,7 +268,8 @@
         "fedramp-marketplace",
         "usaspending-recipients",
         "uk-find-a-tender",
-        "sam-gov"
+        "sam-gov",
+        "grants-gov"
       ]
     },
     {
@@ -351,7 +375,9 @@
         "private equity",
         "change of ownership",
         "medical practice",
-        "patient volume"
+        "patient volume",
+        "medical device",
+        "device maker"
       ],
       "example_question": "Find a clinician's NPI record, a clinical trial or a drug label.",
       "providers": [
@@ -363,8 +389,11 @@
         "who-gho",
         "cms-ownership",
         "cms-provider-metrics",
+        "fda-device-registrations",
         "cms-care-compare",
-        "cms-open-payments"
+        "cms-open-payments",
+        "health-record-systems",
+        "hrsa-health-centers"
       ]
     },
     {
@@ -499,7 +528,12 @@
         "lodging",
         "housing",
         "holiday",
-        "location"
+        "location",
+        "store locations",
+        "chain stores",
+        "store openings",
+        "geocoding",
+        "address"
       ],
       "example_question": "Check flights or vehicles a nearby aircraft, transit vehicles, lodging or public housing.",
       "providers": [
@@ -511,7 +545,9 @@
         "odh-stays",
         "swiss-transport",
         "tfl",
-        "nagerdate"
+        "nagerdate",
+        "all-the-places",
+        "census-geocoder"
       ]
     },
     {
@@ -653,7 +689,11 @@
         "security",
         "Docker",
         "model",
-        "AI"
+        "AI",
+        "WordPress",
+        "plugin",
+        "siem",
+        "software in use"
       ],
       "example_question": "Check a package version, vulnerability, repository or release.",
       "providers": [
@@ -679,7 +719,9 @@
         "stackexchange",
         "trust-center",
         "version-docs",
-        "web-tech"
+        "web-tech",
+        "wordpress-plugins",
+        "job-ad-tools"
       ]
     },
     {

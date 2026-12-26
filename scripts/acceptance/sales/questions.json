@@ -65,7 +65,8 @@
     "state": "OH",
     "min_trucks": 20,
     "max_trucks": 100,
-    "limit": 5
+    "limit": 5,
+    "include_total": true
    }
   },
   "expect": [
@@ -202,22 +203,21 @@
   "kind": "lookup",
   "question": "Which insurer covers this trucking company?",
   "fact": "insurer",
-  "answer": "partial",
+  "answer": "full",
   "routes": [
-   "open-data-finder:datasets.find"
+   "fmcsa-fleets:carriers.authority"
   ],
   "call": {
-   "provider": "open-data-finder",
-   "capability": "datasets.find",
+   "provider": "fmcsa-fleets",
+   "capability": "carriers.authority",
    "options": {
-    "query": "carrier insurance filings motor carrier",
-    "limit": 5
+    "usdot_number": "264184"
    }
   },
   "expect": [
-   "count"
+   "carrier.insurance"
   ],
-  "note": "FMCSA publishes insurance filings as a table. Check that the finder returns it."
+  "note": null
  },
  {
   "id": "s010",
@@ -782,7 +782,8 @@
     "name": "plumbing",
     "state": "OH",
     "min_trucks": 10,
-    "limit": 5
+    "limit": 5,
+    "include_total": true
    }
   },
   "expect": [
@@ -808,7 +809,8 @@
     "name": "air conditioning",
     "state": "FL",
     "min_trucks": 25,
-    "limit": 5
+    "limit": 5,
+    "include_total": true
    }
   },
   "expect": [
@@ -934,7 +936,8 @@
     "name": "landscap",
     "state": "GA",
     "min_trucks": 30,
-    "limit": 5
+    "limit": 5,
+    "include_total": true
    }
   },
   "expect": [
@@ -972,6 +975,7 @@
   "fact": "software",
   "answer": "partial",
   "routes": [
+   "company-site:site.software",
    "web-tech:stack.detect",
    "dns-tech:records.inspect"
   ],
@@ -985,7 +989,7 @@
   "expect": [
    "domain"
   ],
-  "note": "Reads clues on the public site."
+  "note": "Names a product only when the site links to a known customer address."
  },
  {
   "id": "s040",
@@ -1021,11 +1025,21 @@
   "fact": "headcount",
   "answer": "partial",
   "routes": [
+   "employer-registers:headcounts.search",
    "osha-ita:establishments.search"
   ],
-  "call": null,
-  "expect": [],
-  "note": "Needs a one-time local import of the public file."
+  "call": {
+   "provider": "employer-registers",
+   "capability": "headcounts.search",
+   "options": {
+    "company": "Crayola",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "employers.0.count"
+  ],
+  "note": "Benefit plan counts cover the whole company. Site counts come from OSHA and need a one-time import."
  },
  {
   "id": "s043",
@@ -1506,12 +1520,14 @@
   "fact": "locations",
   "answer": "partial",
   "routes": [
+   "all-the-places:brands.counts",
+   "all-the-places:brands.search",
    "overture-places:places.search",
    "foursquare-places:places.search"
   ],
   "call": null,
   "expect": [],
-  "note": "Searches one map area at a time and needs the optional DuckDB extra."
+  "note": "Chains come from their own store finders. Independent shops need a map source."
  },
  {
   "id": "s062",
@@ -1928,11 +1944,25 @@
   "kind": "lookup",
   "question": "Which electronic health record system does this practice use?",
   "fact": "software",
-  "answer": "gap",
-  "routes": [],
-  "call": null,
-  "expect": [],
-  "note": "CMS publishes certified product use by clinician. Not connected yet."
+  "answer": "partial",
+  "routes": [
+   "health-record-systems:organizations.search",
+   "health-record-systems:clinicians.lookup",
+   "health-record-systems:groups.search",
+   "cms-provider-metrics:practices.search"
+  ],
+  "call": {
+   "provider": "health-record-systems",
+   "capability": "organizations.search",
+   "options": {
+    "query": "OrthoCarolina",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "organizations.0.record_system"
+  ],
+  "note": "Practices that did not report to Medicare, and that no developer lists by name, are missing."
  },
  {
   "id": "s081",
@@ -2036,6 +2066,8 @@
   "fact": "approvals",
   "answer": "full",
   "routes": [
+   "fda-device-registrations:clearances.search",
+   "fda-device-registrations:approvals.search",
    "openfda:device.510k.search"
   ],
   "call": {
@@ -2926,6 +2958,8 @@
   "fact": "registration",
   "answer": "full",
   "routes": [
+   "state-company-registers:companies.search",
+   "state-company-registers:companies.get",
    "business-licenses:businesses.search",
    "open-data-finder:datasets.find"
   ],
@@ -2974,18 +3008,20 @@
   "fact": "new company",
   "answer": "full",
   "routes": [
+   "state-company-registers:companies.search",
    "open-data-finder:datasets.find"
   ],
   "call": {
-   "provider": "open-data-finder",
-   "capability": "datasets.find",
+   "provider": "state-company-registers",
+   "capability": "companies.search",
    "options": {
-    "query": "active corporations New York department of state",
-    "limit": 5
+    "state": "NY",
+    "registered_from": "2026-12-01",
+    "limit": 2
    }
   },
   "expect": [
-   "datasets.0.dataset_id"
+   "companies.0.registered"
   ],
   "note": null
  },
@@ -3535,7 +3571,8 @@
   "fact": "enrollment",
   "answer": "full",
   "routes": [
-   "census-government-units:units.search"
+   "census-government-units:units.search",
+   "us-schools:districts.search"
   ],
   "call": {
    "provider": "census-government-units",
@@ -4011,7 +4048,7 @@
   "routes": [],
   "call": null,
   "expect": [],
-  "note": "EIA plant data is public and not connected yet."
+  "note": "EIA plant files are public, but its site refuses Pergamon."
  },
  {
   "id": "s170",
@@ -4023,7 +4060,7 @@
   "routes": [],
   "call": null,
   "expect": [],
-  "note": "EIA service territories are not connected yet."
+  "note": "EIA service territories are public, but its site refuses Pergamon."
  },
  {
   "id": "s171",
@@ -4560,6 +4597,7 @@
   "fact": "software",
   "answer": "partial",
   "routes": [
+   "company-site:site.software",
    "web-tech:stack.detect",
    "dns-tech:records.inspect"
   ],
@@ -4670,10 +4708,20 @@
   "kind": "lookup",
   "question": "How many rooms does this hotel have?",
   "fact": "rooms",
-  "answer": "gap",
-  "routes": [],
-  "call": null,
-  "expect": [],
-  "note": "Texas publishes hotel receipts with room counts. Not mapped yet."
+  "answer": "partial",
+  "routes": [
+   "hotel-operators:hotels.search"
+  ],
+  "call": {
+   "provider": "hotel-operators",
+   "capability": "hotels.search",
+   "options": {
+    "name": "Courtyard Tucson Airport"
+   }
+  },
+  "expect": [
+   "hotels.0.rooms"
+  ],
+  "note": "Marriott hotels, and every hotel in Florida."
  }
 ]

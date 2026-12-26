@@ -842,3 +842,22 @@ def test_descriptor_states_the_license_and_credit(settings: Settings) -> None:
     assert "Creative Commons Attribution 4.0 International License" in str(described.license)
     assert "by the U.S. Department of Labor, Employment and Training" in str(described.attribution)
     assert adapter.primitive_capabilities() == {c.id for c in described.capabilities}
+
+
+async def test_a_file_without_values_is_an_error(settings: Settings) -> None:
+    site = Site()
+    header, *rows = site.files["software_skills"].decode().splitlines()
+    site.files["software_skills"] = "\n".join(
+        [header, *(",".join("" for _ in header.split(",")) for _ in rows)]
+    ).encode()
+    with pytest.raises(UpstreamError, match="no values in"):
+        await _ask(site, settings, "technology.occupations", product="Salesforce")
+    site = Site()
+    site.files["software_skills"] = site.files["software_skills"].replace(b".00,", b",")
+    with pytest.raises(UpstreamError, match="no readable occupation codes"):
+        await _ask(site, settings, "technology.occupations", product="Salesforce")
+
+
+async def test_a_product_the_file_does_not_name_stays_empty(settings: Settings) -> None:
+    result = await _ask(Site(), settings, "technology.occupations", product="Zorbforce")
+    assert result.data["total"] == 0 and "names no product" in result.data["note"]

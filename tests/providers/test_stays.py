@@ -276,3 +276,17 @@ def test_descriptor_declares_limits_and_registers_one_adapter(settings) -> None:
         "operating_seasons.search",
     }
     assert "No live availability" in descriptor.description
+
+
+@pytest.mark.parametrize("capability", ["accommodations.search", "operating_seasons.search"])
+async def test_rows_without_an_id_are_not_an_empty_answer(settings, capability) -> None:
+    changed = [{"Code": "A1", "LicenseInfo": {"ClosedData": False}}]
+    for items, error in (([], False), (changed, True)):
+        http = gateway(settings, lambda _, items=items: httpx.Response(200, json=envelope(items)))
+        if error:
+            with pytest.raises(UpstreamError, match="could be read"):
+                await call_adapter(StaysAdapter(http), capability, {})
+        else:
+            result = await call_adapter(StaysAdapter(http), capability, {})
+            assert result.primitives == [] and "note" not in result.data
+        await http.close()

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Literal, cast
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, JsonValue
 
 from pergamon.config import WORLDBANK_TIMEOUT_SECONDS
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
@@ -11,6 +11,22 @@ from pergamon.http import HttpGateway, ensure_success
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.gleif_parents import GLEIFParents, GLEIFParentsOptions
 from pergamon.providers.utils import as_list, as_object, optional_int
+
+
+def _worldbank_rows(
+    payload: list[JsonValue], page: int, context: str
+) -> tuple[dict[str, JsonValue], list[JsonValue]]:
+    """The metadata and rows. The World Bank sends null for the rows when it counts none."""
+    metadata = as_object(payload[0], context="World Bank metadata")
+    if payload[1] is not None:
+        return metadata, as_list(payload[1], context=context)
+    total, pages = optional_int(metadata.get("total")), optional_int(metadata.get("pages"))
+    if total == 0 or (pages is not None and page > pages):
+        return metadata, []
+    raise UpstreamError(
+        f"The World Bank sent no {context} and did not count zero, so this is not evidence that "
+        "none exist"
+    )
 
 
 class WorldBankSeriesOptions(BaseModel):
@@ -96,13 +112,7 @@ class WorldBankAdapter(SourceAdapter):
         payload = as_list(result.json(), context="World Bank series response")
         if len(payload) < 2:
             raise UpstreamError("World Bank returned an incomplete series response")
-        metadata = as_object(payload[0], context="World Bank metadata")
-        raw_observations = payload[1]
-        observations = (
-            as_list(raw_observations, context="World Bank observations")
-            if raw_observations is not None
-            else []
-        )
+        metadata, observations = _worldbank_rows(payload, options.page, "observations")
         total = optional_int(metadata.get("total"))
         pages = optional_int(metadata.get("pages"))
         next_cursor = None
@@ -137,9 +147,7 @@ class WorldBankAdapter(SourceAdapter):
         payload = as_list(result.json(), context=f"World Bank {resource} response")
         if len(payload) < 2:
             raise UpstreamError("World Bank returned an incomplete list response")
-        metadata = as_object(payload[0], context="World Bank metadata")
-        raw_items = payload[1]
-        items = as_list(raw_items, context=f"World Bank {resource} items") if raw_items else []
+        metadata, items = _worldbank_rows(payload, options.page, f"{resource} rows")
         total = optional_int(metadata.get("total"))
         pages = optional_int(metadata.get("pages"))
         next_cursor = None
@@ -258,7 +266,7 @@ class GLEIFAdapter(SourceAdapter):
         ensure_success(result, provider=self.provider_id)
         payload = as_object(result.json(), context="GLEIF record")
         return AdapterResult(
-            data={"record": payload.get("data")},
+            data={"record": as_object(payload.get("data"), context="GLEIF record data")},
             source_urls=[result.url],
             attribution="Global Legal Entity Identifier Foundation",
         )

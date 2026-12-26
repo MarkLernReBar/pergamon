@@ -408,7 +408,7 @@ async def test_filings_history_ignores_feed_names_that_are_not_submission_files(
         return httpx.Response(200, json=feed)
 
     adapter, http = make_adapter(settings, handler)
-    with pytest.raises(ResourceNotFound):
+    with pytest.raises(UpstreamError, match="names that could not be read"):
         await call_adapter(adapter, "filings.history", {"identifier": "320193"})
     await http.close()
 
@@ -505,3 +505,134 @@ def test_comparative_facts_keep_their_own_period_and_the_later_filings_year():
     assert fact.dimensions["filing_fiscal_year"] == 2024
     assert fact.dimensions["filing_fiscal_period"] == "FY"
     assert "fiscal_year" not in fact.attributes
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {},
+        {"fields": ["cik", "name", "ticker"], "data": [[320193, "Apple Inc.", "AAPL"]]},
+        {"0": {"cik": 320193, "symbol": "AAPL", "name": "Apple Inc."}},
+        "<html><body>Request rate threshold exceeded</body></html>",
+    ],
+)
+@pytest.mark.parametrize(
+    ("capability", "options"),
+    [
+        ("companies.search", {"query": "apple"}),
+        ("companies.get", {"identifier": "AAPL"}),
+        ("companies.revenue", {"identifier": "AAPL"}),
+        ("filings.search", {"identifier": "AAPL"}),
+        ("filings.history", {"identifier": "AAPL"}),
+    ],
+)
+async def test_changed_company_list_is_an_error(settings, capability, options, body) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.path == "/files/company_tickers.json"
+        if isinstance(body, str):
+            return httpx.Response(200, text=body)
+        return httpx.Response(200, json=body)
+
+    adapter, http = make_adapter(settings, handler)
+    with pytest.raises(UpstreamError):
+        await call_adapter(adapter, capability, options)
+    await http.close()
+
+
+async def test_company_list_with_some_bad_entries_says_so(settings) -> None:
+    body = {**TICKERS, "6": {"symbol": "ZZZ"}}
+    adapter, http = make_adapter(settings, lambda request: httpx.Response(200, json=body))
+    result = await call_adapter(adapter, "companies.search", {"query": "goog"})
+    with pytest.raises(ResourceNotFound, match="1 entries in the list could not be read"):
+        await call_adapter(adapter, "companies.get", {"identifier": "ZZZ"})
+    await http.close()
+    assert result.data["total"] == 1
+    assert result.data["note"] == "1 entries in the SEC company list could not be read."
+
+
+@pytest.mark.parametrize(
+    "units",
+    [
+        {"USD": {"facts": []}},
+        {"USD": [{"period": "2024-09-28", "value": 5}]},
+        {"USD": [{"end": "2024-09-28", "val": 5, "form_name": "10-K"}]},
+    ],
+)
+async def test_concept_with_changed_facts_is_an_error(settings, units) -> None:
+    body = {**CONCEPT, "units": units}
+    adapter, http = make_adapter(settings, lambda request: httpx.Response(200, json=body))
+    with pytest.raises(UpstreamError, match="not evidence"):
+        await call_adapter(
+            adapter,
+            "financials.concept",
+            {
+                "cik": "320193",
+                "concept": "AccountsPayableCurrent",
+                "unit": "USD",
+                "form": "10-K",
+            },
+        )
+    await http.close()
+
+
+async def test_concept_with_an_empty_unit_or_unused_form_stays_empty(settings) -> None:
+    adapter, http = make_adapter(settings, routes())
+    options = {"cik": "320193", "concept": "AccountsPayableCurrent"}
+    empty = await call_adapter(adapter, "financials.concept", {**options, "unit": "EUR"})
+    other = await call_adapter(
+        adapter, "financials.concept", {**options, "unit": "USD", "form": "20-F"}
+    )
+    await http.close()
+    assert empty.data["observations"] == [] and empty.data["total"] == 0
+    assert other.data["observations"] == [] and other.data["unfiltered_total"] == 3
+
+
+async def test_revenue_without_start_dates_is_an_error(settings) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if "/submissions/" in request.url.path:
+            return httpx.Response(200, json=SUBMISSIONS)
+        if request.url.path.endswith("/Revenues.json"):
+            fact = {"from": "2023-10-01", "end": "2024-09-28", "val": 5, "form": "10-K"}
+            body = {**CONCEPT, "tag": "Revenues", "units": {"USD": [fact]}}
+            return httpx.Response(200, json=body)
+        return httpx.Response(404)
+
+    adapter, http = make_adapter(settings, handler)
+    with pytest.raises(UpstreamError, match="not evidence"):
+        await call_adapter(adapter, "companies.revenue", {"identifier": "320193"})
+    await http.close()
+
+
+async def test_revenue_that_was_never_reported_is_not_found(settings) -> None:
+    adapter, http = make_adapter(settings, routes())
+    with pytest.raises(ResourceNotFound):
+        await call_adapter(adapter, "companies.revenue", {"identifier": "320193"})
+    await http.close()
+
+
+async def test_filings_history_without_a_file_list_is_an_error(settings) -> None:
+    feed = {**SUBMISSIONS, "filings": {"recent": {}}}
+    adapter, http = make_adapter(settings, lambda request: httpx.Response(200, json=feed))
+    with pytest.raises(UpstreamError, match="not evidence"):
+        await call_adapter(adapter, "filings.history", {"identifier": "320193"})
+    await http.close()
+
+
+async def test_filings_history_counts_what_it_left_out(settings) -> None:
+    feed = {
+        **SUBMISSIONS,
+        "filings": {"recent": {}, "files": [*OLDER_FILES, {"file": "unknown"}]},
+    }
+    page = {**OLDER_PAGE_002, "accessionNumber": ["0001193125-09-153165", None, "x"]}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json=page if "-submissions-" in request.url.path else feed)
+
+    adapter, http = make_adapter(settings, handler)
+    result = await call_adapter(adapter, "filings.history", {"identifier": "320193"})
+    await http.close()
+    assert result.data["count"] == 2
+    assert result.data["note"] == (
+        "1 filings could not be read and were left out. "
+        "1 older files have an unreadable name and are not listed."
+    )

@@ -6,24 +6,24 @@ and task cards by these categories.
 
 | Category | Providers | Operations | Task cards | What it covers |
 |---|---:|---:|---:|---|
-| **Business & contacts** | 33 | 65 | 30 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
+| **Business & contacts** | 40 | 89 | 42 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
 | **Licensing & compliance** | 3 | 4 | 3 | Occupational and business licenses, franchise-tax account status and local permit registers. |
-| **Finance & markets** | 25 | 56 | 28 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
-| **Government & law** | 19 | 30 | 13 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
-| **Procurement & spending** | 10 | 22 | 13 | Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use. |
+| **Finance & markets** | 27 | 62 | 33 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
+| **Government & law** | 21 | 37 | 20 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
+| **Procurement & spending** | 11 | 24 | 15 | Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use. |
 | **Jobs & careers** | 14 | 24 | 5 | Public job boards and employer vacancy pages. |
 | **Research & academia** | 22 | 39 | 11 | Scholarly papers, preprints, citations, research profiles and repositories. |
-| **Health & medicine** | 10 | 23 | 14 | Clinical trials, healthcare providers, medical practices, hospitals and their owners, drug labels, recalls and global health statistics. |
+| **Health & medicine** | 13 | 35 | 23 | Clinical trials, healthcare providers, medical practices, hospitals and their owners, drug labels, recalls and global health statistics. |
 | **Science & biotech** | 9 | 17 | 6 | Biodiversity, proteins, molecules, structures, species and consumer product composition. |
 | **Science & space** | 3 | 6 | 1 | Space launches, missions, satellites and orbital positions. |
 | **Environment & weather** | 12 | 22 | 11 | Weather, forecasts, floods, storms, earthquakes, fires, elevation, water and environmental hazards. |
 | **Maps & geospatial** | 5 | 8 | 3 | Geocoding, boundaries, addresses, elevation and public GIS layers. |
-| **Places & travel** | 9 | 14 | 5 | Transit, flights, aircraft, lodging, public housing listings and holidays. |
+| **Places & travel** | 11 | 20 | 10 | Transit, flights, aircraft, lodging, public housing listings and holidays. |
 | **News & social** | 11 | 23 | 6 | News coverage, RSS feeds, search trends, community discussions, blogs and social posts. |
 | **Culture & arts** | 10 | 19 | 10 | Museum artworks, music, television, historical advertising and image collections. |
 | **Books & libraries** | 5 | 9 | 1 | Library catalogues, digitised books, archives and bibliographic records. |
 | **Sports & games** | 8 | 10 | 4 | Sports standings, game statistics, fantasy leagues, chess and game data. |
-| **Technology & software** | 23 | 34 | 13 | Software packages, repositories, vulnerabilities, releases, models and AI services. |
+| **Technology & software** | 25 | 40 | 17 | Software packages, repositories, vulnerabilities, releases, models and AI services. |
 | **Web & reference** | 10 | 17 | 8 | Encyclopaedias, structured knowledge, dictionaries, free and throwaway email domains, web rankings and pageviews. |
 | **Data catalogs** | 1,595 | 3,403 | 100 | Open-data portals and catalog adapters for finding dataset metadata and, where supported, rows. |
 
@@ -35,7 +35,7 @@ Company directories, startup lists, legal-entity registries, listed contacts, no
 
 **Example question:** Find a company's public directory profile, phone and listed contacts.
 
-**Keywords:** company, business, directory, contacts, email, phone, address, registry, LEI, VAT, CNPJ, nonprofit, charity, officers, professionals, screening, carrier, broker, startup, Y Combinator, Form 990, nonprofit pay, company owners, UCC, lien, benefits broker, insurer, 401(k) recordkeeper, tax preparer, CPA firm, accountant, UK employer, importer, exporter
+**Keywords:** company, business, directory, contacts, email, phone, address, registry, LEI, VAT, CNPJ, nonprofit, charity, officers, professionals, screening, carrier, broker, startup, Y Combinator, Form 990, nonprofit pay, company owners, UCC, lien, benefits broker, insurer, 401(k) recordkeeper, tax preparer, CPA firm, accountant, UK employer, importer, exporter, company register, registered agent, insolvency, business sales
 
 **Task cards:** Verify a business · Look up a nonprofit · Find research institutions · Find breweries · Research business contacts · Check business registrations · Look up a phone prefix · Find a company's parent · List French companies by activity and department · Screen counterparties · Find companies by fleet size · Find startups by industry, size and city · …
 
@@ -59,7 +59,7 @@ Company filings and the words inside them, financial statements, banks, exchange
 
 **Example question:** Read a company's SEC filing or check bank, exchange-rate or macro statistics.
 
-**Keywords:** filings, SEC, EDGAR, XBRL, financial statements, stock, crypto, exchange rate, bank, FDIC, inflation, unemployment, GDP, trade, consumer complaints, market size, NAICS, number of businesses, SBA loan, PPP loan, small business loan, new companies, business survival, job growth, credit union
+**Keywords:** filings, SEC, EDGAR, XBRL, financial statements, stock, crypto, exchange rate, bank, FDIC, inflation, unemployment, GDP, trade, consumer complaints, market size, NAICS, number of businesses, SBA loan, PPP loan, small business loan, new companies, business survival, job growth, credit union, auditor, audit partner
 
 **Task cards:** Read company filings · Track private funding rounds · Explore historical XBRL facts · Compare exchange rates · Check a bank’s finances · Compare bank branch deposits · Track economic indicators · Track monthly unemployment · Track US public debt · Compare bank complaints · Compare crypto markets · Track trade and inflation · …
 
@@ -71,7 +71,7 @@ Local governments and school districts, legislation, parliaments, courts, regula
 
 **Example question:** Find a court opinion, regulation, patent or parliamentary record.
 
-**Keywords:** law, legislation, bill, parliament, congress, court, opinion, regulation, eCFR, Federal Register, recall, patent, election, campaign finance, safety, city, county, school district, special district, .gov
+**Keywords:** law, legislation, bill, parliament, congress, court, opinion, regulation, eCFR, Federal Register, recall, patent, election, campaign finance, safety, city, county, school district, special district, .gov, public school, college, university, lobbying
 
 **Task cards:** Follow state bills · Track federal rules · Read court opinions · Explore parliaments · Check product recalls · Check a European patent publication · Find a Supreme Court case by citation · Read a historical US Reports opinion · Check a Washington State bill by number · Read the history of a Washington bill · Check a US political committee’s finances · List cities, counties and school districts · …
 
@@ -83,11 +83,11 @@ Open bids, public contracts, tenders, awards, recipients, subcontractors, govern
 
 **Example question:** Find a federal contract award or public procurement notice.
 
-**Keywords:** procurement, tender, contract, award, grant, spending, recipient, buyer, notice, equipment sale, bid, solicitation, set-aside, FedRAMP, SAM.gov, subcontractor, prime contractor, UK tender, contract end date
+**Keywords:** procurement, tender, contract, award, grant, spending, recipient, buyer, notice, equipment sale, bid, solicitation, set-aside, FedRAMP, SAM.gov, subcontractor, prime contractor, UK tender, contract end date, grants, funding opportunities
 
 **Task cards:** Find public contracts · Trace federal spending · Check fleet equipment resale prices · Find a UK buyer's published contact mailbox · See which agencies cleared a cloud product · Find open US federal bids · Find FedRAMP audit firms · Find a federal contractor’s subcontractors · Rank the top federal contractors · Find open high-value UK tenders with the buyer contact · See who won UK public contracts and when they end · Read one UK tender notice and what happened to it · …
 
-**Provider examples:** `fedramp-marketplace`, `uk-find-a-tender`, `sam-gov`, `sam-opportunities`, `fleet-sales`
+**Provider examples:** `fedramp-marketplace`, `uk-find-a-tender`, `grants-gov`, `sam-gov`, `sam-opportunities`
 
 ### Jobs & careers
 
@@ -119,9 +119,9 @@ Clinical trials, healthcare providers, medical practices, hospitals and their ow
 
 **Example question:** Find a clinician's NPI record, a clinical trial or a drug label.
 
-**Keywords:** health, medical, doctor, physician, NPI, provider, clinical trial, hospital, drug, label, FDA, recall, medicine, WHO, nursing home, owner, private equity, change of ownership, medical practice, patient volume
+**Keywords:** health, medical, doctor, physician, NPI, provider, clinical trial, hospital, drug, label, FDA, recall, medicine, WHO, nursing home, owner, private equity, change of ownership, medical practice, patient volume, medical device, device maker
 
-**Task cards:** Find clinical trials · Find labels & recalls · Find healthcare providers · Compare hospital bed counts · Find health indicators · Find who owns a hospital or nursing home · Track hospitals and nursing homes that changed hands · Find which firms serve nursing homes · Find medical practices by specialty and number of doctors · See how many Medicare patients a doctor treats · List surgery centers, dialysis centers and hospitals · Compare nursing home chains by rating and fines · …
+**Task cards:** Find clinical trials · Find labels & recalls · Find healthcare providers · Compare hospital bed counts · Find health indicators · Find who owns a hospital or nursing home · Track hospitals and nursing homes that changed hands · Find which firms serve nursing homes · Find medical practices by specialty and number of doctors · See how many Medicare patients a doctor treats · Find the health record system of a clinic or hospital · List hospitals by health record system · …
 
 **Provider examples:** `clinicaltrials`, `cms-care-compare`, `cms-provider-metrics`, `cms-ownership`, `cms-hospitals`
 
@@ -179,11 +179,11 @@ Transit, flights, aircraft, lodging, public housing listings and holidays.
 
 **Example question:** Check flights or vehicles a nearby aircraft, transit vehicles, lodging or public housing.
 
-**Keywords:** transit, bus, train, flight, aircraft, travel, hotel, lodging, housing, holiday, location
+**Keywords:** transit, bus, train, flight, aircraft, travel, hotel, lodging, housing, holiday, location, store locations, chain stores, store openings, geocoding, address
 
-**Task cards:** Find public holidays · Check aircraft and weather · Check public transit · Check a housing lottery · Find accommodation in South Tyrol
+**Task cards:** Find public holidays · Check aircraft and weather · Check public transit · Check a housing lottery · Find accommodation in South Tyrol · List a chain's stores in a city or state · Count a chain's stores by state or city · See which stores a chain opened or closed · See which county, metro area and district an address is in · See which county and city a map point is in
 
-**Provider examples:** `adsb-lol`, `citybikes`, `mbta`, `nagerdate`, `aviationweather`
+**Provider examples:** `adsb-lol`, `all-the-places`, `census-geocoder`, `citybikes`, `mbta`
 
 ### News & social
 
@@ -239,7 +239,7 @@ Software packages, repositories, vulnerabilities, releases, models and AI servic
 
 **Example question:** Check a package version, vulnerability, repository or release.
 
-**Keywords:** software, package, library, version, release, repository, GitHub, vulnerability, CVE, security, Docker, model, AI
+**Keywords:** software, package, library, version, release, repository, GitHub, vulnerability, CVE, security, Docker, model, AI, WordPress, plugin, siem, software in use
 
 **Task cards:** Look up software packages · Read an npm package release · Check a Python package version · Inspect repositories · Read software release notes · Explore AI models · Check software support · Review software advisories · Find technical answers · Inspect company tech stacks · Compare model offerings · Check temporary email domains · …
 

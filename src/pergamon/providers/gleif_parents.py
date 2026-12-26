@@ -156,7 +156,12 @@ class GLEIFParents:
         if child_record is None:
             raise ResourceNotFound(f"GLEIF LEI record not found: {child_lei}")
         child = _party(child_lei, child_record)
-        relationships = as_dict(child_record.get("relationships")) or {}
+        relationships = as_dict(child_record.get("relationships"))
+        if not relationships:
+            raise UpstreamError(
+                "GLEIF sent no relationships for this record, so it is not evidence that no "
+                "parent is published"
+            )
 
         results: dict[Role, GLEIFRoleResult] = {}
         relationship_parents: dict[Role, str] = {}
@@ -238,7 +243,10 @@ class GLEIFParents:
         relationships: dict[str, JsonValue],
         source_urls: list[str],
     ) -> GLEIFRoleResult:
-        links = as_dict((as_dict(relationships.get(spec.link_key)) or {}).get("links")) or {}
+        entry = relationships.get(spec.link_key)
+        links = as_dict((as_dict(entry) or {}).get("links")) or {}
+        if entry is not None and not links:
+            raise UpstreamError(f"GLEIF {spec.link_key} could not be read")
         has_relationship = "relationship-record" in links
         has_exception = "reporting-exception" in links
         if not has_relationship and not has_exception:

@@ -1,0 +1,1741 @@
+[
+  {
+    "id": "ny-dmv-facilities",
+    "name": "New York DMV licensed facilities",
+    "publisher": "New York State Department of Motor Vehicles",
+    "homepage": "https://data.ny.gov/d/nhjr-rpi2",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "NY"
+    ],
+    "industries": {
+      "441110": {
+        "words": [
+          "new car dealers",
+          "new car dealerships",
+          "car dealers",
+          "auto dealers"
+        ],
+        "where": {
+          "business_type": "DLN"
+        }
+      },
+      "441120": {
+        "words": [
+          "used car dealers",
+          "used car dealerships",
+          "car dealers",
+          "auto dealers"
+        ],
+        "where": {
+          "business_type": "DLU"
+        }
+      },
+      "441222": {
+        "words": [
+          "boat dealers",
+          "yacht brokers"
+        ],
+        "where": {
+          "business_type": [
+            "DLB",
+            "YTB"
+          ]
+        }
+      },
+      "441227": {
+        "words": [
+          "snowmobile dealers",
+          "ATV dealers",
+          "powersports dealers"
+        ],
+        "where": {
+          "business_type": [
+            "DLS",
+            "ATV"
+          ]
+        }
+      },
+      "423110": {
+        "words": [
+          "wholesale car dealers",
+          "auto wholesalers"
+        ],
+        "where": {
+          "business_type": "DLW"
+        }
+      },
+      "423140": {
+        "words": [
+          "auto dismantlers",
+          "salvage yards",
+          "junk yards",
+          "auto recyclers"
+        ],
+        "where": {
+          "business_type": [
+            "DIS",
+            "SLP"
+          ]
+        }
+      },
+      "423930": {
+        "words": [
+          "scrap processors",
+          "scrap metal dealers",
+          "scrap yards"
+        ],
+        "where": {
+          "business_type": [
+            "SCP",
+            "SCC",
+            "MCC"
+          ]
+        }
+      },
+      "811111": {
+        "words": [
+          "auto repair shops",
+          "car repair",
+          "mechanics",
+          "auto repair"
+        ],
+        "where": {
+          "business_type": "RS"
+        }
+      },
+      "811121": {
+        "words": [
+          "auto body shops",
+          "collision repair shops",
+          "body shops"
+        ],
+        "where": {
+          "business_type": "RSB"
+        }
+      },
+      "811198": {
+        "words": [
+          "vehicle inspection stations",
+          "car inspection stations"
+        ],
+        "where": {
+          "business_type": [
+            "ISP",
+            "ISD",
+            "ISF"
+          ]
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.ny.gov",
+    "dataset": "nhjr-rpi2",
+    "key_column": [
+      "facility",
+      "business_type"
+    ],
+    "name_column": [
+      "facility_name",
+      "facility_name_overflow"
+    ],
+    "columns": {
+      "address.street": "facility_street",
+      "address.city": "facility_city",
+      "address.region": "facility_state",
+      "address.postal_code": "facility_zip_code",
+      "county": {
+        "source": [
+          "facility_county"
+        ],
+        "values": {
+          "ALBA": "Albany",
+          "ALLE": "Allegany",
+          "BRON": "Bronx",
+          "BROO": "Broome",
+          "CATT": "Cattaraugus",
+          "CAYU": "Cayuga",
+          "CHAU": "Chautauqua",
+          "CHEM": "Chemung",
+          "CHEN": "Chenango",
+          "CLIN": "Clinton",
+          "COLU": "Columbia",
+          "CORT": "Cortland",
+          "DELA": "Delaware",
+          "DUTC": "Dutchess",
+          "ERIE": "Erie",
+          "ESSE": "Essex",
+          "FRAN": "Franklin",
+          "FULT": "Fulton",
+          "GENE": "Genesee",
+          "GREE": "Greene",
+          "HAMI": "Hamilton",
+          "HERK": "Herkimer",
+          "JEFF": "Jefferson",
+          "KING": "Kings",
+          "LEWI": "Lewis",
+          "LIVI": "Livingston",
+          "MADI": "Madison",
+          "MONR": "Monroe",
+          "MONT": "Montgomery",
+          "NASS": "Nassau",
+          "NEWY": "New York",
+          "NIAG": "Niagara",
+          "ONEI": "Oneida",
+          "ONON": "Onondaga",
+          "ONTA": "Ontario",
+          "ORAN": "Orange",
+          "ORLE": "Orleans",
+          "OSWE": "Oswego",
+          "OTSE": "Otsego",
+          "PUTN": "Putnam",
+          "QUEE": "Queens",
+          "RENS": "Rensselaer",
+          "RICH": "Richmond",
+          "ROCK": "Rockland",
+          "SARA": "Saratoga",
+          "SCHE": "Schenectady",
+          "SCHO": "Schoharie",
+          "SCHU": "Schuyler",
+          "SENE": "Seneca",
+          "STEU": "Steuben",
+          "STLA": "St. Lawrence",
+          "SUFF": "Suffolk",
+          "SULL": "Sullivan",
+          "TIOG": "Tioga",
+          "TOMP": "Tompkins",
+          "ULST": "Ulster",
+          "WARR": "Warren",
+          "WASH": "Washington",
+          "WAYN": "Wayne",
+          "WEST": "Westchester",
+          "WYOM": "Wyoming",
+          "YATE": "Yates",
+          "OUTS": "Outside New York"
+        }
+      },
+      "license.number": "facility",
+      "license.type": {
+        "source": [
+          "business_type"
+        ],
+        "values": {
+          "DIA": "Drive-in Appraiser",
+          "DIS": "Dismantler",
+          "DLB": "Boat Dealer",
+          "DLN": "New Car Dealer",
+          "DLS": "Snowmobile Dealer",
+          "DLU": "Used Car Dealer",
+          "DLW": "Wholesale Dealer",
+          "ISD": "Dealer Inspection Station",
+          "ISF": "Fleet Inspection Station",
+          "ISP": "Public Inspection Station",
+          "IVC": "Itinerant Vehicle Collector",
+          "MCC": "Mobile Car Crusher",
+          "RS": "Repair Shop",
+          "RSB": "Body Repair Shop",
+          "SCC": "Scrap Collector",
+          "SCP": "Scrap Processor",
+          "SLP": "Salvage Pool",
+          "TRS": "Transporter",
+          "YTB": "Yacht Broker",
+          "ATV": "ATV Dealer",
+          "ABK": "Automobile Broker"
+        }
+      },
+      "license.issued": {
+        "source": [
+          "origional_issuance_date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "expiration_date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "facts.last_renewed": {
+        "source": [
+          "last_renewal_date"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active_until": {
+      "source": [
+        "expiration_date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "No phone, website or email. A shop with several licenses has one row for each license. A business that uses its owner's name is listed by that name.",
+    "counted": 38377,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "ct-vehicle-dealers",
+    "name": "Connecticut licensed vehicle dealers and repairers",
+    "publisher": "Connecticut Department of Motor Vehicles",
+    "homepage": "https://data.ct.gov/d/apne-w8c6",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "CT"
+    ],
+    "industries": {
+      "441110": {
+        "words": [
+          "new car dealers",
+          "new car dealerships",
+          "car dealers",
+          "auto dealers"
+        ],
+        "where": {
+          "license_type": "NEW DEALER"
+        }
+      },
+      "441120": {
+        "words": [
+          "used car dealers",
+          "used car dealerships",
+          "car dealers",
+          "auto dealers"
+        ],
+        "where": {
+          "license_type": "USED DEALER"
+        }
+      },
+      "811111": {
+        "words": [
+          "auto repair shops",
+          "car repair",
+          "mechanics",
+          "auto repair"
+        ],
+        "where": {
+          "license_type": "GENERAL REPAIRER"
+        }
+      },
+      "532112": {
+        "words": [
+          "vehicle leasing companies",
+          "car leasing"
+        ],
+        "where": {
+          "license_type": "LEASING LICENSE"
+        }
+      },
+      "423140": {
+        "words": [
+          "auto recyclers",
+          "salvage yards",
+          "junk yards",
+          "auto dismantlers"
+        ],
+        "where": {
+          "license_type": "RECYCLER"
+        }
+      },
+      "336110": {
+        "words": [
+          "vehicle manufacturers"
+        ],
+        "where": {
+          "license_type": "MANUFACTURER LICENSE"
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.ct.gov",
+    "dataset": "apne-w8c6",
+    "key_column": [
+      "license_num",
+      "business_name"
+    ],
+    "name_column": "business_name",
+    "columns": {
+      "address.street": "business_address",
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": "zip_code",
+      "license.number": "license_num",
+      "license.type": "license_type",
+      "license.expires": "license_expiration",
+      "facts.name_kind": {
+        "source": [
+          "dba_indicator"
+        ],
+        "values": {
+          "DBA": "trade name"
+        }
+      },
+      "facts.note": "note"
+    },
+    "active_until": "license_expiration",
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "license": "Public Domain",
+    "limits": "No phone, website or email. A trade name is a row of its own with the same license number, and name_kind says so. A small dealer may be listed by the name of the owner.",
+    "counted": 5290,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "us-transit-agencies",
+    "name": "Public transit agencies in the United States",
+    "publisher": "Federal Transit Administration",
+    "homepage": "https://data.transportation.gov/d/ccvf-fykn",
+    "kind": "government",
+    "country": "US",
+    "industries": {
+      "4851": {
+        "words": [
+          "transit agencies",
+          "public transit systems",
+          "city bus systems",
+          "bus operators",
+          "paratransit providers"
+        ]
+      },
+      "485210": {
+        "words": [
+          "intercity bus companies",
+          "long distance bus lines"
+        ],
+        "where": {
+          "subrecipient_type": "Intercity Bus"
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.transportation.gov",
+    "dataset": "ccvf-fykn",
+    "key_column": "ntd_id",
+    "name_column": "agency_name",
+    "trade_name_column": "doing_business_as",
+    "columns": {
+      "website": "url",
+      "address.street": "address_line_1",
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": "zip_code",
+      "license.number": "ntd_id",
+      "size.vehicles": "total_voms",
+      "facts.organization": "organization_type",
+      "facts.report": "reporter_type"
+    },
+    "active": [
+      {
+        "column": "reporter_type",
+        "op": "in",
+        "value": [
+          "Full Reporter",
+          "Reduced Reporter",
+          "Rural Reporter",
+          "Reduced Asset Reporter"
+        ]
+      }
+    ],
+    "always": [
+      "name",
+      "city",
+      "street"
+    ],
+    "license": "Public Domain U.S. Government",
+    "limits": "Agencies that filed a federal report for 2024. An agency may have closed or changed its name since. No phone. Vehicles are the most run at one time, and are blank for some. Some rows are towns, tribes and charities that run a few vans. A bus line that reports in several states has a row for each, with the same ID. State offices that only pass on money are left out.",
+    "counted": 2814,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "us-dot-building-contractors",
+    "name": "US building contractors with a DOT number",
+    "publisher": "Federal Motor Carrier Safety Administration",
+    "homepage": "https://data.transportation.gov/d/kjg3-diqy",
+    "kind": "government",
+    "country": "US",
+    "industries": {
+      "238160": {
+        "words": [
+          "roofing contractors",
+          "roofers"
+        ],
+        "where": {
+          "legal_name": [
+            "*ROOFING*"
+          ]
+        }
+      },
+      "238220": {
+        "words": [
+          "plumbing contractors",
+          "plumbers"
+        ],
+        "where": {
+          "legal_name": [
+            "*PLUMBING*"
+          ]
+        }
+      },
+      "238210": {
+        "words": [
+          "electrical contractors",
+          "electricians"
+        ],
+        "where": {
+          "legal_name": [
+            "*ELECTRICAL CONTRACT*",
+            "*ELECTRICAL SERV*",
+            "*ELECTRIC CO*"
+          ]
+        }
+      },
+      "238110": {
+        "words": [
+          "concrete contractors"
+        ],
+        "where": {
+          "legal_name": [
+            "*CONCRETE*"
+          ]
+        }
+      },
+      "238140": {
+        "words": [
+          "masonry contractors",
+          "masons"
+        ],
+        "where": {
+          "legal_name": [
+            "*MASONRY*"
+          ]
+        }
+      },
+      "238120": {
+        "words": [
+          "steel erectors"
+        ],
+        "where": {
+          "legal_name": [
+            "*STEEL ERECT*",
+            "*IRON WORKS*",
+            "*IRONWORKS*"
+          ]
+        }
+      },
+      "238150": {
+        "words": [
+          "glass companies",
+          "glaziers"
+        ],
+        "where": {
+          "legal_name": [
+            "*GLASS CO*",
+            "*GLASS LLC*",
+            "*GLASS INC*",
+            "*GLASS &*",
+            "*AUTO GLASS*"
+          ]
+        }
+      },
+      "238310": {
+        "words": [
+          "drywall contractors",
+          "insulation contractors"
+        ],
+        "where": {
+          "legal_name": [
+            "*DRYWALL*",
+            "*INSULATION*"
+          ]
+        }
+      },
+      "238320": {
+        "words": [
+          "painting contractors",
+          "painters"
+        ],
+        "where": {
+          "legal_name": [
+            "*PAINTING*"
+          ]
+        }
+      },
+      "238330": {
+        "words": [
+          "flooring contractors",
+          "flooring installers"
+        ],
+        "where": {
+          "legal_name": [
+            "*FLOORING*"
+          ]
+        }
+      },
+      "238340": {
+        "words": [
+          "tile contractors"
+        ],
+        "where": {
+          "legal_name": [
+            "* TILE*"
+          ]
+        }
+      },
+      "238390": {
+        "words": [
+          "waterproofing contractors"
+        ],
+        "where": {
+          "legal_name": [
+            "*WATERPROOFING*"
+          ]
+        }
+      },
+      "238290": {
+        "words": [
+          "garage door companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*GARAGE DOOR*",
+            "*OVERHEAD DOOR*"
+          ]
+        }
+      },
+      "238910": {
+        "words": [
+          "excavation contractors",
+          "excavators"
+        ],
+        "where": {
+          "legal_name": [
+            "*EXCAVAT*"
+          ]
+        }
+      },
+      "237110": {
+        "words": [
+          "well drillers",
+          "water well drillers"
+        ],
+        "where": {
+          "legal_name": [
+            "*WELL DRILLING*",
+            "*DRILLING*"
+          ]
+        }
+      },
+      "237310": {
+        "words": [
+          "paving contractors",
+          "asphalt contractors"
+        ],
+        "where": {
+          "legal_name": [
+            "*PAVING*",
+            "*ASPHALT*"
+          ]
+        }
+      },
+      "238990": {
+        "words": [
+          "fence contractors"
+        ],
+        "where": {
+          "legal_name": [
+            "* FENCE*",
+            "*FENCING*"
+          ]
+        }
+      },
+      "561730": {
+        "words": [
+          "landscapers",
+          "landscaping companies",
+          "lawn care companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*LANDSCAP*",
+            "*LAWN CARE*"
+          ]
+        }
+      },
+      "238190": {
+        "words": [
+          "welding companies",
+          "welding shops"
+        ],
+        "where": {
+          "legal_name": [
+            "*WELDING*"
+          ]
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.transportation.gov",
+    "dataset": "kjg3-diqy",
+    "key_column": "dot_number",
+    "name_column": "legal_name",
+    "only_trades": true,
+    "trade_name_column": "dba_name",
+    "columns": {
+      "phone": "telephone",
+      "email": "email_address",
+      "address.street": "phy_street",
+      "address.city": "phy_city",
+      "address.region": "phy_state",
+      "address.postal_code": "phy_zip",
+      "size.trucks": "nbr_power_unit",
+      "size.drivers": "driver_total"
+    },
+    "limits": "Only firms that registered trucks with the US DOT and updated the entry since 2024. The trade comes from words in the legal name, so firms without such a word are missing and a few names mislead, such as earth movers under movers. Truck and driver counts are the firm's own. An address can be the owner's home. A question without a state takes about 30 seconds.",
+    "active_words": {
+      "mcs150_date": [
+        "*-24",
+        "*-25",
+        "*-26",
+        "*-27",
+        "*-28"
+      ]
+    }
+  },
+  {
+    "id": "us-dot-specialty-and-site-services",
+    "name": "US specialty contractors and site services with a DOT number",
+    "publisher": "Federal Motor Carrier Safety Administration",
+    "homepage": "https://data.transportation.gov/d/kjg3-diqy",
+    "kind": "government",
+    "country": "US",
+    "industries": {
+      "238220": {
+        "words": [
+          "HVAC contractors",
+          "heating and air conditioning contractors"
+        ],
+        "where": {
+          "legal_name": [
+            "*HVAC*",
+            "*HEATING*",
+            "*AIR CONDITIONING*"
+          ]
+        }
+      },
+      "238110": {
+        "words": [
+          "foundation repair contractors"
+        ],
+        "where": {
+          "legal_name": [
+            "*FOUNDATION REPAIR*"
+          ]
+        }
+      },
+      "238290": {
+        "words": [
+          "elevator companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*ELEVATOR CO*",
+            "*ELEVATOR SERV*",
+            "*ELEVATOR LLC*",
+            "*ELEVATOR INC*"
+          ]
+        }
+      },
+      "238910": {
+        "words": [
+          "demolition contractors"
+        ],
+        "where": {
+          "legal_name": [
+            "*DEMOLITION*"
+          ]
+        }
+      },
+      "238990": {
+        "words": [
+          "swimming pool contractors",
+          "pool builders"
+        ],
+        "where": {
+          "legal_name": [
+            "* POOLS*"
+          ]
+        }
+      },
+      "238210": {
+        "words": [
+          "solar installers"
+        ],
+        "where": {
+          "legal_name": [
+            "* SOLAR*",
+            "*SOLAR *"
+          ]
+        }
+      },
+      "561730": {
+        "words": [
+          "tree service companies",
+          "tree services"
+        ],
+        "where": {
+          "legal_name": [
+            "*TREE SERVICE*",
+            "*TREE CARE*"
+          ]
+        }
+      },
+      "561710": {
+        "words": [
+          "pest control companies",
+          "exterminators"
+        ],
+        "where": {
+          "legal_name": [
+            "*PEST CONTROL*",
+            "*EXTERMINAT*"
+          ]
+        }
+      },
+      "561720": {
+        "words": [
+          "cleaning companies",
+          "janitorial companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*JANITORIAL*",
+            "*CLEANING*"
+          ]
+        }
+      },
+      "561790": {
+        "words": [
+          "pressure washing companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*PRESSURE WASH*"
+          ]
+        }
+      },
+      "562991": {
+        "words": [
+          "septic companies",
+          "septic pumpers"
+        ],
+        "where": {
+          "legal_name": [
+            "*SEPTIC*"
+          ]
+        }
+      },
+      "562111": {
+        "words": [
+          "roll-off companies",
+          "dumpster rental companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*ROLL OFF*",
+            "*ROLL-OFF*",
+            "*ROLLOFF*",
+            "*DUMPSTER*"
+          ]
+        }
+      },
+      "562119": {
+        "words": [
+          "junk removal companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*JUNK REMOVAL*",
+            "*JUNK HAUL*"
+          ]
+        }
+      },
+      "562910": {
+        "words": [
+          "asbestos contractors",
+          "abatement contractors"
+        ],
+        "where": {
+          "legal_name": [
+            "*ASBESTOS*",
+            "*ABATEMENT*"
+          ]
+        }
+      },
+      "562920": {
+        "words": [
+          "recycling companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*RECYCLING*"
+          ]
+        }
+      },
+      "457210": {
+        "words": [
+          "propane companies",
+          "propane dealers"
+        ],
+        "where": {
+          "legal_name": [
+            "*PROPANE*"
+          ]
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.transportation.gov",
+    "dataset": "kjg3-diqy",
+    "key_column": "dot_number",
+    "name_column": "legal_name",
+    "only_trades": true,
+    "trade_name_column": "dba_name",
+    "columns": {
+      "phone": "telephone",
+      "email": "email_address",
+      "address.street": "phy_street",
+      "address.city": "phy_city",
+      "address.region": "phy_state",
+      "address.postal_code": "phy_zip",
+      "size.trucks": "nbr_power_unit",
+      "size.drivers": "driver_total"
+    },
+    "limits": "Only firms that registered trucks with the US DOT and updated the entry since 2024. The trade comes from words in the legal name, so firms without such a word are missing and a few names mislead, such as earth movers under movers. Truck and driver counts are the firm's own. An address can be the owner's home. A question without a state takes about 30 seconds.",
+    "active_words": {
+      "mcs150_date": [
+        "*-24",
+        "*-25",
+        "*-26",
+        "*-27",
+        "*-28"
+      ]
+    }
+  },
+  {
+    "id": "us-dot-transport-shops-and-suppliers",
+    "name": "US transport firms, shops and suppliers with a DOT number",
+    "publisher": "Federal Motor Carrier Safety Administration",
+    "homepage": "https://data.transportation.gov/d/kjg3-diqy",
+    "kind": "government",
+    "country": "US",
+    "industries": {
+      "238990": {
+        "words": [
+          "crane companies",
+          "crane rental companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*CRANE SERV*",
+            "*CRANE RENT*",
+            "*CRANE &*",
+            "*CRANES*"
+          ]
+        }
+      },
+      "23899": {
+        "words": [
+          "scaffolding companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*SCAFFOLD*"
+          ]
+        }
+      },
+      "238220": {
+        "words": [
+          "fire sprinkler contractors",
+          "fire protection contractors"
+        ],
+        "where": {
+          "legal_name": [
+            "*FIRE PROTECTION*",
+            "*FIRE SPRINKLER*"
+          ]
+        }
+      },
+      "562991": {
+        "words": [
+          "portable toilet companies",
+          "portable restroom companies",
+          "portable toilet rental companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*PORTABLE TOILET*",
+            "*PORTA POTT*",
+            "*PORTABLE RESTROOM*",
+            "*PORTA JOHN*"
+          ]
+        }
+      },
+      "423930": {
+        "words": [
+          "scrap metal dealers",
+          "scrap yards"
+        ],
+        "where": {
+          "legal_name": [
+            "*SCRAP METAL*",
+            "*SCRAP IRON*"
+          ]
+        }
+      },
+      "484210": {
+        "words": [
+          "moving companies",
+          "movers"
+        ],
+        "where": {
+          "legal_name": [
+            "* MOVERS*",
+            "*MOVING & STORAGE*",
+            "*MOVING AND STORAGE*"
+          ]
+        }
+      },
+      "488410": {
+        "words": [
+          "towing companies",
+          "tow truck companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*TOWING*"
+          ]
+        }
+      },
+      "492110": {
+        "words": [
+          "courier companies",
+          "couriers"
+        ],
+        "where": {
+          "legal_name": [
+            "*COURIER*"
+          ]
+        }
+      },
+      "4841": {
+        "words": [
+          "hotshot trucking companies",
+          "hot shot carriers"
+        ],
+        "where": {
+          "legal_name": [
+            "*HOTSHOT*",
+            "*HOT SHOT*"
+          ]
+        }
+      },
+      "485510": {
+        "words": [
+          "charter bus companies",
+          "bus companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*BUS LINES*",
+            "*CHARTER BUS*",
+            "*BUS CHARTER*",
+            "*COACH LINES*"
+          ]
+        }
+      },
+      "485320": {
+        "words": [
+          "limousine companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*LIMOUSINE*",
+            "*LIMO *"
+          ]
+        }
+      },
+      "811310": {
+        "words": [
+          "heavy truck repair shops",
+          "diesel repair shops",
+          "trailer repair shops"
+        ],
+        "where": {
+          "legal_name": [
+            "*TRUCK REPAIR*",
+            "*DIESEL REPAIR*",
+            "*DIESEL SERVICE*",
+            "*TRAILER REPAIR*"
+          ]
+        }
+      },
+      "332710": {
+        "words": [
+          "machine shops"
+        ],
+        "where": {
+          "legal_name": [
+            "*MACHINE SHOP*",
+            "*MACHINE WORKS*",
+            "*MACHINING*"
+          ]
+        }
+      },
+      "337110": {
+        "words": [
+          "cabinet makers",
+          "cabinet shops"
+        ],
+        "where": {
+          "legal_name": [
+            "*CABINET*"
+          ]
+        }
+      },
+      "337212": {
+        "words": [
+          "millwork companies",
+          "custom millwork shops"
+        ],
+        "where": {
+          "legal_name": [
+            "*MILLWORK*",
+            "*CASEWORK*"
+          ]
+        }
+      },
+      "339950": {
+        "words": [
+          "sign companies",
+          "sign makers"
+        ],
+        "where": {
+          "legal_name": [
+            "* SIGNS*",
+            "* SIGN CO*"
+          ]
+        }
+      },
+      "423310": {
+        "words": [
+          "lumber companies",
+          "lumber yards"
+        ],
+        "where": {
+          "legal_name": [
+            "*LUMBER*"
+          ]
+        }
+      },
+      "444240": {
+        "words": [
+          "nurseries",
+          "garden centers"
+        ],
+        "where": {
+          "legal_name": [
+            "*NURSERY*",
+            "*NURSERIES*"
+          ]
+        }
+      },
+      "457210": {
+        "words": [
+          "heating oil companies",
+          "fuel delivery companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*FUEL OIL*",
+            "* OIL CO*",
+            "*HEATING OIL*"
+          ]
+        }
+      },
+      "532289": {
+        "words": [
+          "party rental companies",
+          "tent rental companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*PARTY RENTAL*",
+            "*TENT RENTAL*",
+            "*EVENT RENTAL*"
+          ]
+        }
+      },
+      "532412": {
+        "words": [
+          "equipment rental companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*EQUIPMENT RENTAL*"
+          ]
+        }
+      },
+      "722320": {
+        "words": [
+          "caterers",
+          "catering companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*CATERING*"
+          ]
+        }
+      },
+      "312120": {
+        "words": [
+          "breweries"
+        ],
+        "where": {
+          "legal_name": [
+            "*BREWING*",
+            "*BREWERY*"
+          ]
+        }
+      },
+      "111": {
+        "words": [
+          "farms"
+        ],
+        "where": {
+          "legal_name": [
+            "* FARMS*"
+          ]
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.transportation.gov",
+    "dataset": "kjg3-diqy",
+    "key_column": "dot_number",
+    "name_column": "legal_name",
+    "only_trades": true,
+    "trade_name_column": "dba_name",
+    "columns": {
+      "phone": "telephone",
+      "email": "email_address",
+      "address.street": "phy_street",
+      "address.city": "phy_city",
+      "address.region": "phy_state",
+      "address.postal_code": "phy_zip",
+      "size.trucks": "nbr_power_unit",
+      "size.drivers": "driver_total"
+    },
+    "limits": "Only firms that registered trucks with the US DOT and updated the entry since 2024. The trade comes from words in the legal name, so firms without such a word are missing and a few names mislead, such as earth movers under movers. Truck and driver counts are the firm's own. An address can be the owner's home. A question without a state takes about 30 seconds.",
+    "active_words": {
+      "mcs150_date": [
+        "*-24",
+        "*-25",
+        "*-26",
+        "*-27",
+        "*-28"
+      ]
+    }
+  },
+  {
+    "id": "us-dot-home-and-vehicle-services",
+    "name": "US builders, home services and car shops with a DOT number",
+    "publisher": "Federal Motor Carrier Safety Administration",
+    "homepage": "https://data.transportation.gov/d/kjg3-diqy",
+    "kind": "government",
+    "country": "US",
+    "industries": {
+      "236115": {
+        "words": [
+          "home builders",
+          "custom home builders"
+        ],
+        "where": {
+          "legal_name": [
+            "*HOME BUILDER*",
+            "*HOMEBUILDERS*",
+            "*CUSTOM HOMES*"
+          ]
+        }
+      },
+      "236118": {
+        "words": [
+          "remodelers",
+          "home remodeling contractors",
+          "renovation companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*REMODEL*",
+            "*RENOVATION*"
+          ]
+        }
+      },
+      "236220": {
+        "words": [
+          "general contractors"
+        ],
+        "where": {
+          "legal_name": [
+            "*GENERAL CONTRACT*"
+          ]
+        }
+      },
+      "541350": {
+        "words": [
+          "home inspectors",
+          "home inspection companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*HOME INSPECT*"
+          ]
+        }
+      },
+      "561790": {
+        "words": [
+          "pool service companies",
+          "pool cleaning companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*POOL SERVICE*",
+            "*POOL CARE*",
+            "*POOL CLEAN*"
+          ]
+        }
+      },
+      "561730": {
+        "words": [
+          "irrigation contractors",
+          "lawn sprinkler contractors"
+        ],
+        "where": {
+          "legal_name": [
+            "*IRRIGATION*",
+            "*LAWN SPRINKLER*"
+          ]
+        }
+      },
+      "562910": {
+        "words": [
+          "restoration companies",
+          "water damage restoration companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*CLEANING & RESTORATION*",
+            "*CLEANING AND RESTORATION*",
+            "*WATER DAMAGE*",
+            "*DISASTER RESTORATION*",
+            "*SERVPRO*"
+          ]
+        }
+      },
+      "531130": {
+        "words": [
+          "self storage companies",
+          "self storage"
+        ],
+        "where": {
+          "legal_name": [
+            "*SELF STORAGE*",
+            "*MINI STORAGE*"
+          ]
+        }
+      },
+      "561622": {
+        "words": [
+          "locksmiths"
+        ],
+        "where": {
+          "legal_name": [
+            "*LOCKSMITH*",
+            "*LOCK & KEY*"
+          ]
+        }
+      },
+      "561621": {
+        "words": [
+          "security alarm companies",
+          "fire alarm companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*SECURITY SYSTEM*",
+            "*SECURITY ALARM*",
+            "*FIRE ALARM*",
+            "*ALARM SYSTEMS*"
+          ]
+        }
+      },
+      "238170": {
+        "words": [
+          "gutter installers",
+          "siding contractors"
+        ],
+        "where": {
+          "legal_name": [
+            "*GUTTER*",
+            "*SIDING*"
+          ]
+        }
+      },
+      "238350": {
+        "words": [
+          "carpenters",
+          "carpentry contractors"
+        ],
+        "where": {
+          "legal_name": [
+            "*CARPENTRY*"
+          ]
+        }
+      },
+      "561720": {
+        "words": [
+          "window cleaning companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*WINDOW CLEAN*"
+          ]
+        }
+      },
+      "561740": {
+        "words": [
+          "carpet cleaning companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*CARPET CLEAN*"
+          ]
+        }
+      },
+      "327991": {
+        "words": [
+          "countertop companies",
+          "granite countertop companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*COUNTERTOP*",
+            "*GRANITE & MARBLE*",
+            "*GRANITE AND MARBLE*",
+            "*MARBLE & GRANITE*",
+            "*MARBLE AND GRANITE*"
+          ]
+        }
+      },
+      "314910": {
+        "words": [
+          "awning companies"
+        ],
+        "where": {
+          "legal_name": [
+            "* AWNING*"
+          ]
+        }
+      },
+      "541370": {
+        "words": [
+          "land surveyors",
+          "surveying companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*SURVEYING*"
+          ]
+        }
+      },
+      "811121": {
+        "words": [
+          "auto body shops",
+          "collision repair shops"
+        ],
+        "where": {
+          "legal_name": [
+            "*BODY SHOP*",
+            "*COLLISION*"
+          ]
+        }
+      },
+      "811111": {
+        "words": [
+          "auto repair shops"
+        ],
+        "where": {
+          "legal_name": [
+            "*AUTO REPAIR*",
+            "*AUTOMOTIVE REPAIR*"
+          ]
+        }
+      },
+      "811192": {
+        "words": [
+          "car washes"
+        ],
+        "where": {
+          "legal_name": [
+            "*CAR WASH*"
+          ]
+        }
+      },
+      "441340": {
+        "words": [
+          "tire shops",
+          "tire dealers"
+        ],
+        "where": {
+          "legal_name": [
+            "* TIRE*"
+          ]
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.transportation.gov",
+    "dataset": "kjg3-diqy",
+    "key_column": "dot_number",
+    "name_column": "legal_name",
+    "only_trades": true,
+    "trade_name_column": "dba_name",
+    "columns": {
+      "phone": "telephone",
+      "email": "email_address",
+      "address.street": "phy_street",
+      "address.city": "phy_city",
+      "address.region": "phy_state",
+      "address.postal_code": "phy_zip",
+      "size.trucks": "nbr_power_unit",
+      "size.drivers": "driver_total"
+    },
+    "limits": "Only firms that registered trucks with the US DOT and updated the entry since 2024. The trade comes from words in the legal name, so firms without such a word are missing. The words were checked on Texas sales tax permits, not on this table, and some names mislead. Truck and driver counts are the firm's own. An address can be the owner's home. A question without a state takes about 30 seconds.",
+    "active_words": {
+      "mcs150_date": [
+        "*-24",
+        "*-25",
+        "*-26",
+        "*-27",
+        "*-28"
+      ]
+    },
+    "not_words": {
+      "legal_name": [
+        "*BUILDERS ASSOC*",
+        "*IRRIGATION DIST*"
+      ]
+    }
+  },
+  {
+    "id": "us-dot-materials-food-and-waste",
+    "name": "US material, food, waste and other firms with a DOT number",
+    "publisher": "Federal Motor Carrier Safety Administration",
+    "homepage": "https://data.transportation.gov/d/kjg3-diqy",
+    "kind": "government",
+    "country": "US",
+    "industries": {
+      "327320": {
+        "words": [
+          "ready mix concrete companies",
+          "concrete suppliers"
+        ],
+        "where": {
+          "legal_name": [
+            "*READY MIX*",
+            "*READY-MIX*",
+            "*REDI-MIX*"
+          ]
+        }
+      },
+      "212321": {
+        "words": [
+          "sand and gravel companies",
+          "sand and gravel pits"
+        ],
+        "where": {
+          "legal_name": [
+            "*SAND & GRAVEL*",
+            "*SAND AND GRAVEL*"
+          ]
+        }
+      },
+      "238110": {
+        "words": [
+          "concrete pumping companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*CONCRETE PUMPING*"
+          ]
+        }
+      },
+      "213112": {
+        "words": [
+          "oilfield service companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*OILFIELD SERV*",
+            "*OIL FIELD SERV*"
+          ]
+        }
+      },
+      "562111": {
+        "words": [
+          "trash haulers",
+          "garbage collection companies",
+          "waste haulers"
+        ],
+        "where": {
+          "legal_name": [
+            "*DISPOSAL*",
+            "*SANITATION*"
+          ]
+        }
+      },
+      "484220": {
+        "words": [
+          "auto transport companies",
+          "car haulers"
+        ],
+        "where": {
+          "legal_name": [
+            "*AUTO TRANSPORT*"
+          ]
+        }
+      },
+      "424480": {
+        "words": [
+          "produce distributors",
+          "produce companies"
+        ],
+        "where": {
+          "legal_name": [
+            "* PRODUCE *",
+            "* PRODUCE$"
+          ]
+        }
+      },
+      "311811": {
+        "words": [
+          "bakeries"
+        ],
+        "where": {
+          "legal_name": [
+            "*BAKERY*"
+          ]
+        }
+      },
+      "312130": {
+        "words": [
+          "wineries"
+        ],
+        "where": {
+          "legal_name": [
+            "*WINERY*"
+          ]
+        }
+      },
+      "444240": {
+        "words": [
+          "feed stores",
+          "farm supply stores"
+        ],
+        "where": {
+          "legal_name": [
+            "*FEED & *"
+          ]
+        }
+      },
+      "445132": {
+        "words": [
+          "vending machine companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*VENDING*"
+          ]
+        }
+      },
+      "532490": {
+        "words": [
+          "audio visual companies",
+          "audio visual rental companies"
+        ],
+        "where": {
+          "legal_name": [
+            "*AUDIO VISUAL*"
+          ]
+        }
+      },
+      "323111": {
+        "words": [
+          "printing companies",
+          "print shops"
+        ],
+        "where": {
+          "legal_name": [
+            "*PRINTING*"
+          ]
+        }
+      },
+      "812210": {
+        "words": [
+          "funeral homes"
+        ],
+        "where": {
+          "legal_name": [
+            "*FUNERAL HOME*"
+          ]
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.transportation.gov",
+    "dataset": "kjg3-diqy",
+    "key_column": "dot_number",
+    "name_column": "legal_name",
+    "only_trades": true,
+    "trade_name_column": "dba_name",
+    "columns": {
+      "phone": "telephone",
+      "email": "email_address",
+      "address.street": "phy_street",
+      "address.city": "phy_city",
+      "address.region": "phy_state",
+      "address.postal_code": "phy_zip",
+      "size.trucks": "nbr_power_unit",
+      "size.drivers": "driver_total"
+    },
+    "limits": "Only firms that registered trucks with the US DOT and updated the entry since 2024. The trade comes from words in the legal name, so firms without such a word are missing. The words were checked on Texas sales tax permits, not on this table, and some names mislead. Truck and driver counts are the firm's own. An address can be the owner's home. A question without a state takes about 30 seconds.",
+    "active_words": {
+      "mcs150_date": [
+        "*-24",
+        "*-25",
+        "*-26",
+        "*-27",
+        "*-28"
+      ]
+    }
+  }
+]

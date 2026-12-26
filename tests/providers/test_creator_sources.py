@@ -311,3 +311,40 @@ def test_build_adapters_registers_both_providers(settings) -> None:
     assert {adapter.provider_id for adapter in adapters} == {"bluesky", "steam-reviews"}
     for adapter in adapters:
         assert adapter.describe().license and adapter.describe().homepage.startswith("https://")
+
+
+async def test_bluesky_changed_actors_raise_and_no_actors_stay_empty(settings) -> None:
+    def ask(actors, profiles=()):
+        def handler(request: httpx.Request) -> httpx.Response:
+            if "getProfiles" in request.url.path:
+                return httpx.Response(200, json={"profiles": list(profiles)})
+            return httpx.Response(200, json={"actors": actors})
+
+        return call_adapter(
+            _one(settings, handler, "bluesky"), "profiles.search", {"query": "indie games"}
+        )
+
+    with pytest.raises(UpstreamError, match="not evidence"):
+        await ask([{"id": "did:plc:a"}])
+    with pytest.raises(UpstreamError, match="not evidence"):
+        await ask([{"did": "did:plc:a"}], [{"did": "did:plc:a", "name": "a"}])
+    assert (await ask([])).data["count"] == 0
+
+
+async def test_steam_changed_answer_raises_and_zero_reviews_stay_empty(settings) -> None:
+    def ask(body):
+        adapter = _one(
+            settings, lambda request: httpx.Response(200, json={"response": body}), "steam-reviews"
+        )
+        return call_adapter(adapter, "reviews.app", {"app_id": 620})
+
+    for body in (
+        {"summary": {"total": 5}},
+        {"query_summary": {"count": 5}, "reviews": []},
+        {"reviews": [{"id": "1"}]},
+    ):
+        with pytest.raises(UpstreamError, match="not evidence"):
+            await ask(body)
+    zero = {"total_reviews": 0, "total_positive": 0, "total_negative": 0}
+    result = await ask({"query_summary": zero, "reviews": []})
+    assert result.data["count"] == 0 and result.data["summary"]["total_reviews"] == 0

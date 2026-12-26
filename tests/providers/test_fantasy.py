@@ -144,3 +144,12 @@ def test_only_documented_leagues_and_bounded_weeks() -> None:
         WeeklyMatchupsOptions.model_validate({"week": 19})
     with pytest.raises(ValidationError):
         WeeklyMatchupsOptions.model_validate({"week": 1, "user": "x"})
+
+
+async def test_changed_matchups_raise_and_no_matchups_are_not_found(settings) -> None:
+    options = {"league_id": LEAGUE_ID, "week": 3}
+    with pytest.raises(UpstreamError, match="readable roster"):
+        changed = adapter(settings, [], matchups=[{"team": 1, "score": 9.0}])
+        await call_adapter(changed, "leagues.weekly_matchups", options)
+    with pytest.raises(ResourceNotFound):
+        await call_adapter(adapter(settings, [], matchups=[]), "leagues.weekly_matchups", options)

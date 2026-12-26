@@ -1,0 +1,7065 @@
+[
+  {
+    "id": "fl-construction-contractors",
+    "name": "Florida contractors licensed by the Construction Industry Licensing Board",
+    "publisher": "Florida Department of Business and Professional Regulation",
+    "homepage": "https://www2.myfloridalicense.com/construction-industry/public-records/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "236220": {
+        "words": [
+          "general contractors",
+          "building contractors",
+          "commercial builders"
+        ],
+        "where": {
+          "type": [
+            "CGC",
+            "RG",
+            "CBC",
+            "RB"
+          ]
+        }
+      },
+      "236115": {
+        "words": [
+          "home builders",
+          "residential contractors"
+        ],
+        "where": {
+          "type": [
+            "CRC",
+            "RR"
+          ]
+        }
+      },
+      "238160": {
+        "words": [
+          "roofing contractors",
+          "roofers"
+        ],
+        "where": {
+          "type": [
+            "CCC",
+            "RC"
+          ]
+        }
+      },
+      "238220": {
+        "words": [
+          "HVAC contractors",
+          "air conditioning contractors",
+          "plumbers",
+          "plumbing contractors",
+          "mechanical contractors"
+        ],
+        "where": {
+          "type": [
+            "CAC",
+            "RA",
+            "CMC",
+            "RM",
+            "CFC",
+            "RF"
+          ]
+        }
+      },
+      "238990": {
+        "words": [
+          "swimming pool contractors",
+          "pool builders",
+          "pool service companies"
+        ],
+        "where": {
+          "type": [
+            "CPC",
+            "RP"
+          ]
+        }
+      },
+      "237110": {
+        "words": [
+          "underground utility contractors",
+          "excavation contractors"
+        ],
+        "where": {
+          "type": [
+            "CUC",
+            "RU"
+          ]
+        }
+      },
+      "238210": {
+        "words": [
+          "solar contractors",
+          "solar installers"
+        ],
+        "where": {
+          "type": [
+            "CVC",
+            "RV"
+          ]
+        }
+      },
+      "238390": {
+        "words": [
+          "sheet metal contractors"
+        ],
+        "where": {
+          "type": [
+            "CSC",
+            "RS"
+          ]
+        }
+      },
+      "238150": {
+        "words": [
+          "glass contractors",
+          "glaziers"
+        ],
+        "where": {
+          "class": "GLZ"
+        }
+      },
+      "238310": {
+        "words": [
+          "drywall contractors"
+        ],
+        "where": {
+          "class": [
+            "CKC",
+            "DRWL",
+            "PLL"
+          ]
+        }
+      },
+      "238120": {
+        "words": [
+          "structural steel contractors"
+        ],
+        "where": {
+          "class": "STS"
+        }
+      },
+      "238190": {
+        "words": [
+          "screen enclosure contractors",
+          "aluminum structure contractors"
+        ],
+        "where": {
+          "class": [
+            "SAS",
+            "CSS",
+            "STRC"
+          ]
+        }
+      },
+      "238350": {
+        "words": [
+          "window and door installers"
+        ],
+        "where": {
+          "class": "WDI"
+        }
+      },
+      "238290": {
+        "words": [
+          "garage door companies"
+        ],
+        "where": {
+          "class": "GD"
+        }
+      },
+      "561730": {
+        "words": [
+          "irrigation contractors",
+          "sprinkler system installers"
+        ],
+        "where": {
+          "class": "IS"
+        }
+      },
+      "237990": {
+        "words": [
+          "marine contractors",
+          "dock builders",
+          "seawall contractors"
+        ],
+        "where": {
+          "class": [
+            "MRN",
+            "MBD",
+            "MDW",
+            "MPD",
+            "MSW"
+          ]
+        }
+      },
+      "238910": {
+        "words": [
+          "demolition contractors"
+        ],
+        "where": {
+          "class": "DEM"
+        }
+      },
+      "238140": {
+        "words": [
+          "masonry contractors"
+        ],
+        "where": {
+          "class": "SM"
+        }
+      },
+      "238130": {
+        "words": [
+          "framing contractors",
+          "structural carpentry contractors"
+        ],
+        "where": {
+          "class": "SCY"
+        }
+      },
+      "237130": {
+        "words": [
+          "tower contractors"
+        ],
+        "where": {
+          "class": "TWR"
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www2.myfloridalicense.com/sto/file_download/extracts/CONSTRUCTIONLICENSE_1.csv",
+    "header": [
+      "board",
+      "type",
+      "name",
+      "dba",
+      "class",
+      "address_1",
+      "address_2",
+      "address_3",
+      "city",
+      "state",
+      "zip",
+      "county",
+      "number",
+      "primary_status",
+      "secondary_status",
+      "first_licensed",
+      "effective",
+      "expires",
+      "blank",
+      "renewal_period",
+      "license",
+      "extra"
+    ],
+    "key_column": "license",
+    "name_column": "dba",
+    "columns": {
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": {
+        "source": [
+          "zip"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "county"
+        ],
+        "pattern": "^(1[1-9]|[2-6][0-9]|7[0-7])$",
+        "values": {
+          "11": "Alachua",
+          "12": "Baker",
+          "13": "Bay",
+          "14": "Bradford",
+          "15": "Brevard",
+          "16": "Broward",
+          "17": "Calhoun",
+          "18": "Charlotte",
+          "19": "Citrus",
+          "20": "Clay",
+          "21": "Collier",
+          "22": "Columbia",
+          "23": "Miami-Dade",
+          "24": "DeSoto",
+          "25": "Dixie",
+          "26": "Duval",
+          "27": "Escambia",
+          "28": "Flagler",
+          "29": "Franklin",
+          "30": "Gadsden",
+          "31": "Gilchrist",
+          "32": "Glades",
+          "33": "Gulf",
+          "34": "Hamilton",
+          "35": "Hardee",
+          "36": "Hendry",
+          "37": "Hernando",
+          "38": "Highlands",
+          "39": "Hillsborough",
+          "40": "Holmes",
+          "41": "Indian River",
+          "42": "Jackson",
+          "43": "Jefferson",
+          "44": "Lafayette",
+          "45": "Lake",
+          "46": "Lee",
+          "47": "Leon",
+          "48": "Levy",
+          "49": "Liberty",
+          "50": "Madison",
+          "51": "Manatee",
+          "52": "Marion",
+          "53": "Martin",
+          "54": "Monroe",
+          "55": "Nassau",
+          "56": "Okaloosa",
+          "57": "Okeechobee",
+          "58": "Orange",
+          "59": "Osceola",
+          "60": "Palm Beach",
+          "61": "Pasco",
+          "62": "Pinellas",
+          "63": "Polk",
+          "64": "Putnam",
+          "65": "St. Johns",
+          "66": "St. Lucie",
+          "67": "Santa Rosa",
+          "68": "Sarasota",
+          "69": "Seminole",
+          "70": "Sumter",
+          "71": "Suwannee",
+          "72": "Taylor",
+          "73": "Union",
+          "74": "Volusia",
+          "75": "Wakulla",
+          "76": "Walton",
+          "77": "Washington"
+        }
+      },
+      "license.number": "license",
+      "license.issued": {
+        "source": [
+          "first_licensed"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.type": {
+        "source": [
+          "type"
+        ],
+        "values": {
+          "CGC": "Certified general contractor",
+          "CBC": "Certified building contractor",
+          "CRC": "Certified residential contractor",
+          "CCC": "Certified roofing contractor",
+          "CAC": "Certified air conditioning contractor",
+          "CMC": "Certified mechanical contractor",
+          "CFC": "Certified plumbing contractor",
+          "CPC": "Certified pool and spa contractor",
+          "CSC": "Certified sheet metal contractor",
+          "CUC": "Certified underground utility and excavation contractor",
+          "CVC": "Certified solar contractor",
+          "SCC": "Certified specialty contractor",
+          "PCC": "Certified pollutant storage systems contractor",
+          "RG": "Registered general contractor",
+          "RB": "Registered building contractor",
+          "RR": "Registered residential contractor",
+          "RC": "Registered roofing contractor",
+          "RA": "Registered air conditioning contractor",
+          "RM": "Registered mechanical contractor",
+          "RF": "Registered plumbing contractor",
+          "RP": "Registered pool and spa contractor",
+          "RS": "Registered sheet metal contractor",
+          "RU": "Registered underground utility contractor",
+          "RX": "Registered specialty contractor",
+          "RQ": "Registered precision tank tester",
+          "RV": "Registered solar contractor",
+          "RL": "Registered tank lining applicator"
+        }
+      },
+      "services": {
+        "source": [
+          "class"
+        ],
+        "values": {
+          "CKC": "Gypsum drywall",
+          "CSS": "Specialty structures",
+          "STRC": "Specialty structures",
+          "CWC": "Residential solar water heaters",
+          "CZC": "Gas lines",
+          "DEM": "Demolition",
+          "DRWL": "Drywall",
+          "GD": "Garage doors",
+          "GLZ": "Glass and glazing",
+          "IFC": "Industrial facilities",
+          "IS": "Irrigation",
+          "MBD": "Marine bulkheads",
+          "MDW": "Marine docks",
+          "MPD": "Marine pile driving",
+          "MRN": "Marine work",
+          "MSW": "Marine seawalls",
+          "PDC": "Swimming pool decks",
+          "PEC": "Swimming pool excavation",
+          "PFC": "Swimming pool finishes",
+          "PLC": "Swimming pool layout",
+          "PLL": "Plaster and lath",
+          "PPC": "Swimming pool piping",
+          "PSC": "Swimming pool structures",
+          "PTC": "Swimming pool trim",
+          "RFS": "Rooftop solar heating",
+          "RPS": "Residential pool servicing",
+          "SAS": "Aluminum structures and screen enclosures",
+          "SCW": "Precast concrete",
+          "SCY": "Structural carpentry",
+          "SM": "Structural masonry",
+          "STS": "Structural steel",
+          "TWR": "Towers",
+          "WDI": "Windows and doors",
+          "A": "Class A",
+          "B": "Class B",
+          "C": "Class C"
+        }
+      },
+      "license.expires": {
+        "source": [
+          "expires"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "type",
+        "op": "in",
+        "value": [
+          "CGC",
+          "CBC",
+          "CRC",
+          "CCC",
+          "CAC",
+          "CMC",
+          "CFC",
+          "CPC",
+          "CSC",
+          "CUC",
+          "CVC",
+          "SCC",
+          "PCC",
+          "RG",
+          "RB",
+          "RR",
+          "RC",
+          "RA",
+          "RM",
+          "RF",
+          "RP",
+          "RS",
+          "RU",
+          "RX",
+          "RQ",
+          "RV",
+          "RL"
+        ]
+      },
+      {
+        "column": "primary_status",
+        "op": "in",
+        "value": [
+          "C",
+          "P"
+        ]
+      },
+      {
+        "column": "secondary_status",
+        "op": "eq",
+        "value": "A"
+      }
+    ],
+    "limits": "A license belongs to a person, and only licenses that name a business are shown. A business with several licenses has several rows. City and ZIP code are those of the license holder and can differ from the office. No street, phone or website.",
+    "active_until": {
+      "source": [
+        "expires"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "companies_only": [
+      {
+        "column": "dba",
+        "op": "not_null"
+      },
+      {
+        "column": "dba",
+        "op": "ne",
+        "value": "INDIVIDUAL"
+      },
+      {
+        "column": "dba",
+        "op": "ne",
+        "value": "INDIVIDUAL."
+      },
+      {
+        "column": "dba",
+        "op": "ne",
+        "value": "INDIVDUAL"
+      },
+      {
+        "column": "dba",
+        "op": "ne",
+        "value": "INDVIDUAL"
+      },
+      {
+        "column": "dba",
+        "op": "ne",
+        "value": "INDIVIUDAL"
+      }
+    ],
+    "always": [
+      "name",
+      "city",
+      "license"
+    ],
+    "max_megabytes": 80,
+    "counted": 95974,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "fl-electrical-contractors",
+    "name": "Florida electrical and alarm system contractors",
+    "publisher": "Florida Department of Business and Professional Regulation",
+    "homepage": "https://www2.myfloridalicense.com/electrical-contractors/public-records/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "238210": {
+        "words": [
+          "electrical contractors",
+          "electricians"
+        ],
+        "where": {
+          "type": [
+            "EC",
+            "ER"
+          ]
+        }
+      },
+      "561621": {
+        "words": [
+          "alarm companies",
+          "burglar alarm companies",
+          "fire alarm companies"
+        ],
+        "where": {
+          "type": [
+            "EF",
+            "EG",
+            "EY",
+            "EZ",
+            "EH",
+            "EI",
+            "EJ"
+          ]
+        }
+      },
+      "339950": {
+        "words": [
+          "sign companies",
+          "electrical sign contractors"
+        ],
+        "where": {
+          "class": "SIGN"
+        }
+      },
+      "517": {
+        "words": [
+          "low voltage contractors",
+          "limited energy contractors"
+        ],
+        "where": {
+          "class": "ENRG"
+        }
+      },
+      "237130": {
+        "words": [
+          "utility line contractors"
+        ],
+        "where": {
+          "class": [
+            "UTIL",
+            "TWRC"
+          ]
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www2.myfloridalicense.com/sto/file_download/extracts/lic08el.csv",
+    "header": [
+      "board",
+      "type",
+      "name",
+      "dba",
+      "class",
+      "address_1",
+      "address_2",
+      "address_3",
+      "city",
+      "state",
+      "zip",
+      "county",
+      "number",
+      "primary_status",
+      "secondary_status",
+      "first_licensed",
+      "effective",
+      "expires",
+      "blank",
+      "renewal_period",
+      "license",
+      "extra"
+    ],
+    "key_column": "license",
+    "name_column": "dba",
+    "columns": {
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": {
+        "source": [
+          "zip"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "county"
+        ],
+        "pattern": "^(1[1-9]|[2-6][0-9]|7[0-7])$",
+        "values": {
+          "11": "Alachua",
+          "12": "Baker",
+          "13": "Bay",
+          "14": "Bradford",
+          "15": "Brevard",
+          "16": "Broward",
+          "17": "Calhoun",
+          "18": "Charlotte",
+          "19": "Citrus",
+          "20": "Clay",
+          "21": "Collier",
+          "22": "Columbia",
+          "23": "Miami-Dade",
+          "24": "DeSoto",
+          "25": "Dixie",
+          "26": "Duval",
+          "27": "Escambia",
+          "28": "Flagler",
+          "29": "Franklin",
+          "30": "Gadsden",
+          "31": "Gilchrist",
+          "32": "Glades",
+          "33": "Gulf",
+          "34": "Hamilton",
+          "35": "Hardee",
+          "36": "Hendry",
+          "37": "Hernando",
+          "38": "Highlands",
+          "39": "Hillsborough",
+          "40": "Holmes",
+          "41": "Indian River",
+          "42": "Jackson",
+          "43": "Jefferson",
+          "44": "Lafayette",
+          "45": "Lake",
+          "46": "Lee",
+          "47": "Leon",
+          "48": "Levy",
+          "49": "Liberty",
+          "50": "Madison",
+          "51": "Manatee",
+          "52": "Marion",
+          "53": "Martin",
+          "54": "Monroe",
+          "55": "Nassau",
+          "56": "Okaloosa",
+          "57": "Okeechobee",
+          "58": "Orange",
+          "59": "Osceola",
+          "60": "Palm Beach",
+          "61": "Pasco",
+          "62": "Pinellas",
+          "63": "Polk",
+          "64": "Putnam",
+          "65": "St. Johns",
+          "66": "St. Lucie",
+          "67": "Santa Rosa",
+          "68": "Sarasota",
+          "69": "Seminole",
+          "70": "Sumter",
+          "71": "Suwannee",
+          "72": "Taylor",
+          "73": "Union",
+          "74": "Volusia",
+          "75": "Wakulla",
+          "76": "Walton",
+          "77": "Washington"
+        }
+      },
+      "license.number": "license",
+      "license.issued": {
+        "source": [
+          "first_licensed"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.type": {
+        "source": [
+          "type"
+        ],
+        "values": {
+          "EC": "Certified electrical contractor",
+          "ER": "Registered electrical contractor",
+          "EF": "Certified alarm system contractor I",
+          "EG": "Certified alarm system contractor II",
+          "EY": "Registered alarm system contractor I",
+          "EZ": "Registered alarm system contractor II",
+          "EH": "Registered alarm system contractor",
+          "EI": "Registered alarm system contractor",
+          "EJ": "Registered residential alarm system contractor",
+          "ES": "Certified specialty contractor",
+          "ET": "Registered specialty contractor"
+        }
+      },
+      "services": {
+        "source": [
+          "class"
+        ],
+        "values": {
+          "ENRG": "Limited energy",
+          "SIGN": "Signs",
+          "RESD": "Residential",
+          "UTIL": "Utility lines",
+          "LGHT": "Lighting",
+          "TWRC": "Traffic and towers"
+        }
+      },
+      "license.expires": {
+        "source": [
+          "expires"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "type",
+        "op": "in",
+        "value": [
+          "EC",
+          "ER",
+          "EF",
+          "EG",
+          "EY",
+          "EZ",
+          "EH",
+          "EI",
+          "EJ",
+          "ES",
+          "ET"
+        ]
+      },
+      {
+        "column": "primary_status",
+        "op": "in",
+        "value": [
+          "C",
+          "P"
+        ]
+      },
+      {
+        "column": "secondary_status",
+        "op": "eq",
+        "value": "A"
+      }
+    ],
+    "limits": "A license belongs to a person, and only licenses that name a business are shown. A business with several licenses has several rows. City and ZIP code are those of the license holder and can differ from the office. No street, phone or website.",
+    "active_until": {
+      "source": [
+        "expires"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "companies_only": [
+      {
+        "column": "dba",
+        "op": "not_null"
+      },
+      {
+        "column": "dba",
+        "op": "ne",
+        "value": "INDIVIDUAL"
+      },
+      {
+        "column": "dba",
+        "op": "ne",
+        "value": "INDIVIDUAL."
+      },
+      {
+        "column": "dba",
+        "op": "ne",
+        "value": "INDIVDUAL"
+      },
+      {
+        "column": "dba",
+        "op": "ne",
+        "value": "INDVIDUAL"
+      },
+      {
+        "column": "dba",
+        "op": "ne",
+        "value": "INDIVIUDAL"
+      }
+    ],
+    "always": [
+      "name",
+      "city",
+      "license"
+    ],
+    "counted": 16743,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "fl-real-estate-brokerages",
+    "name": "Florida real estate brokerage companies and branch offices",
+    "publisher": "Florida Department of Business and Professional Regulation",
+    "homepage": "https://www2.myfloridalicense.com/real-estate-commission/public-records/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "531210": {
+        "words": [
+          "real estate brokerages",
+          "real estate agencies",
+          "real estate offices"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www2.myfloridalicense.com/sto/file_download/extracts/RealEstateCorpLicense.csv",
+    "header": [
+      "type",
+      "name",
+      "dba",
+      "rank",
+      "address_1",
+      "address_2",
+      "address_3",
+      "city",
+      "state",
+      "zip",
+      "county",
+      "number",
+      "primary_status",
+      "secondary_status",
+      "first_licensed",
+      "effective",
+      "expires",
+      "license",
+      "blank",
+      "employer",
+      "employer_number"
+    ],
+    "key_column": "license",
+    "name_column": "name",
+    "trade_name_column": "dba",
+    "columns": {
+      "address.street": {
+        "source": [
+          "address_1",
+          "address_2"
+        ],
+        "sep": ", ",
+        "pattern": "(?i)(?:^|, )((?:\\d|N\\d|P\\.? ?O\\.? ?(?:BOX|DRAWER)|BOX |ONE |TWO |HWY|HIGHWAY|STATE R|COUNTY R|US |U\\.S|SR |CR |RT |ROUTE |[NSEW]\\.? )[^,]*(?:, (?:STE|SUITE|UNIT|APT|#|BLDG|BUILDING|FL\\b|FLOOR|ROOM|RM|SPACE|BAY|\\d)[^,]*)*)"
+      },
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": {
+        "source": [
+          "zip"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "county"
+        ],
+        "pattern": "^(?!Out of State|Unknown|Foreign)(.+)$",
+        "values": {
+          "Alachua": "Alachua",
+          "Baker": "Baker",
+          "Bay": "Bay",
+          "Bradford": "Bradford",
+          "Brevard": "Brevard",
+          "Broward": "Broward",
+          "Calhoun": "Calhoun",
+          "Charlotte": "Charlotte",
+          "Citrus": "Citrus",
+          "Clay": "Clay",
+          "Collier": "Collier",
+          "Columbia": "Columbia",
+          "Dade": "Miami-Dade",
+          "DeSoto": "DeSoto",
+          "Dixie": "Dixie",
+          "Duval": "Duval",
+          "Escambia": "Escambia",
+          "Flagler": "Flagler",
+          "Franklin": "Franklin",
+          "Gadsden": "Gadsden",
+          "Gilchrist": "Gilchrist",
+          "Glades": "Glades",
+          "Gulf": "Gulf",
+          "Hamilton": "Hamilton",
+          "Hardee": "Hardee",
+          "Hendry": "Hendry",
+          "Hernando": "Hernando",
+          "Highlands": "Highlands",
+          "Hillsborough": "Hillsborough",
+          "Holmes": "Holmes",
+          "Indian River": "Indian River",
+          "Jackson": "Jackson",
+          "Jefferson": "Jefferson",
+          "Lafayette": "Lafayette",
+          "Lake": "Lake",
+          "Lee": "Lee",
+          "Leon": "Leon",
+          "Levy": "Levy",
+          "Liberty": "Liberty",
+          "Madison": "Madison",
+          "Manatee": "Manatee",
+          "Marion": "Marion",
+          "Martin": "Martin",
+          "Monroe": "Monroe",
+          "Nassau": "Nassau",
+          "Okaloosa": "Okaloosa",
+          "Okeechobee": "Okeechobee",
+          "Orange": "Orange",
+          "Osceola": "Osceola",
+          "Palm Beach": "Palm Beach",
+          "Pasco": "Pasco",
+          "Pinellas": "Pinellas",
+          "Polk": "Polk",
+          "Putnam": "Putnam",
+          "St. Johns": "St. Johns",
+          "St. Lucie": "St. Lucie",
+          "Santa Rosa": "Santa Rosa",
+          "Sarasota": "Sarasota",
+          "Seminole": "Seminole",
+          "Sumter": "Sumter",
+          "Suwannee": "Suwannee",
+          "Taylor": "Taylor",
+          "Union": "Union",
+          "Volusia": "Volusia",
+          "Wakulla": "Wakulla",
+          "Walton": "Walton",
+          "Washington": "Washington"
+        }
+      },
+      "license.number": "license",
+      "license.issued": {
+        "source": [
+          "first_licensed"
+        ],
+        "date": "%d-%b-%y"
+      },
+      "license.expires": {
+        "source": [
+          "expires"
+        ],
+        "date": "%d-%b-%y"
+      },
+      "license.type": {
+        "source": [
+          "type"
+        ],
+        "pattern": "^\\d+ (.*)$"
+      }
+    },
+    "active": [
+      {
+        "column": "primary_status",
+        "op": "in",
+        "value": [
+          "Current",
+          "Probation"
+        ]
+      },
+      {
+        "column": "secondary_status",
+        "op": "eq",
+        "value": "Active"
+      }
+    ],
+    "active_until": {
+      "source": [
+        "expires"
+      ],
+      "date": "%d-%b-%y"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "A branch office has a row of its own. Many companies belong to one agent. Agents themselves are not listed. No phone or website.",
+    "counted": 35279,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "fl-real-estate-schools",
+    "name": "Florida real estate schools",
+    "publisher": "Florida Department of Business and Professional Regulation",
+    "homepage": "https://www2.myfloridalicense.com/real-estate-commission/public-records/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "611519": {
+        "words": [
+          "real estate schools"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www2.myfloridalicense.com/sto/file_download/extracts/RealEstateSchoolLicense.csv",
+    "header": [
+      "type",
+      "name",
+      "dba",
+      "rank",
+      "address_1",
+      "address_2",
+      "address_3",
+      "city",
+      "state",
+      "zip",
+      "county",
+      "number",
+      "primary_status",
+      "secondary_status",
+      "first_licensed",
+      "effective",
+      "expires",
+      "license",
+      "blank",
+      "employer",
+      "employer_number"
+    ],
+    "key_column": "license",
+    "name_column": "name",
+    "trade_name_column": "dba",
+    "columns": {
+      "address.street": {
+        "source": [
+          "address_1",
+          "address_2"
+        ],
+        "sep": ", ",
+        "pattern": "(?i)(?:^|, )((?:\\d|N\\d|P\\.? ?O\\.? ?(?:BOX|DRAWER)|BOX |ONE |TWO |HWY|HIGHWAY|STATE R|COUNTY R|US |U\\.S|SR |CR |RT |ROUTE |[NSEW]\\.? )[^,]*(?:, (?:STE|SUITE|UNIT|APT|#|BLDG|BUILDING|FL\\b|FLOOR|ROOM|RM|SPACE|BAY|\\d)[^,]*)*)"
+      },
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": {
+        "source": [
+          "zip"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "county"
+        ],
+        "pattern": "^(?!Out of State|Unknown|Foreign)(.+)$",
+        "values": {
+          "Alachua": "Alachua",
+          "Baker": "Baker",
+          "Bay": "Bay",
+          "Bradford": "Bradford",
+          "Brevard": "Brevard",
+          "Broward": "Broward",
+          "Calhoun": "Calhoun",
+          "Charlotte": "Charlotte",
+          "Citrus": "Citrus",
+          "Clay": "Clay",
+          "Collier": "Collier",
+          "Columbia": "Columbia",
+          "Dade": "Miami-Dade",
+          "DeSoto": "DeSoto",
+          "Dixie": "Dixie",
+          "Duval": "Duval",
+          "Escambia": "Escambia",
+          "Flagler": "Flagler",
+          "Franklin": "Franklin",
+          "Gadsden": "Gadsden",
+          "Gilchrist": "Gilchrist",
+          "Glades": "Glades",
+          "Gulf": "Gulf",
+          "Hamilton": "Hamilton",
+          "Hardee": "Hardee",
+          "Hendry": "Hendry",
+          "Hernando": "Hernando",
+          "Highlands": "Highlands",
+          "Hillsborough": "Hillsborough",
+          "Holmes": "Holmes",
+          "Indian River": "Indian River",
+          "Jackson": "Jackson",
+          "Jefferson": "Jefferson",
+          "Lafayette": "Lafayette",
+          "Lake": "Lake",
+          "Lee": "Lee",
+          "Leon": "Leon",
+          "Levy": "Levy",
+          "Liberty": "Liberty",
+          "Madison": "Madison",
+          "Manatee": "Manatee",
+          "Marion": "Marion",
+          "Martin": "Martin",
+          "Monroe": "Monroe",
+          "Nassau": "Nassau",
+          "Okaloosa": "Okaloosa",
+          "Okeechobee": "Okeechobee",
+          "Orange": "Orange",
+          "Osceola": "Osceola",
+          "Palm Beach": "Palm Beach",
+          "Pasco": "Pasco",
+          "Pinellas": "Pinellas",
+          "Polk": "Polk",
+          "Putnam": "Putnam",
+          "St. Johns": "St. Johns",
+          "St. Lucie": "St. Lucie",
+          "Santa Rosa": "Santa Rosa",
+          "Sarasota": "Sarasota",
+          "Seminole": "Seminole",
+          "Sumter": "Sumter",
+          "Suwannee": "Suwannee",
+          "Taylor": "Taylor",
+          "Union": "Union",
+          "Volusia": "Volusia",
+          "Wakulla": "Wakulla",
+          "Walton": "Walton",
+          "Washington": "Washington"
+        }
+      },
+      "license.number": "license",
+      "license.issued": {
+        "source": [
+          "first_licensed"
+        ],
+        "date": "%d-%b-%y"
+      },
+      "license.expires": {
+        "source": [
+          "expires"
+        ],
+        "date": "%d-%b-%y"
+      },
+      "license.type": {
+        "source": [
+          "type"
+        ],
+        "pattern": "^\\d+ (.*)$"
+      }
+    },
+    "active": [
+      {
+        "column": "primary_status",
+        "op": "eq",
+        "value": "Current"
+      }
+    ],
+    "active_until": {
+      "source": [
+        "expires"
+      ],
+      "date": "%d-%b-%y"
+    },
+    "companies_only": [
+      {
+        "column": "type",
+        "op": "ne",
+        "value": "2505 Real Estate Instructor"
+      }
+    ],
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "An extra location of a school has a row of its own. Instructors are people and are left out. No phone or website.",
+    "counted": 809,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "fl-community-association-management-firms",
+    "name": "Florida community association management firms",
+    "publisher": "Florida Department of Business and Professional Regulation",
+    "homepage": "https://www2.myfloridalicense.com/community-association-managers-and-firms/public-records/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "531311": {
+        "words": [
+          "community association management companies",
+          "HOA management companies",
+          "condo management companies",
+          "property management companies"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www2.myfloridalicense.com/sto/file_download/extracts/lic38cam.csv",
+    "header": [
+      "board",
+      "type",
+      "name",
+      "dba",
+      "class",
+      "address_1",
+      "address_2",
+      "address_3",
+      "city",
+      "state",
+      "zip",
+      "county",
+      "number",
+      "primary_status",
+      "secondary_status",
+      "first_licensed",
+      "effective",
+      "expires",
+      "blank",
+      "renewal_period",
+      "license",
+      "extra"
+    ],
+    "key_column": "license",
+    "name_column": "name",
+    "columns": {
+      "address.street": {
+        "source": [
+          "address_1",
+          "address_2"
+        ],
+        "sep": ", ",
+        "pattern": "(?i)(?:^|, )((?:\\d|N\\d|P\\.? ?O\\.? ?(?:BOX|DRAWER)|BOX |ONE |TWO |HWY|HIGHWAY|STATE R|COUNTY R|US |U\\.S|SR |CR |RT |ROUTE |[NSEW]\\.? )[^,]*(?:, (?:STE|SUITE|UNIT|APT|#|BLDG|BUILDING|FL\\b|FLOOR|ROOM|RM|SPACE|BAY|\\d)[^,]*)*)"
+      },
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": {
+        "source": [
+          "zip"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "county"
+        ],
+        "pattern": "^(1[1-9]|[2-6][0-9]|7[0-7])$",
+        "values": {
+          "11": "Alachua",
+          "12": "Baker",
+          "13": "Bay",
+          "14": "Bradford",
+          "15": "Brevard",
+          "16": "Broward",
+          "17": "Calhoun",
+          "18": "Charlotte",
+          "19": "Citrus",
+          "20": "Clay",
+          "21": "Collier",
+          "22": "Columbia",
+          "23": "Miami-Dade",
+          "24": "DeSoto",
+          "25": "Dixie",
+          "26": "Duval",
+          "27": "Escambia",
+          "28": "Flagler",
+          "29": "Franklin",
+          "30": "Gadsden",
+          "31": "Gilchrist",
+          "32": "Glades",
+          "33": "Gulf",
+          "34": "Hamilton",
+          "35": "Hardee",
+          "36": "Hendry",
+          "37": "Hernando",
+          "38": "Highlands",
+          "39": "Hillsborough",
+          "40": "Holmes",
+          "41": "Indian River",
+          "42": "Jackson",
+          "43": "Jefferson",
+          "44": "Lafayette",
+          "45": "Lake",
+          "46": "Lee",
+          "47": "Leon",
+          "48": "Levy",
+          "49": "Liberty",
+          "50": "Madison",
+          "51": "Manatee",
+          "52": "Marion",
+          "53": "Martin",
+          "54": "Monroe",
+          "55": "Nassau",
+          "56": "Okaloosa",
+          "57": "Okeechobee",
+          "58": "Orange",
+          "59": "Osceola",
+          "60": "Palm Beach",
+          "61": "Pasco",
+          "62": "Pinellas",
+          "63": "Polk",
+          "64": "Putnam",
+          "65": "St. Johns",
+          "66": "St. Lucie",
+          "67": "Santa Rosa",
+          "68": "Sarasota",
+          "69": "Seminole",
+          "70": "Sumter",
+          "71": "Suwannee",
+          "72": "Taylor",
+          "73": "Union",
+          "74": "Volusia",
+          "75": "Wakulla",
+          "76": "Walton",
+          "77": "Washington"
+        }
+      },
+      "license.number": "license",
+      "license.issued": {
+        "source": [
+          "first_licensed"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "expires"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "type",
+        "op": "in",
+        "value": [
+          "CAB",
+          "CAM"
+        ]
+      },
+      {
+        "column": "primary_status",
+        "op": "in",
+        "value": [
+          "C",
+          "P"
+        ]
+      }
+    ],
+    "limits": "Only firms with a license. Managers are people and are left out. No phone or website, and nothing on which associations a firm manages.",
+    "trade_name_column": "dba",
+    "active_until": {
+      "source": [
+        "expires"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "companies_only": [
+      {
+        "column": "type",
+        "op": "eq",
+        "value": "CAB"
+      }
+    ],
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "counted": 2122,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "fl-employee-leasing-companies",
+    "name": "Florida employee leasing companies and PEOs",
+    "publisher": "Florida Department of Business and Professional Regulation",
+    "homepage": "https://www2.myfloridalicense.com/employee-leasing-companies/public-records/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "561330": {
+        "words": [
+          "professional employer organizations",
+          "PEOs",
+          "employee leasing companies",
+          "staff leasing companies"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www2.myfloridalicense.com/sto/file_download/extracts/lic63elc.csv",
+    "header": [
+      "board",
+      "type",
+      "name",
+      "dba",
+      "class",
+      "address_1",
+      "address_2",
+      "address_3",
+      "city",
+      "state",
+      "zip",
+      "county",
+      "number",
+      "primary_status",
+      "secondary_status",
+      "first_licensed",
+      "effective",
+      "expires",
+      "blank",
+      "renewal_period",
+      "license",
+      "extra"
+    ],
+    "key_column": "license",
+    "name_column": "name",
+    "columns": {
+      "address.street": {
+        "source": [
+          "address_1",
+          "address_2"
+        ],
+        "sep": ", ",
+        "pattern": "(?i)(?:^|, )((?:\\d|N\\d|P\\.? ?O\\.? ?(?:BOX|DRAWER)|BOX |ONE |TWO |HWY|HIGHWAY|STATE R|COUNTY R|US |U\\.S|SR |CR |RT |ROUTE |[NSEW]\\.? )[^,]*(?:, (?:STE|SUITE|UNIT|APT|#|BLDG|BUILDING|FL\\b|FLOOR|ROOM|RM|SPACE|BAY|\\d)[^,]*)*)"
+      },
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": {
+        "source": [
+          "zip"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "county"
+        ],
+        "pattern": "^(1[1-9]|[2-6][0-9]|7[0-7])$",
+        "values": {
+          "11": "Alachua",
+          "12": "Baker",
+          "13": "Bay",
+          "14": "Bradford",
+          "15": "Brevard",
+          "16": "Broward",
+          "17": "Calhoun",
+          "18": "Charlotte",
+          "19": "Citrus",
+          "20": "Clay",
+          "21": "Collier",
+          "22": "Columbia",
+          "23": "Miami-Dade",
+          "24": "DeSoto",
+          "25": "Dixie",
+          "26": "Duval",
+          "27": "Escambia",
+          "28": "Flagler",
+          "29": "Franklin",
+          "30": "Gadsden",
+          "31": "Gilchrist",
+          "32": "Glades",
+          "33": "Gulf",
+          "34": "Hamilton",
+          "35": "Hardee",
+          "36": "Hendry",
+          "37": "Hernando",
+          "38": "Highlands",
+          "39": "Hillsborough",
+          "40": "Holmes",
+          "41": "Indian River",
+          "42": "Jackson",
+          "43": "Jefferson",
+          "44": "Lafayette",
+          "45": "Lake",
+          "46": "Lee",
+          "47": "Leon",
+          "48": "Levy",
+          "49": "Liberty",
+          "50": "Madison",
+          "51": "Manatee",
+          "52": "Marion",
+          "53": "Martin",
+          "54": "Monroe",
+          "55": "Nassau",
+          "56": "Okaloosa",
+          "57": "Okeechobee",
+          "58": "Orange",
+          "59": "Osceola",
+          "60": "Palm Beach",
+          "61": "Pasco",
+          "62": "Pinellas",
+          "63": "Polk",
+          "64": "Putnam",
+          "65": "St. Johns",
+          "66": "St. Lucie",
+          "67": "Santa Rosa",
+          "68": "Sarasota",
+          "69": "Seminole",
+          "70": "Sumter",
+          "71": "Suwannee",
+          "72": "Taylor",
+          "73": "Union",
+          "74": "Volusia",
+          "75": "Wakulla",
+          "76": "Walton",
+          "77": "Washington"
+        }
+      },
+      "license.number": "license",
+      "license.issued": {
+        "source": [
+          "first_licensed"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.type": {
+        "source": [
+          "type"
+        ],
+        "values": {
+          "EL": "Employee leasing company",
+          "GL": "Employee leasing company group",
+          "GM": "Employee leasing company group member",
+          "DM": "De minimis registration",
+          "DL": "De minimis registration, group leader",
+          "DS": "De minimis registration, subsidiary"
+        }
+      },
+      "license.expires": {
+        "source": [
+          "expires"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "type",
+        "op": "in",
+        "value": [
+          "EL",
+          "GL",
+          "GM",
+          "DM",
+          "DL",
+          "DS",
+          "CO",
+          "SH"
+        ]
+      },
+      {
+        "column": "primary_status",
+        "op": "in",
+        "value": [
+          "C",
+          "P"
+        ]
+      }
+    ],
+    "limits": "One brand often has several companies, because each member of a group has its own license. Many are in other states. No phone or website.",
+    "trade_name_column": "dba",
+    "active_until": {
+      "source": [
+        "expires"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "companies_only": [
+      {
+        "column": "type",
+        "op": "in",
+        "value": [
+          "EL",
+          "GL",
+          "GM",
+          "DM",
+          "DL",
+          "DS"
+        ]
+      }
+    ],
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "counted": 753,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "fl-asbestos-firms",
+    "name": "Florida asbestos firms",
+    "publisher": "Florida Department of Business and Professional Regulation",
+    "homepage": "https://www2.myfloridalicense.com/asbestos-contractors-and-consultants/public-records/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "562910": {
+        "words": [
+          "asbestos removal companies",
+          "asbestos contractors",
+          "asbestos consultants"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www2.myfloridalicense.com/sto/file_download/extracts/lic59asb.csv",
+    "header": [
+      "board",
+      "type",
+      "name",
+      "dba",
+      "class",
+      "address_1",
+      "address_2",
+      "address_3",
+      "city",
+      "state",
+      "zip",
+      "county",
+      "number",
+      "primary_status",
+      "secondary_status",
+      "first_licensed",
+      "effective",
+      "expires",
+      "blank",
+      "renewal_period",
+      "license",
+      "extra"
+    ],
+    "key_column": "license",
+    "name_column": "name",
+    "columns": {
+      "address.street": {
+        "source": [
+          "address_1",
+          "address_2"
+        ],
+        "sep": ", ",
+        "pattern": "(?i)(?:^|, )((?:\\d|N\\d|P\\.? ?O\\.? ?(?:BOX|DRAWER)|BOX |ONE |TWO |HWY|HIGHWAY|STATE R|COUNTY R|US |U\\.S|SR |CR |RT |ROUTE |[NSEW]\\.? )[^,]*(?:, (?:STE|SUITE|UNIT|APT|#|BLDG|BUILDING|FL\\b|FLOOR|ROOM|RM|SPACE|BAY|\\d)[^,]*)*)"
+      },
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": {
+        "source": [
+          "zip"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "county"
+        ],
+        "pattern": "^(1[1-9]|[2-6][0-9]|7[0-7])$",
+        "values": {
+          "11": "Alachua",
+          "12": "Baker",
+          "13": "Bay",
+          "14": "Bradford",
+          "15": "Brevard",
+          "16": "Broward",
+          "17": "Calhoun",
+          "18": "Charlotte",
+          "19": "Citrus",
+          "20": "Clay",
+          "21": "Collier",
+          "22": "Columbia",
+          "23": "Miami-Dade",
+          "24": "DeSoto",
+          "25": "Dixie",
+          "26": "Duval",
+          "27": "Escambia",
+          "28": "Flagler",
+          "29": "Franklin",
+          "30": "Gadsden",
+          "31": "Gilchrist",
+          "32": "Glades",
+          "33": "Gulf",
+          "34": "Hamilton",
+          "35": "Hardee",
+          "36": "Hendry",
+          "37": "Hernando",
+          "38": "Highlands",
+          "39": "Hillsborough",
+          "40": "Holmes",
+          "41": "Indian River",
+          "42": "Jackson",
+          "43": "Jefferson",
+          "44": "Lafayette",
+          "45": "Lake",
+          "46": "Lee",
+          "47": "Leon",
+          "48": "Levy",
+          "49": "Liberty",
+          "50": "Madison",
+          "51": "Manatee",
+          "52": "Marion",
+          "53": "Martin",
+          "54": "Monroe",
+          "55": "Nassau",
+          "56": "Okaloosa",
+          "57": "Okeechobee",
+          "58": "Orange",
+          "59": "Osceola",
+          "60": "Palm Beach",
+          "61": "Pasco",
+          "62": "Pinellas",
+          "63": "Polk",
+          "64": "Putnam",
+          "65": "St. Johns",
+          "66": "St. Lucie",
+          "67": "Santa Rosa",
+          "68": "Sarasota",
+          "69": "Seminole",
+          "70": "Sumter",
+          "71": "Suwannee",
+          "72": "Taylor",
+          "73": "Union",
+          "74": "Volusia",
+          "75": "Wakulla",
+          "76": "Walton",
+          "77": "Washington"
+        }
+      },
+      "license.number": "license",
+      "license.issued": {
+        "source": [
+          "first_licensed"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "expires"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "type",
+        "op": "in",
+        "value": [
+          "ZA",
+          "AX",
+          "CJC",
+          "AF",
+          "DD",
+          "EA",
+          "IA"
+        ]
+      },
+      {
+        "column": "primary_status",
+        "op": "in",
+        "value": [
+          "C",
+          "P"
+        ]
+      }
+    ],
+    "limits": "The list does not say whether a firm removes asbestos or only inspects. Licenses of people are left out. No phone or website.",
+    "active_until": {
+      "source": [
+        "expires"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "companies_only": [
+      {
+        "column": "type",
+        "op": "eq",
+        "value": "ZA"
+      }
+    ],
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "counted": 230,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "fl-veterinary-clinics",
+    "name": "Florida veterinary clinics and hospitals",
+    "publisher": "Florida Department of Business and Professional Regulation",
+    "homepage": "https://www2.myfloridalicense.com/veterinary-medicine/public-records/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "541940": {
+        "words": [
+          "veterinary clinics",
+          "animal hospitals",
+          "vets"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www2.myfloridalicense.com/sto/file_download/extracts/lic26vt.csv",
+    "header": [
+      "board",
+      "type",
+      "name",
+      "dba",
+      "class",
+      "address_1",
+      "address_2",
+      "address_3",
+      "city",
+      "state",
+      "zip",
+      "county",
+      "number",
+      "primary_status",
+      "secondary_status",
+      "first_licensed",
+      "effective",
+      "expires",
+      "blank",
+      "renewal_period",
+      "license",
+      "extra"
+    ],
+    "key_column": "license",
+    "name_column": "name",
+    "columns": {
+      "address.street": {
+        "source": [
+          "address_1",
+          "address_2"
+        ],
+        "sep": ", ",
+        "pattern": "(?i)(?:^|, )((?:\\d|N\\d|P\\.? ?O\\.? ?(?:BOX|DRAWER)|BOX |ONE |TWO |HWY|HIGHWAY|STATE R|COUNTY R|US |U\\.S|SR |CR |RT |ROUTE |[NSEW]\\.? )[^,]*(?:, (?:STE|SUITE|UNIT|APT|#|BLDG|BUILDING|FL\\b|FLOOR|ROOM|RM|SPACE|BAY|\\d)[^,]*)*)"
+      },
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": {
+        "source": [
+          "zip"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "county"
+        ],
+        "pattern": "^(1[1-9]|[2-6][0-9]|7[0-7])$",
+        "values": {
+          "11": "Alachua",
+          "12": "Baker",
+          "13": "Bay",
+          "14": "Bradford",
+          "15": "Brevard",
+          "16": "Broward",
+          "17": "Calhoun",
+          "18": "Charlotte",
+          "19": "Citrus",
+          "20": "Clay",
+          "21": "Collier",
+          "22": "Columbia",
+          "23": "Miami-Dade",
+          "24": "DeSoto",
+          "25": "Dixie",
+          "26": "Duval",
+          "27": "Escambia",
+          "28": "Flagler",
+          "29": "Franklin",
+          "30": "Gadsden",
+          "31": "Gilchrist",
+          "32": "Glades",
+          "33": "Gulf",
+          "34": "Hamilton",
+          "35": "Hardee",
+          "36": "Hendry",
+          "37": "Hernando",
+          "38": "Highlands",
+          "39": "Hillsborough",
+          "40": "Holmes",
+          "41": "Indian River",
+          "42": "Jackson",
+          "43": "Jefferson",
+          "44": "Lafayette",
+          "45": "Lake",
+          "46": "Lee",
+          "47": "Leon",
+          "48": "Levy",
+          "49": "Liberty",
+          "50": "Madison",
+          "51": "Manatee",
+          "52": "Marion",
+          "53": "Martin",
+          "54": "Monroe",
+          "55": "Nassau",
+          "56": "Okaloosa",
+          "57": "Okeechobee",
+          "58": "Orange",
+          "59": "Osceola",
+          "60": "Palm Beach",
+          "61": "Pasco",
+          "62": "Pinellas",
+          "63": "Polk",
+          "64": "Putnam",
+          "65": "St. Johns",
+          "66": "St. Lucie",
+          "67": "Santa Rosa",
+          "68": "Sarasota",
+          "69": "Seminole",
+          "70": "Sumter",
+          "71": "Suwannee",
+          "72": "Taylor",
+          "73": "Union",
+          "74": "Volusia",
+          "75": "Wakulla",
+          "76": "Walton",
+          "77": "Washington"
+        }
+      },
+      "license.number": "license",
+      "license.issued": {
+        "source": [
+          "first_licensed"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.type": {
+        "source": [
+          "class"
+        ],
+        "values": {
+          "VEM": "Mobile clinic",
+          "VEC": "Clinic at an address"
+        }
+      }
+    },
+    "active": [
+      {
+        "column": "type",
+        "op": "in",
+        "value": [
+          "VE",
+          "VM",
+          "VL"
+        ]
+      },
+      {
+        "column": "primary_status",
+        "op": "in",
+        "value": [
+          "C",
+          "P"
+        ]
+      }
+    ],
+    "limits": "The permits have no end date in the file, so a closed clinic can still be there. Some clinics carry the name of the owner or the parent company. Veterinarians are people and are left out. No phone or website.",
+    "trade_name_column": {
+      "source": [
+        "dba"
+      ],
+      "pattern": "(?i)^(.*(?:VET|PET|ANIMAL|HOSPITAL|CLINIC|EQUINE|DVM|CRITTER|BANFIELD|\\bCATS?\\b|\\bDOGS?\\b|PAW|ZOO|SPAY|RESCUE|\\bCARE\\b|MOBILE|SURG|\\b(?:L\\.?L\\.?C|INC|INCORPORATED|CORP|CORPORATION|COMPANY|CO|LTD|L\\.?P|LLP|LLLP|PLLC|LC|PA)\\b).*)$"
+    },
+    "companies_only": [
+      {
+        "column": "type",
+        "op": "eq",
+        "value": "VE"
+      }
+    ],
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "counted": 3150,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "fl-beauty-salons",
+    "name": "Florida licensed cosmetology salons",
+    "publisher": "Florida Department of Business and Professional Regulation",
+    "homepage": "https://www2.myfloridalicense.com/cosmetology/public-records/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "81211": {
+        "words": [
+          "hair salons",
+          "beauty salons",
+          "nail salons",
+          "cosmetology salons",
+          "skin care salons"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www2.myfloridalicense.com/sto/file_download/extracts/COSMETOLOGYLICENSE_1.csv",
+    "header": [
+      "board",
+      "type",
+      "name",
+      "dba",
+      "class",
+      "address_1",
+      "address_2",
+      "address_3",
+      "city",
+      "state",
+      "zip",
+      "county",
+      "number",
+      "primary_status",
+      "secondary_status",
+      "first_licensed",
+      "effective",
+      "expires",
+      "blank",
+      "renewal_period",
+      "license",
+      "extra"
+    ],
+    "key_column": "license",
+    "name_column": "name",
+    "columns": {
+      "address.street": {
+        "source": [
+          "address_1",
+          "address_2"
+        ],
+        "sep": ", ",
+        "pattern": "(?i)(?:^|, )((?:\\d|N\\d|P\\.? ?O\\.? ?(?:BOX|DRAWER)|BOX |ONE |TWO |HWY|HIGHWAY|STATE R|COUNTY R|US |U\\.S|SR |CR |RT |ROUTE |[NSEW]\\.? )[^,]*(?:, (?:STE|SUITE|UNIT|APT|#|BLDG|BUILDING|FL\\b|FLOOR|ROOM|RM|SPACE|BAY|\\d)[^,]*)*)"
+      },
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": {
+        "source": [
+          "zip"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "county"
+        ],
+        "pattern": "^(1[1-9]|[2-6][0-9]|7[0-7])$",
+        "values": {
+          "11": "Alachua",
+          "12": "Baker",
+          "13": "Bay",
+          "14": "Bradford",
+          "15": "Brevard",
+          "16": "Broward",
+          "17": "Calhoun",
+          "18": "Charlotte",
+          "19": "Citrus",
+          "20": "Clay",
+          "21": "Collier",
+          "22": "Columbia",
+          "23": "Miami-Dade",
+          "24": "DeSoto",
+          "25": "Dixie",
+          "26": "Duval",
+          "27": "Escambia",
+          "28": "Flagler",
+          "29": "Franklin",
+          "30": "Gadsden",
+          "31": "Gilchrist",
+          "32": "Glades",
+          "33": "Gulf",
+          "34": "Hamilton",
+          "35": "Hardee",
+          "36": "Hendry",
+          "37": "Hernando",
+          "38": "Highlands",
+          "39": "Hillsborough",
+          "40": "Holmes",
+          "41": "Indian River",
+          "42": "Jackson",
+          "43": "Jefferson",
+          "44": "Lafayette",
+          "45": "Lake",
+          "46": "Lee",
+          "47": "Leon",
+          "48": "Levy",
+          "49": "Liberty",
+          "50": "Madison",
+          "51": "Manatee",
+          "52": "Marion",
+          "53": "Martin",
+          "54": "Monroe",
+          "55": "Nassau",
+          "56": "Okaloosa",
+          "57": "Okeechobee",
+          "58": "Orange",
+          "59": "Osceola",
+          "60": "Palm Beach",
+          "61": "Pasco",
+          "62": "Pinellas",
+          "63": "Polk",
+          "64": "Putnam",
+          "65": "St. Johns",
+          "66": "St. Lucie",
+          "67": "Santa Rosa",
+          "68": "Sarasota",
+          "69": "Seminole",
+          "70": "Sumter",
+          "71": "Suwannee",
+          "72": "Taylor",
+          "73": "Union",
+          "74": "Volusia",
+          "75": "Wakulla",
+          "76": "Walton",
+          "77": "Washington"
+        }
+      },
+      "license.number": "license",
+      "license.issued": {
+        "source": [
+          "first_licensed"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.type": {
+        "source": [
+          "type"
+        ],
+        "values": {
+          "CE": "Cosmetology salon",
+          "MCS": "Mobile cosmetology salon"
+        }
+      },
+      "license.expires": {
+        "source": [
+          "expires"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "type",
+        "op": "in",
+        "value": [
+          "CE",
+          "MCS",
+          "CL",
+          "FV",
+          "FB",
+          "FS"
+        ]
+      },
+      {
+        "column": "primary_status",
+        "op": "in",
+        "value": [
+          "C",
+          "P"
+        ]
+      }
+    ],
+    "limits": "The list does not tell hair, nail and skin care salons apart. Barbershops are in fl-barbershops. A sole owner may trade under a personal name. Licenses of people are left out. No phone or website.",
+    "active_until": {
+      "source": [
+        "expires"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "companies_only": [
+      {
+        "column": "type",
+        "op": "in",
+        "value": [
+          "CE",
+          "MCS"
+        ]
+      }
+    ],
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "max_megabytes": 100,
+    "counted": 23501,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "fl-barbershops",
+    "name": "Florida licensed barbershops",
+    "publisher": "Florida Department of Business and Professional Regulation",
+    "homepage": "https://www2.myfloridalicense.com/barbers/public-records/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "812111": {
+        "words": [
+          "barbershops",
+          "barber shops"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www2.myfloridalicense.com/sto/file_download/extracts/lic03bb.csv",
+    "header": [
+      "board",
+      "type",
+      "name",
+      "dba",
+      "class",
+      "address_1",
+      "address_2",
+      "address_3",
+      "city",
+      "state",
+      "zip",
+      "county",
+      "number",
+      "primary_status",
+      "secondary_status",
+      "first_licensed",
+      "effective",
+      "expires",
+      "blank",
+      "renewal_period",
+      "license",
+      "extra"
+    ],
+    "key_column": "license",
+    "name_column": "name",
+    "columns": {
+      "address.street": {
+        "source": [
+          "address_1",
+          "address_2"
+        ],
+        "sep": ", ",
+        "pattern": "(?i)(?:^|, )((?:\\d|N\\d|P\\.? ?O\\.? ?(?:BOX|DRAWER)|BOX |ONE |TWO |HWY|HIGHWAY|STATE R|COUNTY R|US |U\\.S|SR |CR |RT |ROUTE |[NSEW]\\.? )[^,]*(?:, (?:STE|SUITE|UNIT|APT|#|BLDG|BUILDING|FL\\b|FLOOR|ROOM|RM|SPACE|BAY|\\d)[^,]*)*)"
+      },
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": {
+        "source": [
+          "zip"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "county"
+        ],
+        "pattern": "^(1[1-9]|[2-6][0-9]|7[0-7])$",
+        "values": {
+          "11": "Alachua",
+          "12": "Baker",
+          "13": "Bay",
+          "14": "Bradford",
+          "15": "Brevard",
+          "16": "Broward",
+          "17": "Calhoun",
+          "18": "Charlotte",
+          "19": "Citrus",
+          "20": "Clay",
+          "21": "Collier",
+          "22": "Columbia",
+          "23": "Miami-Dade",
+          "24": "DeSoto",
+          "25": "Dixie",
+          "26": "Duval",
+          "27": "Escambia",
+          "28": "Flagler",
+          "29": "Franklin",
+          "30": "Gadsden",
+          "31": "Gilchrist",
+          "32": "Glades",
+          "33": "Gulf",
+          "34": "Hamilton",
+          "35": "Hardee",
+          "36": "Hendry",
+          "37": "Hernando",
+          "38": "Highlands",
+          "39": "Hillsborough",
+          "40": "Holmes",
+          "41": "Indian River",
+          "42": "Jackson",
+          "43": "Jefferson",
+          "44": "Lafayette",
+          "45": "Lake",
+          "46": "Lee",
+          "47": "Leon",
+          "48": "Levy",
+          "49": "Liberty",
+          "50": "Madison",
+          "51": "Manatee",
+          "52": "Marion",
+          "53": "Martin",
+          "54": "Monroe",
+          "55": "Nassau",
+          "56": "Okaloosa",
+          "57": "Okeechobee",
+          "58": "Orange",
+          "59": "Osceola",
+          "60": "Palm Beach",
+          "61": "Pasco",
+          "62": "Pinellas",
+          "63": "Polk",
+          "64": "Putnam",
+          "65": "St. Johns",
+          "66": "St. Lucie",
+          "67": "Santa Rosa",
+          "68": "Sarasota",
+          "69": "Seminole",
+          "70": "Sumter",
+          "71": "Suwannee",
+          "72": "Taylor",
+          "73": "Union",
+          "74": "Volusia",
+          "75": "Wakulla",
+          "76": "Walton",
+          "77": "Washington"
+        }
+      },
+      "license.number": "license",
+      "license.issued": {
+        "source": [
+          "first_licensed"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "expires"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "type",
+        "op": "in",
+        "value": [
+          "BS",
+          "BB",
+          "BR"
+        ]
+      },
+      {
+        "column": "primary_status",
+        "op": "in",
+        "value": [
+          "C",
+          "P"
+        ]
+      }
+    ],
+    "limits": "A sole owner may trade under a personal name. Barbers are people and are left out. No phone or website.",
+    "active_until": {
+      "source": [
+        "expires"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "companies_only": [
+      {
+        "column": "type",
+        "op": "eq",
+        "value": "BS"
+      }
+    ],
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "counted": 3298,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "fl-architecture-landscape-and-geology-firms",
+    "name": "Florida architecture, landscape architecture and geology firms",
+    "publisher": "Florida Department of Business and Professional Regulation",
+    "homepage": "https://www2.myfloridalicense.com/architecture-and-interior-design/public-records/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "541310": {
+        "words": [
+          "architecture firms",
+          "architects"
+        ],
+        "where": {
+          "type": "AA"
+        }
+      },
+      "541320": {
+        "words": [
+          "landscape architecture firms",
+          "landscape architects"
+        ],
+        "where": {
+          "type": "LC"
+        }
+      },
+      "541360": {
+        "words": [
+          "geology firms",
+          "geologists"
+        ],
+        "where": {
+          "type": "GB"
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www2.myfloridalicense.com/sto/file_download/extracts/lic02ai.csv",
+    "header": [
+      "board",
+      "type",
+      "name",
+      "dba",
+      "class",
+      "address_1",
+      "address_2",
+      "address_3",
+      "city",
+      "state",
+      "zip",
+      "county",
+      "number",
+      "primary_status",
+      "secondary_status",
+      "first_licensed",
+      "effective",
+      "expires",
+      "blank",
+      "renewal_period",
+      "license",
+      "extra"
+    ],
+    "key_column": [
+      "name",
+      "zip",
+      "first_licensed"
+    ],
+    "name_column": "name",
+    "columns": {
+      "address.street": {
+        "source": [
+          "address_1",
+          "address_2"
+        ],
+        "sep": ", ",
+        "pattern": "(?i)(?:^|, )((?:\\d|N\\d|P\\.? ?O\\.? ?(?:BOX|DRAWER)|BOX |ONE |TWO |HWY|HIGHWAY|STATE R|COUNTY R|US |U\\.S|SR |CR |RT |ROUTE |[NSEW]\\.? )[^,]*(?:, (?:STE|SUITE|UNIT|APT|#|BLDG|BUILDING|FL\\b|FLOOR|ROOM|RM|SPACE|BAY|\\d)[^,]*)*)"
+      },
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": {
+        "source": [
+          "zip"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "county"
+        ],
+        "pattern": "^(1[1-9]|[2-6][0-9]|7[0-7])$",
+        "values": {
+          "11": "Alachua",
+          "12": "Baker",
+          "13": "Bay",
+          "14": "Bradford",
+          "15": "Brevard",
+          "16": "Broward",
+          "17": "Calhoun",
+          "18": "Charlotte",
+          "19": "Citrus",
+          "20": "Clay",
+          "21": "Collier",
+          "22": "Columbia",
+          "23": "Miami-Dade",
+          "24": "DeSoto",
+          "25": "Dixie",
+          "26": "Duval",
+          "27": "Escambia",
+          "28": "Flagler",
+          "29": "Franklin",
+          "30": "Gadsden",
+          "31": "Gilchrist",
+          "32": "Glades",
+          "33": "Gulf",
+          "34": "Hamilton",
+          "35": "Hardee",
+          "36": "Hendry",
+          "37": "Hernando",
+          "38": "Highlands",
+          "39": "Hillsborough",
+          "40": "Holmes",
+          "41": "Indian River",
+          "42": "Jackson",
+          "43": "Jefferson",
+          "44": "Lafayette",
+          "45": "Lake",
+          "46": "Lee",
+          "47": "Leon",
+          "48": "Levy",
+          "49": "Liberty",
+          "50": "Madison",
+          "51": "Manatee",
+          "52": "Marion",
+          "53": "Martin",
+          "54": "Monroe",
+          "55": "Nassau",
+          "56": "Okaloosa",
+          "57": "Okeechobee",
+          "58": "Orange",
+          "59": "Osceola",
+          "60": "Palm Beach",
+          "61": "Pasco",
+          "62": "Pinellas",
+          "63": "Polk",
+          "64": "Putnam",
+          "65": "St. Johns",
+          "66": "St. Lucie",
+          "67": "Santa Rosa",
+          "68": "Sarasota",
+          "69": "Seminole",
+          "70": "Sumter",
+          "71": "Suwannee",
+          "72": "Taylor",
+          "73": "Union",
+          "74": "Volusia",
+          "75": "Wakulla",
+          "76": "Walton",
+          "77": "Washington"
+        }
+      },
+      "facts.registered": {
+        "source": [
+          "first_licensed"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "type",
+        "op": "in",
+        "value": [
+          "AA",
+          "LC",
+          "GB"
+        ]
+      },
+      {
+        "column": "primary_status",
+        "op": "in",
+        "value": [
+          "C",
+          "P"
+        ]
+      }
+    ],
+    "limits": "The records have no license number and no end date, so firms that closed can still be there. Check that a firm is active before use. Licenses of people are not counted. No phone or website.",
+    "trade_name_column": "dba",
+    "repeats": true,
+    "always": [
+      "name",
+      "city"
+    ],
+    "more_files": [
+      "https://www2.myfloridalicense.com/sto/file_download/extracts/lic13la.csv",
+      "https://www2.myfloridalicense.com/sto/file_download/extracts/lic53gl.csv"
+    ],
+    "counted": 4980,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "fl-auction-companies",
+    "name": "Florida auction businesses",
+    "publisher": "Florida Department of Business and Professional Regulation",
+    "homepage": "https://www2.myfloridalicense.com/auctioneers/public-records/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "561990": {
+        "words": [
+          "auction houses",
+          "auction companies",
+          "auctioneers"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www2.myfloridalicense.com/sto/file_download/extracts/lic48auc.csv",
+    "header": [
+      "board",
+      "type",
+      "name",
+      "dba",
+      "class",
+      "address_1",
+      "address_2",
+      "address_3",
+      "city",
+      "state",
+      "zip",
+      "county",
+      "number",
+      "primary_status",
+      "secondary_status",
+      "first_licensed",
+      "effective",
+      "expires",
+      "blank",
+      "renewal_period",
+      "license",
+      "extra"
+    ],
+    "key_column": "license",
+    "name_column": "name",
+    "columns": {
+      "address.street": {
+        "source": [
+          "address_1",
+          "address_2"
+        ],
+        "sep": ", ",
+        "pattern": "(?i)(?:^|, )((?:\\d|N\\d|P\\.? ?O\\.? ?(?:BOX|DRAWER)|BOX |ONE |TWO |HWY|HIGHWAY|STATE R|COUNTY R|US |U\\.S|SR |CR |RT |ROUTE |[NSEW]\\.? )[^,]*(?:, (?:STE|SUITE|UNIT|APT|#|BLDG|BUILDING|FL\\b|FLOOR|ROOM|RM|SPACE|BAY|\\d)[^,]*)*)"
+      },
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": {
+        "source": [
+          "zip"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "county"
+        ],
+        "pattern": "^(1[1-9]|[2-6][0-9]|7[0-7])$",
+        "values": {
+          "11": "Alachua",
+          "12": "Baker",
+          "13": "Bay",
+          "14": "Bradford",
+          "15": "Brevard",
+          "16": "Broward",
+          "17": "Calhoun",
+          "18": "Charlotte",
+          "19": "Citrus",
+          "20": "Clay",
+          "21": "Collier",
+          "22": "Columbia",
+          "23": "Miami-Dade",
+          "24": "DeSoto",
+          "25": "Dixie",
+          "26": "Duval",
+          "27": "Escambia",
+          "28": "Flagler",
+          "29": "Franklin",
+          "30": "Gadsden",
+          "31": "Gilchrist",
+          "32": "Glades",
+          "33": "Gulf",
+          "34": "Hamilton",
+          "35": "Hardee",
+          "36": "Hendry",
+          "37": "Hernando",
+          "38": "Highlands",
+          "39": "Hillsborough",
+          "40": "Holmes",
+          "41": "Indian River",
+          "42": "Jackson",
+          "43": "Jefferson",
+          "44": "Lafayette",
+          "45": "Lake",
+          "46": "Lee",
+          "47": "Leon",
+          "48": "Levy",
+          "49": "Liberty",
+          "50": "Madison",
+          "51": "Manatee",
+          "52": "Marion",
+          "53": "Martin",
+          "54": "Monroe",
+          "55": "Nassau",
+          "56": "Okaloosa",
+          "57": "Okeechobee",
+          "58": "Orange",
+          "59": "Osceola",
+          "60": "Palm Beach",
+          "61": "Pasco",
+          "62": "Pinellas",
+          "63": "Polk",
+          "64": "Putnam",
+          "65": "St. Johns",
+          "66": "St. Lucie",
+          "67": "Santa Rosa",
+          "68": "Sarasota",
+          "69": "Seminole",
+          "70": "Sumter",
+          "71": "Suwannee",
+          "72": "Taylor",
+          "73": "Union",
+          "74": "Volusia",
+          "75": "Wakulla",
+          "76": "Walton",
+          "77": "Washington"
+        }
+      },
+      "license.number": "license",
+      "license.issued": {
+        "source": [
+          "first_licensed"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "expires"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "type",
+        "op": "in",
+        "value": [
+          "AB",
+          "AU",
+          "AE"
+        ]
+      },
+      {
+        "column": "primary_status",
+        "op": "in",
+        "value": [
+          "C",
+          "P"
+        ]
+      }
+    ],
+    "limits": "Auctioneers are people and are left out. Many businesses are in other states. No phone or website.",
+    "trade_name_column": "dba",
+    "active_until": {
+      "source": [
+        "expires"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "companies_only": [
+      {
+        "column": "type",
+        "op": "eq",
+        "value": "AB"
+      }
+    ],
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "counted": 652,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "fl-appraisal-management-companies",
+    "name": "Florida appraisal management companies",
+    "publisher": "Florida Department of Business and Professional Regulation",
+    "homepage": "https://www2.myfloridalicense.com/real-estate-appraisal-board/public-records/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "531320": {
+        "words": [
+          "appraisal management companies",
+          "real estate appraisal companies"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www2.myfloridalicense.com/sto/file_download/extracts/lic64appr.csv",
+    "header": [
+      "board",
+      "type",
+      "name",
+      "dba",
+      "class",
+      "address_1",
+      "address_2",
+      "address_3",
+      "city",
+      "state",
+      "zip",
+      "county",
+      "number",
+      "primary_status",
+      "secondary_status",
+      "first_licensed",
+      "effective",
+      "expires",
+      "blank",
+      "renewal_period"
+    ],
+    "key_column": "number",
+    "name_column": "name",
+    "columns": {
+      "address.street": {
+        "source": [
+          "address_1",
+          "address_2"
+        ],
+        "sep": ", ",
+        "pattern": "(?i)(?:^|, )((?:\\d|N\\d|P\\.? ?O\\.? ?(?:BOX|DRAWER)|BOX |ONE |TWO |HWY|HIGHWAY|STATE R|COUNTY R|US |U\\.S|SR |CR |RT |ROUTE |[NSEW]\\.? )[^,]*(?:, (?:STE|SUITE|UNIT|APT|#|BLDG|BUILDING|FL\\b|FLOOR|ROOM|RM|SPACE|BAY|\\d)[^,]*)*)"
+      },
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": {
+        "source": [
+          "zip"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "county"
+        ],
+        "pattern": "^(1[1-9]|[2-6][0-9]|7[0-7])$",
+        "values": {
+          "11": "Alachua",
+          "12": "Baker",
+          "13": "Bay",
+          "14": "Bradford",
+          "15": "Brevard",
+          "16": "Broward",
+          "17": "Calhoun",
+          "18": "Charlotte",
+          "19": "Citrus",
+          "20": "Clay",
+          "21": "Collier",
+          "22": "Columbia",
+          "23": "Miami-Dade",
+          "24": "DeSoto",
+          "25": "Dixie",
+          "26": "Duval",
+          "27": "Escambia",
+          "28": "Flagler",
+          "29": "Franklin",
+          "30": "Gadsden",
+          "31": "Gilchrist",
+          "32": "Glades",
+          "33": "Gulf",
+          "34": "Hamilton",
+          "35": "Hardee",
+          "36": "Hendry",
+          "37": "Hernando",
+          "38": "Highlands",
+          "39": "Hillsborough",
+          "40": "Holmes",
+          "41": "Indian River",
+          "42": "Jackson",
+          "43": "Jefferson",
+          "44": "Lafayette",
+          "45": "Lake",
+          "46": "Lee",
+          "47": "Leon",
+          "48": "Levy",
+          "49": "Liberty",
+          "50": "Madison",
+          "51": "Manatee",
+          "52": "Marion",
+          "53": "Martin",
+          "54": "Monroe",
+          "55": "Nassau",
+          "56": "Okaloosa",
+          "57": "Okeechobee",
+          "58": "Orange",
+          "59": "Osceola",
+          "60": "Palm Beach",
+          "61": "Pasco",
+          "62": "Pinellas",
+          "63": "Polk",
+          "64": "Putnam",
+          "65": "St. Johns",
+          "66": "St. Lucie",
+          "67": "Santa Rosa",
+          "68": "Sarasota",
+          "69": "Seminole",
+          "70": "Sumter",
+          "71": "Suwannee",
+          "72": "Taylor",
+          "73": "Union",
+          "74": "Volusia",
+          "75": "Wakulla",
+          "76": "Walton",
+          "77": "Washington"
+        }
+      },
+      "license.number": "number",
+      "license.issued": {
+        "source": [
+          "first_licensed"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "expires"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "type",
+        "op": "in",
+        "value": [
+          "MC",
+          "RD",
+          "RZ",
+          "RI",
+          "RH"
+        ]
+      },
+      {
+        "column": "primary_status",
+        "op": "in",
+        "value": [
+          "C",
+          "P"
+        ]
+      },
+      {
+        "column": "secondary_status",
+        "op": "eq",
+        "value": "A"
+      }
+    ],
+    "limits": "Only companies that manage appraisals for lenders. Appraisers are people and are left out, also when they work for a firm. Most companies are in other states. No phone or website.",
+    "active_until": {
+      "source": [
+        "expires"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "companies_only": [
+      {
+        "column": "type",
+        "op": "eq",
+        "value": "MC"
+      }
+    ],
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "counted": 197,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "fl-talent-agencies",
+    "name": "Florida talent agencies",
+    "publisher": "Florida Department of Business and Professional Regulation",
+    "homepage": "https://www2.myfloridalicense.com/talent-agencies/public-records/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "711410": {
+        "words": [
+          "talent agencies",
+          "modeling agencies"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www2.myfloridalicense.com/sto/file_download/extracts/lic49ta.csv",
+    "header": [
+      "board",
+      "type",
+      "name",
+      "dba",
+      "class",
+      "address_1",
+      "address_2",
+      "address_3",
+      "city",
+      "state",
+      "zip",
+      "county",
+      "number",
+      "primary_status",
+      "secondary_status",
+      "first_licensed",
+      "effective",
+      "expires",
+      "blank",
+      "renewal_period",
+      "license",
+      "extra"
+    ],
+    "key_column": "license",
+    "name_column": "name",
+    "columns": {
+      "address.street": {
+        "source": [
+          "address_1",
+          "address_2"
+        ],
+        "sep": ", ",
+        "pattern": "(?i)(?:^|, )((?:\\d|N\\d|P\\.? ?O\\.? ?(?:BOX|DRAWER)|BOX |ONE |TWO |HWY|HIGHWAY|STATE R|COUNTY R|US |U\\.S|SR |CR |RT |ROUTE |[NSEW]\\.? )[^,]*(?:, (?:STE|SUITE|UNIT|APT|#|BLDG|BUILDING|FL\\b|FLOOR|ROOM|RM|SPACE|BAY|\\d)[^,]*)*)"
+      },
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": {
+        "source": [
+          "zip"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "county"
+        ],
+        "pattern": "^(1[1-9]|[2-6][0-9]|7[0-7])$",
+        "values": {
+          "11": "Alachua",
+          "12": "Baker",
+          "13": "Bay",
+          "14": "Bradford",
+          "15": "Brevard",
+          "16": "Broward",
+          "17": "Calhoun",
+          "18": "Charlotte",
+          "19": "Citrus",
+          "20": "Clay",
+          "21": "Collier",
+          "22": "Columbia",
+          "23": "Miami-Dade",
+          "24": "DeSoto",
+          "25": "Dixie",
+          "26": "Duval",
+          "27": "Escambia",
+          "28": "Flagler",
+          "29": "Franklin",
+          "30": "Gadsden",
+          "31": "Gilchrist",
+          "32": "Glades",
+          "33": "Gulf",
+          "34": "Hamilton",
+          "35": "Hardee",
+          "36": "Hendry",
+          "37": "Hernando",
+          "38": "Highlands",
+          "39": "Hillsborough",
+          "40": "Holmes",
+          "41": "Indian River",
+          "42": "Jackson",
+          "43": "Jefferson",
+          "44": "Lafayette",
+          "45": "Lake",
+          "46": "Lee",
+          "47": "Leon",
+          "48": "Levy",
+          "49": "Liberty",
+          "50": "Madison",
+          "51": "Manatee",
+          "52": "Marion",
+          "53": "Martin",
+          "54": "Monroe",
+          "55": "Nassau",
+          "56": "Okaloosa",
+          "57": "Okeechobee",
+          "58": "Orange",
+          "59": "Osceola",
+          "60": "Palm Beach",
+          "61": "Pasco",
+          "62": "Pinellas",
+          "63": "Polk",
+          "64": "Putnam",
+          "65": "St. Johns",
+          "66": "St. Lucie",
+          "67": "Santa Rosa",
+          "68": "Sarasota",
+          "69": "Seminole",
+          "70": "Sumter",
+          "71": "Suwannee",
+          "72": "Taylor",
+          "73": "Union",
+          "74": "Volusia",
+          "75": "Wakulla",
+          "76": "Walton",
+          "77": "Washington"
+        }
+      },
+      "license.number": "license",
+      "license.issued": {
+        "source": [
+          "first_licensed"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "expires"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "type",
+        "op": "in",
+        "value": [
+          "TA",
+          "OR",
+          "OP"
+        ]
+      },
+      {
+        "column": "primary_status",
+        "op": "in",
+        "value": [
+          "C",
+          "P"
+        ]
+      }
+    ],
+    "limits": "Owners and operators are people and are left out. A sole owner may trade under a personal name. No phone or website.",
+    "active_until": {
+      "source": [
+        "expires"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "companies_only": [
+      {
+        "column": "type",
+        "op": "eq",
+        "value": "TA"
+      }
+    ],
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "counted": 397,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "fl-farm-labor-contractors",
+    "name": "Florida farm labor contractor companies",
+    "publisher": "Florida Department of Business and Professional Regulation",
+    "homepage": "https://www2.myfloridalicense.com/geologists/farm-labor-public-records/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "115115": {
+        "words": [
+          "farm labor contractors",
+          "farm labor companies"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www2.myfloridalicense.com/sto/file_download/extracts/FarmLabor.csv",
+    "header": [
+      "board",
+      "type",
+      "name",
+      "dba",
+      "class",
+      "address_1",
+      "address_2",
+      "address_3",
+      "city",
+      "state",
+      "zip",
+      "county",
+      "number",
+      "primary_status",
+      "secondary_status",
+      "first_licensed",
+      "effective",
+      "expires",
+      "blank",
+      "renewal_period",
+      "extra"
+    ],
+    "key_column": "number",
+    "name_column": "name",
+    "columns": {
+      "address.street": {
+        "source": [
+          "address_1",
+          "address_2"
+        ],
+        "sep": ", ",
+        "pattern": "(?i)(?:^|, )((?:\\d|N\\d|P\\.? ?O\\.? ?(?:BOX|DRAWER)|BOX |ONE |TWO |HWY|HIGHWAY|STATE R|COUNTY R|US |U\\.S|SR |CR |RT |ROUTE |[NSEW]\\.? )[^,]*(?:, (?:STE|SUITE|UNIT|APT|#|BLDG|BUILDING|FL\\b|FLOOR|ROOM|RM|SPACE|BAY|\\d)[^,]*)*)"
+      },
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": {
+        "source": [
+          "zip"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "county"
+        ],
+        "pattern": "^(1[1-9]|[2-6][0-9]|7[0-7]) ",
+        "values": {
+          "11": "Alachua",
+          "12": "Baker",
+          "13": "Bay",
+          "14": "Bradford",
+          "15": "Brevard",
+          "16": "Broward",
+          "17": "Calhoun",
+          "18": "Charlotte",
+          "19": "Citrus",
+          "20": "Clay",
+          "21": "Collier",
+          "22": "Columbia",
+          "23": "Miami-Dade",
+          "24": "DeSoto",
+          "25": "Dixie",
+          "26": "Duval",
+          "27": "Escambia",
+          "28": "Flagler",
+          "29": "Franklin",
+          "30": "Gadsden",
+          "31": "Gilchrist",
+          "32": "Glades",
+          "33": "Gulf",
+          "34": "Hamilton",
+          "35": "Hardee",
+          "36": "Hendry",
+          "37": "Hernando",
+          "38": "Highlands",
+          "39": "Hillsborough",
+          "40": "Holmes",
+          "41": "Indian River",
+          "42": "Jackson",
+          "43": "Jefferson",
+          "44": "Lafayette",
+          "45": "Lake",
+          "46": "Lee",
+          "47": "Leon",
+          "48": "Levy",
+          "49": "Liberty",
+          "50": "Madison",
+          "51": "Manatee",
+          "52": "Marion",
+          "53": "Martin",
+          "54": "Monroe",
+          "55": "Nassau",
+          "56": "Okaloosa",
+          "57": "Okeechobee",
+          "58": "Orange",
+          "59": "Osceola",
+          "60": "Palm Beach",
+          "61": "Pasco",
+          "62": "Pinellas",
+          "63": "Polk",
+          "64": "Putnam",
+          "65": "St. Johns",
+          "66": "St. Lucie",
+          "67": "Santa Rosa",
+          "68": "Sarasota",
+          "69": "Seminole",
+          "70": "Sumter",
+          "71": "Suwannee",
+          "72": "Taylor",
+          "73": "Union",
+          "74": "Volusia",
+          "75": "Wakulla",
+          "76": "Walton",
+          "77": "Washington"
+        }
+      },
+      "license.number": "number",
+      "license.issued": {
+        "source": [
+          "first_licensed"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "expires"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "primary_status",
+        "op": "eq",
+        "value": "20 Current"
+      }
+    ],
+    "limits": "Most farm labor contractors are people and are left out. No phone or website.",
+    "active_until": {
+      "source": [
+        "expires"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "companies_only": [
+      {
+        "column": "type",
+        "op": "eq",
+        "value": "7505 State Company Contractor"
+      }
+    ],
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "not_searchable": [
+      "county"
+    ],
+    "counted": 217,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "fl-cpa-firms",
+    "name": "Florida licensed CPA firms",
+    "publisher": "Florida Department of Business and Professional Regulation",
+    "homepage": "https://www2.myfloridalicense.com/certified-public-accounting/public-records/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "541211": {
+        "words": [
+          "accounting firms",
+          "CPA firms",
+          "accountants"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www2.myfloridalicense.com/certified-public-accounting/public-records/",
+    "newest_file": {
+      "link": "/cpalicensedata(\\d{8})\\.xlsx$",
+      "date": "%Y%m%d"
+    },
+    "key_column": "LICENSE NUMBER",
+    "name_column": "LICENSEE NAME",
+    "columns": {
+      "address.street": "ADDRESS1",
+      "address.city": {
+        "source": [
+          "CITY"
+        ],
+        "blank": [
+          "-"
+        ]
+      },
+      "address.region": {
+        "source": [
+          "STATE"
+        ],
+        "blank": [
+          "-"
+        ]
+      },
+      "address.postal_code": {
+        "source": [
+          "ZIP"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "COUNTY"
+        ],
+        "pattern": "^(?!OUT OF STATE|UNKNOWN|FOREIGN|-)(.+)$",
+        "values": {
+          "ALACHUA": "Alachua",
+          "BAKER": "Baker",
+          "BAY": "Bay",
+          "BRADFORD": "Bradford",
+          "BREVARD": "Brevard",
+          "BROWARD": "Broward",
+          "CALHOUN": "Calhoun",
+          "CHARLOTTE": "Charlotte",
+          "CITRUS": "Citrus",
+          "CLAY": "Clay",
+          "COLLIER": "Collier",
+          "COLUMBIA": "Columbia",
+          "DADE": "Miami-Dade",
+          "DESOTO": "DeSoto",
+          "DIXIE": "Dixie",
+          "DUVAL": "Duval",
+          "ESCAMBIA": "Escambia",
+          "FLAGLER": "Flagler",
+          "FRANKLIN": "Franklin",
+          "GADSDEN": "Gadsden",
+          "GILCHRIST": "Gilchrist",
+          "GLADES": "Glades",
+          "GULF": "Gulf",
+          "HAMILTON": "Hamilton",
+          "HARDEE": "Hardee",
+          "HENDRY": "Hendry",
+          "HERNANDO": "Hernando",
+          "HIGHLANDS": "Highlands",
+          "HILLSBOROUGH": "Hillsborough",
+          "HOLMES": "Holmes",
+          "INDIAN RIVER": "Indian River",
+          "JACKSON": "Jackson",
+          "JEFFERSON": "Jefferson",
+          "LAFAYETTE": "Lafayette",
+          "LAKE": "Lake",
+          "LEE": "Lee",
+          "LEON": "Leon",
+          "LEVY": "Levy",
+          "LIBERTY": "Liberty",
+          "MADISON": "Madison",
+          "MANATEE": "Manatee",
+          "MARION": "Marion",
+          "MARTIN": "Martin",
+          "MONROE": "Monroe",
+          "NASSAU": "Nassau",
+          "OKALOOSA": "Okaloosa",
+          "OKEECHOBEE": "Okeechobee",
+          "ORANGE": "Orange",
+          "OSCEOLA": "Osceola",
+          "PALM BEACH": "Palm Beach",
+          "PASCO": "Pasco",
+          "PINELLAS": "Pinellas",
+          "POLK": "Polk",
+          "PUTNAM": "Putnam",
+          "ST. JOHNS": "St. Johns",
+          "ST. LUCIE": "St. Lucie",
+          "SANTA ROSA": "Santa Rosa",
+          "SARASOTA": "Sarasota",
+          "SEMINOLE": "Seminole",
+          "SUMTER": "Sumter",
+          "SUWANNEE": "Suwannee",
+          "TAYLOR": "Taylor",
+          "UNION": "Union",
+          "VOLUSIA": "Volusia",
+          "WAKULLA": "Wakulla",
+          "WALTON": "Walton",
+          "WASHINGTON": "Washington"
+        }
+      },
+      "license.number": "LICENSE NUMBER",
+      "license.status": "LICENSE STATUS",
+      "license.issued": {
+        "source": [
+          "ORIGINAL ISSUE DATE"
+        ],
+        "pattern": "^(\\d{4}-\\d{2}-\\d{2})"
+      },
+      "license.expires": {
+        "source": [
+          "EXPIRATION DATE"
+        ],
+        "pattern": "^(\\d{4}-\\d{2}-\\d{2})"
+      }
+    },
+    "active": [
+      {
+        "column": "LICENSE STATUS",
+        "op": "eq",
+        "value": "Current"
+      }
+    ],
+    "active_until": "EXPIRATION DATE",
+    "companies_only": [
+      {
+        "column": "LICENSE TYPE",
+        "op": "eq",
+        "value": "0102"
+      }
+    ],
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "On December 25, 2026 the newest file was from July 9, so newer firms can be missing. A firm of one accountant often carries that person's name. Accountants are left out. No phone or website.",
+    "counted": 4933,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "fl-restaurants",
+    "name": "Florida licensed restaurants, caterers and food trucks",
+    "publisher": "Florida Department of Business and Professional Regulation",
+    "homepage": "https://www2.myfloridalicense.com/hotels-restaurants/public-records/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "7225": {
+        "words": [
+          "restaurants",
+          "places to eat",
+          "food service businesses"
+        ],
+        "where": {
+          "Rank Code": [
+            "SEAT",
+            "NOST"
+          ]
+        }
+      },
+      "722320": {
+        "words": [
+          "caterers",
+          "catering companies"
+        ],
+        "where": {
+          "Rank Code": "CATR"
+        }
+      },
+      "722330": {
+        "words": [
+          "food trucks",
+          "mobile food vendors",
+          "food carts"
+        ],
+        "where": {
+          "Rank Code": [
+            "MFDV",
+            "HTDG",
+            "PARK"
+          ]
+        }
+      },
+      "445132": {
+        "words": [
+          "vending machine operators"
+        ],
+        "where": {
+          "Rank Code": "VEND"
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www2.myfloridalicense.com/sto/file_download/extracts/hrfood1.csv",
+    "more_files": [
+      "https://www2.myfloridalicense.com/sto/file_download/extracts/hrfood2.csv",
+      "https://www2.myfloridalicense.com/sto/file_download/extracts/hrfood3.csv",
+      "https://www2.myfloridalicense.com/sto/file_download/extracts/hrfood4.csv",
+      "https://www2.myfloridalicense.com/sto/file_download/extracts/hrfood5.csv",
+      "https://www2.myfloridalicense.com/sto/file_download/extracts/hrfood6.csv",
+      "https://www2.myfloridalicense.com/sto/file_download/extracts/hrfood7.csv"
+    ],
+    "key_column": "License Number",
+    "name_column": "Business Name",
+    "columns": {
+      "address.street": [
+        "Location Street Address",
+        "Location Address Line 2"
+      ],
+      "address.city": "Location City",
+      "address.region": "Location State Code",
+      "address.postal_code": {
+        "source": [
+          "Location Zip Code"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "Location County Code"
+        ],
+        "pattern": "^(1[1-9]|[2-6][0-9]|7[0-7])$",
+        "values": {
+          "11": "Alachua",
+          "12": "Baker",
+          "13": "Bay",
+          "14": "Bradford",
+          "15": "Brevard",
+          "16": "Broward",
+          "17": "Calhoun",
+          "18": "Charlotte",
+          "19": "Citrus",
+          "20": "Clay",
+          "21": "Collier",
+          "22": "Columbia",
+          "23": "Miami-Dade",
+          "24": "DeSoto",
+          "25": "Dixie",
+          "26": "Duval",
+          "27": "Escambia",
+          "28": "Flagler",
+          "29": "Franklin",
+          "30": "Gadsden",
+          "31": "Gilchrist",
+          "32": "Glades",
+          "33": "Gulf",
+          "34": "Hamilton",
+          "35": "Hardee",
+          "36": "Hendry",
+          "37": "Hernando",
+          "38": "Highlands",
+          "39": "Hillsborough",
+          "40": "Holmes",
+          "41": "Indian River",
+          "42": "Jackson",
+          "43": "Jefferson",
+          "44": "Lafayette",
+          "45": "Lake",
+          "46": "Lee",
+          "47": "Leon",
+          "48": "Levy",
+          "49": "Liberty",
+          "50": "Madison",
+          "51": "Manatee",
+          "52": "Marion",
+          "53": "Martin",
+          "54": "Monroe",
+          "55": "Nassau",
+          "56": "Okaloosa",
+          "57": "Okeechobee",
+          "58": "Orange",
+          "59": "Osceola",
+          "60": "Palm Beach",
+          "61": "Pasco",
+          "62": "Pinellas",
+          "63": "Polk",
+          "64": "Putnam",
+          "65": "St. Johns",
+          "66": "St. Lucie",
+          "67": "Santa Rosa",
+          "68": "Sarasota",
+          "69": "Seminole",
+          "70": "Sumter",
+          "71": "Suwannee",
+          "72": "Taylor",
+          "73": "Union",
+          "74": "Volusia",
+          "75": "Wakulla",
+          "76": "Walton",
+          "77": "Washington"
+        }
+      },
+      "phone": {
+        "source": [
+          "Secondary Phone Number"
+        ],
+        "blank": [
+          "0000000000",
+          "000-000-0000"
+        ]
+      },
+      "parent": {
+        "source": [
+          "Licensee Name"
+        ],
+        "pattern": "(?i)^(.*\\b(?:L\\.?L\\.?C|INC|INCORPORATED|CORP|CORPORATION|COMPANY|CO|LTD|L\\.?P|LLP|LLLP|PLLC|LC|TRUST|SCHOOLS?|CHURCH|COUNTY|CITY OF|UNIVERSITY|CLUB|ASSOCIATION|ASSN|FOUNDATION|AUTHORITY)\\b.*)$"
+      },
+      "license.number": "License Number",
+      "license.type": {
+        "source": [
+          "Rank Code"
+        ],
+        "values": {
+          "SEAT": "Restaurant with seats",
+          "NOST": "Food service without seats",
+          "CATR": "Caterer",
+          "MFDV": "Food truck",
+          "HTDG": "Hot dog cart",
+          "VEND": "Vending machine",
+          "PARK": "Theme park food cart"
+        }
+      },
+      "license.expires": {
+        "source": [
+          "License Expiry Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "size.seats": {
+        "source": [
+          "Number of Seats or Rental Units"
+        ],
+        "blank": [
+          "0"
+        ]
+      },
+      "facts.last_inspection": {
+        "source": [
+          "Last Inspection Date"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "Rank Code",
+        "op": "in",
+        "value": [
+          "SEAT",
+          "NOST",
+          "CATR",
+          "MFDV",
+          "HTDG",
+          "VEND",
+          "PARK"
+        ]
+      },
+      {
+        "column": "Primary Status Code",
+        "op": "eq",
+        "value": "20"
+      }
+    ],
+    "active_until": {
+      "source": [
+        "License Expiry Date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "company_words": {
+      "Rank Code": [
+        "SEAT",
+        "NOST",
+        "CATR",
+        "PARK"
+      ],
+      "Licensee Name": [
+        "* LLC",
+        "* LLC *",
+        "* LLC,*",
+        "* L.L.C*",
+        "* INC",
+        "* INC.*",
+        "* INC *",
+        "* INCORPORATED*",
+        "* CORP*",
+        "* COMPANY*",
+        "* CO",
+        "* CO.*",
+        "* LTD*",
+        "* LP",
+        "* L.P*",
+        "* LLP*",
+        "* LLLP*",
+        "* PLLC*",
+        "* TRUST*",
+        "* ASSOC*",
+        "* ASSN*",
+        "* CLUB*",
+        "* PARTNERS*",
+        "* GROUP*",
+        "* CHURCH*",
+        "* COUNTY*",
+        "CITY OF*",
+        "* AUTHORITY*",
+        "* FOUNDATION*",
+        "* ENTERPRISES*"
+      ],
+      "Business Name": [
+        "*FOOD*",
+        "*TRUCK*",
+        "*GRILL*",
+        "*BBQ*",
+        "*BAR-B*",
+        "*BARBE*",
+        "*TACO*",
+        "*KITCHEN*",
+        "*EATS*",
+        "*CAFE*",
+        "*COFFEE*",
+        "*CREAM*",
+        "*PIZZA*",
+        "*BURGER*",
+        "*DOG*",
+        "*CATER*",
+        "*SNACK*",
+        "*LEMONADE*",
+        "*KETTLE*",
+        "*CONCESSION*",
+        "*WINGS*",
+        "*SEAFOOD*",
+        "*CUISINE*",
+        "*JUICE*",
+        "*SMOOTHIE*",
+        "*WAFFLE*",
+        "*CHICKEN*",
+        "* DELI*",
+        "*TREAT*",
+        "*POPCORN*",
+        "*SMOKE*",
+        "*FRIED*",
+        "*AREPA*",
+        "*EMPANADA*",
+        "*VENDING*",
+        "*SWEET*",
+        "*DONUT*",
+        "*BAKERY*",
+        "*FRUIT*",
+        "*SUSHI*",
+        "*COOKIE*",
+        "*CAKE*",
+        "*FLAVOR*",
+        "*TASTE*",
+        "*TASTY*",
+        "*COOKIN*",
+        "*CHEF*",
+        "* FISH*",
+        "*MOBILE*",
+        "*EXPRESS*",
+        "*SAUSAGE*",
+        "*STEAK*",
+        "*SHAVED*",
+        "*GRUB*",
+        "* BITE*",
+        "*LUNCH*",
+        "*WAGON*",
+        "*DINER*",
+        "*RESTAURANT*",
+        "*TAQUERIA*",
+        "*TAMALE*",
+        "*SANDWICH*",
+        "*PRETZEL*",
+        "*ESPRESSO*",
+        "*COCINA*",
+        "*SABOR*",
+        "* ICE*"
+      ]
+    },
+    "repeats": true,
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "Only seated restaurants have a seat count. Food trucks and vending machines without a company name or a food word in the name are left out as people. A sole owner may trade under a personal name. No website or email.",
+    "counted": 61771,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "fl-new-restaurants",
+    "name": "Florida restaurants and food trucks that opened or changed owner since July",
+    "publisher": "Florida Department of Business and Professional Regulation",
+    "homepage": "https://www2.myfloridalicense.com/hotels-restaurants/public-records/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "7225": {
+        "words": [
+          "new restaurants",
+          "restaurants with a new owner"
+        ],
+        "where": {
+          "Rank Code": [
+            "SEAT",
+            "NOST"
+          ]
+        }
+      },
+      "722320": {
+        "words": [
+          "new caterers"
+        ],
+        "where": {
+          "Rank Code": "CATR"
+        }
+      },
+      "722330": {
+        "words": [
+          "new food trucks"
+        ],
+        "where": {
+          "Rank Code": [
+            "MFDV",
+            "HTDG",
+            "PARK"
+          ]
+        }
+      },
+      "445132": {
+        "words": [
+          "new vending machine operators"
+        ],
+        "where": {
+          "Rank Code": "VEND"
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www2.myfloridalicense.com/sto/file_download/extracts/newfood.csv",
+    "more_files": [
+      "https://www2.myfloridalicense.com/sto/file_download/extracts/chgownr_food.csv"
+    ],
+    "key_column": "License Number",
+    "name_column": "Business Name",
+    "columns": {
+      "address.street": [
+        "Location Street Address",
+        "Location Address Line 2"
+      ],
+      "address.city": "Location City",
+      "address.region": "Location State Code",
+      "address.postal_code": {
+        "source": [
+          "Location Zip Code"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "Location County Code"
+        ],
+        "pattern": "^(1[1-9]|[2-6][0-9]|7[0-7])$",
+        "values": {
+          "11": "Alachua",
+          "12": "Baker",
+          "13": "Bay",
+          "14": "Bradford",
+          "15": "Brevard",
+          "16": "Broward",
+          "17": "Calhoun",
+          "18": "Charlotte",
+          "19": "Citrus",
+          "20": "Clay",
+          "21": "Collier",
+          "22": "Columbia",
+          "23": "Miami-Dade",
+          "24": "DeSoto",
+          "25": "Dixie",
+          "26": "Duval",
+          "27": "Escambia",
+          "28": "Flagler",
+          "29": "Franklin",
+          "30": "Gadsden",
+          "31": "Gilchrist",
+          "32": "Glades",
+          "33": "Gulf",
+          "34": "Hamilton",
+          "35": "Hardee",
+          "36": "Hendry",
+          "37": "Hernando",
+          "38": "Highlands",
+          "39": "Hillsborough",
+          "40": "Holmes",
+          "41": "Indian River",
+          "42": "Jackson",
+          "43": "Jefferson",
+          "44": "Lafayette",
+          "45": "Lake",
+          "46": "Lee",
+          "47": "Leon",
+          "48": "Levy",
+          "49": "Liberty",
+          "50": "Madison",
+          "51": "Manatee",
+          "52": "Marion",
+          "53": "Martin",
+          "54": "Monroe",
+          "55": "Nassau",
+          "56": "Okaloosa",
+          "57": "Okeechobee",
+          "58": "Orange",
+          "59": "Osceola",
+          "60": "Palm Beach",
+          "61": "Pasco",
+          "62": "Pinellas",
+          "63": "Polk",
+          "64": "Putnam",
+          "65": "St. Johns",
+          "66": "St. Lucie",
+          "67": "Santa Rosa",
+          "68": "Sarasota",
+          "69": "Seminole",
+          "70": "Sumter",
+          "71": "Suwannee",
+          "72": "Taylor",
+          "73": "Union",
+          "74": "Volusia",
+          "75": "Wakulla",
+          "76": "Walton",
+          "77": "Washington"
+        }
+      },
+      "phone": {
+        "source": [
+          "Secondary Phone Number"
+        ],
+        "blank": [
+          "0000000000",
+          "000-000-0000"
+        ]
+      },
+      "parent": {
+        "source": [
+          "Licensee Name"
+        ],
+        "pattern": "(?i)^(.*\\b(?:L\\.?L\\.?C|INC|INCORPORATED|CORP|CORPORATION|COMPANY|CO|LTD|L\\.?P|LLP|LLLP|PLLC|LC|TRUST|SCHOOLS?|CHURCH|COUNTY|CITY OF|UNIVERSITY|CLUB|ASSOCIATION|ASSN|FOUNDATION|AUTHORITY)\\b.*)$"
+      },
+      "license.number": "License Number",
+      "license.type": {
+        "source": [
+          "Rank Code"
+        ],
+        "values": {
+          "SEAT": "Restaurant with seats",
+          "NOST": "Food service without seats",
+          "CATR": "Caterer",
+          "MFDV": "Food truck",
+          "HTDG": "Hot dog cart",
+          "VEND": "Vending machine",
+          "PARK": "Theme park food cart"
+        }
+      },
+      "license.expires": {
+        "source": [
+          "License Expiry Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "size.seats": {
+        "source": [
+          "Number of Seats"
+        ],
+        "blank": [
+          "0"
+        ]
+      },
+      "facts.approved": {
+        "source": [
+          "Application Approval Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "facts.change": {
+        "source": [
+          "Application Type"
+        ],
+        "pattern": "^(Approve Change Owner)?",
+        "values": {
+          "Approve Change Owner": "New owner"
+        }
+      }
+    },
+    "active": [
+      {
+        "column": "Rank Code",
+        "op": "in",
+        "value": [
+          "SEAT",
+          "NOST",
+          "CATR",
+          "MFDV",
+          "HTDG",
+          "VEND",
+          "PARK"
+        ]
+      },
+      {
+        "column": "Primary Status Code",
+        "op": "eq",
+        "value": "20"
+      }
+    ],
+    "active_until": {
+      "source": [
+        "License Expiry Date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "company_words": {
+      "Rank Code": [
+        "SEAT",
+        "NOST",
+        "CATR",
+        "PARK"
+      ],
+      "Licensee Name": [
+        "* LLC",
+        "* LLC *",
+        "* LLC,*",
+        "* L.L.C*",
+        "* INC",
+        "* INC.*",
+        "* INC *",
+        "* INCORPORATED*",
+        "* CORP*",
+        "* COMPANY*",
+        "* CO",
+        "* CO.*",
+        "* LTD*",
+        "* LP",
+        "* L.P*",
+        "* LLP*",
+        "* LLLP*",
+        "* PLLC*",
+        "* TRUST*",
+        "* ASSOC*",
+        "* ASSN*",
+        "* CLUB*",
+        "* PARTNERS*",
+        "* GROUP*",
+        "* CHURCH*",
+        "* COUNTY*",
+        "CITY OF*",
+        "* AUTHORITY*",
+        "* FOUNDATION*",
+        "* ENTERPRISES*"
+      ],
+      "Business Name": [
+        "*FOOD*",
+        "*TRUCK*",
+        "*GRILL*",
+        "*BBQ*",
+        "*BAR-B*",
+        "*BARBE*",
+        "*TACO*",
+        "*KITCHEN*",
+        "*EATS*",
+        "*CAFE*",
+        "*COFFEE*",
+        "*CREAM*",
+        "*PIZZA*",
+        "*BURGER*",
+        "*DOG*",
+        "*CATER*",
+        "*SNACK*",
+        "*LEMONADE*",
+        "*KETTLE*",
+        "*CONCESSION*",
+        "*WINGS*",
+        "*SEAFOOD*",
+        "*CUISINE*",
+        "*JUICE*",
+        "*SMOOTHIE*",
+        "*WAFFLE*",
+        "*CHICKEN*",
+        "* DELI*",
+        "*TREAT*",
+        "*POPCORN*",
+        "*SMOKE*",
+        "*FRIED*",
+        "*AREPA*",
+        "*EMPANADA*",
+        "*VENDING*",
+        "*SWEET*",
+        "*DONUT*",
+        "*BAKERY*",
+        "*FRUIT*",
+        "*SUSHI*",
+        "*COOKIE*",
+        "*CAKE*",
+        "*FLAVOR*",
+        "*TASTE*",
+        "*TASTY*",
+        "*COOKIN*",
+        "*CHEF*",
+        "* FISH*",
+        "*MOBILE*",
+        "*EXPRESS*",
+        "*SAUSAGE*",
+        "*STEAK*",
+        "*SHAVED*",
+        "*GRUB*",
+        "* BITE*",
+        "*LUNCH*",
+        "*WAGON*",
+        "*DINER*",
+        "*RESTAURANT*",
+        "*TAQUERIA*",
+        "*TAMALE*",
+        "*SANDWICH*",
+        "*PRETZEL*",
+        "*ESPRESSO*",
+        "*COCINA*",
+        "*SABOR*",
+        "* ICE*"
+      ]
+    },
+    "repeats": true,
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "Covers the state's budget year, which starts on July 1. A row without a change is a new license. All rows are also in fl-restaurants. Food trucks without a company name or a food word in the name are left out as people. No website or email.",
+    "counted": 5097,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "fl-hotels-and-apartments",
+    "name": "Florida licensed hotels, motels and apartment buildings",
+    "publisher": "Florida Department of Business and Professional Regulation",
+    "homepage": "https://www2.myfloridalicense.com/hotels-restaurants/lodging-public-records/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "721110": {
+        "words": [
+          "hotels",
+          "motels"
+        ],
+        "where": {
+          "Rank Code": [
+            "HOTL",
+            "MOTL"
+          ]
+        }
+      },
+      "721191": {
+        "words": [
+          "bed and breakfasts",
+          "inns"
+        ],
+        "where": {
+          "Rank Code": "BNB"
+        }
+      },
+      "531110": {
+        "words": [
+          "apartment buildings",
+          "apartment complexes"
+        ],
+        "where": {
+          "Rank Code": "NAPT"
+        }
+      },
+      "721199": {
+        "words": [
+          "short stay apartments"
+        ],
+        "where": {
+          "Rank Code": "TAPT"
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www2.myfloridalicense.com/sto/file_download/extracts/hrlodge1.csv",
+    "more_files": [
+      "https://www2.myfloridalicense.com/sto/file_download/extracts/hrlodge2.csv",
+      "https://www2.myfloridalicense.com/sto/file_download/extracts/hrlodge3.csv",
+      "https://www2.myfloridalicense.com/sto/file_download/extracts/hrlodge4.csv",
+      "https://www2.myfloridalicense.com/sto/file_download/extracts/hrlodge5.csv",
+      "https://www2.myfloridalicense.com/sto/file_download/extracts/hrlodge6.csv",
+      "https://www2.myfloridalicense.com/sto/file_download/extracts/hrlodge7.csv"
+    ],
+    "key_column": "License Number",
+    "name_column": "Business Name",
+    "columns": {
+      "address.street": [
+        "Location Street Address",
+        "Location Address Line 2"
+      ],
+      "address.city": "Location City",
+      "address.region": "Location State Code",
+      "address.postal_code": {
+        "source": [
+          "Location Zip Code"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "Location County Code"
+        ],
+        "pattern": "^(1[1-9]|[2-6][0-9]|7[0-7])$",
+        "values": {
+          "11": "Alachua",
+          "12": "Baker",
+          "13": "Bay",
+          "14": "Bradford",
+          "15": "Brevard",
+          "16": "Broward",
+          "17": "Calhoun",
+          "18": "Charlotte",
+          "19": "Citrus",
+          "20": "Clay",
+          "21": "Collier",
+          "22": "Columbia",
+          "23": "Miami-Dade",
+          "24": "DeSoto",
+          "25": "Dixie",
+          "26": "Duval",
+          "27": "Escambia",
+          "28": "Flagler",
+          "29": "Franklin",
+          "30": "Gadsden",
+          "31": "Gilchrist",
+          "32": "Glades",
+          "33": "Gulf",
+          "34": "Hamilton",
+          "35": "Hardee",
+          "36": "Hendry",
+          "37": "Hernando",
+          "38": "Highlands",
+          "39": "Hillsborough",
+          "40": "Holmes",
+          "41": "Indian River",
+          "42": "Jackson",
+          "43": "Jefferson",
+          "44": "Lafayette",
+          "45": "Lake",
+          "46": "Lee",
+          "47": "Leon",
+          "48": "Levy",
+          "49": "Liberty",
+          "50": "Madison",
+          "51": "Manatee",
+          "52": "Marion",
+          "53": "Martin",
+          "54": "Monroe",
+          "55": "Nassau",
+          "56": "Okaloosa",
+          "57": "Okeechobee",
+          "58": "Orange",
+          "59": "Osceola",
+          "60": "Palm Beach",
+          "61": "Pasco",
+          "62": "Pinellas",
+          "63": "Polk",
+          "64": "Putnam",
+          "65": "St. Johns",
+          "66": "St. Lucie",
+          "67": "Santa Rosa",
+          "68": "Sarasota",
+          "69": "Seminole",
+          "70": "Sumter",
+          "71": "Suwannee",
+          "72": "Taylor",
+          "73": "Union",
+          "74": "Volusia",
+          "75": "Wakulla",
+          "76": "Walton",
+          "77": "Washington"
+        }
+      },
+      "phone": {
+        "source": [
+          "Secondary Phone Number"
+        ],
+        "blank": [
+          "0000000000",
+          "000-000-0000"
+        ]
+      },
+      "parent": {
+        "source": [
+          "Licensee Name"
+        ],
+        "pattern": "(?i)^(.*\\b(?:L\\.?L\\.?C|INC|INCORPORATED|CORP|CORPORATION|COMPANY|CO|LTD|L\\.?P|LLP|LLLP|PLLC|LC|TRUST|SCHOOLS?|CHURCH|COUNTY|CITY OF|UNIVERSITY|CLUB|ASSOCIATION|ASSN|FOUNDATION|AUTHORITY)\\b.*)$"
+      },
+      "license.number": "License Number",
+      "license.type": {
+        "source": [
+          "Rank Code"
+        ],
+        "values": {
+          "HOTL": "Hotel",
+          "MOTL": "Motel",
+          "NAPT": "Apartment building",
+          "TAPT": "Transient apartments",
+          "BNB": "Bed and breakfast"
+        }
+      },
+      "license.expires": {
+        "source": [
+          "License Expiry Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "size.units": {
+        "source": [
+          "Number of Seats or Rental Units"
+        ],
+        "blank": [
+          "0"
+        ]
+      },
+      "facts.last_inspection": {
+        "source": [
+          "Last Inspection Date"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "Rank Code",
+        "op": "in",
+        "value": [
+          "HOTL",
+          "MOTL",
+          "NAPT",
+          "TAPT",
+          "BNB"
+        ]
+      },
+      {
+        "column": "Primary Status Code",
+        "op": "eq",
+        "value": "20"
+      }
+    ],
+    "active_until": {
+      "source": [
+        "License Expiry Date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "company_words": {
+      "Rank Code": [
+        "HOTL",
+        "MOTL",
+        "TAPT",
+        "BNB"
+      ],
+      "Licensee Name": [
+        "* LLC",
+        "* LLC *",
+        "* LLC,*",
+        "* L.L.C*",
+        "* INC",
+        "* INC.*",
+        "* INC *",
+        "* INCORPORATED*",
+        "* CORP*",
+        "* COMPANY*",
+        "* CO",
+        "* CO.*",
+        "* LTD*",
+        "* LP",
+        "* L.P*",
+        "* LLP*",
+        "* LLLP*",
+        "* PLLC*",
+        "* TRUST*",
+        "* ASSOC*",
+        "* ASSN*",
+        "* CLUB*",
+        "* PARTNERS*",
+        "* GROUP*",
+        "* CHURCH*",
+        "* COUNTY*",
+        "CITY OF*",
+        "* AUTHORITY*",
+        "* FOUNDATION*",
+        "* ENTERPRISES*"
+      ],
+      "Business Name": [
+        "*APART*",
+        "* APT*",
+        "*VILLA*",
+        "*HOUSE*",
+        "*MANOR*",
+        "* COURT*",
+        "*GARDEN*",
+        "*TERRACE*",
+        "* PLACE*",
+        "*PROPERT*",
+        "*RENTAL*",
+        "*RESIDENC*",
+        "*TOWER*",
+        "*ARMS*",
+        "* PARK*",
+        "*PLEX*",
+        "*UNITS*",
+        "*HOMES*",
+        "*INVEST*",
+        "*REALTY*",
+        "*BUILDING*",
+        "* POINT*",
+        "* LAKE*",
+        "*OAKS*",
+        "*PALMS*",
+        "*PINES*",
+        "*COTTAGE*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "Units are rooms or apartments. Condominiums are in fl-condominiums and vacation rentals in fl-vacation-rental-companies. Small landlords under a personal name are left out as people. No website or email.",
+    "counted": 20208,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "fl-vacation-rental-companies",
+    "name": "Florida vacation rental companies",
+    "publisher": "Florida Department of Business and Professional Regulation",
+    "homepage": "https://www2.myfloridalicense.com/hotels-restaurants/lodging-public-records/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "721199": {
+        "words": [
+          "vacation rental companies",
+          "vacation rental managers",
+          "short term rental companies"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www2.myfloridalicense.com/sto/file_download/extracts/hrlodge1.csv",
+    "more_files": [
+      "https://www2.myfloridalicense.com/sto/file_download/extracts/hrlodge2.csv",
+      "https://www2.myfloridalicense.com/sto/file_download/extracts/hrlodge3.csv",
+      "https://www2.myfloridalicense.com/sto/file_download/extracts/hrlodge4.csv",
+      "https://www2.myfloridalicense.com/sto/file_download/extracts/hrlodge5.csv",
+      "https://www2.myfloridalicense.com/sto/file_download/extracts/hrlodge6.csv",
+      "https://www2.myfloridalicense.com/sto/file_download/extracts/hrlodge7.csv"
+    ],
+    "key_column": "License Number",
+    "name_column": "Licensee Name",
+    "trade_name_column": "Business Name",
+    "columns": {
+      "address.city": "Location City",
+      "address.region": "Location State Code",
+      "county": {
+        "source": [
+          "Location County Code"
+        ],
+        "pattern": "^(1[1-9]|[2-6][0-9]|7[0-7])$",
+        "values": {
+          "11": "Alachua",
+          "12": "Baker",
+          "13": "Bay",
+          "14": "Bradford",
+          "15": "Brevard",
+          "16": "Broward",
+          "17": "Calhoun",
+          "18": "Charlotte",
+          "19": "Citrus",
+          "20": "Clay",
+          "21": "Collier",
+          "22": "Columbia",
+          "23": "Miami-Dade",
+          "24": "DeSoto",
+          "25": "Dixie",
+          "26": "Duval",
+          "27": "Escambia",
+          "28": "Flagler",
+          "29": "Franklin",
+          "30": "Gadsden",
+          "31": "Gilchrist",
+          "32": "Glades",
+          "33": "Gulf",
+          "34": "Hamilton",
+          "35": "Hardee",
+          "36": "Hendry",
+          "37": "Hernando",
+          "38": "Highlands",
+          "39": "Hillsborough",
+          "40": "Holmes",
+          "41": "Indian River",
+          "42": "Jackson",
+          "43": "Jefferson",
+          "44": "Lafayette",
+          "45": "Lake",
+          "46": "Lee",
+          "47": "Leon",
+          "48": "Levy",
+          "49": "Liberty",
+          "50": "Madison",
+          "51": "Manatee",
+          "52": "Marion",
+          "53": "Martin",
+          "54": "Monroe",
+          "55": "Nassau",
+          "56": "Okaloosa",
+          "57": "Okeechobee",
+          "58": "Orange",
+          "59": "Osceola",
+          "60": "Palm Beach",
+          "61": "Pasco",
+          "62": "Pinellas",
+          "63": "Polk",
+          "64": "Putnam",
+          "65": "St. Johns",
+          "66": "St. Lucie",
+          "67": "Santa Rosa",
+          "68": "Sarasota",
+          "69": "Seminole",
+          "70": "Sumter",
+          "71": "Suwannee",
+          "72": "Taylor",
+          "73": "Union",
+          "74": "Volusia",
+          "75": "Wakulla",
+          "76": "Walton",
+          "77": "Washington"
+        }
+      },
+      "license.number": "License Number",
+      "license.type": {
+        "source": [
+          "Modifier Code"
+        ],
+        "values": {
+          "GRP": "Group of units in one building or complex",
+          "CLCT": "Units at several addresses"
+        }
+      },
+      "license.expires": {
+        "source": [
+          "License Expiry Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "size.units": {
+        "source": [
+          "Number of Seats or Rental Units"
+        ],
+        "blank": [
+          "0"
+        ]
+      },
+      "facts.office_city": "Mailing City",
+      "facts.office_state": "Mailing State Code"
+    },
+    "active": [
+      {
+        "column": "License Type Code",
+        "op": "in",
+        "value": [
+          "2006",
+          "2007"
+        ]
+      },
+      {
+        "column": "Modifier Code",
+        "op": "in",
+        "value": [
+          "GRP",
+          "CLCT"
+        ]
+      },
+      {
+        "column": "Primary Status Code",
+        "op": "eq",
+        "value": "20"
+      }
+    ],
+    "active_until": {
+      "source": [
+        "License Expiry Date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "company_words": {
+      "Licensee Name": [
+        "* LLC",
+        "* LLC *",
+        "* LLC,*",
+        "* L.L.C*",
+        "* INC",
+        "* INC.*",
+        "* INC *",
+        "* INCORPORATED*",
+        "* CORP*",
+        "* COMPANY*",
+        "* CO",
+        "* CO.*",
+        "* LTD*",
+        "* LP",
+        "* L.P*",
+        "* LLP*",
+        "* LLLP*",
+        "* PLLC*",
+        "* TRUST*",
+        "* ASSOC*",
+        "* ASSN*",
+        "* CLUB*",
+        "* PARTNERS*",
+        "* GROUP*",
+        "* CHURCH*",
+        "* COUNTY*",
+        "CITY OF*",
+        "* AUTHORITY*",
+        "* FOUNDATION*",
+        "* ENTERPRISES*"
+      ]
+    },
+    "repeats": true,
+    "always": [
+      "name",
+      "city",
+      "license"
+    ],
+    "limits": "The city and county are those of the rentals. With rentals in several cities the first one is shown. A company with several licenses has several rows, and some own only a few units. Licenses for one unit and licenses of people are left out. No phone or website.",
+    "counted": 4879,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "fl-alcohol-retailers",
+    "name": "Florida bars, restaurants and stores with an alcohol license",
+    "publisher": "Florida Department of Business and Professional Regulation",
+    "homepage": "https://www2.myfloridalicense.com/alcoholic-beverages-and-tobacco/public-records/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "722410": {
+        "words": [
+          "places that serve alcohol",
+          "bars",
+          "nightclubs"
+        ],
+        "where": {
+          "Series": [
+            "1COP",
+            "2COP",
+            "4COP",
+            "5COP",
+            "6COP",
+            "7COP",
+            "8COP",
+            "14BC"
+          ]
+        }
+      },
+      "722511": {
+        "words": [
+          "restaurants with a full bar",
+          "restaurants with a liquor license"
+        ],
+        "where": {
+          "Modifier": [
+            "SFS",
+            "SR"
+          ]
+        }
+      },
+      "445320": {
+        "words": [
+          "liquor stores"
+        ],
+        "where": {
+          "Series": [
+            "3PS",
+            "3APS",
+            "3BPS",
+            "3CPS",
+            "3DPS"
+          ]
+        }
+      },
+      "445131": {
+        "words": [
+          "stores that sell beer and wine",
+          "convenience stores",
+          "grocery stores"
+        ],
+        "where": {
+          "Series": [
+            "1APS",
+            "2APS"
+          ]
+        }
+      },
+      "722320": {
+        "words": [
+          "caterers with a liquor license"
+        ],
+        "where": {
+          "Series": "13CT"
+        }
+      },
+      "721110": {
+        "words": [
+          "hotels with a liquor license"
+        ],
+        "where": {
+          "Modifier": [
+            "S",
+            "SH"
+          ]
+        }
+      },
+      "713910": {
+        "words": [
+          "golf clubs"
+        ],
+        "where": {
+          "Series": "11CG"
+        }
+      },
+      "713950": {
+        "words": [
+          "bowling alleys"
+        ],
+        "where": {
+          "Modifier": "SBX"
+        }
+      },
+      "813410": {
+        "words": [
+          "private clubs",
+          "veterans clubs"
+        ],
+        "where": {
+          "Series": [
+            "11C",
+            "11AL",
+            "11CS"
+          ]
+        }
+      },
+      "711310": {
+        "words": [
+          "performing arts centers",
+          "theaters"
+        ],
+        "where": {
+          "Series": "11PA"
+        }
+      },
+      "487210": {
+        "words": [
+          "cruise ships",
+          "dinner cruises",
+          "party boats"
+        ],
+        "where": {
+          "Series": "PVP"
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www2.myfloridalicense.com/sto/file_download/extracts/bd4006lic.csv",
+    "key_column": "License Number",
+    "name_column": "DBA",
+    "columns": {
+      "address.street": [
+        "Location Address 1",
+        "Location Address 2"
+      ],
+      "address.city": "Location City",
+      "address.region": "Location State",
+      "address.postal_code": {
+        "source": [
+          "Location ZIP"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "Location County"
+        ],
+        "pattern": "^(1[1-9]|[2-6][0-9]|7[0-7])$",
+        "values": {
+          "11": "Alachua",
+          "12": "Baker",
+          "13": "Bay",
+          "14": "Bradford",
+          "15": "Brevard",
+          "16": "Broward",
+          "17": "Calhoun",
+          "18": "Charlotte",
+          "19": "Citrus",
+          "20": "Clay",
+          "21": "Collier",
+          "22": "Columbia",
+          "23": "Miami-Dade",
+          "24": "DeSoto",
+          "25": "Dixie",
+          "26": "Duval",
+          "27": "Escambia",
+          "28": "Flagler",
+          "29": "Franklin",
+          "30": "Gadsden",
+          "31": "Gilchrist",
+          "32": "Glades",
+          "33": "Gulf",
+          "34": "Hamilton",
+          "35": "Hardee",
+          "36": "Hendry",
+          "37": "Hernando",
+          "38": "Highlands",
+          "39": "Hillsborough",
+          "40": "Holmes",
+          "41": "Indian River",
+          "42": "Jackson",
+          "43": "Jefferson",
+          "44": "Lafayette",
+          "45": "Lake",
+          "46": "Lee",
+          "47": "Leon",
+          "48": "Levy",
+          "49": "Liberty",
+          "50": "Madison",
+          "51": "Manatee",
+          "52": "Marion",
+          "53": "Martin",
+          "54": "Monroe",
+          "55": "Nassau",
+          "56": "Okaloosa",
+          "57": "Okeechobee",
+          "58": "Orange",
+          "59": "Osceola",
+          "60": "Palm Beach",
+          "61": "Pasco",
+          "62": "Pinellas",
+          "63": "Polk",
+          "64": "Putnam",
+          "65": "St. Johns",
+          "66": "St. Lucie",
+          "67": "Santa Rosa",
+          "68": "Sarasota",
+          "69": "Seminole",
+          "70": "Sumter",
+          "71": "Suwannee",
+          "72": "Taylor",
+          "73": "Union",
+          "74": "Volusia",
+          "75": "Wakulla",
+          "76": "Walton",
+          "77": "Washington"
+        }
+      },
+      "parent": {
+        "source": [
+          "Owner Name"
+        ],
+        "pattern": "(?i)^(.*\\b(?:L\\.?L\\.?C|INC|INCORPORATED|CORP|CORPORATION|COMPANY|CO|LTD|L\\.?P|LLP|LLLP|PLLC|LC|TRUST|SCHOOLS?|CHURCH|COUNTY|CITY OF|UNIVERSITY|CLUB|ASSOCIATION|ASSN|FOUNDATION|AUTHORITY)\\b.*)$"
+      },
+      "license.number": "License Number",
+      "license.issued": {
+        "source": [
+          "Original Licensure Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "Expiration Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.type": {
+        "source": [
+          "Series"
+        ],
+        "values": {
+          "1COP": "Beer to drink on site",
+          "2COP": "Beer and wine to drink on site",
+          "14BC": "Bottle club",
+          "1APS": "Beer to take away",
+          "2APS": "Beer and wine to take away",
+          "11C": "Private club",
+          "11CG": "Golf club",
+          "11CS": "Private club",
+          "11AL": "Private club",
+          "11PA": "Performing arts center",
+          "12RT": "Racetrack",
+          "13CT": "Caterer",
+          "PVP": "Passenger ship",
+          "RTPD": "Tobacco retailer",
+          "RNPD": "Nicotine product retailer",
+          "4COP": "Full bar",
+          "5COP": "Full bar",
+          "6COP": "Full bar",
+          "7COP": "Full bar",
+          "8COP": "Full bar",
+          "3PS": "Liquor store",
+          "3APS": "Liquor store",
+          "3BPS": "Liquor store",
+          "3CPS": "Liquor store",
+          "3DPS": "Liquor store"
+        }
+      },
+      "facts.license_code": [
+        "Series",
+        "Modifier"
+      ]
+    },
+    "active": [
+      {
+        "column": "Primary Status",
+        "op": "in",
+        "value": [
+          "20",
+          "21"
+        ]
+      }
+    ],
+    "active_until": {
+      "source": [
+        "Expiration Date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "repeats": true,
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "The license does not say whether a place is a bar or a restaurant, so places that serve alcohol include both. Stores with a beer and wine license can be convenience, grocery or drug stores. Licenses that are not in use are left out. No phone or website.",
+    "more_files": [
+      "https://www2.myfloridalicense.com/sto/file_download/extracts/bd4014lic.csv",
+      "https://www2.myfloridalicense.com/sto/file_download/extracts/bd4004lic.csv"
+    ],
+    "counted": 51956,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "fl-tobacco-retailers",
+    "name": "Florida stores that sell tobacco and vapes",
+    "publisher": "Florida Department of Business and Professional Regulation",
+    "homepage": "https://www2.myfloridalicense.com/alcoholic-beverages-and-tobacco/public-records/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "459991": {
+        "words": [
+          "tobacco and vape retailers",
+          "stores that sell tobacco",
+          "smoke shops",
+          "vape shops"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www2.myfloridalicense.com/sto/file_download/extracts/bdTOBlic.csv",
+    "key_column": "License Number",
+    "name_column": "DBA",
+    "columns": {
+      "address.street": [
+        "Location Address 1",
+        "Location Address 2"
+      ],
+      "address.city": "Location City",
+      "address.region": "Location State",
+      "address.postal_code": {
+        "source": [
+          "Location ZIP"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "Location County"
+        ],
+        "pattern": "^(1[1-9]|[2-6][0-9]|7[0-7])$",
+        "values": {
+          "11": "Alachua",
+          "12": "Baker",
+          "13": "Bay",
+          "14": "Bradford",
+          "15": "Brevard",
+          "16": "Broward",
+          "17": "Calhoun",
+          "18": "Charlotte",
+          "19": "Citrus",
+          "20": "Clay",
+          "21": "Collier",
+          "22": "Columbia",
+          "23": "Miami-Dade",
+          "24": "DeSoto",
+          "25": "Dixie",
+          "26": "Duval",
+          "27": "Escambia",
+          "28": "Flagler",
+          "29": "Franklin",
+          "30": "Gadsden",
+          "31": "Gilchrist",
+          "32": "Glades",
+          "33": "Gulf",
+          "34": "Hamilton",
+          "35": "Hardee",
+          "36": "Hendry",
+          "37": "Hernando",
+          "38": "Highlands",
+          "39": "Hillsborough",
+          "40": "Holmes",
+          "41": "Indian River",
+          "42": "Jackson",
+          "43": "Jefferson",
+          "44": "Lafayette",
+          "45": "Lake",
+          "46": "Lee",
+          "47": "Leon",
+          "48": "Levy",
+          "49": "Liberty",
+          "50": "Madison",
+          "51": "Manatee",
+          "52": "Marion",
+          "53": "Martin",
+          "54": "Monroe",
+          "55": "Nassau",
+          "56": "Okaloosa",
+          "57": "Okeechobee",
+          "58": "Orange",
+          "59": "Osceola",
+          "60": "Palm Beach",
+          "61": "Pasco",
+          "62": "Pinellas",
+          "63": "Polk",
+          "64": "Putnam",
+          "65": "St. Johns",
+          "66": "St. Lucie",
+          "67": "Santa Rosa",
+          "68": "Sarasota",
+          "69": "Seminole",
+          "70": "Sumter",
+          "71": "Suwannee",
+          "72": "Taylor",
+          "73": "Union",
+          "74": "Volusia",
+          "75": "Wakulla",
+          "76": "Walton",
+          "77": "Washington"
+        }
+      },
+      "parent": {
+        "source": [
+          "Owner Name"
+        ],
+        "pattern": "(?i)^(.*\\b(?:L\\.?L\\.?C|INC|INCORPORATED|CORP|CORPORATION|COMPANY|CO|LTD|L\\.?P|LLP|LLLP|PLLC|LC|TRUST|SCHOOLS?|CHURCH|COUNTY|CITY OF|UNIVERSITY|CLUB|ASSOCIATION|ASSN|FOUNDATION|AUTHORITY)\\b.*)$"
+      },
+      "license.number": "License Number",
+      "license.issued": {
+        "source": [
+          "Original Licensure Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "Expiration Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.type": {
+        "source": [
+          "Series"
+        ],
+        "values": {
+          "1COP": "Beer to drink on site",
+          "2COP": "Beer and wine to drink on site",
+          "14BC": "Bottle club",
+          "1APS": "Beer to take away",
+          "2APS": "Beer and wine to take away",
+          "11C": "Private club",
+          "11CG": "Golf club",
+          "11CS": "Private club",
+          "11AL": "Private club",
+          "11PA": "Performing arts center",
+          "12RT": "Racetrack",
+          "13CT": "Caterer",
+          "PVP": "Passenger ship",
+          "RTPD": "Tobacco retailer",
+          "RNPD": "Nicotine product retailer",
+          "4COP": "Full bar",
+          "5COP": "Full bar",
+          "6COP": "Full bar",
+          "7COP": "Full bar",
+          "8COP": "Full bar",
+          "3PS": "Liquor store",
+          "3APS": "Liquor store",
+          "3BPS": "Liquor store",
+          "3CPS": "Liquor store",
+          "3DPS": "Liquor store"
+        }
+      },
+      "facts.license_code": [
+        "Series",
+        "Modifier"
+      ]
+    },
+    "active": [
+      {
+        "column": "Primary Status",
+        "op": "in",
+        "value": [
+          "20",
+          "21"
+        ]
+      }
+    ],
+    "active_until": {
+      "source": [
+        "Expiration Date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "repeats": true,
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "Most rows are gas stations, convenience stores, grocery stores and bars. The list does not mark smoke shops or vape shops. No phone or website.",
+    "counted": 30863,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "fl-alcohol-producers-and-distributors",
+    "name": "Florida breweries, wineries, distilleries and alcohol distributors",
+    "publisher": "Florida Department of Business and Professional Regulation",
+    "homepage": "https://www2.myfloridalicense.com/alcoholic-beverages-and-tobacco/public-records/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "312120": {
+        "words": [
+          "breweries"
+        ],
+        "where": {
+          "Series": "CMB"
+        }
+      },
+      "312130": {
+        "words": [
+          "wineries",
+          "wine makers"
+        ],
+        "where": {
+          "Series": "AMW"
+        }
+      },
+      "312140": {
+        "words": [
+          "distilleries"
+        ],
+        "where": {
+          "Series": [
+            "DD",
+            "ERB"
+          ]
+        }
+      },
+      "424820": {
+        "words": [
+          "wine and liquor distributors",
+          "alcohol distributors"
+        ],
+        "where": {
+          "Series": [
+            "KLD",
+            "JDBW"
+          ]
+        }
+      },
+      "424810": {
+        "words": [
+          "beer distributors"
+        ],
+        "where": {
+          "Series": [
+            "KLD",
+            "JDBW"
+          ]
+        }
+      },
+      "4248": {
+        "words": [
+          "alcohol importers",
+          "alcohol exporters"
+        ],
+        "where": {
+          "Series": [
+            "IMPR",
+            "MEXP"
+          ]
+        }
+      },
+      "425120": {
+        "words": [
+          "alcohol brokers"
+        ],
+        "where": {
+          "Series": "BSA"
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www2.myfloridalicense.com/sto/file_download/extracts/bd4005lic.csv",
+    "key_column": "License Number",
+    "name_column": "DBA",
+    "columns": {
+      "address.street": [
+        "Location Address 1",
+        "Location Address 2"
+      ],
+      "address.city": "Location City",
+      "address.region": "Location State",
+      "address.postal_code": {
+        "source": [
+          "Location ZIP"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "Location County"
+        ],
+        "pattern": "^(1[1-9]|[2-6][0-9]|7[0-7])$",
+        "values": {
+          "11": "Alachua",
+          "12": "Baker",
+          "13": "Bay",
+          "14": "Bradford",
+          "15": "Brevard",
+          "16": "Broward",
+          "17": "Calhoun",
+          "18": "Charlotte",
+          "19": "Citrus",
+          "20": "Clay",
+          "21": "Collier",
+          "22": "Columbia",
+          "23": "Miami-Dade",
+          "24": "DeSoto",
+          "25": "Dixie",
+          "26": "Duval",
+          "27": "Escambia",
+          "28": "Flagler",
+          "29": "Franklin",
+          "30": "Gadsden",
+          "31": "Gilchrist",
+          "32": "Glades",
+          "33": "Gulf",
+          "34": "Hamilton",
+          "35": "Hardee",
+          "36": "Hendry",
+          "37": "Hernando",
+          "38": "Highlands",
+          "39": "Hillsborough",
+          "40": "Holmes",
+          "41": "Indian River",
+          "42": "Jackson",
+          "43": "Jefferson",
+          "44": "Lafayette",
+          "45": "Lake",
+          "46": "Lee",
+          "47": "Leon",
+          "48": "Levy",
+          "49": "Liberty",
+          "50": "Madison",
+          "51": "Manatee",
+          "52": "Marion",
+          "53": "Martin",
+          "54": "Monroe",
+          "55": "Nassau",
+          "56": "Okaloosa",
+          "57": "Okeechobee",
+          "58": "Orange",
+          "59": "Osceola",
+          "60": "Palm Beach",
+          "61": "Pasco",
+          "62": "Pinellas",
+          "63": "Polk",
+          "64": "Putnam",
+          "65": "St. Johns",
+          "66": "St. Lucie",
+          "67": "Santa Rosa",
+          "68": "Sarasota",
+          "69": "Seminole",
+          "70": "Sumter",
+          "71": "Suwannee",
+          "72": "Taylor",
+          "73": "Union",
+          "74": "Volusia",
+          "75": "Wakulla",
+          "76": "Walton",
+          "77": "Washington"
+        }
+      },
+      "parent": {
+        "source": [
+          "Owner Name"
+        ],
+        "pattern": "(?i)^(.*\\b(?:L\\.?L\\.?C|INC|INCORPORATED|CORP|CORPORATION|COMPANY|CO|LTD|L\\.?P|LLP|LLLP|PLLC|LC|TRUST|SCHOOLS?|CHURCH|COUNTY|CITY OF|UNIVERSITY|CLUB|ASSOCIATION|ASSN|FOUNDATION|AUTHORITY)\\b.*)$"
+      },
+      "license.number": "License Number",
+      "license.issued": {
+        "source": [
+          "Original Licensure Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "Expiration Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.type": {
+        "source": [
+          "Series"
+        ],
+        "values": {
+          "CMB": "Beer manufacturer",
+          "AMW": "Wine manufacturer",
+          "DD": "Distillery",
+          "ERB": "Rectifier and blender",
+          "KLD": "Beer, wine and liquor distributor",
+          "JDBW": "Beer and wine distributor",
+          "IMPR": "Importer",
+          "MEXP": "Exporter",
+          "BSA": "Broker or sales agent"
+        }
+      },
+      "facts.license_code": [
+        "Series",
+        "Modifier"
+      ]
+    },
+    "active": [
+      {
+        "column": "Primary Status",
+        "op": "in",
+        "value": [
+          "20",
+          "21"
+        ]
+      }
+    ],
+    "active_until": {
+      "source": [
+        "Expiration Date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "repeats": true,
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "Distributors of liquor, wine and beer share license types, so the beer and wine counts overlap. A company with several licenses has several rows. No phone or website.",
+    "counted": 1702,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "fl-tobacco-wholesalers",
+    "name": "Florida tobacco wholesalers and manufacturers",
+    "publisher": "Florida Department of Business and Professional Regulation",
+    "homepage": "https://www2.myfloridalicense.com/alcoholic-beverages-and-tobacco/public-records/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "424940": {
+        "words": [
+          "tobacco wholesalers",
+          "tobacco distributors",
+          "cigarette wholesalers"
+        ],
+        "where": {
+          "Series": [
+            "TWD",
+            "CWD",
+            "CIMP",
+            "EXP",
+            "CDA"
+          ]
+        }
+      },
+      "312230": {
+        "words": [
+          "cigarette manufacturers",
+          "tobacco manufacturers"
+        ],
+        "where": {
+          "Series": "CMFG"
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www2.myfloridalicense.com/sto/file_download/extracts/bd4001lic.csv",
+    "key_column": "License Number",
+    "name_column": "DBA",
+    "columns": {
+      "address.street": [
+        "Location Address 1",
+        "Location Address 2"
+      ],
+      "address.city": "Location City",
+      "address.region": "Location State",
+      "address.postal_code": {
+        "source": [
+          "Location ZIP"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "Location County"
+        ],
+        "pattern": "^(1[1-9]|[2-6][0-9]|7[0-7])$",
+        "values": {
+          "11": "Alachua",
+          "12": "Baker",
+          "13": "Bay",
+          "14": "Bradford",
+          "15": "Brevard",
+          "16": "Broward",
+          "17": "Calhoun",
+          "18": "Charlotte",
+          "19": "Citrus",
+          "20": "Clay",
+          "21": "Collier",
+          "22": "Columbia",
+          "23": "Miami-Dade",
+          "24": "DeSoto",
+          "25": "Dixie",
+          "26": "Duval",
+          "27": "Escambia",
+          "28": "Flagler",
+          "29": "Franklin",
+          "30": "Gadsden",
+          "31": "Gilchrist",
+          "32": "Glades",
+          "33": "Gulf",
+          "34": "Hamilton",
+          "35": "Hardee",
+          "36": "Hendry",
+          "37": "Hernando",
+          "38": "Highlands",
+          "39": "Hillsborough",
+          "40": "Holmes",
+          "41": "Indian River",
+          "42": "Jackson",
+          "43": "Jefferson",
+          "44": "Lafayette",
+          "45": "Lake",
+          "46": "Lee",
+          "47": "Leon",
+          "48": "Levy",
+          "49": "Liberty",
+          "50": "Madison",
+          "51": "Manatee",
+          "52": "Marion",
+          "53": "Martin",
+          "54": "Monroe",
+          "55": "Nassau",
+          "56": "Okaloosa",
+          "57": "Okeechobee",
+          "58": "Orange",
+          "59": "Osceola",
+          "60": "Palm Beach",
+          "61": "Pasco",
+          "62": "Pinellas",
+          "63": "Polk",
+          "64": "Putnam",
+          "65": "St. Johns",
+          "66": "St. Lucie",
+          "67": "Santa Rosa",
+          "68": "Sarasota",
+          "69": "Seminole",
+          "70": "Sumter",
+          "71": "Suwannee",
+          "72": "Taylor",
+          "73": "Union",
+          "74": "Volusia",
+          "75": "Wakulla",
+          "76": "Walton",
+          "77": "Washington"
+        }
+      },
+      "parent": {
+        "source": [
+          "Owner Name"
+        ],
+        "pattern": "(?i)^(.*\\b(?:L\\.?L\\.?C|INC|INCORPORATED|CORP|CORPORATION|COMPANY|CO|LTD|L\\.?P|LLP|LLLP|PLLC|LC|TRUST|SCHOOLS?|CHURCH|COUNTY|CITY OF|UNIVERSITY|CLUB|ASSOCIATION|ASSN|FOUNDATION|AUTHORITY)\\b.*)$"
+      },
+      "license.number": "License Number",
+      "license.issued": {
+        "source": [
+          "Original Licensure Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "Expiration Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.type": {
+        "source": [
+          "Series"
+        ],
+        "values": {
+          "TWD": "Tobacco wholesale dealer or distributor",
+          "CWD": "Cigarette wholesale dealer",
+          "CMFG": "Cigarette manufacturer",
+          "CIMP": "Cigarette importer",
+          "EXP": "Cigarette exporter",
+          "CDA": "Cigarette distributing agent"
+        }
+      },
+      "facts.license_code": [
+        "Series",
+        "Modifier"
+      ]
+    },
+    "active": [
+      {
+        "column": "Primary Status",
+        "op": "in",
+        "value": [
+          "20",
+          "21"
+        ]
+      }
+    ],
+    "active_until": {
+      "source": [
+        "Expiration Date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "repeats": true,
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "Many companies are in other states. A company with several permits has several rows. No phone or website.",
+    "counted": 644,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "fl-drug-and-cosmetics-permits",
+    "name": "Florida drug, cosmetics and medical gas permits, with clinics that buy prescription drugs",
+    "publisher": "Florida Department of Business and Professional Regulation",
+    "homepage": "https://www2.myfloridalicense.com/drugs-devices-and-cosmetics/public-records/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "621": {
+        "words": [
+          "medical clinics",
+          "health care clinics",
+          "doctors offices"
+        ],
+        "where": {
+          "Permit Type#": "60"
+        }
+      },
+      "325412": {
+        "words": [
+          "drug manufacturers",
+          "pharmaceutical manufacturers",
+          "drug repackagers"
+        ],
+        "where": {
+          "Permit Type#": [
+            "20",
+            "21",
+            "26",
+            "28",
+            "45",
+            "46",
+            "47"
+          ]
+        }
+      },
+      "424210": {
+        "words": [
+          "drug wholesalers",
+          "pharmaceutical distributors",
+          "veterinary drug wholesalers"
+        ],
+        "where": {
+          "Permit Type#": [
+            "22A",
+            "23A",
+            "24",
+            "29A",
+            "40",
+            "42",
+            "44"
+          ]
+        }
+      },
+      "325620": {
+        "words": [
+          "cosmetics manufacturers",
+          "skin care manufacturers"
+        ],
+        "where": {
+          "Permit Type#": "06"
+        }
+      },
+      "424690": {
+        "words": [
+          "medical gas suppliers",
+          "medical gas distributors"
+        ],
+        "where": {
+          "Permit Type#": [
+            "30",
+            "31"
+          ]
+        }
+      },
+      "532283": {
+        "words": [
+          "medical oxygen suppliers",
+          "home oxygen companies"
+        ],
+        "where": {
+          "Permit Type#": "32"
+        }
+      },
+      "493110": {
+        "words": [
+          "third-party logistics providers",
+          "pharmaceutical warehouses"
+        ],
+        "where": {
+          "Permit Type#": "02"
+        }
+      },
+      "459910": {
+        "words": [
+          "veterinary drug retailers"
+        ],
+        "where": {
+          "Permit Type#": "25"
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www2.myfloridalicense.com/sto/file_download/extracts/lic33ddc.csv",
+    "key_column": "License #",
+    "name_column": "Establishment/Person Name",
+    "columns": {
+      "address.street": [
+        "Address Line 1",
+        "Address Line 2"
+      ],
+      "address.city": "City",
+      "address.region": "State",
+      "address.postal_code": {
+        "source": [
+          "Zip Code"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "County Code"
+        ],
+        "pattern": "^(1[1-9]|[2-6][0-9]|7[0-7])$",
+        "values": {
+          "11": "Alachua",
+          "12": "Baker",
+          "13": "Bay",
+          "14": "Bradford",
+          "15": "Brevard",
+          "16": "Broward",
+          "17": "Calhoun",
+          "18": "Charlotte",
+          "19": "Citrus",
+          "20": "Clay",
+          "21": "Collier",
+          "22": "Columbia",
+          "23": "Miami-Dade",
+          "24": "DeSoto",
+          "25": "Dixie",
+          "26": "Duval",
+          "27": "Escambia",
+          "28": "Flagler",
+          "29": "Franklin",
+          "30": "Gadsden",
+          "31": "Gilchrist",
+          "32": "Glades",
+          "33": "Gulf",
+          "34": "Hamilton",
+          "35": "Hardee",
+          "36": "Hendry",
+          "37": "Hernando",
+          "38": "Highlands",
+          "39": "Hillsborough",
+          "40": "Holmes",
+          "41": "Indian River",
+          "42": "Jackson",
+          "43": "Jefferson",
+          "44": "Lafayette",
+          "45": "Lake",
+          "46": "Lee",
+          "47": "Leon",
+          "48": "Levy",
+          "49": "Liberty",
+          "50": "Madison",
+          "51": "Manatee",
+          "52": "Marion",
+          "53": "Martin",
+          "54": "Monroe",
+          "55": "Nassau",
+          "56": "Okaloosa",
+          "57": "Okeechobee",
+          "58": "Orange",
+          "59": "Osceola",
+          "60": "Palm Beach",
+          "61": "Pasco",
+          "62": "Pinellas",
+          "63": "Polk",
+          "64": "Putnam",
+          "65": "St. Johns",
+          "66": "St. Lucie",
+          "67": "Santa Rosa",
+          "68": "Sarasota",
+          "69": "Seminole",
+          "70": "Sumter",
+          "71": "Suwannee",
+          "72": "Taylor",
+          "73": "Union",
+          "74": "Volusia",
+          "75": "Wakulla",
+          "76": "Walton",
+          "77": "Washington"
+        }
+      },
+      "license.number": "License #",
+      "license.type": "Permit Type Name",
+      "license.issued": {
+        "source": [
+          "First Permit Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "Expiration Date"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "Permit Status",
+        "op": "in",
+        "value": [
+          "C",
+          "P"
+        ]
+      },
+      {
+        "column": "Permit Type#",
+        "op": "ne",
+        "value": "RXD"
+      },
+      {
+        "column": "Permit Type#",
+        "op": "ne",
+        "value": "OTC"
+      },
+      {
+        "column": "Permit Type#",
+        "op": "ne",
+        "value": "RPK"
+      },
+      {
+        "column": "Permit Type#",
+        "op": "ne",
+        "value": "CDP"
+      }
+    ],
+    "active_until": {
+      "source": [
+        "Expiration Date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "companies_only": [
+      {
+        "column": "Permit Type#",
+        "op": "ne",
+        "value": "80"
+      },
+      {
+        "column": "Permit Type#",
+        "op": "ne",
+        "value": "88"
+      },
+      {
+        "column": "Permit Type#",
+        "op": "ne",
+        "value": "DTP"
+      }
+    ],
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "Clinics are only those with a permit to buy prescription drugs, and some carry the name of their doctor. Many manufacturers and wholesalers are in other states. Permits of people and product registrations are left out. No phone or website.",
+    "counted": 27871,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "fl-elevator-companies",
+    "name": "Florida registered elevator companies",
+    "publisher": "Florida Department of Business and Professional Regulation",
+    "homepage": "https://www2.myfloridalicense.com/elevator-safety/public-records/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "238290": {
+        "words": [
+          "elevator companies",
+          "elevator contractors",
+          "elevator repair companies"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www2.myfloridalicense.com/sto/file_download/extracts/company.csv",
+    "key_column": "License Number",
+    "name_column": "Licensee Name",
+    "trade_name_column": "Business Name",
+    "columns": {
+      "address.street": [
+        "Location Street Address",
+        "Location Address Line 2"
+      ],
+      "address.city": "Location City",
+      "address.region": "Location State Code",
+      "address.postal_code": {
+        "source": [
+          "Location Zip Code"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "Location County Code"
+        ],
+        "pattern": "^(1[1-9]|[2-6][0-9]|7[0-7])$",
+        "values": {
+          "11": "Alachua",
+          "12": "Baker",
+          "13": "Bay",
+          "14": "Bradford",
+          "15": "Brevard",
+          "16": "Broward",
+          "17": "Calhoun",
+          "18": "Charlotte",
+          "19": "Citrus",
+          "20": "Clay",
+          "21": "Collier",
+          "22": "Columbia",
+          "23": "Miami-Dade",
+          "24": "DeSoto",
+          "25": "Dixie",
+          "26": "Duval",
+          "27": "Escambia",
+          "28": "Flagler",
+          "29": "Franklin",
+          "30": "Gadsden",
+          "31": "Gilchrist",
+          "32": "Glades",
+          "33": "Gulf",
+          "34": "Hamilton",
+          "35": "Hardee",
+          "36": "Hendry",
+          "37": "Hernando",
+          "38": "Highlands",
+          "39": "Hillsborough",
+          "40": "Holmes",
+          "41": "Indian River",
+          "42": "Jackson",
+          "43": "Jefferson",
+          "44": "Lafayette",
+          "45": "Lake",
+          "46": "Lee",
+          "47": "Leon",
+          "48": "Levy",
+          "49": "Liberty",
+          "50": "Madison",
+          "51": "Manatee",
+          "52": "Marion",
+          "53": "Martin",
+          "54": "Monroe",
+          "55": "Nassau",
+          "56": "Okaloosa",
+          "57": "Okeechobee",
+          "58": "Orange",
+          "59": "Osceola",
+          "60": "Palm Beach",
+          "61": "Pasco",
+          "62": "Pinellas",
+          "63": "Polk",
+          "64": "Putnam",
+          "65": "St. Johns",
+          "66": "St. Lucie",
+          "67": "Santa Rosa",
+          "68": "Sarasota",
+          "69": "Seminole",
+          "70": "Sumter",
+          "71": "Suwannee",
+          "72": "Taylor",
+          "73": "Union",
+          "74": "Volusia",
+          "75": "Wakulla",
+          "76": "Walton",
+          "77": "Washington"
+        }
+      },
+      "phone": {
+        "source": [
+          "Location Phone Number"
+        ],
+        "blank": [
+          "0000000000",
+          "000-000-0000"
+        ]
+      },
+      "license.number": "License Number",
+      "license.status": "License Status Description",
+      "license.expires": {
+        "source": [
+          "License Expiry Date"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "License Status Code",
+        "op": "eq",
+        "value": "20"
+      }
+    ],
+    "active_until": {
+      "source": [
+        "License Expiry Date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "About half of the registrations end on December 31 each year, so the count drops in January until they are renewed. No website or email.",
+    "counted": 417,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "fl-yacht-brokerages",
+    "name": "Florida yacht and ship brokerages",
+    "publisher": "Florida Department of Business and Professional Regulation",
+    "homepage": "https://www2.myfloridalicense.com/condos-timeshares-mobile-homes/public-records/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "441222": {
+        "words": [
+          "yacht brokers",
+          "boat dealers",
+          "yacht dealers"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www2.myfloridalicense.com/sto/file_download/extracts/ysmailing.csv",
+    "key_column": "License Number",
+    "name_column": "Business Name",
+    "columns": {
+      "address.city": "Mailing City",
+      "address.region": "Mailing State",
+      "address.postal_code": {
+        "source": [
+          "Mailing Zip"
+        ],
+        "pattern": "^(\\d{5}|[A-Za-z].*)"
+      },
+      "county": {
+        "source": [
+          "Mailing County Name"
+        ],
+        "pattern": "^(?!Out of State|Unknown|Foreign)(.+)$",
+        "values": {
+          "Alachua": "Alachua",
+          "Baker": "Baker",
+          "Bay": "Bay",
+          "Bradford": "Bradford",
+          "Brevard": "Brevard",
+          "Broward": "Broward",
+          "Calhoun": "Calhoun",
+          "Charlotte": "Charlotte",
+          "Citrus": "Citrus",
+          "Clay": "Clay",
+          "Collier": "Collier",
+          "Columbia": "Columbia",
+          "Dade": "Miami-Dade",
+          "DeSoto": "DeSoto",
+          "Dixie": "Dixie",
+          "Duval": "Duval",
+          "Escambia": "Escambia",
+          "Flagler": "Flagler",
+          "Franklin": "Franklin",
+          "Gadsden": "Gadsden",
+          "Gilchrist": "Gilchrist",
+          "Glades": "Glades",
+          "Gulf": "Gulf",
+          "Hamilton": "Hamilton",
+          "Hardee": "Hardee",
+          "Hendry": "Hendry",
+          "Hernando": "Hernando",
+          "Highlands": "Highlands",
+          "Hillsborough": "Hillsborough",
+          "Holmes": "Holmes",
+          "Indian River": "Indian River",
+          "Jackson": "Jackson",
+          "Jefferson": "Jefferson",
+          "Lafayette": "Lafayette",
+          "Lake": "Lake",
+          "Lee": "Lee",
+          "Leon": "Leon",
+          "Levy": "Levy",
+          "Liberty": "Liberty",
+          "Madison": "Madison",
+          "Manatee": "Manatee",
+          "Marion": "Marion",
+          "Martin": "Martin",
+          "Monroe": "Monroe",
+          "Nassau": "Nassau",
+          "Okaloosa": "Okaloosa",
+          "Okeechobee": "Okeechobee",
+          "Orange": "Orange",
+          "Osceola": "Osceola",
+          "Palm Beach": "Palm Beach",
+          "Pasco": "Pasco",
+          "Pinellas": "Pinellas",
+          "Polk": "Polk",
+          "Putnam": "Putnam",
+          "St. Johns": "St. Johns",
+          "St. Lucie": "St. Lucie",
+          "Santa Rosa": "Santa Rosa",
+          "Sarasota": "Sarasota",
+          "Seminole": "Seminole",
+          "Sumter": "Sumter",
+          "Suwannee": "Suwannee",
+          "Taylor": "Taylor",
+          "Union": "Union",
+          "Volusia": "Volusia",
+          "Wakulla": "Wakulla",
+          "Walton": "Walton",
+          "Washington": "Washington"
+        }
+      },
+      "license.number": "License Number",
+      "license.type": {
+        "source": [
+          "Rank Description"
+        ],
+        "values": {
+          "Employing Brkr": "Employing broker"
+        }
+      },
+      "license.expires": {
+        "source": [
+          "License Expiry"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "License Status",
+        "op": "eq",
+        "value": "Current"
+      }
+    ],
+    "active_until": {
+      "source": [
+        "License Expiry"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "companies_only": [
+      {
+        "column": "Rank Description",
+        "op": "eq",
+        "value": "Employing Brkr"
+      },
+      {
+        "column": "Business Name",
+        "op": "not_null"
+      }
+    ],
+    "always": [
+      "name",
+      "city",
+      "license"
+    ],
+    "limits": "One row for each broker who employs others, so a brokerage with two such brokers has two rows. Other brokers and salespeople are left out. Dealers that sell only their own new boats need no license. No street, phone or website.",
+    "counted": 927,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "fl-condominiums",
+    "name": "Florida condominium associations",
+    "publisher": "Florida Department of Business and Professional Regulation",
+    "homepage": "https://www2.myfloridalicense.com/condos-timeshares-mobile-homes/public-records/",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "813990": {
+        "words": [
+          "condominium associations",
+          "condo associations",
+          "condominiums"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www2.myfloridalicense.com/sto/file_download/extracts/Condo_NF.csv",
+    "key_column": "Project Number",
+    "name_column": "Managing Entity Name",
+    "trade_name_column": "Condo Name",
+    "columns": {
+      "address.street": {
+        "source": [
+          "Street City State Zip"
+        ],
+        "pattern": "^(.*?),[^,]*,\\s*[A-Z]{2}\\s*[\\d-]*$"
+      },
+      "address.city": {
+        "source": [
+          "Street City State Zip"
+        ],
+        "pattern": ",\\s*([^,]+),\\s*[A-Z]{2}\\s*[\\d-]*$"
+      },
+      "address.region": {
+        "source": [
+          "Street City State Zip"
+        ],
+        "pattern": ",\\s*([A-Z]{2})\\s*[\\d-]*$"
+      },
+      "address.postal_code": {
+        "source": [
+          "Street City State Zip"
+        ],
+        "pattern": "\\s(\\d{5})(?:-\\d{4})?$"
+      },
+      "county": {
+        "source": [
+          "County"
+        ],
+        "pattern": "^(?!Out of State|Unknown|Foreign)(.+)$",
+        "values": {
+          "Alachua": "Alachua",
+          "Baker": "Baker",
+          "Bay": "Bay",
+          "Bradford": "Bradford",
+          "Brevard": "Brevard",
+          "Broward": "Broward",
+          "Calhoun": "Calhoun",
+          "Charlotte": "Charlotte",
+          "Citrus": "Citrus",
+          "Clay": "Clay",
+          "Collier": "Collier",
+          "Columbia": "Columbia",
+          "Dade": "Miami-Dade",
+          "DeSoto": "DeSoto",
+          "Dixie": "Dixie",
+          "Duval": "Duval",
+          "Escambia": "Escambia",
+          "Flagler": "Flagler",
+          "Franklin": "Franklin",
+          "Gadsden": "Gadsden",
+          "Gilchrist": "Gilchrist",
+          "Glades": "Glades",
+          "Gulf": "Gulf",
+          "Hamilton": "Hamilton",
+          "Hardee": "Hardee",
+          "Hendry": "Hendry",
+          "Hernando": "Hernando",
+          "Highlands": "Highlands",
+          "Hillsborough": "Hillsborough",
+          "Holmes": "Holmes",
+          "Indian River": "Indian River",
+          "Jackson": "Jackson",
+          "Jefferson": "Jefferson",
+          "Lafayette": "Lafayette",
+          "Lake": "Lake",
+          "Lee": "Lee",
+          "Leon": "Leon",
+          "Levy": "Levy",
+          "Liberty": "Liberty",
+          "Madison": "Madison",
+          "Manatee": "Manatee",
+          "Marion": "Marion",
+          "Martin": "Martin",
+          "Monroe": "Monroe",
+          "Nassau": "Nassau",
+          "Okaloosa": "Okaloosa",
+          "Okeechobee": "Okeechobee",
+          "Orange": "Orange",
+          "Osceola": "Osceola",
+          "Palm Beach": "Palm Beach",
+          "Pasco": "Pasco",
+          "Pinellas": "Pinellas",
+          "Polk": "Polk",
+          "Putnam": "Putnam",
+          "St. Johns": "St. Johns",
+          "St. Lucie": "St. Lucie",
+          "Santa Rosa": "Santa Rosa",
+          "Sarasota": "Sarasota",
+          "Seminole": "Seminole",
+          "Sumter": "Sumter",
+          "Suwannee": "Suwannee",
+          "Taylor": "Taylor",
+          "Union": "Union",
+          "Volusia": "Volusia",
+          "Wakulla": "Wakulla",
+          "Walton": "Walton",
+          "Washington": "Washington"
+        }
+      },
+      "manager": {
+        "source": [
+          "Managing Entity Route"
+        ],
+        "pattern": "(?i)^C/O[:\\s]+(.*(?:\\b(?:L\\.?L\\.?C|INC|INCORPORATED|CORP|CORPORATION|COMPANY|CO|LTD|L\\.?P|LLP|LLLP|PLLC|LC)\\b|MANAG|MGMT|PROPERT|REALTY|SERVICES|GROUP).*)$"
+      },
+      "license.number": "Project Number",
+      "size.units": {
+        "source": [
+          "Units"
+        ],
+        "blank": [
+          "0"
+        ]
+      },
+      "facts.recorded": {
+        "source": [
+          "Recorded Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "facts.state_fee": {
+        "source": [
+          "Secondary Status"
+        ],
+        "pattern": "^(Delinquent)$"
+      }
+    },
+    "company_words": {
+      "Managing Entity Name": [
+        "*ASSOC*",
+        "*ASSN*",
+        "*ASSOS*",
+        "*INC*",
+        "*LLC*",
+        "*L.L.C*",
+        "*CORP*",
+        "*CONDO*",
+        "*OWNERS*",
+        "*CLUB*",
+        "*VILLA*",
+        "*TOWER*",
+        "*APARTMENT*",
+        "*LTD*",
+        "*TRUST*",
+        "*PARTNERS*",
+        "*GROUP*",
+        "*PROPERTIES*",
+        "*DEVELOP*",
+        "*COMPANY*",
+        "* CO",
+        "*COOP*",
+        "*VACATION*",
+        "*RESORT*"
+      ]
+    },
+    "always": [
+      "name",
+      "city"
+    ],
+    "limits": "A project built in phases or run by several associations has several rows. The management company is only there when mail goes to it. New projects can still name the developer. Homeowners associations are not in this list. No phone or website.",
+    "more_files": [
+      "https://www2.myfloridalicense.com/sto/file_download/extracts/condo_CE.csv",
+      "https://www2.myfloridalicense.com/sto/file_download/extracts/Condo_CW.csv",
+      "https://www2.myfloridalicense.com/sto/file_download/extracts/Condo_MD.csv",
+      "https://www2.myfloridalicense.com/sto/file_download/extracts/condo_PB.csv"
+    ],
+    "counted": 27813,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "fl-housing-cooperatives",
+    "name": "Florida housing cooperatives",
+    "publisher": "Florida Department of Business and Professional Regulation",
+    "homepage": "https://www2.myfloridalicense.com/condos-timeshares-mobile-homes/public-records/",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "813990": {
+        "words": [
+          "housing cooperatives",
+          "co-op associations"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www2.myfloridalicense.com/sto/file_download/extracts/coopmailing.csv",
+    "key_column": "Project Number",
+    "name_column": "Managing Entity Name",
+    "trade_name_column": "COOP Name",
+    "columns": {
+      "address.street": {
+        "source": [
+          "Street City State Zip"
+        ],
+        "pattern": "^(.*?),[^,]*,\\s*[A-Z]{2}\\s*[\\d-]*$"
+      },
+      "address.city": {
+        "source": [
+          "Street City State Zip"
+        ],
+        "pattern": ",\\s*([^,]+),\\s*[A-Z]{2}\\s*[\\d-]*$"
+      },
+      "address.region": {
+        "source": [
+          "Street City State Zip"
+        ],
+        "pattern": ",\\s*([A-Z]{2})\\s*[\\d-]*$"
+      },
+      "address.postal_code": {
+        "source": [
+          "Street City State Zip"
+        ],
+        "pattern": "\\s(\\d{5})(?:-\\d{4})?$"
+      },
+      "county": {
+        "source": [
+          "County"
+        ],
+        "pattern": "^(?!Out of State|Unknown|Foreign)(.+)$",
+        "values": {
+          "Alachua": "Alachua",
+          "Baker": "Baker",
+          "Bay": "Bay",
+          "Bradford": "Bradford",
+          "Brevard": "Brevard",
+          "Broward": "Broward",
+          "Calhoun": "Calhoun",
+          "Charlotte": "Charlotte",
+          "Citrus": "Citrus",
+          "Clay": "Clay",
+          "Collier": "Collier",
+          "Columbia": "Columbia",
+          "Dade": "Miami-Dade",
+          "DeSoto": "DeSoto",
+          "Dixie": "Dixie",
+          "Duval": "Duval",
+          "Escambia": "Escambia",
+          "Flagler": "Flagler",
+          "Franklin": "Franklin",
+          "Gadsden": "Gadsden",
+          "Gilchrist": "Gilchrist",
+          "Glades": "Glades",
+          "Gulf": "Gulf",
+          "Hamilton": "Hamilton",
+          "Hardee": "Hardee",
+          "Hendry": "Hendry",
+          "Hernando": "Hernando",
+          "Highlands": "Highlands",
+          "Hillsborough": "Hillsborough",
+          "Holmes": "Holmes",
+          "Indian River": "Indian River",
+          "Jackson": "Jackson",
+          "Jefferson": "Jefferson",
+          "Lafayette": "Lafayette",
+          "Lake": "Lake",
+          "Lee": "Lee",
+          "Leon": "Leon",
+          "Levy": "Levy",
+          "Liberty": "Liberty",
+          "Madison": "Madison",
+          "Manatee": "Manatee",
+          "Marion": "Marion",
+          "Martin": "Martin",
+          "Monroe": "Monroe",
+          "Nassau": "Nassau",
+          "Okaloosa": "Okaloosa",
+          "Okeechobee": "Okeechobee",
+          "Orange": "Orange",
+          "Osceola": "Osceola",
+          "Palm Beach": "Palm Beach",
+          "Pasco": "Pasco",
+          "Pinellas": "Pinellas",
+          "Polk": "Polk",
+          "Putnam": "Putnam",
+          "St. Johns": "St. Johns",
+          "St. Lucie": "St. Lucie",
+          "Santa Rosa": "Santa Rosa",
+          "Sarasota": "Sarasota",
+          "Seminole": "Seminole",
+          "Sumter": "Sumter",
+          "Suwannee": "Suwannee",
+          "Taylor": "Taylor",
+          "Union": "Union",
+          "Volusia": "Volusia",
+          "Wakulla": "Wakulla",
+          "Walton": "Walton",
+          "Washington": "Washington"
+        }
+      },
+      "manager": {
+        "source": [
+          "Managing Entity Route"
+        ],
+        "pattern": "(?i)^C/O[:\\s]+(.*(?:\\b(?:L\\.?L\\.?C|INC|INCORPORATED|CORP|CORPORATION|COMPANY|CO|LTD|L\\.?P|LLP|LLLP|PLLC|LC)\\b|MANAG|MGMT|PROPERT|REALTY|SERVICES|GROUP).*)$"
+      },
+      "license.number": "Project Number",
+      "size.units": {
+        "source": [
+          "Units"
+        ],
+        "blank": [
+          "0"
+        ]
+      },
+      "facts.incorporated": {
+        "source": [
+          "Incorporated Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "facts.state_fee": {
+        "source": [
+          "Secondary Status"
+        ],
+        "pattern": "^(Delinquent)$"
+      }
+    },
+    "company_words": {
+      "Managing Entity Name": [
+        "*ASSOC*",
+        "*ASSN*",
+        "*ASSOS*",
+        "*INC*",
+        "*LLC*",
+        "*L.L.C*",
+        "*CORP*",
+        "*CONDO*",
+        "*OWNERS*",
+        "*CLUB*",
+        "*VILLA*",
+        "*TOWER*",
+        "*APARTMENT*",
+        "*LTD*",
+        "*TRUST*",
+        "*PARTNERS*",
+        "*GROUP*",
+        "*PROPERTIES*",
+        "*DEVELOP*",
+        "*COMPANY*",
+        "* CO",
+        "*COOP*",
+        "*VACATION*",
+        "*RESORT*"
+      ]
+    },
+    "always": [
+      "name",
+      "city"
+    ],
+    "limits": "Many are mobile home parks owned by their residents. The management company is only there when mail goes to it. No phone or website.",
+    "counted": 746,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "fl-timeshares",
+    "name": "Florida timeshare plans",
+    "publisher": "Florida Department of Business and Professional Regulation",
+    "homepage": "https://www2.myfloridalicense.com/condos-timeshares-mobile-homes/public-records/",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "813990": {
+        "words": [
+          "timeshare associations"
+        ]
+      },
+      "721199": {
+        "words": [
+          "timeshare resorts",
+          "timeshares",
+          "vacation clubs"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www2.myfloridalicense.com/sto/file_download/extracts/tsmailing.csv",
+    "key_column": "Project Number",
+    "name_column": "Managing Entity Name",
+    "trade_name_column": "TS Name",
+    "columns": {
+      "address.street": {
+        "source": [
+          "Street City State Zip"
+        ],
+        "pattern": "^(.*?),[^,]*,\\s*[A-Z]{2}\\s*[\\d-]*$"
+      },
+      "address.city": {
+        "source": [
+          "Street City State Zip"
+        ],
+        "pattern": ",\\s*([^,]+),\\s*[A-Z]{2}\\s*[\\d-]*$"
+      },
+      "address.region": {
+        "source": [
+          "Street City State Zip"
+        ],
+        "pattern": ",\\s*([A-Z]{2})\\s*[\\d-]*$"
+      },
+      "address.postal_code": {
+        "source": [
+          "Street City State Zip"
+        ],
+        "pattern": "\\s(\\d{5})(?:-\\d{4})?$"
+      },
+      "county": {
+        "source": [
+          "County"
+        ],
+        "pattern": "^(?!Out of State|Unknown|Foreign)(.+)$",
+        "values": {
+          "Alachua": "Alachua",
+          "Baker": "Baker",
+          "Bay": "Bay",
+          "Bradford": "Bradford",
+          "Brevard": "Brevard",
+          "Broward": "Broward",
+          "Calhoun": "Calhoun",
+          "Charlotte": "Charlotte",
+          "Citrus": "Citrus",
+          "Clay": "Clay",
+          "Collier": "Collier",
+          "Columbia": "Columbia",
+          "Dade": "Miami-Dade",
+          "DeSoto": "DeSoto",
+          "Dixie": "Dixie",
+          "Duval": "Duval",
+          "Escambia": "Escambia",
+          "Flagler": "Flagler",
+          "Franklin": "Franklin",
+          "Gadsden": "Gadsden",
+          "Gilchrist": "Gilchrist",
+          "Glades": "Glades",
+          "Gulf": "Gulf",
+          "Hamilton": "Hamilton",
+          "Hardee": "Hardee",
+          "Hendry": "Hendry",
+          "Hernando": "Hernando",
+          "Highlands": "Highlands",
+          "Hillsborough": "Hillsborough",
+          "Holmes": "Holmes",
+          "Indian River": "Indian River",
+          "Jackson": "Jackson",
+          "Jefferson": "Jefferson",
+          "Lafayette": "Lafayette",
+          "Lake": "Lake",
+          "Lee": "Lee",
+          "Leon": "Leon",
+          "Levy": "Levy",
+          "Liberty": "Liberty",
+          "Madison": "Madison",
+          "Manatee": "Manatee",
+          "Marion": "Marion",
+          "Martin": "Martin",
+          "Monroe": "Monroe",
+          "Nassau": "Nassau",
+          "Okaloosa": "Okaloosa",
+          "Okeechobee": "Okeechobee",
+          "Orange": "Orange",
+          "Osceola": "Osceola",
+          "Palm Beach": "Palm Beach",
+          "Pasco": "Pasco",
+          "Pinellas": "Pinellas",
+          "Polk": "Polk",
+          "Putnam": "Putnam",
+          "St. Johns": "St. Johns",
+          "St. Lucie": "St. Lucie",
+          "Santa Rosa": "Santa Rosa",
+          "Sarasota": "Sarasota",
+          "Seminole": "Seminole",
+          "Sumter": "Sumter",
+          "Suwannee": "Suwannee",
+          "Taylor": "Taylor",
+          "Union": "Union",
+          "Volusia": "Volusia",
+          "Wakulla": "Wakulla",
+          "Walton": "Walton",
+          "Washington": "Washington"
+        }
+      },
+      "manager": {
+        "source": [
+          "Managing Entity Route"
+        ],
+        "pattern": "(?i)^C/O[:\\s]+(.*(?:\\b(?:L\\.?L\\.?C|INC|INCORPORATED|CORP|CORPORATION|COMPANY|CO|LTD|L\\.?P|LLP|LLLP|PLLC|LC)\\b|MANAG|MGMT|PROPERT|REALTY|SERVICES|GROUP).*)$"
+      },
+      "license.number": "Project Number",
+      "size.weeks": {
+        "source": [
+          "Weeks"
+        ],
+        "blank": [
+          "0"
+        ]
+      },
+      "size.units": {
+        "source": [
+          "Units"
+        ],
+        "blank": [
+          "0"
+        ]
+      },
+      "facts.state_fee": {
+        "source": [
+          "Secondary Status"
+        ],
+        "pattern": "^(Delinquent)$"
+      },
+      "facts.location": {
+        "source": [
+          "Secondary Status"
+        ],
+        "pattern": "^(Out of State)$"
+      }
+    },
+    "company_words": {
+      "Managing Entity Name": [
+        "*ASSOC*",
+        "*ASSN*",
+        "*ASSOS*",
+        "*INC*",
+        "*LLC*",
+        "*L.L.C*",
+        "*CORP*",
+        "*CONDO*",
+        "*OWNERS*",
+        "*CLUB*",
+        "*VILLA*",
+        "*TOWER*",
+        "*APARTMENT*",
+        "*LTD*",
+        "*TRUST*",
+        "*PARTNERS*",
+        "*GROUP*",
+        "*PROPERTIES*",
+        "*DEVELOP*",
+        "*COMPANY*",
+        "* CO",
+        "*COOP*",
+        "*VACATION*",
+        "*RESORT*"
+      ]
+    },
+    "always": [
+      "name",
+      "city"
+    ],
+    "limits": "A resort built in phases has several rows, so do not count rows as resorts. A third are in other states and sold in Florida. Few rows have a unit count. No phone or website.",
+    "counted": 720,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "fl-mobile-home-parks",
+    "name": "Florida mobile home parks",
+    "publisher": "Florida Department of Business and Professional Regulation",
+    "homepage": "https://www2.myfloridalicense.com/condos-timeshares-mobile-homes/public-records/",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "531190": {
+        "words": [
+          "mobile home parks",
+          "manufactured home communities",
+          "trailer parks"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www2.myfloridalicense.com/sto/file_download/extracts/mhmailing.csv",
+    "key_column": "Project Number",
+    "name_column": "MH Name",
+    "columns": {
+      "address.street": {
+        "source": [
+          "Street City State Zip"
+        ],
+        "pattern": "^(.*?),[^,]*,\\s*[A-Z]{2}\\s*[\\d-]*$"
+      },
+      "address.city": {
+        "source": [
+          "Street City State Zip"
+        ],
+        "pattern": ",\\s*([^,]+),\\s*[A-Z]{2}\\s*[\\d-]*$"
+      },
+      "address.region": {
+        "source": [
+          "Street City State Zip"
+        ],
+        "pattern": ",\\s*([A-Z]{2})\\s*[\\d-]*$"
+      },
+      "address.postal_code": {
+        "source": [
+          "Street City State Zip"
+        ],
+        "pattern": "\\s(\\d{5})(?:-\\d{4})?$"
+      },
+      "county": {
+        "source": [
+          "County"
+        ],
+        "pattern": "^(?!Out of State|Unknown|Foreign)(.+)$",
+        "values": {
+          "Alachua": "Alachua",
+          "Baker": "Baker",
+          "Bay": "Bay",
+          "Bradford": "Bradford",
+          "Brevard": "Brevard",
+          "Broward": "Broward",
+          "Calhoun": "Calhoun",
+          "Charlotte": "Charlotte",
+          "Citrus": "Citrus",
+          "Clay": "Clay",
+          "Collier": "Collier",
+          "Columbia": "Columbia",
+          "Dade": "Miami-Dade",
+          "DeSoto": "DeSoto",
+          "Dixie": "Dixie",
+          "Duval": "Duval",
+          "Escambia": "Escambia",
+          "Flagler": "Flagler",
+          "Franklin": "Franklin",
+          "Gadsden": "Gadsden",
+          "Gilchrist": "Gilchrist",
+          "Glades": "Glades",
+          "Gulf": "Gulf",
+          "Hamilton": "Hamilton",
+          "Hardee": "Hardee",
+          "Hendry": "Hendry",
+          "Hernando": "Hernando",
+          "Highlands": "Highlands",
+          "Hillsborough": "Hillsborough",
+          "Holmes": "Holmes",
+          "Indian River": "Indian River",
+          "Jackson": "Jackson",
+          "Jefferson": "Jefferson",
+          "Lafayette": "Lafayette",
+          "Lake": "Lake",
+          "Lee": "Lee",
+          "Leon": "Leon",
+          "Levy": "Levy",
+          "Liberty": "Liberty",
+          "Madison": "Madison",
+          "Manatee": "Manatee",
+          "Marion": "Marion",
+          "Martin": "Martin",
+          "Monroe": "Monroe",
+          "Nassau": "Nassau",
+          "Okaloosa": "Okaloosa",
+          "Okeechobee": "Okeechobee",
+          "Orange": "Orange",
+          "Osceola": "Osceola",
+          "Palm Beach": "Palm Beach",
+          "Pasco": "Pasco",
+          "Pinellas": "Pinellas",
+          "Polk": "Polk",
+          "Putnam": "Putnam",
+          "St. Johns": "St. Johns",
+          "St. Lucie": "St. Lucie",
+          "Santa Rosa": "Santa Rosa",
+          "Sarasota": "Sarasota",
+          "Seminole": "Seminole",
+          "Sumter": "Sumter",
+          "Suwannee": "Suwannee",
+          "Taylor": "Taylor",
+          "Union": "Union",
+          "Volusia": "Volusia",
+          "Wakulla": "Wakulla",
+          "Walton": "Walton",
+          "Washington": "Washington"
+        }
+      },
+      "license.number": "Project Number",
+      "size.lots": {
+        "source": [
+          "Lots"
+        ],
+        "blank": [
+          "0"
+        ]
+      },
+      "facts.approved": {
+        "source": [
+          "Approval Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "parent": {
+        "source": [
+          "Owner Name"
+        ],
+        "pattern": "(?i)^(.*\\b(?:L\\.?L\\.?C|INC|INCORPORATED|CORP|CORPORATION|COMPANY|CO|LTD|L\\.?P|LLP|LLLP|PLLC|LC|TRUST|SCHOOLS?|CHURCH|COUNTY|CITY OF|UNIVERSITY|CLUB|ASSOCIATION|ASSN|FOUNDATION|AUTHORITY)\\b.*)$"
+      }
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "limits": "Only parks with a state approval. Few rows name the owner. The approval has no end date, so a closed park can still be there. No phone or website.",
+    "counted": 2246,
+    "counted_on": "2026-12-25"
+  }
+]

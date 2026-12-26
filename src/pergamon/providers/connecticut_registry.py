@@ -42,6 +42,10 @@ ALLOWED_HOSTS = (HOST,)
 _TIMEOUT_SECONDS = 45.0
 _CACHE_SECONDS = 21_600
 _MAX_ROWS = 50_000
+# Companies of one industry whose liens are looked up by name, and how many fit in one address.
+_MAX_COMPANIES = 800
+_NAMES_AT_ONCE = 80
+_PLAIN_DEBTOR = "replace(replace(upper(debtor_nm_bus),',',''),'.','')"
 _MAX_OLD_NAMES = 200
 _SQL_WORDS = 6
 
@@ -223,6 +227,7 @@ _WHOLE_NUMBERS = {"authorized_shares", "volume", "start_page", "pages"}
 
 _HOME_LABEL = "This is published as a home address."
 _HOME_OFFICE_LABEL = "This is published as a home address. It is also the business address."
+_HIDDEN_HOME_LABEL = "A home address is published. Set include_home_addresses to true to see it."
 _MAYBE_HOME_LABEL = "This party is a person. The address may be a home."
 _SAME_HOME_LABEL = "A principal or agent also gives this as a home address."
 _MAILBOX_LABEL = "This looks like a personal mailbox."
@@ -263,6 +268,15 @@ def _some_town(value: str | None) -> str | None:
     if re.search(r",\s*[A-Z]{2}$", _town_alone(value)):
         raise ValueError("Give the town without its state")
     return value
+
+
+_HOMES = Field(
+    default=False,
+    description=(
+        "Add the published home addresses of people. Without it, a person who has one is only "
+        "marked. Companies always show their addresses."
+    ),
+)
 
 
 class BusinessSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
@@ -323,6 +337,7 @@ class BusinessSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
         default=False,
         description="Add the principals and the agent of each company, with their contact details.",
     )
+    include_home_addresses: bool = _HOMES
     limit: int = _LIMIT
     offset: int = _OFFSET
 
@@ -347,6 +362,7 @@ class BusinessGet(BaseModel, extra="forbid", str_strip_whitespace=True):
     filing_limit: int = Field(
         default=25, ge=0, le=1_000, description="How many filings to return, newest first."
     )
+    include_home_addresses: bool = _HOMES
 
 
 class PrincipalSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
@@ -366,11 +382,97 @@ class PrincipalSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
         ),
     )
     town: str | None = _TOWN
+    include_home_addresses: bool = _HOMES
     limit: int = _LIMIT
     offset: int = _OFFSET
 
     _letters = field_validator("name")(_some_letters)
     _town = field_validator("town")(_some_town)
+
+
+LenderType = Literal[
+    "equipment", "office_equipment", "bank", "advance_funder", "agent", "government", "other"
+]
+# Parts of lender names, tested in this order. Wells Fargo Equipment Finance is no bank here.
+_LENDER_KINDS: dict[str, tuple[str, ...]] = {
+    "agent": ("AS REPRESENTATIVE", "CORPORATION SERVICE COMPANY", "C T CORPORATION", "CHTD COMP"),
+    "government": (
+        "SMALL BUSINESS ADMINISTRATION",
+        "COLLECTOR",
+        "TAX DEPARTMENT",
+        "REVENUE",
+        "STATE OF CONNECTICUT",
+        "STATE OF CT",
+        "CITY OF ",
+        "TOWN OF ",
+        "BOROUGH OF ",
+        "IRS ",
+        "INTERNAL REV",
+    ),
+    "office_equipment": (
+        "XEROX",
+        "CANON FIN",
+        "CANON SOL",
+        "KONICA",
+        "RICOH",
+        "PITNEY",
+        "TOSHIBA",
+        "DELL FIN",
+        "HEWLETT",
+        "IBM CREDIT",
+        "CISCO SYS",
+    ),
+    "equipment": (
+        "EQUIPMENT",
+        "LEASING",
+        " LEASE",
+        "MACHINE",
+        " TOOL",
+        "KUBOTA",
+        "DEERE",
+        "CATERPILLAR",
+        "KOMATSU",
+        "CNH ",
+        "AGCO",
+        "MAHINDRA",
+        "VFS ",
+        "VOLVO",
+        "HITACHI",
+        "DOOSAN",
+        "TOYOTA INDUSTRIES",
+        "HYSTER",
+        "SNAP-ON",
+        "HAAS",
+        "MAZAK",
+        "MORI SEIKI",
+        "TRUMPF",
+        "AMADA",
+        "DE LAGE",
+        "DLL ",
+        "LEAF CAPITAL",
+        "MARLIN",
+        "NAVITAS",
+        "NORTH MILL",
+        "ASCENTIUM",
+        "BALBOA",
+        "FINANCIAL PACIFIC",
+        "COMMERCIAL CREDIT GROUP",
+        "AUXILIOR",
+        "SHEFFIELD FIN",
+        "VENDOR FIN",
+        "HENRY SCHEIN",
+        "PATTERSON DENTAL",
+    ),
+    "bank": ("BANK", "BANC ", "CREDIT UNION", "SAVINGS", "TRUST COMPANY", "FARM CREDIT"),
+    "advance_funder": ("ADVANCE", "FUNDING", "MERCHANT", "FACTOR"),
+}
+
+
+def _lender_kind(name: str) -> str:
+    upper = f"{name.upper()} "
+    return next(
+        (kind for kind, parts in _LENDER_KINDS.items() if any(p in upper for p in parts)), "other"
+    )
 
 
 class LienSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
@@ -399,6 +501,24 @@ class LienSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
             "unemployment tax. state_agency covers state development loans."
         ),
     )
+    lender_type: LenderType | Annotated[list[LenderType], Field(max_length=6)] | None = Field(
+        default=None,
+        description=(
+            "Kind of lender, read from its name. equipment is a maker's finance arm or an "
+            "equipment lessor, such as Kubota Credit. office_equipment is copiers and computers. "
+            "advance_funder is a short-term funder or factor. agent files for a lender that "
+            "stays unnamed."
+        ),
+    )
+    industry: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=80,
+        description=(
+            "Industry of the debtor, such as woodwork or machine shops, or a NAICS code. Finds "
+            "liens on active Connecticut companies that report that industry."
+        ),
+    )
     debtor_type: Literal["business", "person", "any"] = Field(
         default="business",
         description="Whether the debtor is a company or a private person. Set any for both.",
@@ -424,6 +544,8 @@ class LienSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
 
     @model_validator(mode="after")
     def check_dates(self) -> LienSearch:
+        if self.industry and self.debtor_type != "business":
+            raise ValueError("industry finds companies, so leave debtor_type at business")
         if self.filed_from and self.filed_to:
             _in_order(self.filed_from, self.filed_to, "filed")
         if self.lapses_from and self.lapses_to:
@@ -625,7 +747,12 @@ def _industry_sql(industry: str) -> str:
                 f"naics_sub_code like '{industry}%'",
             )
         )
-    words = [word for word in _words(industry) if word not in _FILLERS]
+    # The official titles say manufacturing where people say makers.
+    words = [
+        "MANUFACTURING" if word in ("MAKER", "MAKERS") else word
+        for word in _words(industry)
+        if word not in _FILLERS
+    ]
     if not words:
         raise InvalidOptions("industry needs a word such as restaurants, or a NAICS code")
     return _all(map(_industry_word, words))
@@ -725,14 +852,20 @@ def _is_person(row: Row) -> bool:
     return bool(_text(row, "firstname")) and not _LEGAL_ENDING.search(name)
 
 
-def _official(row: Row) -> Facts:
-    """A principal or an agent."""
+def _official(row: Row, homes: bool = True) -> Facts:
+    """A principal or an agent. The home of a person is shown only when it is asked for."""
     person = _is_person(row)
     office = _joined(row, _PERSON_STREET)
     home = _joined(row, _HOME) or _tidy(_text(row, "residence_address"))
     abroad = _text(row, "residence_internationaladdress")
     phone = _text(row, "agent_phone")
     email = _text(row, "email")
+    label = _HOME_OFFICE_LABEL if home and home == office else _HOME_LABEL
+    if person and not homes and (home or abroad):
+        home, abroad, label = None, "", _HIDDEN_HOME_LABEL
+        hidden = True
+    else:
+        hidden = False
     return _filled(
         {
             "name": _text(row, "name__c"),
@@ -749,11 +882,7 @@ def _official(row: Row) -> Facts:
             "mailing_address": _tidy(_text(row, "mailing_address")),
             "home_address": home,
             "home_address_abroad": abroad,
-            "home_address_label": _HOME_OFFICE_LABEL
-            if home and home == office
-            else _HOME_LABEL
-            if home or abroad
-            else None,
+            "home_address_label": label if home or abroad or hidden else None,
         }
     )
 
@@ -771,6 +900,7 @@ def _party(row: Row, side: str) -> Facts:
             "name": name,
             "party_type": "organization" if business else "person",
             "party_label": _FILER_LABEL if filer else None,
+            "lender_type": _lender_kind(name) if side == "sec_party" and business else None,
             "address": address,
             "address_label": _MAYBE_HOME_LABEL if address and not business else None,
         }
@@ -878,6 +1008,12 @@ class _Reply:
         return len(self.rows) > _MAX_ROWS
 
 
+def _unread(what: str) -> UpstreamError:
+    return UpstreamError(
+        f"The Connecticut registry sent {what}, so this is not evidence that nothing fits"
+    )
+
+
 _COMPANY_NOTE = (
     "Fields without a value are left out. Companies report these facts themselves. Owner groups "
     "come from a voluntary survey, so false can also mean no answer. The email and the address "
@@ -954,7 +1090,8 @@ class ConnecticutRegistryAdapter(SourceAdapter):
             ),
         )
 
-    async def _query(self, table: str, soql: str) -> _Reply:
+    async def _query(self, table: str, soql: str, *holds: str) -> _Reply:
+        """Run one query. The columns in ``holds`` have a value in every row that can match."""
         result = await self._http.get(
             f"https://{HOST}/resource/{table}.json",
             params={"$query": soql},
@@ -982,6 +1119,8 @@ class ConnecticutRegistryAdapter(SourceAdapter):
             ) from exc
         reply = await asyncio.to_thread(result.json)
         rows: list[Row] = [as_object(row) for row in as_list(reply)]
+        if any(not _text(row, column) for row in rows for column in holds):
+            raise _unread(f"rows without {' or '.join(holds)}")
         try:
             updated = parsedate_to_datetime(result.header("last-modified") or "").date().isoformat()
         except ValueError:
@@ -994,7 +1133,7 @@ class ConnecticutRegistryAdapter(SourceAdapter):
         if not wanted:
             return []
         soql = f"select * where {_in(column, wanted)} order by {order},:id limit {_MAX_ROWS}"
-        return (await self._query(table, soql)).rows
+        return (await self._query(table, soql, column)).rows
 
     async def _people(self, keys: Iterable[str]) -> tuple[list[Row], list[Row]]:
         keys = list(keys)
@@ -1099,11 +1238,14 @@ class ConnecticutRegistryAdapter(SourceAdapter):
         first = f"({_letters('name')} like '{''.join(wanted.core)}%') desc"
         order = f" order by {first},date_registration desc,id desc limit {_MAX_ROWS + 1}"
         reply, former = await asyncio.gather(
-            self._query(BUSINESSES, columns + _all([wanted.sql("name"), *filters]) + order),
+            self._query(
+                BUSINESSES, columns + _all([wanted.sql("name"), *filters]) + order, "id", "name"
+            ),
             self._query(
                 NAMES,
                 f"select unique_key,business_name_old where {wanted.sql('business_name_old')} "
                 f"limit {_MAX_ROWS}",
+                "business_name_old",
             ),
         )
         ranks = {
@@ -1125,7 +1267,7 @@ class ConnecticutRegistryAdapter(SourceAdapter):
             old = {}
         if old:
             more = await self._query(
-                BUSINESSES, columns + _all([_in("id", sorted(old)), *filters]) + order
+                BUSINESSES, columns + _all([_in("id", sorted(old)), *filters]) + order, "id"
             )
             for row in more.rows:
                 key = _text(row, "id")
@@ -1148,16 +1290,24 @@ class ConnecticutRegistryAdapter(SourceAdapter):
             if cut:
                 note += _cut_note("names")
             # An empty page still asks for the date of the table.
-            reply = await self._query(BUSINESSES, f"select * where {_in('id', page or ['-'])}")
+            reply = await self._query(
+                BUSINESSES, f"select * where {_in('id', page or ['-'])}", "id"
+            )
+            if page and not reply.rows:
+                raise _unread("no details for the companies it found")
             reply.rows.sort(key=lambda row: page.index(_text(row, "id")))
         else:
             where = f"where {_all(filters)} " if filters else ""
             page_of = f"limit {options.limit} offset {options.offset}"
             reply, counted = await asyncio.gather(
-                self._query(BUSINESSES, f"select * {where}{order} {page_of}"),
-                self._query(BUSINESSES, f"select count(*) as total {where}"),
+                self._query(BUSINESSES, f"select * {where}{order} {page_of}", "id"),
+                self._query(BUSINESSES, f"select count(*) as total {where}", "total"),
             )
+            if not counted.rows:
+                raise _unread("no count of the companies")
             total = int(_text(counted.rows[0], "total"))
+            if options.offset < total and not reply.rows:
+                raise _unread(f"no rows although it counts {total:,}")
         keys = [_text(row, "id") for row in reply.rows]
         tables = [BUSINESSES, *([NAMES] if options.name else [])]
         principals: list[Row] = []
@@ -1173,8 +1323,12 @@ class ConnecticutRegistryAdapter(SourceAdapter):
             if key in old:
                 facts["former_name_that_fits"] = old[key]
             if options.include_details:
-                facts["principals"] = _unique(map(_official, people[0]))
-                facts["agents"] = _unique(map(_official, people[1]))
+                facts["principals"] = _unique(
+                    _official(one, options.include_home_addresses) for one in people[0]
+                )
+                facts["agents"] = _unique(
+                    _official(one, options.include_home_addresses) for one in people[1]
+                )
             found.append(facts)
         if total == 0:
             note = f"No company fits this search. {note}{_business_hints(options)}"
@@ -1219,7 +1373,7 @@ class ConnecticutRegistryAdapter(SourceAdapter):
     async def _get(self, options: BusinessGet) -> AdapterResult:
         asked = options.business_id.rpartition(":")[2]
         column, value = ("id", asked) if len(asked) == 18 else ("accountnumber", asked.zfill(7))
-        reply = await self._query(BUSINESSES, f"select * where {column} = '{value}' limit 20")
+        reply = await self._query(BUSINESSES, f"select * where {column} = '{value}' limit 20", "id")
         if not reply.rows:
             raise ResourceNotFound(
                 f"The Connecticut registry has no company with ID {asked}. Find the ID with "
@@ -1240,11 +1394,11 @@ class ConnecticutRegistryAdapter(SourceAdapter):
         # The portal puts an empty date first. It belongs with the oldest filings.
         filings = sorted(filings, key=lambda filing: _text(filing, "filing_date"), reverse=True)
         facts = _business(row, [*principals, *agents])
-        people = _unique(map(_official, principals))
+        people = _unique(_official(one, options.include_home_addresses) for one in principals)
         shown = [_filled(_facts(filing, _FILING_FIELDS)) for filing in filings]
         facts |= {
             "principals": people,
-            "agents": _unique(map(_official, agents)),
+            "agents": _unique(_official(one, options.include_home_addresses) for one in agents),
             "name_changes": _unique(_filled(_facts(name, _NAME_FIELDS)) for name in names),
             "filings": [*shown[: options.filing_limit]],
             "filing_count": len(shown),
@@ -1282,6 +1436,9 @@ class ConnecticutRegistryAdapter(SourceAdapter):
             table,
             f"select :id as row,{link} as company,name__c where {_all(where)} "
             f"limit {_MAX_ROWS + 1}",
+            "row",
+            "company",
+            "name__c",
         )
         if reply.cut:
             raise InvalidOptions(
@@ -1303,6 +1460,8 @@ class ConnecticutRegistryAdapter(SourceAdapter):
         rows = {_text(row, "row"): row for row in await self._rows_by_id(table, ids)}
         chosen = [[rows[row] for row in entries if row in rows] for entries in page]
         chosen = [entries for entries in chosen if entries]
+        if page and not chosen:
+            raise _unread("no details for the people it found")
         companies = {
             _text(row, "id"): row
             for row in await self._of(BUSINESSES, "id", (_text(r[0], link) for r in chosen), "id")
@@ -1310,7 +1469,9 @@ class ConnecticutRegistryAdapter(SourceAdapter):
         found: list[Facts] = []
         for entries in chosen:
             key = _text(entries[0], link)
-            main, *others = _unique(map(_official, entries))
+            main, *others = _unique(
+                _official(one, options.include_home_addresses) for one in entries
+            )
             company = companies.get(key)
             facts = {"role": options.role, **as_object(main), "other_entries": others}
             facts["company"] = _business(company, entries) if company else None
@@ -1345,7 +1506,7 @@ class ConnecticutRegistryAdapter(SourceAdapter):
         if not ids:
             return []
         soql = f"select *,:id as row where {_in(':id', ids)} limit {_MAX_ROWS}"
-        return (await self._query(table, soql)).rows
+        return (await self._query(table, soql, "row", "name__c")).rows
 
     def _official_item(self, facts: Facts, row: str) -> Primitive:
         company = as_object(facts.get("company", {}))
@@ -1386,7 +1547,33 @@ class ConnecticutRegistryAdapter(SourceAdapter):
             )
         if options.town:
             out.append(_town_sql("debtor_ad_city", options.town))
+        lenders = set(_listed(options.lender_type))
+        if lenders and "other" not in lenders:
+            parts = [part for kind in lenders for part in _LENDER_KINDS[kind]]
+            name = "upper(sec_party_nm_bus)||' '"
+            out.append(_any(f"{name} like '%{part}%'" for part in parts))
         return out
+
+    async def _companies_in(self, industry: str | None, town: str | None) -> list[str]:
+        """Names of active companies in an industry. The lien table holds names and no numbers."""
+        if not industry:
+            return []
+        filters = [_industry_sql(industry), "status = 'Active'", "name is not null"]
+        if town:
+            filters.append(_town_sql("billingcity", town))
+        reply = await self._query(
+            BUSINESSES,
+            f"select name where {_all(filters)} group by name order by name "
+            f"limit {_MAX_COMPANIES + 1}",
+            "name",
+        )
+        if len(reply.rows) > _MAX_COMPANIES:
+            raise InvalidOptions(
+                f"More than {_MAX_COMPANIES} active companies report the industry {industry}. Add "
+                "a town, or use a narrower word or NAICS code"
+            )
+        plain = (_text(row, "name").upper().replace(",", "").replace(".", "") for row in reply.rows)
+        return sorted({name.strip() for name in plain} - {""})
 
     async def _liens(self, options: LienSearch) -> AdapterResult:
         typed = {"debtor": options.debtor, "sec_party": options.secured_party}
@@ -1401,16 +1588,51 @@ class ConnecticutRegistryAdapter(SourceAdapter):
         filters = ["id_lien_flng_nbr is not null", *self._lien_filters(options)]
         filters += [named] if options.lien_number else []
         names = [f"{side}_nm_{part}" for side in sides for part in _NAME_PARTS]
+        if options.lender_type and "sec_party_nm_bus" not in names:
+            names.append("sec_party_nm_bus")
         kept = ",".join(("id_lien_flng_nbr", "tx_lien_descript", "filed", *names))
-        reply = await self._query(
-            LIENS,
-            f"select *,{filed} as filed{only} |> "
-            f"select {kept} where {_all([*filters, *(sql for sql, _ in sides.values())])} "
-            f"group by {kept} order by filed desc,id_lien_flng_nbr desc limit {_MAX_ROWS + 1}",
+        companies = await self._companies_in(options.industry, options.town)
+        batches = [
+            companies[i : i + _NAMES_AT_ONCE] for i in range(0, len(companies), _NAMES_AT_ONCE)
+        ]
+        if options.industry and not batches:
+            raise InvalidOptions(
+                f"No active Connecticut company reports the industry {options.industry} here. Use "
+                "another word, a NAICS code or a wider place"
+            )
+        replies = [
+            await self._query(
+                LIENS,
+                f"select *,{filed} as filed{only} |> select {kept} where "
+                + _all(
+                    [
+                        *filters,
+                        *([_in(_PLAIN_DEBTOR, batch)] if batch else []),
+                        *(sql for sql, _ in sides.values()),
+                    ]
+                )
+                + f" group by {kept} order by filed desc,id_lien_flng_nbr desc "
+                f"limit {_MAX_ROWS + 1}",
+                "id_lien_flng_nbr",
+            )
+            for batch in batches or [[]]
+        ]
+        reply = _Reply(
+            sorted(
+                (row for part in replies for row in part.rows),
+                key=lambda row: (_text(row, "filed"), _text(row, "id_lien_flng_nbr")),
+                reverse=True,
+            )
+            if len(replies) > 1
+            else replies[0].rows,
+            replies[0].updated,
         )
+        wanted_kinds = set(_listed(options.lender_type))
         ranks: dict[str, int] = {}
         types_of: dict[str, str] = {}
         for row in reply.rows:
+            if wanted_kinds and _lender_kind(_text(row, "sec_party_nm_bus")) not in wanted_kinds:
+                continue
             near = [rank(row) for _, rank in sides.values()]
             if None in near:
                 continue
@@ -1426,6 +1648,8 @@ class ConnecticutRegistryAdapter(SourceAdapter):
         )
         today = datetime.now(UTC).date().isoformat()
         found = [_lien(rows[lien], today) for lien in page if lien in rows]
+        if page and not found:
+            raise _unread("no details for the liens it found")
         types = Counter(_LIEN_TYPES.get(code, code) for code in map(types_of.__getitem__, matches))
         note = _cut_note("rows") if reply.cut else ""
         if options.debtor and matches:
@@ -1437,6 +1661,17 @@ class ConnecticutRegistryAdapter(SourceAdapter):
                 "No lien fits this search. That does not prove the company has no debt. Try fewer "
                 "words, drop a filter or set debtor_type to any. "
             ) + note
+        if companies:
+            note += (
+                f"industry covers {len(companies)} active companies that report "
+                f"{options.industry} to the state, matched on the whole name. A company that gives "
+                "no industry is missed. "
+            )
+        if options.lender_type:
+            note += (
+                "lender_type is read from the lender's name, so check it. A funder that files "
+                "through an agent shows as agent. "
+            )
         extra: Facts = {} if reply.cut else {"liens_by_type": dict(types.most_common())}
         return self._list(
             "liens",

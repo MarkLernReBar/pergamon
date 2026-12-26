@@ -397,3 +397,57 @@ async def test_distinct_articles_can_share_a_rank(settings):
     result = await call_adapter(adapter, "articles.top", {"date": "20250101"})
     assert len({p.id for p in result.primitives}) == 2
     assert [p.dimensions["rank"] for p in result.primitives] == [37, 37]
+
+
+SAMPLE_DAYS = {"article": "Sample", "start": "20250101", "end": "20250110"}
+
+
+@pytest.mark.parametrize(
+    ("provider", "capability", "options", "body"),
+    [
+        ("wikimedia-pageviews", "articles.pageviews", SAMPLE_DAYS, {"items": [{"count": 1}]}),
+        (
+            "wikimedia-pageviews",
+            "articles.top",
+            {"date": "20250101"},
+            {"items": [{"articles": [{"title": "Sample"}]}]},
+        ),
+        ("gdelt", "news.search", {"query": "topic"}, {"articles": [{"link": "https://a.example"}]}),
+        ("gdelt", "news.search", {"query": "topic"}, {"status": "busy"}),
+        ("gdelt", "news.volume", {"query": "topic"}, {"timeline": [{"points": []}]}),
+        ("gdelt", "news.volume", {"query": "topic"}, {"timeline": [{"data": [{"day": "1"}]}]}),
+        ("mastodon", "trends.tags", {}, [{"name": "sample"}]),
+        ("lemmy", "posts.search", {"query": "zzz"}, {"posts": [{"item": {"id": 1}}]}),
+        ("lobsters", "stories.list", {}, [{"headline": "Sample"}]),
+        ("openrouter", "models.list", {}, {"data": [{"slug": "sample"}]}),
+    ],
+)
+async def test_a_changed_answer_is_not_an_empty_answer(
+    settings, provider, capability, options, body
+) -> None:
+    adapter = _one(settings, lambda request: httpx.Response(200, json=body), provider)
+    with pytest.raises(UpstreamError):
+        await call_adapter(adapter, capability, options)
+
+
+@pytest.mark.parametrize(
+    ("provider", "capability", "options", "body"),
+    [
+        ("wikimedia-pageviews", "articles.pageviews", SAMPLE_DAYS, {"items": []}),
+        ("gdelt", "news.search", {"query": "topic"}, {}),
+        ("gdelt", "news.volume", {"query": "topic"}, {"timeline": []}),
+        ("lobsters", "stories.list", {}, []),
+        ("openrouter", "models.list", {}, {"data": []}),
+    ],
+)
+async def test_an_empty_answer_stays_empty(settings, provider, capability, options, body) -> None:
+    adapter = _one(settings, lambda request: httpx.Response(200, json=body), provider)
+    assert (await call_adapter(adapter, capability, options)).data["count"] == 0
+
+
+async def test_a_partly_unreadable_list_says_how_many_rows_are_left_out(settings) -> None:
+    body = [{"short_id": "a1", "title": "Sample"}, {"headline": "Other"}]
+    adapter = _one(settings, lambda request: httpx.Response(200, json=body), "lobsters")
+    result = await call_adapter(adapter, "stories.list", {})
+    assert result.data["count"] == 1
+    assert "1 of 2 rows" in result.data["note"]

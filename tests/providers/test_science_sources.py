@@ -156,6 +156,7 @@ def _gateway(handler) -> HttpGateway:
             default_cache_ttl_seconds=60,
         ),
         transport=httpx.MockTransport(handler),
+        resolve_dns=False,
     )
 
 
@@ -442,3 +443,51 @@ async def test_biorxiv_and_plos_empty_collections():
     result2 = await _run(handler2, "plos", "articles.search", {"query": "nothing"})
     assert result2.data["count"] == 0
     assert result2.primitives == []
+
+
+_WINDOW = {"from_date": "2024-01-01", "to_date": "2024-01-02"}
+_LISTS = [
+    ("osti", "records.search", {"query": "x"}, lambda rows: rows),
+    ("nih-reporter", "projects.search", {"query": "x"}, lambda rows: {"results": rows}),
+    (
+        "biorxiv",
+        "preprints.list",
+        _WINDOW,
+        lambda rows: {"messages": [{"status": "ok"}], "collection": rows},
+    ),
+    ("openaire", "research.search", {"query": "x"}, lambda rows: {"header": {}, "results": rows}),
+    ("plos", "articles.search", {"query": "x"}, lambda rows: {"response": {"docs": rows}}),
+    ("opencitations", "citations.list", {"doi": "10.1093/scan/nsm015"}, lambda rows: rows),
+    ("who-gho", "indicators.list", {}, lambda rows: {"value": rows}),
+    ("osf", "projects.search", {"query": "x"}, lambda rows: {"data": rows}),
+]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("provider", "capability", "options", "body"), _LISTS)
+async def test_rows_of_another_shape_are_not_an_empty_answer(provider, capability, options, body):
+    result = await _run(
+        lambda _: httpx.Response(200, json=body([])), provider, capability, options
+    )
+    assert result.data["count"] == 0 and "note" not in result.data
+    with pytest.raises(UpstreamError, match="could be read"):
+        changed = body([{"renamed": "1"}, {"renamed": "2"}])
+        await _run(lambda _: httpx.Response(200, json=changed), provider, capability, options)
+
+
+@pytest.mark.asyncio
+async def test_rows_that_cannot_be_read_are_counted():
+    rows = [*OSTI_SEARCH, {"renamed": "1"}]
+    result = await _run(
+        lambda _: httpx.Response(200, json=rows), "osti", "records.search", {"query": "x"}
+    )
+    assert result.data["count"] == 1 and "1 of 2 rows" in result.data["note"]
+
+
+@pytest.mark.asyncio
+async def test_biorxiv_says_when_a_window_has_no_posts():
+    body = {"messages": [{"status": "no posts found"}], "collection": []}
+    result = await _run(
+        lambda _: httpx.Response(200, json=body), "biorxiv", "preprints.list", _WINDOW
+    )
+    assert result.data["preprints"] == []

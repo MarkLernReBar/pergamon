@@ -19,7 +19,10 @@ def with_facts(text: str) -> str:
         routes = "<br>".join(f"`{route}`" for route in fact.routes)
         needs = f" Set `{fact.needs}`." if fact.needs else ""
         rows.append(f"| {fact.label} | {routes} | {fact.limits}{needs} |")
-    gaps = [f"- {gap.label}: {gap.source}" for gap in facts.not_covered]
+    gaps = [
+        f"- {gap.label}: {gap.source}." + (f" {gap.help}" if gap.help else "")
+        for gap in facts.not_covered
+    ]
     for name, lines in (("facts", rows), ("not-covered", gaps)):
         start, end = f"<!-- {name} -->", f"<!-- /{name} -->"
         before, rest = text.split(start, 1)

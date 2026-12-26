@@ -262,3 +262,12 @@ def test_capability_descriptor_exposes_the_input_schema() -> None:
     assert BUYER_CONTACTS_CAPABILITY.id == "notices.buyer_contacts"
     schema = BUYER_CONTACTS_CAPABILITY.as_schema()["input_schema"]
     assert schema["required"] == ["notice_id"]  # type: ignore[index]
+
+
+@pytest.mark.parametrize("missing", ["parties", "buyer"])
+async def test_notice_without_parties_or_buyer_is_not_an_empty_answer(settings, missing) -> None:
+    package = _package()
+    del package["releases"][0][missing]  # type: ignore[index]
+
+    with pytest.raises(UpstreamError, match="not evidence"):
+        await _lookup(_gateway(settings, package))

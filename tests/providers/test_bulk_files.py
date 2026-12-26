@@ -57,6 +57,27 @@ async def test_a_file_over_the_response_limit_arrives_whole(settings) -> None:
     assert seen == ["bytes=0-99999", "bytes=100000-199999", "bytes=200000-299999"]
 
 
+async def test_two_servers_may_stamp_one_file_apart(settings) -> None:
+    settings = settings.model_copy(update={"max_response_bytes": 200_000})
+
+    def serve(second: str):
+        inner = _serve([], versions=["a", "b"])
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            reply = inner(request)
+            if reply.headers["etag"] == "b":
+                reply.headers["last-modified"] = f"Thu, 24 Dec 2026 {second} GMT"
+            return reply
+
+        return _gateway(settings, handler)
+
+    found = await read_file(serve("04:30:47"), settings, **_options(), mirror_seconds=600)
+    assert found.content == BODY
+    for stamp, allowed in (("04:30:47", 0), ("05:30:47", 600)):
+        with pytest.raises(UpstreamError, match="replaced its file"):
+            await read_file(serve(stamp), settings, **_options(), mirror_seconds=allowed)
+
+
 async def test_a_caller_can_stop_early(settings) -> None:
     settings = settings.model_copy(update={"max_response_bytes": 100_000})
     seen: list[str] = []

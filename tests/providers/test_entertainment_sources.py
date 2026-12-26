@@ -439,3 +439,90 @@ async def test_build_adapters_registers_all_providers(settings) -> None:
         "chess",
         "jolpica-f1",
     ]
+
+
+@pytest.mark.parametrize(
+    ("adapter_type", "capability", "options", "wrap", "row"),
+    [
+        (TvMazeAdapter, "shows.search", {"query": "a"}, None, {"show": {"title": "A"}}),
+        (ItunesAdapter, "media.search", {"query": "a"}, "results", {"title": "A"}),
+        (ItunesAdapter, "apps.search", {"query": "a"}, "results", {"kind": "software"}),
+        (MusicBrainzAdapter, "artists.search", {"query": "a"}, "artists", {"title": "A"}),
+        (
+            MusicBrainzAdapter,
+            "releases.search",
+            {"artist": "a", "album": "b"},
+            "releases",
+            {"name": "A"},
+        ),
+        (RadioBrowserAdapter, "stations.search", {"query": "a"}, None, {"title": "A"}),
+        (DeezerAdapter, "tracks.search", {"query": "a"}, "data", {"name": "A"}),
+        (MlbStatsAdapter, "teams.search", {"query": "a"}, "teams", {"title": "A"}),
+        (NhlAdapter, "teams.search", {"query": "a"}, "data", {"title": "A"}),
+        (OpenLigaAdapter, "matches.matchday", {}, None, {"id": 1}),
+    ],
+)
+async def test_changed_rows_raise_and_an_empty_list_stays_empty(
+    settings, adapter_type, capability, options, wrap, row
+) -> None:
+    for rows in ([row], []):
+        http = _gateway(settings, _json_ok({wrap: rows} if wrap else rows))
+        if rows:
+            with pytest.raises(UpstreamError, match="not evidence"):
+                await call_adapter(adapter_type(http), capability, options)
+        else:
+            result = await call_adapter(adapter_type(http), capability, options)
+            assert result.data["count"] == 0
+            assert "note" not in result.data
+        await http.close()
+
+
+async def test_a_partly_unreadable_list_says_how_many_rows_are_left_out(settings) -> None:
+    rows = [{"id": 1, "name": "Sample Club"}, {"title": "A"}]
+    http = _gateway(settings, _json_ok({"teams": rows}))
+    result = await call_adapter(MlbStatsAdapter(http), "teams.search", {})
+    await http.close()
+    assert result.data["count"] == 1 and "1 of 2 rows" in result.data["note"]
+
+
+async def test_changed_standings_and_profiles_raise(settings) -> None:
+    def table(lists):
+        return {"MRData": {"StandingsTable": {"StandingsLists": lists}}}
+
+    http = _gateway(settings, _json_ok(table([{"DriverStandings": [{"driver": "A"}]}])))
+    with pytest.raises(UpstreamError, match="not evidence"):
+        await call_adapter(JolpicaF1Adapter(http), "drivers.standings", {"season": "2024"})
+    await http.close()
+    http = _gateway(settings, _json_ok(table([])))
+    none = await call_adapter(JolpicaF1Adapter(http), "drivers.standings", {"season": "2024"})
+    assert none.data["count"] == 0
+    await http.close()
+    http = _gateway(settings, _json_ok({"message": "busy"}))
+    with pytest.raises(UpstreamError):
+        await call_adapter(ChessAdapter(http), "players.get", {"username": "sample"})
+    await http.close()
+
+
+async def test_itunes_lookup_tells_a_changed_answer_from_a_missing_item(settings) -> None:
+    for capability, options in (
+        ("apps.get", {"app_id": 1}),
+        ("podcasts.episodes", {"podcast_id": 1}),
+    ):
+        for rows, error in (([{"id": 1}], UpstreamError), ([], ResourceNotFound)):
+            http = _gateway(settings, _json_ok({"results": rows}))
+            with pytest.raises(error):
+                await call_adapter(ItunesAdapter(http), capability, options)
+            await http.close()
+
+
+async def test_podcast_with_unreadable_episodes_is_not_a_podcast_without_any(settings) -> None:
+    show = {"kind": "podcast", "collectionId": 1, "collectionName": "Sample"}
+    episode = {"kind": "podcast-episode", "collectionId": 1, "title": "One"}
+    http = _gateway(settings, _json_ok({"results": [show, episode]}))
+    with pytest.raises(UpstreamError, match="not evidence"):
+        await call_adapter(ItunesAdapter(http), "podcasts.episodes", {"podcast_id": 1})
+    await http.close()
+    http = _gateway(settings, _json_ok({"results": [show]}))
+    result = await call_adapter(ItunesAdapter(http), "podcasts.episodes", {"podcast_id": 1})
+    await http.close()
+    assert result.data["count"] == 0

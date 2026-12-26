@@ -1,0 +1,1646 @@
+{
+ "checked": "2026-12-25",
+ "not_accounts": [
+  "www",
+  "help",
+  "support",
+  "info",
+  "blog",
+  "docs",
+  "learn",
+  "marketing",
+  "status",
+  "api",
+  "community",
+  "careers",
+  "go",
+  "get",
+  "pages",
+  "static",
+  "cdn",
+  "assets",
+  "developer",
+  "developers",
+  "knowledge",
+  "partners",
+  "trust",
+  "investors",
+  "resources",
+  "university",
+  "academy",
+  "news",
+  "try",
+  "demo",
+  "hello",
+  "use",
+  "lp",
+  "offers",
+  "landing",
+  "content",
+  "meet",
+  "events",
+  "webinars",
+  "jobs",
+  "press",
+  "insights",
+  "forum",
+  "email",
+  "click"
+ ],
+ "shared_accounts": [
+  "app",
+  "apps",
+  "login",
+  "portal",
+  "secure",
+  "my",
+  "account",
+  "accounts",
+  "auth",
+  "signin",
+  "sso"
+ ],
+ "products": [
+  {
+   "product": "AppFolio Property Manager",
+   "vendor": "AppFolio",
+   "category": "property_management",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "{account}.appfolio.com",
+     "paths": [
+      "/connect",
+      "/oportal",
+      "/listings",
+      "/portal"
+     ]
+    },
+    {
+     "host": "{account}.appfolio.com",
+     "paths": [
+      "/"
+     ],
+     "only": [
+      "link"
+     ]
+    },
+    {
+     "host": "{account}.appfolio.com",
+     "paths": [
+      "/javascripts/listing.js"
+     ],
+     "only": [
+      "script"
+     ]
+    }
+   ],
+   "confidence": "high",
+   "proof": "https://www.appfolio.com/help/owner",
+   "caution": "Links to www.appfolio.com are marketing and do not count.",
+   "vendor_sites": [
+    "appfolio.com"
+   ]
+  },
+  {
+   "product": "Buildium",
+   "vendor": "Buildium",
+   "category": "property_management",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "{account}.managebuilding.com"
+    }
+   ],
+   "confidence": "high",
+   "proof": "Sign-in pages at this address were read in a web search on 25 December 2026",
+   "caution": "A link to buildium.com is marketing and does not count.",
+   "vendor_sites": [
+    "buildium.com"
+   ]
+  },
+  {
+   "product": "Propertyware",
+   "vendor": "RealPage",
+   "category": "property_management",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "{account}.propertyware.com",
+     "paths": [
+      "/tenants.html",
+      "/owners.html"
+     ]
+    },
+    {
+     "host": "{account}.propertyware.com",
+     "paths": [
+      "/"
+     ],
+     "only": [
+      "link"
+     ]
+    }
+   ],
+   "confidence": "high",
+   "proof": "Sign-in pages at this address were read in a web search on 25 December 2026",
+   "caution": "Only the tenant and owner pages and the bare account address count."
+  },
+  {
+   "product": "Rent Manager",
+   "vendor": "London Computer Systems",
+   "category": "property_management",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "{account}.twa.rentmanager.com"
+    }
+   ],
+   "confidence": "high",
+   "proof": "Sign-in pages at this address were read in a web search on 25 December 2026",
+   "caution": "Only the tenant sign-in address is known. Owner sign-in links are not recognised.",
+   "vendor_sites": [
+    "rentmanager.com"
+   ]
+  },
+  {
+   "product": "Yardi RentCafe",
+   "vendor": "Yardi",
+   "category": "property_management",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "{account}.securecafe.com"
+    },
+    {
+     "host": "{account}.securecafenet.com"
+    },
+    {
+     "host": "www.rentcafe.com",
+     "paths": [
+      "/residentservices/{account}"
+     ]
+    }
+   ],
+   "confidence": "high",
+   "proof": "Sign-in pages at this address were read in a web search on 25 December 2026",
+   "caution": "The account can be one property. The link does not say whether the company runs Yardi Voyager or Breeze.",
+   "vendor_sites": [
+    "rentcafe.com",
+    "yardi.com"
+   ],
+   "other_names": [
+    "Yardi Voyager",
+    "Yardi Breeze"
+   ]
+  },
+  {
+   "product": "Entrata ResidentPortal",
+   "vendor": "Entrata",
+   "category": "property_management",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "{account}.residentportal.com"
+    }
+   ],
+   "confidence": "high",
+   "proof": "https://info.residentportal.com/",
+   "caution": "The account is a property, not the company.",
+   "vendor_sites": [
+    "entrata.com"
+   ]
+  },
+  {
+   "product": "RealPage LOFT",
+   "vendor": "RealPage",
+   "category": "property_management",
+   "role": "portal",
+   "rules": [
+    {
+     "host": "{account}.loftliving.com"
+    },
+    {
+     "host": "{account}.activebuilding.com"
+    }
+   ],
+   "confidence": "high",
+   "proof": "https://support.activebuilding.com/hc/en-us/articles/204464275-Logging-In-Registering-Residents-",
+   "caution": "This is a resident portal. It does not prove the company runs RealPage OneSite.",
+   "vendor_sites": [
+    "realpage.com"
+   ],
+   "other_names": [
+    "ActiveBuilding"
+   ]
+  },
+  {
+   "product": "ResMan",
+   "vendor": "ResMan",
+   "category": "property_management",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "{account}.myresman.com",
+     "paths": [
+      "/portal"
+     ]
+    }
+   ],
+   "confidence": "medium",
+   "proof": "One sign-in page at this address was read in a web search",
+   "caution": "Few examples were seen.",
+   "vendor_sites": [
+    "myresman.com"
+   ]
+  },
+  {
+   "product": "Rentvine",
+   "vendor": "Rentvine",
+   "category": "property_management",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "{account}.rentvine.com",
+     "paths": [
+      "/portals"
+     ]
+    },
+    {
+     "host": "app.rentvine.com",
+     "paths": [
+      "/public/widget"
+     ],
+     "only": [
+      "script"
+     ]
+    }
+   ],
+   "confidence": "high",
+   "proof": "Sign-in pages at this address were read in a web search on 25 December 2026",
+   "caution": "The listing script names no account.",
+   "vendor_sites": [
+    "rentvine.com"
+   ]
+  },
+  {
+   "product": "DoorLoop",
+   "vendor": "DoorLoop",
+   "category": "property_management",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "app.doorloop.com",
+     "paths": [
+      "/tenant-portal",
+      "/auth"
+     ]
+    }
+   ],
+   "confidence": "high",
+   "proof": "https://support.doorloop.com/en/articles/7112164-what-do-i-do-if-i-can-t-log-into-my-tenant-portal",
+   "caution": "The link names no account.",
+   "vendor_sites": [
+    "doorloop.com"
+   ]
+  },
+  {
+   "product": "TenantCloud",
+   "vendor": "TenantCloud",
+   "category": "property_management",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "{account}.tenantcloud.com"
+    }
+   ],
+   "confidence": "high",
+   "proof": "Sign-in pages at this address were read in a web search on 25 December 2026",
+   "caution": "The plain tenantcloud.com site is marketing and does not count.",
+   "vendor_sites": [
+    "tenantcloud.com"
+   ]
+  },
+  {
+   "product": "TurboTenant",
+   "vendor": "TurboTenant",
+   "category": "property_management",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "rental.turbotenant.com"
+    },
+    {
+     "host": "renter.turbotenant.com"
+    }
+   ],
+   "confidence": "medium",
+   "proof": "https://renter.turbotenant.com/login",
+   "caution": "The link names no account.",
+   "vendor_sites": [
+    "turbotenant.com"
+   ]
+  },
+  {
+   "product": "Rentec Direct",
+   "vendor": "Rentec Direct",
+   "category": "property_management",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "www.rentecdirect.com",
+     "paths": [
+      "/login"
+     ]
+    },
+    {
+     "host": "rentecdirect.com",
+     "paths": [
+      "/login"
+     ]
+    }
+   ],
+   "confidence": "medium",
+   "proof": "https://help.rentecdirect.com/article/569-owner-portal",
+   "caution": "Only the sign-in page counts. The link names no account."
+  },
+  {
+   "product": "ShowMojo",
+   "vendor": "ShowMojo",
+   "category": "property_management",
+   "role": "showing_tool",
+   "rules": [
+    {
+     "host": "showmojo.com",
+     "paths": [
+      "/e",
+      "/ep",
+      "/l"
+     ]
+    },
+    {
+     "host": "www.showmojo.com",
+     "paths": [
+      "/e",
+      "/ep",
+      "/l"
+     ]
+    }
+   ],
+   "confidence": "medium",
+   "proof": "https://showmojo.helpjuice.com/210684-embedded-scheduler-using-an-iframe",
+   "caution": "It books showings. It does not name the property management system."
+  },
+  {
+   "product": "Tenant Turner",
+   "vendor": "Tenant Turner",
+   "category": "property_management",
+   "role": "showing_tool",
+   "rules": [
+    {
+     "host": "app.tenantturner.com",
+     "not_paths": [
+      "/property-list"
+     ]
+    },
+    {
+     "host": "sms.tenantturner.com",
+     "not_paths": [
+      "/property-list"
+     ]
+    }
+   ],
+   "confidence": "medium",
+   "proof": "https://app.tenantturner.com/property-list",
+   "caution": "It books showings. It does not name the property management system.",
+   "vendor_sites": [
+    "tenantturner.com"
+   ]
+  },
+  {
+   "product": "Property Meld",
+   "vendor": "Property Meld",
+   "category": "property_management",
+   "role": "maintenance_tool",
+   "rules": [
+    {
+     "host": "app.propertymeld.com",
+     "paths": [
+      "/tenant/{account}"
+     ]
+    },
+    {
+     "host": "app.propertymeld.com",
+     "paths": [
+      "/login"
+     ]
+    }
+   ],
+   "confidence": "high",
+   "proof": "https://help.propertymeld.com/hc/en-us/articles/46995421684627-Disabling-Maintenance-Submissions-Rentvine",
+   "caution": "It handles repair requests. It does not name the property management system.",
+   "vendor_sites": [
+    "propertymeld.com"
+   ]
+  },
+  {
+   "product": "ClickPay",
+   "vendor": "RealPage",
+   "category": "property_management",
+   "role": "payment",
+   "rules": [
+    {
+     "host": "login.clickpay.com",
+     "paths": [
+      "/{account}"
+     ]
+    },
+    {
+     "host": "www.clickpay.com",
+     "paths": [
+      "/custom/{account}"
+     ]
+    }
+   ],
+   "confidence": "medium",
+   "proof": "Sign-in pages at this address were read in a web search on 25 December 2026",
+   "caution": "It takes payments. It does not name the property management system."
+  },
+  {
+   "product": "RentPayment",
+   "vendor": "MRI Software",
+   "category": "property_management",
+   "role": "payment",
+   "rules": [
+    {
+     "host": "portal.rentpayment.com",
+     "paths": [
+      "/pay"
+     ]
+    },
+    {
+     "host": "www.rentpayment.com",
+     "paths": [
+      "/pay"
+     ]
+    }
+   ],
+   "confidence": "medium",
+   "proof": "https://portal.rentpayment.com/pay/login.html",
+   "caution": "It takes payments. The link names no account.",
+   "vendor_sites": [
+    "rentpayment.com"
+   ]
+  },
+  {
+   "product": "Enumerate Engage",
+   "vendor": "Enumerate",
+   "category": "community_association",
+   "role": "portal",
+   "rules": [
+    {
+     "host": "engage.goenumerate.com",
+     "paths": [
+      "/site/{account}"
+     ]
+    }
+   ],
+   "confidence": "high",
+   "proof": "Sign-in pages at this address were read in a web search on 25 December 2026",
+   "caution": "The account number is one association, not the manager.",
+   "vendor_sites": [
+    "goenumerate.com"
+   ]
+  },
+  {
+   "product": "CINC WebAxis",
+   "vendor": "CINC Systems",
+   "category": "community_association",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "{account}.cincwebaxis.com"
+    }
+   ],
+   "confidence": "high",
+   "proof": "Sign-in pages at this address were read in a web search on 25 December 2026",
+   "caution": "The account can be the manager or one association.",
+   "vendor_sites": [
+    "cincsystems.com"
+   ],
+   "other_names": [
+    "CINC Systems"
+   ]
+  },
+  {
+   "product": "Vantaca Home",
+   "vendor": "Vantaca",
+   "category": "community_association",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "portal.vantaca.net"
+    },
+    {
+     "host": "home.vantaca.net"
+    },
+    {
+     "host": "{account}.vantaca.net"
+    }
+   ],
+   "confidence": "high",
+   "proof": "Sign-in pages at this address were read in a web search on 25 December 2026",
+   "caution": "Shared addresses such as home.vantaca.net name no account.",
+   "vendor_sites": [
+    "vantaca.com"
+   ]
+  },
+  {
+   "product": "TownSq",
+   "vendor": "TownSq",
+   "category": "community_association",
+   "role": "portal",
+   "rules": [
+    {
+     "host": "{account}.sites.townsq.io"
+    },
+    {
+     "host": "app.townsq.io"
+    }
+   ],
+   "confidence": "high",
+   "proof": "Sign-in pages at this address were read in a web search on 25 December 2026",
+   "caution": "The account is one association, not the manager. app.townsq.io names no account.",
+   "vendor_sites": [
+    "townsq.io"
+   ]
+  },
+  {
+   "product": "Guesty",
+   "vendor": "Guesty",
+   "category": "vacation_rental",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "{account}.guestybookings.com"
+    }
+   ],
+   "confidence": "high",
+   "proof": "https://help.guesty.com/hc/en-gb/articles/9365858646429",
+   "caution": "A booking site on the company's own domain hides this sign. The search widget is not recognised.",
+   "vendor_sites": [
+    "guesty.com"
+   ]
+  },
+  {
+   "product": "Hostaway",
+   "vendor": "Hostaway",
+   "category": "vacation_rental",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "d2q3n06xhbi0am.cloudfront.net",
+     "paths": [
+      "/widget.js",
+      "/calendar.js"
+     ],
+     "only": [
+      "script"
+     ]
+    },
+    {
+     "host": "{account}.holidayfuture.com"
+    }
+   ],
+   "confidence": "high",
+   "proof": "https://support.hostaway.com/hc/en-us/articles/4415892875163-Booking-Engine-Embeddable-Search-Bar",
+   "caution": "The script names no account. The holidayfuture.com address was tied to Hostaway from general knowledge.",
+   "vendor_sites": [
+    "hostaway.com"
+   ]
+  },
+  {
+   "product": "Track",
+   "vendor": "Track Hospitality Software",
+   "category": "vacation_rental",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "{account}.trackhs.com"
+    }
+   ],
+   "confidence": "high",
+   "proof": "Sign-in pages at this address were read in a web search on 25 December 2026",
+   "caution": "The plain trackhs.com site is marketing and does not count.",
+   "vendor_sites": [
+    "trackhs.com"
+   ]
+  },
+  {
+   "product": "Streamline",
+   "vendor": "Inhabit",
+   "category": "vacation_rental",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "owner.streamlinevrs.com"
+    },
+    {
+     "host": "resortpro.net",
+     "paths": [
+      "/new/owner",
+      "/new/admin"
+     ]
+    },
+    {
+     "host": "www.resortpro.net",
+     "paths": [
+      "/new/owner",
+      "/new/admin"
+     ]
+    }
+   ],
+   "confidence": "high",
+   "proof": "https://owner.streamlinevrs.com/",
+   "caution": "The link names no account.",
+   "vendor_sites": [
+    "streamlinevrs.com"
+   ]
+  },
+  {
+   "product": "Hostfully",
+   "vendor": "Hostfully",
+   "category": "vacation_rental",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "book.hostfully.com",
+     "paths": [
+      "/{account}"
+     ]
+    },
+    {
+     "host": "platform.hostfully.com"
+    }
+   ],
+   "confidence": "high",
+   "proof": "Sign-in pages at this address were read in a web search on 25 December 2026",
+   "caution": "Hostfully guidebook links are another product and do not count.",
+   "vendor_sites": [
+    "hostfully.com"
+   ]
+  },
+  {
+   "product": "Lodgify",
+   "vendor": "Lodgify",
+   "category": "vacation_rental",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "{account}.lodgify.com",
+     "skip": [
+      "checkout",
+      "encyclopedia"
+     ]
+    }
+   ],
+   "confidence": "high",
+   "proof": "https://help.lodgify.com/hc/en-us/articles/360002880853",
+   "caution": "A booking site on the company's own domain hides this sign.",
+   "vendor_sites": [
+    "lodgify.com"
+   ]
+  },
+  {
+   "product": "Escapia",
+   "vendor": "Expedia Group",
+   "category": "vacation_rental",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "bookings-{account}.escapia.com"
+    },
+    {
+     "host": "web-v2.escapia.com"
+    }
+   ],
+   "confidence": "high",
+   "proof": "Sign-in pages at this address were read in a web search on 25 December 2026",
+   "caution": "The plain escapia.com site is marketing and does not count.",
+   "vendor_sites": [
+    "escapia.com"
+   ]
+  },
+  {
+   "product": "LiveRez",
+   "vendor": "LiveRez",
+   "category": "vacation_rental",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "{account}.liverez.com"
+    }
+   ],
+   "confidence": "medium",
+   "proof": "Sign-in pages at this address were read in a web search on 25 December 2026",
+   "caution": "Some addresses may be demos.",
+   "vendor_sites": [
+    "liverez.com"
+   ]
+  },
+  {
+   "product": "CiiRUS",
+   "vendor": "CiiRUS",
+   "category": "vacation_rental",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "{account}.ciirus.com"
+    }
+   ],
+   "confidence": "high",
+   "proof": "Sign-in pages at this address were read in a web search on 25 December 2026",
+   "caution": "The plain ciirus.com site is marketing and does not count.",
+   "vendor_sites": [
+    "ciirus.com"
+   ]
+  },
+  {
+   "product": "Barefoot",
+   "vendor": "Barefoot Technologies",
+   "category": "vacation_rental",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "portals.barefoot.com"
+    },
+    {
+     "host": "agent.barefoot.com"
+    }
+   ],
+   "confidence": "medium",
+   "proof": "https://www.barefoot.com/barefoot-online-portals",
+   "caution": "The link names no account.",
+   "vendor_sites": [
+    "barefoot.com"
+   ]
+  },
+  {
+   "product": "OwnerRez",
+   "vendor": "OwnerRez",
+   "category": "vacation_rental",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "app.ownerrez.com",
+     "only": [
+      "script",
+      "frame"
+     ]
+    },
+    {
+     "host": "secure.ownerrez.com",
+     "only": [
+      "script",
+      "frame"
+     ]
+    },
+    {
+     "host": "www.ownerrez.com",
+     "only": [
+      "script",
+      "frame"
+     ]
+    },
+    {
+     "host": "ownerrez.com",
+     "only": [
+      "script",
+      "frame"
+     ]
+    },
+    {
+     "host": "secure.ownerreservations.com",
+     "only": [
+      "script",
+      "frame"
+     ]
+    },
+    {
+     "host": "www.ownerreservations.com",
+     "only": [
+      "script",
+      "frame"
+     ]
+    }
+   ],
+   "confidence": "medium",
+   "proof": "https://www.ownerrez.com/support/articles/widget-common-issues-questions",
+   "caution": "Only embedded widgets count. Plain links to ownerrez.com are often marketing.",
+   "vendor_sites": [
+    "ownerrez.com",
+    "ownerreservations.com"
+   ]
+  },
+  {
+   "product": "Hospitable",
+   "vendor": "Hospitable",
+   "category": "vacation_rental",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "booking.hospitable.com"
+    }
+   ],
+   "confidence": "high",
+   "proof": "https://help.hospitable.com/en/articles/14804519-how-to-add-a-booking-widget-to-your-website",
+   "caution": "The link names no account.",
+   "vendor_sites": [
+    "hospitable.com"
+   ]
+  },
+  {
+   "product": "Cloudbeds",
+   "vendor": "Cloudbeds",
+   "category": "hotel",
+   "role": "booking_engine",
+   "rules": [
+    {
+     "host": "static1.cloudbeds.com",
+     "paths": [
+      "/booking-engine"
+     ],
+     "only": [
+      "script"
+     ]
+    },
+    {
+     "host": "hotels.cloudbeds.com"
+    }
+   ],
+   "confidence": "high",
+   "proof": "https://myfrontdesk.cloudbeds.com/hc/en-us/articles/32048321731739",
+   "caution": "The hotels.cloudbeds.com link was not seen on a result page.",
+   "vendor_sites": [
+    "cloudbeds.com"
+   ]
+  },
+  {
+   "product": "Mews",
+   "vendor": "Mews",
+   "category": "hotel",
+   "role": "booking_engine",
+   "rules": [
+    {
+     "host": "api.mews.com",
+     "paths": [
+      "/distributor"
+     ],
+     "only": [
+      "script"
+     ]
+    },
+    {
+     "host": "app.mews.com",
+     "paths": [
+      "/distributor/{account}"
+     ]
+    }
+   ],
+   "confidence": "high",
+   "proof": "https://docs.mews.com/booking-engine-guide/booking-engine-widget/getting-started",
+   "caution": "Many sites load Mews from inline code, which is not read. A miss proves little.",
+   "vendor_sites": [
+    "mews.com"
+   ]
+  },
+  {
+   "product": "RMS Cloud",
+   "vendor": "RMS",
+   "category": "hotel",
+   "role": "booking_engine",
+   "rules": [
+    {
+     "host": "{server}.rmscloud.com",
+     "paths": [
+      "/search/index/{account}",
+      "/rates/index/{account}"
+     ]
+    }
+   ],
+   "confidence": "high",
+   "proof": "Sign-in pages at this address were read in a web search on 25 December 2026",
+   "caution": "The account is a client number.",
+   "vendor_sites": [
+    "rmscloud.com"
+   ]
+  },
+  {
+   "product": "WebRezPro",
+   "vendor": "World Web Technologies",
+   "category": "hotel",
+   "role": "booking_engine",
+   "rules": [
+    {
+     "host": "secure.webrez.com",
+     "account_in": "hotel_id"
+    }
+   ],
+   "confidence": "high",
+   "proof": "Sign-in pages at this address were read in a web search on 25 December 2026",
+   "caution": "The account is a hotel number.",
+   "vendor_sites": [
+    "webrezpro.com"
+   ]
+  },
+  {
+   "product": "SmartMoving",
+   "vendor": "SmartMoving",
+   "category": "moving",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "portal.smartmoving.com",
+     "account_in": "companyId"
+    }
+   ],
+   "confidence": "high",
+   "proof": "https://help.smartmoving.com/en/articles/4004684-use-the-iframe-embedded-quote-form",
+   "caution": "The account is a long ID, not a name.",
+   "vendor_sites": [
+    "smartmoving.com"
+   ]
+  },
+  {
+   "product": "MoveitPro",
+   "vendor": "MoveitPro",
+   "category": "moving",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "{account}.moveitpro.com"
+    }
+   ],
+   "confidence": "high",
+   "proof": "Sign-in pages at this address were read in a web search on 25 December 2026",
+   "caution": "The plain moveitpro.com site is marketing and does not count.",
+   "vendor_sites": [
+    "moveitpro.com"
+   ]
+  },
+  {
+   "product": "Elromco MoveBoard",
+   "vendor": "Elromco",
+   "category": "moving",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "embed.elromco.com"
+    }
+   ],
+   "confidence": "medium",
+   "proof": "https://github.com/enthec/webappanalyzer",
+   "caution": "The link names no account.",
+   "vendor_sites": [
+    "elromco.com"
+   ]
+  },
+  {
+   "product": "ServiceCore",
+   "vendor": "ServiceCore",
+   "category": "waste",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "portal.servicecore.com"
+    }
+   ],
+   "confidence": "high",
+   "proof": "https://support.servicecore.com/hc/en-us/articles/25571271384461",
+   "caution": "The link names no account. Only one plan has the portal, so a miss proves little.",
+   "vendor_sites": [
+    "servicecore.com"
+   ]
+  },
+  {
+   "product": "Docket",
+   "vendor": "ServiceCore",
+   "category": "waste",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "booking.yourdocket.com"
+    }
+   ],
+   "confidence": "high",
+   "proof": "https://support.yourdocket.com/hc/en-us/articles/34371824144653-DocketShop-Setup-Step-7-Add-DocketShop-to-Your-Website",
+   "caution": "The embedded DocketShop form is not recognised.",
+   "vendor_sites": [
+    "yourdocket.com"
+   ]
+  },
+  {
+   "product": "Hauler Hero",
+   "vendor": "Hauler Hero",
+   "category": "waste",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "portal.haulerhero.com",
+     "account_in": "bid"
+    }
+   ],
+   "confidence": "high",
+   "proof": "Sign-in pages at this address were read in a web search on 25 December 2026",
+   "caution": "Order forms on other Hauler Hero addresses are not recognised.",
+   "vendor_sites": [
+    "haulerhero.com"
+   ]
+  },
+  {
+   "product": "iCANS",
+   "vendor": "iCANS",
+   "category": "waste",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "app.icans.ai",
+     "paths": [
+      "/customer-portal/{account}"
+     ]
+    }
+   ],
+   "confidence": "high",
+   "proof": "Sign-in pages at this address were read in a web search on 25 December 2026",
+   "caution": "The plain icans.ai site is marketing and does not count.",
+   "vendor_sites": [
+    "icans.ai"
+   ]
+  },
+  {
+   "product": "Event Rental Systems",
+   "vendor": "Event Rental Systems",
+   "category": "waste",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "{account}.ourers.com"
+    }
+   ],
+   "confidence": "medium",
+   "proof": "Sign-in pages at this address were read in a web search on 25 December 2026",
+   "caution": "Party and dumpster rental firms share this address. It is also sold as Dumpster Rental Systems.",
+   "vendor_sites": [
+    "ourers.com"
+   ],
+   "other_names": [
+    "Dumpster Rental Systems"
+   ]
+  },
+  {
+   "product": "Jobber",
+   "vendor": "Jobber",
+   "category": "field_service",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "clienthub.getjobber.com",
+     "paths": [
+      "/hubs/{account}",
+      "/client_hubs/{account}"
+     ]
+    },
+    {
+     "host": "d3ey4dbjkt2f6s.cloudfront.net",
+     "only": [
+      "script"
+     ]
+    }
+   ],
+   "confidence": "high",
+   "proof": "https://generatepress.com/forums/topic/jobber-html-embed-not-working-on-mobile/",
+   "caution": "The account is a long ID, not a name.",
+   "vendor_sites": [
+    "getjobber.com"
+   ]
+  },
+  {
+   "product": "Workiz",
+   "vendor": "Workiz",
+   "category": "field_service",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "online-booking.workiz.com",
+     "account_in": "ac"
+    }
+   ],
+   "confidence": "high",
+   "proof": "Sign-in pages at this address were read in a web search on 25 December 2026",
+   "caution": "The account is a short code, not a name.",
+   "vendor_sites": [
+    "workiz.com"
+   ]
+  },
+  {
+   "product": "Housecall Pro",
+   "vendor": "Housecall Pro",
+   "category": "field_service",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "{server}.housecallpro.com",
+     "only": [
+      "script",
+      "frame",
+      "form"
+     ],
+     "skip": [
+      "pro"
+     ]
+    }
+   ],
+   "confidence": "medium",
+   "proof": "https://github.com/enthec/webappanalyzer",
+   "caution": "Only embedded booking counts. Plain links are often marketing.",
+   "vendor_sites": [
+    "housecallpro.com"
+   ]
+  },
+  {
+   "product": "ServiceTitan",
+   "vendor": "ServiceTitan",
+   "category": "field_service",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "embed.scheduler.servicetitan.com",
+     "only": [
+      "script",
+      "frame"
+     ]
+    },
+    {
+     "host": "embed.scheduleengine.net",
+     "only": [
+      "script",
+      "frame"
+     ]
+    }
+   ],
+   "confidence": "high",
+   "proof": "https://help.servicetitan.com/docs/scheduling-pro-scheduler-installation-guide",
+   "caution": "The link names no account. Only its online scheduler can be seen, so a miss proves little.",
+   "vendor_sites": [
+    "servicetitan.com"
+   ],
+   "other_names": [
+    "Schedule Engine",
+    "Scheduling Pro"
+   ]
+  },
+  {
+   "product": "Buildertrend",
+   "vendor": "Buildertrend",
+   "category": "construction",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "buildertrend.net",
+     "only": [
+      "frame",
+      "script",
+      "form"
+     ]
+    },
+    {
+     "host": "www.buildertrend.net",
+     "only": [
+      "frame",
+      "script",
+      "form"
+     ]
+    }
+   ],
+   "confidence": "medium",
+   "proof": "https://github.com/enthec/webappanalyzer",
+   "caution": "The link names no account.",
+   "vendor_sites": [
+    "buildertrend.com"
+   ]
+  },
+  {
+   "product": "PlayByPoint",
+   "vendor": "PlayByPoint",
+   "category": "court_booking",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "app.playbypoint.com",
+     "paths": [
+      "/f/{account}"
+     ]
+    }
+   ],
+   "confidence": "high",
+   "proof": "Sign-in pages at this address were read in a web search on 25 December 2026",
+   "caution": "The account is one club.",
+   "vendor_sites": [
+    "playbypoint.com"
+   ]
+  },
+  {
+   "product": "PodPlay",
+   "vendor": "PodPlay",
+   "category": "court_booking",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "{account}.podplay.app"
+    }
+   ],
+   "confidence": "high",
+   "proof": "Sign-in pages at this address were read in a web search on 25 December 2026",
+   "caution": "The account is one club.",
+   "vendor_sites": [
+    "podplay.app"
+   ]
+  },
+  {
+   "product": "CourtReserve",
+   "vendor": "CourtReserve",
+   "category": "court_booking",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "app.courtreserve.com"
+    }
+   ],
+   "confidence": "medium",
+   "proof": "https://app.courtreserve.com/",
+   "caution": "The link names no account.",
+   "vendor_sites": [
+    "courtreserve.com"
+   ]
+  },
+  {
+   "product": "Club Automation",
+   "vendor": "Daxko",
+   "category": "court_booking",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "{account}.clubautomation.com"
+    }
+   ],
+   "confidence": "high",
+   "proof": "Sign-in pages at this address were read in a web search on 25 December 2026",
+   "caution": "The plain clubautomation.com site is marketing and does not count.",
+   "vendor_sites": [
+    "clubautomation.com"
+   ]
+  },
+  {
+   "product": "RecDesk",
+   "vendor": "RecDesk",
+   "category": "court_booking",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "{account}.recdesk.com",
+     "paths": [
+      "/community"
+     ]
+    }
+   ],
+   "confidence": "high",
+   "proof": "Sign-in pages at this address were read in a web search on 25 December 2026",
+   "caution": "Most users are public parks departments.",
+   "vendor_sites": [
+    "recdesk.com"
+   ]
+  },
+  {
+   "product": "ClubSpark",
+   "vendor": "Sportlabs",
+   "category": "court_booking",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "clubspark.lta.org.uk",
+     "paths": [
+      "/{account}"
+     ]
+    }
+   ],
+   "confidence": "high",
+   "proof": "Sign-in pages at this address were read in a web search on 25 December 2026",
+   "caution": "United Kingdom only. Some clubs now book through LTA Play.",
+   "vendor_sites": [
+    "lta.org.uk"
+   ]
+  },
+  {
+   "product": "Flight Schedule Pro",
+   "vendor": "Flight Schedule Pro",
+   "category": "flight_school",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "app.flightschedulepro.com"
+    }
+   ],
+   "confidence": "high",
+   "proof": "https://app.flightschedulepro.com/Account/Login",
+   "caution": "The link names no account.",
+   "vendor_sites": [
+    "flightschedulepro.com"
+   ]
+  },
+  {
+   "product": "Schedule Pointe",
+   "vendor": "Schedule Pointe",
+   "category": "flight_school",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "schedulepointe.com",
+     "paths": [
+      "/signon.aspx"
+     ]
+    },
+    {
+     "host": "www.schedulepointe.com",
+     "paths": [
+      "/signon.aspx"
+     ]
+    }
+   ],
+   "confidence": "medium",
+   "proof": "https://schedulepointe.com/signon.aspx",
+   "caution": "The link names no account."
+  },
+  {
+   "product": "Fullbay",
+   "vendor": "Fullbay",
+   "category": "truck_repair",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "app.fullbay.com"
+    }
+   ],
+   "confidence": "medium",
+   "proof": "https://github.com/enthec/webappanalyzer",
+   "caution": "The link names no account.",
+   "vendor_sites": [
+    "fullbay.com"
+   ]
+  },
+  {
+   "product": "DigiFabster",
+   "vendor": "DigiFabster",
+   "category": "machine_shop",
+   "role": "quote_tool",
+   "rules": [
+    {
+     "host": "app.digifabster.com",
+     "paths": [
+      "/{account}/widget"
+     ]
+    }
+   ],
+   "confidence": "high",
+   "proof": "Sign-in pages at this address were read in a web search on 25 December 2026",
+   "caution": "It is the quoting tool. It does not name the shop's ERP.",
+   "vendor_sites": [
+    "digifabster.com"
+   ]
+  },
+  {
+   "product": "athenahealth",
+   "vendor": "athenahealth",
+   "category": "health_records",
+   "role": "portal",
+   "rules": [
+    {
+     "host": "{account}.portal.athenahealth.com"
+    }
+   ],
+   "confidence": "high",
+   "proof": "https://help.athenahealth.com/Ohelp/Content/Features/aCom_Patient_Portal_A.htm",
+   "caution": "The account is a practice number.",
+   "vendor_sites": [
+    "athenahealth.com"
+   ]
+  },
+  {
+   "product": "eClinicalWorks",
+   "vendor": "eClinicalWorks",
+   "category": "health_records",
+   "role": "portal",
+   "rules": [
+    {
+     "host": "{server}.ecwcloud.com"
+    }
+   ],
+   "confidence": "high",
+   "proof": "The address form was read in web search results on 25 December 2026",
+   "caution": "The address names a server, not the practice.",
+   "vendor_sites": [
+    "eclinicalworks.com"
+   ]
+  },
+  {
+   "product": "Epic MyChart",
+   "vendor": "Epic Systems",
+   "category": "health_records",
+   "role": "portal",
+   "rules": [
+    {
+     "host": "mychart.**"
+    },
+    {
+     "host": "**",
+     "paths": [
+      "/mychart/authentication"
+     ]
+    }
+   ],
+   "confidence": "medium",
+   "proof": "General knowledge of the address form. No page was read",
+   "caution": "A practice can link to a partner hospital's MyChart. That does not prove it runs Epic itself.",
+   "vendor_sites": [
+    "epic.com",
+    "mychart.org",
+    "mychart.com"
+   ],
+   "other_names": [
+    "Epic"
+   ]
+  }
+ ],
+ "not_covered": [
+  {
+   "category": "community_association",
+   "products": [
+    "FRONTSTEPS Caliber",
+    "eUnify"
+   ],
+   "why": "No customer link address is known."
+  },
+  {
+   "category": "property_management",
+   "products": [
+    "Innago",
+    "Hemlane",
+    "Avail",
+    "Promas",
+    "PropertyBoss",
+    "MRI Residential Management",
+    "Rently",
+    "Showdigs"
+   ],
+   "why": "No customer link address is confirmed."
+  },
+  {
+   "category": "vacation_rental",
+   "products": [
+    "eviivo",
+    "Avantio",
+    "SuperControl",
+    "Beds24",
+    "Smily",
+    "BookingSync",
+    "Smoobu",
+    "365Villas",
+    "Kross Booking",
+    "Octorate",
+    "AvaiBook",
+    "Hostify",
+    "Resly",
+    "Elina",
+    "HomHero",
+    "Zeevou",
+    "Jurny",
+    "Icnea",
+    "Rentlio"
+   ],
+   "why": "No customer link address is confirmed."
+  },
+  {
+   "category": "hotel",
+   "products": [
+    "Apaleo",
+    "M3 Accounting Core"
+   ],
+   "why": "It leaves no sign on a public website, or none is confirmed."
+  },
+  {
+   "category": "moving",
+   "products": [
+    "Supermove",
+    "MoversSuite",
+    "Granot",
+    "Movegistics",
+    "Moverbase",
+    "Moving Commander",
+    "Chariot"
+   ],
+   "why": "Some of their forms are posted by the mover's own server and leave no sign."
+  },
+  {
+   "category": "waste",
+   "products": [
+    "CurbWaste",
+    "Trash Labs",
+    "Box Tracker",
+    "Trash Flow",
+    "CRO Software",
+    "Routeware",
+    "AMCS",
+    "Summit",
+    "Booqable"
+   ],
+   "why": "No customer link address is confirmed."
+  },
+  {
+   "category": "construction",
+   "products": [
+    "Procore",
+    "Raken",
+    "ServiceChannel",
+    "Corrigo"
+   ],
+   "why": "It leaves no sign on a customer's public website. Look in the company's job ads."
+  },
+  {
+   "category": "court_booking",
+   "products": [
+    "RacquetDesk",
+    "GameTime",
+    "Wellyx",
+    "AllBooked"
+   ],
+   "why": "No customer link address is confirmed."
+  },
+  {
+   "category": "flight_school",
+   "products": [
+    "MyFBO",
+    "Flight Circle",
+    "Talon ETA",
+    "FlightLogger"
+   ],
+   "why": "No customer link address is confirmed."
+  },
+  {
+   "category": "truck_repair",
+   "products": [
+    "Shopmonkey",
+    "Tekmetric",
+    "Shop-Ware",
+    "AutoLeap",
+    "Shop Boss",
+    "Mitchell 1",
+    "R.O. Writer",
+    "Karmak"
+   ],
+   "why": "Some offer a booking form. Its address is not confirmed."
+  },
+  {
+   "category": "field_service",
+   "products": [
+    "Skimmer",
+    "Pool Brain",
+    "HydroScribe",
+    "Pool Office Manager"
+   ],
+   "why": "Customers choose their own portal address, or none is confirmed."
+  },
+  {
+   "category": "machine_shop",
+   "products": [
+    "Paperless Parts",
+    "JobBOSS",
+    "E2 Shop System",
+    "Global Shop Solutions",
+    "ProShop ERP"
+   ],
+   "why": "The quote form address is not confirmed, and an ERP leaves no sign on a public website. Look in the company's job ads."
+  },
+  {
+   "category": "other",
+   "products": [
+    "Roomvo",
+    "Broadlume",
+    "Rollmaster",
+    "RFMS",
+    "Microvellum",
+    "Cabinet Vision",
+    "Mozaik"
+   ],
+   "why": "It leaves no confirmed link on a public website. Look in the company's job ads."
+  }
+ ]
+}

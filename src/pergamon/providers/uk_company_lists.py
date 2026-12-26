@@ -42,7 +42,7 @@ from pergamon.http import HttpGateway, HttpResult, ensure_success
 from pergamon.primitives import Organization, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.bulk_files import Memory
-from pergamon.providers.utils import as_list, as_object
+from pergamon.providers.utils import as_list, as_object, unread_note
 
 PAY_GAP_HOST = "gender-pay-gap.service.gov.uk"
 TRADE_HOST = "api.uktradeinfo.com"
@@ -103,6 +103,7 @@ _SIZES: dict[str, Size] = {
     "5,000 to 19,999": "5000_19999",
     "20,000 or more": "20000_plus",
 }
+_NO_SIZE = ("", "Not Provided")
 _SIZE_ORDER = {name: order for order, name in enumerate(_SIZES, 1)}
 _FIGURES = {
     "median_hourly_pay_gap_percent": "DiffMedianHourlyPercent",
@@ -1094,6 +1095,13 @@ class UkCompanyListsAdapter(SourceAdapter):
             )
             if missing := sorted(_EMPLOYER_COLUMNS - {name.strip() for name in head}):
                 raise UpstreamError(f"The pay gap file for {year} has no columns {missing}")
+            # Only the year that is still open can have no reports yet.
+            _, closed = await self._years()
+            if year <= closed and not result.content.partition(b"\n")[2].strip():
+                raise UpstreamError(
+                    f"The pay gap file for {year} has no rows, so this is not evidence that an "
+                    "employer did not report"
+                )
             return await asyncio.to_thread(zlib.compress, result.content, 1)
 
         return await self._memory.remember(f"file {year}", build)
@@ -1150,11 +1158,19 @@ class UkCompanyListsAdapter(SourceAdapter):
         if options.size:
             sizes = [options.size] if isinstance(options.size, str) else options.size
             tests["size"] = lambda row: _SIZES.get(row["EmployerSize"]) in sizes
+            unread = {row["EmployerSize"] for row in rows} - {*_SIZES, *_NO_SIZE}
+            if unread and not any(map(tests["size"], rows)):
+                raise UpstreamError(
+                    f"The pay gap file for {year} has employer sizes that could not be read, such "
+                    f"as {min(unread)!r}, so this is not evidence that no employer has this size"
+                )
         if (least := options.min_median_gap) is not None:
             tests["min_median_gap"] = lambda row: (
                 (gap := _number(row["DiffMedianHourlyPercent"])) is not None and gap >= least
             )
         if (late := options.submitted_late) is not None:
+            if rows and not {row["SubmittedAfterTheDeadline"] for row in rows} & {"True", "False"}:
+                raise UpstreamError(f"The pay gap file for {year} no longer says who was late")
             tests["submitted_late"] = lambda row: (
                 (row["SubmittedAfterTheDeadline"] == "True") is late
             )
@@ -1479,6 +1495,8 @@ class UkCompanyListsAdapter(SourceAdapter):
         )
         page = order[options.offset : options.offset + options.limit]
         shown, more_links = await self._firms(page, batches, kind)
+        skipped = unread_note(len(page) - len(shown), len(page), context="HMRC's list of traders")
+        notes += [str(note) for note in skipped.values()]
         for facts in shown:
             facts["monthly_records_in_period"] = firms[cast(int, facts["trader_id"])]["n"]
         if not whole:

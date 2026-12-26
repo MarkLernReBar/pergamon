@@ -57,7 +57,7 @@ from pergamon.research import (
     ResearchRequest,
     Topic,
 )
-from pergamon.sales_facts import fact_map, matching_facts
+from pergamon.sales_facts import fact_map, matching_facts, matching_gaps
 from pergamon.sessions import SessionStore
 from pergamon.tables import csv_lines, query_digest
 from pergamon.taxonomy import category_summaries
@@ -861,12 +861,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "facts":
         known = fact_map()
         matched = matching_facts(args.question) if args.question else list(known.facts)
+        missing = matching_gaps(args.question) if args.question else []
         fact_listing = {
+            # The part of the question that no source holds. It outweighs the facts below it.
+            "not_covered_here": [gap.model_dump(mode="json") for gap in missing],
             "facts": [fact.model_dump(mode="json") for fact in matched],
             "not_covered": [gap.model_dump(mode="json") for gap in known.not_covered],
         }
         print(json.dumps(fact_listing, indent=2, ensure_ascii=False))
-        return 0 if matched else 1
+        return 0 if matched or missing else 1
     if args.command == "lakehouse":
         settings = Settings()
         store = args.store or settings.lakehouse_dir

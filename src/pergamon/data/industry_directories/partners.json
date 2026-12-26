@@ -1,0 +1,1340 @@
+[
+  {
+    "id": "narpm-property-managers",
+    "name": "NARPM residential property managers",
+    "publisher": "National Association of Residential Property Managers",
+    "homepage": "https://www.narpm.org/find/property-managers/",
+    "kind": "association",
+    "country": "US",
+    "industries": {
+      "531311": {
+        "words": [
+          "property managers",
+          "residential property management companies",
+          "rental management companies",
+          "single-family property managers",
+          "landlord services"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.narpm.org/find/property-managers",
+    "key_column": {
+      "source": [
+        "a[href*='contact_member?MLS_ID']@href"
+      ],
+      "pattern": "MLS_ID=(\\d+)"
+    },
+    "name_column": "[data-lable=Company]",
+    "columns": {
+      "phone": {
+        "source": [
+          "div:has(> .ic-tel)"
+        ],
+        "pattern": "Phone: ?([\\d(+][\\d().+x -]{8,})"
+      },
+      "address.street": {
+        "source": [
+          ".ic-pin-stroke + div@lines"
+        ],
+        "pattern": "^(.+?),? \\| [^|]+, [A-Z]{2} \\d{5}"
+      },
+      "address.city": {
+        "source": [
+          "[data-lable=City]"
+        ],
+        "case": "title"
+      },
+      "address.region": "[data-lable=State]",
+      "address.postal_code": {
+        "source": [
+          ".ic-pin-stroke + div@lines"
+        ],
+        "pattern": ", [A-Z]{2} (\\d{5}(?:-\\d{4})?)\\b"
+      },
+      "facts.chapter": "a[href*='a=chapterinfo']"
+    },
+    "companies_only": [
+      {
+        "column": "[data-lable=Company]",
+        "op": "not_null"
+      }
+    ],
+    "person_if_same": [
+      "[data-lable=Company]",
+      ".manager-name .name"
+    ],
+    "pages": {
+      "rows": ".grid-table-row",
+      "frame": "main.main",
+      "next": "page",
+      "param": "pgno",
+      "first": 0,
+      "size": 30,
+      "total": ".table-total",
+      "params": {
+        "submitted": "true",
+        "toresults": "1",
+        "a": "managers",
+        "orderby": "COMPANY",
+        "resultsperpage": "30"
+      },
+      "filters": {
+        "region": {
+          "param": "state",
+          "style": "code"
+        },
+        "city": {
+          "param": "city",
+          "loose": true
+        }
+      },
+      "max_per_call": 10
+    },
+    "always": [
+      "name",
+      "city",
+      "region"
+    ],
+    "limits": "Each row is one member of the association, so a firm with three members has three rows. Only the firm is shown, and members without a firm are left out. The phone is the one the member gave for the firm. No website or email. Some members sell to property managers and manage nothing.",
+    "counted": 5816,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "narpm-affiliates",
+    "name": "NARPM affiliate members, suppliers to property managers",
+    "publisher": "National Association of Residential Property Managers",
+    "homepage": "https://www.narpm.org/find/affiliate-members/",
+    "kind": "association",
+    "country": "US",
+    "industries": {
+      "561790": {
+        "words": [
+          "property management vendors",
+          "suppliers to property managers",
+          "rental property service companies"
+        ]
+      },
+      "513210": {
+        "words": [
+          "property management software companies"
+        ],
+        "where": {
+          "type": "SOFT"
+        }
+      },
+      "561450": {
+        "words": [
+          "tenant screening companies"
+        ],
+        "where": {
+          "type": "TENA"
+        }
+      },
+      "236118": {
+        "words": [
+          "maintenance companies for rental property",
+          "rental property maintenance contractors"
+        ],
+        "where": {
+          "type": "MAIN"
+        }
+      },
+      "524210": {
+        "words": [
+          "landlord insurance agencies",
+          "insurance for property managers"
+        ],
+        "where": {
+          "type": "INSUR"
+        }
+      },
+      "541810": {
+        "words": [
+          "advertising companies for property managers",
+          "real estate marketing companies"
+        ],
+        "where": {
+          "type": [
+            "ADVE",
+            "INTE"
+          ]
+        }
+      },
+      "522110": {
+        "words": [
+          "banks for property managers"
+        ],
+        "where": {
+          "type": "BANK"
+        }
+      },
+      "541110": {
+        "words": [
+          "landlord law firms",
+          "eviction law firms"
+        ],
+        "where": {
+          "type": "LEGA"
+        }
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.narpm.org/find/affiliate-members",
+    "key_column": {
+      "source": [
+        "a[href*='contact_member?MLS_ID']@href"
+      ],
+      "pattern": "MLS_ID=(\\d+)"
+    },
+    "name_column": ".manager-name",
+    "columns": {
+      "website": ".ic-envelop ~ a[href^=http]@href",
+      "phone": {
+        "source": [
+          "a[href^='tel:']"
+        ]
+      },
+      "address.street": {
+        "source": [
+          ".ic-pin-stroke + div@lines"
+        ],
+        "pattern": "^(.+?),? \\| [^|]+, \\| [A-Z]{2}, \\| "
+      },
+      "address.city": {
+        "source": [
+          ".ic-pin-stroke + div@lines"
+        ],
+        "pattern": "\\| ([^|]+?), \\| [A-Z]{2}, \\| "
+      },
+      "address.region": {
+        "source": [
+          ".ic-pin-stroke + div@lines"
+        ],
+        "pattern": "\\| ([A-Z]{2}), \\| "
+      },
+      "address.postal_code": {
+        "source": [
+          ".ic-pin-stroke + div@lines"
+        ],
+        "pattern": "\\| (\\d{5}(?:-\\d{4})?) \\|"
+      },
+      "services": "[data-lable='Business Type']"
+    },
+    "pages": {
+      "rows": ".grid-table-row",
+      "frame": "main.main",
+      "next": "page",
+      "param": "pgno",
+      "first": 0,
+      "size": 30,
+      "total": ".table-total",
+      "params": {
+        "submitted": "true",
+        "toresults": "1",
+        "a": "affiliates",
+        "company": "",
+        "sort": "Office_Name",
+        "resultsperpage": "30"
+      },
+      "max_per_call": 10
+    },
+    "always": [
+      "name",
+      "phone"
+    ],
+    "limits": "Firms that sell to property managers, by the business type they chose. Most work in far more states than their own address shows. About a third give no website.",
+    "counted": 230,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "phcc-contractors",
+    "name": "PHCC member plumbing, heating and cooling contractors",
+    "publisher": "Plumbing-Heating-Cooling Contractors Association",
+    "homepage": "https://www.phccweb.org/find-a-contractor",
+    "kind": "association",
+    "country": "US",
+    "industries": {
+      "238220": {
+        "words": [
+          "plumbers",
+          "plumbing contractors",
+          "HVAC contractors",
+          "heating and cooling contractors",
+          "mechanical contractors"
+        ]
+      }
+    },
+    "reader": "json_list",
+    "base": "https://www.phccweb.org/wp-admin/admin-ajax.php",
+    "key_column": [
+      "org_cst_key",
+      "each.region"
+    ],
+    "name_column": "org_name",
+    "columns": {
+      "phone": "cst_phn_number_complete_dn",
+      "website": "cst_url_code_dn",
+      "address.region": "each.region",
+      "address.street": {
+        "source": [
+          "adr_mailing_label@lines"
+        ],
+        "pattern": "^(.+?) \\| [^|]+, [A-Z]{2} \\d{5}"
+      },
+      "address.city": {
+        "source": [
+          "adr_mailing_label@lines"
+        ],
+        "pattern": "(?:^|\\| )([^|]+?), [A-Z]{2} \\d{5}"
+      },
+      "address.postal_code": {
+        "source": [
+          "adr_mailing_label@lines"
+        ],
+        "pattern": ", [A-Z]{2} (\\d{5}(?:-\\d{4})?)"
+      }
+    },
+    "pages": {
+      "rows": "contractors",
+      "send": "form",
+      "params": {
+        "action": "phcc_contractor_finder",
+        "zipCode": "{region}"
+      },
+      "each": {
+        "region": {
+          "AL": "36104",
+          "AK": "99501",
+          "AZ": "85003",
+          "AR": "72201",
+          "CA": "90012",
+          "CO": "80202",
+          "CT": "06067",
+          "DE": "19901",
+          "DC": "20001",
+          "FL": "32801",
+          "GA": "30060",
+          "HI": "96813",
+          "ID": "83702",
+          "IL": "60602",
+          "IN": "46204",
+          "IA": "50309",
+          "KS": "66101",
+          "KY": "40202",
+          "LA": "70112",
+          "ME": "04101",
+          "MD": "21201",
+          "MA": "02108",
+          "MI": "48226",
+          "MN": "55401",
+          "MS": "39201",
+          "MO": "63101",
+          "MT": "59601",
+          "NE": "68102",
+          "NV": "89101",
+          "NH": "03301",
+          "NJ": "07102",
+          "NM": "87102",
+          "NY": "10001",
+          "NC": "27601",
+          "ND": "58102",
+          "OH": "43215",
+          "OK": "73102",
+          "OR": "97204",
+          "PA": "17101",
+          "RI": "02903",
+          "SC": "29201",
+          "SD": "57104",
+          "TN": "37203",
+          "TX": "77002",
+          "UT": "84101",
+          "VT": "05401",
+          "VA": "23219",
+          "WA": "98101",
+          "WV": "25301",
+          "WI": "53202",
+          "WY": "82001"
+        }
+      },
+      "max_per_call": 10
+    },
+    "always": [
+      "name",
+      "phone"
+    ],
+    "limits": "Members of one association, so a small part of all plumbing and HVAC firms. The state is the one the firm belongs to. More than half give no address, and a city search misses those. Search by state instead.",
+    "counted": 2813,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "usac-e-rate-consultants",
+    "name": "Consultants for school and library internet funding",
+    "publisher": "Universal Service Administrative Company",
+    "homepage": "https://datahub.usac.org/d/x5px-esft",
+    "kind": "government",
+    "country": "US",
+    "industries": {
+      "541611": {
+        "words": [
+          "E-Rate consultants",
+          "school funding consultants",
+          "education consultants"
+        ]
+      },
+      "541690": {
+        "words": [
+          "telecom consultants",
+          "school technology consultants"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://datahub.usac.org/resource/x5px-esft.csv?$select=cnslt_epc_organization_id,cnslt_name,cnslt_city,cnslt_state,cnslt_zipcode,cnslt_phone,cnslt_email&$group=cnslt_epc_organization_id,cnslt_name,cnslt_city,cnslt_state,cnslt_zipcode,cnslt_phone,cnslt_email&$where=funding_year%20in('2026','2027')&$order=cnslt_epc_organization_id,cnslt_name,cnslt_city,cnslt_state,cnslt_zipcode,cnslt_phone,cnslt_email&$limit=50000",
+    "key_column": "cnslt_epc_organization_id",
+    "name_column": "cnslt_name",
+    "columns": {
+      "phone": "cnslt_phone",
+      "email": "cnslt_email",
+      "address.city": {
+        "source": [
+          "cnslt_city"
+        ],
+        "case": "title"
+      },
+      "address.region": "cnslt_state",
+      "address.postal_code": "cnslt_zipcode"
+    },
+    "place_columns": {
+      "city": "cnslt_city"
+    },
+    "company_words": {
+      "cnslt_name": [
+        "*LLC*",
+        "*L.L.C*",
+        "* Inc*",
+        "*,Inc*",
+        "* INC*",
+        "*,INC*",
+        "*Corp*",
+        "*CORP*",
+        "*Co.*",
+        "*Company*",
+        "*Group*",
+        "*GROUP*",
+        "*Consult*",
+        "*CONSULT*",
+        "*Rate*",
+        "*RATE*",
+        "*rate*",
+        "*Tech*",
+        "*TECH*",
+        "*Service*",
+        "*SERVICE*",
+        "*Solution*",
+        "*SOLUTION*",
+        "*Associates*",
+        "*ASSOCIATES*",
+        "*Communication*",
+        "*COMMUNICATION*",
+        "*Learning*",
+        "*Network*",
+        "*NETWORK*",
+        "*Partner*",
+        "*LLP*",
+        "*Advis*",
+        "*Funding*",
+        "*Funds*",
+        "* Fund *",
+        "* Fund$",
+        "*Enterprise*",
+        "*ENTERPRISE*",
+        "*System*",
+        "*Data*",
+        "*Strateg*",
+        "*Management*",
+        "*Telecom*",
+        "*Educ*",
+        "* Edu*",
+        "* EDU*",
+        "*EDUC*",
+        "*ESD*",
+        "*CESA*",
+        "*BOCES*",
+        "*Library*",
+        "*District*",
+        "*DISTRICT*",
+        "*Center*",
+        "*Region*",
+        "*Consortium*",
+        "*Cooperative*",
+        "*Agency*",
+        "*Council*"
+      ]
+    },
+    "repeats": true,
+    "always": [
+      "name",
+      "city",
+      "phone"
+    ],
+    "license": "Public Domain",
+    "limits": "Firms that a school or library named on a request for the federal E-Rate funding years 2026 and 2027. Some are public education agencies that help their schools. Consultants under a person's name are left out. No street or website.",
+    "counted": 342,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "de-awarded-vendors",
+    "name": "Delaware state contract vendors",
+    "publisher": "State of Delaware, Office of Management and Budget",
+    "homepage": "https://data.delaware.gov/d/h9bb-iyu6",
+    "kind": "government",
+    "country": "US",
+    "industries": {
+      "561320": {
+        "words": [
+          "temp agencies",
+          "staffing agencies",
+          "medical staffing agencies"
+        ],
+        "where": {
+          "contracttitle": [
+            "*Temporary Employment*",
+            "*Temporary Medical Staffing*",
+            "*Substitute*",
+            "*Recruiting and Placement*"
+          ]
+        }
+      },
+      "541930": {
+        "words": [
+          "translation companies",
+          "interpreting companies"
+        ],
+        "where": {
+          "contracttitle": [
+            "*Interpretation*",
+            "*Translation*"
+          ]
+        }
+      },
+      "561720": {
+        "words": [
+          "janitorial companies",
+          "commercial cleaning companies"
+        ],
+        "where": {
+          "contracttitle": [
+            "*Janitorial Services*",
+            "*Custodial Services*"
+          ]
+        }
+      },
+      "424130": {
+        "words": [
+          "janitorial supply companies"
+        ],
+        "where": {
+          "contracttitle": [
+            "*Custodial Supplies*",
+            "*Janitorial and Cafeteria Supplies*"
+          ]
+        }
+      },
+      "811111": {
+        "words": [
+          "fleet repair shops",
+          "truck repair shops",
+          "vehicle repair shops"
+        ],
+        "where": {
+          "contracttitle": [
+            "*Fleet Maintenance*",
+            "*Collision Repair*"
+          ]
+        }
+      },
+      "488410": {
+        "words": [
+          "towing companies"
+        ],
+        "where": {
+          "contracttitle": [
+            "*Towing*"
+          ]
+        }
+      },
+      "238220": {
+        "words": [
+          "HVAC contractors",
+          "plumbing contractors"
+        ],
+        "where": {
+          "contracttitle": [
+            "*HVAC*",
+            "*Plumbing*"
+          ]
+        }
+      },
+      "238210": {
+        "words": [
+          "electrical contractors",
+          "data cabling companies"
+        ],
+        "where": {
+          "contracttitle": [
+            "*Electrical Contractor*",
+            "*Structured Cabling*"
+          ]
+        }
+      },
+      "238160": {
+        "words": [
+          "commercial roofers",
+          "roofing contractors"
+        ],
+        "where": {
+          "contracttitle": [
+            "*Roofing*"
+          ]
+        }
+      },
+      "238320": {
+        "words": [
+          "commercial painters",
+          "painting contractors"
+        ],
+        "where": {
+          "contracttitle": [
+            "*Painting*"
+          ]
+        }
+      },
+      "238330": {
+        "words": [
+          "commercial flooring contractors"
+        ],
+        "where": {
+          "contracttitle": [
+            "*Flooring*"
+          ]
+        }
+      },
+      "2362": {
+        "words": [
+          "general contractors",
+          "commercial builders"
+        ],
+        "where": {
+          "contracttitle": [
+            "*Capital Projects*",
+            "*New Leach School*",
+            "*Bid Pack*",
+            "*Bid Pac B*"
+          ]
+        }
+      },
+      "562991": {
+        "words": [
+          "septic companies"
+        ],
+        "where": {
+          "contracttitle": [
+            "*Septic*"
+          ]
+        }
+      },
+      "562910": {
+        "words": [
+          "environmental remediation companies"
+        ],
+        "where": {
+          "contracttitle": [
+            "*Remediation*"
+          ]
+        }
+      },
+      "561790": {
+        "words": [
+          "snow removal companies"
+        ],
+        "where": {
+          "contracttitle": [
+            "*Snow Removal*",
+            "*Snow and Ice Removal*"
+          ]
+        }
+      },
+      "5413": {
+        "words": [
+          "architecture firms",
+          "engineering firms"
+        ],
+        "where": {
+          "contracttitle": [
+            "*Architect*",
+            "*Engineering*",
+            "*Design Services*"
+          ]
+        }
+      },
+      "5418": {
+        "words": [
+          "marketing agencies",
+          "advertising agencies"
+        ],
+        "where": {
+          "contracttitle": [
+            "*Marketing, Public*"
+          ]
+        }
+      },
+      "323111": {
+        "words": [
+          "printers",
+          "printing companies"
+        ],
+        "where": {
+          "contracttitle": [
+            "*Print Services*"
+          ]
+        }
+      },
+      "4854": {
+        "words": [
+          "school transportation companies",
+          "student transportation companies"
+        ],
+        "where": {
+          "contracttitle": [
+            "*Student Transportation*"
+          ]
+        }
+      },
+      "5415": {
+        "words": [
+          "IT service companies",
+          "software resellers"
+        ],
+        "where": {
+          "contracttitle": [
+            "*Cloud Solutions*",
+            "*Computer Equipment*",
+            "*Software*",
+            "*Data Communications*"
+          ]
+        }
+      },
+      "517": {
+        "words": [
+          "telecom companies",
+          "internet providers"
+        ],
+        "where": {
+          "contracttitle": [
+            "*Telecommunications*",
+            "*Internet Services*",
+            "*Wireless Data*"
+          ]
+        }
+      },
+      "424720": {
+        "words": [
+          "fuel suppliers",
+          "heating oil suppliers"
+        ],
+        "where": {
+          "contracttitle": [
+            "*Diesel*",
+            "*Gasoline*",
+            "*Heating Oil*"
+          ]
+        }
+      },
+      "423210": {
+        "words": [
+          "office furniture dealers",
+          "school furniture dealers"
+        ],
+        "where": {
+          "contracttitle": [
+            "Furniture*"
+          ]
+        }
+      },
+      "4244": {
+        "words": [
+          "food distributors",
+          "food service suppliers"
+        ],
+        "where": {
+          "contracttitle": [
+            "*Food Products*",
+            "*Produce*",
+            "*Coffee and Tea*"
+          ]
+        }
+      },
+      "531320": {
+        "words": [
+          "real estate appraisal companies"
+        ],
+        "where": {
+          "contracttitle": [
+            "*Appraisal*"
+          ]
+        }
+      }
+    },
+    "only_trades": true,
+    "reader": "socrata",
+    "base": "https://data.delaware.gov",
+    "dataset": "h9bb-iyu6",
+    "key_column": "companyname",
+    "name_column": "companyname",
+    "columns": {
+      "website": "website",
+      "phone": "phone1",
+      "email": "email1",
+      "address.street": [
+        "address1",
+        "address2"
+      ],
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": "zipcode",
+      "facts.state_contract": "contracttitle",
+      "facts.contract_ends": "expiredate"
+    },
+    "active_until": "expiredate",
+    "person_if_same": [
+      "companyname",
+      "contact1"
+    ],
+    "repeats": true,
+    "always": [
+      "name",
+      "city",
+      "phone"
+    ],
+    "license": "Public Domain",
+    "limits": "Firms with a state contract that has not ended, sorted by words in the contract title. One contract can cover several trades, so check the title. The phone is the one the firm gave for its contract. Contracts outside these trades, such as therapy and social services, are left out.",
+    "counted": 495,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "co-charities-and-fundraisers",
+    "name": "Colorado registered charities and fundraising firms",
+    "publisher": "Colorado Secretary of State",
+    "homepage": "https://data.colorado.gov/d/37wu-kn3g",
+    "kind": "license_register",
+    "country": "US",
+    "industries": {
+      "813": {
+        "words": [
+          "charities",
+          "nonprofits",
+          "nonprofit organizations"
+        ],
+        "where": {
+          "registranttypeabbr": "Charitable Organization"
+        }
+      },
+      "561499": {
+        "words": [
+          "fundraising companies",
+          "professional fundraisers",
+          "paid solicitors"
+        ],
+        "where": {
+          "registranttypeabbr": "Paid Solicitor"
+        }
+      },
+      "541613": {
+        "words": [
+          "fundraising consultants"
+        ],
+        "where": {
+          "registranttypeabbr": "Paid Financial Consultant"
+        }
+      },
+      "813312": {
+        "words": [
+          "animal rescues",
+          "animal shelters",
+          "environmental organizations"
+        ],
+        "where": {
+          "registranttypeabbr": "Charitable Organization",
+          "nteecode1": [
+            "ANIMALS*",
+            "ENVIRONMENT*"
+          ]
+        }
+      },
+      "813211": {
+        "words": [
+          "foundations",
+          "grant makers"
+        ],
+        "where": {
+          "registranttypeabbr": "Charitable Organization",
+          "nteecode1": [
+            "PHILANTHROPY*"
+          ]
+        }
+      },
+      "813110": {
+        "words": [
+          "religious organizations"
+        ],
+        "where": {
+          "registranttypeabbr": "Charitable Organization",
+          "nteecode1": [
+            "RELIGION*"
+          ]
+        }
+      },
+      "624110": {
+        "words": [
+          "youth organizations"
+        ],
+        "where": {
+          "registranttypeabbr": "Charitable Organization",
+          "nteecode1": [
+            "YOUTH DEVELOPMENT*"
+          ]
+        }
+      },
+      "624210": {
+        "words": [
+          "food banks",
+          "food pantries"
+        ],
+        "where": {
+          "registranttypeabbr": "Charitable Organization",
+          "nteecode1": [
+            "FOOD*"
+          ]
+        }
+      },
+      "624229": {
+        "words": [
+          "housing nonprofits",
+          "homeless shelters"
+        ],
+        "where": {
+          "registranttypeabbr": "Charitable Organization",
+          "nteecode1": [
+            "HOUSING*"
+          ]
+        }
+      },
+      "711": {
+        "words": [
+          "arts organizations",
+          "theater companies",
+          "cultural nonprofits"
+        ],
+        "where": {
+          "registranttypeabbr": "Charitable Organization",
+          "nteecode1": [
+            "ARTS*"
+          ]
+        }
+      },
+      "713990": {
+        "words": [
+          "youth sports leagues",
+          "sports clubs"
+        ],
+        "where": {
+          "registranttypeabbr": "Charitable Organization",
+          "nteecode1": [
+            "RECREATION*"
+          ]
+        }
+      },
+      "611": {
+        "words": [
+          "education nonprofits",
+          "school foundations"
+        ],
+        "where": {
+          "registranttypeabbr": "Charitable Organization",
+          "nteecode1": [
+            "EDUCATION*"
+          ]
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.colorado.gov",
+    "dataset": "37wu-kn3g",
+    "key_column": "entityid",
+    "name_column": "name",
+    "columns": {
+      "website": "website",
+      "phone": "phone",
+      "address.street": [
+        "principaladdress",
+        "principaladdress2"
+      ],
+      "address.city": "principalcity",
+      "address.region": "principalstate",
+      "address.postal_code": "principalzipcode",
+      "license.number": "entityid",
+      "license.type": "registranttypeabbr",
+      "license.status": "currentstatus",
+      "license.expires": "nextrenewalregistrationdate",
+      "services": "nteecode1",
+      "size.revenue": "revenuetotal",
+      "facts.year_ends": "fiscalyearenddate",
+      "facts.ein": "fein"
+    },
+    "active": [
+      {
+        "column": "currentstatus",
+        "op": "eq",
+        "value": "GOOD"
+      }
+    ],
+    "active_until": "nextrenewalregistrationdate",
+    "person_if_same": [
+      "name",
+      "authorizedofficername"
+    ],
+    "repeats": true,
+    "always": [
+      "name",
+      "city",
+      "license"
+    ],
+    "license": "Public Domain",
+    "limits": "Organizations that ask for donations in Colorado. About a third are based in other states. Those whose yearly filing is due but not yet late are missing for some months. The address can be that of an officer. Fundraisers under a person's own name are left out.",
+    "counted": 13122,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "tx-amusement-machine-operators",
+    "name": "Texas coin-operated amusement machine operators",
+    "publisher": "Texas Comptroller of Public Accounts",
+    "homepage": "https://data.texas.gov/d/ryd4-r7mh",
+    "kind": "license_register",
+    "country": "US",
+    "industries": {
+      "713120": {
+        "words": [
+          "amusement machine operators",
+          "arcade game operators",
+          "vending game operators",
+          "game rooms"
+        ],
+        "where": {
+          "type": "GBL"
+        }
+      },
+      "713990": {
+        "words": [
+          "businesses with their own game machines",
+          "jukebox and pool table owners",
+          "bars with game machines"
+        ],
+        "where": {
+          "type": "REG_CERT"
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.texas.gov",
+    "dataset": "ryd4-r7mh",
+    "key_column": [
+      "tp_id",
+      "type"
+    ],
+    "name_column": "name",
+    "columns": {
+      "phone": "phone",
+      "address.street": "address",
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": "zip",
+      "county": "county",
+      "license.number": "tp_id",
+      "license.type": {
+        "source": [
+          "type"
+        ],
+        "values": {
+          "GBL": "General business license",
+          "REG_CERT": "Registration certificate"
+        }
+      }
+    },
+    "company_words": {
+      "name": [
+        "*LLC*",
+        "*L.L.C*",
+        "* INC*",
+        "*CORP*",
+        "* CO$",
+        "* CO.*",
+        "*COMPANY*",
+        "* LTD*",
+        "* LP$",
+        "* LP *",
+        "* L.P*",
+        "* LLP*",
+        "*ENTERPRISE*",
+        "*AMUSEMENT*",
+        "*VENDING*",
+        "* GAMES*",
+        "*GAMING*",
+        "*MUSIC*",
+        "*STORE*",
+        "*PIZZA*",
+        "*LOUNGE*",
+        "* CLUB*",
+        "*ENTERTAINMENT*",
+        "*MANAGEMENT*",
+        "*SERVICE*",
+        "*GRILL*",
+        "*RESTAURANT*",
+        "* LANES*",
+        "* FOOD*",
+        "*GROUP*",
+        "*INVESTMENT*",
+        "*PARTNERS*",
+        "* MART$",
+        "* MART *",
+        "* POST *",
+        "*ASSOC*",
+        "*LODGE*",
+        "*VENTURE*",
+        "*BOWL*",
+        "*CENTER*"
+      ]
+    },
+    "always": [
+      "name",
+      "city",
+      "phone",
+      "license"
+    ],
+    "license": "Public Domain",
+    "limits": "A general business license is for firms that place machines at other businesses. A certificate is for a business that owns the machines on its own premises. Owners under their own name are left out, which is about a third. The list gives no end date for a license.",
+    "counted": 2131,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "irs-certified-peos",
+    "name": "IRS certified professional employer organizations",
+    "publisher": "Internal Revenue Service",
+    "homepage": "https://www.irs.gov/tax-professionals/cpeo-public-listings",
+    "kind": "certification",
+    "country": "US",
+    "industries": {
+      "561330": {
+        "words": [
+          "professional employer organizations",
+          "PEOs",
+          "employee leasing companies",
+          "certified PEOs"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.irs.gov/pub/irs-sbse/active-cpeos.pdf",
+    "pdf": {
+      "columns": {
+        "Applicant Name": 38.0,
+        "Street Name": 162.0,
+        "Addr Line 2": 263.0,
+        "City": 357.0,
+        "State": 403.0,
+        "Postal / Zip": 447.0,
+        "Country": 483.0,
+        "Effective Date": 519.0,
+        "Past Certification Date": 568.0,
+        "Past Revocation Date": 622.0,
+        "Report Date": 675.0
+      },
+      "starts": "Report Date",
+      "starts_with": "^\\d+/\\d+/\\d{4}$",
+      "wrap": "below"
+    },
+    "key_column": [
+      "Applicant Name",
+      "Effective Date"
+    ],
+    "name_column": "Applicant Name",
+    "columns": {
+      "address.street": [
+        "Street Name",
+        "Addr Line 2"
+      ],
+      "address.region": "State",
+      "address.postal_code": {
+        "source": [
+          "Postal / Zip"
+        ],
+        "pad": 5
+      },
+      "license.issued": {
+        "source": [
+          "Effective Date"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "always": [
+      "name",
+      "street",
+      "region",
+      "license"
+    ],
+    "limits": "Only the firms that chose IRS certification. Many employer organizations have none. A large firm has a row for each of its legal entities. The file breaks long city names, so there is no city. Search by state or ZIP code. No phone or website.",
+    "counted": 122,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "tx-training-providers",
+    "name": "Texas eligible training providers",
+    "publisher": "Texas Workforce Commission",
+    "homepage": "https://data.texas.gov/d/hcbr-9ms7",
+    "kind": "government",
+    "country": "US",
+    "industries": {
+      "611519": {
+        "words": [
+          "trade schools",
+          "vocational schools",
+          "job training schools",
+          "career schools"
+        ]
+      },
+      "611513": {
+        "words": [
+          "trade schools for electricians and plumbers",
+          "HVAC schools"
+        ],
+        "where": {
+          "program_name": [
+            "*Electric*",
+            "*HVAC*",
+            "*Plumb*",
+            "*Air Condition*"
+          ]
+        }
+      },
+      "61151": {
+        "words": [
+          "welding schools"
+        ],
+        "where": {
+          "program_name": [
+            "*Weld*"
+          ]
+        }
+      },
+      "611512": {
+        "words": [
+          "flight schools"
+        ],
+        "where": {
+          "program_name": [
+            "*Pilot*",
+            "*Flight*"
+          ]
+        }
+      },
+      "61161": {
+        "words": [
+          "truck driving schools",
+          "CDL schools"
+        ],
+        "where": {
+          "program_name": [
+            "*Truck Driv*",
+            "*CDL*",
+            "*Commercial Driver*"
+          ]
+        }
+      },
+      "6115": {
+        "words": [
+          "medical assistant schools",
+          "nursing assistant schools",
+          "phlebotomy schools"
+        ],
+        "where": {
+          "program_name": [
+            "*Medical Assist*",
+            "*Nurse Aide*",
+            "*Nursing Assistant*",
+            "*Phlebotomy*",
+            "*Dental Assist*",
+            "*Pharmacy Tech*"
+          ]
+        }
+      },
+      "611420": {
+        "words": [
+          "IT training companies",
+          "cyber security training companies"
+        ],
+        "where": {
+          "program_name": [
+            "*Cyber*",
+            "*Computer*",
+            "*Network*",
+            "*CompTIA*"
+          ]
+        }
+      },
+      "611310": {
+        "words": [
+          "community colleges",
+          "colleges"
+        ],
+        "where": {
+          "provider_name": [
+            "*College*",
+            "*University*"
+          ]
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.texas.gov",
+    "dataset": "hcbr-9ms7",
+    "key_column": [
+      "provider_name",
+      "campus_address1"
+    ],
+    "name_column": "provider_name",
+    "columns": {
+      "website": "provider_url",
+      "address.street": [
+        "campus_address1",
+        "campus_address2"
+      ],
+      "address.city": "campus_city",
+      "address.region": "campus_state",
+      "address.postal_code": "campus_zip_code",
+      "county": "campus_county",
+      "facts.campus": "campus_name",
+      "facts.program": "program_name"
+    },
+    "repeats": true,
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "license": "Public Domain",
+    "limits": "Schools whose programs the state approved for federal job training money, one row for each campus. The program shown is one of several. About a third give no website, and there is no phone.",
+    "counted": 1186,
+    "counted_on": "2026-12-26"
+  }
+]

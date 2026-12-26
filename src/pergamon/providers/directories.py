@@ -32,6 +32,15 @@ _BBB_PATH = re.compile(
     r"[A-Za-z0-9._~%-]+/[A-Za-z0-9][A-Za-z0-9._~%-]*/?$"
 )
 _BBB_SEARCH_PATH = re.compile(r"^/us/[a-z]{2}/[^/]+/profile/[^/]+/[^/]+/?$")
+_FOUND = r"(?:results?|match(?:es)?|listings?|business(?:es)?|companies)\b"
+_KIND = r"(?:(?:exact|matching|search|business) )*"
+_NO_RESULTS = re.compile(
+    rf"(?<![\d.,])\b(?:no|0|zero) {_KIND}{_FOUND}"
+    rf"|(?:\bnot|n['\u2019]t|\bunable to) (?:find|locate|match|return) "
+    rf"(?:(?:any|a)\b[^.!?]{{0,60}}?|{_KIND}){_FOUND}"
+    rf"(?![^.!?]{{0,60}}\?)|\bnothing (?:was )?found\b",
+    re.IGNORECASE,
+)
 
 
 def _text(value: object) -> str | None:
@@ -61,6 +70,26 @@ def _unique_strings(values: list[str]) -> list[str]:
             seen.add(value)
             result.append(value)
     return result
+
+
+def states_no_results(soup: BeautifulSoup, profile_links: str) -> bool:
+    """Whether the page itself says it found nothing. Links to profiles contradict that."""
+    if soup.select_one(profile_links) is not None:
+        return False
+    for tag in soup(["script", "style", "noscript", "template", "title"]):
+        tag.decompose()
+    return _NO_RESULTS.search(_clean_text(soup) or "") is not None
+
+
+def unread_search(name: str) -> UpstreamError:
+    return UpstreamError(
+        f"{name} returned a search page that could not be read. "
+        "This is not evidence that no business matches"
+    )
+
+
+def skipped_note(skipped: int, what: str = "listings on this page") -> dict[str, JsonValue]:
+    return {"note": f"{skipped} {what} could not be read and are left out."} if skipped else {}
 
 
 def _coordinate(value: object) -> float | None:
@@ -122,13 +151,6 @@ def _is_business_ld(item: dict[str, Any]) -> bool:
         for value in kinds
     )
 
-
-_EMPTY_SEARCH_RE = re.compile(
-    r"\b(?:no\s+results?(?:\s+found)?|0\s+results?|no\s+businesses?\s+found|"
-    r"no\s+business\s+profile\s+matched|no\s+matching|"
-    r"(?:did|could)(?:n['’]t|\s+not)\s+find|sorry,\s+we\s+found\s+no|best\s+0\b)\b",
-    re.IGNORECASE,
-)
 
 _BBB_SOCIAL_HOSTS = (
     "facebook.com",
@@ -290,10 +312,12 @@ def _bbb_profile_url(href: str) -> str | None:
     return "https://www.bbb.org" + path.rstrip("/")
 
 
-def _parse_yp_search(html: str) -> list[dict[str, Any]]:
+def _parse_yp_search(html: str) -> tuple[list[dict[str, Any]], int]:
+    """Return the readable listings and how many could not be read."""
     soup = BeautifulSoup(html, "html.parser")
     records: list[dict[str, Any]] = []
-    for card in soup.select("div.result"):
+    cards = soup.select("div.result")
+    for card in cards:
         name_tag = card.select_one("a.business-name")
         if name_tag is None:
             continue
@@ -348,16 +372,9 @@ def _parse_yp_search(html: str) -> list[dict[str, Any]]:
                 "url": profile_url,
             }
         )
-    if not records:
-        explicit_empty = (
-            soup.select_one(".no-results, #no-results, .filters-no-results") is not None
-            or bool(_EMPTY_SEARCH_RE.search(soup.get_text(" ", strip=True)))
-        )
-        if not explicit_empty:
-            raise UpstreamError(
-                "Yellow Pages search layout changed or results could not be parsed"
-            )
-    return records
+    if not records and (cards or not states_no_results(soup, "a[href*='/mip/']")):
+        raise unread_search("Yellow Pages")
+    return records, len(cards) - len(records)
 
 
 def _parse_yp_profile(html: str, url: str) -> dict[str, Any]:
@@ -365,6 +382,8 @@ def _parse_yp_profile(html: str, url: str) -> dict[str, Any]:
     business = next((item for item in _json_ld(html) if _is_business_ld(item)), None)
     if business is not None:
         name = _text(business.get("name"))
+        if not name:
+            raise UpstreamError("Yellow Pages profile is missing a business name")
         address, address_parts = _address_text(business.get("address"))
         phone = _text(business.get("telephone"))
         website = _text(business.get("url"))
@@ -390,8 +409,11 @@ def _parse_yp_profile(html: str, url: str) -> dict[str, Any]:
     else:
         name_tag = soup.select_one("h1") or soup.select_one(".business-name")
         name = _clean_text(name_tag)
-        if not name:
-            raise UpstreamError("Yellow Pages profile has no business name")
+        # A block page or an error page has a heading too.
+        if not name or soup.select_one(".phone, .categories") is None:
+            raise UpstreamError(
+                "Yellow Pages profile layout changed or the business record is missing"
+            )
         address = None
         address_parts = {}
         phones_tag = soup.select_one(".phone")
@@ -530,7 +552,8 @@ class YellowPagesAdapter(SourceAdapter):
                 hosts=_YELLOWPAGES_HOSTS,
                 params=params,
             )
-            records = _parse_yp_search(result.text)[: search.limit]
+            records, skipped = _parse_yp_search(result.text)
+            records = records[: search.limit]
             primitives: list[Primitive] = []
             for row in records:
                 name = str(row["name"])
@@ -577,6 +600,7 @@ class YellowPagesAdapter(SourceAdapter):
                         "page": search.page,
                         "businesses": records,
                         "count": len(records),
+                        **skipped_note(skipped),
                     },
                 ),
                 source_urls=[result.url],
@@ -619,10 +643,12 @@ class YellowPagesAdapter(SourceAdapter):
         raise UpstreamError(f"Unsupported capability: {capability_id}")
 
 
-def _parse_bbb_search(html: str) -> list[dict[str, Any]]:
+def _parse_bbb_search(html: str) -> tuple[list[dict[str, Any]], int]:
+    """Return the readable listings and how many could not be read."""
     soup = BeautifulSoup(html, "html.parser")
     records: list[dict[str, Any]] = []
-    for card in soup.select("div.result-card"):
+    cards = soup.select("div.result-card")
+    for card in cards:
         name_tag = card.select_one("h3.result-business-name a") or card.select_one(
             "a[href*='/profile/']"
         )
@@ -669,19 +695,20 @@ def _parse_bbb_search(html: str) -> list[dict[str, Any]]:
                 "service_areas": service_areas,
             }
         )
-    if not records:
-        explicit_empty = (
-            soup.select_one(".no-results, [data-testid='no-results']") is not None
-            or bool(_EMPTY_SEARCH_RE.search(soup.get_text(" ", strip=True)))
-        )
-        if not explicit_empty:
-            raise UpstreamError("BBB search layout changed or results could not be parsed")
-    return records
+    if not records and (cards or not states_no_results(soup, "a[href*='/profile/']")):
+        raise unread_search("BBB")
+    return records, len(cards) - len(records)
+
+
+def _bbb_employees(business: dict[str, Any]) -> list[Any]:
+    """BBB leaves employee out when it lists nobody. One person may come without a list."""
+    people = business.get("employee")
+    return people if isinstance(people, list) else [people] if people else []
 
 
 def _bbb_employee_contacts(business: dict[str, Any]) -> list[dict[str, Any]]:
     contacts: list[dict[str, Any]] = []
-    for index, item in enumerate(_as_list(business.get("employee"))):
+    for index, item in enumerate(_bbb_employees(business)):
         row = _as_dict(item)
         name = _text(row.get("name"))
         if name is None:
@@ -734,8 +761,7 @@ def _extract_bbb_website(soup: BeautifulSoup, business: dict[str, Any]) -> str |
     return None
 
 
-def _parse_bbb_profile(html: str, url: str) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    soup = BeautifulSoup(html, "html.parser")
+def _parse_bbb_profile(html: str, url: str) -> tuple[dict[str, Any], list[dict[str, Any]], int]:
     values = _json_ld(html)
     business = next((item for item in values if _is_business_ld(item)), None)
     if business is None:
@@ -780,7 +806,7 @@ def _parse_bbb_profile(html: str, url: str) -> tuple[dict[str, Any], list[dict[s
         for link in _strings(business.get("sameAs"))
         if link.startswith(("http://", "https://"))
     ]
-    website = _extract_bbb_website(soup, business)
+    website = _extract_bbb_website(BeautifulSoup(html, "html.parser"), business)
     founding = _text(business.get("foundingDate"))
     record: dict[str, Any] = {
         "slug": _bbb_slug(url),
@@ -816,7 +842,7 @@ def _parse_bbb_profile(html: str, url: str) -> tuple[dict[str, Any], list[dict[s
         "social_links": social_links,
         "contacts": contacts,
     }
-    return record, contacts
+    return record, contacts, len(_bbb_employees(business)) - len(contacts)
 
 
 class BBBAdapter(SourceAdapter):
@@ -875,7 +901,8 @@ class BBBAdapter(SourceAdapter):
                 params=params,
                 warmup_url="https://www.bbb.org/",
             )
-            records = _parse_bbb_search(result.text)[: search.limit]
+            records, skipped = _parse_bbb_search(result.text)
+            records = records[: search.limit]
             primitives: list[Primitive] = []
             for row in records:
                 name = str(row["name"])
@@ -920,6 +947,7 @@ class BBBAdapter(SourceAdapter):
                         "page": search.page,
                         "businesses": records,
                         "count": len(records),
+                        **skipped_note(skipped),
                     },
                 ),
                 source_urls=[result.url],
@@ -935,7 +963,7 @@ class BBBAdapter(SourceAdapter):
                 hosts=_BBB_HOSTS,
                 warmup_url="https://www.bbb.org/",
             )
-            record, contacts = _parse_bbb_profile(result.text, profile.url)
+            record, contacts, skipped = _parse_bbb_profile(result.text, profile.url)
             record["source_url"] = result.url
             name = str(record["name"])
             slug = str(record["slug"])
@@ -978,7 +1006,14 @@ class BBBAdapter(SourceAdapter):
                     )
                 )
             return AdapterResult(
-                data=cast(JsonValue, {"business": record, "contacts": contacts}),
+                data=cast(
+                    JsonValue,
+                    {
+                        "business": record,
+                        "contacts": contacts,
+                        **skipped_note(skipped, "listed people"),
+                    },
+                ),
                 source_urls=[result.url],
                 primitives=profile_primitives,
                 cache_ttl_seconds=86400,

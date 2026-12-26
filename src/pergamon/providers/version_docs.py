@@ -32,7 +32,13 @@ from pergamon.http import HttpGateway, HttpResult, ensure_success
 from pergamon.primitive_utils import parse_datetime
 from pergamon.primitives import Document
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.utils import as_list, as_object, optional_int, optional_object
+from pergamon.providers.utils import (
+    as_list,
+    as_object,
+    optional_int,
+    optional_object,
+    unread_note,
+)
 
 RTD_API_HOSTS = ("readthedocs.org",)
 RTD_DOCS_HOSTS = ("*.readthedocs.io",)
@@ -235,6 +241,11 @@ class VersionDocsAdapter(SourceAdapter):
             if not rows:
                 continue
             version = as_object(rows[0])
+            if not {"slug", "active", "built", "privacy_level"} <= set(version):
+                raise UpstreamError(
+                    "Read the Docs sent a version without its state, so this is not evidence that "
+                    "the version does not exist"
+                )
             if (
                 version.get("slug") != candidate
                 or version.get("active") is not True
@@ -246,7 +257,7 @@ class VersionDocsAdapter(SourceAdapter):
             urls = optional_object(version.get("urls")) or {}
             docs_url = _text(urls.get("documentation"))
             if docs_url is None:
-                continue
+                raise UpstreamError(f"Read the Docs gives no address for version {candidate}")
             return await self._rtd_result(
                 project, version, options.version, docs_url, source_urls, result
             )
@@ -344,17 +355,18 @@ class VersionDocsAdapter(SourceAdapter):
         payload = as_object(result.json(), context="Read the Docs versions")
         items: list[dict[str, JsonValue]] = []
         primitives: list[Document] = []
-        for entry in as_list(payload.get("results"), context="Read the Docs versions"):
+        sent = as_list(payload.get("results"), context="Read the Docs versions")
+        private = 0
+        for entry in sent:
             row = as_object(entry)
             urls = optional_object(row.get("urls")) or {}
             version_slug = _text(row.get("slug"))
             docs_url = _text(urls.get("documentation"))
-            if (
-                version_slug is None
-                or docs_url is None
-                or row.get("privacy_level") != "public"
-                or row.get("hidden") is True
-            ):
+            level = _text(row.get("privacy_level"))
+            if (level and level != "public") or row.get("hidden") is True:
+                private += 1
+                continue
+            if version_slug is None or docs_url is None or level is None:
                 continue
             items.append(
                 {
@@ -375,6 +387,8 @@ class VersionDocsAdapter(SourceAdapter):
                     attributes={"version": version_slug, "type": _text(row.get("type"))},
                 )
             )
+        public = len(sent) - private
+        note = unread_note(public - len(items), public, context="the Read the Docs answer")
         total = optional_int(payload.get("count"))
         next_offset = options.cursor + options.limit
         has_next = payload.get("next") is not None and (total is None or next_offset < total)
@@ -385,6 +399,7 @@ class VersionDocsAdapter(SourceAdapter):
                 "count": len(items),
                 "total": total,
                 "evidence": {"retrieved_at": _retrieved_at(result)},
+                **note,
             },
             source_urls=[result.url],
             page=Page(next_cursor=str(next_offset) if has_next else None, total=total),

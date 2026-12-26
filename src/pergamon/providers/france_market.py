@@ -330,6 +330,13 @@ def build_market_result(
             excluded.append(verdict)
     if len(records) + len(excluded) != len(rows):
         raise UpstreamError("recherche-entreprises rows were not all accounted for")
+    if rows and not records:
+        for key in ("etat_administratif", "activite_principale", "matching_etablissements"):
+            if not any(key in row for row in rows):
+                raise UpstreamError(
+                    f"recherche-entreprises sent no {key} on any row, so this is not evidence "
+                    "that no company matches"
+                )
 
     total = optional_int(body.get("total_results"))
     if total is None:

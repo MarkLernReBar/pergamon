@@ -1,0 +1,34 @@
+[
+ {
+  "provider": "wordpress-plugins",
+  "capability": "plugins.search",
+  "options": {
+   "tag": "booking",
+   "min_installs": 10000,
+   "limit": 2
+  }
+ },
+ {
+  "provider": "wordpress-plugins",
+  "capability": "plugins.get",
+  "options": {
+   "plugin": "Yoast SEO"
+  }
+ },
+ {
+  "provider": "wordpress-plugins",
+  "capability": "makers.search",
+  "options": {
+   "tag": "crm",
+   "limit": 2
+  }
+ },
+ {
+  "provider": "wordpress-plugins",
+  "capability": "makers.get",
+  "options": {
+   "maker": "WP Engine",
+   "limit": 2
+  }
+ }
+]

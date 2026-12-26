@@ -1128,3 +1128,24 @@ def test_descriptor(settings: Settings) -> None:
     adapter = build_adapters(settings, HttpGateway(settings))[0]
     assert adapter.primitive_capabilities() == {c.id for c in adapter.descriptor.capabilities}
     assert "Government Works" in (adapter.descriptor.license or "")
+
+
+@pytest.mark.parametrize(
+    ("column", "options"),
+    [("LoanStatus", {"status": "charged_off"}), ("BusinessAge", {"business_age": "startup"})],
+)
+@pytest.mark.parametrize("capability", [SEARCH, RANK])
+async def test_changed_labels_are_not_an_empty_answer(
+    site, adapter, capability, column, options
+) -> None:
+    ranked = {"group_by": "state"} if capability == RANK else {}
+    rows = [loan | {column: "CODE 7"} for loan in NEW_LOANS]
+    site.files[NEW_7A] = as_csv(COLUMNS_7A, rows)
+    with pytest.raises(UpstreamError, match="CODE 7"):
+        await call_adapter(adapter, capability, {"program": "7a", **options, **ranked})
+
+
+async def test_a_label_that_no_loan_has_is_an_empty_answer(site, adapter) -> None:
+    site.files[NEW_7A] = as_csv(COLUMNS_7A, [loan | {"LoanStatus": "PIF"} for loan in NEW_LOANS])
+    result = await call_adapter(adapter, SEARCH, {"program": "7a", "status": "charged_off"})
+    assert result.data["loans"] == [] and "No loan fits." in result.data["note"]

@@ -345,6 +345,7 @@ def test_registry_live_cases_cover_every_capability_and_configured_alias(monkeyp
         ("us-bank-charters", "institutions.search"),
         ("employer-pages", "jobs.list"),
         ("dbnomics", "observations.get"),
+        ("rental-managers", "managers.search"),
     }
     for provider, capability, field in [
         ("public-news", "news.search", "source"),
@@ -352,6 +353,7 @@ def test_registry_live_cases_cover_every_capability_and_configured_alias(monkeyp
         ("us-bank-charters", "institutions.search", "state"),
         ("employer-pages", "jobs.list", "employer"),
         ("dbnomics", "observations.get", "series_id"),
+        ("rental-managers", "managers.search", "registry"),
     ]:
         _, cap = registry.capability(provider, capability)
         options = cap.input_model.model_json_schema()["properties"][field]["enum"]

@@ -153,6 +153,16 @@ class _BranchPage(HTMLParser):
         address = f"{site.street}. {site.city} IL {site.postal_code}"
         if site.name not in self.names & office.names or address.casefold() not in office.text:
             raise UpstreamError("Cannot confirm employer trading name and office on both pages")
+        none_open = re.search(
+            r"\bno (?:current )?(?:job )?openings\b|\bnot (?:currently )?hiring\b", self.text
+        )
+        if (
+            none_open
+            and not self.titles
+            and not self._depth
+            and "application for employment" in self.text
+        ):
+            return []
         if (
             "current job openings" not in self.text
             or "application for employment" not in self.text
@@ -160,9 +170,7 @@ class _BranchPage(HTMLParser):
             or not self.titles
             or not all(self.titles)
             or len(set(self.titles)) != len(self.titles)
-            or re.search(
-                r"\bno (?:current )?(?:job )?openings\b|\bnot (?:currently )?hiring\b", self.text
-            )
+            or none_open
         ):
             raise UpstreamError("Cannot verify distinct openings and the employer's application")
         return [

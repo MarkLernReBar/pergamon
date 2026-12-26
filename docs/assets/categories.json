@@ -37,12 +37,16 @@
       "accountant",
       "UK employer",
       "importer",
-      "exporter"
+      "exporter",
+      "company register",
+      "registered agent",
+      "insolvency",
+      "business sales"
     ],
     "example_question": "Find a company's public directory profile, phone and listed contacts.",
-    "provider_count": 33,
-    "operation_count": 65,
-    "task_count": 30,
+    "provider_count": 40,
+    "operation_count": 89,
+    "task_count": 42,
     "sample_providers": [
       "allbiz",
       "ares-cz",
@@ -105,12 +109,14 @@
       "new companies",
       "business survival",
       "job growth",
-      "credit union"
+      "credit union",
+      "auditor",
+      "audit partner"
     ],
     "example_question": "Read a company's SEC filing or check bank, exchange-rate or macro statistics.",
-    "provider_count": 25,
-    "operation_count": 56,
-    "task_count": 28,
+    "provider_count": 27,
+    "operation_count": 62,
+    "task_count": 33,
     "sample_providers": [
       "census-business-counts",
       "census-business-dynamics",
@@ -143,12 +149,16 @@
       "county",
       "school district",
       "special district",
-      ".gov"
+      ".gov",
+      "public school",
+      "college",
+      "university",
+      "lobbying"
     ],
     "example_question": "Find a court opinion, regulation, patent or parliamentary record.",
-    "provider_count": 19,
-    "operation_count": 30,
-    "task_count": 13,
+    "provider_count": 21,
+    "operation_count": 37,
+    "task_count": 20,
     "sample_providers": [
       "dotgov-domains",
       "census-government-units",
@@ -180,18 +190,20 @@
       "subcontractor",
       "prime contractor",
       "UK tender",
-      "contract end date"
+      "contract end date",
+      "grants",
+      "funding opportunities"
     ],
     "example_question": "Find a federal contract award or public procurement notice.",
-    "provider_count": 10,
-    "operation_count": 22,
-    "task_count": 13,
+    "provider_count": 11,
+    "operation_count": 24,
+    "task_count": 15,
     "sample_providers": [
       "fedramp-marketplace",
       "uk-find-a-tender",
+      "grants-gov",
       "sam-gov",
-      "sam-opportunities",
-      "fleet-sales"
+      "sam-opportunities"
     ]
   },
   {
@@ -277,12 +289,14 @@
       "private equity",
       "change of ownership",
       "medical practice",
-      "patient volume"
+      "patient volume",
+      "medical device",
+      "device maker"
     ],
     "example_question": "Find a clinician's NPI record, a clinical trial or a drug label.",
-    "provider_count": 10,
-    "operation_count": 23,
-    "task_count": 14,
+    "provider_count": 13,
+    "operation_count": 35,
+    "task_count": 23,
     "sample_providers": [
       "clinicaltrials",
       "cms-care-compare",
@@ -424,18 +438,23 @@
       "lodging",
       "housing",
       "holiday",
-      "location"
+      "location",
+      "store locations",
+      "chain stores",
+      "store openings",
+      "geocoding",
+      "address"
     ],
     "example_question": "Check flights or vehicles a nearby aircraft, transit vehicles, lodging or public housing.",
-    "provider_count": 9,
-    "operation_count": 14,
-    "task_count": 5,
+    "provider_count": 11,
+    "operation_count": 20,
+    "task_count": 10,
     "sample_providers": [
       "adsb-lol",
+      "all-the-places",
+      "census-geocoder",
       "citybikes",
-      "mbta",
-      "nagerdate",
-      "aviationweather"
+      "mbta"
     ]
   },
   {
@@ -575,12 +594,16 @@
       "security",
       "Docker",
       "model",
-      "AI"
+      "AI",
+      "WordPress",
+      "plugin",
+      "siem",
+      "software in use"
     ],
     "example_question": "Check a package version, vulnerability, repository or release.",
-    "provider_count": 23,
-    "operation_count": 34,
-    "task_count": 13,
+    "provider_count": 25,
+    "operation_count": 40,
+    "task_count": 17,
     "sample_providers": [
       "ct-logs",
       "cisa",

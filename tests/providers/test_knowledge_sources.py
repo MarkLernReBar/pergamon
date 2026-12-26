@@ -7,7 +7,7 @@ import pytest
 from conftest import call_adapter
 
 from pergamon.config import Settings
-from pergamon.errors import ResourceNotFound
+from pergamon.errors import ResourceNotFound, UpstreamError
 from pergamon.http import HttpGateway
 from pergamon.providers.knowledge_sources import (
     DOAJAdapter,
@@ -365,4 +365,47 @@ async def test_search_options_reject_out_of_range_and_extra_fields(settings) -> 
         await call_adapter(adapter, "works.search", {"query": "x", "page": 0})
     with pytest.raises(ValueError):
         await call_adapter(adapter, "works.search", {"query": "x", "unexpected": 1})
+    await http.close()
+
+
+@pytest.mark.parametrize(
+    ("adapter_type", "capability", "options", "wrap"),
+    [
+        (OpenAlexAdapter, "works.search", {"query": "a"}, lambda rows: {"results": rows}),
+        (NTRSAdapter, "citations.search", {"query": "a"}, lambda rows: {"results": rows}),
+        (DOAJAdapter, "articles.search", {"query": "a"}, lambda rows: {"results": rows}),
+        (
+            HALAdapter,
+            "publications.search",
+            {"query": "a"},
+            lambda rows: {"response": {"docs": rows}},
+        ),
+        (OpenReviewAdapter, "notes.search", {"term": "a"}, lambda rows: {"notes": rows}),
+    ],
+)
+async def test_changed_rows_raise_and_an_empty_list_stays_empty(
+    settings, adapter_type, capability, options, wrap
+) -> None:
+    http = _http(settings, lambda request: httpx.Response(200, json=wrap([{"name": "A"}])))
+    with pytest.raises(UpstreamError, match="not evidence"):
+        await call_adapter(adapter_type(http), capability, options)
+    await http.close()
+    http = _http(settings, lambda request: httpx.Response(200, json=wrap([])))
+    result = await call_adapter(adapter_type(http), capability, options)
+    await http.close()
+    assert result.data["count"] == 0
+
+
+@pytest.mark.parametrize(
+    ("adapter_type", "capability", "record_id"),
+    [
+        (OpenAlexAdapter, "works.get", "W12345"),
+        (NTRSAdapter, "citations.get", "1"),
+        (DOAJAdapter, "articles.get", "0" * 32),
+    ],
+)
+async def test_a_blank_record_raises(settings, adapter_type, capability, record_id) -> None:
+    http = _http(settings, lambda request: httpx.Response(200, json={"message": "busy"}))
+    with pytest.raises(UpstreamError, match="could not be read"):
+        await call_adapter(adapter_type(http), capability, {"id": record_id})
     await http.close()

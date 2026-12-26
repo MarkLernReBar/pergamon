@@ -296,7 +296,7 @@
  {"codes": {"332813": "Electroplating, Plating, Polishing, Anodizing, and Coloring", "332812": "Metal Coating, Engraving (except Jewelry and Silverware), and Allied Services to Manufacturers"}, "words": ["metal finishing", "plating", "anodizing"]},
  {"codes": {"326199": "All Other Plastics Product Manufacturing"}, "words": ["injection molding", "plastic injection molding", "plastic molding", "plastic part", "injection molder", "plastic molder", "blow molding"]},
  {"codes": {"326": "Plastics and Rubber Products Manufacturing"}, "words": ["plastics manufacturer", "plastics company"]},
- {"codes": {"337110": "Wood Kitchen Cabinet and Countertop Manufacturing"}, "words": ["cabinet", "cabinetmaker", "cabinet shop"]},
+ {"codes": {"337110": "Wood Kitchen Cabinet and Countertop Manufacturing"}, "words": ["cabinet", "cabinetmaker", "cabinet maker", "cabinet shop"]},
  {"codes": {"337": "Furniture and Related Product Manufacturing"}, "words": ["furniture maker"]},
  {"codes": {"323111": "Commercial Printing (except Screen and Books)", "323113": "Commercial Screen Printing"}, "words": ["printer", "printing", "print shop", "printing company"]},
  {"codes": {"323113": "Commercial Screen Printing"}, "words": ["screen printing", "t shirt printing", "screen printer", "embroidery", "t shirt", "custom apparel", "silk screen", "silkscreen", "custom t shirt shop", "screen print shop"]},

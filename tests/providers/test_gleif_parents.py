@@ -498,3 +498,13 @@ def test_ambiguous_workflow_name_does_not_follow_a_parent(settings):
     assert result["status"] == "partial" and len(result["rows"]) == 2
     assert all(row["fields"]["title"]["confidence"] == "candidate" for row in result["rows"])
     assert seen == [BASE]
+
+
+@pytest.mark.parametrize(
+    "relationships", [None, {}, {"direct-parent": {"link": {}}, "ultimate-parent": {"link": {}}}]
+)
+async def test_changed_relationships_are_not_reported_as_no_parent(settings, relationships) -> None:
+    record = _record(CHILD, "QUIET LLC")
+    record["data"]["relationships"] = relationships  # type: ignore[index]
+    with pytest.raises(UpstreamError):
+        await _run(settings, {f"{BASE}/{CHILD}": _json(record)})

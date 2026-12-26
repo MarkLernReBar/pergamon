@@ -93,7 +93,9 @@ async def search(settings, rows, options: dict[str, object], **served: object):
 
 
 async def test_oregon_over_300_beds_sends_documented_filter_sort_and_page(settings) -> None:
-    result, seen = await search(settings, LARGE, {"state": "or", "min_beds": 300, "limit": 5})
+    result, seen = await search(
+        settings, LARGE, {"state": "or", "min_beds": 300, "limit": 5, "bed_measure": "total"}
+    )
 
     stats, data = seen
     assert stats.url.host == "data.cms.gov"
@@ -135,7 +137,9 @@ async def test_oregon_over_300_beds_sends_documented_filter_sort_and_page(settin
 
 
 async def test_each_report_is_one_self_contained_organization(settings) -> None:
-    result, _ = await search(settings, LARGE, {"state": "OR", "min_beds": 300})
+    result, _ = await search(
+        settings, LARGE, {"state": "OR", "min_beds": 300, "bed_measure": "total"}
+    )
 
     organization = result.primitives[0]
     assert isinstance(organization, Organization)
@@ -152,13 +156,19 @@ async def test_each_report_is_one_self_contained_organization(settings) -> None:
 async def test_follow_up_page_uses_offset_and_reports_the_next_cursor(settings) -> None:
     rows = LARGE[:2]
     first, seen = await search(
-        settings, rows, {"state": "OR", "min_beds": 300, "limit": 2}, found=3
+        settings,
+        rows,
+        {"state": "OR", "min_beds": 300, "bed_measure": "total", "limit": 2},
+        found=3,
     )
     assert first.page is not None and first.page.next_cursor == "2" and first.page.total == 3
     assert dict(seen[1].url.params)["offset"] == "0"
 
     last, seen = await search(
-        settings, LARGE[2:], {"state": "OR", "min_beds": 300, "limit": 2, "offset": 2}, found=3
+        settings,
+        LARGE[2:],
+        {"state": "OR", "min_beds": 300, "bed_measure": "total", "limit": 2, "offset": 2},
+        found=3,
     )
     assert dict(seen[1].url.params)["offset"] == "2"
     assert [r["ccn"] for r in last.data["records"]] == ["380004"]
@@ -213,6 +223,22 @@ async def test_bed_measure_and_report_year_select_column_and_dataset(settings) -
     assert "A newer release (2024) exists" in result.data["limitations"]
 
 
+async def test_a_named_hospital_with_most_beds_in_a_nursing_home(settings) -> None:
+    row = report("900009", "380077", "EXAMPLE-LAKE HOSPITAL", "340", hospital="8")
+    result, seen = await search(settings, [row], {"state": "Oregon", "name": "Example-Lake"})
+
+    params = dict(seen[1].url.params)
+    assert [params[f"filter[c{n}][condition][value]"] for n in (1, 2)] == ["EXAMPLE", "LAKE"]
+    assert params["filter[c1][condition][operator]"] == "CONTAINS"
+    record = result.data["records"][0]
+    assert (record["beds"], record["beds_total"], record["beds_outside_hospital"]) == (8, 340, 332)
+    assert "outside the hospital itself" in record["bed_note"]
+    assert "cms-provider-metrics" in result.data["limitations"]
+
+    with pytest.raises(UpstreamError, match="name filter"):
+        await search(settings, LARGE, {"state": "OR", "name": "lake"})
+
+
 async def test_no_matching_reports_is_an_empty_result_not_an_error(settings) -> None:
     result, _ = await search(settings, [], {"state": "VT", "min_beds": 5000})
     assert result.data["records"] == [] and result.data["total"] == 0
@@ -222,7 +248,8 @@ async def test_no_matching_reports_is_an_empty_result_not_an_error(settings) -> 
 @pytest.mark.parametrize(
     "options",
     [
-        {"state": "Oregon"},
+        {"state": "Oregonia"},
+        {"state": "OR", "name": "St. A"},
         {"state": "OR", "min_beds": 0},
         {"state": "OR", "report_year": 2019},
         {"state": "OR", "bed_measure": "licensed"},

@@ -25,7 +25,7 @@ from pergamon.primitive_utils import (
 )
 from pergamon.primitives import Entity, Event, Observation, Place, Primitive
 from pergamon.providers.base import EmptyOptions, SourceAdapter
-from pergamon.providers.utils import as_object
+from pergamon.providers.utils import as_object, named_rows, unread_note
 
 PHOTON_HOSTS = ("photon.komoot.io",)
 ZIPPOPOTAM_HOSTS = ("api.zippopotam.us",)
@@ -159,9 +159,15 @@ class PhotonAdapter(SourceAdapter):
         features = as_list(body.get("features"))
         if features is None:
             raise UpstreamError("Photon response has no features array")
-        records = [record for record in map(_photon_record, features) if record is not None]
+        records, note = named_rows(
+            [record for record in map(_photon_record, features) if record is not None],
+            len(features),
+            "name",
+            "osm_id",
+            context="Photon",
+        )
         return AdapterResult(
-            data={"query": query, "places": records, "count": len(records)},
+            data={"query": query, "places": records, "count": len(records), **note},
             source_urls=[url],
             upstream_status=status,
             primitives=_photon_primitives(records),
@@ -325,12 +331,14 @@ class ZippopotamAdapter(SourceAdapter):
             }
             for place in (as_dict(place) or {} for place in places)
         ]
+        records, note = named_rows(records, len(places), "place_name", context="Zippopotam")
         data: dict[str, JsonValue] = {
             "country": text_value(body.get("country")),
             "country_code": text_value(body.get("country abbreviation")),
             "postal_code": text_value(body.get("post code")),
             "places": cast(JsonValue, records),
             "count": len(records),
+            **note,
         }
         return AdapterResult(
             data=data,
@@ -361,6 +369,7 @@ class ZippopotamAdapter(SourceAdapter):
             }
             for place in (as_dict(place) or {} for place in places)
         ]
+        records, note = named_rows(records, len(places), "postal_code", context="Zippopotam")
         return AdapterResult(
             data={
                 "country": text_value(body.get("country")),
@@ -369,6 +378,7 @@ class ZippopotamAdapter(SourceAdapter):
                 "city": text_value(body.get("place name")),
                 "postal_codes": cast(JsonValue, records),
                 "count": len(records),
+                **note,
             },
             source_urls=[url],
             primitives=_postal_primitives(records, str(options.country.upper())),
@@ -500,7 +510,13 @@ class EonetAdapter(SourceAdapter):
         events = as_list(body.get("events"))
         if events is None:
             raise UpstreamError("EONET response has no events array")
-        records = [record for record in map(_eonet_event, events) if record is not None]
+        records, note = named_rows(
+            [record for record in map(_eonet_event, events) if record is not None],
+            len(events),
+            "id",
+            "title",
+            context="EONET",
+        )
         return AdapterResult(
             data={
                 "filters": {
@@ -511,6 +527,7 @@ class EonetAdapter(SourceAdapter):
                 },
                 "events": records,
                 "count": len(records),
+                **note,
             },
             source_urls=[result.url],
             primitives=_eonet_primitives(records),
@@ -537,7 +554,11 @@ class EonetAdapter(SourceAdapter):
             if category.get("id") or category.get("title")
         ]
         return AdapterResult(
-            data={"categories": records, "count": len(records)},
+            data={
+                "categories": records,
+                "count": len(records),
+                **unread_note(len(categories) - len(records), len(categories), context="EONET"),
+            },
             primitives=[
                 Entity(
                     id=primitive_id(self.provider_id, "category", r["id"] or r["title"]),
@@ -746,15 +767,18 @@ class NoaaCoopsAdapter(SourceAdapter):
         if stations is None:
             raise UpstreamError("CO-OPS response has no stations array")
         records: list[dict[str, JsonValue]] = []
+        skipped = 0
         for value in stations:
             station = as_dict(value)
             if station is None:
+                skipped += 1
                 continue
             station_id = text_value(station.get("id"))
             name = text_value(station.get("name"))
             latitude = number_value(station.get("lat"))
             longitude = number_value(station.get("lng"))
             if station_id is None or name is None:
+                skipped += 1
                 continue
             if options.name_contains and options.name_contains.lower() not in name.lower():
                 continue
@@ -790,6 +814,7 @@ class NoaaCoopsAdapter(SourceAdapter):
                 "station_type": options.station_type,
                 "stations": records,
                 "count": len(records),
+                **unread_note(skipped, len(stations), context="the station list"),
             },
             source_urls=[result.url],
             primitives=[
@@ -842,9 +867,16 @@ class NoaaCoopsAdapter(SourceAdapter):
         if rows is None:
             error = as_dict(body.get("error"))
             message = text_value((error or {}).get("message")) or "no data array"
+            if message.startswith("No data was found"):
+                raise ResourceNotFound(f"NOAA CO-OPS: {message}")
             raise UpstreamError(f"NOAA CO-OPS returned no observations: {message}")
         metadata = as_dict(body.get("metadata")) or {}
-        records = [record for record in map(_coops_row, rows) if record is not None]
+        records, note = named_rows(
+            [record for record in map(_coops_row, rows) if record is not None],
+            len(rows),
+            "time",
+            context="the station readings",
+        )
         available = len(records)
         records = records[: options.limit]
         station: dict[str, JsonValue] = {
@@ -866,6 +898,7 @@ class NoaaCoopsAdapter(SourceAdapter):
                 "count": len(records),
                 "available": available,
                 "truncated": available > len(records),
+                **note,
             },
             source_urls=[result.url],
             primitives=_coops_observations(
@@ -1010,12 +1043,14 @@ class UsgsWaterAdapter(SourceAdapter):
         if features is None:
             raise UpstreamError("USGS response has no features array")
         nearby: list[tuple[float, dict[str, JsonValue]]] = []
+        read = 0
         for record in map(_usgs_site, features):
             if record is None:
                 continue
             lat, lon = number_value(record["latitude"]), number_value(record["longitude"])
             if lat is None or lon is None:
                 continue
+            read += 1
             distance = _haversine_km(options.latitude, options.longitude, lat, lon)
             if distance <= options.radius_km:
                 record["distance_km"] = round(distance, 3)
@@ -1029,6 +1064,7 @@ class UsgsWaterAdapter(SourceAdapter):
                 "count": len(records),
                 "radius_km": options.radius_km,
                 "screened": len(features),
+                **unread_note(len(features) - read, len(features), context="USGS sites"),
                 "limitations": (
                     "Distances are great-circle estimates. Only sites with coordinates on "
                     "the first publisher page are considered, sorted by distance."
@@ -1076,6 +1112,7 @@ class UsgsWaterAdapter(SourceAdapter):
         if features is None:
             raise UpstreamError("USGS response has no features array")
         records = [record for record in map(_usgs_reading, features) if record is not None]
+        note = unread_note(len(features) - len(records), len(features), context="USGS readings")
         records = records[: options.limit]
         return AdapterResult(
             data={
@@ -1083,6 +1120,7 @@ class UsgsWaterAdapter(SourceAdapter):
                 "parameter_code": options.parameter_code,
                 "readings": records,
                 "count": len(records),
+                **note,
             },
             source_urls=[result.url],
             primitives=[

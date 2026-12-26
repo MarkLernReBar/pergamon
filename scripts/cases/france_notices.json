@@ -1,0 +1,4 @@
+[
+  {"provider": "france-bodacc", "capability": "notices.search", "options": {"events": "sold", "trade": "restaurant", "town": "Lyon", "since": "2026-01-01", "companies_only": true, "limit": 2}},
+  {"provider": "france-bodacc", "capability": "companies.get", "options": {"siren": "552049447", "limit": 3}}
+]

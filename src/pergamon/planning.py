@@ -8,6 +8,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, StrictBool, ValidationError
 
 from pergamon.alternatives import Alternative, alternative_name, requested_alternative
+from pergamon.contracts import NotCoveredMatch
 from pergamon.errors import InvalidOptions, PergamonError, ProviderNotConfigured
 from pergamon.handoff import (
     _ALTERNATIVES_SKILL,
@@ -94,6 +95,11 @@ def _with_handoff(plan: TaskPlan) -> TaskPlan:
             skill = _PROVIDER_SKILLS.get(provider)
         plan.handoff = for_calls(plan.calls, skill=skill)
     return plan
+
+
+def _no_source(gap: NotCoveredMatch) -> str:
+    near = f" Near it: {', '.join(gap.instead)}. {gap.help}" if gap.instead else ""
+    return f"No source here holds this fact ({gap.fact}). Who has it: {gap.source}.{near}"
 
 
 def build_plan(
@@ -476,6 +482,7 @@ def prepare(registry: ProviderRegistry, request: PlanRequest) -> TaskPlan:
     postal_weather = False
     proposed = _reference(task)
     direct = bool(proposed)
+    gaps: list[NotCoveredMatch] = []
     if exact_id := registry.exact_capability(task):
         proposed = [
             RecordCall(provider=exact_id[0], capability=exact_id[1], options=request.inputs)
@@ -490,9 +497,10 @@ def prepare(registry: ProviderRegistry, request: PlanRequest) -> TaskPlan:
             task, limit=limit, facts=not request.as_question
         )
         exact = [m for m in matches if task.lower() in {f"{m[0]}:{m[1]}", f"{m[0]}.{m[1]}"}]
+        gaps = [] if exact else registry.not_covered(task)
         proposed = [
             RecordCall(provider=m[0], capability=m[1], options=request.inputs)
-            for m in (exact if ":" in task else exact or matches)
+            for m in (exact if ":" in task else exact or ([] if gaps else matches))
         ]
         if (
             not exact
@@ -527,7 +535,8 @@ def prepare(registry: ProviderRegistry, request: PlanRequest) -> TaskPlan:
             route="unmatched",
             candidates=[],
             calls=[],
-            guidance=("No match. Describe the data needed or use provider:capability."),
+            guidance=" ".join(_no_source(gap) for gap in gaps)
+            or "No match. Describe the data needed or use provider:capability.",
         )
     checked = [_check(registry, call) for call in proposed]
     if direct and request.inputs:

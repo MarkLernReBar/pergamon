@@ -268,7 +268,7 @@ def render(data: dict[str, Any]) -> str:
     ]
     for gap, label in gaps.items():
         names = [row["name"] for row in sources if gap in row["closes"]]
-        lines.append(f"| {label} | {'; '.join(names) or 'No free source found'} |")
+        lines.append(f"| {label} | {'; '.join(names) or 'None in this list'} |")
     for tier, (title, note) in TIERS.items():
         rows = [row for row in sources if row["tier"] == tier]
         lines += [

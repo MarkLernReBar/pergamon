@@ -10,6 +10,7 @@ import pytest
 from pergamon.cache import MemoryCache
 from pergamon.config import Settings
 from pergamon.contracts import ExecuteRequest
+from pergamon.errors import UpstreamError
 from pergamon.gateway import Gateway
 from pergamon.http import HttpGateway
 from pergamon.probe import plan_probe, run_probe
@@ -288,3 +289,185 @@ async def test_a_domain_without_dmarc_still_returns_its_software() -> None:
         assert [t["vendor"] for t in result.data["technologies"]] == ["HubSpot"]
     finally:
         await http.close()
+
+
+async def _look_up_ip(whois: list[object], peering: httpx.Response) -> dict[str, object]:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if "peeringdb.com" in request.url.host:
+            return peering
+        if "whois" in request.url.path:
+            return httpx.Response(200, json={"data": {"records": whois}})
+        if "reverse-dns-ip" in request.url.path:
+            return httpx.Response(200, json={"data": {"result": []}})
+        return httpx.Response(200, json={"data": {"asns": ["64500"], "prefix": "17.0.0.0/8"}})
+
+    http = HttpGateway(Settings(), transport=httpx.MockTransport(handler), resolve_dns=False)
+    try:
+        result = await IpCompanyAdapter(http).execute(
+            "ip.lookup", IpLookupInput(ip="17.253.144.10"), request_id="test"
+        )
+    finally:
+        await http.close()
+    assert isinstance(result.data, dict)
+    return result.data
+
+
+async def test_ip_lookup_tells_unreadable_sources_from_no_owner() -> None:
+    none = httpx.Response(200, json={"data": []})
+    assert (await _look_up_ip([], none))["organization"] is None
+    with pytest.raises(UpstreamError, match="WHOIS"):
+        await _look_up_ip([[{"name": "OrgName", "text": "Example"}]], none)
+    page = httpx.Response(200, html="<html>Please wait</html>")
+    with pytest.raises(UpstreamError, match="PeeringDB"):
+        await _look_up_ip([], page)
+    named = await _look_up_ip([[{"key": "OrgName", "value": "Example Inc"}]], page)
+    assert named["organization"] == "Example Inc"
+    assert "PeeringDB could not be read" in str(named["note"])
+
+
+async def _read(provider: str, capability: str, options: dict, handler):
+    gateway, http = _build_gateway(httpx.MockTransport(handler))
+    try:
+        return await gateway.execute(
+            ExecuteRequest(provider=provider, capability=capability, options=options),
+            request_id="test",
+        )
+    finally:
+        await http.close()
+
+
+def _page(text: str):
+    return lambda request: httpx.Response(200, text=text)
+
+
+DNS = ("dns-tech", "records.inspect", {"domain": "example.com"})
+CERTIFICATES = ("ct-logs", "subdomains.search", {"domain": "example.com"})
+STACK = ("web-tech", "stack.detect", {"domain": "example.com"})
+TRUST = ("trust-center", "subprocessors.inspect", {"domain": "example.com"})
+BOARD = ("ats-intel", "board.analyze", {"provider": "greenhouse", "board": "example"})
+
+
+@pytest.mark.parametrize(
+    "payload", [{"Status": 2}, {"error": "busy"}, {"Status": 0, "Answer": [{"value": "x"}]}]
+)
+async def test_an_unread_dns_answer_is_not_a_domain_without_tools(payload) -> None:
+    with pytest.raises(UpstreamError, match="could not be read"):
+        await _read(*DNS, lambda request: httpx.Response(200, json=payload))
+
+
+async def test_dns_without_known_tools_stays_empty_and_partial_reads_are_noted() -> None:
+    empty = await _read(*DNS, lambda request: httpx.Response(200, json={"Status": 0}))
+    assert empty.data["technologies"] == [] and "note" not in empty.data
+
+    def partial(request: httpx.Request) -> httpx.Response:
+        if request.url.params["type"] == "MX":
+            return httpx.Response(200, json={"Answer": [{"data": "1 aspmx.l.google.com."}]})
+        return httpx.Response(200, json={"Status": 2})
+
+    result = await _read(*DNS, partial)
+    assert result.data["technology_count"] == 1
+    assert "TXT, NS, DMARC records" in result.data["note"]
+
+
+async def test_certificates_without_host_names_are_not_an_empty_log() -> None:
+    with pytest.raises(UpstreamError, match="not evidence"):
+        await _read(*CERTIFICATES, lambda r: httpx.Response(200, json=[{"common": "a"}]))
+    with pytest.raises(UpstreamError):
+        await _read(*CERTIFICATES, _page("<html>Sorry, something went wrong</html>"))
+    empty = await _read(*CERTIFICATES, lambda request: httpx.Response(200, json=[]))
+    assert empty.data["total_unique_subdomains"] == 0 and "note" not in empty.data
+    rows = [{"common": "a"}, {"name_value": "app.example.com"}]
+    partial = await _read(*CERTIFICATES, lambda request: httpx.Response(200, json=rows))
+    assert partial.data["returned_count"] == 1 and partial.data["note"].startswith("1 cert")
+
+
+@pytest.mark.parametrize(
+    "html",
+    [
+        "",
+        "<html><head><title>Example</title></head><body><div id='root'></div></body></html>",
+        "<html><noscript>Turn on JavaScript</noscript></html>",
+        "<html><title>Just a moment...</title><body>Checking</body></html>",
+        "<html><body>Access denied</body></html>",
+    ],
+)
+async def test_an_unreadable_homepage_is_not_one_without_tools(html) -> None:
+    with pytest.raises(UpstreamError, match="not evidence"):
+        await _read(*STACK, _page(html))
+
+
+async def test_a_homepage_without_known_tools_stays_empty() -> None:
+    page = "<html><title>Blocked Drains Ltd</title><body><p>We fix drains.</p></body></html>"
+    plain = await _read(*STACK, _page(page))
+    assert plain.data["technologies"] == [] and "note" not in plain.data
+    shell = await _read(*STACK, _page('<script src="https://js.stripe.com/v3/"></script>'))
+    assert shell.data["technology_count"] == 1 and "no readable text" in shell.data["note"]
+
+
+@pytest.mark.parametrize(
+    ("status", "text"),
+    [
+        (403, "Forbidden"),
+        (200, "<title>Just a moment...</title><body>Checking your browser</body>"),
+        (200, "<title>Trust Center</title><div id='root'></div>"),
+        (200, "<title>Sign in</title><p>Sign in to continue to the portal.</p>"),
+    ],
+)
+async def test_a_blocked_subprocessor_page_is_not_a_missing_one(status, text) -> None:
+    with pytest.raises(UpstreamError, match="not evidence"):
+        await _read(*TRUST, lambda request: httpx.Response(status, text=text))
+
+
+LOST = (200, "<title>Oops</title><p>We can't find the page you asked for.</p>")
+
+
+async def test_missing_subprocessor_pages_stay_not_found() -> None:
+    for status, text in ((404, ""), (200, "<title>Page not found</title><p>Sorry.</p>"), LOST):
+        result = await _read(
+            *TRUST, lambda r, status=status, text=text: httpx.Response(status, text=text)
+        )
+        assert result.data["found_page"] is False and result.data["subprocessors"] == []
+
+    def to_homepage(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "trust.example.com":
+            return httpx.Response(404)
+        if request.url.path == "/":
+            return httpx.Response(200, text="<p>Welcome</p>")
+        return httpx.Response(302, headers={"location": "/"})
+
+    assert (await _read(*TRUST, to_homepage)).data["found_page"] is False
+    named = await _read(*TRUST, _page("<h1>Subprocessors</h1><p>Example Hosting GmbH</p>"))
+    assert named.data["found_page"] is True and "may name others" in named.data["note"].lower()
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"jobs": [{"name": "Data Engineer", "content": "Snowflake", "departments": []}]},
+        {"jobs": [{"title": "Data Engineer", "body": "Snowflake", "departments": []}]},
+    ],
+)
+async def test_unread_job_text_is_not_a_board_without_tools(payload) -> None:
+    with pytest.raises(UpstreamError):
+        await _read(*BOARD, lambda request: httpx.Response(200, json={"error": "busy"}))
+    with pytest.raises(UpstreamError, match="not evidence"):
+        await _read(*BOARD, lambda request: httpx.Response(200, json=payload))
+
+
+async def test_boards_without_jobs_or_known_tools_stay_empty() -> None:
+    async def board(*jobs: dict):
+        rows = [{"departments": []} | job for job in jobs]
+        return (await _read(*BOARD, lambda r: httpx.Response(200, json={"jobs": rows}))).data
+
+    none_open = await board()
+    assert none_open["jobs_analyzed"] == 0 and "no open jobs" in none_open["note"]
+    clerk = {"title": "Clerk", "content": "<p>File papers.</p>"}
+    no_tools = await board(clerk)
+    assert no_tools["technologies"] == [] and "note" not in no_tools
+    # A blank description is the employer's own, not a changed answer.
+    blank = await board({"title": "Snowflake Engineer", "content": ""})
+    assert blank["technology_count"] == 1 and "1 jobs had no description" in blank["note"]
+    partial = await board(clerk, {"title": "Cook"}, {"content": "Snowflake"})
+    assert partial["jobs_analyzed"] == 2
+    assert "1 jobs had no title" in partial["note"]
+    assert "1 jobs had no description" in partial["note"]

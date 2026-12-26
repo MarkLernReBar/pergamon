@@ -13,6 +13,7 @@ from urllib.parse import quote
 
 from pydantic import JsonValue
 
+from pergamon.errors import UpstreamError
 from pergamon.primitive_utils import (
     as_dict,
     as_list,
@@ -106,21 +107,26 @@ def document_media_type(url: str) -> str | None:
     return _MEDIA_TYPES.get(f".{extension.lower()}")
 
 
-def older_submission_files(payload: dict[str, JsonValue]) -> list[dict[str, JsonValue]]:
-    """Return the upstream descriptors of the paged older-filing files."""
+def older_submission_files(payload: dict[str, JsonValue]) -> list[JsonValue] | None:
+    """Return the upstream list of paged older-filing files, or None when it is missing."""
     filings = as_dict(payload.get("filings")) or {}
-    entries = (as_dict(item) for item in as_list(filings.get("files")) or [])
-    return [entry for entry in entries if entry]
+    return as_list(filings.get("files"))
 
 
-def older_filing_count(payload: dict[str, JsonValue]) -> int:
-    return sum(
-        int_value(entry.get("filingCount")) or 0 for entry in older_submission_files(payload)
-    )
+def older_filing_count(payload: dict[str, JsonValue]) -> int | None:
+    """Older filings SEC counts, or None when the feed does not say."""
+    files = older_submission_files(payload)
+    if files is None:
+        return None
+    counts = [int_value((as_dict(entry) or {}).get("filingCount")) for entry in files]
+    known = [count for count in counts if count is not None]
+    return sum(known) if len(known) == len(counts) else None
 
 
-def older_filings_available(payload: dict[str, JsonValue]) -> bool:
-    return bool(older_submission_files(payload))
+def older_filings_available(payload: dict[str, JsonValue]) -> bool | None:
+    """Whether SEC lists older files, or None when the feed does not say."""
+    files = older_submission_files(payload)
+    return None if files is None else bool(files)
 
 
 def _column_value(recent: dict[str, JsonValue], column: str, index: int) -> JsonValue | None:
@@ -158,17 +164,23 @@ def _sort_key(row: dict[str, JsonValue]) -> tuple[str, str, str]:
 
 def recent_filing_rows(
     payload: dict[str, JsonValue], *, cik: str, entity_name: str | None = None
-) -> list[dict[str, JsonValue]]:
-    """Build one row per recent filing, newest first.
+) -> tuple[list[dict[str, JsonValue]], int]:
+    """Build one row per recent filing, newest first, and count the ones skipped.
 
     Rows without an accession number are skipped: they have no stable identity
     and no archive URL. Missing or short columns are tolerated; a filing with a
-    missing form or date is still returned with that field absent.
+    missing form or date is still returned with that field absent. A feed without
+    the accession number column is unreadable, not empty.
     """
     filings = as_dict(payload.get("filings")) or {}
     recent = as_dict(filings.get("recent")) or {}
     resolved_name = entity_name or _text(payload.get("name")) or "SEC registrant"
-    accessions = as_list(recent.get("accessionNumber")) or []
+    accessions = as_list(recent.get("accessionNumber"))
+    if accessions is None:
+        raise UpstreamError(
+            "SEC submissions have no accessionNumber column. The answer could not be read, so it "
+            "is not evidence that nothing was filed"
+        )
     rows: list[dict[str, JsonValue]] = []
     for index, accession_value in enumerate(accessions):
         accession_number = _text(accession_value)
@@ -193,8 +205,12 @@ def recent_filing_rows(
         row["primary_document_url"] = filing_document_url(cik, accession_number, primary_document)
         row["filing_index_url"] = filing_index_url(cik, accession_number)
         rows.append(row)
+    if accessions and not rows:
+        raise UpstreamError(
+            "SEC filings could not be read, so this is not evidence that nothing was filed"
+        )
     rows.sort(key=_sort_key, reverse=True)
-    return rows
+    return rows, len(accessions) - len(rows)
 
 
 def filing_primitive(

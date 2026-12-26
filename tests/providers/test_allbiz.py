@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import httpx
@@ -120,7 +121,7 @@ async def test_allbiz_fails_honestly_on_challenge_and_changed_layout(settings) -
 
     http = HttpGateway(settings, transport=httpx.MockTransport(changed_search), resolve_dns=False)
     adapter = AllBizAdapter(http)
-    with pytest.raises(UpstreamError, match="search layout changed"):
+    with pytest.raises(UpstreamError, match="not evidence"):
         await adapter.execute(
             "businesses.search", AllBizSearchOptions(query="Stripe"), request_id="test"
         )
@@ -165,3 +166,78 @@ def test_allbiz_rejects_arbitrary_profile_urls() -> None:
         AllBizProfileOptions(url="https://example.com/business/foo")
     with pytest.raises(ValueError):
         AllBizProfileOptions(url="https://www.allbiz.com/business/foo?foo=bar")
+
+
+async def _read(settings, capability, options, page: str):
+    http = HttpGateway(
+        settings,
+        transport=httpx.MockTransport(lambda request: httpx.Response(200, text=page)),
+        resolve_dns=False,
+    )
+    try:
+        return await AllBizAdapter(http).execute(capability, options, request_id="test")
+    finally:
+        await http.close()
+
+
+SEARCH = ("businesses.search", AllBizSearchOptions(query="Example Cafe"))
+BAND = '<div class="search-module__x__countBand">{}</div>'
+ROW = '<li class="search-module__x__resultRow">{}</li>'
+NAME = (
+    '<a class="search-module__x__bizName" '
+    'href="https://www.allbiz.com/business/example-cafe_1">Example Cafe</a>'
+)
+
+
+@pytest.mark.parametrize(
+    "page",
+    [
+        "<html><body>Sign in to continue</body></html>",
+        BAND.format("12 Results") + "<section>Example Cafe</section>",
+        BAND.format("12 Results") + ROW.format("Example Cafe"),
+        "<p>No results found</p>" + NAME,
+    ],
+)
+async def test_an_unreadable_search_page_is_not_an_empty_result(settings, page) -> None:
+    with pytest.raises(UpstreamError, match="not evidence"):
+        await _read(settings, *SEARCH, page)
+
+
+@pytest.mark.parametrize(
+    "page",
+    [BAND.format("No results"), BAND.format("0 Results"), "<p>No results found for Example</p>"],
+)
+async def test_a_stated_empty_search_stays_empty(settings, page) -> None:
+    result = await _read(settings, *SEARCH, page)
+    assert result.data["businesses"] == [] and not result.data["total"]
+
+
+async def test_skipped_listings_are_counted(settings) -> None:
+    page = BAND.format("2 Results") + ROW.format(NAME) + ROW.format("Example")
+    result = await _read(settings, *SEARCH, page)
+    assert result.data["count"] == 1 and result.data["note"].startswith("1 listings")
+
+
+@pytest.mark.parametrize(
+    ("contacts", "note"),
+    [
+        ({"contacts": []}, None),
+        ({"contacts": None}, None),
+        ({}, "not evidence"),
+        ({"contacts": "$L12"}, "not evidence"),
+        ({"contacts": [{"label": "Lee"}]}, "1 listed contacts"),
+    ],
+)
+async def test_a_contact_list_that_cannot_be_read_is_not_empty(settings, contacts, note) -> None:
+    text = json.dumps(
+        {"business": {"name": "Example Cafe", "urlAllBiz": "example-cafe_1", **contacts}},
+        separators=(",", ":"),
+    )
+    result = await _read(
+        settings,
+        "profiles.get",
+        AllBizProfileOptions(url="https://www.allbiz.com/business/example-cafe_1"),
+        f"<script>self.__next_f.push([1,{json.dumps(text)}])</script>",
+    )
+    assert result.data["contacts"] == []
+    assert note in result.data["note"] if note else "note" not in result.data

@@ -275,20 +275,40 @@ class FDICAdapter(SourceAdapter):
             attributes=dict(record),
         )
 
-    def _rows(self, result: HttpResult, *, context: str) -> tuple[list[dict[str, JsonValue]], int]:
+    def _rows(
+        self, result: HttpResult, *, context: str, needs: tuple[str, ...], offset: int = 0
+    ) -> tuple[list[dict[str, JsonValue]], int, dict[str, JsonValue]]:
+        """Readable rows, the publisher's total and a note when some rows were skipped.
+
+        No rows is an empty result only when FDIC's own total agrees.
+        """
         payload = as_object(result.json(), context=context)
-        if not isinstance(payload.get("data"), list):
-            raise UpstreamError(f"{context} layout changed: missing data list")
         meta = as_dict(payload.get("meta")) or {}
-        raw_rows = as_list(payload.get("data")) or []
+        total = optional_int(meta.get("total"))
+        raw_rows = as_list(payload.get("data"))
+        if total is None or total < 0 or raw_rows is None:
+            raise UpstreamError(
+                f"{context} response has no usable total or data. The answer could not be read, "
+                "so it is not evidence that nothing exists"
+            )
+        if not raw_rows and offset < total:
+            raise UpstreamError(
+                f"{context} response lists no rows but gives a total of {total}, so it is not "
+                "evidence that nothing exists"
+            )
         rows: list[dict[str, JsonValue]] = []
         for entry in raw_rows:
             row = as_dict(entry)
             inner = as_dict(row.get("data")) if row else None
-            if inner:
+            if inner and all(string_value(inner.get(field)) for field in needs):
                 rows.append(inner)
-        total = optional_int(meta.get("total")) or len(rows)
-        return rows, total
+        if raw_rows and not rows:
+            raise UpstreamError(
+                f"{context} rows could not be read, so this is not evidence that nothing exists"
+            )
+        skipped = len(raw_rows) - len(rows)
+        note = f"{skipped} of {len(raw_rows)} rows could not be read and were left out."
+        return rows, total, {"note": note} if skipped else {}
 
     async def _search_institutions(self, options: FDICInstitutionSearchOptions) -> AdapterResult:
         filters: list[str] = []
@@ -307,7 +327,9 @@ class FDICAdapter(SourceAdapter):
         if options.name:
             params["search"] = f'NAME:"{options.name}"'
         result = await self._get("institutions", params)
-        rows, total = self._rows(result, context="FDIC institutions")
+        rows, total, note = self._rows(
+            result, context="FDIC institutions", needs=("CERT", "NAME"), offset=options.offset
+        )
         institutions = [self._institution(row) for row in rows]
         return AdapterResult(
             data={
@@ -315,6 +337,7 @@ class FDICAdapter(SourceAdapter):
                 "count": len(institutions),
                 "total": total,
                 "asset_units": "thousand_usd",
+                **note,
             },
             source_urls=[result.source_url()],
             upstream_status=result.status_code,
@@ -340,7 +363,7 @@ class FDICAdapter(SourceAdapter):
                 "format": "json",
             },
         )
-        rows, _ = self._rows(result, context="FDIC institution")
+        rows, _, _ = self._rows(result, context="FDIC institution", needs=("CERT", "NAME"))
         if not rows:
             raise ResourceNotFound(f"No FDIC institution for CERT {options.cert}")
         return AdapterResult(
@@ -365,7 +388,7 @@ class FDICAdapter(SourceAdapter):
                 "format": "json",
             },
         )
-        rows, _ = self._rows(result, context="FDIC financials")
+        rows, _, _ = self._rows(result, context="FDIC financials", needs=("CERT",))
         if not rows:
             raise ResourceNotFound(
                 "No FDIC financial record for CERT "
@@ -413,6 +436,11 @@ class FDICAdapter(SourceAdapter):
             )
             if (amount := number_value(financials[metric + "_thousand_usd"])) is not None
         ]
+        if not primitives:
+            raise UpstreamError(
+                "FDIC financials response has a record but no readable amount, so it is not "
+                "evidence that nothing was reported"
+            )
         return AdapterResult(
             data={
                 "financials": financials,
@@ -435,7 +463,9 @@ class FDICAdapter(SourceAdapter):
                 "format": "json",
             },
         )
-        rows, total = self._rows(result, context="FDIC locations")
+        rows, total, note = self._rows(
+            result, context="FDIC locations", needs=("CERT", "NAME"), offset=options.offset
+        )
         locations = [
             {
                 "office_id": text_value(row.get("ID")),
@@ -452,7 +482,7 @@ class FDICAdapter(SourceAdapter):
             for row in rows
         ]
         return AdapterResult(
-            data={"locations": locations, "count": len(locations), "total": total},
+            data={"locations": locations, "count": len(locations), "total": total, **note},
             primitives=[
                 Place(
                     id=primitive_id(self.provider_id, "location", options.cert, office)

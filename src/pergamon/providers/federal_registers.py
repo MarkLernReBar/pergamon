@@ -1070,6 +1070,17 @@ class ContractorSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
         return self
 
 
+def _sam_rows(payload: Row, key: str, before: int) -> tuple[int, list[JsonValue]]:
+    """SAM.gov states its total. No total, or a total with no rows, is not an empty answer."""
+    total, rows = _whole(payload.get("totalRecords")), _list(payload.get(key))
+    if total is None or (not rows and before < total):
+        raise UpstreamError(
+            "SAM.gov sent an answer that could not be read, so it is not evidence that nothing "
+            "matches"
+        )
+    return total, rows
+
+
 class SamGovAdapter(SourceAdapter):
     provider_id = "sam-gov"
 
@@ -1183,10 +1194,10 @@ class SamGovAdapter(SourceAdapter):
         if options.set_aside:
             params["typeOfSetAside"] = _SET_ASIDES[options.set_aside]
         payload, url = await self._read("opportunities/v2/search", params)
-        total = _whole(payload.get("totalRecords")) or 0
+        total, rows = _sam_rows(payload, "opportunitiesData", options.page * options.limit)
         bids: list[JsonValue] = []
         items: list[Primitive] = []
-        for raw in _list(payload.get("opportunitiesData")):
+        for raw in rows:
             row = _object(raw)
             key, title = _text(row.get("noticeId")), _text(row.get("title"))
             if not key or not title or row.get("type") == "Award Notice":
@@ -1260,10 +1271,10 @@ class SamGovAdapter(SourceAdapter):
         if options.primary_naics:
             params["primaryNaics"] = options.primary_naics
         payload, url = await self._read("entity-information/v3/entities", params)
-        total = _whole(payload.get("totalRecords")) or 0
+        total, rows = _sam_rows(payload, "entityData", options.page * 10)
         found: list[JsonValue] = []
         items: list[Primitive] = []
-        for raw in _list(payload.get("entityData")):
+        for raw in rows:
             row = _object(raw)
             facts = _contractor(row)
             if facts is None:

@@ -26,7 +26,7 @@ from pergamon.primitive_utils import (
 )
 from pergamon.primitives import Event, Place, Primitive
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.utils import as_object
+from pergamon.providers.utils import as_object, unread_note
 
 ODH_HOSTS = ("tourism.api.opendatahub.com",)
 ODH_BASE = "https://tourism.api.opendatahub.com/v1"
@@ -343,12 +343,15 @@ class StaysAdapter(SourceAdapter):
                 continue
             records.append(record)
             primitives.append(_accommodation_place(record))
+        sent = len(rows) - excluded
+        note = unread_note(sent - len(records), sent, context="the Open Data Hub answer")
         return AdapterResult(
             data={
                 "accommodations": cast(JsonValue, records),
                 "count": len(records),
                 "excluded_closed_data": excluded,
                 "limits": LIMITS,
+                **note,
             },
             source_urls=[result.url],
             upstream_status=result.status_code,
@@ -452,6 +455,8 @@ class StaysAdapter(SourceAdapter):
                         attributes=schedule,
                     )
                 )
+        sent = len(rows) - excluded
+        note = unread_note(sent - len(records), sent, context="the Open Data Hub answer")
         return AdapterResult(
             data={
                 "window_start": options.window_start.isoformat() if options.window_start else None,
@@ -463,6 +468,7 @@ class StaysAdapter(SourceAdapter):
                     "covers": "lifts, slopes and activities, not lodging",
                     "overlap_flag": "overlaps_window is set per schedule, rows are never dropped",
                 },
+                **note,
             },
             source_urls=[result.url],
             upstream_status=result.status_code,

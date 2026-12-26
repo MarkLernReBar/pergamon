@@ -26,6 +26,17 @@ only if the event to look for is unclear. Otherwise pick a route and preview it.
 | UK employers with 250 or more staff | `uk-company-lists:employers.search` |
 | UK importers and exporters of a product | `uk-company-lists:traders.search` |
 | UK contracts by winner and end date | `uk-find-a-tender:awards.search` |
+| Public companies that changed auditor | `pcaob-form-ap:changes.search` |
+| School districts by size and spending | `us-schools:districts.search` |
+| Colleges with their president and phone | `us-schools:colleges.search` |
+| New companies in New York, Oregon and Colorado | `state-company-registers:companies.search` |
+| Medical device makers and contract manufacturers by state | `fda-device-registrations:establishments.search` |
+| Companies with a newly cleared medical device | `fda-device-registrations:clearances.search` |
+| Chains that opened or closed stores | `all-the-places:brands.changes` |
+| WordPress plugin makers by installs | `wordpress-plugins:makers.search` |
+| Companies that lobby on an issue or just hired a lobbying firm | `us-lobbying:clients.search` |
+| Open federal grants and who can apply | `grants-gov:opportunities.search` |
+| French businesses that were sold or went insolvent | `france-bodacc:notices.search` |
 | CPA and tax firms by number of preparers | `irs-tax-preparers:firms.search` |
 | Credit unions by assets, members and growth | `ncua-credit-unions:institutions.search` |
 | Startups by industry, team size and city | `yc-companies:companies.search` |

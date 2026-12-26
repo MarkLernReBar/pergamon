@@ -1,0 +1,5 @@
+[
+  {"provider": "us-lobbying", "capability": "clients.search", "options": {"issue": "drug pricing", "state": "New Jersey", "limit": 2}},
+  {"provider": "us-lobbying", "capability": "clients.get", "options": {"company": "McDonalds", "year": 2025, "limit": 1}},
+  {"provider": "us-lobbying", "capability": "firms.clients", "options": {"firm": "Cozen OConnor", "limit": 2}}
+]

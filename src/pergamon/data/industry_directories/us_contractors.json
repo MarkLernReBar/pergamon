@@ -1,0 +1,6572 @@
+[
+  {
+    "id": "va-contractors",
+    "name": "Virginia licensed contractors, classes A, B and C",
+    "publisher": "Virginia Department of Professional and Occupational Regulation",
+    "homepage": "https://www.dpor.virginia.gov/RegulantLists",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "VA"
+    ],
+    "industries": {
+      "236220": {
+        "words": [
+          "commercial building contractors",
+          "general contractors",
+          "commercial builders"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*CBC*"
+        }
+      },
+      "236115": {
+        "words": [
+          "home builders",
+          "residential building contractors"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*RBC*"
+        }
+      },
+      "236118": {
+        "words": [
+          "home improvement contractors",
+          "remodelers",
+          "remodeling contractors"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*HIC*"
+        }
+      },
+      "2362": {
+        "words": [
+          "commercial improvement contractors",
+          "commercial renovation contractors"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*CIC*"
+        }
+      },
+      "23622": {
+        "words": [
+          "farm building contractors",
+          "barn builders"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*FIC*"
+        }
+      },
+      "237310": {
+        "words": [
+          "highway contractors",
+          "road contractors",
+          "heavy construction contractors"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*H/H*"
+        }
+      },
+      "2373": {
+        "words": [
+          "asphalt paving contractors",
+          "paving companies",
+          "sealcoating companies"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*PAV*"
+        }
+      },
+      "238210": {
+        "words": [
+          "electrical contractors",
+          "electricians"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*ELE*"
+        }
+      },
+      "23822": {
+        "words": [
+          "HVAC contractors",
+          "heating and air conditioning contractors"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*HVA*"
+        }
+      },
+      "238220": {
+        "words": [
+          "plumbing contractors",
+          "plumbers"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*PLB*"
+        }
+      },
+      "2382": {
+        "words": [
+          "fire sprinkler contractors",
+          "fire suppression contractors"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": [
+            "*SPR*",
+            "*FSP*"
+          ]
+        }
+      },
+      "561621": {
+        "words": [
+          "low voltage contractors",
+          "fire alarm installers",
+          "data cabling contractors"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": [
+            "*ESC*",
+            "*FAS*"
+          ]
+        }
+      },
+      "23821": {
+        "words": [
+          "solar contractors",
+          "solar companies",
+          "solar installers",
+          "alternative energy contractors"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*AES*"
+        }
+      },
+      "238160": {
+        "words": [
+          "roofing contractors",
+          "roofers"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*ROC*"
+        }
+      },
+      "238320": {
+        "words": [
+          "painting contractors",
+          "painters"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*PTC*"
+        }
+      },
+      "238110": {
+        "words": [
+          "concrete contractors"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*CEM*"
+        }
+      },
+      "238140": {
+        "words": [
+          "masonry contractors",
+          "masons"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*BRK*"
+        }
+      },
+      "238120": {
+        "words": [
+          "steel erection contractors",
+          "steel erectors"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*STL*"
+        }
+      },
+      "238130": {
+        "words": [
+          "framing contractors"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*FRM*"
+        }
+      },
+      "238150": {
+        "words": [
+          "glass contractors",
+          "glaziers"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*GLZ*"
+        }
+      },
+      "238310": {
+        "words": [
+          "drywall contractors"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*DRY*"
+        }
+      },
+      "23831": {
+        "words": [
+          "insulation contractors"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*INS*"
+        }
+      },
+      "238330": {
+        "words": [
+          "flooring contractors"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*FLR*"
+        }
+      },
+      "238340": {
+        "words": [
+          "tile contractors"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*TMC*"
+        }
+      },
+      "238350": {
+        "words": [
+          "finish carpentry contractors",
+          "cabinet installers"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*FIN*"
+        }
+      },
+      "238290": {
+        "words": [
+          "equipment installation contractors",
+          "machinery installers"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*EMC*"
+        }
+      },
+      "23829": {
+        "words": [
+          "elevator contractors",
+          "wheelchair lift installers"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": [
+            "*EEC*",
+            "*ASC*",
+            "*ASL*"
+          ]
+        }
+      },
+      "238910": {
+        "words": [
+          "excavation contractors",
+          "underground utility contractors"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*UUC*"
+        }
+      },
+      "23891": {
+        "words": [
+          "blasting contractors"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*BEC*"
+        }
+      },
+      "238990": {
+        "words": [
+          "swimming pool contractors",
+          "pool builders"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*POL*"
+        }
+      },
+      "23899": {
+        "words": [
+          "sign installers",
+          "billboard contractors"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*BSC*"
+        }
+      },
+      "2389": {
+        "words": [
+          "mobile home installers",
+          "modular building installers"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": [
+            "*MHC*",
+            "*IBC*"
+          ]
+        }
+      },
+      "237110": {
+        "words": [
+          "water well drillers",
+          "well pump contractors"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*WWP*"
+        }
+      },
+      "237120": {
+        "words": [
+          "tank contractors",
+          "industrial piping contractors"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*VCC*"
+        }
+      },
+      "237990": {
+        "words": [
+          "marine contractors",
+          "dock builders"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*MCC*"
+        }
+      },
+      "23799": {
+        "words": [
+          "recreational facility contractors",
+          "playground builders"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*RFC*"
+        }
+      },
+      "561730": {
+        "words": [
+          "landscaping companies",
+          "landscapers"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*LSC*"
+        }
+      },
+      "56173": {
+        "words": [
+          "irrigation contractors",
+          "lawn sprinkler installers"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*ISC*"
+        }
+      },
+      "562910": {
+        "words": [
+          "asbestos abatement contractors",
+          "lead abatement contractors"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": [
+            "*ASB*",
+            "*LAC*"
+          ]
+        }
+      },
+      "56291": {
+        "words": [
+          "environmental contractors",
+          "radon mitigation companies"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": [
+            "*ENV*",
+            "*EMW*",
+            "*RMC*",
+            "*DLR*"
+          ]
+        }
+      },
+      "562991": {
+        "words": [
+          "septic system installers",
+          "septic contractors"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": [
+            "*ADS*",
+            "*CDS*"
+          ]
+        }
+      },
+      "811310": {
+        "words": [
+          "commercial refrigeration contractors"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*REF*"
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/2705a__crnt.txt",
+    "more_files": [
+      "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/2705b__crnt.txt",
+      "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/2705c__crnt.txt",
+      "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/2701__crnt.txt",
+      "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/2703__crnt.txt"
+    ],
+    "delimiter": "\t",
+    "key_column": [
+      "BOARD",
+      "OCCUPATION",
+      "CERTIFICATE #"
+    ],
+    "name_column": "BUSINESS NAME",
+    "columns": {
+      "address.street": [
+        "FIRST LINE ADDRESS",
+        "SECOND LINE ADDRESS"
+      ],
+      "address.city": "CITY",
+      "address.region": "STATE",
+      "address.postal_code": "FIVE DIGIT ZIP CODE",
+      "email": "EMAILADDRESS",
+      "services": {
+        "source": [
+          "LICENSE SPECIALTY"
+        ],
+        "split": " ",
+        "values": {
+          "RBC": "Residential building",
+          "CBC": "Commercial building",
+          "HIC": "Home improvement",
+          "CIC": "Commercial improvement",
+          "ELE": "Electrical",
+          "HVA": "HVAC",
+          "PLB": "Plumbing",
+          "H/H": "Highway and heavy construction",
+          "GFC": "Gas fitting",
+          "PTC": "Painting and wallcovering",
+          "LSC": "Landscape service",
+          "ROC": "Roofing",
+          "CEM": "Concrete",
+          "ESC": "Electronic and communication service",
+          "BRK": "Masonry",
+          "EMC": "Equipment and machinery",
+          "ISC": "Landscape irrigation",
+          "FAS": "Fire alarm systems",
+          "PAV": "Asphalt paving and sealcoating",
+          "FIC": "Farm improvement",
+          "IBC": "Industrialized building",
+          "AES": "Alternative energy systems",
+          "ASB": "Asbestos",
+          "REF": "Refrigeration",
+          "SPR": "Fire sprinkler",
+          "BSC": "Billboard and sign",
+          "RFC": "Recreational facility",
+          "POL": "Swimming pool construction",
+          "ADS": "Alternative sewage disposal systems",
+          "FSP": "Fire suppression",
+          "ENV": "Environmental specialties",
+          "FLR": "Flooring and floor covering",
+          "FIN": "Finish carpentry",
+          "MCC": "Marine facility",
+          "WWP": "Water well and pump",
+          "CDS": "Conventional sewage disposal systems",
+          "MHC": "Manufactured home",
+          "DRY": "Drywall",
+          "LAC": "Lead abatement",
+          "NGF": "Natural gas fitting provider",
+          "LPG": "Liquefied petroleum gas",
+          "UUC": "Underground utility and excavating",
+          "STL": "Steel erection",
+          "VCC": "Vessel construction",
+          "GLZ": "Glass and glazing",
+          "EMW": "Environmental monitoring well",
+          "EEC": "Elevator and escalator",
+          "FRM": "Framing",
+          "TMC": "Tile, marble, ceramic and terrazzo",
+          "INS": "Insulation and weather stripping",
+          "BEC": "Blast and explosive",
+          "RMC": "Radon mitigation",
+          "ASC": "Accessibility services",
+          "ASL": "Accessibility services with LULA elevators",
+          "MSC": "Miscellaneous",
+          "DLR": "Drug lab remediation"
+        }
+      },
+      "license.type": {
+        "source": [
+          "LICENSE RANK"
+        ],
+        "values": {
+          "A": "Class A contractor",
+          "B": "Class B contractor",
+          "C": "Class C contractor"
+        }
+      },
+      "license.number": {
+        "source": [
+          "BOARD",
+          "OCCUPATION",
+          "CERTIFICATE #"
+        ],
+        "sep": ""
+      },
+      "license.issued": {
+        "source": [
+          "CERTIFICATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "EXPIRATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "LICENSE RANK",
+        "op": "in",
+        "value": [
+          "A",
+          "B",
+          "C"
+        ]
+      }
+    ],
+    "active_until": {
+      "source": [
+        "EXPIRATION DATE"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "company_words": {
+      "BUSINESS NAME": [
+        "* LLC*",
+        "*L.L.C*",
+        "* L L C*",
+        "* INC*",
+        "*INCORPORATED*",
+        "* CORP*",
+        "* LTD*",
+        "*LIMITED*",
+        "*COMPAN*",
+        "* LLP*",
+        "* LP*",
+        "* L.P*",
+        "* PLLC*",
+        "* PC*",
+        "* P.C*",
+        "* LC*",
+        "* L.C*",
+        "* & CO*",
+        "* AND CO*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*ASSOCIATES*",
+        "*PARTNERS*",
+        "*HOLDING*",
+        "* T/A *",
+        "* DBA *",
+        "* & SON*",
+        "* AND SON*",
+        "* SONS*",
+        "* BROTHERS*",
+        "* BROS*",
+        "*INTERNATIONAL*",
+        "* CO.*",
+        "* CO$",
+        "*CONSTRUCT*",
+        "*CONTRACT*",
+        "*BUILDER*",
+        "*BUILDING*",
+        "*BUILT*",
+        "* HOMES*",
+        "*HOME *",
+        "*ELECTRIC*",
+        "*PLUMB*",
+        "*HEATING*",
+        "*COOLING*",
+        "*ROOFING*",
+        "* ROOFS*",
+        "*PAINTING*",
+        "*SOLUTION*",
+        "*SYSTEM*",
+        "*DESIGN*",
+        "*REMODEL*",
+        "*IMPROVEMENT*",
+        "*LANDSCAP*",
+        "*SERVICE*",
+        "*CARPENTRY*",
+        "*CARPENTERS*",
+        "*MASONRY*",
+        "*CONCRETE*",
+        "*PAVING*",
+        "*EXCAVATI*",
+        "*GRADING*",
+        "*CABINET*",
+        "*FLOOR*",
+        "*DRYWALL*",
+        "*REPAIR*",
+        "*MAINTENANCE*",
+        "*MECHANICAL*",
+        "*HVAC*",
+        "*REFRIGERATION*",
+        "*SIDING*",
+        "*GUTTER*",
+        "*FENCE*",
+        "*FENCING*",
+        "*WELDING*",
+        "*HANDYMAN*",
+        "*RENOVATION*",
+        "*RESTORATION*",
+        "*CUSTOM *",
+        "* TILE*",
+        "*POOLS*",
+        "*LAWN*",
+        "*DRILLING*",
+        "*SEPTIC*",
+        "*PROPERTIES*",
+        "*DEVELOP*",
+        "*TECHNOLOG*",
+        "*ENERGY*",
+        "*SOLAR*",
+        "*WINDOW*",
+        "*DOORS*",
+        "*KITCHEN*",
+        "*WOODWORK*",
+        "*CARPET*",
+        "*PROJECT*",
+        "*MANAGEMENT*",
+        "*INTERIOR*",
+        "*EXTERIOR*",
+        "*AIR COND*",
+        "*INSULATION*",
+        "*ENVIRONMENTAL*",
+        "*SPECIALTIES*",
+        "*SPECIALIST*",
+        "*INSTALLATION*",
+        "*COMMUNICATION*",
+        "*HARDSCAPE*",
+        "*IRRIGATION*",
+        "*STONEWORK*",
+        "*DECKS*",
+        "*CONTROLS*",
+        "*AUTOMATION*",
+        "*SECURITY*",
+        "*INDUSTR*",
+        "*ENGINEERING*",
+        "*SUPPLY*",
+        "*TRUCKING*",
+        "*HAULING*",
+        "* OF VIRGINIA*",
+        "*UNLIMITED*",
+        "* WORKS*",
+        "*CRAFTSM*",
+        "*HOUSING*",
+        "*PROTECTION*",
+        "* GLASS*",
+        "GLASS *",
+        "*GRANITE*",
+        "*ALUMINUM*",
+        "*PRODUCTS*",
+        "*RIGGING*",
+        "*HABITAT FOR*",
+        "*ROOFERS*",
+        "*PAINTERS*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "A trade is a class on the license, and many firms hold several, so it does not prove what a firm mostly does. Firms that only take jobs under 1,000 dollars need no license and are missing. About 12,000 rows with nothing but a person's name are left out, and so is a firm whose name has no company word. Gas fitting has no trade here but is in services. The state publishes no phone.",
+    "counted": 41642,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "va-architecture-and-engineering-firms",
+    "name": "Virginia architecture, engineering and land surveying firms",
+    "publisher": "Virginia Department of Professional and Occupational Regulation",
+    "homepage": "https://www.dpor.virginia.gov/RegulantLists",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "VA"
+    ],
+    "industries": {
+      "541330": {
+        "words": [
+          "engineering firms",
+          "engineers"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*ENG*"
+        }
+      },
+      "541310": {
+        "words": [
+          "architecture firms",
+          "architects"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*ARC*"
+        }
+      },
+      "541370": {
+        "words": [
+          "land surveyors",
+          "land surveying companies"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": [
+            "LS*",
+            "* LS*"
+          ]
+        }
+      },
+      "541320": {
+        "words": [
+          "landscape architects"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": [
+            "LA*",
+            "* LA*"
+          ]
+        }
+      },
+      "541410": {
+        "words": [
+          "interior design firms",
+          "interior designers"
+        ],
+        "where": {
+          "LICENSE SPECIALTY": "*CID*"
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/0407__crnt.txt",
+    "more_files": [
+      "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/0405__crnt.txt",
+      "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/0413__crnt.txt"
+    ],
+    "delimiter": "\t",
+    "key_column": [
+      "BOARD",
+      "OCCUPATION",
+      "CERTIFICATE #"
+    ],
+    "name_column": "BUSINESS NAME",
+    "columns": {
+      "address.street": [
+        "FIRST LINE ADDRESS",
+        "SECOND LINE ADDRESS"
+      ],
+      "address.city": "CITY",
+      "address.region": "STATE",
+      "address.postal_code": "FIVE DIGIT ZIP CODE",
+      "email": "EMAILADDRESS",
+      "services": {
+        "source": [
+          "LICENSE SPECIALTY"
+        ],
+        "split": " ",
+        "values": {
+          "ENG": "Engineering",
+          "ARC": "Architecture",
+          "LS": "Land surveying",
+          "LA": "Landscape architecture",
+          "CID": "Interior design"
+        }
+      },
+      "license.number": {
+        "source": [
+          "BOARD",
+          "OCCUPATION",
+          "CERTIFICATE #"
+        ],
+        "sep": ""
+      },
+      "license.issued": {
+        "source": [
+          "CERTIFICATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "EXPIRATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "LICENSE RANK",
+        "op": "in",
+        "value": [
+          "BE"
+        ]
+      }
+    ],
+    "company_words": {
+      "BUSINESS NAME": [
+        "* LLC*",
+        "*L.L.C*",
+        "* L L C*",
+        "* INC*",
+        "*INCORPORATED*",
+        "* CORP*",
+        "* LTD*",
+        "*LIMITED*",
+        "*COMPAN*",
+        "* LLP*",
+        "* LP*",
+        "* L.P*",
+        "* PLLC*",
+        "* PC*",
+        "* P.C*",
+        "* LC*",
+        "* L.C*",
+        "* & CO*",
+        "* AND CO*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*ASSOCIATES*",
+        "*PARTNERS*",
+        "*HOLDING*",
+        "* T/A *",
+        "* DBA *",
+        "* & SON*",
+        "* AND SON*",
+        "* SONS*",
+        "* BROTHERS*",
+        "* BROS*",
+        "*INTERNATIONAL*",
+        "* CO.*",
+        "* CO$",
+        "*CONSTRUCT*",
+        "*CONTRACT*",
+        "*BUILDER*",
+        "*BUILDING*",
+        "*BUILT*",
+        "* HOMES*",
+        "*HOME *",
+        "*ELECTRIC*",
+        "*PLUMB*",
+        "*HEATING*",
+        "*COOLING*",
+        "*ROOFING*",
+        "* ROOFS*",
+        "*PAINTING*",
+        "*SOLUTION*",
+        "*SYSTEM*",
+        "*DESIGN*",
+        "*REMODEL*",
+        "*IMPROVEMENT*",
+        "*LANDSCAP*",
+        "*SERVICE*",
+        "*CARPENTRY*",
+        "*CARPENTERS*",
+        "*MASONRY*",
+        "*CONCRETE*",
+        "*PAVING*",
+        "*EXCAVATI*",
+        "*GRADING*",
+        "*CABINET*",
+        "*FLOOR*",
+        "*DRYWALL*",
+        "*REPAIR*",
+        "*MAINTENANCE*",
+        "*MECHANICAL*",
+        "*HVAC*",
+        "*REFRIGERATION*",
+        "*SIDING*",
+        "*GUTTER*",
+        "*FENCE*",
+        "*FENCING*",
+        "*WELDING*",
+        "*HANDYMAN*",
+        "*RENOVATION*",
+        "*RESTORATION*",
+        "*CUSTOM *",
+        "* TILE*",
+        "*POOLS*",
+        "*LAWN*",
+        "*DRILLING*",
+        "*SEPTIC*",
+        "*PROPERTIES*",
+        "*DEVELOP*",
+        "*TECHNOLOG*",
+        "*ENERGY*",
+        "*SOLAR*",
+        "*WINDOW*",
+        "*DOORS*",
+        "*KITCHEN*",
+        "*WOODWORK*",
+        "*CARPET*",
+        "*PROJECT*",
+        "*MANAGEMENT*",
+        "*INTERIOR*",
+        "*EXTERIOR*",
+        "*AIR COND*",
+        "*INSULATION*",
+        "*ENVIRONMENTAL*",
+        "*SPECIALTIES*",
+        "*SPECIALIST*",
+        "*INSTALLATION*",
+        "*COMMUNICATION*",
+        "*HARDSCAPE*",
+        "*IRRIGATION*",
+        "*STONEWORK*",
+        "*DECKS*",
+        "*CONTROLS*",
+        "*AUTOMATION*",
+        "*SECURITY*",
+        "*INDUSTR*",
+        "*ENGINEERING*",
+        "*SUPPLY*",
+        "*TRUCKING*",
+        "*HAULING*",
+        "* OF VIRGINIA*",
+        "*UNLIMITED*",
+        "* WORKS*",
+        "*CRAFTSM*",
+        "*HOUSING*",
+        "*PROTECTION*",
+        "* GLASS*",
+        "GLASS *",
+        "*GRANITE*",
+        "*ALUMINUM*",
+        "*PRODUCTS*",
+        "*RIGGING*",
+        "*HABITAT FOR*",
+        "*ROOFERS*",
+        "*PAINTERS*",
+        "*ARCHITECT*",
+        "*ENGINEER*",
+        "*SURVEY*",
+        "* PLC*",
+        "* PA",
+        "* PA *",
+        "* P.A*",
+        "* P A*",
+        "* P C*",
+        "* DPC*",
+        "*CONSULT*",
+        "*STUDIO*",
+        "* AND *",
+        "*STRUCTUR*",
+        "* & *",
+        "*LAND *",
+        "* AIA*",
+        "*COMPANY*",
+        "*COAST*",
+        "*SOURCE*"
+      ]
+    },
+    "active_until": {
+      "source": [
+        "EXPIRATION DATE"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "Firms only. Single professionals, and firms with only a person's name, are left out. About two thirds of the firms are in other states. The state publishes no phone.",
+    "counted": 4275,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "va-asbestos-and-lead-contractors",
+    "name": "Virginia asbestos and lead abatement contractors",
+    "publisher": "Virginia Department of Professional and Occupational Regulation",
+    "homepage": "https://www.dpor.virginia.gov/RegulantLists",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "VA"
+    ],
+    "industries": {
+      "562910": {
+        "words": [
+          "asbestos abatement contractors",
+          "asbestos removal companies"
+        ],
+        "where": {
+          "LICENSE RANK": "AC"
+        }
+      },
+      "56291": {
+        "words": [
+          "lead abatement contractors",
+          "lead paint removal companies"
+        ],
+        "where": {
+          "LICENSE RANK": "LAC"
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/3306__crnt.txt",
+    "more_files": [
+      "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/3358__crnt.txt"
+    ],
+    "delimiter": "\t",
+    "key_column": [
+      "BOARD",
+      "OCCUPATION",
+      "CERTIFICATE #"
+    ],
+    "name_column": "BUSINESS NAME",
+    "columns": {
+      "address.street": [
+        "FIRST LINE ADDRESS",
+        "SECOND LINE ADDRESS"
+      ],
+      "address.city": "CITY",
+      "address.region": "STATE",
+      "address.postal_code": "FIVE DIGIT ZIP CODE",
+      "email": "EMAILADDRESS",
+      "license.type": {
+        "source": [
+          "LICENSE RANK"
+        ],
+        "values": {
+          "AC": "Asbestos contractor",
+          "LAC": "Lead abatement contractor"
+        }
+      },
+      "license.number": {
+        "source": [
+          "BOARD",
+          "OCCUPATION",
+          "CERTIFICATE #"
+        ],
+        "sep": ""
+      },
+      "license.issued": {
+        "source": [
+          "CERTIFICATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "EXPIRATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "LICENSE RANK",
+        "op": "in",
+        "value": [
+          "AC",
+          "LAC"
+        ]
+      }
+    ],
+    "company_words": {
+      "BUSINESS NAME": [
+        "* LLC*",
+        "*L.L.C*",
+        "* L L C*",
+        "* INC*",
+        "*INCORPORATED*",
+        "* CORP*",
+        "* LTD*",
+        "*LIMITED*",
+        "*COMPAN*",
+        "* LLP*",
+        "* LP*",
+        "* L.P*",
+        "* PLLC*",
+        "* PC*",
+        "* P.C*",
+        "* LC*",
+        "* L.C*",
+        "* & CO*",
+        "* AND CO*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*ASSOCIATES*",
+        "*PARTNERS*",
+        "*HOLDING*",
+        "* T/A *",
+        "* DBA *",
+        "* & SON*",
+        "* AND SON*",
+        "* SONS*",
+        "* BROTHERS*",
+        "* BROS*",
+        "*INTERNATIONAL*",
+        "* CO.*",
+        "* CO$",
+        "*CONSTRUCT*",
+        "*CONTRACT*",
+        "*BUILDER*",
+        "*BUILDING*",
+        "*BUILT*",
+        "* HOMES*",
+        "*HOME *",
+        "*ELECTRIC*",
+        "*PLUMB*",
+        "*HEATING*",
+        "*COOLING*",
+        "*ROOFING*",
+        "* ROOFS*",
+        "*PAINTING*",
+        "*SOLUTION*",
+        "*SYSTEM*",
+        "*DESIGN*",
+        "*REMODEL*",
+        "*IMPROVEMENT*",
+        "*LANDSCAP*",
+        "*SERVICE*",
+        "*CARPENTRY*",
+        "*CARPENTERS*",
+        "*MASONRY*",
+        "*CONCRETE*",
+        "*PAVING*",
+        "*EXCAVATI*",
+        "*GRADING*",
+        "*CABINET*",
+        "*FLOOR*",
+        "*DRYWALL*",
+        "*REPAIR*",
+        "*MAINTENANCE*",
+        "*MECHANICAL*",
+        "*HVAC*",
+        "*REFRIGERATION*",
+        "*SIDING*",
+        "*GUTTER*",
+        "*FENCE*",
+        "*FENCING*",
+        "*WELDING*",
+        "*HANDYMAN*",
+        "*RENOVATION*",
+        "*RESTORATION*",
+        "*CUSTOM *",
+        "* TILE*",
+        "*POOLS*",
+        "*LAWN*",
+        "*DRILLING*",
+        "*SEPTIC*",
+        "*PROPERTIES*",
+        "*DEVELOP*",
+        "*TECHNOLOG*",
+        "*ENERGY*",
+        "*SOLAR*",
+        "*WINDOW*",
+        "*DOORS*",
+        "*KITCHEN*",
+        "*WOODWORK*",
+        "*CARPET*",
+        "*PROJECT*",
+        "*MANAGEMENT*",
+        "*INTERIOR*",
+        "*EXTERIOR*",
+        "*AIR COND*",
+        "*INSULATION*",
+        "*ENVIRONMENTAL*",
+        "*SPECIALTIES*",
+        "*SPECIALIST*",
+        "*INSTALLATION*",
+        "*COMMUNICATION*",
+        "*HARDSCAPE*",
+        "*IRRIGATION*",
+        "*STONEWORK*",
+        "*DECKS*",
+        "*CONTROLS*",
+        "*AUTOMATION*",
+        "*SECURITY*",
+        "*INDUSTR*",
+        "*ENGINEERING*",
+        "*SUPPLY*",
+        "*TRUCKING*",
+        "*HAULING*",
+        "* OF VIRGINIA*",
+        "*UNLIMITED*",
+        "* WORKS*",
+        "*CRAFTSM*",
+        "*HOUSING*",
+        "*PROTECTION*",
+        "* GLASS*",
+        "GLASS *",
+        "*GRANITE*",
+        "*ALUMINUM*",
+        "*PRODUCTS*",
+        "*RIGGING*",
+        "*HABITAT FOR*",
+        "*ROOFERS*",
+        "*PAINTERS*"
+      ]
+    },
+    "active_until": {
+      "source": [
+        "EXPIRATION DATE"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "A firm with both licenses has two rows. About half of the firms are in other states. The state publishes no phone. Firms with only a person's name are left out.",
+    "counted": 211,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "va-asbestos-laboratories",
+    "name": "Virginia asbestos analysis laboratories",
+    "publisher": "Virginia Department of Professional and Occupational Regulation",
+    "homepage": "https://www.dpor.virginia.gov/RegulantLists",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "VA"
+    ],
+    "industries": {
+      "541380": {
+        "words": [
+          "asbestos laboratories",
+          "asbestos testing laboratories"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/3333__crnt.txt",
+    "more_files": [
+      "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/3334__crnt.txt"
+    ],
+    "delimiter": "\t",
+    "key_column": [
+      "BOARD",
+      "OCCUPATION",
+      "CERTIFICATE #"
+    ],
+    "name_column": "BUSINESS NAME",
+    "columns": {
+      "address.street": [
+        "FIRST LINE ADDRESS",
+        "SECOND LINE ADDRESS"
+      ],
+      "address.city": "CITY",
+      "address.region": "STATE",
+      "address.postal_code": "FIVE DIGIT ZIP CODE",
+      "email": "EMAILADDRESS",
+      "license.type": {
+        "source": [
+          "LICENSE RANK"
+        ],
+        "values": {
+          "A": "Main laboratory",
+          "BRNH": "Branch laboratory"
+        }
+      },
+      "services": {
+        "source": [
+          "LICENSE SPECIALTY"
+        ],
+        "split": " ",
+        "blank": [
+          "PCMO",
+          "PCMF"
+        ],
+        "values": {
+          "PCM": "Phase contrast microscopy",
+          "PLM": "Polarized light microscopy",
+          "TEM": "Transmission electron microscopy"
+        }
+      },
+      "license.number": {
+        "source": [
+          "BOARD",
+          "OCCUPATION",
+          "CERTIFICATE #"
+        ],
+        "sep": ""
+      },
+      "license.issued": {
+        "source": [
+          "CERTIFICATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "EXPIRATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "LICENSE RANK",
+        "op": "in",
+        "value": [
+          "A",
+          "BRNH"
+        ]
+      }
+    ],
+    "active_until": {
+      "source": [
+        "EXPIRATION DATE"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "Only laboratories that count asbestos fibers. Branch offices have a row of their own. Most are in other states. The state publishes no phone.",
+    "counted": 88,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "va-home-energy-analysis-firms",
+    "name": "Virginia residential energy analysis firms",
+    "publisher": "Virginia Department of Professional and Occupational Regulation",
+    "homepage": "https://www.dpor.virginia.gov/RegulantLists",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "VA"
+    ],
+    "industries": {
+      "541350": {
+        "words": [
+          "home energy auditors",
+          "energy audit companies"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/2707__crnt.txt",
+    "delimiter": "\t",
+    "key_column": [
+      "BOARD",
+      "OCCUPATION",
+      "CERTIFICATE #"
+    ],
+    "name_column": "BUSINESS NAME",
+    "columns": {
+      "address.street": [
+        "FIRST LINE ADDRESS",
+        "SECOND LINE ADDRESS"
+      ],
+      "address.city": "CITY",
+      "address.region": "STATE",
+      "address.postal_code": "FIVE DIGIT ZIP CODE",
+      "email": "EMAILADDRESS",
+      "license.number": {
+        "source": [
+          "BOARD",
+          "OCCUPATION",
+          "CERTIFICATE #"
+        ],
+        "sep": ""
+      },
+      "license.issued": {
+        "source": [
+          "CERTIFICATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "EXPIRATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "LICENSE RANK",
+        "op": "in",
+        "value": [
+          "RBEA"
+        ]
+      }
+    ],
+    "active_until": {
+      "source": [
+        "EXPIRATION DATE"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "company_words": {
+      "BUSINESS NAME": [
+        "* LLC*",
+        "*L.L.C*",
+        "* L L C*",
+        "* INC*",
+        "*INCORPORATED*",
+        "* CORP*",
+        "* LTD*",
+        "*LIMITED*",
+        "*COMPAN*",
+        "* LLP*",
+        "* LP*",
+        "* L.P*",
+        "* PLLC*",
+        "* PC*",
+        "* P.C*",
+        "* LC*",
+        "* L.C*",
+        "* & CO*",
+        "* AND CO*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*ASSOCIATES*",
+        "*PARTNERS*",
+        "*HOLDING*",
+        "* T/A *",
+        "* DBA *",
+        "* & SON*",
+        "* AND SON*",
+        "* SONS*",
+        "* BROTHERS*",
+        "* BROS*",
+        "*INTERNATIONAL*",
+        "* CO.*",
+        "* CO$",
+        "*ENERGY*",
+        "*CONSULT*",
+        "*INSPECT*",
+        "*SOLUTION*",
+        "*DESIGN*",
+        "*BUILD*",
+        "* OF *",
+        "*POVERTY*",
+        "*VALLEY*",
+        "*AGING*",
+        "*ROOFTOP*",
+        "*VIRIDIANT*",
+        "*SERVICE*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "Only firms with this license, a short list. Two or so with a person's name alone are left out. The state publishes no phone.",
+    "counted": 49,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "va-real-estate-brokerages",
+    "name": "Virginia real estate firms and their branch offices",
+    "publisher": "Virginia Department of Professional and Occupational Regulation",
+    "homepage": "https://www.dpor.virginia.gov/RegulantLists",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "VA"
+    ],
+    "industries": {
+      "531210": {
+        "words": [
+          "real estate brokerages",
+          "real estate agencies",
+          "real estate offices"
+        ],
+        "where": {
+          "LICENSE RANK": [
+            "FIRM",
+            "BRNH"
+          ]
+        }
+      },
+      "53121": {
+        "words": [
+          "companies of single real estate agents",
+          "real estate agent companies"
+        ],
+        "where": {
+          "LICENSE RANK": "ENTY"
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/0226f__crnt.txt",
+    "more_files": [
+      "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/0226b__crnt.txt",
+      "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/0226l__crnt.txt"
+    ],
+    "delimiter": "\t",
+    "key_column": [
+      "BOARD",
+      "OCCUPATION",
+      "CERTIFICATE #"
+    ],
+    "name_column": "BUSINESS NAME",
+    "columns": {
+      "address.street": [
+        "FIRST LINE ADDRESS",
+        "SECOND LINE ADDRESS"
+      ],
+      "address.city": "CITY",
+      "address.region": "STATE",
+      "address.postal_code": "FIVE DIGIT ZIP CODE",
+      "email": "EMAILADDRESS",
+      "license.type": {
+        "source": [
+          "LICENSE RANK"
+        ],
+        "values": {
+          "FIRM": "Real estate firm",
+          "BRNH": "Branch office",
+          "ENTY": "Business entity of agents"
+        }
+      },
+      "license.number": {
+        "source": [
+          "BOARD",
+          "OCCUPATION",
+          "CERTIFICATE #"
+        ],
+        "sep": ""
+      },
+      "license.issued": {
+        "source": [
+          "CERTIFICATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "EXPIRATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "LICENSE RANK",
+        "op": "in",
+        "value": [
+          "FIRM",
+          "BRNH",
+          "ENTY"
+        ]
+      }
+    ],
+    "company_words": {
+      "BUSINESS NAME": [
+        "* LLC*",
+        "*L.L.C*",
+        "* L L C*",
+        "* INC*",
+        "*INCORPORATED*",
+        "* CORP*",
+        "* LTD*",
+        "*LIMITED*",
+        "*COMPAN*",
+        "* LLP*",
+        "* LP*",
+        "* L.P*",
+        "* PLLC*",
+        "* PC*",
+        "* P.C*",
+        "* LC*",
+        "* L.C*",
+        "* & CO*",
+        "* AND CO*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*ASSOCIATES*",
+        "*PARTNERS*",
+        "*HOLDING*",
+        "* T/A *",
+        "* DBA *",
+        "* & SON*",
+        "* AND SON*",
+        "* SONS*",
+        "* BROTHERS*",
+        "* BROS*",
+        "*INTERNATIONAL*",
+        "* CO.*",
+        "* CO$",
+        "*CONSTRUCT*",
+        "*CONTRACT*",
+        "*BUILDER*",
+        "*BUILDING*",
+        "*BUILT*",
+        "* HOMES*",
+        "*HOME *",
+        "*ELECTRIC*",
+        "*PLUMB*",
+        "*HEATING*",
+        "*COOLING*",
+        "*ROOFING*",
+        "* ROOFS*",
+        "*PAINTING*",
+        "*SOLUTION*",
+        "*SYSTEM*",
+        "*DESIGN*",
+        "*REMODEL*",
+        "*IMPROVEMENT*",
+        "*LANDSCAP*",
+        "*SERVICE*",
+        "*CARPENTRY*",
+        "*CARPENTERS*",
+        "*MASONRY*",
+        "*CONCRETE*",
+        "*PAVING*",
+        "*EXCAVATI*",
+        "*GRADING*",
+        "*CABINET*",
+        "*FLOOR*",
+        "*DRYWALL*",
+        "*REPAIR*",
+        "*MAINTENANCE*",
+        "*MECHANICAL*",
+        "*HVAC*",
+        "*REFRIGERATION*",
+        "*SIDING*",
+        "*GUTTER*",
+        "*FENCE*",
+        "*FENCING*",
+        "*WELDING*",
+        "*HANDYMAN*",
+        "*RENOVATION*",
+        "*RESTORATION*",
+        "*CUSTOM *",
+        "* TILE*",
+        "*POOLS*",
+        "*LAWN*",
+        "*DRILLING*",
+        "*SEPTIC*",
+        "*PROPERTIES*",
+        "*DEVELOP*",
+        "*TECHNOLOG*",
+        "*ENERGY*",
+        "*SOLAR*",
+        "*WINDOW*",
+        "*DOORS*",
+        "*KITCHEN*",
+        "*WOODWORK*",
+        "*CARPET*",
+        "*PROJECT*",
+        "*MANAGEMENT*",
+        "*INTERIOR*",
+        "*EXTERIOR*",
+        "*AIR COND*",
+        "*INSULATION*",
+        "*ENVIRONMENTAL*",
+        "*SPECIALTIES*",
+        "*SPECIALIST*",
+        "*INSTALLATION*",
+        "*COMMUNICATION*",
+        "*HARDSCAPE*",
+        "*IRRIGATION*",
+        "*STONEWORK*",
+        "*DECKS*",
+        "*CONTROLS*",
+        "*AUTOMATION*",
+        "*SECURITY*",
+        "*INDUSTR*",
+        "*ENGINEERING*",
+        "*SUPPLY*",
+        "*TRUCKING*",
+        "*HAULING*",
+        "* OF VIRGINIA*",
+        "*UNLIMITED*",
+        "* WORKS*",
+        "*CRAFTSM*",
+        "*HOUSING*",
+        "*PROTECTION*",
+        "* GLASS*",
+        "GLASS *",
+        "*GRANITE*",
+        "*ALUMINUM*",
+        "*PRODUCTS*",
+        "*RIGGING*",
+        "*HABITAT FOR*",
+        "*ROOFERS*",
+        "*PAINTERS*",
+        "*REALT*",
+        "*REAL ESTATE*",
+        "*TEAM*",
+        "*PROPERTY*",
+        "NEST *",
+        "THE *",
+        "* OF *",
+        "* AND *",
+        "*SALES*",
+        "*RESOURCES*",
+        "*REFERRAL*",
+        "*ELLIMAN*",
+        "*INC",
+        "*HOME*",
+        "*AGENCY*"
+      ]
+    },
+    "active_until": {
+      "source": [
+        "EXPIRATION DATE"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "Branch offices have a row of their own, so do not add them to the firms. A business entity is the company of one or a few agents who work under a brokerage. Brokers in business under their own name are not read. The state publishes no phone.",
+    "counted": 10239,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "va-real-estate-schools",
+    "name": "Virginia real estate schools",
+    "publisher": "Virginia Department of Professional and Occupational Regulation",
+    "homepage": "https://www.dpor.virginia.gov/RegulantLists",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "VA"
+    ],
+    "industries": {
+      "611519": {
+        "words": [
+          "real estate schools",
+          "real estate training providers"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/0211__crnt.txt",
+    "delimiter": "\t",
+    "key_column": [
+      "BOARD",
+      "OCCUPATION",
+      "CERTIFICATE #"
+    ],
+    "name_column": "BUSINESS NAME",
+    "columns": {
+      "address.street": [
+        "FIRST LINE ADDRESS",
+        "SECOND LINE ADDRESS"
+      ],
+      "address.city": "CITY",
+      "address.region": "STATE",
+      "address.postal_code": "FIVE DIGIT ZIP CODE",
+      "email": "EMAILADDRESS",
+      "license.number": {
+        "source": [
+          "BOARD",
+          "OCCUPATION",
+          "CERTIFICATE #"
+        ],
+        "sep": ""
+      },
+      "license.issued": {
+        "source": [
+          "CERTIFICATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "EXPIRATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "LICENSE RANK",
+        "op": "in",
+        "value": [
+          "SCHL"
+        ]
+      }
+    ],
+    "active_until": {
+      "source": [
+        "EXPIRATION DATE"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "Includes trade groups and online schools in other states. Nine schools have no end date in the file and are left out. The state publishes no phone.",
+    "counted": 205,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "va-appraisal-companies",
+    "name": "Virginia appraisal businesses and appraisal management companies",
+    "publisher": "Virginia Department of Professional and Occupational Regulation",
+    "homepage": "https://www.dpor.virginia.gov/RegulantLists",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "VA"
+    ],
+    "industries": {
+      "531320": {
+        "words": [
+          "real estate appraisal companies",
+          "appraisers"
+        ],
+        "where": {
+          "LICENSE RANK": "ABR"
+        }
+      },
+      "53132": {
+        "words": [
+          "appraisal management companies"
+        ],
+        "where": {
+          "LICENSE RANK": "AMC"
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/4008__crnt.txt",
+    "more_files": [
+      "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/4009__crnt.txt"
+    ],
+    "delimiter": "\t",
+    "key_column": [
+      "BOARD",
+      "OCCUPATION",
+      "CERTIFICATE #"
+    ],
+    "name_column": "BUSINESS NAME",
+    "columns": {
+      "address.street": [
+        "FIRST LINE ADDRESS",
+        "SECOND LINE ADDRESS"
+      ],
+      "address.city": "CITY",
+      "address.region": "STATE",
+      "address.postal_code": "FIVE DIGIT ZIP CODE",
+      "email": "EMAILADDRESS",
+      "license.type": {
+        "source": [
+          "LICENSE RANK"
+        ],
+        "values": {
+          "ABR": "Appraisal business",
+          "AMC": "Appraisal management company"
+        }
+      },
+      "license.number": {
+        "source": [
+          "BOARD",
+          "OCCUPATION",
+          "CERTIFICATE #"
+        ],
+        "sep": ""
+      },
+      "license.issued": {
+        "source": [
+          "CERTIFICATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "EXPIRATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "LICENSE RANK",
+        "op": "in",
+        "value": [
+          "ABR",
+          "AMC"
+        ]
+      }
+    ],
+    "active_until": {
+      "source": [
+        "EXPIRATION DATE"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "company_words": {
+      "BUSINESS NAME": [
+        "* LLC*",
+        "*L.L.C*",
+        "* L L C*",
+        "* INC*",
+        "*INCORPORATED*",
+        "* CORP*",
+        "* LTD*",
+        "*LIMITED*",
+        "*COMPAN*",
+        "* LLP*",
+        "* LP*",
+        "* L.P*",
+        "* PLLC*",
+        "* PC*",
+        "* P.C*",
+        "* LC*",
+        "* L.C*",
+        "* & CO*",
+        "* AND CO*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*ASSOCIATES*",
+        "*PARTNERS*",
+        "*HOLDING*",
+        "* T/A *",
+        "* DBA *",
+        "* & SON*",
+        "* AND SON*",
+        "* SONS*",
+        "* BROTHERS*",
+        "* BROS*",
+        "*INTERNATIONAL*",
+        "* CO.*",
+        "* CO$",
+        "*APPRAIS*",
+        "*VALUATION*",
+        "*REALTY*",
+        "*REAL ESTATE*",
+        "*SERVICE*",
+        "*PROPERT*",
+        "*CONSULT*",
+        "*ADVISOR*",
+        "* ASSOC*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "Businesses that carry only the name of a person are left out. Nearly all management companies are in other states. The state publishes no phone.",
+    "counted": 455,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "va-community-association-managers",
+    "name": "Virginia HOA and condominium management companies",
+    "publisher": "Virginia Department of Professional and Occupational Regulation",
+    "homepage": "https://www.dpor.virginia.gov/RegulantLists",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "VA"
+    ],
+    "industries": {
+      "531311": {
+        "words": [
+          "HOA management companies",
+          "condo management companies",
+          "community association management companies"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/0501__crnt.txt",
+    "delimiter": "\t",
+    "key_column": [
+      "BOARD",
+      "OCCUPATION",
+      "CERTIFICATE #"
+    ],
+    "name_column": "BUSINESS NAME",
+    "columns": {
+      "address.street": [
+        "FIRST LINE ADDRESS",
+        "SECOND LINE ADDRESS"
+      ],
+      "address.city": "CITY",
+      "address.region": "STATE",
+      "address.postal_code": "FIVE DIGIT ZIP CODE",
+      "email": "EMAILADDRESS",
+      "license.number": {
+        "source": [
+          "BOARD",
+          "OCCUPATION",
+          "CERTIFICATE #"
+        ],
+        "sep": ""
+      },
+      "license.issued": {
+        "source": [
+          "CERTIFICATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "EXPIRATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "LICENSE RANK",
+        "op": "in",
+        "value": [
+          "CICM"
+        ]
+      }
+    ],
+    "active_until": {
+      "source": [
+        "EXPIRATION DATE"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "Firms only. A few big firms are in other states. The state publishes no phone.",
+    "counted": 154,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "va-homeowners-associations",
+    "name": "Virginia homeowners, condominium and cooperative associations",
+    "publisher": "Virginia Department of Professional and Occupational Regulation",
+    "homepage": "https://www.dpor.virginia.gov/RegulantLists",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "VA"
+    ],
+    "industries": {
+      "813990": {
+        "words": [
+          "homeowners associations",
+          "HOAs",
+          "condominium associations"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/0550__crnt.txt",
+    "delimiter": "\t",
+    "key_column": [
+      "BOARD",
+      "OCCUPATION",
+      "CERTIFICATE #"
+    ],
+    "name_column": "BUSINESS NAME",
+    "columns": {
+      "address.city": "CITY",
+      "address.region": "STATE",
+      "address.postal_code": "FIVE DIGIT ZIP CODE",
+      "email": "EMAILADDRESS",
+      "license.number": {
+        "source": [
+          "BOARD",
+          "OCCUPATION",
+          "CERTIFICATE #"
+        ],
+        "sep": ""
+      },
+      "license.issued": {
+        "source": [
+          "CERTIFICATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "EXPIRATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "LICENSE RANK",
+        "op": "in",
+        "value": [
+          "ASSN"
+        ]
+      }
+    ],
+    "active_until": {
+      "source": [
+        "EXPIRATION DATE"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "always": [
+      "name",
+      "city",
+      "license"
+    ],
+    "limits": "Associations, not the firms that manage them. The street is left out because it can be the home of a board member. The city can be that of the manager. An email shows only when the mailbox is the association's own. The state publishes no phone.",
+    "counted": 7225,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "va-condominium-projects",
+    "name": "Virginia registered condominium projects",
+    "publisher": "Virginia Department of Professional and Occupational Regulation",
+    "homepage": "https://www.dpor.virginia.gov/RegulantLists",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "VA"
+    ],
+    "industries": {
+      "531110": {
+        "words": [
+          "condominium projects",
+          "new condominium buildings"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/0517__crnt.txt",
+    "delimiter": "\t",
+    "key_column": [
+      "BOARD",
+      "OCCUPATION",
+      "CERTIFICATE #"
+    ],
+    "name_column": "BUSINESS NAME",
+    "columns": {
+      "address.street": [
+        "FIRST LINE ADDRESS",
+        "SECOND LINE ADDRESS"
+      ],
+      "address.city": "CITY",
+      "address.region": "STATE",
+      "address.postal_code": "FIVE DIGIT ZIP CODE",
+      "email": "EMAILADDRESS",
+      "license.number": {
+        "source": [
+          "BOARD",
+          "OCCUPATION",
+          "CERTIFICATE #"
+        ],
+        "sep": ""
+      },
+      "license.issued": {
+        "source": [
+          "CERTIFICATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "LICENSE RANK",
+        "op": "in",
+        "value": [
+          "COND"
+        ]
+      }
+    ],
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "Projects that a developer registered to sell units, with the address in the state's file, often the developer's own. It is a short list, so most condominiums of the state are missing. The file has no end date and does not say if units are still for sale. No phone.",
+    "counted": 208,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "va-timeshares",
+    "name": "Virginia time-share projects and exchange companies",
+    "publisher": "Virginia Department of Professional and Occupational Regulation",
+    "homepage": "https://www.dpor.virginia.gov/RegulantLists",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "VA"
+    ],
+    "industries": {
+      "721199": {
+        "words": [
+          "timeshares",
+          "vacation ownership resorts"
+        ],
+        "where": {
+          "LICENSE RANK": "TMSH"
+        }
+      },
+      "561599": {
+        "words": [
+          "timeshare exchange companies",
+          "vacation clubs"
+        ],
+        "where": {
+          "LICENSE RANK": [
+            "TMEX",
+            "TMAP"
+          ]
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/0515__crnt.txt",
+    "more_files": [
+      "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/0516__crnt.txt",
+      "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/0524__crnt.txt"
+    ],
+    "delimiter": "\t",
+    "key_column": [
+      "BOARD",
+      "OCCUPATION",
+      "CERTIFICATE #"
+    ],
+    "name_column": "BUSINESS NAME",
+    "columns": {
+      "address.street": [
+        "FIRST LINE ADDRESS",
+        "SECOND LINE ADDRESS"
+      ],
+      "address.city": "CITY",
+      "address.region": "STATE",
+      "address.postal_code": "FIVE DIGIT ZIP CODE",
+      "email": "EMAILADDRESS",
+      "license.type": {
+        "source": [
+          "LICENSE RANK"
+        ],
+        "values": {
+          "TMSH": "Time-share project",
+          "TMEX": "Time-share exchange company",
+          "TMAP": "Alternative purchase program"
+        }
+      },
+      "license.number": {
+        "source": [
+          "BOARD",
+          "OCCUPATION",
+          "CERTIFICATE #"
+        ],
+        "sep": ""
+      },
+      "license.issued": {
+        "source": [
+          "CERTIFICATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "LICENSE RANK",
+        "op": "in",
+        "value": [
+          "TMSH",
+          "TMEX",
+          "TMAP"
+        ]
+      }
+    ],
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "One company can have several projects. The address is that of the developer, often in another state, and not of the resort. Most rows have no end date. No phone.",
+    "counted": 114,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "va-auction-companies",
+    "name": "Virginia auction firms",
+    "publisher": "Virginia Department of Professional and Occupational Regulation",
+    "homepage": "https://www.dpor.virginia.gov/RegulantLists",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "VA"
+    ],
+    "industries": {
+      "561990": {
+        "words": [
+          "auction companies",
+          "auctioneers",
+          "auction houses"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/2908__crnt.txt",
+    "more_files": [
+      "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/2906__crnt.txt"
+    ],
+    "delimiter": "\t",
+    "key_column": [
+      "BOARD",
+      "OCCUPATION",
+      "CERTIFICATE #"
+    ],
+    "name_column": "BUSINESS NAME",
+    "columns": {
+      "address.street": [
+        "FIRST LINE ADDRESS",
+        "SECOND LINE ADDRESS"
+      ],
+      "address.city": "CITY",
+      "address.region": "STATE",
+      "address.postal_code": "FIVE DIGIT ZIP CODE",
+      "email": "EMAILADDRESS",
+      "license.number": {
+        "source": [
+          "BOARD",
+          "OCCUPATION",
+          "CERTIFICATE #"
+        ],
+        "sep": ""
+      },
+      "license.issued": {
+        "source": [
+          "CERTIFICATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "EXPIRATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "LICENSE RANK",
+        "op": "in",
+        "value": [
+          "AF",
+          "AFO"
+        ]
+      }
+    ],
+    "active_until": {
+      "source": [
+        "EXPIRATION DATE"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "Firms only. Single auctioneers have a list of their own that is not read. The state publishes no phone.",
+    "counted": 192,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "va-cemetery-companies",
+    "name": "Virginia licensed cemetery companies",
+    "publisher": "Virginia Department of Professional and Occupational Regulation",
+    "homepage": "https://www.dpor.virginia.gov/RegulantLists",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "VA"
+    ],
+    "industries": {
+      "812220": {
+        "words": [
+          "cemetery companies",
+          "cemeteries"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/4901__crnt.txt",
+    "delimiter": "\t",
+    "key_column": [
+      "BOARD",
+      "OCCUPATION",
+      "CERTIFICATE #"
+    ],
+    "name_column": "BUSINESS NAME",
+    "columns": {
+      "address.street": [
+        "FIRST LINE ADDRESS",
+        "SECOND LINE ADDRESS"
+      ],
+      "address.city": "CITY",
+      "address.region": "STATE",
+      "address.postal_code": "FIVE DIGIT ZIP CODE",
+      "email": "EMAILADDRESS",
+      "services": {
+        "source": [
+          "LICENSE SPECIALTY"
+        ],
+        "split": " ",
+        "values": {
+          "PERP": "Perpetual care",
+          "PREN": "Preneed sales"
+        }
+      },
+      "license.number": {
+        "source": [
+          "BOARD",
+          "OCCUPATION",
+          "CERTIFICATE #"
+        ],
+        "sep": ""
+      },
+      "license.issued": {
+        "source": [
+          "CERTIFICATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "EXPIRATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "LICENSE RANK",
+        "op": "in",
+        "value": [
+          "CECO"
+        ]
+      }
+    ],
+    "active_until": {
+      "source": [
+        "EXPIRATION DATE"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "Only companies that sell plots for profit. Church, city and family cemeteries need no license. One company can run several cemeteries. The state publishes no phone.",
+    "counted": 63,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "va-cemeteries",
+    "name": "Virginia cemeteries of licensed companies",
+    "publisher": "Virginia Department of Professional and Occupational Regulation",
+    "homepage": "https://www.dpor.virginia.gov/RegulantLists",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "VA"
+    ],
+    "industries": {
+      "812220": {
+        "words": [
+          "cemeteries",
+          "memorial parks"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/4902__crnt.txt",
+    "delimiter": "\t",
+    "key_column": [
+      "BOARD",
+      "OCCUPATION",
+      "CERTIFICATE #"
+    ],
+    "name_column": "BUSINESS NAME",
+    "columns": {
+      "address.street": [
+        "FIRST LINE ADDRESS",
+        "SECOND LINE ADDRESS"
+      ],
+      "address.city": "CITY",
+      "address.region": "STATE",
+      "address.postal_code": "FIVE DIGIT ZIP CODE",
+      "email": "EMAILADDRESS",
+      "license.number": {
+        "source": [
+          "BOARD",
+          "OCCUPATION",
+          "CERTIFICATE #"
+        ],
+        "sep": ""
+      },
+      "license.issued": {
+        "source": [
+          "CERTIFICATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "LICENSE RANK",
+        "op": "in",
+        "value": [
+          "CEME"
+        ]
+      }
+    ],
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "Only cemeteries of licensed companies, not those of churches, cities and families. The file has no end date. It does not name the owner. No phone, and few emails.",
+    "counted": 119,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "va-fight-promoters",
+    "name": "Virginia boxing, martial arts and wrestling promoters",
+    "publisher": "Virginia Department of Professional and Occupational Regulation",
+    "homepage": "https://www.dpor.virginia.gov/RegulantLists",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "VA"
+    ],
+    "industries": {
+      "711320": {
+        "words": [
+          "wrestling promoters",
+          "boxing promoters",
+          "fight promoters"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/4106__crnt.txt",
+    "more_files": [
+      "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/4110__crnt.txt"
+    ],
+    "delimiter": "\t",
+    "key_column": [
+      "BOARD",
+      "OCCUPATION",
+      "CERTIFICATE #"
+    ],
+    "name_column": {
+      "source": [
+        "BUSINESS NAME"
+      ],
+      "pattern": "(?i)^(?:(?:(?!\\bLLC\\b|\\bINC\\b|\\bCORP\\b|\\bLTD\\b).)+?\\bD/?B/?A\\b:? +)?(.+)$"
+    },
+    "columns": {
+      "address.street": [
+        "FIRST LINE ADDRESS",
+        "SECOND LINE ADDRESS"
+      ],
+      "address.city": "CITY",
+      "address.region": "STATE",
+      "address.postal_code": "FIVE DIGIT ZIP CODE",
+      "email": "EMAILADDRESS",
+      "license.type": {
+        "source": [
+          "LICENSE RANK"
+        ],
+        "values": {
+          "PRMW": "Wrestling promoter",
+          "PRMB": "Boxing and martial arts promoter"
+        }
+      },
+      "license.number": {
+        "source": [
+          "BOARD",
+          "OCCUPATION",
+          "CERTIFICATE #"
+        ],
+        "sep": ""
+      },
+      "license.issued": {
+        "source": [
+          "CERTIFICATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "EXPIRATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "LICENSE RANK",
+        "op": "in",
+        "value": [
+          "PRMW",
+          "PRMB"
+        ]
+      }
+    ],
+    "company_words": {
+      "BUSINESS NAME": [
+        "* LLC*",
+        "*L.L.C*",
+        "* L L C*",
+        "* INC*",
+        "*INCORPORATED*",
+        "* CORP*",
+        "* LTD*",
+        "*LIMITED*",
+        "*COMPAN*",
+        "* LLP*",
+        "* LP*",
+        "* L.P*",
+        "* PLLC*",
+        "* PC*",
+        "* P.C*",
+        "* LC*",
+        "* L.C*",
+        "* & CO*",
+        "* AND CO*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*ASSOCIATES*",
+        "*PARTNERS*",
+        "*HOLDING*",
+        "* T/A *",
+        "* DBA *",
+        "* & SON*",
+        "* AND SON*",
+        "* SONS*",
+        "* BROTHERS*",
+        "* BROS*",
+        "*INTERNATIONAL*",
+        "* CO.*",
+        "* CO$",
+        "*CONSTRUCT*",
+        "*CONTRACT*",
+        "*BUILDER*",
+        "*BUILDING*",
+        "*BUILT*",
+        "* HOMES*",
+        "*HOME *",
+        "*ELECTRIC*",
+        "*PLUMB*",
+        "*HEATING*",
+        "*COOLING*",
+        "*ROOFING*",
+        "* ROOFS*",
+        "*PAINTING*",
+        "*SOLUTION*",
+        "*SYSTEM*",
+        "*DESIGN*",
+        "*REMODEL*",
+        "*IMPROVEMENT*",
+        "*LANDSCAP*",
+        "*SERVICE*",
+        "*CARPENTRY*",
+        "*CARPENTERS*",
+        "*MASONRY*",
+        "*CONCRETE*",
+        "*PAVING*",
+        "*EXCAVATI*",
+        "*GRADING*",
+        "*CABINET*",
+        "*FLOOR*",
+        "*DRYWALL*",
+        "*REPAIR*",
+        "*MAINTENANCE*",
+        "*MECHANICAL*",
+        "*HVAC*",
+        "*REFRIGERATION*",
+        "*SIDING*",
+        "*GUTTER*",
+        "*FENCE*",
+        "*FENCING*",
+        "*WELDING*",
+        "*HANDYMAN*",
+        "*RENOVATION*",
+        "*RESTORATION*",
+        "*CUSTOM *",
+        "* TILE*",
+        "*POOLS*",
+        "*LAWN*",
+        "*DRILLING*",
+        "*SEPTIC*",
+        "*PROPERTIES*",
+        "*DEVELOP*",
+        "*TECHNOLOG*",
+        "*ENERGY*",
+        "*SOLAR*",
+        "*WINDOW*",
+        "*DOORS*",
+        "*KITCHEN*",
+        "*WOODWORK*",
+        "*CARPET*",
+        "*PROJECT*",
+        "*MANAGEMENT*",
+        "*INTERIOR*",
+        "*EXTERIOR*",
+        "*AIR COND*",
+        "*INSULATION*",
+        "*ENVIRONMENTAL*",
+        "*SPECIALTIES*",
+        "*SPECIALIST*",
+        "*INSTALLATION*",
+        "*COMMUNICATION*",
+        "*HARDSCAPE*",
+        "*IRRIGATION*",
+        "*STONEWORK*",
+        "*DECKS*",
+        "*CONTROLS*",
+        "*AUTOMATION*",
+        "*SECURITY*",
+        "*INDUSTR*",
+        "*ENGINEERING*",
+        "*SUPPLY*",
+        "*TRUCKING*",
+        "*HAULING*",
+        "* OF VIRGINIA*",
+        "*UNLIMITED*",
+        "* WORKS*",
+        "*CRAFTSM*",
+        "*HOUSING*",
+        "*PROTECTION*",
+        "* GLASS*",
+        "GLASS *",
+        "*GRANITE*",
+        "*ALUMINUM*",
+        "*PRODUCTS*",
+        "*RIGGING*",
+        "*HABITAT FOR*",
+        "*ROOFERS*",
+        "*PAINTERS*",
+        "*PROMOTION*",
+        "*WRESTL*",
+        "*BOXING*",
+        "*ENTERTAIN*",
+        "*CHAMPION*",
+        "*EVENT*",
+        "*SPORT*",
+        "*COMBAT*",
+        "* PRO *",
+        "*D/B/A*",
+        "*MEDIA*",
+        "*FIGHT*"
+      ]
+    },
+    "active_until": {
+      "source": [
+        "EXPIRATION DATE"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "A short list. Some promoters are in other states and only hold events in Virginia. The state publishes no phone.",
+    "counted": 41,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "va-beauty-salons",
+    "name": "Virginia hair, nail, waxing and esthetics salons",
+    "publisher": "Virginia Department of Professional and Occupational Regulation",
+    "homepage": "https://www.dpor.virginia.gov/RegulantLists",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "VA"
+    ],
+    "industries": {
+      "812112": {
+        "words": [
+          "hair salons",
+          "beauty salons"
+        ],
+        "where": {
+          "LICENSE RANK": "COSS"
+        }
+      },
+      "812113": {
+        "words": [
+          "nail salons"
+        ],
+        "where": {
+          "LICENSE RANK": "NS"
+        }
+      },
+      "812199": {
+        "words": [
+          "day spas",
+          "esthetics spas",
+          "skin care salons"
+        ],
+        "where": {
+          "LICENSE RANK": "ES"
+        }
+      },
+      "81219": {
+        "words": [
+          "waxing salons"
+        ],
+        "where": {
+          "LICENSE RANK": "WS"
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/1202__crnt.txt",
+    "more_files": [
+      "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/1208__crnt.txt",
+      "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/1266__crnt.txt",
+      "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/1218__crnt.txt"
+    ],
+    "delimiter": "\t",
+    "key_column": [
+      "BOARD",
+      "OCCUPATION",
+      "CERTIFICATE #"
+    ],
+    "name_column": "BUSINESS NAME",
+    "columns": {
+      "address.street": [
+        "FIRST LINE ADDRESS",
+        "SECOND LINE ADDRESS"
+      ],
+      "address.city": "CITY",
+      "address.region": "STATE",
+      "address.postal_code": "FIVE DIGIT ZIP CODE",
+      "email": "EMAILADDRESS",
+      "license.type": {
+        "source": [
+          "LICENSE RANK"
+        ],
+        "values": {
+          "COSS": "Cosmetology salon",
+          "NS": "Nail salon",
+          "ES": "Esthetics spa",
+          "WS": "Waxing salon"
+        }
+      },
+      "license.number": {
+        "source": [
+          "BOARD",
+          "OCCUPATION",
+          "CERTIFICATE #"
+        ],
+        "sep": ""
+      },
+      "license.issued": {
+        "source": [
+          "CERTIFICATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "EXPIRATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "LICENSE RANK",
+        "op": "in",
+        "value": [
+          "COSS",
+          "NS",
+          "ES",
+          "WS"
+        ]
+      }
+    ],
+    "active_until": {
+      "source": [
+        "EXPIRATION DATE"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "company_words": {
+      "BUSINESS NAME": [
+        "* LLC*",
+        "*L.L.C*",
+        "* L L C*",
+        "* INC*",
+        "*INCORPORATED*",
+        "* CORP*",
+        "* LTD*",
+        "*LIMITED*",
+        "*COMPAN*",
+        "* LLP*",
+        "* LP*",
+        "* L.P*",
+        "* PLLC*",
+        "* PC*",
+        "* P.C*",
+        "* LC*",
+        "* L.C*",
+        "* & CO*",
+        "* AND CO*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*ASSOCIATES*",
+        "*PARTNERS*",
+        "*HOLDING*",
+        "* T/A *",
+        "* DBA *",
+        "* & SON*",
+        "* AND SON*",
+        "* SONS*",
+        "* BROTHERS*",
+        "* BROS*",
+        "*INTERNATIONAL*",
+        "* CO.*",
+        "* CO$",
+        "*SALON*",
+        "*HAIR*",
+        "*BARBER*",
+        "*BEAUT*",
+        "*NAILS*",
+        "* NAIL*",
+        "NAIL *",
+        "* SPA *",
+        "*DAY SPA*",
+        "SPA *",
+        "*MEDSPA*",
+        "*MED SPA*",
+        "* SPA & *",
+        "*STUDIO*",
+        "*STYLES*",
+        "*STYLING*",
+        "*STYLIST*",
+        "*CUTS*",
+        "*CUTZ*",
+        "*KUTZ*",
+        "*KUTS*",
+        "*CLIPS*",
+        "*CLIPPER*",
+        "*SHEAR*",
+        "*SHOP*",
+        "*LASHES*",
+        "*SKIN *",
+        "*SKINCARE*",
+        "*ESTHETIC*",
+        "*WAX*",
+        "*TATTOO*",
+        "* INK*",
+        "*PIERCING*",
+        "*GALLERY*",
+        "*IMAGE*",
+        "*CREATION*",
+        "*BOUTIQUE*",
+        "*LOUNGE*",
+        "THE *",
+        "*'S *",
+        "*CLINIC*",
+        "*CENTER*",
+        "*CARE *",
+        "*WELLNESS*",
+        "*MASSAGE*",
+        "*HEALTH*",
+        "* OF *",
+        "* BY *",
+        "* FOR *",
+        "*RETIREMENT*",
+        "*VILLAGE*",
+        "*COLLEGE*",
+        "*SCHOOL*",
+        "*ACADEMY*",
+        "*UNIVERSITY*",
+        "*INSTITUTE*",
+        "*RAZOR*",
+        "*UNISEX*",
+        "*FASHION*",
+        "*UNLIMITED*",
+        "*LLLC*",
+        "*TOUCH*",
+        "*STATION*",
+        "*PARLOR*",
+        "*ARTISTRY*",
+        "*DESIGN*",
+        "*GLAM*",
+        "*SERVICE*",
+        "*SOLUTION*",
+        "*COMMUNITY*",
+        "*COSMETIC*",
+        "*PERMANENT*",
+        "*TANNING*",
+        "*BLOW*",
+        "*MAKEUP*",
+        "*MIRROR*",
+        "*PALACE*",
+        "*SMART STYLE*",
+        "*SUPERCUTS*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "Shops that carry only the name of a person are left out, and so is a shop whose name has no company or salon word. A shop with two licenses has two rows. The state publishes no phone.",
+    "counted": 6027,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "va-barbershops",
+    "name": "Virginia barbershops",
+    "publisher": "Virginia Department of Professional and Occupational Regulation",
+    "homepage": "https://www.dpor.virginia.gov/RegulantLists",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "VA"
+    ],
+    "industries": {
+      "812111": {
+        "words": [
+          "barbershops",
+          "barber shops"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/1304__crnt.txt",
+    "delimiter": "\t",
+    "key_column": [
+      "BOARD",
+      "OCCUPATION",
+      "CERTIFICATE #"
+    ],
+    "name_column": "BUSINESS NAME",
+    "columns": {
+      "address.street": [
+        "FIRST LINE ADDRESS",
+        "SECOND LINE ADDRESS"
+      ],
+      "address.city": "CITY",
+      "address.region": "STATE",
+      "address.postal_code": "FIVE DIGIT ZIP CODE",
+      "email": "EMAILADDRESS",
+      "license.number": {
+        "source": [
+          "BOARD",
+          "OCCUPATION",
+          "CERTIFICATE #"
+        ],
+        "sep": ""
+      },
+      "license.issued": {
+        "source": [
+          "CERTIFICATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "EXPIRATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "LICENSE RANK",
+        "op": "in",
+        "value": [
+          "BS"
+        ]
+      }
+    ],
+    "active_until": {
+      "source": [
+        "EXPIRATION DATE"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "company_words": {
+      "BUSINESS NAME": [
+        "* LLC*",
+        "*L.L.C*",
+        "* L L C*",
+        "* INC*",
+        "*INCORPORATED*",
+        "* CORP*",
+        "* LTD*",
+        "*LIMITED*",
+        "*COMPAN*",
+        "* LLP*",
+        "* LP*",
+        "* L.P*",
+        "* PLLC*",
+        "* PC*",
+        "* P.C*",
+        "* LC*",
+        "* L.C*",
+        "* & CO*",
+        "* AND CO*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*ASSOCIATES*",
+        "*PARTNERS*",
+        "*HOLDING*",
+        "* T/A *",
+        "* DBA *",
+        "* & SON*",
+        "* AND SON*",
+        "* SONS*",
+        "* BROTHERS*",
+        "* BROS*",
+        "*INTERNATIONAL*",
+        "* CO.*",
+        "* CO$",
+        "*SALON*",
+        "*HAIR*",
+        "*BARBER*",
+        "*BEAUT*",
+        "*NAILS*",
+        "* NAIL*",
+        "NAIL *",
+        "* SPA *",
+        "*DAY SPA*",
+        "SPA *",
+        "*MEDSPA*",
+        "*MED SPA*",
+        "* SPA & *",
+        "*STUDIO*",
+        "*STYLES*",
+        "*STYLING*",
+        "*STYLIST*",
+        "*CUTS*",
+        "*CUTZ*",
+        "*KUTZ*",
+        "*KUTS*",
+        "*CLIPS*",
+        "*CLIPPER*",
+        "*SHEAR*",
+        "*SHOP*",
+        "*LASHES*",
+        "*SKIN *",
+        "*SKINCARE*",
+        "*ESTHETIC*",
+        "*WAX*",
+        "*TATTOO*",
+        "* INK*",
+        "*PIERCING*",
+        "*GALLERY*",
+        "*IMAGE*",
+        "*CREATION*",
+        "*BOUTIQUE*",
+        "*LOUNGE*",
+        "THE *",
+        "*'S *",
+        "*CLINIC*",
+        "*CENTER*",
+        "*CARE *",
+        "*WELLNESS*",
+        "*MASSAGE*",
+        "*HEALTH*",
+        "* OF *",
+        "* BY *",
+        "* FOR *",
+        "*RETIREMENT*",
+        "*VILLAGE*",
+        "*COLLEGE*",
+        "*SCHOOL*",
+        "*ACADEMY*",
+        "*UNIVERSITY*",
+        "*INSTITUTE*",
+        "*RAZOR*",
+        "*UNISEX*",
+        "*FASHION*",
+        "*UNLIMITED*",
+        "*LLLC*",
+        "*TOUCH*",
+        "*STATION*",
+        "*PARLOR*",
+        "*ARTISTRY*",
+        "*DESIGN*",
+        "*GLAM*",
+        "*SERVICE*",
+        "*SOLUTION*",
+        "*COMMUNITY*",
+        "*COSMETIC*",
+        "*PERMANENT*",
+        "*TANNING*",
+        "*BLOW*",
+        "*MAKEUP*",
+        "*MIRROR*",
+        "*PALACE*",
+        "*SMART STYLE*",
+        "*SUPERCUTS*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "Shops that carry only the name of a person are left out, and so is a shop whose name has no company or salon word. Barbers who work in a hair salon are under that salon. The state publishes no phone.",
+    "counted": 657,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "va-tattoo-and-piercing-shops",
+    "name": "Virginia tattoo, permanent makeup and body piercing shops",
+    "publisher": "Virginia Department of Professional and Occupational Regulation",
+    "homepage": "https://www.dpor.virginia.gov/RegulantLists",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "VA"
+    ],
+    "industries": {
+      "812199": {
+        "words": [
+          "tattoo shops",
+          "tattoo studios"
+        ],
+        "where": {
+          "LICENSE RANK": [
+            "TP",
+            "ETP"
+          ]
+        }
+      },
+      "81219": {
+        "words": [
+          "body piercing shops",
+          "ear piercing shops"
+        ],
+        "where": {
+          "LICENSE RANK": [
+            "BPS",
+            "EPES"
+          ]
+        }
+      },
+      "8121": {
+        "words": [
+          "permanent makeup studios"
+        ],
+        "where": {
+          "LICENSE RANK": "PCTS"
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/1232__crnt.txt",
+    "more_files": [
+      "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/1235__crnt.txt",
+      "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/1238__crnt.txt",
+      "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/1242__crnt.txt",
+      "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/1246__crnt.txt"
+    ],
+    "delimiter": "\t",
+    "key_column": [
+      "BOARD",
+      "OCCUPATION",
+      "CERTIFICATE #"
+    ],
+    "name_column": "BUSINESS NAME",
+    "columns": {
+      "address.street": [
+        "FIRST LINE ADDRESS",
+        "SECOND LINE ADDRESS"
+      ],
+      "address.city": "CITY",
+      "address.region": "STATE",
+      "address.postal_code": "FIVE DIGIT ZIP CODE",
+      "email": "EMAILADDRESS",
+      "license.type": {
+        "source": [
+          "LICENSE RANK"
+        ],
+        "values": {
+          "TP": "Tattoo parlor",
+          "ETP": "Limited term tattoo parlor",
+          "PCTS": "Permanent cosmetic tattoo salon",
+          "BPS": "Body piercing salon",
+          "EPES": "Ear piercing salon"
+        }
+      },
+      "license.number": {
+        "source": [
+          "BOARD",
+          "OCCUPATION",
+          "CERTIFICATE #"
+        ],
+        "sep": ""
+      },
+      "license.issued": {
+        "source": [
+          "CERTIFICATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "EXPIRATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "LICENSE RANK",
+        "op": "in",
+        "value": [
+          "TP",
+          "ETP",
+          "PCTS",
+          "BPS",
+          "EPES"
+        ]
+      }
+    ],
+    "active_until": {
+      "source": [
+        "EXPIRATION DATE"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "company_words": {
+      "BUSINESS NAME": [
+        "* LLC*",
+        "*L.L.C*",
+        "* L L C*",
+        "* INC*",
+        "*INCORPORATED*",
+        "* CORP*",
+        "* LTD*",
+        "*LIMITED*",
+        "*COMPAN*",
+        "* LLP*",
+        "* LP*",
+        "* L.P*",
+        "* PLLC*",
+        "* PC*",
+        "* P.C*",
+        "* LC*",
+        "* L.C*",
+        "* & CO*",
+        "* AND CO*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*ASSOCIATES*",
+        "*PARTNERS*",
+        "*HOLDING*",
+        "* T/A *",
+        "* DBA *",
+        "* & SON*",
+        "* AND SON*",
+        "* SONS*",
+        "* BROTHERS*",
+        "* BROS*",
+        "*INTERNATIONAL*",
+        "* CO.*",
+        "* CO$",
+        "*SALON*",
+        "*HAIR*",
+        "*BARBER*",
+        "*BEAUT*",
+        "*NAILS*",
+        "* NAIL*",
+        "NAIL *",
+        "* SPA *",
+        "*DAY SPA*",
+        "SPA *",
+        "*MEDSPA*",
+        "*MED SPA*",
+        "* SPA & *",
+        "*STUDIO*",
+        "*STYLES*",
+        "*STYLING*",
+        "*STYLIST*",
+        "*CUTS*",
+        "*CUTZ*",
+        "*KUTZ*",
+        "*KUTS*",
+        "*CLIPS*",
+        "*CLIPPER*",
+        "*SHEAR*",
+        "*SHOP*",
+        "*LASHES*",
+        "*SKIN *",
+        "*SKINCARE*",
+        "*ESTHETIC*",
+        "*WAX*",
+        "*TATTOO*",
+        "* INK*",
+        "*PIERCING*",
+        "*GALLERY*",
+        "*IMAGE*",
+        "*CREATION*",
+        "*BOUTIQUE*",
+        "*LOUNGE*",
+        "THE *",
+        "*'S *",
+        "*CLINIC*",
+        "*CENTER*",
+        "*CARE *",
+        "*WELLNESS*",
+        "*MASSAGE*",
+        "*HEALTH*",
+        "* OF *",
+        "* BY *",
+        "* FOR *",
+        "*RETIREMENT*",
+        "*VILLAGE*",
+        "*COLLEGE*",
+        "*SCHOOL*",
+        "*ACADEMY*",
+        "*UNIVERSITY*",
+        "*INSTITUTE*",
+        "*RAZOR*",
+        "*UNISEX*",
+        "*FASHION*",
+        "*UNLIMITED*",
+        "*LLLC*",
+        "*TOUCH*",
+        "*STATION*",
+        "*PARLOR*",
+        "*ARTISTRY*",
+        "*DESIGN*",
+        "*GLAM*",
+        "*SERVICE*",
+        "*SOLUTION*",
+        "*COMMUNITY*",
+        "*COSMETIC*",
+        "*PERMANENT*",
+        "*TANNING*",
+        "*BLOW*",
+        "*MAKEUP*",
+        "*MIRROR*",
+        "*PALACE*",
+        "*SMART STYLE*",
+        "*SUPERCUTS*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "Shops that carry only the name of a person are left out, and so is a shop whose name has no company or salon word. A shop with a tattoo and a piercing license has two rows. The state publishes no phone.",
+    "counted": 828,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "va-beauty-schools",
+    "name": "Virginia beauty, barber, nail and tattoo schools",
+    "publisher": "Virginia Department of Professional and Occupational Regulation",
+    "homepage": "https://www.dpor.virginia.gov/RegulantLists",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "VA"
+    ],
+    "industries": {
+      "611511": {
+        "words": [
+          "beauty schools",
+          "cosmetology schools",
+          "esthetics schools"
+        ],
+        "where": {
+          "LICENSE RANK": [
+            "CSC",
+            "ESC"
+          ]
+        }
+      },
+      "61151": {
+        "words": [
+          "nail schools",
+          "waxing schools"
+        ],
+        "where": {
+          "LICENSE RANK": [
+            "NSC",
+            "WSC"
+          ]
+        }
+      },
+      "6115": {
+        "words": [
+          "barber schools"
+        ],
+        "where": {
+          "LICENSE RANK": "BSC"
+        }
+      },
+      "611519": {
+        "words": [
+          "tattoo schools",
+          "permanent makeup schools"
+        ],
+        "where": {
+          "LICENSE RANK": [
+            "TSC",
+            "PCSC"
+          ]
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/1205__crnt.txt",
+    "more_files": [
+      "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/1209__crnt.txt",
+      "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/1219__crnt.txt",
+      "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/1267__crnt.txt",
+      "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/1303__crnt.txt",
+      "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/1251__crnt.txt",
+      "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/1252__crnt.txt"
+    ],
+    "delimiter": "\t",
+    "key_column": [
+      "BOARD",
+      "OCCUPATION",
+      "CERTIFICATE #"
+    ],
+    "name_column": "BUSINESS NAME",
+    "columns": {
+      "address.street": [
+        "FIRST LINE ADDRESS",
+        "SECOND LINE ADDRESS"
+      ],
+      "address.city": "CITY",
+      "address.region": "STATE",
+      "address.postal_code": "FIVE DIGIT ZIP CODE",
+      "email": "EMAILADDRESS",
+      "license.type": {
+        "source": [
+          "LICENSE RANK"
+        ],
+        "values": {
+          "CSC": "Cosmetology school",
+          "NSC": "Nail school",
+          "WSC": "Waxing school",
+          "ESC": "Esthetics school",
+          "BSC": "Barber school",
+          "TSC": "Tattooing school",
+          "PCSC": "Permanent cosmetic tattooing school"
+        }
+      },
+      "license.number": {
+        "source": [
+          "BOARD",
+          "OCCUPATION",
+          "CERTIFICATE #"
+        ],
+        "sep": ""
+      },
+      "license.issued": {
+        "source": [
+          "CERTIFICATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "EXPIRATION DATE"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active": [
+      {
+        "column": "LICENSE RANK",
+        "op": "in",
+        "value": [
+          "CSC",
+          "NSC",
+          "WSC",
+          "ESC",
+          "BSC",
+          "TSC",
+          "PCSC"
+        ]
+      }
+    ],
+    "active_until": {
+      "source": [
+        "EXPIRATION DATE"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "company_words": {
+      "BUSINESS NAME": [
+        "* LLC*",
+        "*L.L.C*",
+        "* L L C*",
+        "* INC*",
+        "*INCORPORATED*",
+        "* CORP*",
+        "* LTD*",
+        "*LIMITED*",
+        "*COMPAN*",
+        "* LLP*",
+        "* LP*",
+        "* L.P*",
+        "* PLLC*",
+        "* PC*",
+        "* P.C*",
+        "* LC*",
+        "* L.C*",
+        "* & CO*",
+        "* AND CO*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*ASSOCIATES*",
+        "*PARTNERS*",
+        "*HOLDING*",
+        "* T/A *",
+        "* DBA *",
+        "* & SON*",
+        "* AND SON*",
+        "* SONS*",
+        "* BROTHERS*",
+        "* BROS*",
+        "*INTERNATIONAL*",
+        "* CO.*",
+        "* CO$",
+        "*SALON*",
+        "*HAIR*",
+        "*BARBER*",
+        "*BEAUT*",
+        "*NAILS*",
+        "* NAIL*",
+        "NAIL *",
+        "* SPA *",
+        "*DAY SPA*",
+        "SPA *",
+        "*MEDSPA*",
+        "*MED SPA*",
+        "* SPA & *",
+        "*STUDIO*",
+        "*STYLES*",
+        "*STYLING*",
+        "*STYLIST*",
+        "*CUTS*",
+        "*CUTZ*",
+        "*KUTZ*",
+        "*KUTS*",
+        "*CLIPS*",
+        "*CLIPPER*",
+        "*SHEAR*",
+        "*SHOP*",
+        "*LASHES*",
+        "*SKIN *",
+        "*SKINCARE*",
+        "*ESTHETIC*",
+        "*WAX*",
+        "*TATTOO*",
+        "* INK*",
+        "*PIERCING*",
+        "*GALLERY*",
+        "*IMAGE*",
+        "*CREATION*",
+        "*BOUTIQUE*",
+        "*LOUNGE*",
+        "THE *",
+        "*'S *",
+        "*CLINIC*",
+        "*CENTER*",
+        "*CARE *",
+        "*WELLNESS*",
+        "*MASSAGE*",
+        "*HEALTH*",
+        "* OF *",
+        "* BY *",
+        "* FOR *",
+        "*RETIREMENT*",
+        "*VILLAGE*",
+        "*COLLEGE*",
+        "*SCHOOL*",
+        "*ACADEMY*",
+        "*UNIVERSITY*",
+        "*INSTITUTE*",
+        "*RAZOR*",
+        "*UNISEX*",
+        "*FASHION*",
+        "*UNLIMITED*",
+        "*LLLC*",
+        "*TOUCH*",
+        "*STATION*",
+        "*PARLOR*",
+        "*ARTISTRY*",
+        "*DESIGN*",
+        "*GLAM*",
+        "*SERVICE*",
+        "*SOLUTION*",
+        "*COMMUNITY*",
+        "*COSMETIC*",
+        "*PERMANENT*",
+        "*TANNING*",
+        "*BLOW*",
+        "*MAKEUP*",
+        "*MIRROR*",
+        "*PALACE*",
+        "*SMART STYLE*",
+        "*SUPERCUTS*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "One school has a row for each kind of course. Schools that carry only the name of a person are left out. The state publishes no phone.",
+    "counted": 384,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "la-baton-rouge-business-register",
+    "name": "Businesses registered in Baton Rouge for an occupational license or sales tax",
+    "publisher": "City of Baton Rouge and Parish of East Baton Rouge",
+    "homepage": "https://data.brla.gov/d/xw6s-bcqm",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "LA"
+    ],
+    "industries": {
+      "236": {
+        "words": [
+          "builders and general contractors",
+          "general contractors"
+        ],
+        "where": {
+          "tnaic": [
+            "236*"
+          ]
+        }
+      },
+      "237": {
+        "words": [
+          "heavy civil contractors"
+        ],
+        "where": {
+          "tnaic": [
+            "237*"
+          ]
+        }
+      },
+      "238": {
+        "words": [
+          "specialty trade contractors"
+        ],
+        "where": {
+          "tnaic": [
+            "238*"
+          ]
+        }
+      },
+      "311": {
+        "words": [
+          "food manufacturers"
+        ],
+        "where": {
+          "tnaic": [
+            "311*"
+          ]
+        }
+      },
+      "325": {
+        "words": [
+          "chemical manufacturers"
+        ],
+        "where": {
+          "tnaic": [
+            "325*"
+          ]
+        }
+      },
+      "211": {
+        "words": [
+          "oil and gas producers"
+        ],
+        "where": {
+          "tnaic": [
+            "211*"
+          ]
+        }
+      },
+      "423": {
+        "words": [
+          "equipment and durable goods wholesalers"
+        ],
+        "where": {
+          "tnaic": [
+            "423*"
+          ]
+        }
+      },
+      "424": {
+        "words": [
+          "food, chemical and paper wholesalers"
+        ],
+        "where": {
+          "tnaic": [
+            "424*"
+          ]
+        }
+      },
+      "441": {
+        "words": [
+          "car dealers and auto parts stores"
+        ],
+        "where": {
+          "tnaic": [
+            "441*"
+          ]
+        }
+      },
+      "4411": {
+        "words": [
+          "car and boat dealers"
+        ],
+        "where": {
+          "typename": [
+            "Retail Autos & Boats"
+          ]
+        }
+      },
+      "4491": {
+        "words": [
+          "furniture and home furnishings stores"
+        ],
+        "where": {
+          "tnaic": [
+            "442*"
+          ]
+        }
+      },
+      "449210": {
+        "words": [
+          "electronics and appliance stores"
+        ],
+        "where": {
+          "tnaic": [
+            "443*"
+          ]
+        }
+      },
+      "444": {
+        "words": [
+          "hardware and building supply stores"
+        ],
+        "where": {
+          "tnaic": [
+            "444*"
+          ]
+        }
+      },
+      "445": {
+        "words": [
+          "grocery and food stores"
+        ],
+        "where": {
+          "tnaic": [
+            "445*"
+          ]
+        }
+      },
+      "456": {
+        "words": [
+          "pharmacies and health stores"
+        ],
+        "where": {
+          "tnaic": [
+            "446*"
+          ]
+        }
+      },
+      "457": {
+        "words": [
+          "gas stations"
+        ],
+        "where": {
+          "tnaic": [
+            "447*"
+          ]
+        }
+      },
+      "458": {
+        "words": [
+          "clothing, shoe and jewelry stores"
+        ],
+        "where": {
+          "tnaic": [
+            "448*"
+          ]
+        }
+      },
+      "4591": {
+        "words": [
+          "sporting goods, hobby and book stores"
+        ],
+        "where": {
+          "tnaic": [
+            "451*"
+          ]
+        }
+      },
+      "454110": {
+        "words": [
+          "online stores",
+          "online sellers"
+        ],
+        "where": {
+          "tnaic": [
+            "4541*"
+          ]
+        }
+      },
+      "484": {
+        "words": [
+          "trucking companies"
+        ],
+        "where": {
+          "tnaic": [
+            "484*"
+          ]
+        }
+      },
+      "485": {
+        "words": [
+          "taxi, limousine and bus companies"
+        ],
+        "where": {
+          "tnaic": [
+            "485*"
+          ]
+        }
+      },
+      "493": {
+        "words": [
+          "warehouses and storage companies"
+        ],
+        "where": {
+          "tnaic": [
+            "493*"
+          ]
+        }
+      },
+      "517": {
+        "words": [
+          "telecommunications companies"
+        ],
+        "where": {
+          "tnaic": [
+            "517*"
+          ]
+        }
+      },
+      "518": {
+        "words": [
+          "data processing and hosting companies"
+        ],
+        "where": {
+          "tnaic": [
+            "518*"
+          ]
+        }
+      },
+      "522": {
+        "words": [
+          "lenders and finance companies"
+        ],
+        "where": {
+          "typename": [
+            "Finance Lending"
+          ]
+        }
+      },
+      "522298": {
+        "words": [
+          "pawn shops",
+          "pawnbrokers"
+        ],
+        "where": {
+          "typename": [
+            "Pawn Broker"
+          ]
+        }
+      },
+      "524": {
+        "words": [
+          "insurance companies and agencies"
+        ],
+        "where": {
+          "tnaic": [
+            "524*"
+          ]
+        }
+      },
+      "531210": {
+        "words": [
+          "real estate brokerages",
+          "real estate offices"
+        ],
+        "where": {
+          "typename": [
+            "Real Estate Broker"
+          ]
+        }
+      },
+      "532": {
+        "words": [
+          "rental and leasing companies"
+        ],
+        "where": {
+          "tnaic": [
+            "532*"
+          ]
+        }
+      },
+      "561510": {
+        "words": [
+          "travel agencies"
+        ],
+        "where": {
+          "typename": [
+            "Travel Agency"
+          ]
+        }
+      },
+      "611": {
+        "words": [
+          "schools and training companies"
+        ],
+        "where": {
+          "tnaic": [
+            "611*"
+          ]
+        }
+      },
+      "621": {
+        "words": [
+          "medical and dental practices",
+          "health care practices"
+        ],
+        "where": {
+          "tnaic": [
+            "621*"
+          ]
+        }
+      },
+      "623110": {
+        "words": [
+          "nursing homes"
+        ],
+        "where": {
+          "typename": [
+            "Nursing Home"
+          ]
+        }
+      },
+      "721110": {
+        "words": [
+          "hotels",
+          "motels"
+        ],
+        "where": {
+          "typename": [
+            "Hotel/Rooms"
+          ]
+        }
+      },
+      "713": {
+        "words": [
+          "amusement and recreation businesses"
+        ],
+        "where": {
+          "tnaic": [
+            "713*"
+          ]
+        }
+      },
+      "722": {
+        "words": [
+          "restaurants and bars"
+        ],
+        "where": {
+          "tnaic": [
+            "722*"
+          ]
+        }
+      },
+      "722330": {
+        "words": [
+          "food trucks and street vendors",
+          "food trucks"
+        ],
+        "where": {
+          "typename": [
+            "Itinerant Vendor (Parades & Food Vendors)",
+            "Rolling Vendor"
+          ]
+        }
+      },
+      "811": {
+        "words": [
+          "repair shops",
+          "auto and equipment repair shops"
+        ],
+        "where": {
+          "tnaic": [
+            "811*"
+          ]
+        }
+      },
+      "812": {
+        "words": [
+          "salons, laundries and personal services"
+        ],
+        "where": {
+          "tnaic": [
+            "812*"
+          ]
+        }
+      },
+      "541": {
+        "words": [
+          "professional and technical service firms"
+        ],
+        "where": {
+          "tnaic": [
+            "541*"
+          ]
+        }
+      },
+      "561": {
+        "words": [
+          "office and building support companies"
+        ],
+        "where": {
+          "tnaic": [
+            "561*"
+          ]
+        }
+      },
+      "4599": {
+        "words": [
+          "specialty stores"
+        ],
+        "where": {
+          "tnaic": [
+            "453*"
+          ]
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.brla.gov",
+    "dataset": "xw6s-bcqm",
+    "key_column": "taccount",
+    "name_column": "tname",
+    "columns": {
+      "address.street": [
+        "tphysicaladdress1",
+        "tphysicaladdress2"
+      ],
+      "address.city": {
+        "source": [
+          "tphysicalcity"
+        ],
+        "case": "title"
+      },
+      "address.region": "tphysicalstate",
+      "address.postal_code": "tphysicalzipcode5",
+      "services": "naicname",
+      "license.number": "taccount",
+      "license.type": "typename",
+      "license.issued": "topendate",
+      "facts.ownership": "townership",
+      "facts.tax_area": "location"
+    },
+    "active_from": {
+      "source": [
+        "topendate"
+      ]
+    },
+    "active": [
+      {
+        "column": "tstatus",
+        "op": "eq",
+        "value": "O"
+      }
+    ],
+    "company_words": {
+      "townership": [
+        "LLC",
+        "Corporation",
+        "Partnership",
+        "Non-Profit",
+        "LLP"
+      ],
+      "tname": [
+        "* INC*",
+        "* & *",
+        "* INS*",
+        "* LLC*",
+        "*SERVICE*",
+        "* CORP*",
+        "* CO$",
+        "* OF *",
+        "*'S *",
+        "* COMP*",
+        "* AND *",
+        "THE *",
+        "*HAIR*",
+        "* BY *",
+        "*CONSTRUCT*",
+        "*AUTO*",
+        "*DESIGN*",
+        "*SHOP*",
+        "*BATON ROUGE*",
+        "*PHOTOGRAPHY*",
+        "*NATIONAL*",
+        "*CENTER*",
+        "*BOUTIQUE*",
+        "*LOUISIANA*",
+        "*STUDIO*",
+        "*SYSTEM*",
+        "*ENTERPRISE*",
+        "*HOME *",
+        "*LAWN*",
+        "*SALON*",
+        "* LAW$",
+        "* LP*",
+        "*GROUP*",
+        "*INDUSTR*",
+        "*SOLUTION*",
+        "*PRODUCTS*",
+        "*CREATION*",
+        "* NAIL*",
+        "*MARKET*",
+        "*FASHION*",
+        "*AMERICAN*",
+        "*CLEANING*",
+        "*WASH*",
+        "*USA*",
+        "*SALES*",
+        "*INTERIOR*",
+        "*HOSPITAL*",
+        "*EXPRESS*",
+        "* LC*",
+        "*BANK*",
+        "*STORE*",
+        "*FOOD*",
+        "*EQUIPMENT*",
+        "*JEWEL*",
+        "*ASSOC*",
+        "*DONUT*",
+        "*FITNESS*",
+        "*INVEST*",
+        "*FLOOR*",
+        "*REPAIR*",
+        "* LTD*",
+        "*ELECTRIC*",
+        "*PAINTING*",
+        "*SUPPLY*",
+        "*TRANSPORT*",
+        "*COLLECTION*",
+        "*CONTRACT*",
+        "*CUSTOM *",
+        "*COMMUNICATION*",
+        "*CARE *",
+        "*CAFE*",
+        "*CONSULTING*",
+        "*LAW FIRM*",
+        "*PRODUCTIONS*",
+        "*KITCHEN*",
+        "*RESTAURANT*",
+        "* CLUB*",
+        "*GRAPHICS*",
+        "*CHRISTIAN*",
+        "*TECHNOLOG*",
+        "* WORKS*",
+        "*BEAUT*",
+        "*CUTS*",
+        "*CLINIC*",
+        "*HOUSE *",
+        "*PIZZA*",
+        "*TRAVEL*",
+        "*SUITES*",
+        "*UPHOLSTERY*",
+        "*STEEL*",
+        "* LLP*",
+        "*ROOFING*",
+        "*WELDING*",
+        "*MANAGEMENT*",
+        "*HEALTH*",
+        "*CATERING*",
+        "*MEDICAL*",
+        "* INN *",
+        "*LIMITED*",
+        "*BUILDING*",
+        "*PLUMB*",
+        "*CONCRETE*",
+        "*MAINTENANCE*",
+        "*WOODWORK*",
+        "*ENGINEERING*",
+        "*TRUCKING*",
+        "*BARBER*",
+        "*IMAGE*",
+        "* FOR *",
+        "*TOUCH*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "license": "Public Domain",
+    "limits": "Open accounts only. About half have a tax area outside the parish. The trade is a broad group with three digits, so all trade contractors are together. About 9,000 accounts in the groups for other services and direct sellers have no trade here. Sole owners and rows without a kind of owner are shown only when the name has a company word. No phone or website.",
+    "not_words": {
+      "tname": "* AUDIT$"
+    },
+    "counted": 22054,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "la-baton-rouge-businesses",
+    "name": "Business places in East Baton Rouge Parish",
+    "publisher": "City of Baton Rouge and Parish of East Baton Rouge",
+    "homepage": "https://data.brla.gov/d/nx5f-3fxd",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "LA"
+    ],
+    "industries": {
+      "236": {
+        "words": [
+          "general contractors",
+          "home builders",
+          "builders"
+        ],
+        "where": {
+          "business_naics_code": [
+            "236*"
+          ]
+        }
+      },
+      "237": {
+        "words": [
+          "heavy civil contractors"
+        ],
+        "where": {
+          "business_naics_code": [
+            "237*"
+          ]
+        }
+      },
+      "238": {
+        "words": [
+          "specialty trade contractors"
+        ],
+        "where": {
+          "business_naics_code": [
+            "238*"
+          ]
+        }
+      },
+      "238210": {
+        "words": [
+          "electrical contractors",
+          "electricians"
+        ],
+        "where": {
+          "business_naics_code": [
+            "23821*"
+          ]
+        }
+      },
+      "238220": {
+        "words": [
+          "plumbers and HVAC contractors",
+          "plumbers",
+          "HVAC contractors"
+        ],
+        "where": {
+          "business_naics_code": [
+            "23822*"
+          ]
+        }
+      },
+      "238310": {
+        "words": [
+          "drywall and insulation contractors"
+        ],
+        "where": {
+          "business_naics_code": [
+            "23831*"
+          ]
+        }
+      },
+      "238160": {
+        "words": [
+          "roofing contractors",
+          "roofers"
+        ],
+        "where": {
+          "business_naics_code": [
+            "23816*"
+          ]
+        }
+      },
+      "31": {
+        "words": [
+          "food and beverage manufacturers"
+        ],
+        "where": {
+          "business_naics_code": [
+            "311*",
+            "312*"
+          ]
+        }
+      },
+      "32": {
+        "words": [
+          "chemical, plastics and petroleum manufacturers"
+        ],
+        "where": {
+          "business_naics_code": [
+            "324*",
+            "325*",
+            "326*"
+          ]
+        }
+      },
+      "33": {
+        "words": [
+          "metal, machinery and electronics manufacturers"
+        ],
+        "where": {
+          "business_naics_code": [
+            "331*",
+            "332*",
+            "333*",
+            "334*",
+            "335*",
+            "336*"
+          ]
+        }
+      },
+      "323": {
+        "words": [
+          "printing companies",
+          "printers"
+        ],
+        "where": {
+          "business_naics_code": [
+            "323*"
+          ]
+        }
+      },
+      "423": {
+        "words": [
+          "equipment and durable goods wholesalers"
+        ],
+        "where": {
+          "business_naics_code": [
+            "423*"
+          ]
+        }
+      },
+      "424": {
+        "words": [
+          "food, chemical and paper wholesalers"
+        ],
+        "where": {
+          "business_naics_code": [
+            "424*"
+          ]
+        }
+      },
+      "4411": {
+        "words": [
+          "car dealers"
+        ],
+        "where": {
+          "business_naics_code": [
+            "4411*"
+          ]
+        }
+      },
+      "441": {
+        "words": [
+          "car dealers and auto parts stores"
+        ],
+        "where": {
+          "business_naics_code": [
+            "441*"
+          ]
+        }
+      },
+      "441330": {
+        "words": [
+          "auto parts stores"
+        ],
+        "where": {
+          "business_naics_code": [
+            "44131*"
+          ]
+        }
+      },
+      "441340": {
+        "words": [
+          "tire shops",
+          "tire dealers"
+        ],
+        "where": {
+          "business_naics_code": [
+            "44132*"
+          ]
+        }
+      },
+      "4491": {
+        "words": [
+          "furniture and home furnishings stores"
+        ],
+        "where": {
+          "business_naics_code": [
+            "442*"
+          ]
+        }
+      },
+      "449210": {
+        "words": [
+          "electronics and appliance stores"
+        ],
+        "where": {
+          "business_naics_code": [
+            "443*"
+          ]
+        }
+      },
+      "444": {
+        "words": [
+          "hardware and building supply stores"
+        ],
+        "where": {
+          "business_naics_code": [
+            "444*"
+          ]
+        }
+      },
+      "445": {
+        "words": [
+          "grocery and food stores"
+        ],
+        "where": {
+          "business_naics_code": [
+            "445*"
+          ]
+        }
+      },
+      "445110": {
+        "words": [
+          "grocery stores",
+          "supermarkets"
+        ],
+        "where": {
+          "business_naics_code": [
+            "44511*"
+          ]
+        }
+      },
+      "445131": {
+        "words": [
+          "convenience stores"
+        ],
+        "where": {
+          "business_naics_code": [
+            "44512*"
+          ]
+        }
+      },
+      "445320": {
+        "words": [
+          "liquor stores"
+        ],
+        "where": {
+          "business_naics_code": [
+            "44531*"
+          ]
+        }
+      },
+      "456110": {
+        "words": [
+          "pharmacies",
+          "drug stores"
+        ],
+        "where": {
+          "business_naics_code": [
+            "44611*"
+          ]
+        }
+      },
+      "456": {
+        "words": [
+          "health and beauty supply stores"
+        ],
+        "where": {
+          "business_naics_code": [
+            "446*"
+          ]
+        }
+      },
+      "457": {
+        "words": [
+          "gas stations"
+        ],
+        "where": {
+          "business_naics_code": [
+            "447*"
+          ]
+        }
+      },
+      "458": {
+        "words": [
+          "clothing, shoe and jewelry stores"
+        ],
+        "where": {
+          "business_naics_code": [
+            "448*"
+          ]
+        }
+      },
+      "4591": {
+        "words": [
+          "sporting goods, hobby and book stores"
+        ],
+        "where": {
+          "business_naics_code": [
+            "451*"
+          ]
+        }
+      },
+      "455": {
+        "words": [
+          "general merchandise stores",
+          "department stores"
+        ],
+        "where": {
+          "business_naics_code": [
+            "452*"
+          ]
+        }
+      },
+      "459310": {
+        "words": [
+          "florists"
+        ],
+        "where": {
+          "business_naics_code": [
+            "45311*"
+          ]
+        }
+      },
+      "459510": {
+        "words": [
+          "thrift stores",
+          "used goods stores"
+        ],
+        "where": {
+          "business_naics_code": [
+            "45331*"
+          ]
+        }
+      },
+      "484": {
+        "words": [
+          "trucking companies"
+        ],
+        "where": {
+          "business_naics_code": [
+            "484*"
+          ]
+        }
+      },
+      "493": {
+        "words": [
+          "warehouses and storage companies"
+        ],
+        "where": {
+          "business_naics_code": [
+            "493*"
+          ]
+        }
+      },
+      "488410": {
+        "words": [
+          "towing companies"
+        ],
+        "where": {
+          "business_naics_code": [
+            "48841*"
+          ]
+        }
+      },
+      "517": {
+        "words": [
+          "telecommunications companies"
+        ],
+        "where": {
+          "business_naics_code": [
+            "517*"
+          ]
+        }
+      },
+      "522110": {
+        "words": [
+          "banks",
+          "bank branches"
+        ],
+        "where": {
+          "business_naics_code": [
+            "52211*"
+          ]
+        }
+      },
+      "52211": {
+        "words": [
+          "banks and lenders"
+        ],
+        "where": {
+          "business_naics_code": [
+            "521*"
+          ]
+        }
+      },
+      "522130": {
+        "words": [
+          "credit unions"
+        ],
+        "where": {
+          "business_naics_code": [
+            "52213*"
+          ]
+        }
+      },
+      "522291": {
+        "words": [
+          "consumer lenders",
+          "payday lenders"
+        ],
+        "where": {
+          "business_naics_code": [
+            "522291*",
+            "522390*"
+          ]
+        }
+      },
+      "524210": {
+        "words": [
+          "insurance agencies"
+        ],
+        "where": {
+          "business_naics_code": [
+            "52421*"
+          ]
+        }
+      },
+      "524": {
+        "words": [
+          "insurance companies and agencies"
+        ],
+        "where": {
+          "business_naics_code": [
+            "524*"
+          ]
+        }
+      },
+      "531210": {
+        "words": [
+          "real estate brokerages",
+          "real estate offices"
+        ],
+        "where": {
+          "business_naics_code": [
+            "53121*"
+          ]
+        }
+      },
+      "531110": {
+        "words": [
+          "apartment complexes",
+          "apartment buildings"
+        ],
+        "where": {
+          "business_naics_code": [
+            "53111*"
+          ]
+        }
+      },
+      "531130": {
+        "words": [
+          "self storage facilities"
+        ],
+        "where": {
+          "business_naics_code": [
+            "53113*"
+          ]
+        }
+      },
+      "532": {
+        "words": [
+          "rental and leasing companies"
+        ],
+        "where": {
+          "business_naics_code": [
+            "532*"
+          ]
+        }
+      },
+      "541110": {
+        "words": [
+          "law firms",
+          "lawyers"
+        ],
+        "where": {
+          "business_naics_code": [
+            "54111*"
+          ]
+        }
+      },
+      "5412": {
+        "words": [
+          "accounting firms",
+          "tax preparers"
+        ],
+        "where": {
+          "business_naics_code": [
+            "5412*"
+          ]
+        }
+      },
+      "541330": {
+        "words": [
+          "engineering firms"
+        ],
+        "where": {
+          "business_naics_code": [
+            "54133*"
+          ]
+        }
+      },
+      "541310": {
+        "words": [
+          "architecture firms",
+          "architects"
+        ],
+        "where": {
+          "business_naics_code": [
+            "54131*"
+          ]
+        }
+      },
+      "541940": {
+        "words": [
+          "veterinary clinics",
+          "veterinarians"
+        ],
+        "where": {
+          "business_naics_code": [
+            "54194*"
+          ]
+        }
+      },
+      "5415": {
+        "words": [
+          "IT companies",
+          "computer services companies"
+        ],
+        "where": {
+          "business_naics_code": [
+            "5415*"
+          ]
+        }
+      },
+      "561730": {
+        "words": [
+          "landscaping companies",
+          "lawn care companies"
+        ],
+        "where": {
+          "business_naics_code": [
+            "56173*"
+          ]
+        }
+      },
+      "561720": {
+        "words": [
+          "cleaning companies",
+          "janitorial companies"
+        ],
+        "where": {
+          "business_naics_code": [
+            "56172*"
+          ]
+        }
+      },
+      "561310": {
+        "words": [
+          "staffing agencies",
+          "employment agencies"
+        ],
+        "where": {
+          "business_naics_code": [
+            "56131*"
+          ]
+        }
+      },
+      "5616": {
+        "words": [
+          "security companies",
+          "alarm companies"
+        ],
+        "where": {
+          "business_naics_code": [
+            "5616*"
+          ]
+        }
+      },
+      "611110": {
+        "words": [
+          "schools"
+        ],
+        "where": {
+          "business_naics_code": [
+            "61111*"
+          ]
+        }
+      },
+      "621": {
+        "words": [
+          "health care practices"
+        ],
+        "where": {
+          "business_naics_code": [
+            "621*"
+          ]
+        }
+      },
+      "621111": {
+        "words": [
+          "medical practices",
+          "doctors offices"
+        ],
+        "where": {
+          "business_naics_code": [
+            "62111*"
+          ]
+        }
+      },
+      "621210": {
+        "words": [
+          "dental offices",
+          "dentists"
+        ],
+        "where": {
+          "business_naics_code": [
+            "62121*"
+          ]
+        }
+      },
+      "621610": {
+        "words": [
+          "home health agencies"
+        ],
+        "where": {
+          "business_naics_code": [
+            "62161*"
+          ]
+        }
+      },
+      "622": {
+        "words": [
+          "hospitals"
+        ],
+        "where": {
+          "business_naics_code": [
+            "622*"
+          ]
+        }
+      },
+      "623110": {
+        "words": [
+          "nursing homes"
+        ],
+        "where": {
+          "business_naics_code": [
+            "62311*"
+          ]
+        }
+      },
+      "624410": {
+        "words": [
+          "daycare centers",
+          "child care centers"
+        ],
+        "where": {
+          "business_naics_code": [
+            "62441*"
+          ]
+        }
+      },
+      "713940": {
+        "words": [
+          "gyms",
+          "fitness centers"
+        ],
+        "where": {
+          "business_naics_code": [
+            "71394*"
+          ]
+        }
+      },
+      "721": {
+        "words": [
+          "hotels",
+          "motels"
+        ],
+        "where": {
+          "business_naics_code": [
+            "721*"
+          ]
+        }
+      },
+      "722": {
+        "words": [
+          "restaurants and bars"
+        ],
+        "where": {
+          "business_naics_code": [
+            "722*"
+          ]
+        }
+      },
+      "722511": {
+        "words": [
+          "restaurants",
+          "full service restaurants"
+        ],
+        "where": {
+          "business_naics_code": [
+            "72211*"
+          ]
+        }
+      },
+      "722513": {
+        "words": [
+          "fast food restaurants"
+        ],
+        "where": {
+          "business_naics_code": [
+            "72221*"
+          ]
+        }
+      },
+      "722410": {
+        "words": [
+          "bars"
+        ],
+        "where": {
+          "business_naics_code": [
+            "72241*"
+          ]
+        }
+      },
+      "8111": {
+        "words": [
+          "auto repair shops",
+          "mechanics"
+        ],
+        "where": {
+          "business_naics_code": [
+            "8111*"
+          ]
+        }
+      },
+      "811192": {
+        "words": [
+          "car washes"
+        ],
+        "where": {
+          "business_naics_code": [
+            "811192*"
+          ]
+        }
+      },
+      "811121": {
+        "words": [
+          "body shops"
+        ],
+        "where": {
+          "business_naics_code": [
+            "811121*"
+          ]
+        }
+      },
+      "812112": {
+        "words": [
+          "hair salons",
+          "beauty salons"
+        ],
+        "where": {
+          "business_naics_code": [
+            "812112*"
+          ]
+        }
+      },
+      "812111": {
+        "words": [
+          "barbershops"
+        ],
+        "where": {
+          "business_naics_code": [
+            "812111*"
+          ]
+        }
+      },
+      "812113": {
+        "words": [
+          "nail salons"
+        ],
+        "where": {
+          "business_naics_code": [
+            "812113*"
+          ]
+        }
+      },
+      "812210": {
+        "words": [
+          "funeral homes"
+        ],
+        "where": {
+          "business_naics_code": [
+            "81221*"
+          ]
+        }
+      },
+      "812320": {
+        "words": [
+          "dry cleaners",
+          "laundries"
+        ],
+        "where": {
+          "business_naics_code": [
+            "81231*",
+            "81232*"
+          ]
+        }
+      },
+      "812": {
+        "words": [
+          "salons, laundries and personal services"
+        ],
+        "where": {
+          "business_naics_code": [
+            "812*"
+          ]
+        }
+      },
+      "813110": {
+        "words": [
+          "churches"
+        ],
+        "where": {
+          "business_naics_code": [
+            "81311*"
+          ]
+        }
+      },
+      "541": {
+        "words": [
+          "professional and technical service firms"
+        ],
+        "where": {
+          "business_naics_code": [
+            "541*"
+          ]
+        }
+      },
+      "561": {
+        "words": [
+          "office and building support companies"
+        ],
+        "where": {
+          "business_naics_code": [
+            "561*"
+          ]
+        }
+      },
+      "4599": {
+        "words": [
+          "specialty stores"
+        ],
+        "where": {
+          "business_naics_code": [
+            "453*"
+          ]
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://data.brla.gov/resource/nx5f-3fxd.csv?$limit=50000",
+    "key_column": "address_id",
+    "name_column": "business_name",
+    "columns": {
+      "address.street": "full_address",
+      "address.city": {
+        "source": [
+          "city"
+        ],
+        "case": "title"
+      },
+      "address.postal_code": "zip",
+      "phone": "phone_number",
+      "website": "website",
+      "facts.naics_code": {
+        "source": [
+          "business_naics_code"
+        ],
+        "pattern": "^(\\d{5,6})$"
+      },
+      "facts.sells_alcohol": "abc"
+    },
+    "active": [
+      {
+        "column": "home_based_business",
+        "op": "eq",
+        "value": "No"
+      }
+    ],
+    "company_words": {
+      "business_naics_code": [
+        "21*",
+        "22*",
+        "31*",
+        "32*",
+        "33*",
+        "42*",
+        "441*",
+        "442*",
+        "443*",
+        "444*",
+        "445*",
+        "446*",
+        "447*",
+        "448*",
+        "451*",
+        "452*",
+        "48*",
+        "49*",
+        "51*",
+        "521*",
+        "522*",
+        "562*",
+        "611*",
+        "622*",
+        "623*",
+        "624*",
+        "71*",
+        "721*",
+        "722*",
+        "811*",
+        "813*"
+      ],
+      "business_name": [
+        "* LLC*",
+        "*L.L.C*",
+        "* L L C*",
+        "* INC*",
+        "*INCORPORATED*",
+        "* CORP*",
+        "* LTD*",
+        "*LIMITED*",
+        "*COMPAN*",
+        "* LLP*",
+        "* LP*",
+        "* L.P*",
+        "* PLLC*",
+        "* PC*",
+        "* P.C*",
+        "* LC*",
+        "* L.C*",
+        "* & CO*",
+        "* AND CO*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*ASSOCIATES*",
+        "*PARTNERS*",
+        "*HOLDING*",
+        "* T/A *",
+        "* DBA *",
+        "* & SON*",
+        "* AND SON*",
+        "* SONS*",
+        "* BROTHERS*",
+        "* BROS*",
+        "*INTERNATIONAL*",
+        "* CO.*",
+        "* CO$",
+        "*CONSTRUCT*",
+        "*CONTRACT*",
+        "*BUILDER*",
+        "*BUILDING*",
+        "*BUILT*",
+        "* HOMES*",
+        "*HOME *",
+        "*ELECTRIC*",
+        "*PLUMB*",
+        "*HEATING*",
+        "*COOLING*",
+        "*ROOFING*",
+        "* ROOFS*",
+        "*PAINTING*",
+        "*SOLUTION*",
+        "*SYSTEM*",
+        "*DESIGN*",
+        "*REMODEL*",
+        "*IMPROVEMENT*",
+        "*LANDSCAP*",
+        "*SERVICE*",
+        "*CARPENTRY*",
+        "*CARPENTERS*",
+        "*MASONRY*",
+        "*CONCRETE*",
+        "*PAVING*",
+        "*EXCAVATI*",
+        "*GRADING*",
+        "*CABINET*",
+        "*FLOOR*",
+        "*DRYWALL*",
+        "*REPAIR*",
+        "*MAINTENANCE*",
+        "*MECHANICAL*",
+        "*HVAC*",
+        "*REFRIGERATION*",
+        "*SIDING*",
+        "*GUTTER*",
+        "*FENCE*",
+        "*FENCING*",
+        "*WELDING*",
+        "*HANDYMAN*",
+        "*RENOVATION*",
+        "*RESTORATION*",
+        "*CUSTOM *",
+        "* TILE*",
+        "*POOLS*",
+        "*LAWN*",
+        "*DRILLING*",
+        "*SEPTIC*",
+        "*PROPERTIES*",
+        "*DEVELOP*",
+        "*TECHNOLOG*",
+        "*ENERGY*",
+        "*SOLAR*",
+        "*WINDOW*",
+        "*DOORS*",
+        "*KITCHEN*",
+        "*WOODWORK*",
+        "*CARPET*",
+        "*PROJECT*",
+        "*MANAGEMENT*",
+        "*INTERIOR*",
+        "*EXTERIOR*",
+        "*AIR COND*",
+        "*INSULATION*",
+        "*ENVIRONMENTAL*",
+        "*SPECIALTIES*",
+        "*SPECIALIST*",
+        "*INSTALLATION*",
+        "*COMMUNICATION*",
+        "*HARDSCAPE*",
+        "*IRRIGATION*",
+        "*STONEWORK*",
+        "*DECKS*",
+        "*CONTROLS*",
+        "*AUTOMATION*",
+        "*SECURITY*",
+        "*INDUSTR*",
+        "*ENGINEERING*",
+        "*SUPPLY*",
+        "*TRUCKING*",
+        "*HAULING*",
+        "* OF VIRGINIA*",
+        "*UNLIMITED*",
+        "* WORKS*",
+        "*CRAFTSM*",
+        "*HOUSING*",
+        "*PROTECTION*",
+        "* GLASS*",
+        "GLASS *",
+        "*GRANITE*",
+        "*ALUMINUM*",
+        "*PRODUCTS*",
+        "*RIGGING*",
+        "*HABITAT FOR*",
+        "*ROOFERS*",
+        "*PAINTERS*",
+        "*SALON*",
+        "*HAIR*",
+        "*BARBER*",
+        "*BEAUT*",
+        "*NAILS*",
+        "* NAIL*",
+        "NAIL *",
+        "* SPA *",
+        "*DAY SPA*",
+        "SPA *",
+        "*MEDSPA*",
+        "*MED SPA*",
+        "* SPA & *",
+        "*STUDIO*",
+        "*STYLES*",
+        "*STYLING*",
+        "*STYLIST*",
+        "*CUTS*",
+        "*CUTZ*",
+        "*KUTZ*",
+        "*KUTS*",
+        "*CLIPS*",
+        "*CLIPPER*",
+        "*SHEAR*",
+        "*SHOP*",
+        "*LASHES*",
+        "*SKIN *",
+        "*SKINCARE*",
+        "*ESTHETIC*",
+        "*WAX*",
+        "*TATTOO*",
+        "* INK*",
+        "*PIERCING*",
+        "*GALLERY*",
+        "*IMAGE*",
+        "*CREATION*",
+        "*BOUTIQUE*",
+        "*LOUNGE*",
+        "THE *",
+        "*'S *",
+        "*CLINIC*",
+        "*CENTER*",
+        "*CARE *",
+        "*WELLNESS*",
+        "*MASSAGE*",
+        "*HEALTH*",
+        "* OF *",
+        "* BY *",
+        "* FOR *",
+        "*RETIREMENT*",
+        "*VILLAGE*",
+        "*COLLEGE*",
+        "*SCHOOL*",
+        "*ACADEMY*",
+        "*UNIVERSITY*",
+        "*INSTITUTE*",
+        "*RAZOR*",
+        "*UNISEX*",
+        "*FASHION*",
+        "*UNLIMITED*",
+        "*LLLC*",
+        "*TOUCH*",
+        "*STATION*",
+        "*PARLOR*",
+        "*ARTISTRY*",
+        "*DESIGN*",
+        "*GLAM*",
+        "*SERVICE*",
+        "*SOLUTION*",
+        "*COMMUNITY*",
+        "*COSMETIC*",
+        "*PERMANENT*",
+        "*TANNING*",
+        "*BLOW*",
+        "*MAKEUP*",
+        "*MIRROR*",
+        "*PALACE*",
+        "*SMART STYLE*",
+        "*SUPERCUTS*",
+        "*CO.*",
+        "* CO$",
+        "* COMP*",
+        "*AUTO*",
+        "*LAW FIRM*",
+        "*LAW OFF*",
+        "*LAW GROUP*",
+        "* LAW$",
+        "*APLC*",
+        "*BANK*",
+        "*INSURANCE*",
+        "* INS*",
+        "*MARKET*",
+        "* MART*",
+        "*MINI MART*",
+        "*STORE*",
+        "*HOUSE *",
+        "*PHOTOGRAPHY*",
+        "*FOOD*",
+        "*CAFE*",
+        "*COFFEE*",
+        "*DONUT*",
+        "*PIZZA*",
+        "*BURGER*",
+        "*GRILL*",
+        "*RESTAURANT*",
+        "*SEAFOOD*",
+        "*CATERING*",
+        "*BAKERY*",
+        "*KITCHEN*",
+        "* BAR$",
+        "*DAIQUIRI*",
+        "*SNOBALL*",
+        "*WASH*",
+        "*STORAGE*",
+        "*CREDIT UNION*",
+        "*FEDERAL*",
+        "*NATIONAL*",
+        "*AMERICAN*",
+        "*LOUISIANA*",
+        "*BATON ROUGE*",
+        "* BR$",
+        "*USA*",
+        "*GENERAL*",
+        "* CLUB*",
+        "*CLEANERS*",
+        "*CLEANING*",
+        "*JANITORIAL*",
+        "*PHARMACY*",
+        "*MEDICAL*",
+        "*DENTAL*",
+        "*DENTIST*",
+        "*THERAPY*",
+        "*HOSPITAL*",
+        "*PHYSICIAN*",
+        "*FITNESS*",
+        "* GYM*",
+        "*SPORTS*",
+        "*TRAVEL*",
+        "*TIRE*",
+        "*AUTOMOTIVE*",
+        "*MOTORS*",
+        "*TRANSPORT*",
+        "*TOWING*",
+        "*TRUCK*",
+        "*EXPRESS*",
+        "*EQUIPMENT*",
+        "*SALES*",
+        "*WHOLESALE*",
+        "*IMPORTS*",
+        "*JEWEL*",
+        "*FURNITURE*",
+        "*GIFTS*",
+        "*ANTIQUES*",
+        "*FLORIST*",
+        "*FLOWERS*",
+        "*BOOKS*",
+        "*APPAREL*",
+        "*CLOTHING*",
+        "*ACCESSORIES*",
+        "*COLLECTION*",
+        "*MUSIC*",
+        "*GRAPHICS*",
+        "*PRINTING*",
+        "*MEDIA*",
+        "*MARKETING*",
+        "*CONSULTING*",
+        "*PRODUCTIONS*",
+        "*ENTERTAINMENT*",
+        "*EVENTS*",
+        "*REALTY*",
+        "*REAL ESTATE*",
+        "*PROPERT*",
+        "*INVEST*",
+        "*FINANC*",
+        "*MORTGAGE*",
+        "*LOANS*",
+        "*CASH*",
+        "*CAPITAL*",
+        "*TITLE *",
+        "*TAX *",
+        "*ACCOUNTING*",
+        "*BAIL BOND*",
+        "*APARTMENT*",
+        "* INN$",
+        "* INN *",
+        "*HOTEL*",
+        "*SUITES*",
+        "*ASSOC*",
+        "*ASSN*",
+        "*FOUNDATION*",
+        "*CHURCH*",
+        "*MINISTR*",
+        "*CHRISTIAN*",
+        "*SOCIETY*",
+        "*UNION*",
+        "*LEARNING*",
+        "*CHILD*",
+        "*DAYCARE*",
+        "*DAY CARE*",
+        "*WIRELESS*",
+        "*COMPUTER*",
+        "*PEST*",
+        "*UPHOLSTERY*",
+        "*EMBROIDERY*",
+        "*VENDING*",
+        "*DOLLAR*",
+        "*WALGREENS*",
+        "*CVS*",
+        "*MCDONALD*",
+        "*WAFFLE*",
+        "*SUBWAY*",
+        "*TACO*",
+        "*SUSHI*",
+        "*CHINA*",
+        "*ICE CREAM*",
+        "*SNACK*",
+        "*GROCERY*",
+        "*DISCOUNT*",
+        "*LIQUOR*",
+        "*TOBACCO*",
+        "*VAPE*",
+        "*SMOKE*",
+        "* INDUSTR*",
+        "*MANUFACTUR*",
+        "*STEEL*",
+        "*CHEMICAL*",
+        "*OFFICE*",
+        "*AGENCY*",
+        "*AUTHORITY*",
+        "*DEPARTMENT*",
+        "*CITY OF*",
+        "*STATE OF*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "license": "Public Domain",
+    "limits": "More than half of the rows have only a broad trade code such as 722000, so a search for a narrow trade finds just a part. Only about 400 rows have a phone or a website. Businesses run from a home are left out, and so are most rows with only a person's name. The city is the postal city, so St. George shows as Baton Rouge.",
+    "counted": 7534,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "la-baton-rouge-alcohol-licenses",
+    "name": "Businesses with an alcohol license in East Baton Rouge Parish",
+    "publisher": "City of Baton Rouge and Parish of East Baton Rouge",
+    "homepage": "https://data.brla.gov/d/xhjf-mdnv",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "LA"
+    ],
+    "all_in": "region",
+    "industries": {
+      "4453": {
+        "words": [
+          "businesses that sell alcohol",
+          "bars and liquor stores"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.brla.gov",
+    "dataset": "xhjf-mdnv",
+    "key_column": "rev_acct_num",
+    "name_column": "account_name",
+    "columns": {
+      "address.street": "address",
+      "address.city": {
+        "source": [
+          "city"
+        ],
+        "case": "title"
+      },
+      "address.postal_code": "zip",
+      "license.number": "rev_acct_num"
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "license": "Public Domain",
+    "limits": "Bars, restaurants, grocery stores and gas stations are together, and nothing on a row tells them apart. The list has no license date. No phone or website.",
+    "counted": 1032,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "la-baton-rouge-food-businesses",
+    "name": "Restaurants and food stores inspected in East Baton Rouge Parish",
+    "publisher": "City of Baton Rouge and Parish of East Baton Rouge",
+    "homepage": "https://data.brla.gov/d/ux2t-b9wr",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "LA"
+    ],
+    "all_in": "region",
+    "industries": {
+      "722": {
+        "words": [
+          "restaurants and food stores",
+          "food service businesses"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://data.brla.gov/resource/ux2t-b9wr.csv?$select=permitid%2Cpermitname%2Caddress_full_core%2Cmax%28inspectiondate%29%20as%20last_inspected&$group=permitid,permitname,address_full_core&$where=inspectiondate%3E%3D%272025-07-01%27%20and%20inspectionpurpose%21%3D%27Summer%20Feeding%27&$order=last_inspected%20DESC%2Cpermitid&$limit=20000",
+    "repeats": true,
+    "key_column": "permitid",
+    "name_column": "permitname",
+    "columns": {
+      "address.street": {
+        "source": [
+          "address_full_core"
+        ],
+        "pattern": "(?i)^(.*?)\\s+(?:BATON ROUGE|ZACHARY|BAKER|CENTRAL|GREENWELL SPRINGS|PRIDE|SAINT GEORGE|ST GEORGE|SLAUGHTER)\\s*,?\\s*LA\\b"
+      },
+      "address.city": {
+        "source": [
+          "address_full_core"
+        ],
+        "pattern": "(?i)\\b(BATON ROUGE|ZACHARY|BAKER|CENTRAL|GREENWELL SPRINGS|PRIDE|SAINT GEORGE|ST GEORGE|SLAUGHTER)\\s*,?\\s*LA\\b",
+        "case": "title"
+      },
+      "address.postal_code": {
+        "source": [
+          "address_full_core"
+        ],
+        "pattern": "(\\d{5})(?:-\\d{4})?\\s*$"
+      },
+      "license.number": "permitid",
+      "facts.last_inspected": {
+        "source": [
+          "last_inspected"
+        ],
+        "pattern": "^(\\d{4}-\\d{2}-\\d{2})"
+      }
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "license": "Public Domain",
+    "limits": "Every place inspected since July 2025. Restaurants, bars, grocery stores, school kitchens and food trucks are together, and nothing tells them apart. A place that closed since its last inspection is still here. No phone or website.",
+    "counted": 4367,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "la-baton-rouge-grocery-stores",
+    "name": "Grocery stores in East Baton Rouge Parish",
+    "publisher": "City of Baton Rouge and Parish of East Baton Rouge",
+    "homepage": "https://data.brla.gov/d/8ds2-8tze",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "LA"
+    ],
+    "all_in": "region",
+    "industries": {
+      "445110": {
+        "words": [
+          "grocery stores",
+          "supermarkets"
+        ],
+        "where": {
+          "sub_resource_type": "GROCERY"
+        }
+      },
+      "4451": {
+        "words": [
+          "healthy corner stores"
+        ],
+        "where": {
+          "sub_resource_type": "HEALTHY CORNER STORE"
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.brla.gov",
+    "dataset": "8ds2-8tze",
+    "key_column": [
+      "business_name",
+      "full_address"
+    ],
+    "name_column": "business_name",
+    "columns": {
+      "address.street": "full_address",
+      "address.city": {
+        "source": [
+          "city"
+        ],
+        "case": "title"
+      },
+      "address.postal_code": "zip",
+      "phone": "phone_number",
+      "website": "website"
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "license": "Public Domain",
+    "limits": "A short list that the city keeps by hand. About four in ten rows have a phone and a third have a website.",
+    "counted": 60,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "la-baton-rouge-convenience-stores",
+    "name": "Convenience stores in East Baton Rouge Parish",
+    "publisher": "City of Baton Rouge and Parish of East Baton Rouge",
+    "homepage": "https://data.brla.gov/d/egg6-42q4",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "LA"
+    ],
+    "all_in": "region",
+    "industries": {
+      "445131": {
+        "words": [
+          "convenience stores",
+          "corner stores"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.brla.gov",
+    "dataset": "egg6-42q4",
+    "key_column": [
+      "business_name",
+      "full_address"
+    ],
+    "name_column": "business_name",
+    "columns": {
+      "address.street": "full_address",
+      "address.city": {
+        "source": [
+          "city"
+        ],
+        "case": "title"
+      },
+      "address.postal_code": "zip",
+      "phone": "phone_number",
+      "website": "website"
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "license": "Public Domain",
+    "limits": "Many are also gas stations, and the list does not say which. About one in five rows has a phone.",
+    "counted": 221,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "la-baton-rouge-health-care-businesses",
+    "name": "Health care and social service providers in East Baton Rouge Parish",
+    "publisher": "City of Baton Rouge and Parish of East Baton Rouge",
+    "homepage": "https://data.brla.gov/d/icrw-xqk9",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "LA"
+    ],
+    "all_in": "region",
+    "industries": {
+      "621498": {
+        "words": [
+          "community health clinics",
+          "community health centers"
+        ],
+        "where": {
+          "sub_resource_type": [
+            "COMMUNITY HEALTH CLINIC",
+            "FEDERALLY QUALIFIED HEALTH CENTERS"
+          ]
+        }
+      },
+      "456110": {
+        "words": [
+          "pharmacies",
+          "drug stores"
+        ],
+        "where": {
+          "sub_resource_type": "PHARMACY"
+        }
+      },
+      "623110": {
+        "words": [
+          "nursing homes"
+        ],
+        "where": {
+          "sub_resource_type": "NURSING HOME"
+        }
+      },
+      "622110": {
+        "words": [
+          "hospitals"
+        ],
+        "where": {
+          "sub_resource_type": "HOSPITAL"
+        }
+      },
+      "621610": {
+        "words": [
+          "home health agencies",
+          "hospices"
+        ],
+        "where": {
+          "sub_resource_type": [
+            "HOME HEALTH",
+            "HOSPICE"
+          ]
+        }
+      },
+      "621493": {
+        "words": [
+          "surgery centers"
+        ],
+        "where": {
+          "sub_resource_type": "AMBULATORY SURGICAL CENTERS"
+        }
+      },
+      "621492": {
+        "words": [
+          "dialysis centers"
+        ],
+        "where": {
+          "sub_resource_type": "END STAGE RENAL DISEASE"
+        }
+      },
+      "621340": {
+        "words": [
+          "physical therapy clinics"
+        ],
+        "where": {
+          "sub_resource_type": [
+            "OUTPATIENT PHYSICAL THERAPY/SPEECH PATHOLOGY SERVICES",
+            "COMPREHENSIVE OUTPATIENT REHABILITATION FACILITIES"
+          ]
+        }
+      },
+      "621420": {
+        "words": [
+          "mental health centers"
+        ],
+        "where": {
+          "sub_resource_type": "COMMUNITY MENTAL HEALTH CENTERS"
+        }
+      },
+      "624120": {
+        "words": [
+          "senior and disability service providers",
+          "services for seniors"
+        ],
+        "where": {
+          "sub_resource_type": [
+            "ELDERLY SERVICES",
+            "DISABLED SERVICES",
+            "ADULT DAY HEALTH CARE",
+            "ADULT SERVICES"
+          ]
+        }
+      },
+      "624110": {
+        "words": [
+          "youth service organizations"
+        ],
+        "where": {
+          "sub_resource_type": "YOUTH SERVICES"
+        }
+      },
+      "624190": {
+        "words": [
+          "family service organizations",
+          "diaper banks"
+        ],
+        "where": {
+          "sub_resource_type": [
+            "FAMILY SERVICES",
+            "DIAPER BANKS",
+            "PRENATAL CARE",
+            "WIC",
+            "BREAST MILK BANKS"
+          ]
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.brla.gov",
+    "dataset": "icrw-xqk9",
+    "repeats": true,
+    "key_column": [
+      "business_name",
+      "full_address"
+    ],
+    "name_column": "business_name",
+    "columns": {
+      "address.street": "full_address",
+      "address.city": {
+        "source": [
+          "city"
+        ],
+        "case": "title"
+      },
+      "address.postal_code": "zip",
+      "phone": "phone_number",
+      "website": "website",
+      "services": {
+        "source": [
+          "sub_resource_type"
+        ],
+        "case": "title"
+      }
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "license": "Public Domain",
+    "limits": "A guide of the city, not a license list, so private doctors and dentists are mostly missing. Government offices and charities are here too. About seven in ten rows have a phone.",
+    "counted": 323,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "la-baton-rouge-medical-clinics",
+    "name": "Medical clinics in East Baton Rouge Parish",
+    "publisher": "City of Baton Rouge and Parish of East Baton Rouge",
+    "homepage": "https://data.brla.gov/d/8gcn-upcq",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "LA"
+    ],
+    "all_in": "region",
+    "industries": {
+      "621111": {
+        "words": [
+          "medical clinics",
+          "doctors offices"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.brla.gov",
+    "dataset": "8gcn-upcq",
+    "repeats": true,
+    "key_column": [
+      "business_name",
+      "full_address"
+    ],
+    "name_column": "business_name",
+    "columns": {
+      "address.street": "full_address",
+      "address.city": {
+        "source": [
+          "city"
+        ],
+        "case": "title"
+      },
+      "address.postal_code": "zip",
+      "phone": "phone_number",
+      "website": "website"
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "license": "Public Domain",
+    "limits": "A list that the city keeps by hand, so many practices are missing. It does not say what a clinic treats. Eight in ten rows have a phone.",
+    "counted": 103,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "la-baton-rouge-hospitals",
+    "name": "Hospitals, urgent care and specialty facilities in East Baton Rouge Parish",
+    "publisher": "City of Baton Rouge and Parish of East Baton Rouge",
+    "homepage": "https://data.brla.gov/d/s58w-7isi",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "LA"
+    ],
+    "all_in": "region",
+    "industries": {
+      "622": {
+        "words": [
+          "hospitals"
+        ],
+        "where": {
+          "category": [
+            "FULL SERVICE HOSPITAL",
+            "SPECIALTY HOSPITAL",
+            "SPECIALITY HOSPITAL",
+            "EMERGENCY ROOM & PRIMARY CARE"
+          ]
+        }
+      },
+      "621493": {
+        "words": [
+          "urgent care centers"
+        ],
+        "where": {
+          "category": "URGENT CARE"
+        }
+      },
+      "621111": {
+        "words": [
+          "primary care clinics"
+        ],
+        "where": {
+          "category": [
+            "PRIMARY CARE",
+            "EMERGENCY ROOM & PRIMARY CARE"
+          ]
+        }
+      },
+      "621420": {
+        "words": [
+          "mental health centers"
+        ],
+        "where": {
+          "category": "MENTAL HEALTH CENTER"
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.brla.gov",
+    "dataset": "s58w-7isi",
+    "key_column": [
+      "facility_name",
+      "full_address"
+    ],
+    "name_column": "facility_name",
+    "columns": {
+      "address.street": "full_address",
+      "address.city": {
+        "source": [
+          "city"
+        ],
+        "case": "title"
+      },
+      "address.postal_code": "zip",
+      "phone": "phone_number",
+      "website": "website",
+      "services": {
+        "source": [
+          "category"
+        ],
+        "case": "title",
+        "values": {
+          "SPECIALITY HOSPITAL": "Specialty hospital"
+        }
+      }
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "license": "Public Domain",
+    "limits": "A short list that the city keeps by hand. It has no bed counts.",
+    "counted": 70,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "la-baton-rouge-daycare-centers",
+    "name": "Daycare centers in East Baton Rouge Parish",
+    "publisher": "City of Baton Rouge and Parish of East Baton Rouge",
+    "homepage": "https://data.brla.gov/d/ymk7-udvj",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "LA"
+    ],
+    "all_in": "region",
+    "industries": {
+      "624410": {
+        "words": [
+          "daycare centers",
+          "child care centers"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.brla.gov",
+    "dataset": "ymk7-udvj",
+    "key_column": [
+      "business_name",
+      "full_address"
+    ],
+    "name_column": "business_name",
+    "columns": {
+      "address.street": "full_address",
+      "address.city": {
+        "source": [
+          "city"
+        ],
+        "case": "title"
+      },
+      "address.postal_code": "zip"
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "license": "Public Domain",
+    "limits": "No phone or website. The list does not say how many children a center takes.",
+    "counted": 131,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "la-baton-rouge-fitness-centers",
+    "name": "Fitness centers in East Baton Rouge Parish",
+    "publisher": "City of Baton Rouge and Parish of East Baton Rouge",
+    "homepage": "https://data.brla.gov/d/sgsp-r6v2",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "LA"
+    ],
+    "all_in": "region",
+    "industries": {
+      "713940": {
+        "words": [
+          "gyms",
+          "fitness centers"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.brla.gov",
+    "dataset": "sgsp-r6v2",
+    "repeats": true,
+    "key_column": [
+      "business_name",
+      "full_address"
+    ],
+    "name_column": "business_name",
+    "columns": {
+      "address.street": "full_address",
+      "address.city": {
+        "source": [
+          "city"
+        ],
+        "case": "title"
+      },
+      "address.postal_code": "zip",
+      "phone": "phone_number",
+      "website": "website"
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "license": "Public Domain",
+    "limits": "A short list that the city keeps by hand. About one in four rows has a phone or a website.",
+    "counted": 54,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "la-baton-rouge-apartments",
+    "name": "Apartment complexes in East Baton Rouge Parish",
+    "publisher": "City of Baton Rouge and Parish of East Baton Rouge",
+    "homepage": "https://data.brla.gov/d/wtig-th7z",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "LA"
+    ],
+    "all_in": "region",
+    "industries": {
+      "531110": {
+        "words": [
+          "apartment complexes",
+          "apartment buildings"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.brla.gov",
+    "dataset": "wtig-th7z",
+    "repeats": true,
+    "key_column": "landmark_name",
+    "name_column": "landmark_name",
+    "columns": {
+      "address.street": "full_address",
+      "address.city": {
+        "source": [
+          "city"
+        ],
+        "case": "title"
+      },
+      "address.postal_code": "zip"
+    },
+    "active": [
+      {
+        "column": "landmark_name",
+        "op": "ne",
+        "value": "APARTMENTS"
+      }
+    ],
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "license": "Public Domain",
+    "limits": "One row for each complex. The address is that of one of its buildings. No phone, owner, manager or number of units.",
+    "counted": 560,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "la-baton-rouge-mobile-home-parks",
+    "name": "Mobile home parks in East Baton Rouge Parish",
+    "publisher": "City of Baton Rouge and Parish of East Baton Rouge",
+    "homepage": "https://data.brla.gov/d/az26-5c8f",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "LA"
+    ],
+    "all_in": "region",
+    "industries": {
+      "531190": {
+        "words": [
+          "mobile home parks"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.brla.gov",
+    "dataset": "az26-5c8f",
+    "key_column": "address_id",
+    "name_column": "landmark_name",
+    "columns": {
+      "address.street": "full_address",
+      "address.city": {
+        "source": [
+          "city"
+        ],
+        "case": "title"
+      },
+      "address.postal_code": "zip"
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "license": "Public Domain",
+    "limits": "No phone, owner or number of lots.",
+    "counted": 30,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "la-baton-rouge-churches",
+    "name": "Churches in East Baton Rouge Parish",
+    "publisher": "City of Baton Rouge and Parish of East Baton Rouge",
+    "homepage": "https://data.brla.gov/d/ujfw-nv76",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "LA"
+    ],
+    "all_in": "region",
+    "industries": {
+      "813110": {
+        "words": [
+          "churches"
+        ]
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.brla.gov",
+    "dataset": "ujfw-nv76",
+    "repeats": true,
+    "key_column": [
+      "church_name",
+      "full_address"
+    ],
+    "name_column": "church_name",
+    "columns": {
+      "address.street": "full_address",
+      "address.city": {
+        "source": [
+          "city"
+        ],
+        "case": "title"
+      },
+      "address.postal_code": "zip",
+      "phone": "phone_number",
+      "website": "website"
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "license": "Public Domain",
+    "limits": "Only about 20 rows have a phone or a website. The list does not name the denomination.",
+    "counted": 684,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "la-baton-rouge-schools",
+    "name": "Schools and colleges in East Baton Rouge Parish",
+    "publisher": "City of Baton Rouge and Parish of East Baton Rouge",
+    "homepage": "https://data.brla.gov/d/46yn-5ctj",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "LA"
+    ],
+    "industries": {
+      "611110": {
+        "words": [
+          "private schools"
+        ],
+        "where": {
+          "type": [
+            "Elementary",
+            "Middle",
+            "High",
+            "All Grades",
+            "Middle and High"
+          ],
+          "public_private": "Private"
+        }
+      },
+      "61111": {
+        "words": [
+          "public schools",
+          "charter schools"
+        ],
+        "where": {
+          "type": [
+            "Elementary",
+            "Middle",
+            "High",
+            "All Grades",
+            "Middle and High"
+          ],
+          "public_private": "Public"
+        }
+      },
+      "611310": {
+        "words": [
+          "colleges",
+          "universities"
+        ],
+        "where": {
+          "type": [
+            "College",
+            "University"
+          ]
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.brla.gov",
+    "dataset": "46yn-5ctj",
+    "key_column": "recno",
+    "name_column": "name",
+    "columns": {
+      "address.street": "full_address",
+      "address.city": {
+        "source": [
+          "city"
+        ],
+        "case": "title"
+      },
+      "address.region": "state",
+      "address.postal_code": "zip",
+      "phone": "phone_number",
+      "website": "website.url",
+      "services": "gradelevels",
+      "parent": "schoolsystem",
+      "facts.sector": "public_private"
+    },
+    "active": [
+      {
+        "column": "open_closed",
+        "op": "eq",
+        "value": "O"
+      }
+    ],
+    "always": [
+      "name",
+      "phone"
+    ],
+    "license": "Public Domain",
+    "limits": "Open schools only. A few have no address. No number of students.",
+    "counted": 183,
+    "counted_on": "2026-12-25"
+  }
+]

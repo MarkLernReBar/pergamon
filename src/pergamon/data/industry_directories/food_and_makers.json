@@ -1,0 +1,844 @@
+[
+  {
+    "id": "us-epa-tri-plants",
+    "name": "US industrial plants that report toxic chemicals to the EPA",
+    "publisher": "U.S. Environmental Protection Agency",
+    "homepage": "https://www.epa.gov/toxics-release-inventory-tri-program/tri-basic-data-files-calendar-years-1987-present",
+    "kind": "government",
+    "country": "US",
+    "industries": {
+      "3111": {
+        "words": [
+          "animal feed makers",
+          "pet food makers",
+          "feed mills"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "3111*"
+        }
+      },
+      "3112": {
+        "words": [
+          "grain and oilseed mills",
+          "flour mills",
+          "corn mills",
+          "soybean processors"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "3112*"
+        }
+      },
+      "3113": {
+        "words": [
+          "sugar and candy makers",
+          "sugar refineries",
+          "candy makers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "3113*"
+        }
+      },
+      "3114": {
+        "words": [
+          "canned and frozen food makers",
+          "fruit and vegetable canners",
+          "frozen food makers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "3114*"
+        }
+      },
+      "3115": {
+        "words": [
+          "dairy plants",
+          "milk processors",
+          "cheese makers",
+          "ice cream makers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "3115*"
+        }
+      },
+      "3116": {
+        "words": [
+          "meat and poultry plants",
+          "meat packing plants",
+          "poultry processors",
+          "slaughterhouses"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "3116*"
+        }
+      },
+      "3118": {
+        "words": [
+          "commercial bakeries",
+          "bakeries",
+          "snack cake makers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "3118*"
+        }
+      },
+      "3119": {
+        "words": [
+          "snack, coffee and other food makers",
+          "snack food makers",
+          "spice makers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "3119*"
+        }
+      },
+      "311": {
+        "words": [
+          "food manufacturers",
+          "food processing plants",
+          "food processors"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "311*"
+        }
+      },
+      "3121": {
+        "words": [
+          "beverage plants",
+          "large breweries",
+          "large distilleries",
+          "soft drink bottlers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "3121*"
+        }
+      },
+      "313": {
+        "words": [
+          "textile mills",
+          "fabric coating companies"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "313*"
+        }
+      },
+      "3141": {
+        "words": [
+          "carpet mills",
+          "rug makers",
+          "home textile makers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "3141*"
+        }
+      },
+      "3211": {
+        "words": [
+          "sawmills",
+          "lumber mills",
+          "wood preserving plants"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "3211*"
+        }
+      },
+      "3212": {
+        "words": [
+          "plywood and wood panel mills",
+          "engineered wood makers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "3212*"
+        }
+      },
+      "321": {
+        "words": [
+          "wood product manufacturers",
+          "wood products plants"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "321*"
+        }
+      },
+      "3221": {
+        "words": [
+          "pulp and paper mills",
+          "paper mills"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "3221*"
+        }
+      },
+      "3222": {
+        "words": [
+          "paper packaging manufacturers",
+          "paper bag and coated paper makers",
+          "cardboard packaging plants"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "3222*"
+        }
+      },
+      "323": {
+        "words": [
+          "large printing plants",
+          "printing companies"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "323*"
+        }
+      },
+      "324110": {
+        "words": [
+          "oil refineries"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "324110"
+        }
+      },
+      "324121": {
+        "words": [
+          "asphalt plants"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "324121"
+        }
+      },
+      "324191": {
+        "words": [
+          "lubricant makers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "324191"
+        }
+      },
+      "3251": {
+        "words": [
+          "basic chemical manufacturers",
+          "chemical plants",
+          "industrial gas makers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "3251*"
+        }
+      },
+      "3252": {
+        "words": [
+          "plastic resin makers",
+          "synthetic rubber and fiber makers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "3252*"
+        }
+      },
+      "3253": {
+        "words": [
+          "fertilizer and pesticide makers",
+          "fertilizer manufacturers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "3253*"
+        }
+      },
+      "3254": {
+        "words": [
+          "drug manufacturers",
+          "pharmaceutical manufacturers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "3254*"
+        }
+      },
+      "3255": {
+        "words": [
+          "paint and adhesive makers",
+          "paint makers",
+          "adhesive manufacturers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "3255*"
+        }
+      },
+      "3256": {
+        "words": [
+          "soap, cleaner and cosmetics makers",
+          "cleaning product makers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "3256*"
+        }
+      },
+      "325": {
+        "words": [
+          "chemical manufacturers",
+          "chemical companies"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "325*"
+        }
+      },
+      "32611": {
+        "words": [
+          "plastic film and bag makers",
+          "plastic packaging manufacturers",
+          "flexible packaging makers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "32611*"
+        }
+      },
+      "326150": {
+        "words": [
+          "foam product makers",
+          "spray foam makers",
+          "urethane foam makers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "326150"
+        }
+      },
+      "326199": {
+        "words": [
+          "plastic product makers",
+          "plastics molders",
+          "injection molders"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "326199"
+        }
+      },
+      "3261": {
+        "words": [
+          "plastics manufacturers",
+          "plastics plants"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "3261*"
+        }
+      },
+      "3262": {
+        "words": [
+          "rubber product makers",
+          "tire plants",
+          "rubber hose makers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "3262*"
+        }
+      },
+      "327213": {
+        "words": [
+          "glass bottle makers",
+          "glass container manufacturers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "327213"
+        }
+      },
+      "327310": {
+        "words": [
+          "cement plants",
+          "cement producers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "327310"
+        }
+      },
+      "327320": {
+        "words": [
+          "ready mix concrete plants",
+          "concrete plants"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "327320"
+        }
+      },
+      "327390": {
+        "words": [
+          "precast concrete makers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "327390"
+        }
+      },
+      "327": {
+        "words": [
+          "glass, clay and concrete product makers",
+          "building materials makers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "327*"
+        }
+      },
+      "331110": {
+        "words": [
+          "steel mills"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "331110"
+        }
+      },
+      "3315": {
+        "words": [
+          "metal foundries",
+          "foundries",
+          "die casters",
+          "metal casting companies"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "3315*"
+        }
+      },
+      "331": {
+        "words": [
+          "primary metal plants",
+          "metal producers",
+          "metal mills"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "331*"
+        }
+      },
+      "33211": {
+        "words": [
+          "forging and stamping companies",
+          "metal stampers",
+          "forging companies"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "33211*"
+        }
+      },
+      "332312": {
+        "words": [
+          "structural steel fabricators",
+          "steel fabricators"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "332312"
+        }
+      },
+      "332313": {
+        "words": [
+          "plate fabricators",
+          "plate work shops"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "332313"
+        }
+      },
+      "332322": {
+        "words": [
+          "sheet metal shops",
+          "sheet metal fabricators"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "332322"
+        }
+      },
+      "3323": {
+        "words": [
+          "structural metal makers",
+          "metal building part makers",
+          "metal door and window makers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "3323*"
+        }
+      },
+      "332420": {
+        "words": [
+          "heavy gauge metal tank makers",
+          "storage tank manufacturers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "332420"
+        }
+      },
+      "332431": {
+        "words": [
+          "metal can makers",
+          "metal packaging manufacturers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "332431"
+        }
+      },
+      "332710": {
+        "words": [
+          "machine shops",
+          "CNC machine shops"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "332710"
+        }
+      },
+      "332721": {
+        "words": [
+          "precision turned product makers",
+          "precision machining companies",
+          "screw machine shops"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "332721"
+        }
+      },
+      "332722": {
+        "words": [
+          "bolt and screw makers",
+          "fastener manufacturers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "332722"
+        }
+      },
+      "332812": {
+        "words": [
+          "metal coating companies",
+          "powder coaters",
+          "galvanizers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "332812"
+        }
+      },
+      "332813": {
+        "words": [
+          "electroplating companies",
+          "metal finishers",
+          "anodizers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "332813"
+        }
+      },
+      "332": {
+        "words": [
+          "metal fabricators",
+          "fabricated metal manufacturers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "332*"
+        }
+      },
+      "333111": {
+        "words": [
+          "farm machinery makers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "333111"
+        }
+      },
+      "333120": {
+        "words": [
+          "construction machinery makers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "333120"
+        }
+      },
+      "333241": {
+        "words": [
+          "food equipment makers",
+          "food processing equipment manufacturers",
+          "commercial kitchen equipment makers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "333241"
+        }
+      },
+      "333310": {
+        "words": [
+          "commercial machinery makers",
+          "commercial cooking equipment makers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "333310"
+        }
+      },
+      "333415": {
+        "words": [
+          "HVAC equipment makers",
+          "commercial refrigerator makers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "333415"
+        }
+      },
+      "333": {
+        "words": [
+          "machinery manufacturers",
+          "machinery makers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "333*"
+        }
+      },
+      "334412": {
+        "words": [
+          "printed circuit board manufacturers",
+          "PCB fabricators"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "334412"
+        }
+      },
+      "334413": {
+        "words": [
+          "semiconductor makers",
+          "chip plants"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "334413"
+        }
+      },
+      "334418": {
+        "words": [
+          "circuit board assembly companies",
+          "contract electronics manufacturers",
+          "electronics assemblers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "334418"
+        }
+      },
+      "334": {
+        "words": [
+          "electronics manufacturers",
+          "computer and electronics makers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "334*"
+        }
+      },
+      "335910": {
+        "words": [
+          "battery makers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "335910"
+        }
+      },
+      "335": {
+        "words": [
+          "electrical equipment manufacturers",
+          "appliance makers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "335*"
+        }
+      },
+      "3362": {
+        "words": [
+          "truck body and trailer makers",
+          "trailer manufacturers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "3362*"
+        }
+      },
+      "3363": {
+        "words": [
+          "auto parts manufacturers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "3363*"
+        }
+      },
+      "3364": {
+        "words": [
+          "aerospace manufacturers",
+          "aircraft parts makers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "3364*"
+        }
+      },
+      "3366": {
+        "words": [
+          "boat builders",
+          "shipyards"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "3366*"
+        }
+      },
+      "336": {
+        "words": [
+          "transportation equipment manufacturers",
+          "vehicle manufacturers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "336*"
+        }
+      },
+      "337110": {
+        "words": [
+          "cabinet manufacturers",
+          "cabinet makers",
+          "countertop makers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "337110"
+        }
+      },
+      "337127": {
+        "words": [
+          "institutional furniture makers",
+          "school and lab furniture makers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "337127"
+        }
+      },
+      "3372": {
+        "words": [
+          "office furniture and store fixture makers",
+          "custom casework makers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "3372*"
+        }
+      },
+      "337": {
+        "words": [
+          "furniture manufacturers",
+          "furniture and cabinet makers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "337*"
+        }
+      },
+      "3391": {
+        "words": [
+          "medical supply manufacturers",
+          "medical device manufacturers"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "3391*"
+        }
+      },
+      "211130": {
+        "words": [
+          "natural gas processing plants"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "211130"
+        }
+      },
+      "2122": {
+        "words": [
+          "metal mines"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "2122*"
+        }
+      },
+      "2211": {
+        "words": [
+          "power plants"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "2211*"
+        }
+      },
+      "424690": {
+        "words": [
+          "chemical distributors"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "424690"
+        }
+      },
+      "424710": {
+        "words": [
+          "petroleum bulk terminals",
+          "fuel terminals"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "424710"
+        }
+      },
+      "5622": {
+        "words": [
+          "hazardous waste sites",
+          "hazardous waste treatment plants"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": "5622*"
+        }
+      },
+      "33": {
+        "words": [
+          "manufacturers",
+          "factories",
+          "manufacturing companies",
+          "industrial plants"
+        ],
+        "where": {
+          "30. PRIMARY NAICS": [
+            "31*",
+            "32*",
+            "33*"
+          ]
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2025_US/csv",
+    "max_megabytes": 100,
+    "key_column": "2. TRIFD",
+    "name_column": "4. FACILITY NAME",
+    "columns": {
+      "address.street": "5. STREET ADDRESS",
+      "address.city": "6. CITY",
+      "address.region": "8. ST",
+      "address.postal_code": "9. ZIP",
+      "county": "7. COUNTY",
+      "parent": {
+        "source": [
+          "15. PARENT CO NAME",
+          "17. STANDARD PARENT CO NAME"
+        ],
+        "first": true,
+        "blank": [
+          "NA"
+        ]
+      },
+      "facts.foreign_parent": {
+        "source": [
+          "18. FOREIGN PARENT CO NAME"
+        ],
+        "blank": [
+          "NA"
+        ]
+      },
+      "facts.industry_sector": "23. INDUSTRY SECTOR",
+      "facts.naics_code": "30. PRIMARY NAICS",
+      "facts.epa_registry_id": "3. FRS ID",
+      "facts.reporting_year": "1. YEAR",
+      "source_url": {
+        "source": [
+          "3. FRS ID"
+        ],
+        "template": "https://echo.epa.gov/detailed-facility-report?fid={}"
+      }
+    },
+    "active": [
+      {
+        "column": "21. FEDERAL FACILITY",
+        "op": "eq",
+        "value": "NO"
+      }
+    ],
+    "repeats": true,
+    "always": [
+      "name",
+      "street",
+      "city",
+      "region",
+      "postal_code"
+    ],
+    "limits": "Only plants with 10 or more employees that used a listed chemical in 2025, so most small shops are missing. No phone or website: the epa-facilities source has a public contact for each plant. One company can have many plants, and the trade is the plant's main code.",
+    "counted": 20712,
+    "counted_on": "2026-12-25"
+  }
+]

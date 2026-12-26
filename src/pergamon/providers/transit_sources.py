@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from typing import Literal, cast
 
@@ -21,7 +22,7 @@ from pergamon.primitive_utils import (
 )
 from pergamon.primitives import Entity, Event, Observation, Place, Primitive
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.utils import as_object
+from pergamon.providers.utils import as_object, unread_note
 
 NHTSA_VPIC_HOSTS = ("vpic.nhtsa.dot.gov",)
 NHTSA_API_HOSTS = ("api.nhtsa.gov",)
@@ -39,6 +40,27 @@ def _field(row: dict[str, JsonValue], *keys: str) -> str | None:
         if value is not None:
             return value
     return None
+
+
+def _rows(
+    value: JsonValue | None,
+    source: str,
+    readable: Callable[[dict[str, JsonValue]], bool],
+    total: JsonValue | None = None,
+) -> tuple[list[dict[str, JsonValue]], dict[str, JsonValue]]:
+    """The rows that can be read, and a note on those that cannot.
+
+    A missing list is empty only when the publisher counts zero.
+    """
+    listed = as_list(value)
+    if listed is None and int_value(total) != 0:
+        raise UpstreamError(
+            f"{source} sent no list of results, so this is not evidence that nothing exists"
+        )
+    listed = listed or []
+    rows = [row for row in map(as_dict, listed) if row is not None and readable(row)]
+    note = unread_note(len(listed) - len(rows), len(listed), context=f"the {source} answer")
+    return rows, note
 
 
 class VinDecodeOptions(BaseModel, extra="forbid"):
@@ -147,6 +169,8 @@ class NhtsaAdapter(SourceAdapter):
         model = _field(row, "Model")
         if not make and not model and error:
             raise ResourceNotFound(f"NHTSA has no decode data for VIN {options.vin}")
+        if not make and not model:
+            raise UpstreamError("NHTSA decode response has no make, model or error code")
         record: dict[str, JsonValue] = {
             "vin": options.vin,
             "make": make,
@@ -198,17 +222,17 @@ class NhtsaAdapter(SourceAdapter):
         )
         ensure_success(result, provider=self.provider_id)
         body = as_object(result.json(), context="NHTSA recalls response")
-        rows = as_list(body.get("results")) or []
+        rows, note = _rows(
+            body.get("results"),
+            "NHTSA",
+            lambda row: bool(_field(row, "NHTSACampaignNumber", "Component")),
+            body.get("Count"),
+        )
         records: list[dict[str, JsonValue]] = []
         primitives: list[Primitive] = []
-        for value in rows:
-            row = as_dict(value)
-            if row is None:
-                continue
+        for row in rows:
             campaign = text_value(row.get("NHTSACampaignNumber"))
             component = text_value(row.get("Component"))
-            if campaign is None and component is None:
-                continue
             reported = text_value(row.get("ReportReceivedDate"))
             received = None
             if reported:
@@ -250,6 +274,7 @@ class NhtsaAdapter(SourceAdapter):
                 "recalls": records,
                 "count": len(records),
                 "available": int_value(body.get("Count")),
+                **note,
             },
             source_urls=[result.url],
             upstream_status=result.status_code,
@@ -303,17 +328,17 @@ class AviationWeatherAdapter(SourceAdapter):
             params=params,
         )
         ensure_success(result, provider=self.provider_id)
-        rows = as_list(result.json()) or []
+        # The service documents status 204, with no body, as a valid request without data.
+        rows, note = _rows(
+            [] if result.status_code == 204 else result.json(),
+            "Aviation Weather Center",
+            lambda row: bool(_field(row, "icaoId")),
+        )
         records: list[dict[str, JsonValue]] = []
         primitives: list[Primitive] = []
-        for value in rows:
-            row = as_dict(value)
-            if row is None:
-                continue
+        for row in rows:
             station = text_value(row.get("icaoId"))
             raw = text_value(row.get("rawOb"))
-            if station is None:
-                continue
             record: dict[str, JsonValue] = {
                 "station": station,
                 "name": text_value(row.get("name")),
@@ -344,7 +369,7 @@ class AviationWeatherAdapter(SourceAdapter):
                 )
             )
         return AdapterResult(
-            data={"stations": metar.stations, "reports": records, "count": len(records)},
+            data={"stations": metar.stations, "reports": records, "count": len(records), **note},
             source_urls=[result.url],
             upstream_status=result.status_code,
             primitives=primitives,
@@ -399,17 +424,23 @@ class TflAdapter(SourceAdapter):
             allowed_hosts=TFL_HOSTS,
         )
         ensure_success(result, provider=self.provider_id)
-        rows = as_list(result.json()) or []
+        rows, note = _rows(
+            result.json(),
+            "Transport for London",
+            lambda row: bool(
+                _field(row, "id")
+                and _field(row, "name")
+                and any(
+                    _field(as_dict(status) or {}, "statusSeverityDescription")
+                    for status in as_list(row.get("lineStatuses")) or []
+                )
+            ),
+        )
         records: list[dict[str, JsonValue]] = []
         primitives: list[Primitive] = []
-        for value in rows:
-            row = as_dict(value)
-            if row is None:
-                continue
+        for row in rows:
             line_id = text_value(row.get("id"))
             line_name = text_value(row.get("name"))
-            if line_id is None or line_name is None:
-                continue
             statuses = as_list(row.get("lineStatuses")) or []
             for status_value in statuses:
                 status = as_dict(status_value)
@@ -442,7 +473,7 @@ class TflAdapter(SourceAdapter):
                     )
                 )
         return AdapterResult(
-            data={"mode": options.mode, "lines": records, "count": len(records)},
+            data={"mode": options.mode, "lines": records, "count": len(records), **note},
             source_urls=[result.url],
             upstream_status=result.status_code,
             primitives=primitives,
@@ -478,19 +509,16 @@ class TflAdapter(SourceAdapter):
             params={"query": options.query},
         )
         ensure_success(result, provider=self.provider_id)
-        rows = as_list(result.json()) or []
+        rows, note = _rows(
+            result.json(),
+            "Transport for London",
+            lambda row: bool(_field(row, "id") and _field(row, "commonName")),
+        )
         records: list[dict[str, JsonValue]] = []
         primitives: list[Primitive] = []
-        for value in rows:
-            row = as_dict(value)
-            if row is None:
-                continue
-            point_id = text_value(row.get("id"))
-            name = text_value(row.get("commonName"))
-            if point_id is None or name is None:
-                continue
-            if len(records) >= options.limit:
-                break
+        for row in rows[: options.limit]:
+            point_id = str(text_value(row.get("id")))
+            name = str(text_value(row.get("commonName")))
             record: dict[str, JsonValue] = {
                 "id": point_id,
                 "name": name,
@@ -512,15 +540,21 @@ class TflAdapter(SourceAdapter):
                 )
             )
         # Search results omit dock counts; enrich the bounded result set with detail lookups.
+        unread = 0
         for record in records[:10]:
             detail = await self._dock_counts(str(record["id"]))
+            if not detail or "NbDocks" not in detail:
+                unread += 1
             if detail is None:
                 continue
             record["bikes"] = detail.get("NbBikes")
             record["empty_docks"] = detail.get("NbEmptyDocks")
             record["docks"] = detail.get("NbDocks")
+        if unread:
+            left = f"The dock counts could not be read for this many points: {unread}."
+            note = {"note": " ".join(filter(None, (text_value(note.get("note")), left)))}
         return AdapterResult(
-            data={"query": options.query, "bike_points": records, "count": len(records)},
+            data={"query": options.query, "bike_points": records, "count": len(records), **note},
             source_urls=[result.url],
             upstream_status=result.status_code,
             primitives=primitives,
@@ -568,17 +602,12 @@ class MbtaAdapter(SourceAdapter):
         )
         ensure_success(result, provider=self.provider_id)
         body = as_object(result.json(), context="MBTA vehicles response")
-        rows = as_list(body.get("data")) or []
+        rows, note = _rows(body.get("data"), "MBTA", lambda row: bool(_field(row, "id")))
         records: list[dict[str, JsonValue]] = []
         primitives: list[Primitive] = []
-        for value in rows:
-            row = as_dict(value)
-            if row is None:
-                continue
+        for row in rows:
             vehicle_id = text_value(row.get("id"))
             attributes = as_dict(row.get("attributes")) or {}
-            if vehicle_id is None:
-                continue
             label = text_value(attributes.get("label"))
             latitude = number_value(attributes.get("latitude"))
             longitude = number_value(attributes.get("longitude"))
@@ -607,7 +636,7 @@ class MbtaAdapter(SourceAdapter):
                 )
             )
         return AdapterResult(
-            data={"route": mbta.route, "vehicles": records, "count": len(records)},
+            data={"route": mbta.route, "vehicles": records, "count": len(records), **note},
             source_urls=[result.url],
             upstream_status=result.status_code,
             primitives=primitives,
@@ -657,17 +686,18 @@ class SwissTransportAdapter(SourceAdapter):
         )
         ensure_success(result, provider=self.provider_id)
         body = as_object(result.json(), context="Swiss locations response")
-        rows = as_list(body.get("stations")) or []
+        rows, note = _rows(
+            body.get("stations"),
+            "transport.opendata.ch",
+            lambda row: "id" in row and bool(_field(row, "name")),
+        )
         records: list[dict[str, JsonValue]] = []
         primitives: list[Primitive] = []
-        for value in rows:
-            row = as_dict(value)
-            if row is None:
-                continue
+        for row in rows:
             station_id = text_value(row.get("id"))
-            name = text_value(row.get("name"))
-            if station_id is None or name is None:
-                continue
+            name = str(text_value(row.get("name")))
+            if station_id is None:
+                continue  # An address or a sight. Only stations have an ID.
             coordinate = as_dict(row.get("coordinate")) or {}
             latitude = number_value(coordinate.get("x"))
             longitude = number_value(coordinate.get("y"))
@@ -693,7 +723,7 @@ class SwissTransportAdapter(SourceAdapter):
                 )
             )
         return AdapterResult(
-            data={"query": swiss.query, "stations": records, "count": len(records)},
+            data={"query": swiss.query, "stations": records, "count": len(records), **note},
             source_urls=[result.url],
             upstream_status=result.status_code,
             primitives=primitives,
@@ -740,19 +770,27 @@ class CityBikesAdapter(SourceAdapter):
         )
         ensure_success(result, provider=self.provider_id)
         body = as_object(result.json(), context="CityBikes response")
-        rows = as_list(body.get("networks")) or []
+        rows, note = _rows(
+            body.get("networks"),
+            "CityBikes",
+            lambda row: bool(
+                _field(row, "id")
+                and _field(row, "name")
+                and _field(as_dict(row.get("location")) or {}, "country")
+            ),
+        )
+        if not rows:
+            raise UpstreamError(
+                "CityBikes sent an empty list of all networks, so this is not evidence that "
+                "nothing exists"
+            )
         needle = search.query.lower()
         country = search.country.upper() if search.country else None
         records: list[dict[str, JsonValue]] = []
         primitives: list[Primitive] = []
-        for value in rows:
-            row = as_dict(value)
-            if row is None:
-                continue
+        for row in rows:
             network_id = text_value(row.get("id"))
-            name = text_value(row.get("name"))
-            if network_id is None or name is None:
-                continue
+            name = str(text_value(row.get("name")))
             location = as_dict(row.get("location")) or {}
             city = text_value(location.get("city"))
             network_country = text_value(location.get("country"))
@@ -795,7 +833,7 @@ class CityBikesAdapter(SourceAdapter):
                 )
             )
         return AdapterResult(
-            data={"query": search.query, "networks": records, "count": len(records)},
+            data={"query": search.query, "networks": records, "count": len(records), **note},
             source_urls=[result.url],
             upstream_status=result.status_code,
             primitives=primitives,
@@ -843,18 +881,13 @@ class AdsbLolAdapter(SourceAdapter):
         )
         ensure_success(result, provider=self.provider_id)
         body = as_object(result.json(), context="adsb.lol response")
-        rows = as_list(body.get("ac")) or []
+        rows, note = _rows(
+            body.get("ac"), "adsb.lol", lambda row: bool(_field(row, "hex")), body.get("total")
+        )
         records: list[dict[str, JsonValue]] = []
         primitives: list[Primitive] = []
-        for value in rows:
-            if len(records) >= adsb.limit:
-                break
-            row = as_dict(value)
-            if row is None:
-                continue
+        for row in rows[: adsb.limit]:
             hex_id = text_value(row.get("hex"))
-            if hex_id is None:
-                continue
             callsign = text_value(row.get("flight"))
             on_ground = row.get("alt_baro") == "ground"
             seen = number_value(row.get("seen"))
@@ -897,6 +930,7 @@ class AdsbLolAdapter(SourceAdapter):
                 "radius_nm": adsb.radius_nm,
                 "aircraft": records,
                 "count": len(records),
+                **note,
             },
             source_urls=[result.url],
             upstream_status=result.status_code,

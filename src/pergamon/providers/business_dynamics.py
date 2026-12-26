@@ -825,13 +825,16 @@ class BusinessDynamicsAdapter(SourceAdapter):
             spots.append(spot)
         return found
 
-    async def _labels(self, name: str) -> list[Row]:
+    async def _labels(self, name: str, *columns: str) -> list[Row]:
         url = f"{_LABELS}/{name}"
 
         async def build() -> list[Row]:
             reply = await self._http.get(url, allowed_hosts=HOSTS)
             ensure_success(reply, provider=PROVIDER)
-            return _read_labels(reply.content)
+            rows = _read_labels(reply.content)
+            if not rows or any(row.get(column) is None for row in rows for column in columns):
+                raise UpstreamError(f"{PROVIDER} changed the layout of {url}")
+            return rows
 
         return await self._memory.remember(url, build)
 
@@ -841,17 +844,19 @@ class BusinessDynamicsAdapter(SourceAdapter):
                 row["cbsa"]: Place(
                     row["name"], frozenset(_fips(row["name"].rpartition(", ")[2].split("-")))
                 )
-                for row in await self._labels("label_cbsa.csv")
+                for row in await self._labels("label_cbsa.csv", "cbsa", "name")
                 if row["cbsa"] != "00000"
             }
         return {
             row["geoid"]: Place(_county_name(row["geoid"], row["name"]), frozenset({row["state"]}))
-            for row in await self._labels("label_county.csv")
+            for row in await self._labels(
+                "label_county.csv", "geoid", "state", "county", "name"
+            )
             if row["county"] != "000"
         }
 
     async def _names(self) -> dict[str, str]:
-        rows = await self._labels("label_naics.csv")
+        rows = await self._labels("label_naics.csv", "naics", "name")
         return {r["naics"]: r["name"] for r in rows if not r["naics"].startswith(_OUTSIDE)}
 
     async def _area(self, options: _Area) -> Area:

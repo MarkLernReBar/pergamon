@@ -1,0 +1,12 @@
+[
+  {"provider": "hotel-operators", "capability": "hotels.search", "options": {"name": "Breakers", "city": "Palm Beach", "state": "FL", "limit": 3}},
+  {"provider": "rental-managers", "capability": "licences.search", "options": {"state": "VA", "city": "Richmond", "limit": 3}},
+  {"provider": "rental-managers", "capability": "managers.search", "options": {"registry": "florida-vacation-rentals", "licence": "collective", "min_units": 60, "max_units": 500, "limit": 3}},
+  {"provider": "rental-managers", "capability": "managers.search", "options": {"registry": "nashville-short-term-rentals", "min_units": 10, "limit": 3}},
+  {"provider": "rental-managers", "capability": "managers.search", "options": {"registry": "oregon", "limit": 3}},
+  {"provider": "rental-managers", "capability": "managers.search", "options": {"registry": "seattle", "limit": 3}},
+  {"provider": "rental-managers", "capability": "managers.search", "options": {"registry": "florida-apartments", "limit": 3}},
+  {"provider": "rental-managers", "capability": "managers.search", "options": {"registry": "cleveland", "limit": 3}},
+  {"provider": "rental-managers", "capability": "managers.search", "options": {"registry": "los-angeles-affordable", "limit": 3}},
+  {"provider": "rental-managers", "capability": "managers.search", "options": {"registry": "chicago-affordable", "limit": 3}}
+]

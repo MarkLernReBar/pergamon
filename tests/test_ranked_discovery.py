@@ -282,6 +282,19 @@ def test_state_bill_suggestions_require_a_matching_jurisdiction(registry):
     ]
 
 
+@pytest.mark.parametrize(
+    ("query", "declined"),
+    [
+        ("Please book me a hotel room in Oslo", True),
+        ("Reserve a table for four tonight", True),
+        ("Book about hotel history", False),
+        ("Which hotel management companies run 10 hotels in Ohio?", False),
+    ],
+)
+def test_requests_to_book_are_declined(registry, query, declined):
+    assert (registry.rank_capabilities(query, limit=3) == []) is declined
+
+
 def test_rank_the_resource_requested_after_a_description_of_the_project(registry):
     query = (
         "I'm writing a blog post about Iceland and need a photograph of a glacier "
@@ -439,7 +452,7 @@ def test_punctuation_and_whitespace_are_ignored(registry: ProviderRegistry) -> N
 
 def test_empty_query_lists_every_provider_in_name_order(registry: ProviderRegistry) -> None:
     everything = registry.search("", limit=3000)
-    assert len(everything) == 1836
+    assert len(everything) == 1855
     assert {summary.id for summary in everything} == {
         adapter.provider_id for adapter in registry.all()
     }
@@ -458,7 +471,7 @@ def test_empty_capability_query_lists_capabilities_in_registry_order(
         for capability in adapter.descriptor.capabilities
     ]
     assert [(match.provider, match.capability) for match in listed] == expected
-    assert len(listed) == 3845
+    assert len(listed) == 3908
     assert [
         (match.provider, match.capability) for match in registry.search_capabilities("", limit=3)
     ] == expected[:3]

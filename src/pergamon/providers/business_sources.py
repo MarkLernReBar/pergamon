@@ -502,7 +502,23 @@ def _nonprofit_record(organization: dict[str, JsonValue]) -> dict[str, JsonValue
     )
 
 
-def _nonprofit_filings(payload: dict[str, JsonValue]) -> list[JsonValue]:
+def _nonprofit_readable(value: JsonValue) -> bool:
+    row = _obj(value)
+    ein = _us_ein_digits(row.get("ein")) or _us_ein_digits(row.get("strein"))
+    return bool(ein and _text(row, "name"))
+
+
+def _propublica_has_none(payload: JsonValue) -> bool:
+    """ProPublica's own statement that a search found nothing."""
+    return (
+        isinstance(payload, dict)
+        and optional_int(payload.get("total_results")) == 0
+        and not payload.get("organizations")
+    )
+
+
+def _nonprofit_filings(payload: dict[str, JsonValue]) -> dict[str, JsonValue]:
+    """Filings and their counts. A list that could not be read is null, never empty."""
     fields = (
         "tax_prd",
         "tax_prd_yr",
@@ -512,10 +528,29 @@ def _nonprofit_filings(payload: dict[str, JsonValue]) -> list[JsonValue]:
         "totfuncexpns",
         "totassetsend",
     )
-    return [
+    listed = payload.get("filings_with_data")
+    without_data = payload.get("filings_without_data")
+    filings: list[JsonValue] = [
         {field: filing.get(field) for field in fields}
-        for filing in _objects(payload.get("filings_with_data"))
+        for filing in _objects(listed)
+        if _text(filing, "tax_prd") or _text(filing, "tax_prd_yr")
     ]
+    readable = isinstance(listed, list) and (bool(filings) or not listed)
+    data: dict[str, JsonValue] = {
+        "filings": filings if readable else None,
+        "filings_count": len(filings) if readable else None,
+        "filings_without_data_count": (
+            len(without_data) if isinstance(without_data, list) else None
+        ),
+    }
+    if not readable or not isinstance(without_data, list):
+        data["note"] = (
+            "Some of the filings could not be read. A null here is not evidence that nothing "
+            "was filed."
+        )
+    elif skipped := len(_items(listed)) - len(filings):
+        data["note"] = f"{skipped} filings could not be read and were left out."
+    return data
 
 
 class ProPublicaNonprofitsAdapter(SourceAdapter):
@@ -572,16 +607,39 @@ class ProPublicaNonprofitsAdapter(SourceAdapter):
         result = await self._http.get(
             PROPUBLICA_SEARCH_URL, allowed_hosts=PROPUBLICA_HOSTS, params=params
         )
-        ensure_success(result, provider=self.provider_id)
+        # A 404 that itself gives a total of zero is an empty result, not a fault.
+        says_json = result.text.lstrip().startswith("{")
+        if result.status_code != 404 or not says_json or not _propublica_has_none(result.json()):
+            ensure_success(result, provider=self.provider_id)
         payload = as_object(result.json(), context="ProPublica search response")
-        if not isinstance(payload.get("organizations"), list):
-            raise UpstreamError("ProPublica search response layout changed: missing organizations")
-        rows = _objects(payload.get("organizations"))
-        records, primitives = _records_and_primitives(self.provider_id, rows, _nonprofit_record)
+        listed = payload.get("organizations")
         total = optional_int(payload.get("total_results"))
-        next_cursor = str(options.page + 1) if len(rows) == PROPUBLICA_PAGE_SIZE else None
+        if not isinstance(listed, list) and not _propublica_has_none(payload):
+            raise UpstreamError(
+                "ProPublica search response has no list of organizations. The answer could not be "
+                "read, so it is not evidence that nothing exists"
+            )
+        if not listed and total is not None and options.page * PROPUBLICA_PAGE_SIZE < total:
+            raise UpstreamError(
+                f"ProPublica search response lists no organizations but gives a total of {total}, "
+                "so it is not evidence that nothing exists"
+            )
+        found = _items(listed)
+        rows = [row for row in _objects(listed) if _nonprofit_readable(row)]
+        if found and not rows:
+            raise UpstreamError(
+                "ProPublica organizations could not be read, so this is not evidence that "
+                "nothing exists"
+            )
+        records, primitives = _records_and_primitives(self.provider_id, rows, _nonprofit_record)
+        next_cursor = str(options.page + 1) if len(found) == PROPUBLICA_PAGE_SIZE else None
+        data: dict[str, JsonValue] = {"records": records, "count": len(records), "total": total}
+        if skipped := len(found) - len(rows):
+            data["note"] = (
+                f"{skipped} of {len(found)} organizations could not be read and were left out."
+            )
         return AdapterResult(
-            data={"records": records, "count": len(records), "total": total},
+            data=data,
             source_urls=[result.url],
             page=Page(next_cursor=next_cursor, total=total),
             primitives=primitives,
@@ -597,20 +655,19 @@ class ProPublicaNonprofitsAdapter(SourceAdapter):
         ensure_success(result, provider=self.provider_id)
         payload = as_object(result.json(), context="ProPublica organization response")
         organization = _obj(payload.get("organization"))
-        if not organization or (
+        if (
             string_value(organization.get("name")) == "Unknown Organization"
             and organization.get("subsection_code") is None
         ):
             raise ResourceNotFound(f"U.S. exempt organization not found: EIN {ein}")
+        if not _nonprofit_readable(organization):
+            raise UpstreamError(
+                "ProPublica organization response has no readable organization, so it is not "
+                "evidence that nothing exists"
+            )
         record = _nonprofit_record(organization)
-        filings = _nonprofit_filings(payload)
         return AdapterResult(
-            data={
-                "record": record,
-                "filings": filings,
-                "filings_count": len(filings),
-                "filings_without_data_count": len(_objects(payload.get("filings_without_data"))),
-            },
+            data={"record": record, **_nonprofit_filings(payload)},
             source_urls=[result.url],
             primitives=[_organization(self.provider_id, record)],
         )

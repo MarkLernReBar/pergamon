@@ -551,6 +551,7 @@ async def test_names_are_searched_as_whole_words(epa: Epa) -> None:
     result = await _call(epa, SEARCH, name="Acme Plant 2")
     assert epa.params("get_facilities")[0]["p_fntype"] == "CONTAINS"
     assert result.data["facilities"][0]["matched_name"] == "ACME PLANT 2"
+    assert result.data["facilities"][0]["name_is_current"] is False
     assert result.data["total"] == 1
     assert any("part of any name" in note for note in result.data["notes"])
 
@@ -935,7 +936,7 @@ async def test_a_site_answers_without_its_contacts(epa: Epa) -> None:
     data = (await _call(epa, GET, facility_id="110000000001")).data
     assert data["contacts"] == []
     assert any("contacts could not be read" in note for note in data["notes"])
-    epa.dfr = {"RegistryID": "110000000002", "Permits": DFR["Permits"][:1]}
+    epa.dfr = {"RegistryID": "110000000002", "Permits": DFR["Permits"][:1], "Notices": {}}
     data = (await _call(epa, GET, facility_id="110000000002")).data
     assert any("no named contact" in note for note in data["notes"])
     assert data["violations"] == []
@@ -1131,3 +1132,18 @@ async def test_large_files_are_read_once(epa: Epa) -> None:
         await call_adapter(adapter, WATER, {})
     await http.close()
     assert len(epa.asked) == 2
+
+
+async def test_a_report_without_its_history_is_not_a_clean_record(epa: Epa) -> None:
+    report = {"RegistryID": "110000000002", "Permits": DFR["Permits"][:1]}
+    epa.dfr = report
+    with pytest.raises(UpstreamError, match="without its history"):
+        await _call(epa, GET, facility_id="110000000002")
+    epa.dfr = {**report, "FormalActions": {}}
+    data = (await _call(epa, GET, facility_id="110000000002")).data
+    assert data["enforcement_actions"] == []
+    assert any("ECHO sent no AirCompliance" in note for note in data["notes"])
+    epa.dfr = {**report, **{name: {} for name in epa_facilities._HISTORY_PARTS}}
+    data = (await _call(epa, GET, facility_id="110000000002")).data
+    assert data["violations"] == []
+    assert not any("ECHO sent no" in note for note in data["notes"])

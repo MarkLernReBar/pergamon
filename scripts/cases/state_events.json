@@ -1,0 +1,3 @@
+[
+  {"provider": "state-company-registers", "capability": "events.search", "options": {"event": "merger", "state": ["NY", "CO"], "different_names": true, "limit": 2}}
+]

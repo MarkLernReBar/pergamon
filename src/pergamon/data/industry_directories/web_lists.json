@@ -1,0 +1,1110 @@
+[
+  {
+    "id": "solar-power-world-top-contractors",
+    "name": "Solar Power World 2026 top solar contractors",
+    "publisher": "Solar Power World",
+    "homepage": "https://www.solarpowerworldonline.com/2026-top-solar-contractors/",
+    "kind": "ranking",
+    "country": "US",
+    "industries": {
+      "238210": {
+        "words": [
+          "solar contractors",
+          "solar installers",
+          "solar companies",
+          "solar installation companies",
+          "solar panel installers"
+        ]
+      },
+      "237130": {
+        "words": [
+          "solar EPC contractors",
+          "solar EPC companies",
+          "solar farm builders"
+        ],
+        "where": {
+          "td:nth-child(5)": "EPC"
+        }
+      },
+      "221114": {
+        "words": [
+          "solar developers",
+          "solar project developers",
+          "solar energy developers"
+        ],
+        "where": {
+          "td:nth-child(5)": "Developer"
+        }
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.solarpowerworldonline.com/2026-top-solar-contractors/",
+    "key_column": {
+      "source": [
+        "td.tsc-b-company-cell a@href"
+      ],
+      "pattern": "/suppliers/([^/]+)/?$"
+    },
+    "name_column": "td.tsc-b-company-cell",
+    "columns": {
+      "address.region": "td:nth-child(3)",
+      "services": {
+        "source": [
+          "td:nth-child(4) a"
+        ],
+        "values": {
+          "U": "Utility",
+          "C&I": "Commercial and industrial",
+          "CS": "Community solar",
+          "R": "Residential"
+        }
+      },
+      "facts.primary_service": "td:nth-child(5)",
+      "size.kw_installed_2025": "td:nth-child(6)",
+      "facts.overall_rank_2026": "td:nth-child(1)"
+    },
+    "pages": {
+      "rows": "table.tsc-b-table tbody tr",
+      "frame": "table.tsc-b-table",
+      "trades_on_row": true
+    },
+    "item": {
+      "url": "https://www.solarpowerworldonline.com/suppliers/{key}/",
+      "columns": {
+        "name": "h1.entry-title",
+        "website": ".supplier-information p.address a@href",
+        "address.city": {
+          "source": [
+            ".supplier-information p.address@lines"
+          ],
+          "pattern": "^([^,|]+), "
+        },
+        "address.region": {
+          "source": [
+            ".supplier-information p.address@lines"
+          ],
+          "pattern": "^[^,|]+, ([^|]+?) \\|"
+        },
+        "size.employees": {
+          "source": [
+            ".supplier-information p.address"
+          ],
+          "pattern": "Number of Employees: ?([\\d,]+)"
+        },
+        "size.kw_installed_since_founding": {
+          "source": [
+            ".supplier-information p.address"
+          ],
+          "pattern": "Since Founded: ?([\\d,.]+)"
+        },
+        "facts.year_founded": {
+          "source": [
+            ".supplier-information p.address"
+          ],
+          "pattern": "Year Founded: ?(\\d{4})"
+        },
+        "facts.overall_rank_2026": {
+          "source": [
+            ".tsc26-rank-num"
+          ],
+          "pattern": "#(\\d+)"
+        }
+      }
+    },
+    "always": [
+      "name",
+      "region"
+    ],
+    "limits": "Only firms that applied for the ranking are here, so it is far from every solar contractor. The state is the head office, and most of these firms also work in other states. The list is for work done in 2025 and firms report their own numbers. The website and city are only on the page of one company.",
+    "counted": 388,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "solar-power-world-by-state",
+    "name": "Solar Power World 2026 top solar contractors by state of work",
+    "publisher": "Solar Power World",
+    "homepage": "https://www.solarpowerworldonline.com/top-solar-contractors/",
+    "kind": "ranking",
+    "country": "US",
+    "industries": {
+      "238210": {
+        "words": [
+          "solar contractors",
+          "solar installers",
+          "solar companies",
+          "solar installation companies",
+          "solar panel installers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.solarpowerworldonline.com/2026-top-{region}-solar-contractors/",
+    "key_column": [
+      {
+        "source": [
+          "td.tsc-b-company-cell a@href"
+        ],
+        "pattern": "/suppliers/([^/]+)/?$"
+      },
+      "each.region"
+    ],
+    "name_column": "td.tsc-b-company-cell",
+    "columns": {
+      "services": {
+        "source": [
+          "td:nth-child(4) a"
+        ],
+        "values": {
+          "U": "Utility",
+          "C&I": "Commercial and industrial",
+          "CS": "Community solar",
+          "R": "Residential"
+        }
+      },
+      "facts.installed_in": "each.region",
+      "facts.primary_service": "td:nth-child(5)",
+      "size.kw_installed_in_state_2025": "td:nth-child(3)",
+      "size.kw_installed_2025": "td:nth-child(6)",
+      "facts.state_rank_2026": "td:nth-child(1)",
+      "facts.overall_rank_2026": "td:nth-child(7)",
+      "source_url": "td.tsc-b-company-cell a@href"
+    },
+    "pages": {
+      "rows": "table.tsc-b-table tbody tr",
+      "frame": "table.tsc-b-table",
+      "each": {
+        "region": {
+          "AL": "alabama",
+          "AK": "alaska",
+          "AZ": "arizona",
+          "AR": "arkansas",
+          "CA": "california",
+          "CO": "colorado",
+          "CT": "connecticut",
+          "DE": "delaware",
+          "DC": "district-of-columbia",
+          "FL": "florida",
+          "GA": "georgia",
+          "GU": "guam",
+          "HI": "hawaii",
+          "ID": "idaho",
+          "IL": "illinois",
+          "IN": "indiana",
+          "IA": "iowa",
+          "KS": "kansas",
+          "KY": "kentucky",
+          "LA": "louisiana",
+          "ME": "maine",
+          "MD": "maryland",
+          "MA": "massachusetts",
+          "MI": "michigan",
+          "MN": "minnesota",
+          "MS": "mississippi",
+          "MO": "missouri",
+          "MT": "montana",
+          "NE": "nebraska",
+          "NV": "nevada",
+          "NH": "new-hampshire",
+          "NJ": "new-jersey",
+          "NM": "new-mexico",
+          "NY": "new-york",
+          "NC": "north-carolina",
+          "ND": "north-dakota",
+          "OH": "ohio",
+          "OK": "oklahoma",
+          "OR": "oregon",
+          "PA": "pennsylvania",
+          "PR": "puerto-rico",
+          "RI": "rhode-island",
+          "SC": "south-carolina",
+          "SD": "south-dakota",
+          "TN": "tennessee",
+          "TX": "texas",
+          "UT": "utah",
+          "VT": "vermont",
+          "VA": "virginia",
+          "WA": "washington",
+          "WV": "west-virginia",
+          "WI": "wisconsin",
+          "WY": "wyoming"
+        }
+      },
+      "max_per_call": 10
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "The state is where the firm installed solar in 2025, not where it is based. One firm is counted once for each state it worked in. Only firms that applied for the ranking are here, and they report their own numbers.",
+    "counted": 1098,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "solar-power-world-top-residential",
+    "name": "Solar Power World 2026 top residential solar contractors",
+    "publisher": "Solar Power World",
+    "homepage": "https://www.solarpowerworldonline.com/2026-top-residential-solar-contractors/",
+    "kind": "ranking",
+    "country": "US",
+    "industries": {
+      "238210": {
+        "words": [
+          "residential solar contractors",
+          "residential solar installers",
+          "home solar installers",
+          "home solar companies"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.solarpowerworldonline.com/2026-top-residential-solar-contractors/",
+    "key_column": {
+      "source": [
+        "td.tsc-b-company-cell a@href"
+      ],
+      "pattern": "/suppliers/([^/]+)/?$"
+    },
+    "name_column": "td.tsc-b-company-cell",
+    "columns": {
+      "address.region": "td:nth-child(4)",
+      "services": "td:nth-child(5)",
+      "facts.project_type": "td:nth-child(6)",
+      "size.residential_kw_installed_2025": "td:nth-child(7)",
+      "size.kw_installed_2025": "td:nth-child(8)",
+      "facts.residential_rank_2026": "td:nth-child(1)",
+      "facts.overall_rank_2026": "td:nth-child(3)"
+    },
+    "pages": {
+      "rows": "table.tsc-b-table tbody tr",
+      "frame": "table.tsc-b-table"
+    },
+    "item": {
+      "url": "https://www.solarpowerworldonline.com/suppliers/{key}/",
+      "columns": {
+        "name": "h1.entry-title",
+        "website": ".supplier-information p.address a@href",
+        "address.city": {
+          "source": [
+            ".supplier-information p.address@lines"
+          ],
+          "pattern": "^([^,|]+), "
+        },
+        "address.region": {
+          "source": [
+            ".supplier-information p.address@lines"
+          ],
+          "pattern": "^[^,|]+, ([^|]+?) \\|"
+        },
+        "size.employees": {
+          "source": [
+            ".supplier-information p.address"
+          ],
+          "pattern": "Number of Employees: ?([\\d,]+)"
+        },
+        "size.kw_installed_since_founding": {
+          "source": [
+            ".supplier-information p.address"
+          ],
+          "pattern": "Since Founded: ?([\\d,.]+)"
+        },
+        "facts.year_founded": {
+          "source": [
+            ".supplier-information p.address"
+          ],
+          "pattern": "Year Founded: ?(\\d{4})"
+        },
+        "facts.overall_rank_2026": {
+          "source": [
+            ".tsc26-rank-num"
+          ],
+          "pattern": "#(\\d+)"
+        }
+      }
+    },
+    "always": [
+      "name",
+      "region"
+    ],
+    "limits": "The state is the head office, and most of these firms also work in other states. The list is for work done in 2025 and firms report their own numbers. The website and city are only on the page of one company.",
+    "counted": 228,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "solar-power-world-top-commercial",
+    "name": "Solar Power World 2026 top commercial solar contractors",
+    "publisher": "Solar Power World",
+    "homepage": "https://www.solarpowerworldonline.com/2026-top-commercial-solar-contractors/",
+    "kind": "ranking",
+    "country": "US",
+    "industries": {
+      "238210": {
+        "words": [
+          "commercial solar contractors",
+          "commercial solar installers",
+          "commercial solar companies",
+          "industrial solar contractors"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.solarpowerworldonline.com/2026-top-commercial-solar-contractors/",
+    "key_column": {
+      "source": [
+        "td.tsc-b-company-cell a@href"
+      ],
+      "pattern": "/suppliers/([^/]+)/?$"
+    },
+    "name_column": "td.tsc-b-company-cell",
+    "columns": {
+      "address.region": "td:nth-child(4)",
+      "services": "td:nth-child(5)",
+      "facts.project_type": "td:nth-child(6)",
+      "size.commercial_kw_installed_2025": "td:nth-child(7)",
+      "size.kw_installed_2025": "td:nth-child(8)",
+      "facts.commercial_rank_2026": "td:nth-child(1)",
+      "facts.overall_rank_2026": "td:nth-child(3)"
+    },
+    "pages": {
+      "rows": "table.tsc-b-table tbody tr",
+      "frame": "table.tsc-b-table"
+    },
+    "item": {
+      "url": "https://www.solarpowerworldonline.com/suppliers/{key}/",
+      "columns": {
+        "name": "h1.entry-title",
+        "website": ".supplier-information p.address a@href",
+        "address.city": {
+          "source": [
+            ".supplier-information p.address@lines"
+          ],
+          "pattern": "^([^,|]+), "
+        },
+        "address.region": {
+          "source": [
+            ".supplier-information p.address@lines"
+          ],
+          "pattern": "^[^,|]+, ([^|]+?) \\|"
+        },
+        "size.employees": {
+          "source": [
+            ".supplier-information p.address"
+          ],
+          "pattern": "Number of Employees: ?([\\d,]+)"
+        },
+        "size.kw_installed_since_founding": {
+          "source": [
+            ".supplier-information p.address"
+          ],
+          "pattern": "Since Founded: ?([\\d,.]+)"
+        },
+        "facts.year_founded": {
+          "source": [
+            ".supplier-information p.address"
+          ],
+          "pattern": "Year Founded: ?(\\d{4})"
+        },
+        "facts.overall_rank_2026": {
+          "source": [
+            ".tsc26-rank-num"
+          ],
+          "pattern": "#(\\d+)"
+        }
+      }
+    },
+    "always": [
+      "name",
+      "region"
+    ],
+    "limits": "The state is the head office, and most of these firms also work in other states. The list is for work done in 2025 and firms report their own numbers. The website and city are only on the page of one company.",
+    "counted": 248,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "solar-power-world-top-utility",
+    "name": "Solar Power World 2026 top utility solar contractors",
+    "publisher": "Solar Power World",
+    "homepage": "https://www.solarpowerworldonline.com/2026-top-utility-solar-contractors/",
+    "kind": "ranking",
+    "country": "US",
+    "industries": {
+      "237130": {
+        "words": [
+          "utility-scale solar contractors",
+          "utility solar contractors",
+          "solar farm contractors"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.solarpowerworldonline.com/2026-top-utility-solar-contractors/",
+    "key_column": {
+      "source": [
+        "td.tsc-b-company-cell a@href"
+      ],
+      "pattern": "/suppliers/([^/]+)/?$"
+    },
+    "name_column": "td.tsc-b-company-cell",
+    "columns": {
+      "address.region": "td:nth-child(4)",
+      "services": "td:nth-child(5)",
+      "facts.project_type": "td:nth-child(6)",
+      "size.utility_kw_installed_2025": "td:nth-child(7)",
+      "size.kw_installed_2025": "td:nth-child(8)",
+      "facts.utility_rank_2026": "td:nth-child(1)",
+      "facts.overall_rank_2026": "td:nth-child(3)"
+    },
+    "pages": {
+      "rows": "table.tsc-b-table tbody tr",
+      "frame": "table.tsc-b-table"
+    },
+    "item": {
+      "url": "https://www.solarpowerworldonline.com/suppliers/{key}/",
+      "columns": {
+        "name": "h1.entry-title",
+        "website": ".supplier-information p.address a@href",
+        "address.city": {
+          "source": [
+            ".supplier-information p.address@lines"
+          ],
+          "pattern": "^([^,|]+), "
+        },
+        "address.region": {
+          "source": [
+            ".supplier-information p.address@lines"
+          ],
+          "pattern": "^[^,|]+, ([^|]+?) \\|"
+        },
+        "size.employees": {
+          "source": [
+            ".supplier-information p.address"
+          ],
+          "pattern": "Number of Employees: ?([\\d,]+)"
+        },
+        "size.kw_installed_since_founding": {
+          "source": [
+            ".supplier-information p.address"
+          ],
+          "pattern": "Since Founded: ?([\\d,.]+)"
+        },
+        "facts.year_founded": {
+          "source": [
+            ".supplier-information p.address"
+          ],
+          "pattern": "Year Founded: ?(\\d{4})"
+        },
+        "facts.overall_rank_2026": {
+          "source": [
+            ".tsc26-rank-num"
+          ],
+          "pattern": "#(\\d+)"
+        }
+      }
+    },
+    "always": [
+      "name",
+      "region"
+    ],
+    "limits": "The state is the head office, and most of these firms also work in other states. The list is for work done in 2025 and firms report their own numbers. The website and city are only on the page of one company.",
+    "counted": 66,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "solar-power-world-top-community",
+    "name": "Solar Power World 2026 top community solar contractors",
+    "publisher": "Solar Power World",
+    "homepage": "https://www.solarpowerworldonline.com/2026-top-community-solar-contractors/",
+    "kind": "ranking",
+    "country": "US",
+    "industries": {
+      "237130": {
+        "words": [
+          "community solar contractors",
+          "community solar companies",
+          "community solar developers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.solarpowerworldonline.com/2026-top-community-solar-contractors/",
+    "key_column": {
+      "source": [
+        "td.tsc-b-company-cell a@href"
+      ],
+      "pattern": "/suppliers/([^/]+)/?$"
+    },
+    "name_column": "td.tsc-b-company-cell",
+    "columns": {
+      "address.region": "td:nth-child(4)",
+      "services": "td:nth-child(5)",
+      "facts.project_type": "td:nth-child(6)",
+      "size.community_kw_installed_2025": "td:nth-child(7)",
+      "size.kw_installed_2025": "td:nth-child(8)",
+      "facts.community_rank_2026": "td:nth-child(1)",
+      "facts.overall_rank_2026": "td:nth-child(3)"
+    },
+    "pages": {
+      "rows": "table.tsc-b-table tbody tr",
+      "frame": "table.tsc-b-table"
+    },
+    "item": {
+      "url": "https://www.solarpowerworldonline.com/suppliers/{key}/",
+      "columns": {
+        "name": "h1.entry-title",
+        "website": ".supplier-information p.address a@href",
+        "address.city": {
+          "source": [
+            ".supplier-information p.address@lines"
+          ],
+          "pattern": "^([^,|]+), "
+        },
+        "address.region": {
+          "source": [
+            ".supplier-information p.address@lines"
+          ],
+          "pattern": "^[^,|]+, ([^|]+?) \\|"
+        },
+        "size.employees": {
+          "source": [
+            ".supplier-information p.address"
+          ],
+          "pattern": "Number of Employees: ?([\\d,]+)"
+        },
+        "size.kw_installed_since_founding": {
+          "source": [
+            ".supplier-information p.address"
+          ],
+          "pattern": "Since Founded: ?([\\d,.]+)"
+        },
+        "facts.year_founded": {
+          "source": [
+            ".supplier-information p.address"
+          ],
+          "pattern": "Year Founded: ?(\\d{4})"
+        },
+        "facts.overall_rank_2026": {
+          "source": [
+            ".tsc26-rank-num"
+          ],
+          "pattern": "#(\\d+)"
+        }
+      }
+    },
+    "always": [
+      "name",
+      "region"
+    ],
+    "limits": "The state is the head office, and most of these firms also work in other states. The list is for work done in 2025 and firms report their own numbers. The website and city are only on the page of one company.",
+    "counted": 46,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "solar-power-world-top-storage",
+    "name": "Solar Power World 2026 top solar and storage installers",
+    "publisher": "Solar Power World",
+    "homepage": "https://www.solarpowerworldonline.com/2026-top-solar-storage-installers/",
+    "kind": "ranking",
+    "country": "US",
+    "industries": {
+      "238210": {
+        "words": [
+          "battery storage installers",
+          "solar and storage installers",
+          "energy storage installers",
+          "energy storage contractors",
+          "home battery installers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.solarpowerworldonline.com/2026-top-solar-storage-installers/",
+    "key_column": {
+      "source": [
+        "td.tsc-b-company-cell a@href"
+      ],
+      "pattern": "/suppliers/([^/]+)/?$"
+    },
+    "name_column": "td.tsc-b-company-cell",
+    "columns": {
+      "address.region": "td:nth-child(4)",
+      "services": "td:nth-child(5)",
+      "size.kwh_storage_installed_2025": "td:nth-child(6)",
+      "size.kw_installed_2025": "td:nth-child(7)",
+      "facts.storage_rank_2026": "td:nth-child(1)",
+      "facts.overall_rank_2026": "td:nth-child(3)"
+    },
+    "pages": {
+      "rows": "table.tsc-b-table tbody tr",
+      "frame": "table.tsc-b-table"
+    },
+    "item": {
+      "url": "https://www.solarpowerworldonline.com/suppliers/{key}/",
+      "columns": {
+        "name": "h1.entry-title",
+        "website": ".supplier-information p.address a@href",
+        "address.city": {
+          "source": [
+            ".supplier-information p.address@lines"
+          ],
+          "pattern": "^([^,|]+), "
+        },
+        "address.region": {
+          "source": [
+            ".supplier-information p.address@lines"
+          ],
+          "pattern": "^[^,|]+, ([^|]+?) \\|"
+        },
+        "size.employees": {
+          "source": [
+            ".supplier-information p.address"
+          ],
+          "pattern": "Number of Employees: ?([\\d,]+)"
+        },
+        "size.kw_installed_since_founding": {
+          "source": [
+            ".supplier-information p.address"
+          ],
+          "pattern": "Since Founded: ?([\\d,.]+)"
+        },
+        "facts.year_founded": {
+          "source": [
+            ".supplier-information p.address"
+          ],
+          "pattern": "Year Founded: ?(\\d{4})"
+        },
+        "facts.overall_rank_2026": {
+          "source": [
+            ".tsc26-rank-num"
+          ],
+          "pattern": "#(\\d+)"
+        }
+      }
+    },
+    "always": [
+      "name",
+      "region"
+    ],
+    "limits": "The state is the head office, and most of these firms also work in other states. The list is for work done in 2025 and firms report their own numbers. The website and city are only on the page of one company.",
+    "counted": 227,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "solar-power-world-companies",
+    "name": "Solar Power World company profiles",
+    "publisher": "Solar Power World",
+    "homepage": "https://www.solarpowerworldonline.com/suppliers/",
+    "kind": "trade_publication",
+    "country": [
+      "US",
+      "CA"
+    ],
+    "industries": {
+      "238210": {
+        "words": [
+          "solar contractors",
+          "solar installers",
+          "solar companies",
+          "solar installation companies",
+          "solar panel installers"
+        ]
+      }
+    },
+    "reader": "json_list",
+    "base": "https://www.solarpowerworldonline.com/wp-json/wp/v2/suppliers",
+    "key_column": "id",
+    "name_column": "title.rendered",
+    "columns": {
+      "website": "meta.dm_URL",
+      "address.city": {
+        "source": [
+          "meta.dm_city"
+        ],
+        "pattern": "^\\s*(.+?)[\\s,]*$"
+      },
+      "address.region": {
+        "source": [
+          "meta.dm_State"
+        ],
+        "pattern": "^\\s*(\\D+?)[\\s\\d]*$"
+      },
+      "services": {
+        "source": [
+          "meta.dm_markets_doing_business_in"
+        ],
+        "values": {
+          "U": "Utility",
+          "C&I": "Commercial and industrial",
+          "CS": "Community solar",
+          "R": "Residential",
+          "C&I | R": "Commercial and industrial, residential",
+          "C&I | CS": "Commercial and industrial, community solar",
+          "U | C&I": "Utility, commercial and industrial",
+          "U | C&I | CS": "Utility, commercial and industrial, community solar",
+          "C&I | CS | R": "Commercial and industrial, community solar, residential",
+          "U | C&I | R": "Utility, commercial and industrial, residential",
+          "U | CS": "Utility, community solar",
+          "CS | R": "Community solar, residential",
+          "U | R": "Utility, residential",
+          "U | C&I | CS | R": "Utility, commercial and industrial, community solar, residential",
+          "U | CS | R": "Utility, community solar, residential"
+        }
+      },
+      "facts.primary_service": "meta.dm_service_focus_2026",
+      "facts.year_founded": "meta.dm_year_founded",
+      "facts.overall_rank_2026": "meta.dm_2026_Rank",
+      "facts.page_changed": "modified",
+      "size.employees": "meta.dm_2026_employees",
+      "size.kw_installed_2025": "meta.dm_total_mw_2025",
+      "size.kw_installed_since_founding": "meta.dm_total_mw_since_founded",
+      "size.residential_kw_installed_2025": "meta.dm_total_resikw2025",
+      "size.commercial_kw_installed_2025": "meta.dm_total_cikw2025",
+      "size.utility_kw_installed_2025": "meta.dm_total_utilitkw_2025",
+      "size.community_kw_installed_2025": "meta.dm_total_communitykw2025",
+      "size.kwh_storage_installed_2025": "meta.dm_total_kWh_plus_storage_2025",
+      "source_url": "link"
+    },
+    "pages": {
+      "next": "page",
+      "size": 50,
+      "size_param": "per_page",
+      "total": "header:x-wp-total",
+      "params": {
+        "orderby": "modified",
+        "modified_after": "2023-01-01T00:00:00",
+        "_fields": "id,link,title,modified,meta"
+      },
+      "filters": {
+        "query": {
+          "param": "search",
+          "loose": true
+        }
+      },
+      "max_per_call": 10
+    },
+    "item": {
+      "url": "https://www.solarpowerworldonline.com/wp-json/wp/v2/suppliers/{key}"
+    },
+    "always": [
+      "name",
+      "city",
+      "region",
+      "website"
+    ],
+    "limits": "Only profiles that were changed since January 2023 are read, because older ones are often closed firms. The site calls them suppliers, but nearly all are contractors, and it does not say which few sell equipment. Employees and 2025 kilowatts are there only for firms in the 2026 ranking.",
+    "counted": 653,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "fra-railroads",
+    "name": "Railroads in the Federal Railroad Administration master list",
+    "publisher": "Federal Railroad Administration",
+    "homepage": "https://data.transportation.gov/d/q9r2-en22",
+    "kind": "government",
+    "country": "US",
+    "industries": {
+      "482": {
+        "words": [
+          "railroads",
+          "railroad companies",
+          "rail carriers",
+          "freight railroads",
+          "train companies"
+        ]
+      },
+      "482112": {
+        "words": [
+          "short line railroads",
+          "shortline railroads",
+          "regional railroads"
+        ],
+        "where": {
+          "smtgrouping": "*Short Line*"
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.transportation.gov",
+    "dataset": "q9r2-en22",
+    "key_column": "railroadcompanycode",
+    "name_column": "railroadcompanyname",
+    "columns": {
+      "parent": {
+        "source": [
+          "holdingcompany"
+        ],
+        "blank": [
+          "Not Assigned"
+        ]
+      },
+      "facts.railroad_code": "railroadcompanycode",
+      "facts.reports_under": "parentrailroadcompanyname",
+      "facts.fra_oversight_group": {
+        "source": [
+          "smtgrouping"
+        ],
+        "blank": [
+          "Unassigned"
+        ],
+        "pattern": "^(?:SMT-\\d+ - )?(.+)$"
+      },
+      "facts.started": "rrcostartdate"
+    },
+    "active": [
+      {
+        "column": "organizationtype",
+        "op": "eq",
+        "value": "RAILROAD"
+      },
+      {
+        "column": "rrcoenddate",
+        "op": "is_null"
+      }
+    ],
+    "active_from": "rrcostartdate",
+    "always": [
+      "name"
+    ],
+    "license": "Public Domain U.S. Government",
+    "limits": "The list has no address, phone or website. Museum, scenic and city railroads, transit bodies and a few plants with their own track are in it too. Some railroads that merged long ago have no end date, so compare the name with facts.reports_under.",
+    "counted": 1167,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "ntd-transit-contractors",
+    "name": "Private operators that run service for US transit agencies, 2025",
+    "publisher": "Federal Transit Administration",
+    "homepage": "https://data.transportation.gov/d/wfxt-cwgv",
+    "kind": "government",
+    "country": "US",
+    "industries": {
+      "4851": {
+        "words": [
+          "transit contractors",
+          "contract transit operators",
+          "transit operating companies",
+          "transit management companies"
+        ]
+      },
+      "485113": {
+        "words": [
+          "contract bus operators",
+          "bus operating companies"
+        ],
+        "where": {
+          "mode": [
+            "MB",
+            "CB",
+            "RB"
+          ]
+        }
+      },
+      "485991": {
+        "words": [
+          "paratransit operators",
+          "paratransit companies",
+          "dial-a-ride operators"
+        ],
+        "where": {
+          "mode": "DR",
+          "tos": "PT"
+        }
+      },
+      "485310": {
+        "words": [
+          "taxi companies",
+          "cab companies"
+        ],
+        "where": {
+          "tos": "TX"
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.transportation.gov",
+    "dataset": "wfxt-cwgv",
+    "repeats": true,
+    "key_column": "contractee_operator_name",
+    "name_column": "contractee_operator_name",
+    "columns": {
+      "facts.one_client_agency": "agency_name",
+      "facts.service_for_that_client": {
+        "source": [
+          "mode"
+        ],
+        "values": {
+          "DR": "Demand response",
+          "MB": "Bus",
+          "CB": "Commuter bus",
+          "RB": "Bus rapid transit",
+          "VP": "Vanpool",
+          "CR": "Commuter rail",
+          "FB": "Ferry",
+          "SR": "Streetcar",
+          "YR": "Hybrid rail",
+          "LR": "Light rail",
+          "MG": "Automated guideway",
+          "HR": "Heavy rail",
+          "TR": "Aerial tramway"
+        }
+      },
+      "size.vehicles_for_that_client": "voms_under_contract"
+    },
+    "active": [
+      {
+        "column": "reporter_contractual_position",
+        "op": "eq",
+        "value": "The Reporter is the Buyer"
+      },
+      {
+        "column": "contractee_ntd_id",
+        "op": "eq",
+        "value": "Entity that Does Not Report to NTD"
+      }
+    ],
+    "company_words": {
+      "contractee_operator_name": [
+        "* Inc*",
+        "*,Inc*",
+        "*LLC*",
+        "*L.L.C*",
+        "*Corp*",
+        "*Compan*",
+        "* Co.*",
+        "*Transit*",
+        "*Transport*",
+        "*Taxi*",
+        "*Cab*",
+        "*Coach*",
+        "*Shuttle*",
+        "*Limo*",
+        "*Service*",
+        "*Lines*",
+        "*Mobility*",
+        "*Enterprise*",
+        "*Keolis*",
+        "*Transdev*",
+        "MV *",
+        "*RATP*",
+        "*Uber*",
+        "*Lyft*",
+        "*ztrip*",
+        "*National Express*",
+        "*Ferr*",
+        "*Rail*",
+        "*Tours*",
+        "*Vanpool*",
+        "*Trailways*",
+        "*Holdings*",
+        "*Group*",
+        "* Bus*",
+        "MV",
+        "VIA*",
+        "*River North*",
+        "*Uzurv*",
+        "*WeDriveU*",
+        "*Management*",
+        "*Cruises*",
+        "*Express*",
+        "*Commut*",
+        "*Downtowner*",
+        "*Herzog*",
+        "BNSF",
+        "Amtrak",
+        "Union Pacific",
+        "*Burlington Northern*",
+        "WHC*",
+        "*z trip*",
+        "* Van*",
+        "*Excursion*",
+        "*Logistics*"
+      ]
+    },
+    "always": [
+      "name"
+    ],
+    "license": "Public Domain U.S. Government",
+    "limits": "The list has no address and writes one operator in several ways, such as with and without Inc, so the count is too high. The client, the service and the vehicles are from one of the contracts. Some nonprofits and local public bodies are in it, and operators whose name has no company word are left out.",
+    "counted": 759,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "faa-part-135-operators",
+    "name": "FAA certificated charter and air taxi operators (Part 135)",
+    "publisher": "Federal Aviation Administration",
+    "homepage": "https://www.faa.gov/about/officeorg/headquartersoffices/avs/faa-certificated-aircraft-operators-legal-part-135-holders",
+    "kind": "license_register",
+    "country": "US",
+    "industries": {
+      "4812": {
+        "words": [
+          "charter airlines",
+          "air charter companies",
+          "private jet companies",
+          "air taxi operators",
+          "charter operators",
+          "Part 135 operators",
+          "aircraft charter companies"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.faa.gov/about/officeorg/headquartersoffices/avs/faa-certificated-aircraft-operators-legal-part-135-holders.xlsx",
+    "repeats": true,
+    "key_column": "DSGN",
+    "name_column": "Name",
+    "columns": {
+      "license.number": "DSGN",
+      "license.type": {
+        "source": [
+          "CFR"
+        ],
+        "values": {
+          "135": "14 CFR Part 135",
+          "121/135": "14 CFR Part 121 and 135"
+        }
+      },
+      "facts.faa_office": "CHDO",
+      "size.aircraft": "@rows",
+      "facts.aircraft_types": "Aircraft M/M/S"
+    },
+    "company_words": {
+      "Name": [
+        "* Inc*",
+        "*,Inc*",
+        "*LLC*",
+        "*L.L.C*",
+        "*Ltd*",
+        "*Limited*",
+        "* Corp*",
+        "* Compan*",
+        "* Co",
+        "* Air*",
+        "Air*",
+        "*Airw*",
+        "*Airl*",
+        "*Aviation*",
+        "*Aero*",
+        "*Flight*",
+        "*Flite*",
+        "*Helic*",
+        "*Jet*",
+        "* Wing*",
+        "*Charter*",
+        "*Service*",
+        "* Flying*",
+        "*Sky*",
+        "*Group*",
+        "*Medical*",
+        "*Health*",
+        "*Hospital*",
+        "*Transport*",
+        "*Enterprise*"
+      ]
+    },
+    "always": [
+      "name",
+      "license"
+    ],
+    "limits": "The file gives no address, phone or website, only the FAA office that looks after the operator. It holds hospitals, air ambulances, tours and cargo flyers too, not only firms that sell charter. Operators whose name has no company word are left out, because they can be people.",
+    "counted": 1769,
+    "counted_on": "2026-12-25"
+  }
+]

@@ -162,6 +162,23 @@
    "exclude": "\\b(?:liquor|alcohol|national parks?)\\b"
   },
   {
+   "id": "trade_licenses",
+   "label": "Licensed asbestos removal and pest control companies, with expiry",
+   "ask": "Which termite firms in Texas have a license that expires this spring",
+   "routes": [
+    "business-licenses:trade_licenses.search",
+    "industry-directories:listings.search"
+   ],
+   "needs": null,
+   "limits": "Asbestos removal in California, Delaware, Florida, Illinois, Virginia and Washington. Pest control in California, Florida, New York and Texas. Gives the license number, status and, except for California pest control, the day it runs out. Texas gives a county and no address or phone. New York shows its asbestos contractors only behind a sign-in. No email.",
+   "match": [
+    "^(?=.*\\b(?:pest control|pest management|exterminat\\w+|termite|fumigat\\w+)\\b)(?=.*\\b(?:licen[cs]\\w*|certified|registered|expir\\w+)\\b)(?=.*\\b(?:california|florida|new york|texas)\\b)",
+    "^(?=.*\\b(?:pest control|pest management|exterminat\\w+|termite|fumigat\\w+)\\b)(?=.*\\b(?:licen[cs]\\w*|certified|registered|expir\\w+)\\b)(?!.*\\b{state}\\b)",
+    "^(?=.*\\b(?:asbestos|abatement)\\b)(?=.*\\b(?:licen[cs]\\w*|certified|registered|accredited|expir\\w+)\\b)(?=.*\\b(?:california|delaware|florida|illinois|(?<!west )virginia|washington(?! d\\.?c)|seattle|chicago|los angeles|miami)\\b)"
+   ],
+   "exclude": "\\b(?:notif\\w+|permits?|jobs?|hiring|papers?|studies|lawsuits?|rules?|lead abatement)\\b"
+  },
+  {
    "id": "trade_lists",
    "label": "Companies in one trade from license registers and member lists",
    "ask": "List licensed electrical contractors in Loveland, Colorado",
@@ -310,7 +327,7 @@
     "census-languages:areas.search"
    ],
    "needs": null,
-   "limits": "US public school districts. California and Illinois have the count of the newest school year, 2025-26, from their own files. Other states have the federal count of 2023-24, which comes every two years. Each row names its year and source. min_english_learners filters and sort_by=english_learners sorts. census-languages adds what all residents of a district speak at home for 2020 to 2024. It names no language for the pupils.",
+   "limits": "US public school districts. California, Illinois, New York and Texas have the count of the newest school year, 2025-26, from their own files. Other states have the federal count of 2023-24, which comes every two years. Each row names its year and source. min_english_learners filters and sort_by=english_learners sorts. census-languages adds what all residents of a district speak at home for 2020 to 2024. It names no language for the pupils.",
    "match": [
     "\\b(?:english (?:language )?learners?|multilingual learners?|ell students|esl students|learn(?:ing)? english)\\b.*\\b(?:schools?|districts?|isd|students|pupils)\\b",
     "\\b(?:schools?|districts?|isd)\\b.*\\b(?:english (?:language )?learners?|multilingual learners?|ells?|esl students|learn(?:ing)? english)\\b"
@@ -504,6 +521,25 @@
    "exclude": "\\b(?:beds?|grants?|parent)\\b"
   },
   {
+   "id": "grants_received",
+   "label": "Grants that one nonprofit or one kind of nonprofit received",
+   "ask": "Which foundations gave grants to this food bank",
+   "routes": [
+    "nonprofit-filings:grants.search",
+    "nonprofit-filings:grants.list"
+   ],
+   "needs": null,
+   "limits": "Every grant in the Form 990 and 990-PF returns that were filed online, by receiver, place, purpose or giver. The first call takes up to 40 seconds. Givers report up to 18 months after they paid. Gifts from private persons, returns on paper and the people behind a donor advised fund are missing. Needs the DuckDB extra, which the Pergamon plugin installs.",
+   "match": [
+    "\\b(?:which|what|who) (?:\\w+ )?(?:foundations?|funders?|grantmakers?)\\b.*\\b(?:gave|give|gives|fund|funds|funded|support\\w*|made grants?)\\b.*\\b(?:to|this|our)\\b",
+    "^(?:list |find |show |show me )?(?:[\\w-]+ ){0,2}(?:foundations|funders|grantmakers) (?:that|which|who) (?:have )?(?:gave|give|given|fund\\w*|support\\w*|made grants?)\\b",
+    "\\bgrants? (?:that |which )?(?:(?:was|were|been) )?(?:received|awarded to|given to|made to|won) (?:by )?.*\\b(?:nonprofits?|charit\\w+|food banks?|museums?|shelters?|churches|clinics?|schools?|groups?|organi[sz]ations?)\\b",
+    "\\b(?:nonprofits?|charit\\w+|food banks?|museums?|shelters?|churches|organi[sz]ations?)\\b.*\\b(?:received|receiving|got|won|get) (?:[\\w-]+ ){0,3}grants?\\b",
+    "\\bwho (?:funds|funded|gave)\\b.*\\b(?:museum|food bank|shelter|nonprofit|charity|church)\\b.*\\bgrants?\\b"
+   ],
+   "exclude": "\\b(?:federal|government|nih|nsf|papers?|research|open source|political|campaign|ford|gates|walmart|rockefeller|uk|british|england)\\b"
+  },
+  {
    "id": "nonprofit_people",
    "label": "Officers, pay, vendors and grants of a nonprofit",
    "ask": "Who are the officers of this nonprofit and what are they paid",
@@ -536,7 +572,7 @@
     "\\b(?:cfo|ceo|cto|cio|coo|ciso|cmo)\\b.*\\b(?:left|leaving|resign\\w*|depart\\w*|step\\w* down|changes?)\\b",
     "\\b(?:public )?compan(?:y|ies)\\b.*\\b(?:cyber ?(?:security )?(?:incidents?|attacks?)|data breach\\w*|hacked)\\b",
     "\\bpublic compan(?:y|ies)\\b.*\\b(?:acqui\\w+|layoffs?|laying off|bankrupt\\w*|merg\\w+|restat\\w+)\\b",
-    "^(?:which |what |list |find )?(?:us |u\\.s\\. )?companies (?:that )?(?:were |was |got |have been |recently |just )*(?:acquired|bought out|taken private)\\b"
+    "^(?:which |what |list |find )?(?:us |u\\.s\\. )?companies (?:that )?(?:were |was |got |have been |recently |just )*taken private\\b"
    ],
    "exclude": "\\b(?:nonprofits?|private(?:ly)?|uk|europe\\w*|papers?|revenue|vulnerabilit\\w+|cve)\\b"
   },
@@ -613,12 +649,13 @@
     "private-deals:clearances.search"
    ],
    "needs": null,
-   "limits": "Set deal to acquisition. Gives the buyer, the company bought and the date from the companies' own announcements on one news wire, about a year back. clearances.search lists large deals that the FTC cleared early. Small deals that nobody announced are not there.",
+   "limits": "Set deal to acquisition. Gives the buyer, the company bought, whether the deal is planned or done, and the date, from the companies' own announcements on one news wire, about a year back. Set until to read an older window. Announcements that name no buyer or no company, and sales of land or rights, are left out and counted. clearances.search lists large deals that the FTC cleared early. Small deals that nobody announced are not there.",
    "match": [
     "\\bwho (?:bought|acquired|purchased|took over)\\b.*\\b(?:compan\\w+|firm|business|startup|brand|maker|manufacturer|chain|dealer\\w*|contractor|agency)\\b",
     "\\b(?:private(?:ly)?(?:[- ]held)?|family[- ]owned|startups?|small)\\b.*\\b(?:compan\\w+|firms?|business(?:es)?|startups?)?\\b.*\\b(?:were |was |got |been |being )?(?:acquired|bought out|acquisitions?)\\b",
     "\\b(?:acquisitions?|add-?ons?|buyouts?|deals?)\\b.*\\b(?:announced|made|done|completed|closed) (?:by|this|last|in)\\b",
     "\\b(?:merger|acquisition|buyout) (?:announcements?|clearances?|news|activity)\\b",
+    "^(?:which |what |list |find )?(?:us |u\\.s\\. )?companies (?:that )?(?:were |was |got |have been |recently |just )*(?:acquired|bought out)\\b",
     "\\b(?:ftc|hsr|antitrust)\\b.*\\b(?:early termination|cleared?|clearances?)\\b"
    ],
    "exclude": "\\b(?:public(?:ly)? (?:traded |listed )?compan\\w+|8-?ks?|papers?|studies|land|art(?:works?)?|museum|talent|customer|data acquisition|banks?|hospitals?|nursing homes?|hospices?|private equity (?:firm |fund )?(?:own|owns|owned|buy|bought)|grants?|property|homes?|buildings?|new york|colorado|connecticut|federal contracts?|procurement)\\b"
@@ -1285,7 +1322,7 @@
     "all-the-places:brands.counts"
    ],
    "needs": null,
-   "limits": "Set min_locations, max_locations and category. category takes retail, restaurant (with fast food and cafes) or chain for every kind, and limit goes to 1,000, so one call gives the whole list with the largest first. Lockers, chargers, cash machines and book boxes are left out unless include_equipment is true. Counts come from each chain's own store finder, about once a week. Some chains are missing.",
+   "limits": "Set min_locations, max_locations and category. category takes retail, restaurant (with fast food and cafes) or chain for every kind, and limit goes to 1,000, so one call gives the whole list with the largest first. Lockers, chargers, cash machines and book boxes are left out unless include_equipment is true. Counts come from each chain's own store finder, about once a week, or its last good crawl with that date. Pharmacies and fuel pumps of a store are not counted as stores. warnings and stated_by_chain show lists that are too short. Some chains are missing.",
    "match": [
     "\\b(?:chains|brands|retailers|franchises|banners)\\b.*\\b(?:with|have|having|has|operat\\w+|running|run|of) (?:[\\w-]+ ){0,4}\\d[\\d,]*\\+?(?: or more| or fewer|\\+)?(?: (?:to|and|-) \\d[\\d,]*| ?- ?\\d[\\d,]*)? (?:[\\w-]+ ){0,2}(?:stores?|locations?|branches|outlets|restaurants?|shops?|sites|clubs|gyms|units|cafes|hotels|salons|dealerships)\\b",
     "\\b(?:largest|biggest|smallest|top(?: \\d+)?) (?:[\\w'-]+ ){0,4}(?:chains|retailers|brands|franchises)\\b.*\\b(?:stores?|locations?|branches|outlets|restaurants?|shops?)\\b",
@@ -1324,7 +1361,7 @@
     "company-site:claims.read"
    ],
    "needs": null,
-   "limits": "Rooms of Marriott hotels, and rooms and licence holder of every hotel and motel in Florida. In Texas the company that files the hotel tax for every hotel, with the day it began, and no rooms or revenue. Fourteen chains give the brand. The company can be the owner, a tenant or the operator. In other states independent hotels and owners are missing. A hotel's own website can state its rooms.",
+   "limits": "Rooms of Marriott hotels, and rooms and licence holder of every hotel and motel in Florida. In Texas the company that files the hotel tax for every hotel, with the day it began, and no rooms or revenue. Fourteen chains give the brand. chain_lists_with_holes names the lists that lack hotels in a state, and with a city OpenStreetMap fills them. The company can be the owner, a tenant or the operator. In other states independent hotels and owners are missing. A hotel's own website can state its rooms.",
    "match": [
     "\\b(?:how many|number of) (?:guest ?)?rooms\\b.*\\b(?:hotels?|motels?|inn|resort)\\b",
     "\\b(?:hotels?|motels?|inns?|resorts?)\\b.*\\b(?:\\d[\\d,]*|how many) (?:or more |\\+ )?(?:guest ?)?rooms\\b",
@@ -1365,7 +1402,7 @@
     "company-site:claims.read"
    ],
    "needs": null,
-   "limits": "The company's own words from up to six pages of its website, with the exact quote and link. Nobody checked them, so read the quote. A page without a number gives none, and most small plumbing, septic, HVAC and pool firms state none. Some pages say hundreds or thousands and give no number. look_for finds any other words, such as a service, a brand or a membership. For units, trucks and staff prefer a register when it has the company.",
+   "limits": "The company's own words from up to six pages of its website, with the exact quote and link. Nobody checked them, so read the quote. A page without a number gives none, and most small plumbing, septic, HVAC and pool firms state none. Some pages say hundreds or thousands and give no number. A row marked listed is the total of the site's own search and no statement, and types_only names kinds of aircraft without a number. look_for finds any other words, such as a service, a brand or a membership. For units, trucks and staff prefer a register when it has the company.",
    "match": [
     "\\bhow (?:big|large|many square (?:feet|foot|meters)) (?:is|are|does|do|has)\\b.*\\b(?:(?<!power )(?<!nuclear )(?<!treatment )(?<!gas )plants?|factor(?:y|ies)|machine shops?|manufacturer\\w*|bakery|brewery)\\b",
     "\\b(?:plant|factory|shop) (?:size|square footage|floor ?space)\\b",
@@ -1984,7 +2021,7 @@
     "state-company-registers:companies.get"
    ],
    "needs": null,
-   "limits": "New York, Oregon, Colorado, Texas and Iowa registers, and Connecticut in connecticut-registry. Texas shows the right to do business and the charter date. Iowa lists active companies only. Other states sell their register or have no open file, so ask that state's own search. Give the state, because the same name is free in another state.",
+   "limits": "New York, Oregon, Colorado, Texas, Iowa and Pennsylvania registers, and Connecticut in connecticut-registry. A search by name also shows closed and delinquent companies of New York, Colorado and Texas. Texas shows the right to do business and the charter date. Oregon, Iowa and Pennsylvania list active companies only, and Pennsylvania keeps many that no longer trade. Other states sell their register or have no open file, so ask that state's own search. Give the state, because the same name is free in another state.",
    "match": [
     "\\b(?:good standing|(?:still )?active or (?:dissolved|inactive)|administratively dissolved)\\b",
     "\\b(?:when|what (?:year|date))\\b.*\\b(?:llc|company|corporation|business|firm)\\b.*\\b(?:formed|incorporated|registered)\\b",
@@ -1994,7 +2031,7 @@
   },
   {
    "id": "state_companies",
-   "label": "New York, Oregon, Colorado, Texas and Iowa companies and their agents",
+   "label": "New York, Oregon, Colorado, Texas, Iowa and Pennsylvania companies and their agents",
    "ask": "Which LLCs were formed in Portland, Oregon this month",
    "routes": [
     "state-company-registers:companies.search",
@@ -2002,12 +2039,12 @@
     "state-company-registers:principals.search"
    ],
    "needs": null,
-   "limits": "New York, Oregon, Colorado, Texas and Iowa only. Gives status, start date, address and, except in Texas, the registered agent. Owners or officers appear only where the state publishes them, so many LLCs show none. New York addresses are often a lawyer's. No phone or email, and only Oregon nonprofits and new businesses name people.",
+   "limits": "New York, Oregon, Colorado, Texas, Iowa and Pennsylvania only. Gives status, start date, address and, except in Texas and Pennsylvania, the registered agent. Owners or officers appear only where the state publishes them, so many LLCs show none. Pennsylvania names officers and governors for about three rows in four. New York addresses are often a lawyer's. No phone or email.",
    "match": [
     "\\b(?:new york|brooklyn|bronx|buffalo|manhattan|oregon|portland|colorado|denver|boulder)\\b.*\\b(?:llcs?|corporations?|registered agents?|newly formed|new companies|companies (?:formed|registered)|good standing|registered (?:companies|businesses))\\b",
     "\\b(?:llcs?|corporations?|registered agents?|newly formed|new companies|companies (?:formed|registered)|good standing|registered (?:companies|businesses))\\b.*\\b(?:new york|brooklyn|bronx|buffalo|manhattan|oregon|portland|colorado|denver|boulder)\\b",
-    "^(?=.*\\b(?:texas|houston|dallas|austin|san antonio|fort worth|iowa|des moines|cedar rapids)\\b)(?=.*\\b(?:llcs?|corporations?|companies|registered agents?)\\b)(?=.*\\b(?:newly formed|formed|good standing|forfeited|registered agents?|right to (?:do|transact) business)\\b)",
-    "\\bwho (?:owns|runs|is behind)\\b.*\\b(?:llc|company|contractor|business|shop|store|firm)\\b.*\\b(?:oregon|portland|colorado|denver|boulder|new york|brooklyn|buffalo)\\b"
+    "^(?=.*\\b(?:texas|houston|dallas|austin|san antonio|fort worth|iowa|des moines|cedar rapids|pennsylvania|philadelphia|pittsburgh|allentown)\\b)(?=.*\\b(?:llcs?|corporations?|companies|registered agents?)\\b)(?=.*\\b(?:newly formed|formed|good standing|forfeited|registered agents?|right to (?:do|transact) business)\\b)",
+    "\\bwho (?:owns|runs|is behind)\\b.*\\b(?:llc|company|contractor|business|shop|store|firm)\\b.*\\b(?:oregon|portland|colorado|denver|boulder|new york|brooklyn|buffalo|pennsylvania|philadelphia|pittsburgh)\\b"
    ],
    "exclude": "\\b(?:how many|licen[cs]\\w*|permits?|inspections?|hiring|jobs?|loans?|liens?|ucc|contracts?|bids?|trucks?|startups?|university|stock exchange|filings? with the sec|building|property|warehouses?|nursing|hospitals?)\\b"
   },
@@ -2404,9 +2441,10 @@
    "source": "Not published. The IRS removes donor names from the filings it releases",
    "ask": "Who are this nonprofit's largest donors",
    "instead": [
+    "nonprofit-filings:grants.search",
     "nonprofit-filings:filings.search"
    ],
-   "help": "Private foundations list the grants they pay in their own filings, so search the foundation and not the receiver.",
+   "help": "grants.search shows the foundations and charities that gave to a nonprofit, from their own returns. Private givers stay unnamed.",
    "match": [
     "\\b(?:donors?|donates? to|who (?:funds|gives (?:money )?to))\\b.*\\b(?:nonprofit\\w*|charit\\w+|foundation|food bank|museum|shelter)\\b",
     "\\b(?:nonprofit\\w*|charit\\w+|food bank|museum|shelter)(?:'s)?\\b.*\\bdonors?\\b"
@@ -2514,19 +2552,20 @@
   },
   {
    "id": "asbestos_licences",
-   "label": "Licensed asbestos contractors in most states",
-   "source": "Each state licenses these firms. In Texas it is the Department of State Health Services, whose license search asks for a CAPTCHA, so Pergamon does not read it",
+   "label": "Licensed asbestos contractors in the states without an open list",
+   "source": "Each state licenses these firms. New York shows its list only behind a sign-in. The Texas license search asks for a CAPTCHA. Many other states post a PDF or nothing",
    "ask": "Licensed asbestos contractors in Texas",
    "instead": [
+    "business-licenses:trade_licenses.search",
     "industry-directories:directories.find",
     "industry-directories:listings.search",
     "epa-facilities:facilities.search"
    ],
-   "help": "industry-directories has the lists of the states that publish one. Look for the state there first.",
+   "help": "trade_licenses.search covers California, Delaware, Florida, Illinois, Virginia and Washington. industry-directories has the lists of some more states, so look for the state there.",
    "match": [
     "^(?=.*\\b(?:asbestos|lead abatement)\\b)(?=.*\\b(?:licen[cs]\\w+|certified|accredited)\\b)(?=.*\\b(?:contractors?|compan(?:y|ies)|firms?)\\b)"
    ],
-   "exclude": "\\b(?:notif\\w+|papers?|studies|lawsuits?|rules?)\\b"
+   "exclude": "\\b(?:notif\\w+|papers?|studies|lawsuits?|rules?|california|delaware|florida|illinois|(?<!west )virginia|washington(?! d\\.?c)|seattle|chicago|los angeles|miami)\\b"
   },
   {
    "id": "local_bids",
@@ -2544,22 +2583,6 @@
     "\\b(?:bids?|rfps?|solicitations?)\\b.*\\b(?:from|by|of|for) (?:the )?(?:city|county|cities|counties)\\b"
    ],
    "exclude": "\\b(?:federal|sam\\.gov|uk|europe\\w*|eu|canad\\w+|won|awarded|paid)\\b"
-  },
-  {
-   "id": "grants_by_recipient",
-   "label": "All foundation grants to one group, across every giver",
-   "source": "The IRS publishes each giver's return as its own file, so one group cannot be looked up across all of them",
-   "ask": "Which foundations gave grants to this food bank",
-   "instead": [
-    "nonprofit-filings:grants.list",
-    "nonprofit-filings:organizations.search"
-   ],
-   "help": "grants.list reads the grants that one named foundation made. List large foundations near the group with organizations.search and private_foundation=true, then read each one.",
-   "match": [
-    "\\b(?:which|what|who) (?:\\w+ )?(?:foundations?|funders?|donors?|grantmakers?)\\b.*\\b(?:gave|give|gives|fund|funds|funded|support\\w*|made grants?)\\b.*\\b(?:to|this|our)\\b",
-    "^(?:list |find |show |show me )?(?:[\\w-]+ ){0,2}(?:foundations|funders|grantmakers) (?:that|which|who) (?:have )?(?:gave|give|given|fund\\w*|support\\w*|made grants?)\\b"
-   ],
-   "exclude": "\\b(?:federal|nih|nsf|papers?|research|open source|political|campaign)\\b"
   },
   {
    "id": "pilot_schools",

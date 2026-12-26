@@ -119,7 +119,11 @@ class FoundBoards:
             return f"The board was found on {self.boards[0].page}."
         if self.others:
             named = ", ".join(f"{name} at {link}" for name, link in self.others.items())
-            return f"The company takes applications on {named}, which no reader covers."
+            careers = f" Its careers page is {self.careers}." if self.careers else ""
+            return (
+                f"The company takes applications on {named}, and no list of ads can be read there."
+                f"{careers}"
+            )
         return self.note_on_site()
 
     def note_on_site(self) -> str:

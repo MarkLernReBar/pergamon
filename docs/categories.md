@@ -6,8 +6,8 @@ and task cards by these categories.
 
 | Category | Providers | Operations | Task cards | What it covers |
 |---|---:|---:|---:|---|
-| **Business & contacts** | 45 | 100 | 52 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
-| **Licensing & compliance** | 3 | 5 | 4 | Occupational and business licenses, franchise-tax account status and local permit registers. |
+| **Business & contacts** | 45 | 101 | 53 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
+| **Licensing & compliance** | 3 | 6 | 5 | Occupational and business licenses, franchise-tax account status and local permit registers. |
 | **Finance & markets** | 27 | 63 | 34 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
 | **Government & law** | 21 | 37 | 20 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
 | **Procurement & spending** | 11 | 24 | 15 | Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use. |
@@ -49,7 +49,7 @@ Occupational and business licenses, franchise-tax account status and local permi
 
 **Keywords:** license, licence, permit, contractor, franchise tax, account status, occupational, registration, compliance
 
-**Task cards:** Find licensed businesses · Check contractor licenses · Find new business signals · Rank contractors by building or demolition permits
+**Task cards:** Find licensed businesses · Check contractor licenses · Find new business signals · Rank contractors by building or demolition permits · Find licensed asbestos removal and pest control companies
 
 **Provider examples:** `business-licenses`, `texas-comptroller-franchise-tax`, `texas-tdlr-licenses`
 

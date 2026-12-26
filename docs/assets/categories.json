@@ -47,8 +47,8 @@
     ],
     "example_question": "Find a company's public directory profile, phone and listed contacts.",
     "provider_count": 45,
-    "operation_count": 100,
-    "task_count": 52,
+    "operation_count": 101,
+    "task_count": 53,
     "sample_providers": [
       "allbiz",
       "ares-cz",
@@ -74,8 +74,8 @@
     ],
     "example_question": "Check whether a contractor or business holds an active license in Texas or a supported city.",
     "provider_count": 3,
-    "operation_count": 5,
-    "task_count": 4,
+    "operation_count": 6,
+    "task_count": 5,
     "sample_providers": [
       "business-licenses",
       "texas-comptroller-franchise-tax",

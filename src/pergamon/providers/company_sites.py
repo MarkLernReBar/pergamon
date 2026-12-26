@@ -220,6 +220,10 @@ Category = Literal[
     "fitness",
     "flooring",
     "health_records",
+    "restaurant",
+    "boat_rental",
+    "it_services",
+    "payments",
 ]
 Topic = Literal[
     "units_managed",
@@ -1244,7 +1248,11 @@ class _Reader:
                 f"{folder} {last} | {text}"
             ):
                 continue
-            if self._sentences and _NO_FACTS.search(f"{last} | {text}"):
+            # The search of a rental company is the list of its homes.
+            homes = (
+                "home_list" in groups and last in ("search", "search results") and not parts.query
+            )
+            if self._sentences and not homes and _NO_FACTS.search(f"{last} | {text}"):
                 continue
             # A long line is the heading of an article and no name of a page.
             names = [n for n, most in ((last, 6), (text, 8)) if len(n.split()) <= most]
@@ -1339,6 +1347,8 @@ class _Reader:
         visit = self.visit
         if home is None:
             return visit
+        if "home_list" in groups and not _lets_by_night(home):
+            groups = {name: group for name, group in groups.items() if name != "home_list"}
         offered = "|".join(pattern for _, pattern in groups.values())
         if any(re.search(rf"\b(?:{offered})\b", _plain_words(text)) for text in home.scripted):
             visit.skip(home.url, "script_link")
@@ -2111,6 +2121,8 @@ _THEN_ANOTHER = re.compile(
 _COMPANY_WORD = re.compile(rf"\b(?:the|this) {_FIRM}(?: was| has been)?\W*$", re.IGNORECASE)
 # US is a country in most lines, so only us in small letters is the company.
 _OWN = r"\b(?:we|our|ours|(?-i:[Uu]s))\b"
+# A $500M collection of homes is the company's own, and $200 a month is a price.
+_A_PRICE = r"\$(?! ?\d[\d.,]*(?:[MB]\b| ?(?:million|billion)\b))"
 _OTHERS = re.compile(
     r"\b(?:you|your|yours|clients?|customers?|guests|compan(?:ies|y's)|businesses|organizations"
     r"|(?:fleets|portfolios) (?:of|with|from|up)|competitors?|others|industry(?!-)|average"
@@ -2120,7 +2132,8 @@ _OTHERS = re.compile(
     r"|cleaned|renovated|remodeled|moved|serviced|helped|help|hire|hiring|seek|seeking"
     r"|looking for|need(?:s|ed)?|recommend|requir\w+|want|minimum|maximum|per|each|every|send"
     r"|dispatch|hourly|hour|bedrooms?|prices?|priced|starting at|insure[ds]?|trusts?"
-    r"|rel(?:y|ies)|uses?|cho(?:o|)se|depend|count on)\b|\$|\bone of $",
+    r"|rel(?:y|ies)|uses?|cho(?:o|)se|depend|count on)\b|\bone of $"
+    rf"|{_A_PRICE}",
     re.IGNORECASE,
 )
 # The same after we or our, where the verb decides and a repair shop may speak of itself.
@@ -2130,7 +2143,8 @@ _THEIRS = re.compile(
     r"|suppliers?"
     r"|vendors?|partners?|(?:sister|parent) company|affiliates?|help\w*|recommend|requir\w+"
     r"|minimum|maximum|per|each|every|prices?|insure[ds]?|platform|software|app|contracts?"
-    r"|agreements?|relationships?|access to|can|could|able to|capacity|capable)\b|\$|\bone of $",
+    r"|agreements?|relationships?|access to|can|could|able to|capacity|capable)\b|\bone of $"
+    rf"|{_A_PRICE}",
     re.IGNORECASE,
 )
 # Verbs that say the company has what follows. We wash 200 trucks has none.
@@ -2195,6 +2209,7 @@ _DIRECT = re.compile(
     rf"(?:['’]s)?\W*(?:(?:{_WORDS['common_adjectives']}|with|at|in|all|these|latest|very|its"
     r"|very own)\W+)*"
     rf"|(?:['’]s)? (?:(?!(?:an?|the)\b)[\w-]+ ){{0,3}}{_BODY} (?:of|with)\W*"
+    r"| (?:[\w-]+ )?(?:collection|portfolio|fleet) [\u2013\u2014-] "
     r"|,? an? [^.;]{0,60} (?:with|of)\W*|[\w\s'’-]{0,40}[:(]\s*"
     rf"|(?:[\w\s'’-]{{0,40}}:)?\W*(?:{_DIGITS}|{_SPELLED})(?:[^.;]*(?:,|\band|&|\bplus|\bwith|\()"
     r"| (?:[\w-]+ )?(?:\w+s|people|staff) (?:in|at|across))\W*",
@@ -2245,7 +2260,7 @@ _FRAGMENT = re.compile(
     r"|running|employing|owning|overseeing|including|size|company|companies|business|firm|number"
     r"|equipment|facility|machines?|machinery|capabilities|employees|trucks|locations|headcount"
     r"|family|owned|proudly|celebrating|spanning|it['\u2019]s|some|combined|featuring|having"
-    r"|totaling|office|home|to|all)\W+"
+    r"|totaling|office|home|to|all|equipped)\W+"
     rf"|\b(?:{_DIGITS}|{_SPELLED})[^.;!?]{{0,50}}?(?:,|\band\b|&|\bplus\b|\bwith\b|\bacross\b"
     rf"|\bin\b"
     r"|\bat\b)\W*)*+"
@@ -2301,7 +2316,19 @@ _PRESENT_HOME = re.compile(
     r"(?: an?)?\W*$",
     re.IGNORECASE,
 )
-_FEES = re.compile(r"\d ?%|\$ ?\d|\bfees?\b", re.IGNORECASE)
+# This rental is spread across two homes tells of one place to stay.
+_A_PLACE = "The sentence counts places and not what the company manages."
+_ONE_HOME = re.compile(
+    r"\W*(?:this|the|an?|each|every|our) "
+    r"(?:(?!portfolio|collection|company|family|team)[\w'\u2019-]+,? ){0,6}?"
+    r"(?:rental|home|property|villa|cabin|cottage|condo|house|retreat|estate|compound|lodge|chalet)"
+    r"\b,? (?:\w+ly )?(?:is|has|includes?|features?|offers?|spans?|spread|consists|comprises?"
+    r"|combines|with|sleeps)\b[^.;]*$",
+    re.IGNORECASE,
+)
+_FEES = re.compile(
+    rf"\d ?%(?!\+? (?:average |annual )?occupan)|{_A_PRICE}|\bfees?\b", re.IGNORECASE
+)
 # I began with my own homes and now manage 14 properties.
 _I_NOW = re.compile(r"\bI\b[^.;]{0,120}\b(?:now|currently) (?:own|manage|operate|run)\W*$")
 _GROWING_FROM = re.compile(
@@ -2403,14 +2430,15 @@ _PLANNED = re.compile(
 
 _CERTIFIED = r"certified|accredited|certifications?|certificates?|accreditations?"
 _STATE = re.compile(
-    rf"\b(?P<certified>{_CERTIFIED})\b|\b(?P<registered>registered|registration)\b"
+    # A line can run into the next, as in CertifiedCAGE 0AA00.
+    rf"\b(?P<certified>(?:{_CERTIFIED})\b|(?-i:Certified(?=[A-Z])))|\b(?P<registered>registered|registration)\b"
     r"|\b(?P<audited>audit(?:ed)?|attest(?:ed|ation)|examination|report)\b"
     r"|\b(?P<compliant>complian(?:t|ce)|compl(?:y|ies)|conform\w*|adher\w+|meets?|accordance"
     r"|aligned)\b",
     re.IGNORECASE,
 )
 _DESCRIBES = re.compile(
-    r"certified|accredited|registered|compliant|compl(?:y|ies)|conform(?:s|ed|ing)?|adher(?:e|es"
+    r"certified|accredited|audited|attested|registered|compliant|compl(?:y|ies)|conform(?:s|ed|ing)?|adher(?:e|es"
     r"|ing)"
     r"|meets?|aligned",
     re.IGNORECASE,
@@ -2453,8 +2481,8 @@ _CLAUSE = re.compile(
 )
 _PURSUING = re.compile(
     r"\b(?:pursu\w+|working (?:toward|towards|on)|in (?:the )?process|in progress|seeking"
-    r"|plan(?:s|ning)? to|preparing|expects? (?:to|our)|expecting|on track|will be|soon|goal"
-    r"|underway|pending)\b(?! \w+,)",
+    r"|plan(?:s|ning)? to|preparing(?! [A-Za-z]+s for\b)|expects? (?:to|our)|expecting|on track"
+    r"|will be|soon|goal|underway|pending)\b(?! \w+,)",
     re.IGNORECASE,
 )
 # SQF certification pending, SQF certified by 2090.
@@ -2544,10 +2572,53 @@ _SUPPORTS = re.compile(
     r"|provid\w+)\b",
     re.IGNORECASE,
 )
+# Work that a consultant sells. A gap assessment or a path to compliance is for a client.
+_OFFER_VERB = re.compile(
+    r"\b(?:we|you|experts?|team|consultants?|specialists?|services?)"
+    r" (?:\w+ly |also |can |will |then )*"
+    r"(?:conduct|perform|architect|ensure|design|build|deliver|offer|provide|guide|help|prepare"
+    r"|assess|take|handle|simplify|focus|speciali[sz]e|assist|support|implement|align|map|walk"
+    r"|bring|get|make)s?\b",
+    re.IGNORECASE,
+)
+_OFFERS_IT = re.compile(
+    rf"\bgap[- ](?:assess|analys)\w*|\bmock\b|\bsimulat\w+"
+    r"|\b(?:templates?|checklists?|tool ?kits?|glossary|guides|e-?books?|white ?papers?)\b"
+    r"|\bfail(?:ure|s|ing)? to\b|^\W*(?:explore|download|discover|learn)\b"
+    r"|\b(?:readiness|remediation|road ?maps?|OSCs?)\b"
+    r"|\b(?:path|journey|route|way) to (?:[\w-]+ ){0,4}?(?:complian|certif)\w+"
+    rf"|\btailored (?:for|to)\b|{_OFFER_VERB.pattern}",
+    re.IGNORECASE,
+)
+_MEETS_IT = re.compile(
+    r"(?:['\u2019](?:re|m|ve)|\b(?:is|are|am|was|were|been|as|hold(?:s|ing)?|ha(?:s|ve)|maintain(?:s|ed)?"
+    r"|achiev(?:es?|ed)|earn(?:s|ed)|receiv(?:es?|ed)|complet(?:es?|ed)|pass(?:es|ed)?|obtained"
+    r"|remains?|became|meets?|comply|complies|follows?|undergo(?:es)?))\b[^.;,]{0,60}$",
+    re.IGNORECASE,
+)
+_CERTIFIED_NEXT = re.compile(
+    r"[^.;,]{0,30}\b(?:certified|accredited|compliant|audited|attested|certification)\b", re.I
+)
+_THEY = r"(?:organi[sz]ations?|contractors?|business(?:es)?|compan(?:y|ies)|suppliers?|firms?)"
+_FOR_THEM = re.compile(
+    r"\b(?:help(?:s|ed|ing)?|guid(?:es?|ing)|organi[sz]ations?|contractors?|businesses|clients?"
+    r"|companies|customers?|your?)\b",
+    re.IGNORECASE,
+)
+_USERS = re.compile(
+    r"\b(?:compan(?:y|ies)|customers?|clients?|contractors?|suppliers?|organi[sz]ations?|firms?|teams?"
+    r"|businesses|manufacturers?) (?:\w+ly |now |also |that |who )?(?:use|rely on|trust|cho(?:o|)se"
+    r"|have (?:passed|achieved|earned|met))s?\b(?!(?: on| in)? our\b)",
+    re.IGNORECASE,
+)
+_REACHED = re.compile(
+    r"\b(?:achiev|earn|receiv|obtain|attain|reach|pass|complet)ed (?:our |the |full |official )?$",
+    re.IGNORECASE,
+)
 _CASE_STUDY = re.compile(r"case-?stud|success-stor|testimonial|/blogs?/|/articles?/", re.IGNORECASE)
 _NOT_THAT = re.compile(
-    r"\W*(?:\([^)]*\)\W*)?(?:is|are)(?: not|n['\u2019]t) (?:an?|the|just|only|one|about|new"
-    r"|enough|optional"
+    r"\W*(?:\([^)]*\)\W*)?(?:is|are)(?: not|n['\u2019]t) (?:an?|the|just|simply|merely|only|one"
+    r"|about|new|enough|optional"
     r"|out|required|mandatory|something)\b",
     re.IGNORECASE,
 )
@@ -2729,6 +2800,21 @@ _EARLIER_WORK = re.compile(
 )
 _ONE = re.compile(r"\W*(?:one|1)\b", re.IGNORECASE)
 _A_YEAR = re.compile(r"(?:19|20)\d\d[ :\u2013-]*")
+_PART_OF_HOME = "The sentence describes one place to stay."
+_TYPES = "The page names {} types of aircraft. It does not say how many of each there are."
+_SEARCH_TOTAL = (
+    "The number is the total that the site's own search shows on the page that lists its homes. "
+    "The company does not say in words how many it manages."
+)
+_LINE_OF_LIST = "It stands in a list of machines and counts one line of it."
+_PART_OF_LIST = "The page lists only a part of the homes, such as those of one kind or place."
+_TO_LET_NOW = (
+    "It is a count of search results. On a site that lets by the month these are the homes that "
+    "are free now, not all that the company manages."
+)
+_OFFERED_WORK = (
+    "The sentence offers work on it to clients and does not say that the company meets it."
+)
 _LISTED = "The page lists several of them one by one, so this counts one of them."
 _SMALLER = "Another line of the site says how many it has under management now."
 _PART = "The number is for a part of the staff."
@@ -2828,6 +2914,16 @@ _A_PART_OF_IT = re.compile(
 _LEGAL = re.compile(r"(?:inc|llc|corp|corporation|company|co|ltd|limited)$", re.IGNORECASE)
 
 
+# Words that only say what kind of company it is. Acme Management speaks on acmecompanies.com.
+_KIN = (
+    r"(?:companies|company|group|management|mgmt|mgt|properties|property|realty|real ?estate"
+    r"|rentals?|residential|communities|homes|enterprises|holdings|hospitality|partners|services"
+    r"|vacations?|lodging|inc|llc)"
+)
+_KIN_LABEL = re.compile(rf"{_KIN}+", re.IGNORECASE)
+_KIN_NAME = re.compile(rf"\W*{_KIN}(?:\W+{_KIN})*", re.IGNORECASE)
+
+
 def _names_like(label: str, pages: list[_Page]) -> list[str]:
     """Names in the text that a domain shortens, as birchwoodmgt does Birchwood Management."""
     found: Counter[str] = Counter()
@@ -2835,9 +2931,14 @@ def _names_like(label: str, pages: list[_Page]) -> list[str]:
         for match in (m for said in page.said for m in re.finditer(_NAME, said.quote)):
             words = match[0].split()
             first = _same_words(words[0])
-            if len(first) < 5 or not label.startswith(first):
+            if len(first) < 4 or not label.startswith(first):
                 continue
             rest = label[len(first) :]
+            if _KIN_LABEL.fullmatch(rest) and (kin := _KIN_NAME.match(match[0], len(words[0]))):
+                found[match[0][: kin.end()].rstrip(" .,")] += 1
+                continue
+            if len(first) < 5:
+                continue
             if len(words) == 1:
                 if re.search(r"[a-z][A-Z]", words[0]):  # BirCo on bircowelding.com
                     found[words[0]] += 1
@@ -2849,6 +2950,12 @@ def _names_like(label: str, pages: list[_Page]) -> list[str]:
                 if short or (end == 2 and _LEGAL.match(tail)):
                     found[" ".join(words[:end]).rstrip(".,")] += 1
                     break
+    # Acme is audited speaks of Acme Technologies on acmetechnologies.com or acmetech.com.
+    for name in [name for name in found if " " in name]:
+        first = name.split()[0]
+        does = re.compile(rf"{re.escape(first)} (?:is|has|holds|was|manages|operates|runs)\b")
+        if len(first) > 4 and any(does.match(said.quote) for page in pages for said in page.said):
+            found[first] += 1
     # What the titles of several pages end with is the name of the site.
     titles = [title[::-1] for title in dict.fromkeys(page.title for page in pages[1:])]
     same = "".join(
@@ -2892,7 +2999,13 @@ def _fits_label(name: str, label: str) -> bool:
 
 _MOST_ITEMS = 100
 _BY_TAIL = "aircraft listed by tail number"
+_MORE_PLANES = re.compile(
+    rf",? (?:and|&|plus) (?P<number>\d{{1,2}}|(?i:{_SPELLED})) (?=[A-Z][\w-]+ [\w-]*\w)"
+    r"(?!.{0,40}\b(?i:hangars?|locations?|pilots?|bases?|airports?|years|employees|instructors?"
+    r"|simulators?|sims?|trainers?|devices?|mechanics?|classrooms?)\b)"
+)
 _BY_MODEL = "aircraft named in a list"
+_BY_TYPE = "aircraft types named in a list"
 _FOR_SALE_PAGE = re.compile(
     r"\b(?:for sale|used|dealers?|auctions?|sales|sold|inventory|history|acquisition|management"
     r"|resources|specific training|news|parts)\b",
@@ -2919,8 +3032,18 @@ _PLANE = re.compile(
 _PLANE_PAGE = re.compile(r"\b(?:fleet|aircraft|airplanes?|planes?|helicopters?|rates)\b", re.I)
 
 
+def _names_a_plane_of(planes: str, line: str) -> bool:
+    """Whether a line without a number names two models and one of them is in the list."""
+    models = [w.casefold() for w in re.findall(r"\b[A-Z]*-?\d+[A-Z]*\b", line)]
+    return len(models) > 1 and any(model in planes for model in models)
+
+
 def _aircraft_lines(page: _Page) -> tuple[str, list[tuple[str, int | None]]]:
-    """The tail numbers of a page, or else the models that a page about the fleet lists."""
+    """The tail numbers of a page, or else what a page about the fleet lists.
+
+    A year or a number beside a model stands for planes. A model alone is a type, and nobody can
+    say how many of it there are.
+    """
     name = f"{_plain_words(urlsplit(page.url).path)} {page.title}"
     if _FOR_SALE_PAGE.search(name):
         return _BY_TAIL, []
@@ -2931,14 +3054,99 @@ def _aircraft_lines(page: _Page) -> tuple[str, list[tuple[str, int | None]]]:
     if not _PLANE_PAGE.search(name):
         return _BY_MODEL, []
     models: dict[str, tuple[str, int | None]] = {}
+    planes: dict[str, tuple[str, int | None]] = {}
+    counted = False
     for line in page.lines:
         found = _PLANE.fullmatch(line)
         if found and len(line.split()) <= 9 and not line.endswith((".", "?", "!")):
             number = int(re.sub(r"\D", "", found["number"])) if found["number"] else None
             # Cessna 172 Dual and Cessna 172 Solo are two prices of one plane.
-            key = line if found["year"] else found["model"]
-            models.setdefault(_same_words(key), (line, number))
-    return _BY_MODEL, list(models.values())
+            if number or found["year"]:
+                planes.setdefault(_same_words(line), (line, number or 1))
+                counted = counted or bool(number)
+            else:
+                models.setdefault(_same_words(found["model"]), (line, None))
+    # 2 Cessna 172 and Piper Archer are at least three planes.
+    if counted or len(planes) >= max(1, len(models)):
+        # The title Robinson R-22 and R-44 repeats planes of the list.
+        named = " ".join(line for line, _ in planes.values()).casefold()
+        models = {k: v for k, v in models.items() if v[1] or not _names_a_plane_of(named, v[0])}
+        return _BY_MODEL, [*planes.values(), *models.values()]
+    return _BY_TYPE, [*models.values(), *planes.values()]
+
+
+# 147 properties available, 41 results and Showing 1-21 of 28 results.
+_RESULTS = re.compile(
+    r"\W*(?:(?:search results?|showing|displaying|viewing|found|total)\W+)*"
+    r"(?:(?P<from>\d{1,4} ?(?:-|\u2013|to) ?\d{1,4}) (?:of|out of|/) )?(?:about |over )?"
+    r"(?P<total>\d{1,3}(?:,\d{3})+|\d{1,5})\+? (?:(?:matching|vacation|holiday|available|rental"
+    r"|beach|total) )*"
+    r"(?:(?P<noun>properties|rentals|homes|houses|cabins|condos|cottages|villas|units|chalets"
+    r"|accommodations|lodgings?|stays)(?: (?:are|were))?"
+    r" (?:available|found|listed|returned|match\w*|shown|to (?:choose|explore)|in total)"
+    r"|(?:properties |rentals |homes )?(?:results?|listings?|matches)(?: found)?)\b"
+    r"(?: (?:for|in|near|on|with) .{1,60})?\W*",
+    re.IGNORECASE,
+)
+_HOME_LIST_PAGE = re.compile(
+    r"\b(?:rentals?|properties|homes|houses|cabins|condos|cottages|villas|chalets|lodging"
+    r"|accommodations|stays|search|results|availability|listings)\b",
+    re.IGNORECASE,
+)
+_NIGHTS = re.compile(
+    r"\b(?:vacation(?:s| rentals?| homes?| propert(?:y|ies))|holiday (?:rentals?|homes?|lets?)"
+    r"|cabin rentals|beach rentals|short[- ]term rentals?|getaways?|check[- ]?(?:in|out)"
+    r"|arriv(?:al|e)|depart(?:ure)?|nightly|per night|nights?|guests?|sleeps|airbnb|vrbo)\b",
+    re.IGNORECASE,
+)
+_FOR_GUESTS = re.compile(r"\b(?:vacation|holiday|short[- ]term|nightly)\b", re.IGNORECASE)
+_MONTHS = re.compile(
+    r"\b(?:tenants?|residents?|lease|leasing|landlords?|evictions?|rent collection"
+    r"|(?:rental )?applications?|hoas?|vacanc(?:y|ies)|apartments?|maintenance requests?)\b",
+    re.IGNORECASE,
+)
+
+
+_VIEW_ALL = re.compile(
+    r"\W*(?:view|see|browse|explore|show|search) (?:all )?(?:of )?(?:our )?"
+    r"(?P<total>\d{1,3}(?:,\d{3})+|\d{1,5}) (?:vacation |rental |holiday |beach )?"
+    r"(?P<noun>properties|rentals|homes|houses|cabins|condos|cottages|villas|chalets|stays)\W*",
+    re.IGNORECASE,
+)
+# A page with homes for pets or with two bedrooms shows a part of them.
+_PART_OF_HOMES = re.compile(
+    r"\b(?:pets?|dogs?|bed(?:room)?s?|br|pools?|hot tubs?|\w+front|views?|luxury|deals?|specials?"
+    r"|featured|new|large|monthly|couples?|famil(?:y|ies)|groups?)\b",
+    re.IGNORECASE,
+)
+# 91 rentals above a list. Several such lines are numbers for one place each.
+_BARE_TOTAL = re.compile(
+    r"\W*(\d{1,3}(?:,\d{3})+|\d{1,5}) (?:vacation |rental |holiday )?"
+    r"(?:properties|rentals|homes|houses|cabins|condos|cottages|villas|units|chalets|stays)\W*",
+    re.IGNORECASE,
+)
+
+
+def _bare_total(page: _Page) -> list[tuple[int, str, _Page]]:
+    lines = page.lines
+    found = {
+        line: int(match[1].replace(",", ""))
+        for at, line in enumerate(lines)
+        # 15 states and 30 properties side by side are what the company says about itself.
+        if (match := _BARE_TOTAL.fullmatch(line))
+        and not any(
+            near != line and re.match(r"\W*\d[\d,.]*\+? ?[A-Za-z]+(?: [A-Za-z]+)?\W*$", near)
+            for near in lines[max(0, at - 1) : at + 2]
+        )
+    }
+    return [(n, line, page) for line, n in found.items()] if len(found) == 1 else []
+
+
+def _lets_by_night(home: _Page) -> bool:
+    """Whether a home page lets to guests. Its list then holds every home and not the free ones."""
+    text = f"{home.title} {' '.join(home.lines)}"
+    nights = len(_NIGHTS.findall(text))
+    return nights > 2 and nights > len(_MONTHS.findall(text))
 
 
 _MACHINE_MAKES = (
@@ -2978,15 +3186,34 @@ _MACHINE_COUNT = re.compile(
     re.IGNORECASE,
 )
 _MACHINE_IN_BRACKETS = re.compile(
-    r"[\[(] ?(?:qty\W{0,3}|x ?)?(?P<number>\d{1,2})(?: ?x| units?)? ?[\])]", re.IGNORECASE
+    r"[\[(] ?(?:qty\W{0,3}|x ?)?(?P<number>\d{1,2})(?: ?x| units?)? ?[\])]"
+    r"(?! ?(?:[\d.]+ ?(?:[\"\u201d\u2033]|in\b|inch\b)?[ -]?)?"
+    r"(?:position|station|tool|pallet|pocket|axis|hp|ton)s?\b)",
+    re.IGNORECASE,
+)
+# Blanchard Grinding up to 86" Diameter is what the shop can do and no machine.
+_HOW_LARGE = re.compile(r"\b(?:grinding|turning|milling|boring|cutting) (?:up )?to \d", re.I)
+_COUNTED = "Counted from the list on the page. The company does not say it."
+_MORE_LISTED = " A line that names no known kind or maker is not counted, so there can be more."
+_KIND_OF_MACHINE = re.compile(
+    r"^(?:spindle|axis|head|station|position|pallet|color|cavity)\b(?! ?-)|\bmachine shop",
+    re.IGNORECASE,
 )
 _MACHINE_PAGE = re.compile(
     r"\b(?:equipment|machines?|machinery|machining|capabilit\w+|facilit\w+|shop|tooling|cnc"
     r"|fabricat\w+|manufacturing|technology|list|mills?|milling|turning|welding|plant)\b",
     re.IGNORECASE,
 )
-_MADE = re.compile(rf"(?<![\w-])(?:{_MACHINE_MAKES})(?![a-z])")
-_MAYBE_MADE = re.compile(rf"(?<![\w-])(?:{_OTHER_MAKES})(?![a-z])")
+
+
+def _makes(names: str) -> re.Pattern[str]:
+    """The names as written and in capitals. Haas is a make, and haas can be anything."""
+    capitals = re.sub(r"(?<!\\)[a-z]+", lambda word: word[0].upper(), names)
+    return re.compile(rf"(?<![\w-])(?:{names}|{capitals})(?![a-z])")
+
+
+_MADE = _makes(_MACHINE_MAKES)
+_MAYBE_MADE = _makes(_OTHER_MAKES)
 _ADDRESS = re.compile(
     r"\b(?:street|st|avenue|ave|road|rd|drive|dr|suite|ste|blvd|highway|hwy|lane|ln|parkway)\b\.?"
     r"|\b[A-Z]{2},? \d{5}\b",
@@ -3007,11 +3234,14 @@ def _machine_lines(page: _Page) -> tuple[str, list[tuple[str, int | None]]]:
     if _FOR_SALE_PAGE.search(name):
         return unit, []
     items: list[tuple[str, int | None]] = []
+    places: list[int] = []
     seen: dict[str, int] = {}
     about = bool(_MACHINE_PAGE.search(name))
     for at, line in enumerate(page.lines):
         words = len(line.split())
-        if words > 24 or len(line) > 220 or _IS_TEXT.search(line) or _ADDRESS.search(line):
+        if words > 24 or len(line) > 220 or _IS_TEXT.search(line) or _HOW_LARGE.search(line):
+            continue
+        if _ADDRESS.search(line) and not re.search(r"\bST-?\d", line):  # Haas ST-30
             continue
         number = _machine_number(line)
         kind = _IS_MACHINE.search(line)
@@ -3022,8 +3252,15 @@ def _machine_lines(page: _Page) -> tuple[str, list[tuple[str, int | None]]]:
         if key in seen and at - seen[key] > 3:
             continue  # the same list again, for telephones
         seen[key] = at
+        places.append(at)
         items.append((line, number))
     made_by = sum(bool(_MADE.search(t) or _MAYBE_MADE.search(t)) for t, _ in items)
+    # Three models in a row are a list on a home page too.
+    row = 0
+    for at, (line, _) in zip(places, items, strict=True):
+        model = bool(_MADE.search(line) and re.search(r"\d", line)) and len(line.split()) <= 10
+        row = (row + 1 if at - 1 in places else 1) if model else 0
+        about = about or row > 2
     if len(items) < (3 if about else 6) or (made_by < 2 and len(items) < 4):
         return unit, []
     return unit, items
@@ -3140,6 +3377,8 @@ class _Claims:
                 self._standards(page, said)
             self._data(page)
         self._count_lists()
+        if "units_managed" in self.topics:
+            self._search_totals()
         for rows in self._bare.values():
             if len({(r["low"], r["high"]) for r in rows}) > 1:  # 10 employees, 50 employees
                 for row in rows:
@@ -3161,9 +3400,8 @@ class _Claims:
                     continue
             kept.append(row)
         self.rows = kept
-        rank = {"mentions": 3, "counted": 1, "part": 1, "brand_total": 1} | dict.fromkeys(
-            ("past", "planned", "pursuing", "not_certified"), 2
-        )
+        rank = {"mentions": 3} | dict.fromkeys(("counted", "listed", "part", "brand_total"), 1)
+        rank |= dict.fromkeys(("types_only", "past", "planned", "pursuing", "not_certified"), 2)
         self.rows.sort(key=lambda r: (_TOPICS.index(r["topic"]), rank.get(r["status"], 0)))
         return self.rows
 
@@ -3173,9 +3411,15 @@ class _Claims:
             if topic not in self.topics:
                 continue
             found = [(page, *read(page)) for page in self.visit.pages]
-            page, unit, items = max(found, key=lambda f: len(f[2]), default=(None, "", []))
+            # Planes say more than the types on another page.
+            page, unit, items = max(
+                found,
+                key=lambda f: (f[1] == _BY_TAIL and len(f[2]) > 1, len(f[2])),
+                default=(None, "", []),
+            )
             if page is None or len(items) < 3 - (unit == _BY_TAIL):
                 continue
+            types = unit == _BY_TYPE
             total = sum(number or 1 for _, number in items)
             # A line without a number counts as one, so there can be more.
             sure = unit == _BY_TAIL or all(number for _, number in items)
@@ -3185,7 +3429,7 @@ class _Claims:
                     "topic": topic,
                     "page_url": page.url,
                     "counted": total,
-                    "count_is_a_floor": not sure,
+                    "count_is_a_floor": not sure and not types,
                     "unit": unit,
                     "items": shown,
                     "items_total": len(items),
@@ -3200,17 +3444,86 @@ class _Claims:
                 or row["page_url"] != page.url
                 or not any(row["quote"].casefold() in line for line in lines)
             ]
+            for told in self.rows:  # VDF 250, 2 Machines: how many of the line above it
+                if (
+                    told["topic"] == topic == "machines"
+                    and told["page_url"] == page.url
+                    and told["status"] == "stated"
+                    and told["low"] < total
+                    and re.match(r"(?i)\W*\d+ machines?\b(?! shops?\b)", told["quote"])
+                ):
+                    told["status"], told["status_reason"] = "part", _LINE_OF_LIST
             quote = " | ".join(text for text, _ in items)
-            if row := self._add(
+            if types:
+                self._add(
+                    page,
+                    _Said(quote, quote, "list on the page"),
+                    topic,
+                    ("types_only", _TYPES.format(total)),
+                    (0, 1),
+                    unit=unit,
+                )
+            elif row := self._add(
                 page,
                 _Said(quote, quote, "list on the page"),
                 topic,
-                ("counted", "Counted from the list on the page. The company does not say it."),
+                ("counted", _COUNTED + (_MORE_LISTED if topic == "machines" else "")),
                 (0, 1),
                 (total, total if sure else None, "exact" if sure else "at least"),
                 unit=unit,
             ):
                 row["bound"] = "counted from a list"
+
+    def _search_totals(self) -> None:
+        """How many homes the site's own search shows, on a site that lets by the night."""
+        totals: list[tuple[int, str, _Page]] = []
+        for page in self.visit.pages:
+            lists = _HOME_LIST_PAGE.search(f"{_plain_words(urlsplit(page.url).path)} {page.title}")
+            for line in page.lines:
+                found = _RESULTS.fullmatch(line)
+                if not found:  # View all 49 homes
+                    found = _VIEW_ALL.fullmatch(line)
+                if found and (found["noun"] or lists):
+                    totals.append((int(found["total"].replace(",", "")), line, page))
+            if lists and page is not self.visit.pages[0]:
+                totals += _bare_total(page)
+        shown = {(line.casefold(), page.url) for _, line, page in totals}
+        for row in self.rows:
+            if (row["quote"].casefold(), row["page_url"]) in shown and row["status"] == "mentions":
+                row["status_reason"] = _TO_LET_NOW
+        if not totals or max(totals, key=lambda t: t[0])[0] < 2:
+            return
+        total, line, page = max(totals, key=lambda t: t[0])
+        # An estate agent keeps the homes for guests on a page of their own.
+        name = f"{_plain_words(urlsplit(page.url).path)} {page.title}"
+        if not (_lets_by_night(self.visit.pages[0]) or _FOR_GUESTS.search(name)):
+            return
+        self.rows = [r for r in self.rows if (r["quote"].casefold(), r["page_url"]) not in shown]
+        self._seen = {key for key in self._seen if (key[1], page.url) not in shown}
+        more = max(
+            (
+                r["low"] or 0
+                for r in self.rows
+                if r["topic"] == "units_managed"
+                if r["status"] == "stated"
+            ),
+            default=0,
+        )
+        path = _plain_words(urlsplit(page.url).path)
+        part = more > 2 * total or (
+            not line.casefold().startswith("view") and _PART_OF_HOMES.search(path)
+        )
+        added = self._add(
+            page,
+            _Said(line, line, "search results"),
+            "units_managed",
+            ("part", _PART_OF_LIST) if part else ("listed", _SEARCH_TOTAL),
+            (0, 1),
+            (total, total, "exact"),
+            unit="homes shown by the site's search",
+        )
+        if added:
+            added["bound"] = "counted by the site's search"
 
     def _leave_lists(self) -> None:
         """120 rooms, 90 rooms and 210 rooms on one page are three hotels and no total."""
@@ -3281,6 +3594,18 @@ class _Claims:
                 for found in _IN_REGION.finditer(row["quote"])
                 if _of_a_region(row["quote"])
             }
+            # The Aspen Snowmass area is Aspen Snowmass.
+            regions = {
+                name
+                for name in (
+                    re.sub(
+                        r"^(?:in|across|throughout|within|around|covering|serving) (?:the )?", "", n
+                    )
+                    for n in regions
+                )
+                if name
+            }
+            regions = {n for n in regions if not any(n != o and n.startswith(o) for o in regions)}
             # 80 stores in Ohio, 90 stores in Iowa and no line for all of them
             only = len(regions) > 1 and all(_of_a_region(row["quote"]) for row in rows)
             only = only and len({row["low"] for row in rows}) > 1
@@ -3465,6 +3790,10 @@ class _Claims:
             return "mentions", _FORMER
         if re.search(r"\bincluding\W*$", before, re.IGNORECASE):
             return "mentions", _A_PART
+        if topic == "units_managed" and re.search(r"\bisland communit", text[start:end], re.I):
+            return "mentions", _A_PLACE  # Rentals throughout all three island communities.
+        if topic == "units_managed" and _ONE_HOME.match(before):
+            return "mentions", _PART_OF_HOME
         if _NOT_A_COUNT.match(after) or _NO_TOTAL.search(text[start:end]):
             return "mentions", _AT_ONCE
         if topic in ("units_managed", "hotels_managed") and _CARED_FOR.search(before):
@@ -3525,6 +3854,9 @@ class _Claims:
             return "past", "The sentence is about an earlier time or a total over time."
         this_year = datetime.now(UTC).year
         when = re.match(r"[^.;]{0,20}\b(?:in|by) (?:the end of )?((?:19|20)\d\d)\b", after)
+        if not when and since and topic in _SITES:
+            # Acme manages nine hotels, including the new one in Alton in 2015.
+            when = re.match(r".{20,160}\bin ((?:19|20)\d\d)\W*$", after)
         if when and int(when[1]) < this_year:
             return "past", "The sentence is about an earlier time or a total over time."
         if _PLANNED.search(before) or (when and int(when[1]) > this_year):
@@ -3608,11 +3940,29 @@ class _Claims:
             patterns += [_GROUPS[topic]] if topic in _GROUPS else []
             patterns += [_CREW] if topic == "employees" else []
             patterns += [_HALVES] if topic == "courts" else []
+            shown = self._without_name(text, words)
             for pattern in patterns:
-                for found in pattern.finditer(text):
+                for found in pattern.finditer(shown):
                     self._count(page, said, topic, words, pattern, found)
             for found in _LOOSE_TOPICS[topic].finditer(text):
                 self._loosely(page, said, topic, words, found)
+
+    def _without_name(self, text: str, words: dict[str, str]) -> str:
+        """The text with the company's name as one plain word if the name holds what is counted.
+
+        In 80 Acme Shop Locations the shops are a part of the name and the locations are counted.
+        Every letter keeps its place.
+        """
+        counted = re.compile(rf"\b(?:{words['nouns']}|{words['one']})\b", re.IGNORECASE)
+
+        def plain(name: re.Match[str]) -> str:
+            # Two Acme Shops are shops of the company.
+            follows = counted.match(text, name.end() + 1)
+            if not follows or not counted.search(name[0]) or re.search(r"\d", name[0]):
+                return name[0]
+            return "X" + "x" * (len(name[0]) - 1)
+
+        return self._own_name.sub(plain, text)
 
     def _needs(
         self, page: _Page, topic: Topic, noun: str, words: dict[str, str], text: str
@@ -3685,6 +4035,7 @@ class _Claims:
     ) -> None:
         text, start = said.text, found.start()
         noun = found.groupdict().get("noun") or ""
+        unit = text[found.start("unit") : found.end("unit")]
         amount = _amount(found)
         needs = self._needs(page, topic, noun, words, text)
         ahead = text[: found.start("low")]
@@ -3692,7 +4043,7 @@ class _Claims:
             needs = False
         one = found.groupdict().get("one") and not said.listed
         # Our staff has grown to 45.
-        grown = pattern is _GROUPS.get(topic) and " of" not in found["unit"]
+        grown = pattern is _GROUPS.get(topic) and " of" not in unit
         if (
             amount is None
             or any(own.start() <= start < own.end() for own in self._own_name.finditer(text))
@@ -3702,13 +4053,15 @@ class _Claims:
             # 1 Homes is a name. One thing would stand in the singular.
             or (noun and not one and amount[:2] == (1, 1) and not said.listed)
             or needs
+            # 2 spindle machines are one kind of machine, and 1 machine shop is a building.
+            or (topic == "machines" and _KIND_OF_MACHINE.search(unit + text[found.end() :][:6]))
             or _LABEL_BEFORE.search(text[:start] if grown else ahead)
             or (found[0].find(")") > 0 > found[0].find("(") and re.search(r"\w \($", ahead))
         ):
             return
         if re.search(r"\d $", ahead) and re.fullmatch(r"\d{3}", found["low"]):
             status: tuple[str, str | None] = ("mentions", _SPLIT)
-            self._add(page, said, topic, status, found.span(), unit=found["unit"])
+            self._add(page, said, topic, status, found.span(), unit=unit)
             return
         if amount[2] == "range" and re.search(r"\b(?:grew|grown|expanded)\b.*\bfrom $", ahead):
             # From 12 to 45 is a change, and 45 is what there is now.
@@ -3721,23 +4074,33 @@ class _Claims:
         if told and status[0] == "stated" and topic in _SITES and not _NOW.search(text):
             if _GREW.search(text[:start]):
                 status = "past", "The sentence is about an earlier time or a total over time."
-            elif not self._own.search(text) and len(text.split()) < 9:
+            elif self._own_name.search(unit) or (
+                not self._own.search(text) and len(text.split()) < 9
+            ):
                 status = "mentions", "It stands in a history, and the page gives no date beside it."
         if topic == "hotels_managed" and status[0] == "stated" and _OTHER_HOTELS.search(text):
             status = "mentions", _NOT_OURS
         if topic == "employees" and _PART_OF_STAFF.search(text[: found.end()]):
             status = ("mentions", _PART) if status[0] == "stated" else status
-        if topic in _SITES and status[0] == "stated" and _ADDED.match(found["unit"]):
+        if topic in _SITES and status[0] == "stated" and _ADDED.match(unit):
             status = "mentions", _AT_ONCE
         if status[0] == "stated" and re.search(
             r"\b(?:additional|another|extra) $", text[:start], re.I
         ):
             status = "mentions", _A_PART
+        if topic == "units_managed" and status[0] == "stated" and re.match(r"new\b", unit, re.I):
+            status = "mentions", _A_PART
+        if topic == "aircraft" and status[0] == "stated" and amount[2] == "exact":
+            # Our fleet consists of 8 Piper Cherokee aircraft and 5 Navajo Chieftains.
+            joined = _MORE_PLANES.match(text, found.end())
+            if joined and amount[0] is not None:
+                both = amount[0] + int(_number(joined["number"]))
+                amount, unit = (both, both, "exact"), "aircraft"
         bare = status[0] == "stated" and not self._own.search(text)
         few = topic == "units_managed" and not _CARE_WORDS.search(text) and (amount[0] or 99) < 50
         if bare and few and amount[2] == "exact":
             status, bare = ("mentions", _UNCLEAR), False  # Two Cabins with Hot Tubs
-        crew = re.search(r"\b(?:person|man|member) (?:crew|team)", found["unit"], re.IGNORECASE)
+        crew = re.search(r"\b(?:person|man|member) (?:crew|team)", unit, re.IGNORECASE)
         if bare and crew and (amount[1] or 99) < 10:
             status, bare = (
                 ("mentions", "The number may be for one job and not the whole company."),
@@ -3748,9 +4111,9 @@ class _Claims:
         most = re.fullmatch(r"up to|under|fewer than|less than", found["word"] or "", re.IGNORECASE)
         if bare and (most or (amount[2] == "range" and not _LABELLED.fullmatch(said.quote))):
             status = "mentions", _UNCLEAR  # 51-200 employees can be a price plan
-        row = self._add(page, said, topic, status, found.span(), amount, unit=found["unit"])
+        row = self._add(page, said, topic, status, found.span(), amount, unit=unit)
         if row and bare:
-            unit = found["unit"].lower().rstrip("s")
+            unit = unit.lower().rstrip("s")
             self._bare.setdefault((page.url, topic, unit), []).append(row)
 
     def _has_units(self, page: _Page, said: _Said, found: re.Match[str]) -> bool:
@@ -3759,7 +4122,9 @@ class _Claims:
             return False
         if _UNITS_HELD.search(said.beside):
             return True
-        named = re.match(rf"{self._name} (?:\w+ )?\w+$", found["unit"], re.I)
+        named = re.match(
+            rf"{self._name} (?:\w+ )?\w+$", said.text[slice(*found.span("unit"))], re.I
+        )
         return bool(named and _LETS.search(f"{page.title} {page.text}"))
 
     def _founded(self, page: _Page, said: _Said) -> None:
@@ -3976,6 +4341,15 @@ class _Claims:
         before, after = clause[: found.start()], clause[found.end() :]
         if said.text.rstrip().endswith("?") or re.match(r"\W*(?:if|whether)\b", clause, re.I):
             return "mentions", "The sentence is a question or a condition."
+        # Sixty companies use Acme to comply. With Acme we were able to comply.
+        if _USERS.search(before) or re.match(
+            rf"\W*(?:with|thanks to|using) (?:{self._name}),? (?:we|our)\b", said.text, re.I
+        ):
+            return "mentions", _NOT_OURS
+        # Acme is SOC 2 audited, and that changes how we prepare you. The claim stands before it.
+        so_far = said.text[: said.text.find(clause) + len(clause)]
+        if _OFFERS_IT.search(so_far) and not self._says_own(before, after):
+            return "mentions", _OFFERED_WORK
         joined = _LINKING.match(after)
         behind = joined.end() if joined else 0
         following = _ANY.search(after, behind)
@@ -3998,6 +4372,11 @@ class _Claims:
             return "mentions", "It says that the company audits others by it."
         if re.search(r"\bif (?:your|you|an?|the)\b[^.;]*$", before, re.IGNORECASE):
             return "mentions", "The sentence is a question or a condition."
+        # A strategic choice for any organization pursuing CMMC.
+        if re.search(
+            r"\bfor (?:any|every|an|all|your) (?:[\w-]+ )?" + _THEY + r"\b[^.;]*$", before, re.I
+        ):
+            return "mentions", _NOT_OURS
         if standard == "CMMC" and _NEXT_LEVEL.search(said.text):
             return "pursuing", None
         this_year = datetime.now(UTC).year
@@ -4022,7 +4401,9 @@ class _Claims:
             ahead = int(coming["year"]) - this_year
             coming = coming if ahead > 0 or (ahead == 0 and coming["by"].lower() == "by") else None
         if _PURSUING.search(before[-80:]) or coming:
-            if not told and _THOSE.search(said.text):
+            # Our team helps organizations document their work while preparing for CMMC.
+            since = earlier[[*self._own.finditer(earlier)][-1].end() :] if told else earlier
+            if _FOR_THEM.search(since) or (not told and _THOSE.search(said.text)):
                 return "mentions", _NOT_OURS  # before pursuing it, contractors should read this
             return "pursuing", None
         state = _STATE.match(after, behind)
@@ -4042,7 +4423,7 @@ class _Claims:
         # Certification and compliance name a thing. Certified and compliant describe one.
         noun = state is None or not _DESCRIBES.fullmatch(state[0])
         ours = self._holder(said, clause, before, rest, backward and state is not None, noun)
-        if not ours and state is None and self._graded(said, standard, after, bool(told)):
+        if not ours and state is None and self._graded(said, standard, before, after, bool(told)):
             return "certified", None
         if state is None and not _ABOUT_OTHERS.search(clause) and not _SUPPORTS.search(clause):
             # Our SQF facility and we run an AS9100 shop speak of the company's own plant.
@@ -4089,9 +4470,23 @@ class _Claims:
             return "mentions", "It is a heading or a name. The company does not say it holds it."
         return kind, None
 
-    def _graded(self, said: _Said, standard: str, after: str, own: bool) -> bool:
+    def _says_own(self, before: str, after: str) -> bool:
+        """Whether a sentence that also offers a service says first that the company meets it."""
+        owners = list(self._own.finditer(before))
+        since = before[owners[-1].end() :] if owners else before
+        if re.search(r"\b(?:mock|simulat\w+|same)\b", since, re.IGNORECASE):
+            return False
+        if _OFFER_VERB.search(f"we{since}" if owners else since):
+            return False
+        if owners:
+            return bool(_MEETS_IT.search(since))
+        return bool(_BARE.fullmatch(before) and _CERTIFIED_NEXT.match(after))
+
+    def _graded(self, said: _Said, standard: str, before: str, after: str, own: bool) -> bool:
         """Whether a level or grade stands behind the standard, as in SQF Level 2."""
         pattern = {"SQF": _GRADED, "BRCGS": _GRADE}.get(standard)
+        if standard == "CMMC" and own and _REACHED.search(before):
+            return bool(re.match(r"\W*(?:2\.0 )?(?:Level|L) ?[123]\b", after, re.IGNORECASE))
         if not pattern or not pattern.match(after):
             return False
         return own or len(said.text.split()) <= 12 or bool(_A_PLANT_HOLDS.search(said.text))
@@ -4482,8 +4877,9 @@ class CompanySitesAdapter(SourceAdapter):
                     id="software.signatures",
                     summary=(
                         "Which property management, vacation rental, hotel, moving, field service, "
-                        "truck repair, gym, club, pilot school and flooring software can be "
-                        "spotted on a company website, and which cannot?"
+                        "truck repair, gym, club, pilot school, flooring, boat rental and "
+                        "restaurant software and which payment pages can be spotted on a company "
+                        "website, and which cannot?"
                     ),
                     input_model=SignaturesInput,
                 ),
@@ -4735,6 +5131,8 @@ class CompanySitesAdapter(SourceAdapter):
         groups |= {f"{topic}_more": (score - 2, pattern) for topic, pattern in more.items()}
         groups |= {f"{t}_too": (3, p) for t, p in _WORDS["plant_pages"].items() if t in topics}
         groups["about"] = (4, _WORDS["about_pages"])
+        if "units_managed" in topics:
+            groups["home_list"] = (4, _WORDS["home_list_pages"])
         if "van_line_agent" in topics:
             groups["van_line_agent"] = (3, _WORDS["moving_pages"])
         trust = "security_compliance" in {*topics, *_topics_of(options.look_for)}
@@ -4780,6 +5178,15 @@ class CompanySitesAdapter(SourceAdapter):
             )
         if any(row["status"] == "mentions" for row in rows):
             notes.append("A row marked mentions is not a statement of the company about itself.")
+        if any(row["status"] == "listed" for row in rows):
+            notes.append(
+                "A row marked listed is a total of the site's own search and not a statement. A "
+                "page for one place or kind of home shows only a part of them."
+            )
+        if any(row["status"] == "types_only" for row in rows):
+            notes.append(
+                "A row marked types_only names kinds of aircraft. It gives no number of aircraft."
+            )
         if any(row["found_in"] == "animated counter" for row in rows):
             notes.append("An animated counter shows its number only after a script has run.")
         if options.look_for:

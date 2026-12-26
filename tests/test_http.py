@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import ssl
 
 import httpx
 import pytest
@@ -12,7 +13,7 @@ from pergamon.errors import (
     UpstreamError,
     UpstreamResponseTooLarge,
 )
-from pergamon.http import HttpGateway, ensure_allowed_url
+from pergamon.http import HttpGateway, _trust, ensure_allowed_url
 
 
 def test_url_allowlist_rejects_scheme_host_and_private_targets() -> None:
@@ -306,3 +307,13 @@ async def test_a_failed_tunnel_gives_its_place_back(
     assert pools and not any(pool.connections for pool in pools)
     await http.close()
     server.close()
+
+
+def test_added_intermediates_keep_the_checks_on() -> None:
+    context = _trust()
+    assert context.verify_mode is ssl.CERT_REQUIRED
+    assert context.check_hostname
+    # The added certificate is no end of a chain, also on Python 3.13.
+    assert not context.verify_flags & ssl.VERIFY_X509_PARTIAL_CHAIN
+    names = [dict(part[0] for part in one["subject"]) for one in context.get_ca_certs()]
+    assert "Entrust OV TLS Issuing RSA CA 2" in {name.get("commonName") for name in names}

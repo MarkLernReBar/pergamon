@@ -189,6 +189,30 @@ _ADDRESSES: list[tuple[str, str, str, str | None]] = [
     ("asset", "https://api.wander.com/site/style.css", "Wander", None),
     ("link", "https://www.medentmobile.com/portal/index.php", "MEDENT", None),
     ("link", "https://birchapp.eclinicalweb.com/portal/1/jsp/login.jsp", "eClinicalWorks", None),
+    # Payment pages, boats and restaurants
+    ("link", "https://secure.soft-pak.com/birch", "Soft-Pak", "birch"),
+    ("link", "https://birch.connectboosterportal.com/paynow", "ConnectBooster", "birch"),
+    ("link", "https://birch.connectboosteronline.com/", "ConnectBooster", "birch"),
+    (
+        "link",
+        "https://www.hoabankservices.com/OnlinePayments/payment.aspx",
+        "HOABankServices",
+        None,
+    ),
+    ("form", "https://abc.eunify.com/Login", "eUnify", None),
+    (
+        "link",
+        "https://pay.allianceassociationbank.com/Home",
+        "Alliance Association Bank payments",
+        None,
+    ),
+    ("link", "https://smartpay.profitstars.com/express/BIRCH", "SmartPay Express", "BIRCH"),
+    ("link", "https://reservations.waverez.com/birch", "WaveRez", "birch"),
+    ("link", "https://www.opentable.com/restref/client/?restref=1&lang=en-US", "OpenTable", "1"),
+    ("link", "https://www.opentable.com/r/birch-house-alton", "OpenTable", "birch-house-alton"),
+    ("link", "https://www.opentable.com/birch-house-alton?ref=9", "OpenTable", "birch-house-alton"),
+    ("script", "https://www.opentable.com/widget/reservation/loader?rid=1", "OpenTable", None),
+    ("link", "https://www.clover.com/online-ordering/birch-house", "Clover", "birch-house"),
 ]
 
 
@@ -217,8 +241,17 @@ async def test_addresses_met_on_real_sites(
         "https://www.homewisedocs.com/about",
         "https://secure.rently.com.evil.example/rently_integration.js",
         "https://www.yourdocket.com/features",
+        "https://mybinboss.com/features/online-booking/",
+        "https://app.mybinboss.com/sign-up",
         "https://www.wander.com/property/lake-house",
         "https://www.medentmobile.com/",
+        "https://soft-pak.com/web-pak/",
+        "https://portal.soft-pak.com/",
+        "https://www.connectbooster.com/",
+        "https://www.waverez.com/solutions/boat-rental-software/",
+        "https://www.opentable.com/legal/privacy-policy",
+        "https://www.opentable.com/",
+        "https://www.clover.com/pos-solutions/clover-ordering-websites",
     ],
 )
 async def test_the_makers_own_pages_are_no_sign(settings: Settings, url: str) -> None:
@@ -344,3 +377,18 @@ def test_every_address_names_one_product_only() -> None:
             for path in rule.get("paths", ["*"]):
                 key = f"{rule['host']} {path} {rule.get('only')}"
                 assert seen.setdefault(key, product["product"]) == product["product"], key
+
+
+@pytest.mark.parametrize(
+    ("body", "product"),
+    [
+        ("<iframe src='https://app.mybinboss.com/storefront/?company=acme'></iframe>", "Bin Boss"),
+        (link("https://forms.yourdocket.com/acme", "Questions?"), "Docket"),
+        (link("https://client.yourdocket.com/review/abc123", "5 stars"), "Docket"),
+    ],
+)
+async def test_booking_software_of_a_dumpster_firm(
+    settings: Settings, body: str, product: str
+) -> None:
+    data, _ = await ask(settings, {"acme.example": {"/": page(body)}})
+    assert [row["product"] for row in data["products"]] == [product]

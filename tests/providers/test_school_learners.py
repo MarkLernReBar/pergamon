@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import importlib
 import io
 import struct
 import zipfile
@@ -82,8 +83,35 @@ def _illinois() -> bytes:
     )
 
 
+def _new_york() -> bytes:
+    book: Any = importlib.import_module("openpyxl").Workbook()
+    book.active.title = "File Information"
+    sheet = book.create_sheet("public-district-2025-26")
+    sheet.append(list(school_learners._NEW_YORK_HEADS))
+    for code, learner, count in (
+        ("999900010000", "Not English Language Learner", "9000"),
+        ("999900010000", "English Language Learner", "1000"),
+        ("999900020000", "Not English Language Learner", "300"),
+        ("999900020000", "English Language Learner", "-"),
+    ):
+        sheet.append(["2025-26", code, learner, count])
+    out = io.BytesIO()
+    book.save(out)
+    return out.getvalue()
+
+
+TEXAS = b"""Texas Education Agency
+
+PEIMS Data 2025-2026
+
+"SCOPE","YEAR","DISTRICT NUMBER","DISTRICT NAME","ALL ENROLLMENT","EMERGENT BILINGUAL"
+"STATE","2025-2026",009901,"PRAIRIE ISD",5000,1250
+"STATE","2025-2026",009902,"SMALL ISD",285,-999
+"""
+
+
 class Publishers(Site):
-    """The API of the other tests, with the three publishers of newer counts beside it."""
+    """The API of the other tests, with the publishers of newer counts beside it."""
 
     def __init__(self) -> None:
         super().__init__()
@@ -93,12 +121,18 @@ class Publishers(Site):
             ),
             "cdenroll2526.txt": _california(),
             "SourceUrl=/Documents/2026-RC-Public-Data-Set.xlsx": _illinois(),
+            "enrollment-public-district-2025-26-english-language-learners.xlsx?v=1": _new_york(),
+            "SchoolYr=26&report=StateDistrict&format=csv": TEXAS,
         }
         for year in (2024, schools._LEARNERS_YEAR):
             self.tables[schools.DISTRICTS.format(year=year)] += [
                 district("0600001", "Bay Unified", 19000, fips=6, state_leaid="CA-0110017"),
                 district("0600002", "Canyon Unified", 60, fips=6, state_leaid="CA-0110018"),
                 district("1700001", "Lake SD 299", 3100, fips=17, state_leaid="IL-15-016-2990-25"),
+                district("3600001", "Hill City", 9900, fips=36, state_leaid="NY-999900010000"),
+                district("3600002", "Dale", 310, fips=36, state_leaid="NY-999900020000"),
+                district("4800001", "Prairie ISD", 5100, fips=48, state_leaid="TX-009901"),
+                district("4800002", "Small ISD", 280, fips=48, state_leaid="TX-009902"),
             ]
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
@@ -112,6 +146,17 @@ class Publishers(Site):
                 for name in ("24-RC-Pub-Data-Set", "2026-RC-Public-Data-Set", "2026-RC-Glossary")
             )
             return httpx.Response(200, text=links)
+        if url == school_learners._NEW_YORK_PAGE:
+            name = "enrollment-public-district-{}-english-language-learners.xlsx?v=1"
+            links = "".join(f'<a href="{name.format(y)}">x</a>' for y in ("2024-25", "2025-26"))
+            return httpx.Response(200, text=links)
+        if url == school_learners._TEXAS_PAGE:
+            years = (
+                '<option selected value="26">2025-2026</option>'
+                '<option value="99">1998-1999</option>'
+                '<option value="25">2024-2025</option>'
+            )
+            return httpx.Response(200, text=years)
         found = next((file for name, file in self.files.items() if url.endswith(name)), None)
         if found is None:
             # This publisher answers with its front page to a wrong address.
@@ -161,6 +206,20 @@ async def test_states_with_a_newer_file_of_their_own(settings: Settings) -> None
     assert row["english_language_learners_year"] == "2025-26"
 
 
+@pytest.mark.parametrize(("state", "count", "share"), [("NY", 1000, 10.0), ("TX", 1250, 25.0)])
+async def test_new_york_and_texas_count_every_fall(
+    settings: Settings, state: str, count: int, share: float
+) -> None:
+    result = await ask(settings, DISTRICTS, Publishers(), state=state, sort_by="english_learners")
+    first, second = result.data["districts"]
+    assert first["english_language_learners"] == count
+    assert first["english_language_learners_percent"] == share
+    assert first["english_language_learners_year"] == "2025-26"
+    # A hidden count is not a zero.
+    assert "english_language_learners" not in second
+    assert "small counts are hidden" in result.data["note"]
+
+
 async def test_one_district_shows_each_year(settings: Settings) -> None:
     result = await ask(settings, "districts.get", Publishers(), district_id="0600001")
     found = result.data["district"]
@@ -194,6 +253,9 @@ async def test_an_older_count_stands_in_and_says_so(settings: Settings) -> None:
         (school_learners.read_federal, _federal().replace(b"300,340", b"300")),
         (school_learners.read_california, b"AcademicYear\tAggregateLevel\n2025-26\tD\n"),
         (school_learners.read_california, _california().replace(b"ELAS_EL", b"OTHER")),
+        (lambda data: school_learners.read_texas(data, "2025-2026"), b"<HR>with errors.</H1>"),
+        (lambda data: school_learners.read_texas(data, "2026-2027"), TEXAS),
+        (lambda data: school_learners.read_new_york(data, "2026-27"), _new_york()),
         (lambda data: school_learners.read_illinois(data, b""), b"<row r='1'></row>"),
     ],
 )

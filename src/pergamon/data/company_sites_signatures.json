@@ -1272,6 +1272,15 @@
      "host": "booking.yourdocket.com"
     },
     {
+     "host": "forms.yourdocket.com"
+    },
+    {
+     "host": "client.yourdocket.com",
+     "paths": [
+      "/review"
+     ]
+    },
+    {
      "host": "dockethosting.com",
      "only": [
       "asset",
@@ -1313,10 +1322,36 @@
     }
    ],
    "confidence": "high",
-   "proof": "https://support.yourdocket.com/hc/en-us/articles/34371824144653-DocketShop-Setup-Step-7-Add-DocketShop-to-Your-Website and the files and powered by link of one company website read in December 2026",
+   "proof": "https://support.yourdocket.com/hc/en-us/articles/34371824144653-DocketShop-Setup-Step-7-Add-DocketShop-to-Your-Website and the files, form, review link and powered by link of two company websites read in December 2026",
    "caution": "The embedded DocketShop form is not recognised.",
    "vendor_sites": [
     "yourdocket.com"
+   ]
+  },
+  {
+   "product": "Bin Boss",
+   "vendor": "Bin Boss",
+   "category": "waste",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "app.mybinboss.com",
+     "paths": [
+      "/storefront",
+      "/chatbot"
+     ],
+     "only": [
+      "frame",
+      "script",
+      "link"
+     ]
+    }
+   ],
+   "confidence": "high",
+   "proof": "https://mybinboss.com/features/online-booking/ and the booking page of one company website read in December 2026",
+   "caution": "The booking form can belong to a franchisor.",
+   "vendor_sites": [
+    "mybinboss.com"
    ]
   },
   {
@@ -4729,16 +4764,381 @@
    "vendor_sites": [
     "myfuelportal.com"
    ]
+  },
+  {
+   "product": "Soft-Pak",
+   "vendor": "Soft-Pak",
+   "category": "waste",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "secure.soft-pak.com",
+     "paths": [
+      "/{account}"
+     ]
+    }
+   ],
+   "confidence": "high",
+   "proof": "https://soft-pak.com/web-pak/ and a link on 1 company website read in December 2026",
+   "caution": "It is Web-Pak, the payment page that runs on the same system and data as Soft-Pak. Only haulers who bought that page show it, so a miss proves little.",
+   "vendor_sites": [
+    "soft-pak.com"
+   ],
+   "other_names": [
+    "Web-Pak",
+    "e-Pak"
+   ]
+  },
+  {
+   "product": "ConnectBooster",
+   "vendor": "Kaseya",
+   "category": "it_services",
+   "role": "payment",
+   "rules": [
+    {
+     "host": "{account}.connectboosterportal.com"
+    },
+    {
+     "host": "{account}.connectboosteronline.com"
+    }
+   ],
+   "confidence": "high",
+   "proof": "https://support.cloudradial.com/hc/en-us/articles/360021910851-Integrating-with-ConnectBooster and a link on 1 company website read in December 2026",
+   "caution": "It takes payments. It works beside a service desk system such as ConnectWise or Autotask and does not say which.",
+   "vendor_sites": [
+    "connectbooster.com",
+    "kaseya.com"
+   ]
+  },
+  {
+   "product": "HOABankServices",
+   "vendor": "Banc of California",
+   "category": "community_association",
+   "role": "payment",
+   "rules": [
+    {
+     "host": "www.hoabankservices.com"
+    },
+    {
+     "host": "hoabankservices.com"
+    }
+   ],
+   "confidence": "high",
+   "proof": "https://bancofcal.com/industries/community-associations/ and a link on 1 company website read in December 2026",
+   "caution": "It is the payment page of the association's bank. It does not name the association management system.",
+   "other_names": [
+    "SmartStreet"
+   ]
+  },
+  {
+   "product": "SmartPay Express",
+   "vendor": "Jack Henry",
+   "category": "payments",
+   "role": "payment",
+   "rules": [
+    {
+     "host": "smartpay.profitstars.com",
+     "paths": [
+      "/express/{account}"
+     ]
+    }
+   ],
+   "confidence": "high",
+   "proof": "https://www.alpinebank.com/_/kcms-doc/1507/72176/SmartPay-Express-Handbook.pdf and links on 3 company websites read in December 2026",
+   "caution": "It is a payment page that a bank gives its business customers. It names no other system of the company.",
+   "vendor_sites": [
+    "profitstars.com",
+    "jackhenry.com"
+   ],
+   "other_names": [
+    "ProfitStars SmartPay"
+   ]
+  },
+  {
+   "product": "WaveRez",
+   "vendor": "WaveRez",
+   "category": "boat_rental",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "reservations.waverez.com",
+     "paths": [
+      "/{account}"
+     ]
+    }
+   ],
+   "confidence": "high",
+   "proof": "https://www.waverez.com/ and a link on 1 company website read in December 2026",
+   "caution": "A link to www.waverez.com is marketing and does not count.",
+   "vendor_sites": [
+    "waverez.com"
+   ]
+  },
+  {
+   "product": "OpenTable",
+   "vendor": "OpenTable",
+   "category": "restaurant",
+   "role": "booking_engine",
+   "rules": [
+    {
+     "host": "www.opentable.com",
+     "paths": [
+      "/restref/client",
+      "/booking",
+      "/widget",
+      "/restaurant/profile/{account}",
+      "/r/{account}",
+      "/{account}"
+     ],
+     "not_paths": [
+      "/legal",
+      "/private-dining",
+      "/restaurant-solutions",
+      "/about",
+      "/careers",
+      "/gift",
+      "/my",
+      "/login",
+      "/start",
+      "/c",
+      "/s",
+      "/landmark",
+      "/metro",
+      "/region",
+      "/city",
+      "/nearby",
+      "/cuisine",
+      "/dining-rewards",
+      "/lp",
+      "/blog",
+      "/",
+      "/**-restaurants"
+     ],
+     "account_in": "restref"
+    },
+    {
+     "host": "www.opentable.ca",
+     "paths": [
+      "/restref/client",
+      "/booking",
+      "/widget",
+      "/restaurant/profile/{account}",
+      "/r/{account}",
+      "/{account}"
+     ],
+     "not_paths": [
+      "/legal",
+      "/private-dining",
+      "/restaurant-solutions",
+      "/about",
+      "/careers",
+      "/gift",
+      "/my",
+      "/login",
+      "/start",
+      "/c",
+      "/s",
+      "/landmark",
+      "/metro",
+      "/region",
+      "/city",
+      "/nearby",
+      "/cuisine",
+      "/dining-rewards",
+      "/lp",
+      "/blog",
+      "/",
+      "/**-restaurants"
+     ],
+     "account_in": "restref"
+    },
+    {
+     "host": "www.opentable.co.uk",
+     "paths": [
+      "/restref/client",
+      "/booking",
+      "/widget",
+      "/restaurant/profile/{account}",
+      "/r/{account}",
+      "/{account}"
+     ],
+     "not_paths": [
+      "/legal",
+      "/private-dining",
+      "/restaurant-solutions",
+      "/about",
+      "/careers",
+      "/gift",
+      "/my",
+      "/login",
+      "/start",
+      "/c",
+      "/s",
+      "/landmark",
+      "/metro",
+      "/region",
+      "/city",
+      "/nearby",
+      "/cuisine",
+      "/dining-rewards",
+      "/lp",
+      "/blog",
+      "/",
+      "/**-restaurants"
+     ],
+     "account_in": "restref"
+    },
+    {
+     "host": "www.opentable.com.au",
+     "paths": [
+      "/restref/client",
+      "/booking",
+      "/widget",
+      "/restaurant/profile/{account}",
+      "/r/{account}",
+      "/{account}"
+     ],
+     "not_paths": [
+      "/legal",
+      "/private-dining",
+      "/restaurant-solutions",
+      "/about",
+      "/careers",
+      "/gift",
+      "/my",
+      "/login",
+      "/start",
+      "/c",
+      "/s",
+      "/landmark",
+      "/metro",
+      "/region",
+      "/city",
+      "/nearby",
+      "/cuisine",
+      "/dining-rewards",
+      "/lp",
+      "/blog",
+      "/",
+      "/**-restaurants"
+     ],
+     "account_in": "restref"
+    },
+    {
+     "host": "www.opentable.ie",
+     "paths": [
+      "/restref/client",
+      "/booking",
+      "/widget",
+      "/restaurant/profile/{account}",
+      "/r/{account}",
+      "/{account}"
+     ],
+     "not_paths": [
+      "/legal",
+      "/private-dining",
+      "/restaurant-solutions",
+      "/about",
+      "/careers",
+      "/gift",
+      "/my",
+      "/login",
+      "/start",
+      "/c",
+      "/s",
+      "/landmark",
+      "/metro",
+      "/region",
+      "/city",
+      "/nearby",
+      "/cuisine",
+      "/dining-rewards",
+      "/lp",
+      "/blog",
+      "/",
+      "/**-restaurants"
+     ],
+     "account_in": "restref"
+    }
+   ],
+   "confidence": "medium",
+   "proof": "https://support.opentable.com/s/article/How-do-I-install-the-reservation-widget-to-take-reservations-on-my-website-and-Facebook and links on 7 company websites read in December 2026",
+   "caution": "It takes table reservations. On the website of a hotel or a group it can be one restaurant alone.",
+   "vendor_sites": [
+    "opentable.com"
+   ]
+  },
+  {
+   "product": "Clover",
+   "vendor": "Fiserv",
+   "category": "restaurant",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "www.clover.com",
+     "paths": [
+      "/online-ordering/{account}"
+     ]
+    },
+    {
+     "host": "clover.com",
+     "paths": [
+      "/online-ordering/{account}"
+     ]
+    }
+   ],
+   "confidence": "high",
+   "proof": "https://www.clover.com/en-US/help/a-market-online-ordering-webpage and a link on 1 company website read in December 2026",
+   "caution": "It is the order page of a Clover till. A till without online orders leaves no sign.",
+   "vendor_sites": [
+    "clover.com"
+   ],
+   "other_names": [
+    "Clover Online Ordering"
+   ]
+  },
+  {
+   "product": "eUnify",
+   "vendor": "eUnify",
+   "category": "community_association",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "{server}.eunify.com",
+     "paths": [
+      "/Login",
+      "/ForgotPassword",
+      "/Register"
+     ]
+    }
+   ],
+   "confidence": "high",
+   "proof": "https://www.eunify.net/portals and a sign-in form on 1 company website read in December 2026",
+   "caution": "The link names no account.",
+   "vendor_sites": [
+    "eunify.com",
+    "eunify.net"
+   ]
+  },
+  {
+   "product": "Alliance Association Bank payments",
+   "vendor": "Western Alliance Bank",
+   "category": "community_association",
+   "role": "payment",
+   "rules": [
+    {
+     "host": "pay.allianceassociationbank.com"
+    },
+    {
+     "host": "pay.westernalliancebank.com"
+    }
+   ],
+   "confidence": "high",
+   "proof": "https://westernalliancebancorporation.com/alliance-association-bank/hoa-banking/payment-services-for-homeowners and links on 2 company websites read in December 2026",
+   "caution": "It is the payment page of the association's bank. It does not name the association management system."
   }
  ],
  "not_covered": [
-  {
-   "category": "community_association",
-   "products": [
-    "eUnify"
-   ],
-   "why": "No customer link address is known."
-  },
   {
    "category": "property_management",
    "products": [

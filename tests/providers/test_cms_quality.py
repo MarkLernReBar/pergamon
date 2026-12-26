@@ -879,12 +879,12 @@ async def test_where_a_primary_care_group_sees_patients(ask, cms) -> None:
         *_clinic("16", "Quiet Clinic", 6_600_000_000, 2),
     ]
     cms.tables[module._SERVICES.uuid] = [
-        # Two people in the office and one with far more visits in a hospital.
+        # Two people in the office and one with fewer visits in a hospital.
         seen("6100000000", "99213", 300),
         seen("6100000000", "99203", 20),
         seen("6100000000", "G0439", 60),
         seen("6100000001", "99214", 200),
-        seen("6100000002", "99232", 5000),
+        seen("6100000002", "99232", 280),
         *(seen(f"620000000{n}", "99223", 400) for n in range(3)),
         seen("6200000000", "99213", 90),
         *(seen(f"630000000{n}", "99309", 400) for n in range(2)),
@@ -902,21 +902,92 @@ async def test_where_a_primary_care_group_sees_patients(ask, cms) -> None:
     }
     first = next(r for r in marked.data["practices"] if r["name"] == "Elm Family Doctors")
     assert first["visits"]["clinicians_by_main_setting"] == {"office": 2, "hospital": 1}
-    assert first["visits"]["visit_shares"] == {"hospital": 0.91, "office": 0.09}
+    assert first["visits"]["visit_shares"] == {"office": 0.65, "hospital": 0.35}
     assert first["visits"]["new_patient_share_of_office_visits"] == 0.04
+    assert first["visits"]["yearly_checkups_per_office_visit"] == 0.12
     assert (
-        "In 4 of these 6 rows the clinicians mainly work outside an office" in (marked.data["note"])
+        "In 4 of these 6 rows the clinicians do not mainly work in an office"
+        in (marked.data["note"])
     )
     office = await ask(PRACTICES, state="VT", specialty="primary care", setting="office")
     assert [r["name"] for r in office.data["practices"]] == ["Elm Family Doctors", "Quiet Clinic"]
     assert (
-        "setting left out 4 practices that mainly work elsewhere. 1 have no visit figures"
+        "setting left out 4 practices that do not mainly work there. 1 have no visit figures"
         in (office.data["note"])
     )
     ward = await ask(PRACTICES, state="VT", specialty="primary care", setting="hospital")
     assert [r["name"] for r in ward.data["practices"]] == ["Ward Doctors"]
     plain = await ask(PRACTICES, state="VT")
     assert "main_setting" not in plain.data["practices"][0]
+
+
+async def test_the_largest_share_of_visits_names_the_setting(ask, cms) -> None:
+    cms.tables[module._GROUPS.uuid] = [
+        *_clinic("11", "Two Desks And A Ward", 6_100_000_000, 3),
+        *_clinic("12", "Night Rounds", 6_200_000_000, 3),
+        *_clinic("13", "Half And Half", 6_300_000_000, 2),
+        *_clinic("14", "Elm Family Doctors", 6_400_000_000, 2),
+    ]
+    cms.tables[module._SERVICES.uuid] = [
+        # Most people work in an office, and 72% of the visits are in a hospital.
+        *(seen(f"610000000{n}", "99213", 140) for n in range(2)),
+        seen("6100000002", "99232", 720),
+        # Most visits are in one busy office, and most people work in a hospital.
+        seen("6200000000", "99213", 700),
+        *(seen(f"620000000{n}", "99232", 150) for n in (1, 2)),
+        # No place has half of the visits.
+        *(seen("6300000000", code, 40) for code in ("99213", "99232", "99309")),
+        *(seen(f"640000000{n}", "99213", 70) for n in range(2)),
+        seen("6400000001", "99232", 60),
+    ]
+    marked = await ask(PRACTICES, state="VT", specialty="primary care")
+    found = {row["name"]: row["main_setting"] for row in marked.data["practices"]}
+    assert found == {
+        "Two Desks And A Ward": "hospital",
+        "Night Rounds": "mixed",
+        "Half And Half": "mixed",
+        "Elm Family Doctors": "office",
+    }
+    office = await ask(PRACTICES, state="VT", specialty="primary care", setting="office")
+    assert [r["name"] for r in office.data["practices"]] == ["Elm Family Doctors"]
+    strict = await ask(
+        PRACTICES, state="VT", specialty="primary care", setting="office", min_setting_share=0.8
+    )
+    assert strict.data["practices"] == []
+
+
+async def test_primary_care_leaves_out_clinics_of_other_doctors(ask, cms) -> None:
+    def clinic(pac: str, name: str, start: int, jobs: list[str]):
+        size = {"Group Reassignments and Physician Assistants": str(len(jobs))}
+        return [
+            member(pac, f"O{pac}", name, "VT", str(start + n), job) | size
+            for n, job in enumerate(jobs)
+        ]
+
+    cms.tables[module._GROUPS.uuid] = [
+        *clinic("11", "Elm Family", 6_100_000_000, ["Family Practice"] * 3 + ["Podiatry"]),
+        # More podiatrists than family doctors.
+        *clinic("12", "Vein Room", 6_200_000_000, ["Family Practice"] * 2 + ["Podiatry"] * 3),
+        # Three kinds of heart doctor, none as many as the family doctors.
+        *clinic(
+            "13",
+            "Heart Room",
+            6_300_000_000,
+            ["Family Practice"] * 2
+            + ["Cardiology"] * 2
+            + ["Interventional Cardiology"] * 2
+            + ["Cardiac Electrophysiology"] * 2,
+        ),
+    ]
+    result = await ask(PRACTICES, state="VT", specialty="primary care")
+    assert [row["name"] for row in result.data["practices"]] == ["Elm Family"]
+    assert result.data["mixed_practices"] == 2
+    assert "too few for primary care" in result.data["note"]
+    every = await ask(PRACTICES, state="VT", specialty="primary care", main_specialty_only=False)
+    assert len(every.data["practices"]) == 3
+    # Another specialty is asked as before.
+    family = await ask(PRACTICES, state="VT", specialty="family practice")
+    assert len(family.data["practices"]) == 3
 
 
 async def test_visits_that_cannot_be_read_are_named(ask, cms, monkeypatch) -> None:

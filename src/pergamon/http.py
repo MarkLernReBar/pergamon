@@ -8,12 +8,14 @@ import math
 import random
 import re
 import socket
+import ssl
 import time
 from collections.abc import AsyncIterator, Mapping
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
+from importlib import resources
 from typing import Any, cast
 from urllib.parse import urljoin, urlsplit
 
@@ -158,6 +160,20 @@ class _DirectConnect(connect):
         return exc
 
 
+def _trust() -> ssl.SSLContext:
+    """The usual checks, plus the intermediate certificates that some public servers leave out.
+
+    A browser fetches a missing one by itself. Each one here leads to a root of the usual list, so
+    a server still has to prove who it is.
+    """
+    context = httpx.create_ssl_context()
+    missing = resources.files("pergamon.data").joinpath("intermediates.pem")
+    context.load_verify_locations(cadata=missing.read_text("ascii"))
+    # Python 3.13 takes any certificate of the list as an end of the chain. Only a root is one here.
+    context.verify_flags &= ~ssl.VERIFY_X509_PARTIAL_CHAIN
+    return context
+
+
 class HttpGateway:
     def __init__(
         self,
@@ -182,6 +198,7 @@ class HttpGateway:
             timeout=httpx.Timeout(settings.request_timeout_seconds),
             follow_redirects=False,
             transport=transport,
+            verify=_trust() if transport is None else True,
             headers={
                 "User-Agent": settings.user_agent_header,
             },

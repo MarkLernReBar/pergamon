@@ -55,7 +55,7 @@ from pergamon.providers.jobs import (
     WorkdayAdapter,
 )
 from pergamon.providers.jobs_extra import BambooHRAdapter, BreezyAdapter, PinpointAdapter
-from pergamon.providers.page_boards import BOARDS, board_address
+from pergamon.providers.page_boards import BOARDS, avature_account, board_address
 
 Board = Literal[
     "greenhouse",
@@ -76,6 +76,7 @@ Board = Literal[
     "jazzhr",
     "careerplug",
     "paycom",
+    "avature",
 ]
 Category = Literal[
     "siem",
@@ -184,8 +185,8 @@ class ToolsMentioned(BaseModel, extra="forbid", str_strip_whitespace=True):
         le=100,
         description=(
             "The most ads to open on SmartRecruiters, Workday, BambooHR, Paylocity, ADP, "
-            "Oracle, UKG, SuccessFactors, JazzHR, CareerPlug and Paycom, which need one request "
-            "per ad. The other boards are read whole."
+            "Oracle, UKG, SuccessFactors, JazzHR, CareerPlug, Paycom and Avature, which need one "
+            "request per ad. The other boards are read whole."
         ),
     )
     skip_ads: int = Field(
@@ -417,9 +418,10 @@ _BOARD_HOMES = {
 _SHARED_HOSTS = frozenset("jobs app www api apply help support".split())
 _ADDRESSES = (
     "Give the address of a board on Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Workday, "
-    "Breezy, Pinpoint, BambooHR, Paylocity, ADP, Oracle, UKG, Teamtailor, JazzHR, CareerPlug or "
-    "Paycom, or give board and account. A SuccessFactors site stands at the company's own address, "
-    "so give board and that host. To start from the company's website, use company."
+    "Breezy, Pinpoint, BambooHR, Paylocity, ADP, Oracle, UKG, Teamtailor, JazzHR, CareerPlug, "
+    "Paycom or Avature, or give board and account. A SuccessFactors or Avature site can stand at "
+    "the company's own address, so give board and that address. To start from the company's "
+    "website, use company."
 )
 
 
@@ -470,6 +472,8 @@ def _board_and_account(options: ToolsMentioned) -> tuple[str, str]:
         board = "ukg"
     elif board == "successfactors":
         account = urlsplit(account if "://" in account else f"https://{account}").hostname or ""
+    elif board == "avature":
+        account = avature_account(account)
     elif "://" in account or "." in account or "/" in account:
         found, account = _read_address(account)
         if board and board != found:
@@ -1313,6 +1317,7 @@ class _Read:
     notes: list[str] = field(default_factory=list)
     unsearched: set[str] = field(default_factory=set)
     next_skip: int | None = None
+    more: bool = False  # The board has further ads and does not say how many.
 
 
 _MAPPERS: dict[str, Callable[..., list[Primitive]]] = {
@@ -1718,7 +1723,10 @@ class JobToolsAdapter(SourceAdapter):
             read.urls += result.source_urls
             read.total = (result.page.total if result.page else None) or read.total
             rows |= {str(job.attributes["id"]): job for job in jobs}
-            if len(jobs) < reader.page_size or len(rows) >= (read.total or len(rows)):
+            read.more = bool(result.page and result.page.next_cursor)
+            if len(jobs) < reader.page_size or (
+                not read.more and len(rows) >= (read.total or len(rows))
+            ):
                 break
             if reader.searches:  # A search finds the ads worth opening on the later pages.
                 break
@@ -1726,7 +1734,7 @@ class JobToolsAdapter(SourceAdapter):
             if read.total is None:
                 read.notes.append(f"The board has more ads than the {len(rows)} that were listed.")
         read.total = max(read.total or 0, len(rows))
-        if reader.searches and len(rows) < read.total:
+        if reader.searches and (read.more or len(rows) < read.total):
             searched, skipped = _search_words(options)
             tried = await asyncio.gather(
                 *(self._jobs(board, "jobs.list", account=account, words=word) for word in searched),
@@ -1757,6 +1765,8 @@ class JobToolsAdapter(SourceAdapter):
             whole = [n for n in order if rows[n].attributes.get("description")]
             read.ads += await asyncio.to_thread(lambda: [_make_ad(board, rows[n]) for n in whole])
             order = [n for n in order if n not in set(whole)]
+        if read.more:
+            read.total = None
         calls = [(rows[n], "jobs.get", {"account": account, "number": n}) for n in order]
         return await self._open(board, calls, options, read, started)
 
@@ -2187,6 +2197,8 @@ def _ads(number: int) -> str:
 
 def _reading_notes(read: _Read, with_text: int, found: bool, unsure: list[str]) -> list[str]:
     """Why an answer is empty or partial, in plain words."""
+    if not read.ads and read.more:
+        return ["No ad was opened. The board has fewer than were passed over, so lower skip_ads."]
     if not read.ads and not read.total:
         return ["The board answered and has no open ads, so there was nothing to read."]
     if not read.ads:

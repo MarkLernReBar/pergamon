@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import asyncio
 from datetime import date
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
@@ -14,6 +16,7 @@ from pergamon.config import Settings
 from pergamon.errors import InvalidOptions, UpstreamError
 from pergamon.http import HttpGateway
 from pergamon.providers import hotel_operators, hotel_permits, hotel_search, texas_hotels
+from pergamon.providers.bulk_files import DiskCache
 from pergamon.providers.hotel_operators import HotelOperatorsAdapter
 
 
@@ -262,6 +265,32 @@ async def test_hotels_are_shown_when_their_taxpayers_cannot_be_named(adapter, mo
     data = await find(adapter, name="Courtyard Example City")
     assert data["hotels"][0]["licence_holder"] is None
     assert "Texas did not give the names" in str(data["notes"])
+
+
+async def test_slow_names_do_not_hold_up_the_hotels(adapter, monkeypatch) -> None:
+    async def slow(*_: Any) -> Any:
+        await asyncio.sleep(5)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(texas_hotels, "_NAMES_SECONDS", 0.01)
+        patch.setattr(texas_hotels.TexasHotels, "_companies", staticmethod(slow))
+        data = await find(adapter, name="Courtyard Example City")
+    assert data["hotels"][0]["licence_holder"] is None
+    assert "a minute later" in str(data["notes"])
+    data = await find(adapter, name="Courtyard Example City")
+    assert data["hotels"][0]["licence_holder"] == "ELM LODGING LLC"
+
+
+async def test_permits_are_read_once_a_day_with_a_folder(
+    settings: Settings, texas: Texas, tmp_path: Path
+) -> None:
+    http = HttpGateway(settings, transport=httpx.MockTransport(texas), resolve_dns=False)
+    disk = DiskCache(tmp_path, "example", 30)
+    first = await texas_hotels.TexasHotels().permits(http, None, disk)
+    asked = len(texas.asked)
+    assert await texas_hotels.TexasHotels().permits(http, None, disk) == first
+    assert first.permits and len(texas.asked) == asked
+    await http.close()
 
 
 @pytest.mark.parametrize(

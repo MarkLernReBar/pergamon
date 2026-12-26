@@ -7,7 +7,7 @@
    "pages": "portfolio|property management|management services|property owners?|owners?|homeowners?|owner services|vacation rental management|rental management",
    "one": "unit|door|home|apartment|rental|property|association|community",
    "bodies": "portfolio",
-   "verbs": "looks? after|cares for|(?:(?<![a-z] )|(?<=\\band )|(?<=\\balso )|(?<=\\bproudly )|(?<=\\bnow )|(?<=\\bcurrently )|(?<=\\bteam )|(?<=\\bstaff )|(?<=\\bmanagers )|(?<=\\bexperts )|(?<=\\bprofessionals ))care for|look(?:ing)? after|caring for|maintains?|provid(?:es?|ing) (?:(?!(?:pest|waste|trash|water|stormwater|landscap\\w*|lawn|turf|tree|vegetation|snow|pool|pond|lake|energy|construction|project|parking|risk|health|medical|pain|disease|fleet|facility|facilities|security|data|it|software|wildlife|mold|air|floor|linen|cleaning)\\b)[\\w,&-]+ ){0,5}?management (?:services? )?(?:for|to|of)|provid(?:es?|ing) (?:(?:and|the|best|expert|full|full-service|complete|professional|personal|quality|exceptional|dedicated|attentive|local|great|hands-on|on-site|round-the-clock),? ){0,5}care (?:for|to)|manag(?:es?|ing) (?:[\\w-]+ ){0,2}?(?:rentals?|services|operations) (?:for|of|at)"
+   "verbs": "looks? after|cares for|(?:(?<![a-z] )|(?<=\\band )|(?<=\\balso )|(?<=\\bproudly )|(?<=\\bnow )|(?<=\\bcurrently )|(?<=\\bteam )|(?<=\\bstaff )|(?<=\\bmanagers )|(?<=\\bexperts )|(?<=\\bprofessionals ))care for|look(?:ing)? after|caring for|maintains?|provid(?:es?|ing) (?:(?!(?:pest|waste|trash|water|stormwater|landscap\\w*|lawn|turf|tree|vegetation|snow|pool|pond|lake|energy|construction|project|parking|risk|health|medical|pain|disease|fleet|facility|facilities|security|data|it|software|wildlife|mold|air|floor|linen|cleaning)\\b)[\\w,&-]+ ){0,5}?management (?:services? )?(?:for|to|of)|provid(?:es?|ing) (?:(?:and|the|best|expert|full|full-service|complete|professional|personal|quality|exceptional|dedicated|attentive|local|great|hands-on|on-site|round-the-clock),? ){0,5}care (?:for|to)|manag(?:es?|ing) (?:[\\w-]+ ){0,2}?(?:rentals?|services|operations) (?:for|of|at)|servic(?:es?|ing)|serv(?:es?|ing)(?= (?:more than|over|nearly|about|approximately|\\d)|\\W*$)|(?:is|are|['’]re) responsible for(?: the [\\w-]+ (?:[\\w-]+ )?operations of)?|presents?|handl(?:es?|ing)|holds?|represent(?:s|ing)?"
   },
   "trucks": {
    "nouns": "tractor[- ]trailers|semi-trucks|semi-tractors|trucks|tractors|power units|vehicles|vans(?! lines?\\b)|semis|rigs",
@@ -63,7 +63,8 @@
    "pages": "fleet|aircraft|our fleet|airplanes|planes|rental|rates",
    "one": "airplane|plane|helicopter|jet|simulator",
    "size": "fleet size|size of fleet",
-   "bodies": "fleet|flight school|school"
+   "bodies": "fleet|flight school|school",
+   "verbs": "maintaining|flies"
   },
   "customers_served": {
    "nouns": "customers|clients|accounts|pools|swimming pools|households|families|homeowners|homes|businesses|residents|subscribers|members|patients|students",
@@ -102,7 +103,7 @@
    "loose_place": "yes"
   },
   "machines": {
-   "nouns": "machine tools|machining centers|turning centers|press brakes|injection molding machines|machines|mills|lathes|presses|robots|looms|extruders|grinders|spindles|laser cutters|lasers|welders|edms",
+   "nouns": "machine tools|machining centers|milling centers|mill-turn centers|milling machines|turning machines|lathe machines|screw machines|water ?jets|waterjets|bandsaws|band saws|shears|ironworkers|turning centers|press brakes|injection molding machines|machines|mills|lathes|presses|robots|looms|extruders|grinders|spindles|laser cutters|lasers|welders|edms",
    "adjectives": "cnc|manual|vertical|horizontal|swiss|swiss-type|turning|milling|grinding|injection|molding|stamping|punch|laser|robotic|welding|wire|sinker|edm|multi-axis|cutting|sewing|knitting|turret|boring|machine|tools|tool",
    "pages": "equipment(?: lists?)?|machine(?: lists?)?|(?<!washing )machines|machinery|capabilities|facility|facilities|shop tour",
    "verbs": "houses?|contains?|home to|equipped with",
@@ -363,5 +364,6 @@
   "food_safety": "facility|facilities|our plant|manufacturing|capabilities",
   "aerospace_quality": "facility|facilities|capabilities"
  },
- "moving_pages": "long distance(?: moving| movers)?|interstate(?: moving)?|affiliations?|memberships?|van lines?"
+ "moving_pages": "long distance(?: moving| movers)?|interstate(?: moving)?|affiliations?|memberships?|van lines?",
+ "home_list_pages": "(?:all |our |view all |browse (?:all |our )?)?(?:vacation (?:rentals?|homes|properties)|rentals|properties|homes|cabins|condos|cottages|villas|houses|chalets|accommodations|lodging)|places to stay|stays|find (?:a|your) (?:rental|home|cabin|stay)|search rentals|search(?: (?:stays|homes|properties))?|browse (?:stays|by .*)"
 }

@@ -202,6 +202,13 @@ class OpenFDARecallsOptions(BaseModel):
         max_length=1_000,
         description="A condition in openFDA's own query language, added to the other options.",
     )
+    order: Literal["newest", "relevance"] = Field(
+        default="newest",
+        description=(
+            "newest puts the recall that FDA published last on top. relevance follows openFDA's "
+            "own ranking for words in search, and mixes old and new."
+        ),
+    )
     limit: int = Field(default=10, ge=1, le=100)
     skip: int = Field(default=0, ge=0, le=25_000)
 
@@ -223,10 +230,6 @@ class OpenFDARecallsOptions(BaseModel):
         if self.food_type and self.category != "food":
             raise ValueError("food_type needs category food")
         return self
-
-    @property
-    def narrowed(self) -> bool:
-        return self.condition != self.search
 
     @property
     def condition(self) -> str | None:
@@ -339,8 +342,7 @@ class OpenFDAAdapter(SourceAdapter):
                 search=recalls.condition,
                 limit=recalls.limit,
                 skip=recalls.skip,
-                # Relevance says nothing in a filtered list, so the newest come first.
-                sort="report_date:desc" if recalls.narrowed else None,
+                sort="report_date:desc" if recalls.order == "newest" else None,
             )
             data = as_object(result.data)
             note = (

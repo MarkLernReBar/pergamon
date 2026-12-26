@@ -41,9 +41,8 @@ These facts are listed as not covered in `src/pergamon/data/sales_facts.json`.
 | Rental registrations in most cities | None in this list |
 | Hospitals where a doctor works or has privileges | None in this list |
 | USDA meat, poultry and egg plants and their inspections | USDA meat, poultry and egg plants |
-| Licensed asbestos contractors in most states | None in this list |
+| Licensed asbestos contractors in the states without an open list | None in this list |
 | Open bids of cities, counties and states | US state and city bid sites |
-| All foundation grants to one group, across every giver | None in this list |
 | Pilot schools and repair stations with an FAA certificate | None in this list |
 | Whether a private equity firm owns a company | None in this list |
 | Warehouses and stores by refrigeration system, such as ammonia | None in this list |

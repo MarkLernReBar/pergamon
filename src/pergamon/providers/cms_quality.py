@@ -85,7 +85,7 @@ FacilityType = Literal[
     "portable_xray",
     "organ_procurement",
 ]
-Setting = Literal["office", "urgent_care", "hospital", "nursing_home", "home", "dialysis"]
+Setting = Literal["office", "urgent_care", "hospital", "nursing_home", "home", "dialysis", "mixed"]
 HospitalType = Literal[
     "short_term",
     "critical_access",
@@ -422,10 +422,20 @@ class PracticeSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
     setting: Setting | None = Field(
         default=None,
         description=(
-            "Where the practice mainly sees patients, read from the visits it bills to Medicare. "
+            "Where the practice has the largest share of the visits it bills to Medicare. "
             "Groups of hospitalists and nursing home doctors are filed under internal medicine, so "
             "set office for primary care or another office practice. office keeps practices "
-            "without figures, with main_setting null. The other values keep only proven ones."
+            "without figures, with main_setting null. The other values keep only proven ones. "
+            "mixed is a practice where no place reaches min_setting_share."
+        ),
+    )
+    min_setting_share: float = Field(
+        default=0.5,
+        ge=0.2,
+        le=1,
+        description=(
+            "Smallest share of the visits that main_setting needs, such as 0.8 for groups that "
+            "work almost only there. Below it main_setting is mixed."
         ),
     )
     include_payments: bool = Field(
@@ -438,8 +448,10 @@ class PracticeSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
     main_specialty_only: bool = Field(
         default=True,
         description=(
-            "With a specialty, keep only practices where it is the largest or ties. Set false to "
-            "add health systems and mixed groups that also have such clinicians."
+            "With a specialty, keep only practices where it is the largest or ties. Primary care "
+            "must also be a third of the doctors, podiatrists, optometrists, dentists and "
+            "chiropractors included. Set false to add health systems, specialty clinics and mixed "
+            "groups that also have such clinicians."
         ),
     )
     limit: int = _LIMIT
@@ -1117,11 +1129,35 @@ def _ranked(practice: _Practice) -> list[tuple[str, int]]:
     return [(name, n) for name, n in ranked if name in _PHYSICIAN_NAMES]
 
 
+# No MD or DO, but they run clinics of their own. A foot or vein clinic with a few family doctors
+# is no primary care practice.
+_CLINIC_OWNERS = frozenset(("Podiatry", "Optometry", "Chiropractic", "Dentist"))
+_PRIMARY_CARE = frozenset(s.name for s in _specialties("primary care"))
+# Specialties that one word names together, such as the five of cardiology.
+_OTHER_FAMILIES = frozenset(
+    family
+    for found in _SPECIALTY_WORDS.values()
+    if len(family := frozenset(s.name for s in found)) > 1
+    and family <= (_PHYSICIAN_NAMES | _CLINIC_OWNERS) - _PRIMARY_CARE
+)
+
+
 def _is_main(practice: _Practice, asked: Sequence[_Specialty]) -> bool:
-    """Is the asked specialty at least as large as any other? Doctors are compared with doctors."""
+    """Is the asked specialty at least as large as any other? Doctors are compared with doctors.
+
+    Four specialties count together as primary care, so they lead in many heart or eye clinics
+    where no single other specialty is larger. They must also be a third of the doctors.
+    """
     names = frozenset(s.name for s in asked)
     doctors = any(s.physician for s in asked)
     rivals = _ranked(practice) if doctors else practice.by_specialty()
+    if names == _PRIMARY_CARE:
+        rivals += [pair for pair in practice.by_specialty() if pair[0] in _CLINIC_OWNERS]
+        own = practice.counted(names)
+        if 3 * own < practice.counted(_PHYSICIAN_NAMES | _CLINIC_OWNERS):
+            return False
+        if any(practice.counted(family) > own for family in _OTHER_FAMILIES):
+            return False
     return practice.counted(names) >= max((n for name, n in rivals if name not in names), default=0)
 
 
@@ -1220,10 +1256,13 @@ _FAMILY_NAME = re.compile(r"\b(?:PRIMARY CARE|FAMILY|INTERNAL MEDICINE)\b")
 _URGENT_LEAST_VISITS = 500
 
 
-def _setting(name: str, asked: Sequence[int], visits: dict[int, Counter[str]]) -> Json:
-    """The place where most of these clinicians mainly work, with the numbers behind it.
+def _setting(
+    name: str, asked: Sequence[int], visits: dict[int, Counter[str]], least: float = 0.5
+) -> Json:
+    """The place with the largest share of the visits, with the numbers behind it.
 
-    Each clinician counts once, because one busy hospitalist bills more visits than a whole clinic.
+    It needs the share ``least``. One doctor with many office visits does not make a company of
+    hospital doctors an office, so office also needs most of the clinicians.
     An urgent care clinic bills office visits too. There one visit in five is a new patient and
     yearly wellness visits are rare. In primary care they are one in twenty and one in six.
     """
@@ -1247,7 +1286,12 @@ def _setting(name: str, asked: Sequence[int], visits: dict[int, Counter[str]]) -
     office = sum(codes[code] for code in _OFFICE_VISITS)
     new = sum(codes[code] for code in _NEW_VISITS) / office if office else None
     wellness = sum(codes[code] for code in _WELLNESS) / office if office else None
-    main = max(mainly, key=lambda place: (mainly[place], total[place])) if mainly else None
+    main = max(total, key=lambda place: (total[place], mainly[place])) if every else None
+    if main and (
+        total[main] < least * every
+        or (main == "office" and mainly["office"] < max(mainly.values()))
+    ):
+        main = "mixed"
     walk_in = (
         office >= _URGENT_LEAST_VISITS
         and new is not None
@@ -1267,6 +1311,7 @@ def _setting(name: str, asked: Sequence[int], visits: dict[int, Counter[str]]) -
         if every
         else {},
         "new_patient_share_of_office_visits": None if new is None else round(new, 2),
+        "yearly_checkups_per_office_visit": None if wellness is None else round(wellness, 2),
     }
 
 
@@ -2172,9 +2217,12 @@ class CmsQualityAdapter(SourceAdapter):
             tested = len(fits)
             fits, unknown = await asyncio.to_thread(_with_system, fits, system)
         settings: dict[tuple[str, ...], Json] = {}
+        least = options.min_setting_share
         no_figures = other_setting = 0
         if options.setting:
-            settings = await self._settings_of([practice for _, practice in fits], names, asked)
+            settings = await self._settings_of(
+                [practice for _, practice in fits], names, asked, least
+            )
             kept = []
             for pair in fits:
                 main = settings[pair[1].enrollments]["main_setting"]
@@ -2205,7 +2253,7 @@ class CmsQualityAdapter(SourceAdapter):
         payments = await self._payments(chosen) if options.include_payments else {}
         if asked and not settings:
             try:
-                settings = await self._settings_of(chosen, names, asked)
+                settings = await self._settings_of(chosen, names, asked, least)
             except (UpstreamError, InvalidOptions):
                 settings = {}  # The note says that they are missing.
         visits_released = await self._released(_SERVICES) if settings else None
@@ -2256,12 +2304,12 @@ class CmsQualityAdapter(SourceAdapter):
         if apart and not options.setting:
             parts = ", ".join(f"{n:,} {place}" for place, n in apart.most_common())
             note += (
-                f" In {apart.total():,} of these {len(rows):,} rows the clinicians mainly work "
-                f"outside an office: {parts}. Set setting to office to leave them out."
+                f" In {apart.total():,} of these {len(rows):,} rows the clinicians do not mainly "
+                f"work in an office: {parts}. Set setting to office to leave them out."
             )
         if options.setting:
             note += (
-                f" setting left out {other_setting:,} practices that mainly work elsewhere. "
+                f" setting left out {other_setting:,} practices that do not mainly work there. "
                 f"{no_figures:,} have no visit figures and are "
                 f"{'kept' if options.setting == 'office' else 'left out'}."
             )
@@ -2293,9 +2341,11 @@ class CmsQualityAdapter(SourceAdapter):
         if asked and mixed:
             biggest = max(mixed, key=lambda pair: pair[1].counted(names))[1]
             extra["mixed_practices"] = len(mixed)
+            share = ", or too few for primary care" if names == _PRIMARY_CARE else ""
             note += (
                 f" Left out here: {len(mixed):,} that have such clinicians but more of another "
-                f"specialty, such as {biggest.name}. Set main_specialty_only to false to add them."
+                f"specialty{share}, such as {biggest.name}. Set main_specialty_only to false to "
+                "add them."
                 if options.main_specialty_only
                 else f" In {len(mixed):,} of these another specialty is larger. See main_specialty."
             )
@@ -2361,6 +2411,7 @@ class CmsQualityAdapter(SourceAdapter):
         practices: Sequence[_Practice],
         names: frozenset[str],
         asked: Sequence[_Specialty],
+        least: float,
     ) -> dict[tuple[str, ...], Json]:
         """Where each practice sees patients, read from the clinicians in the asked specialty."""
         read: dict[tuple[str, ...], list[int]] = {}
@@ -2381,7 +2432,7 @@ class CmsQualityAdapter(SourceAdapter):
                 count = visits.setdefault(int(row["Rndrng_NPI"]), Counter())
                 count[code] += round(float(row["Tot_Srvcs"]))
         return {
-            practice.enrollments: _setting(practice.name, read[practice.enrollments], visits)
+            practice.enrollments: _setting(practice.name, read[practice.enrollments], visits, least)
             for practice in practices
         }
 
@@ -2814,10 +2865,13 @@ def _places(practice: _Practice, locations: _Rows | None) -> list[str]:
 
 
 _SETTING_NOTE = (
-    "main_setting is where most clinicians in the asked specialty bill their Medicare visits, from "
-    "up to 75 of them. A clinician who works for two groups counts in both, so a small group can "
-    "look like the other one. visits is not a list of the hospitals where they work. It is null "
-    "where nobody bills enough visits, as in clinics that bill under their own name."
+    "main_setting is the place with the largest share of the Medicare visits of clinicians in the "
+    "asked specialty, from up to 75 of them. It is mixed when no place reaches min_setting_share "
+    "or when most people work elsewhere than the visits say. yearly_checkups_per_office_visit is "
+    "near zero in most specialty clinics. A clinician who works for two groups counts in both, so "
+    "a small group can look like the other one. visits is not a list of the hospitals where they "
+    "work. It is null where nobody bills enough visits, as in clinics that bill under their own "
+    "name."
 )
 
 

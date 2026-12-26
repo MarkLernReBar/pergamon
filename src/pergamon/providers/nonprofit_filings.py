@@ -32,6 +32,8 @@ from pergamon.http import HttpGateway, ensure_success
 from pergamon.primitives import Award, Filing, Link, Organization, Person, Place, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.bulk_files import Memory, free_memory, read_file
+from pergamon.providers.nonprofit_grants import CAPABILITY as GRANT_SEARCH
+from pergamon.providers.nonprofit_grants import GrantSearch, GrantTable
 
 HOST = "gt990datalake-rawdata.s3.amazonaws.com"
 ALLOWED_HOSTS = (HOST,)
@@ -1817,6 +1819,7 @@ class NonprofitFilingsAdapter(SourceAdapter):
         self._settings = settings
         self._http = http
         self._memory = Memory()
+        self._grants = GrantTable(settings, http)
         super().__init__()
 
     def primitive_capabilities(self) -> set[str]:
@@ -1825,6 +1828,7 @@ class NonprofitFilingsAdapter(SourceAdapter):
             "officers.list",
             "contractors.list",
             "grants.list",
+            GRANT_SEARCH,
             "affiliates.list",
             "facilities.list",
             "organizations.get",
@@ -1877,6 +1881,7 @@ class NonprofitFilingsAdapter(SourceAdapter):
                     ),
                     input_model=GrantList,
                 ),
+                GrantTable.descriptor,
                 CapabilityDescriptor(
                     id="affiliates.list",
                     summary=(
@@ -1909,6 +1914,8 @@ class NonprofitFilingsAdapter(SourceAdapter):
     ) -> AdapterResult:
         if capability_id == "filings.search":
             return await self._search(cast(FilingSearch, options))
+        if capability_id == GRANT_SEARCH:
+            return await self._grants.search(cast(GrantSearch, options))
         key = capability_id.partition(".")[0]
         found = await self._choose(cast(_Which, options), key == "grants")
         if isinstance(found, str):

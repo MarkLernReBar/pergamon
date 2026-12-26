@@ -1,7 +1,8 @@
-"""Public job boards on SuccessFactors, Teamtailor, JazzHR, CareerPlug and Paycom.
+"""Public job boards on SuccessFactors, Teamtailor, JazzHR, CareerPlug, Paycom and Avature.
 
-SuccessFactors stands behind the own careers address of many large manufacturers. The others serve
-contractors, franchises, agencies and small plants. Each shows its ads to every visitor.
+SuccessFactors and Avature stand behind the own careers address of many large companies. The
+others serve contractors, franchises, agencies and small plants. Each shows its ads to every
+visitor.
 """
 
 from __future__ import annotations
@@ -11,13 +12,14 @@ import re
 from datetime import datetime
 from html import unescape
 from time import monotonic
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import quote, urljoin, urlsplit
 from xml.etree.ElementTree import Element
 
 from bs4 import BeautifulSoup, Tag
 from defusedxml import ElementTree
 from pydantic import JsonValue
 
+from pergamon.contracts import Page
 from pergamon.errors import ResourceNotFound, UpstreamError
 from pergamon.http import HttpGateway, HttpResult, ensure_success
 from pergamon.providers.hosted_boards import (
@@ -32,6 +34,7 @@ from pergamon.providers.hosted_boards import (
 from pergamon.providers.utils import as_list, as_object
 
 _HOST = r"[a-z0-9-]+(?:\.[a-z0-9-]+)+"
+_AVATURE_AD = re.compile(r"/JobDetail(?:/(?:[^/?#]+/)?|\?jobId=)(\d+)(?:[?#]|$)")
 
 
 def _feed(page: HttpResult, name: str) -> list[Element]:
@@ -506,6 +509,105 @@ class PaycomBoard(HostedBoard):
         return _reply([job], page)
 
 
+class AvatureBoard(HostedBoard):
+    """A careers portal on Avature, at its own address or at the company's.
+
+    Each company sets how many ads a page of the list holds and whether it shows their count. The
+    feed of a search holds the twenty ads that come first, whatever number is asked for.
+    """
+
+    name = "Avature"
+    account_form = "the host and portal in its address, such as acme.avature.net/careers"
+    account = re.compile(rf"({_HOST})/([\w-]+)", re.I)
+    page_size = 1  # A page can hold any number of ads. The rest is found by searching.
+    searches = True
+
+    async def _get(self, account: str, path: str) -> HttpResult:
+        found = self.match(account)
+        host = found[1].lower()
+        page = await self._http.get(f"https://{host}/{found[2]}/{path}", allowed_hosts=(host,))
+        # An ad that has closed and a portal that does not exist lead to a page that says so.
+        if page.status_code == 404 or urlsplit(page.url).path.endswith("/Error"):
+            raise ResourceNotFound(f"Avature has no {path.split('?')[0]} at {host}/{found[2]}")
+        ensure_success(page, provider="Avature")
+        return page
+
+    async def jobs(self, account: str, *, words: str = "", offset: int = 0) -> Jobs:
+        jobs = []
+        if words:
+            plain = " ".join(re.findall(r"[\w.+#-]+", words))
+            page = await self._get(account, f"SearchJobs/{quote(plain)}/feed/")
+            for item in _feed(page, "Avature"):
+                url = (item.findtext("link") or "").strip()
+                place = re.sub(r"\s*- \d+$", "", _text(item.findtext("description")))
+                jobs.append(
+                    _job(
+                        "avature",
+                        urlsplit(url).path.rsplit("/", 1)[-1],
+                        _text(unescape(item.findtext("title") or "")),
+                        url,
+                        place=_text(unescape(place)),
+                        posted=_day(item.findtext("pubDate")),
+                    )
+                )
+            return _reply(jobs, page, len(jobs))
+        page = await self._get(account, f"SearchJobs/?jobOffset={offset}")
+        soup = BeautifulSoup(page.text, "html.parser")
+        rows: dict[str, tuple[str, str, str]] = {}
+        for link in soup.find_all("a", href=_AVATURE_AD):
+            url = urljoin(page.url, str(link["href"]))
+            number = _AVATURE_AD.search(url)
+            card = link.find_parent("article") or link
+            heading = card.select_one("[class*=title]")
+            title = _text(link.get_text()) if link.find_parent(re.compile("^h[1-6]$")) else ""
+            title = title or _text(heading.get_text() if heading else link.get_text())
+            spot = card.select_one("[class*=location]")
+            if number and title:
+                rows.setdefault(number[1], (title, url, _text(spot.get_text()) if spot else ""))
+        counted = soup.select_one("[aria-label$=' results'], [aria-label$=' result']")
+        count = re.sub(r"\D", "", str(counted["aria-label"])) if counted else ""
+        if not rows and "avature.portal" not in page.text:
+            raise UpstreamError("The Avature board no longer holds its list of ads")
+        jobs = [
+            _job("avature", number, title, url, place=place)
+            for number, (title, url, place) in rows.items()
+        ]
+        listed, result = _reply(jobs, page, int(count) if count else None)
+        offsets = [
+            int(found[1])
+            for link in soup.find_all("a", href=True)
+            if (found := re.search(r"[?&]jobOffset=(\d+)", str(link["href"])))
+        ]
+        if not count and max(offsets, default=0) > offset:
+            result.page = Page(next_cursor=str(offset + len(jobs)), total=None)
+        return listed, result
+
+    async def job(self, account: str, number: str) -> Jobs:
+        page = await self._get(account, f"JobDetail/{number}")
+        soup = BeautifulSoup(page.text, "html.parser")
+        title = soup.find("meta", property="og:title")
+        text = soup.find("main") or soup.find(class_=re.compile(r"^main\b"))
+        if not isinstance(title, Tag) or not isinstance(text, Tag):
+            raise UpstreamError("An Avature ad could not be read")
+        said = {}
+        for label in text.select(".article__content__view__field__label"):
+            value = label.find_next_sibling(class_="article__content__view__field__value")
+            if value is not None:
+                said[_text(label.get_text()).casefold().rstrip(":")] = _text(value.get_text(" "))
+        for part in text.select("aside, script, style, form, .share, .article--actions"):
+            part.decompose()
+        job = _job(
+            "avature",
+            number,
+            _text(unescape(str(title.get("content") or ""))),
+            page.url,
+            company=said.get("company"),
+            place=said.get("location") or said.get("location(s)") or said.get("locations"),
+            description=str(text),
+        )
+        return _reply([job], page)
+
+
 BOARDS: dict[str, type[HostedBoard]] = {
     **HOSTED,
     "successfactors": SuccessFactorsBoard,
@@ -513,13 +615,27 @@ BOARDS: dict[str, type[HostedBoard]] = {
     "jazzhr": JazzBoard,
     "careerplug": CareerPlugBoard,
     "paycom": PaycomBoard,
+    "avature": AvatureBoard,
 }
 _SHARED = frozenset("www app api go help support career-site jobs apply info blog".split())
+_LANGUAGE = re.compile(r"[a-z]{2}(?:_[A-Z]{2})?")
+# Companies also keep forms on Avature, for events or for people to stay in touch. None lists ads.
+_SIGN_UP = re.compile(
+    r"/[\w-]*(?:event|communit|subscri|survey|referral|registr|alumni|onboard|talentnetwork)", re.I
+)
+_PORTAL = re.compile(r"avature\.portal\.urlPath\"\s+content=\"([\w-]+)\"")
 _ENDINGS = {
     ".teamtailor.com": "teamtailor",
     ".applytojob.com": "jazzhr",
     ".careerplug.com": "careerplug",
 }
+
+
+def avature_account(address: str) -> str:
+    """Host and portal of a pasted address, which can stand at the company's own host."""
+    parts = urlsplit(address if "://" in address else f"https://{address}")
+    path = [part for part in parts.path.split("/") if part and not _LANGUAGE.fullmatch(part)]
+    return "/".join(((parts.hostname or "").lower(), *path[:1]))
 
 
 def board_address(
@@ -535,6 +651,11 @@ def board_address(
         codes = [*path, *query.get("clientkey", [])]
         code = next((part for part in codes if PaycomBoard.account.fullmatch(part)), None)
         return ("paycom", code.upper()) if code else None
+    if host.endswith(".avature.net"):
+        account = avature_account("/".join((host, *path)))
+        if not AvatureBoard.account.fullmatch(account) or _SIGN_UP.search(account):
+            return None
+        return "avature", account
     return hosted_address(host, path, query)
 
 
@@ -543,4 +664,7 @@ def board_behind(text: str, host: str) -> tuple[str, str] | None:
     # Each careers site of SuccessFactors loads its style and its scripts from these places.
     if "rmkcdn.successfactors.com" in text or re.search(r"/platform/(?:js|css)/j2w/", text):
         return "successfactors", host
+    # A portal of Avature describes itself to its own scripts.
+    if "avature.portal.id" in text and (portal := _PORTAL.search(text)):
+        return "avature", f"{host}/{portal[1]}"
     return None

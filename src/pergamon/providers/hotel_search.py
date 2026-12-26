@@ -28,6 +28,7 @@ FLORIDA = "Florida lodging licence"
 # States with a public file that gives the rooms of every licensed hotel.
 ROOM_REGISTERS = {"FL": FLORIDA}
 TEXAS = "Texas hotel tax permit"
+MAP = "OpenStreetMap"
 # States with a public file that names the company behind every hotel.
 OWNER_REGISTERS = {"FL": FLORIDA, "TX": TEXAS}
 
@@ -265,7 +266,11 @@ def join(listings: Iterable[Listing]) -> list[list[Listing]]:
     chains: list[list[Listing]] = []
     nearby: defaultdict[str, list[list[Listing]]] = defaultdict(list)
     licences = []
+    mapped = []
     for listing in listings:
+        if listing.source == MAP:
+            mapped.append(listing)
+            continue
         if listing.registered:
             licences.append(listing)
             continue
@@ -283,6 +288,14 @@ def join(listings: Iterable[Listing]) -> list[list[Listing]]:
         chosen = named if len(named) == 1 else fits
         if len(chosen) == 1:
             chosen[0].append(listing)
+        else:
+            chains.append([listing])
+    for listing in mapped:
+        same = [group for group in chains if any(_same_hotel(one, listing) for one in group)]
+        if same:
+            # The map can hold every building of one hotel.
+            if all(one.source != MAP for one in same[0]):
+                same[0].append(listing)
         else:
             chains.append([listing])
     return chains
@@ -382,7 +395,7 @@ def name_brands(listings: Iterable[Listing]) -> None:
     known: dict[tuple[str, ...], tuple[str, str]] = {}
     licences = []
     for one in listings:
-        if one.registered:
+        if one.registered or one.source == MAP:
             licences.append(one)
         elif one.brand:
             known.setdefault(_start(one.brand), (one.brand, one.chain))
@@ -392,9 +405,8 @@ def name_brands(listings: Iterable[Listing]) -> None:
             found = known.get(start[:size])
             if found and len("".join(start[:size])) > 2:
                 one.brand, one.chain = found
-                one.brand_from = (
-                    f"the hotel's name on its {'licence' if one.licence else 'tax permit'}"
-                )
+                paper = "its licence" if one.licence else "its tax permit" if one.permit else MAP
+                one.brand_from = f"the hotel's name on {paper}"
                 break
 
 
@@ -413,6 +425,16 @@ def wanted_brands(asked: str | None, known: set[str]) -> frozenset[str]:
     if not fits:
         raise InvalidOptions(f"No hotel here has the brand {asked}. Brands: {sorted(known)}")
     return frozenset(fits)
+
+
+def chains_asked(listings: Iterable[Listing], asked: HotelSearch) -> set[str]:
+    """The chains whose brand is asked for or stands in the name. Hampton Inn is Hilton."""
+    known = {one.brand: one.chain for one in listings if one.brand and one.chain}
+    if asked.brand:
+        return {known[brand] for brand in wanted_brands(asked.brand, set(known))}
+    name = words(asked.name or "")
+    held = {brand: words(brand) for brand in known}
+    return {chain for brand, chain in known.items() if held[brand] and held[brand] <= name}
 
 
 def find(listings: Iterable[Listing], asked: HotelSearch) -> tuple[list[dict[str, JsonValue]], int]:

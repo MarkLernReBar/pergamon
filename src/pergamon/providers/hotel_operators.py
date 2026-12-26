@@ -5,13 +5,15 @@ email for most hotels, and All the Places reads their hotel lists about once a w
 writes from an operator's own domain shows who runs it. Webmail and brand addresses show nothing
 and are counted apart. So every count here is a floor.
 
-A crawl often stops early and is fine a week later, so the best of the last eight runs is read.
-Only the domain of an email is kept.
+A crawl often stops early and is fine a week later, so the best of the last eight runs is read. Some
+crawlers have lost whole states for months. Then the last good crawl fills those states, and each
+hotel says which crawl it comes from. Only the domain of an email is kept.
 
 One hotel can also be looked up by name. That search reads the lists of the other chains too, and
 two state registers. Florida's lodging licences give the rooms and holder of every hotel. The hotel
 tax permits of Texas give the company behind every hotel. See ``hotel_search``. New hotels come from
-the building permits of large cities. See ``hotel_permits``.
+the building permits of large cities. See ``hotel_permits``. Where a chain's list has holes,
+OpenStreetMap is asked about the one hotel or city. See ``hotel_gaps``.
 """
 
 from __future__ import annotations
@@ -23,8 +25,8 @@ import math
 import re
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Sequence
-from dataclasses import dataclass
-from datetime import UTC, datetime
+from dataclasses import dataclass, replace
+from datetime import UTC, date, datetime, timedelta
 from functools import lru_cache
 from typing import Any, Literal, cast
 
@@ -37,27 +39,43 @@ from pergamon.errors import InvalidOptions, UpstreamError
 from pergamon.http import HttpGateway, HttpResult, ensure_success
 from pergamon.primitives import Observation, Organization, Place, Primitive
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.bulk_files import Memory, free_memory
+from pergamon.providers.bulk_files import DiskCache, Memory, free_memory
 from pergamon.providers.florida_lodging import HOST as _FLORIDA_HOST
 from pergamon.providers.florida_lodging import HOTELS, read_florida_lodging
 from pergamon.providers.florida_lodging import PUBLISHER as _FLORIDA_PUBLISHER
+from pergamon.providers.hotel_gaps import (
+    MAP_HOST,
+    MAP_LICENSE,
+    OpenStreetMap,
+    capped_states,
+    gap_notes,
+    gaps,
+)
 from pergamon.providers.hotel_permits import PlannedHotels, planned
 from pergamon.providers.hotel_search import (
+    MAP,
     OWNER_REGISTERS,
     ROOM_REGISTERS,
     HotelSearch,
     Listing,
+    chains_asked,
     find,
     florida_listing,
     phone_digits,
     texas_listing,
     words,
 )
-from pergamon.providers.store_locations import _choose
+from pergamon.providers.store_locations import (
+    _BACK_DAYS,
+    _DISK_DAYS,
+    _agree,
+    _choose,
+    _crawler_counts,
+)
 from pergamon.providers.texas_hotels import LICENSE as _TEXAS_LICENSE
 from pergamon.providers.texas_hotels import PAGE as _TEXAS_PAGE
 from pergamon.providers.texas_hotels import PUBLISHER as _TEXAS_PUBLISHER
-from pergamon.providers.texas_hotels import may_be_a_person, texas_hotels
+from pergamon.providers.texas_hotels import HotelPermits, may_be_a_person, texas_hotels
 
 _LIST_HOST = "data.alltheplaces.xyz"
 _FILE_HOST = "alltheplaces-data.openaddresses.io"
@@ -67,7 +85,8 @@ _RUNS = f"https://{_FILE_HOST}/runs"
 _PROVIDER = "All the Places"
 _RECENT_RUNS = 8
 _MAX_FILE_BYTES = 40_000_000
-_TAIL_BYTES = 64
+_LOST = 1.1  # An older list this many times as long shows that a newer one lost hotels.
+_FILES_AT_ONCE = 3  # Each is up to 13 MB, and what is read from it more.
 _SAMPLE_BYTES = 1_000_000
 _SAMPLE_HOTELS = 20
 _MOST_CANDIDATES = 20
@@ -318,6 +337,7 @@ class _Hotel:
     longitude: float | None
     kind: Kind
     domain: str
+    run: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -329,10 +349,20 @@ class _Crawl:
     read_at: str | None = None
     whole: bool = False
     emails: bool = False
+    # An older crawl that filled the states this one lost, and how many hotels came from it.
+    older_run: str = ""
+    older_hotels: int = 0
+    # US states where the list stops at the same round number of hotels.
+    capped: frozenset[str] = frozenset()
 
     @property
     def url(self) -> str:
         return _file_url(self.run, _CRAWLERS[self.chain])
+
+    @property
+    def urls(self) -> list[str]:
+        runs = [run for run in (self.run, self.older_run) if run]
+        return [_file_url(run, _CRAWLERS[self.chain]) for run in runs]
 
 
 @dataclass(frozen=True, slots=True)
@@ -380,7 +410,7 @@ def _rooms(value: Any) -> int | None:
     return int(text) if text.isascii() and text.isdigit() and int(text) else None
 
 
-def _hotel(feature: dict[str, Any], chain: str) -> _Hotel:
+def _hotel(feature: dict[str, Any], chain: str, run: str) -> _Hotel:
     tags = feature["properties"]
     point = (feature.get("geometry") or {}).get("coordinates") or [None, None]
     known = all(isinstance(number, int | float) for number in point[:2])
@@ -403,6 +433,7 @@ def _hotel(feature: dict[str, Any], chain: str) -> _Hotel:
         longitude=point[0] if known else None,
         kind=kind,
         domain=domain,
+        run=run,
     )
 
 
@@ -423,17 +454,43 @@ def _features(content: bytes, *, cut: bool = False) -> Iterable[dict[str, Any]]:
         yield feature
 
 
-def _read_chain(content: bytes, chain: str, run: str, whole: bool) -> tuple[list[_Hotel], _Crawl]:
+def _read_chain(content: bytes, chain: str, run: str) -> tuple[list[_Hotel], _Crawl]:
+    whole = content.rstrip().endswith(b"]}")
     hotels = {}
     for feature in _features(content, cut=not whole):
-        hotel = _hotel(feature, chain)
+        hotel = _hotel(feature, chain, run)
         hotels[hotel.id] = hotel
     if not hotels or not any(hotel.country for hotel in hotels.values()):
         raise UpstreamError(f"{_PROVIDER} sent no readable hotels for {chain}")
     time = re.search(rb'"spider:collection_time": ?"([^"]+)"', content[:2_000])
     emails = any(hotel.kind != "none" for hotel in hotels.values())
     read_at = time[1].decode() if time else None
-    return list(hotels.values()), _Crawl(chain, run, read_at, whole, emails)
+    capped = capped_states(hotel.state for hotel in hotels.values() if hotel.country == "US")
+    return list(hotels.values()), _Crawl(chain, run, read_at, whole, emails, capped=capped)
+
+
+def _filled(new: list[_Hotel], old: Sequence[_Hotel], lost: float) -> list[_Hotel]:
+    """The new list, with the hotels of an older one in the states where the new one lost many.
+
+    The older one must have at least ``lost`` times as many there.
+    """
+
+    def place(hotel: _Hotel) -> tuple[str, str]:
+        return hotel.country, hotel.state
+
+    now, before = Counter(map(place, new)), Counter(map(place, old))
+    ids = {hotel.id for hotel in new}
+    doors = {(hotel.street, hotel.zip) for hotel in new if hotel.street}
+    return [
+        *new,
+        *(
+            hotel
+            for hotel in old
+            if before[place(hotel)] > lost * now[place(hotel)]
+            and hotel.id not in ids
+            and (hotel.street, hotel.zip) not in doors
+        ),
+    ]
 
 
 def _core(name: str) -> str:
@@ -504,7 +561,7 @@ def _operator(domain: str, hotels: Sequence[_Hotel]) -> dict[str, JsonValue]:
     }
 
 
-def _hotel_row(hotel: _Hotel, run: str) -> dict[str, JsonValue]:
+def _hotel_row(hotel: _Hotel) -> dict[str, JsonValue]:
     return {
         "name": hotel.name,
         "brand": hotel.brand,
@@ -520,7 +577,7 @@ def _hotel_row(hotel: _Hotel, run: str) -> dict[str, JsonValue]:
         "website": hotel.website,
         "latitude": hotel.latitude,
         "longitude": hotel.longitude,
-        "crawl_date": run[:10],
+        "crawl_date": hotel.run[:10],
         "id": hotel.id,
     }
 
@@ -558,15 +615,31 @@ def _in_place(hotels: Iterable[_Hotel], asked: _Where) -> list[_Hotel]:
     ]
 
 
+async def _nothing() -> None:
+    return None
+
+
+def _older_note(crawl: _Crawl) -> str:
+    return (
+        f"The {crawl.chain} crawl of {crawl.run[:10]} lost hotels, so {crawl.older_hotels:,} come "
+        f"from the crawl of {crawl.older_run[:10]}. Some of them may have closed or left the chain."
+    )
+
+
 class HotelOperatorsAdapter(SourceAdapter):
     provider_id = "hotel-operators"
     # The open data portals of Texas and the five cities are providers of their own.
-    discovery_hosts = (*_HOSTS, _FLORIDA_HOST)
+    discovery_hosts = (*_HOSTS, _FLORIDA_HOST, MAP_HOST)
 
-    def __init__(self, http: HttpGateway, token: str | None = None) -> None:
+    def __init__(
+        self, http: HttpGateway, token: str | None = None, disk: DiskCache | None = None
+    ) -> None:
         super().__init__()
         self._http = http
         self._token = token
+        self._disk = disk or DiskCache(None, "all-the-places", _DISK_DAYS)
+        self._map = OpenStreetMap(http)
+        self._turn = asyncio.Semaphore(_FILES_AT_ONCE)
         self._memory = Memory(_TTL_SECONDS)
 
     def describe(self) -> ProviderDescriptor:
@@ -664,57 +737,112 @@ class HotelOperatorsAdapter(SourceAdapter):
         ensure_success(result, provider=_PROVIDER)
         return result if result.content else None
 
+    async def _run_file(self, url: str) -> bytes | None:
+        """A file of one run. It never changes, so a copy on disk is as good."""
+        if (held := await asyncio.to_thread(self._disk.read, url)) is not None:
+            return held
+        result = await self._get(url)
+        if result is None:
+            return None
+        await asyncio.to_thread(self._disk.write, url, result.content)
+        return result.content
+
     async def _runs(self) -> tuple[str, ...]:
-        """The newest runs first. The list is not in order."""
+        """The runs of half a year, the newest first. The list is not in order."""
         result = await self._get(_HISTORY)
         rows = result.json() if result else None
-        runs = {
-            str(row.get("run_id"))
-            for row in (rows if isinstance(rows, list) else [])
-            if isinstance(row, dict) and re.fullmatch(r"[\d-]{19}", str(row.get("run_id")))
-        }
+        runs = sorted(
+            {
+                str(row.get("run_id"))
+                for row in (rows if isinstance(rows, list) else [])
+                if isinstance(row, dict) and re.fullmatch(r"[\d-]{19}", str(row.get("run_id")))
+            },
+            reverse=True,
+        )
         if not runs:
             raise UpstreamError(f"{_PROVIDER} sent no readable list of runs")
-        return tuple(sorted(runs, reverse=True)[:_RECENT_RUNS])
+        first = (date.fromisoformat(runs[0][:10]) - timedelta(days=_BACK_DAYS)).isoformat()
+        return tuple(run for run in runs if run[:10] >= first)
 
-    async def _size(self, run: str, crawler: str) -> tuple[int, bool]:
-        """How large a file is and whether it has its closing bracket."""
-        result = await self._get(_file_url(run, crawler), f"-{_TAIL_BYTES}")
-        if result is None:
-            return 0, False
-        total = result.header("content-range") or ""
-        size = int(total.rpartition("/")[2]) if re.search(r"/\d+$", total) else len(result.content)
-        return size, result.content.rstrip().endswith(b"]}")
+    async def _series(self) -> dict[str, dict[str, int]]:
+        """How many hotels each crawler found, by run from the newest to the oldest.
 
-    async def _chain(self, chain: str, runs: Sequence[str]) -> tuple[list[_Hotel], _Crawl]:
-        """The newest whole file. One that is far smaller than usual was cut short."""
-        crawler = _CRAWLERS[chain]
-        found = await asyncio.gather(*(self._size(run, crawler) for run in runs))
-        sizes = [size if whole else 0 for size, whole in found]
-        at = _choose(sizes)
-        at = _choose([size for size, _ in found]) if at is None else at
-        if at is None:
-            return [], _Crawl(chain)
-        result = await self._get(_file_url(runs[at], crawler))
-        if result is None:
-            raise UpstreamError(f"{_PROVIDER} removed the {chain} file during the read. Try again")
-        return await asyncio.to_thread(
-            _read_chain, result.content, chain, runs[at], bool(sizes[at])
+        One small file has the counts of all crawlers, so no hotel file is opened to compare them.
+        """
+
+        async def counts(run: str) -> dict[str, int]:
+            content = await self._run_file(f"{_RUNS}/{run}/stats/_results.json")
+            found = _crawler_counts(content) if content else {}
+            return {name: found.get(name, 0) for name in _CRAWLERS.values()}
+
+        async def build() -> dict[str, dict[str, int]]:
+            runs = await self._runs()
+            series = dict(zip(runs, await asyncio.gather(*map(counts, runs)), strict=True))
+            if not any(any(found.values()) for found in series.values()):
+                raise UpstreamError(f"{_PROVIDER} sent no readable counts of its hotel files")
+            return series
+
+        return await self._memory.remember("series", build)
+
+    async def _best(self, chain: str, counts: dict[str, int]) -> tuple[list[_Hotel], _Crawl] | None:
+        """The newest whole file of some runs. One that is far smaller than usual was cut short."""
+        left, short = dict(counts), None
+        while (at := _choose(list(left.values()))) is not None:
+            run = list(left)[at]
+            content = await self._run_file(_file_url(run, _CRAWLERS[chain]))
+            if content is None:
+                left[run] = 0
+                continue
+            read = await asyncio.to_thread(_read_chain, content, chain, run)
+            if read[1].whole:
+                return read
+            short, left[run] = short or read, 0
+        return short
+
+    async def _chain(
+        self, chain: str, series: dict[str, dict[str, int]]
+    ) -> tuple[list[_Hotel], _Crawl]:
+        counts = {run: found[_CRAWLERS[chain]] for run, found in series.items()}
+        recent = dict(list(counts.items())[:_RECENT_RUNS])
+        async with self._turn:
+            read = await self._best(chain, recent)
+            # A crawler that failed for weeks can have a longer list from before.
+            before = list(counts.values())[_RECENT_RUNS:]
+            back = _choose(before)
+            usual = list(counts)[_RECENT_RUNS + back] if back is not None else ""
+            if not usual or (read and counts[usual] <= _LOST * counts[read[1].run]):
+                return read or ([], _Crawl(chain))
+            older = await self._best(chain, {usual: counts[usual]})
+        if older is None or read is None:
+            return older or read or ([], _Crawl(chain))
+        (new, crawl), (old, _) = read, older
+        # Crawls that agree show a chain that shrank, unless most of a state is gone.
+        agreed = sum(_agree(counts[crawl.run], count) for count in recent.values()) >= 3
+        hotels = _filled(new, old, 2 if agreed else _LOST)
+        added = len(hotels) - len(new)
+        if not added:
+            return new, crawl
+        return hotels, replace(
+            crawl,
+            older_run=usual,
+            older_hotels=added,
+            capped=crawl.capped | older[1].capped,
         )
+
+    async def _lists(self, chains: Iterable[str]) -> list[tuple[list[_Hotel], _Crawl]]:
+        series = await self._series()
+        return await asyncio.gather(*(self._chain(chain, series) for chain in chains))
 
     async def _hotels(self) -> _Data:
         async def build() -> _Data:
-            runs = await self._runs()
-            hotels: list[_Hotel] = []
-            crawls = []
-            for chain in _CHAINS:  # One after another, so only one file is held at a time.
-                read, crawl = await self._chain(chain, runs)
-                hotels += read
-                crawls.append(crawl)
+            read = await self._lists(_CHAINS)
             free_memory()
-            if not any(crawl.emails for crawl in crawls):
+            if not any(crawl.emails for _, crawl in read):
                 raise UpstreamError(f"{_PROVIDER} no longer sends hotel emails that can be read")
-            return _Data(tuple(hotels), tuple(crawls))
+            return _Data(
+                tuple(hotel for hotels, _ in read for hotel in hotels),
+                tuple(crawl for _, crawl in read),
+            )
 
         return await self._memory.remember("hotels", build)
 
@@ -763,8 +891,8 @@ class HotelOperatorsAdapter(SourceAdapter):
         for crawl in data.crawls:
             if not crawl.run:
                 notes.append(
-                    f"No crawl of {crawl.chain} in the last {_RECENT_RUNS} runs has a file, so "
-                    "its hotels are missing."
+                    f"No crawl of {crawl.chain} in the last {_BACK_DAYS} days has a file, so its "
+                    "hotels are missing."
                 )
             elif not crawl.emails:
                 notes.append(
@@ -776,6 +904,8 @@ class HotelOperatorsAdapter(SourceAdapter):
                     f"The {crawl.chain} file of {crawl.run[:10]} stops early, so hotels are "
                     "missing."
                 )
+            if crawl.older_hotels:
+                notes.append(_older_note(crawl))
         return notes
 
     def _result(
@@ -794,7 +924,7 @@ class HotelOperatorsAdapter(SourceAdapter):
                 "chains_without_hotel_emails": list(_SILENT),
                 "notes": [*self._gaps(data, asked.country, asked.state), *notes],
             },
-            source_urls=[*(crawl.url for crawl in data.crawls if crawl.run), _HISTORY],
+            source_urls=[*(url for crawl in data.crawls for url in crawl.urls), _HISTORY],
             page=page,
             primitives=primitives,
             cache_ttl_seconds=_TTL_SECONDS,
@@ -950,8 +1080,7 @@ class HotelOperatorsAdapter(SourceAdapter):
                 "are shown. Use the web address of the operator.",
             )
         end = asked.offset + len(shown)
-        runs = {crawl.chain: crawl.run for crawl in data.crawls}
-        places: list[Primitive] = [self._place(hotel, runs[hotel.chain]) for hotel in shown]
+        places: list[Primitive] = [self._place(hotel) for hotel in shown]
         return self._result(
             data,
             asked,
@@ -963,7 +1092,7 @@ class HotelOperatorsAdapter(SourceAdapter):
                     for d in others[:_MOST_CANDIDATES]
                 ],
                 "hotels_found": len(listed),
-                "hotels": [_hotel_row(hotel, runs[hotel.chain]) for hotel in shown],
+                "hotels": [_hotel_row(hotel) for hotel in shown],
             },
             notes,
             [*(self._organization(row, data) for row in operators), *places],
@@ -992,72 +1121,87 @@ class HotelOperatorsAdapter(SourceAdapter):
         """The chains that publish no email. Their lists still give name, brand and address."""
 
         async def build() -> _Data:
-            runs = await self._runs()
-            hotels: list[_Hotel] = []
-            crawls = []
-            for chain in _SILENT:
+            series = await self._series()
+
+            async def one(chain: str) -> tuple[list[_Hotel], _Crawl]:
                 try:
-                    read, crawl = await self._chain(chain, runs)
+                    return await self._chain(chain, series)
                 except UpstreamError:
-                    read, crawl = [], _Crawl(chain)
-                hotels += (hotel for hotel in read if hotel.country == "US")
-                crawls.append(crawl)
+                    return [], _Crawl(chain)
+
+            read = await asyncio.gather(*map(one, _SILENT))
             free_memory()
-            return _Data(tuple(hotels), tuple(crawls))
+            return _Data(
+                tuple(hotel for hotels, _ in read for hotel in hotels if hotel.country == "US"),
+                tuple(crawl for _, crawl in read),
+            )
 
         return await self._memory.remember("quiet", build)
 
     async def _find(self, asked: HotelSearch) -> AdapterResult:
-        data = await self._hotels()
         # The other chains give no rooms and no owner, so only a register can add those.
         licensed = asked.state is None or asked.state in ROOM_REGISTERS
         taxed = asked.state in (None, "TX")
-        quiet = None
-        if licensed or taxed or not (asked.min_rooms or asked.max_rooms or asked.owner):
-            quiet = await self._quiet()
+        all_chains = licensed or taxed or not (asked.min_rooms or asked.max_rooms or asked.owner)
+        texas = texas_hotels(self._http)
+
+        async def permit_file() -> HotelPermits | UpstreamError | None:
+            try:
+                return await texas.permits(self._http, self._token, self._disk) if taxed else None
+            except UpstreamError as error:
+                return error
+
+        data, quiet, register, permits = await asyncio.gather(
+            self._hotels(),
+            self._quiet() if all_chains else _nothing(),
+            read_florida_lodging(self._http) if licensed else _nothing(),
+            permit_file(),
+        )
         parts = [part for part in (data, quiet) if part]
-        listings = []
-        for part in parts:
-            urls = {crawl.chain: (crawl.url, crawl.run[:10]) for crawl in part.crawls if crawl.run}
-            listings += [
-                Listing(
-                    source=f"{hotel.chain} hotel list read by {_PROVIDER}",
-                    source_url=urls[hotel.chain][0],
-                    as_of=urls[hotel.chain][1],
-                    name=hotel.name,
-                    street=hotel.street or "",
-                    city=hotel.city or "",
-                    state=hotel.state,
-                    zip=hotel.zip or "",
-                    phone=phone_digits(hotel.phone or ""),
-                    rooms=hotel.rooms,
-                    brand=hotel.brand if hotel.brand != "not stated" else "",
-                    chain=hotel.chain,
-                    operator_domain=hotel.domain if hotel.kind == "operator" else "",
-                    website=hotel.website or "",
-                )
-                for hotel in part.hotels
-                if hotel.country == "US"
-            ]
-        notes = []
-        if licensed:
-            register = await read_florida_lodging(self._http)
+        listings = [
+            Listing(
+                source=f"{hotel.chain} hotel list read by {_PROVIDER}",
+                source_url=_file_url(hotel.run, _CRAWLERS[hotel.chain]),
+                as_of=hotel.run[:10],
+                name=hotel.name,
+                street=hotel.street or "",
+                city=hotel.city or "",
+                state=hotel.state,
+                zip=hotel.zip or "",
+                phone=phone_digits(hotel.phone or ""),
+                rooms=hotel.rooms,
+                brand=hotel.brand if hotel.brand != "not stated" else "",
+                chain=hotel.chain,
+                operator_domain=hotel.domain if hotel.kind == "operator" else "",
+                website=hotel.website or "",
+            )
+            for part in parts
+            for hotel in part.hotels
+            if hotel.country == "US"
+        ]
+        notes: list[str] = []
+        chains = chains_asked(listings, asked)
+        holes = [
+            gap
+            for gap in gaps(
+                ((one.chain, one.brand, one.state) for one in listings),
+                {crawl.chain: crawl.capped for part in parts for crawl in part.crawls},
+            )
+            if (not chains or gap.chain in chains)
+            and (not asked.state or gap.state in (asked.state, ""))
+        ]
+        if register:
             listings += [
                 florida_listing(lodging, register.updated)
                 for lodging in register.licenses
                 if lodging.rank in HOTELS
             ]
-        texas = texas_hotels(self._http)
         private = 0
-        if taxed:
-            try:
-                permits = await texas.permits(self._http, self._token)
-            except UpstreamError:
-                if asked.state:
-                    raise
-                taxed = False
-                notes.append("The hotel tax permits of Texas could not be read now.")
-        if taxed:
+        if isinstance(permits, UpstreamError):
+            if asked.state:
+                raise permits
+            notes.append("The hotel tax permits of Texas could not be read now.")
+        elif permits:
             private = permits.private
             owned: dict[str, tuple[str, str]] = {}
             try:
@@ -1072,13 +1216,23 @@ class HotelOperatorsAdapter(SourceAdapter):
                 one.holder, one.holder_place = owned.get(permit.taxpayer, ("", ""))
                 listings.append(one)
         found, without = find(listings, asked)
+        mapped = False
+        # The map answers for one city and not for a whole state.
+        if quiet and (asked.city or asked.zip_code) and not asked.owner and (holes or not found):
+            try:
+                found, without = find([*listings, *await self._map.hotels(asked)], asked)
+                mapped = any(
+                    source["source"] == MAP for one in found for source in cast(Any, one["sources"])
+                )
+            except UpstreamError:
+                notes.append("OpenStreetMap, the second source for such hotels, did not answer.")
         shown = found[asked.offset : asked.offset + asked.limit]
         try:
             await self._name_owners(shown)
         except UpstreamError:
             notes.append(
-                "Texas did not give the names of the taxpayers now, so licence_holder is empty for "
-                "some hotels there."
+                "Texas did not give the names of the taxpayers in time, so licence_holder is empty "
+                "for some hotels there. The same search often has them a minute later."
             )
         # A permit can carry the name of a private host. With no company behind it, none is shown.
         named = [
@@ -1116,6 +1270,15 @@ class HotelOperatorsAdapter(SourceAdapter):
                 "of the name with its city. For a hotel outside the lists, read its own website "
                 "with company-site:claims.read."
             )
+        elif mapped:
+            notes.append(
+                "Some hotels come from OpenStreetMap, which volunteers write. It has no date for a "
+                "hotel, so check that the hotel is open and still has this brand."
+            )
+        if quiet:
+            notes += gap_notes(holes, asked.state)
+        older = [c for part in parts for c in part.crawls if c.older_hotels]
+        notes += [_older_note(crawl) for crawl in older if not chains or crawl.chain in chains]
         notes.append(rooms_note)
         if without:
             notes.append(
@@ -1135,7 +1298,7 @@ class HotelOperatorsAdapter(SourceAdapter):
             "the Texas hotel tax. It is the owner, a tenant or the operator, and often a company "
             "set up for one hotel.",
         ]
-        if taxed:
+        if permits and not isinstance(permits, UpstreamError):
             notes.append(
                 "In Texas licence_holder is null when the taxpayer is not an active company in the "
                 "state's franchise tax list. permit_starts is the day this company began to file. "
@@ -1153,12 +1316,13 @@ class HotelOperatorsAdapter(SourceAdapter):
             notes.append(f"No recent list could be read for {', '.join(missing)}.")
         end = min(asked.offset + asked.limit, len(found))
         used = {str(source["url"]) for one in shown for source in cast(Any, one["sources"])}
-        everything = [crawl.url for part in parts for crawl in part.crawls if crawl.run]
+        everything = [url for part in parts for crawl in part.crawls for url in crawl.urls]
         return AdapterResult(
             data={
                 "hotels": cast("list[JsonValue]", shown),
                 "hotels_found": len(found),
                 "hotels_without_rooms_left_out": without,
+                "chain_lists_with_holes": [gap.row() for gap in holes],
                 "states_with_rooms_of_every_hotel": list(ROOM_REGISTERS),
                 "states_with_the_company_of_every_hotel": list(OWNER_REGISTERS),
                 "notes": cast("list[JsonValue]", notes),
@@ -1168,8 +1332,10 @@ class HotelOperatorsAdapter(SourceAdapter):
             primitives=[self._found(one) for one in shown],
             license=(
                 f"{_LICENSE} Florida lodging licences are a Florida public record. {_TEXAS_LICENSE}"
+                f"{f' {MAP_LICENSE}' if mapped else ''}"
             ),
-            attribution=f"All the Places; {_FLORIDA_PUBLISHER}; {_TEXAS_PUBLISHER}",
+            attribution=f"All the Places; {_FLORIDA_PUBLISHER}; {_TEXAS_PUBLISHER}"
+            + ("; OpenStreetMap contributors" if mapped else ""),
             cache_ttl_seconds=_TTL_SECONDS,
         )
 
@@ -1248,7 +1414,7 @@ class HotelOperatorsAdapter(SourceAdapter):
             attributes=one,
         )
 
-    def _place(self, hotel: _Hotel, run: str) -> Place:
+    def _place(self, hotel: _Hotel) -> Place:
         parts = (hotel.street, hotel.city, hotel.state, hotel.zip, hotel.country)
         return Place(
             id=f"{self.provider_id}:hotel:{hotel.id}",
@@ -1260,13 +1426,13 @@ class HotelOperatorsAdapter(SourceAdapter):
             address=", ".join(part for part in parts if part),
             place_type="hotel",
             url=hotel.website,
-            updated_at=datetime.fromisoformat(f"{run[:10]}T00:00:00+00:00"),
-            attributes=_hotel_row(hotel, run),
+            updated_at=datetime.fromisoformat(f"{hotel.run[:10]}T00:00:00+00:00"),
+            attributes=_hotel_row(hotel),
         )
 
     async def _sample(self, name: str, crawler: str, runs: Sequence[str]) -> dict[str, JsonValue]:
         """Whether a chain gives emails, from the start of its newest file with enough hotels."""
-        for run in runs:
+        for run in runs[:_RECENT_RUNS]:
             result = await self._get(_file_url(run, crawler), f"0-{_SAMPLE_BYTES - 1}")
             if result is None:
                 continue
@@ -1323,7 +1489,7 @@ class HotelOperatorsAdapter(SourceAdapter):
                 "notes": cast("list[JsonValue]", notes),
             },
             source_urls=[
-                *(crawl.url for crawl in data.crawls if crawl.run),
+                *(url for crawl in data.crawls for url in crawl.urls),
                 *samples,
                 _HISTORY,
             ],
@@ -1345,4 +1511,5 @@ class HotelOperatorsAdapter(SourceAdapter):
 
 
 def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]:
-    return [HotelOperatorsAdapter(http, settings.socrata_app_token)]
+    disk = DiskCache(settings.lakehouse_dir, "all-the-places", _DISK_DAYS)
+    return [HotelOperatorsAdapter(http, settings.socrata_app_token, disk)]

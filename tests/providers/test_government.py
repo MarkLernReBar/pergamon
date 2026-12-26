@@ -134,6 +134,20 @@ async def test_openfda_recalls_by_company_state_and_date(settings) -> None:
     assert "meat, poultry and egg" in result.data["note"]
 
 
+async def test_openfda_recalls_come_newest_first_unless_asked(settings) -> None:
+    sorts: list[str | None] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        sorts.append(request.url.params.get("sort"))
+        meta = {"results": {"total": 1}}
+        return httpx.Response(200, json={"meta": meta, "results": [{"recall_number": "F-1"}]})
+
+    await _recalls(settings, handler, category="drug")
+    await _recalls(settings, handler, category="drug", search="reason_for_recall:glass")
+    await _recalls(settings, handler, category="drug", search="glass", order="relevance")
+    assert sorts == ["report_date:desc", "report_date:desc", None]
+
+
 async def test_openfda_recalls_by_kind_of_food(settings) -> None:
     asked: list[str] = []
 

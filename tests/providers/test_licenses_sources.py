@@ -264,7 +264,12 @@ async def test_build_adapters_exposes_shared_capability(settings) -> None:
     assert [adapter.provider_id for adapter in adapters] == ["business-licenses"]
     adapter = adapters[0]
     capability_ids = [capability.id for capability in adapter.descriptor.capabilities]
-    assert capability_ids == ["businesses.search", "contractors.washington", "contractors.permits"]
+    assert capability_ids == [
+        "businesses.search",
+        "contractors.washington",
+        "contractors.permits",
+        "trade_licenses.search",
+    ]
     assert adapter.primitive_capabilities() == set(capability_ids)
     assert adapter.capability("businesses.search").input_model.model_validate(
         {"site": "chicago", "query": "x"}

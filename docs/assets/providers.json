@@ -13758,6 +13758,7 @@
           "min_locations",
           "record_system",
           "setting",
+          "min_setting_share",
           "include_payments",
           "main_specialty_only",
           "limit",
@@ -15035,7 +15036,7 @@
       },
       {
         "id": "software.signatures",
-        "summary": "Which property management, vacation rental, hotel, moving, field service, truck repair, gym, club, pilot school and flooring software can be spotted on a company website, and which cannot?",
+        "summary": "Which property management, vacation rental, hotel, moving, field service, truck repair, gym, club, pilot school, flooring, boat rental and restaurant software and which payment pages can be spotted on a company website, and which cannot?",
         "required": [],
         "optional": [
           "query",
@@ -35688,7 +35689,8 @@
     "discovery_hosts": [
       "data.alltheplaces.xyz",
       "alltheplaces-data.openaddresses.io",
-      "www2.myfloridalicense.com"
+      "www2.myfloridalicense.com",
+      "nominatim.openstreetmap.org"
     ],
     "license": "CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/",
     "credit": "All the Places",
@@ -47231,6 +47233,32 @@
           "sort": "new_homes",
           "limit": 5
         }
+      },
+      {
+        "id": "trade_licenses.search",
+        "summary": "Search state lists of licensed asbestos contractors and licensed pest control or termite firms, with license number, status, expiration date, city and county.",
+        "required": [
+          "trade"
+        ],
+        "optional": [
+          "state",
+          "company",
+          "license_number",
+          "city",
+          "county",
+          "work",
+          "status",
+          "issued_from",
+          "expires_to",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "trade": "pest_control",
+          "state": "FL",
+          "city": "Tampa",
+          "limit": 3
+        }
       }
     ]
   },
@@ -51658,6 +51686,34 @@
         "example": {
           "ein": "363673599",
           "query": "akron",
+          "limit": 5
+        }
+      },
+      {
+        "id": "grants.search",
+        "summary": "Who gave grants to this organization, or which nonprofits in a city or state received grants for a purpose? Search every grant in Form 990 and 990-PF returns by receiver, place, purpose or giver, with the amount and tax year.",
+        "required": [],
+        "optional": [
+          "receiver",
+          "receiver_ein",
+          "state",
+          "city",
+          "zip_code",
+          "purpose",
+          "giver",
+          "giver_ein",
+          "giver_type",
+          "min_amount",
+          "max_amount",
+          "tax_year",
+          "group_by",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "receiver": "museum",
+          "state": "OR",
+          "group_by": "giver",
           "limit": 5
         }
       },
@@ -64994,6 +65050,7 @@
           "reported_from",
           "reported_to",
           "search",
+          "order",
           "limit",
           "skip"
         ],
@@ -84999,11 +85056,11 @@
   },
   {
     "id": "state-company-registers",
-    "name": "State Company Registers (NY, OR, CO, TX, IA)",
+    "name": "State Company Registers (NY, OR, CO, TX, IA, PA)",
     "category": "Business & contacts",
     "website": "https://data.ny.gov/d/n9v6-gdp6",
-    "license": "Colorado marks its tables as public domain. New York and Oregon state no license on their main tables. Oregon marks its list of last month as a US government work. Texas and Iowa state none beside their lists.",
-    "credit": "New York State Department of State, Oregon Secretary of State Corporation Division, Colorado Department of State, Texas Comptroller of Public Accounts, Iowa Secretary of State, Connecticut Secretary of the State",
+    "license": "Colorado marks its tables as public domain. New York and Oregon state no license on their main tables. Oregon marks its list of last month as a US government work. Texas, Iowa and Pennsylvania state none beside their lists.",
+    "credit": "New York State Department of State, Oregon Secretary of State Corporation Division, Colorado Department of State, Texas Comptroller of Public Accounts, Iowa Secretary of State, Pennsylvania Department of State, Connecticut Secretary of the State",
     "operations": [
       {
         "id": "companies.search",

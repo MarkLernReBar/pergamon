@@ -11,16 +11,17 @@ and an earlier permit at the same address tells a sale from a new hotel.
 from __future__ import annotations
 
 import asyncio
+import json
 import re
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import astuple, dataclass
 from datetime import UTC, date, datetime
 from typing import Any
 from weakref import WeakKeyDictionary
 
 from pergamon.errors import InvalidOptions, UpstreamError
 from pergamon.http import HttpGateway, ensure_success
-from pergamon.providers.bulk_files import Memory, free_memory
+from pergamon.providers.bulk_files import DiskCache, Memory, free_memory
 from pergamon.providers.rental_managers import _kind as _name_kind
 
 HOST = "data.texas.gov"
@@ -32,6 +33,8 @@ _TTL_SECONDS = 12 * 3_600
 _MOST_ROWS = 50_000
 _NAMES_AT_ONCE = 200
 _MOST_OWNED = 1_000
+# The list of taxpayers has millions of rows. A first question took up to 80 seconds, later ones 1.
+_NAMES_SECONDS = 15.0
 # Hotels and motels, travellers' accommodation in general, and bed and breakfasts. The other codes
 # are mostly homes, camps and trailer parks.
 _KINDS = {"721110": "hotel or motel", "721000": "lodging", "721191": "bed and breakfast"}
@@ -130,9 +133,27 @@ def parse(rows: list[Any], updated: str) -> HotelPermits:
 class TexasHotels:
     def __init__(self) -> None:
         self._memory = Memory(_TTL_SECONDS)
+        self._names: dict[str, tuple[str, str] | None] = {}
 
-    async def permits(self, http: HttpGateway, token: str | None) -> HotelPermits:
+    async def permits(
+        self, http: HttpGateway, token: str | None, disk: DiskCache | None = None
+    ) -> HotelPermits:
+        """Every open permit. A copy on disk saves the slow read for the rest of the day."""
+        copy = f"{PAGE}#{datetime.now(UTC).date().isoformat()}"
+
         async def build() -> HotelPermits:
+            held = await asyncio.to_thread(disk.read, copy) if disk else None
+            if held is not None:
+                kept, updated, private = json.loads(held)
+                return HotelPermits(tuple(HotelPermit(*one) for one in kept), updated, private)
+            found = await asyncio.to_thread(parse, *await read())
+            if disk:  # Only the checked permits, so no private person's number is kept.
+                content = json.dumps([[*map(astuple, found.permits)], found.updated, found.private])
+                await asyncio.to_thread(disk.write, copy, content.encode())
+            free_memory()
+            return found
+
+        async def read() -> tuple[list[Any], str]:
             rows = await _ask(
                 http,
                 token,
@@ -155,10 +176,7 @@ class TexasHotels:
             stamp = held.get("rowsUpdatedAt") if isinstance(held, dict) else None
             if not isinstance(stamp, int):
                 raise UpstreamError("Texas no longer dates its hotel tax permits")
-            day = datetime.fromtimestamp(stamp, UTC).date().isoformat()
-            found = await asyncio.to_thread(parse, rows, day)
-            free_memory()
-            return found
+            return rows, datetime.fromtimestamp(stamp, UTC).date().isoformat()
 
         return await self._memory.remember("permits", build)
 
@@ -166,12 +184,17 @@ class TexasHotels:
         self, http: HttpGateway, token: str | None, taxpayers: set[str]
     ) -> dict[str, tuple[str, str]]:
         """The company behind each number, with the town of its office."""
-        wanted = sorted(taxpayers)
-        out: dict[str, tuple[str, str]] = {}
-        for at in range(0, len(wanted), _NAMES_AT_ONCE):
-            some = wanted[at : at + _NAMES_AT_ONCE]
-            out |= await self._companies(http, token, f"taxpayer_number in({_quoted(some)})")
-        return out
+        wanted = sorted(taxpayers - self._names.keys())
+        try:
+            async with asyncio.timeout(_NAMES_SECONDS):
+                for at in range(0, len(wanted), _NAMES_AT_ONCE):
+                    some = wanted[at : at + _NAMES_AT_ONCE]
+                    where = f"taxpayer_number in({_quoted(some)})"
+                    found = await self._companies(http, token, where)
+                    self._names |= {number: found.get(number) for number in some}
+        except TimeoutError as error:
+            raise UpstreamError("Texas did not name the taxpayers in time") from error
+        return {number: name for number in taxpayers if (name := self._names[number])}
 
     async def owned_by(
         self, http: HttpGateway, token: str | None, words: frozenset[str]

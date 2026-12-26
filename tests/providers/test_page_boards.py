@@ -63,6 +63,10 @@ def _posting(**more: Any) -> str:
             ("paycom", CODE),
         ),
         (f"https://www.paycomonline.net/v4/ats/web.php/jobs?clientkey={CODE}", ("paycom", CODE)),
+        (
+            "https://bramblewick.avature.net/en_US/careers/JobDetail/Dayton-Welder/12",
+            ("avature", "bramblewick.avature.net/careers"),
+        ),
     ],
 )
 def test_an_address_names_the_board(address: str, expected: tuple[str, str]) -> None:
@@ -70,7 +74,14 @@ def test_an_address_names_the_board(address: str, expected: tuple[str, str]) -> 
 
 
 @pytest.mark.parametrize(
-    "address", ["https://app.careerplug.com/user/sign_in", "https://www.paycomonline.net/"]
+    "address",
+    [
+        "https://app.careerplug.com/user/sign_in",
+        "https://www.paycomonline.net/",
+        "https://bramblewick.avature.net/",
+        "https://bramblewick.avature.net/militaryevents",
+        "https://bramblewick.avature.net/en_US/TalentCommunity/Register",
+    ],
 )
 def test_a_shared_address_names_no_employer(address: str) -> None:
     with pytest.raises(InvalidOptions):
@@ -351,3 +362,99 @@ async def test_two_sites_that_send_visitors_to_each_other_end_the_search(setting
     result = await _ask(settings, handler, "boards.find", company=HOME)
     assert result.data["boards"] == []
     assert asked.count(f"{HOME}/careers") == 1 and asked.count(f"{other}/") == 1
+
+
+# Avature
+
+
+def _avature(host: str, count: str) -> Handler:
+    def ad(number: int, title: str) -> str:
+        link = f"https://{host}/en_US/careers/JobDetail/Dayton-{title}/{number}"
+        return (
+            f'<article class="article--result"><h3 class="article__title"><a href="{link}">{title}'
+            f'</a></h3><span class="list-item-location">Dayton, Ohio</span><a href="{link}">Apply'
+            "</a></article>"
+        )
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        path = request.url.path.removeprefix("/careers/")
+        assert request.url.host == host
+        if path == "SearchJobs/":
+            return _html(
+                f'{count}{ad(11, "Welder")}<a href="?jobRecordsPerPage=6&jobOffset=6">Next</a>'
+            )
+        if path == "SearchJobs/Splunk/feed/":
+            link = f"https://{host}/careers/JobDetail/Dayton-Analyst/12"
+            return httpx.Response(
+                200,
+                text="<rss><channel><item><title><![CDATA[Risk &amp; Analyst]]></title>"
+                "<description><![CDATA[Dayton Ohio - 77]]></description>"
+                f"<link>{link}</link><pubDate>Tue, 08 Dec 2026 00:00:00 +0000"
+                "</pubDate></item></channel></rss>",
+            )
+        if path == "SearchJobs/Workday/feed/":
+            return httpx.Response(200, text="<rss><channel></channel></rss>")
+        number = path.removeprefix("JobDetail/")
+        if number == "11":  # The ad closed after it was listed.
+            return httpx.Response(302, headers={"location": f"https://{host}/en_US/careers/Error"})
+        if path.endswith("Error"):
+            return httpx.Response(403, text="<html>Not here</html>")
+        assert number == "12"
+        return _html(
+            '<meta property="og:title" content="Risk &amp;amp; Analyst">'
+            "<main><aside>Apply with Workday</aside>"
+            '<div class="article__content__view__field__label">Company</div>'
+            f'<div class="article__content__view__field__value">Bramblewick</div>{SPLUNK}</main>'
+        )
+
+    return answer
+
+
+@pytest.mark.parametrize(
+    ("count", "total"), [('<div aria-label="1,275 results">1-6</div>', 1275), ("", None)]
+)
+async def test_avature_searches_for_the_ads_its_first_page_leaves_out(
+    settings, count, total
+) -> None:
+    result = await _ask(
+        settings,
+        _avature("bramblewick.avature.net", count),
+        "tools.mentioned",
+        account="https://bramblewick.avature.net/en_US/careers/SearchJobs",
+        products=["Splunk", "Workday"],
+    )
+    assert result.data["ads_open"] == total
+    assert [row["product"] for row in result.data["products"]] == ["Splunk"]
+    assert result.data["products"][0]["job_title"] == "Risk & Analyst"
+    assert result.data["company"] == "Bramblewick"
+    assert result.data["ads_read"] == 1
+
+
+async def test_avature_stands_at_the_companys_own_address(settings) -> None:
+    portal = (
+        '<meta name="avature.portal.id" content="4"/>'
+        '<meta name="avature.portal.urlPath" content="careers"/>'
+    )
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        if request.url.host in ("bramblewick.example.com", "www.bramblewick.example.com"):
+            return _html('<a href="https://jobs.bramblewick.example.com/en_US/careers">Careers</a>')
+        return _html(portal)
+
+    found = await _ask(settings, answer, "boards.find", company="bramblewick.example.com")
+    board = found.data["boards"][0]
+    assert (board["board"], board["account"]) == (
+        "avature",
+        "jobs.bramblewick.example.com/careers",
+    )
+
+
+async def test_a_page_without_an_avature_list_is_an_error(settings) -> None:
+    with pytest.raises(UpstreamError):
+        await _ask(
+            settings,
+            lambda _: _html("<p>Down for maintenance</p>"),
+            "tools.mentioned",
+            account="bramblewick.avature.net/careers",
+            products=["Splunk"],
+        )

@@ -1,7 +1,7 @@
 """Funding rounds and acquisitions of private companies, from sources that need no SEC filing.
 
-PR Newswire carries the announcements that companies pay to publish. Its search covers about a year
-and its category pages the last weeks. The Federal Trade Commission lists large mergers whose
+PR Newswire carries the announcements that companies pay to publish. Its search and its category
+pages cover about a year. The Federal Trade Commission lists large mergers whose
 waiting period it ended early, with the names of both sides.
 
 An announcement is the company's own word. The amount, round and lead investor come from its
@@ -11,6 +11,8 @@ headline and first lines, and a row keeps the headline so that they can be check
 from __future__ import annotations
 
 import re
+from collections import Counter
+from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Any, Literal, cast
 from urllib.parse import urlencode, urljoin
@@ -24,6 +26,7 @@ from pergamon.errors import UpstreamError
 from pergamon.http import HttpGateway, ensure_success
 from pergamon.primitives import Event, Primitive
 from pergamon.providers.base import SourceAdapter
+from pergamon.providers.deal_headlines import Left, read_purchase, speaks_of_a_purchase
 
 _WIRE = "https://www.prnewswire.com"
 _WIRE_HOST = "www.prnewswire.com"
@@ -33,7 +36,7 @@ _LISTS = {
 }
 _TOPIC = {"funding": "funding", "acquisition": "acquisition"}
 _PAGE_SIZE = 100
-_PAGES = 3
+_PAGES = 10  # About sixty days of the list of acquisitions.
 
 _FTC = "https://api.ftc.gov/v0/hsr-early-termination-notices"
 _FTC_HOST = "api.ftc.gov"
@@ -75,34 +78,21 @@ _SHARES = re.compile(
     r"\b(?:preferred stock|offering|warrants?|federal|market (?:worth|to reach|size))\b",
     re.IGNORECASE,
 )
-_BUYING = re.compile(
-    r"\b(?:acquires?|acquired|acquiring|acquisitions?|merges?|merger|buys|to purchase)\b",
+# An amount that tells the size of a company, and not what was paid for it.
+_SIZE_BEFORE = re.compile(
+    r"\b(?:with|over|surpass\w*|overseeing|manag\w+|adding)[^,$]{0,20}$", re.I
+)
+_SIZE_AFTER = re.compile(
+    r"^\+? ?(?:in |of )?(?:(?:client|annual|total|combined|private|regulatory) )*"
+    r"(?:au[ma]\b|assets|revenues?|sales|ria\b|per |a share|valuation|placement)",
     re.IGNORECASE,
 )
-_NO_DEAL = re.compile(
-    r"\b(?:alert|investigat\w+|shareholders? (?:rights|are)|class action|customer acquisition|"
-    r"talent acquisition|market (?:worth|to reach|size)|represents?|own shares|outstanding shares|"
-    # Buildings and land change hands on the same pages.
-    r"acres?|sf|square feet|sq\.? ?ft|units?|apartments?|multifamily|shopping center|"
-    r"industrial (?:property|center|park)|theater site|land)\b",
-    re.IGNORECASE,
-)
-_TO_BUY = r"(?:acquires?|acquired|buys|purchases|merges with)"
-_BUYER_TARGET = re.compile(
-    rf"^(?P<buyer>.+?) (?:has |successfully |completes? |to |will |signs? .{{0,40}}?to |"
-    rf"agrees to |enters .{{0,60}}?to |announces .{{0,40}}?to )*"
-    rf"(?:{_TO_BUY}|(?:completes?|completed|closes?|closed|announces?|announced|finalizes?) "
-    r"(?:[\w-]+ ){0,4}?acquisition of|"
-    r"(?:expands?|strengthens?|enhances?|grows?|broadens?|deepens?)\b.{0,80}? "
-    r"(?:with|through|via|by) (?:[\w-]+ ){0,3}?acquisition of) (?P<target>.+?)"
-    r"(?:,|;| [-\u2013\u2014] | to | from | for | in | expanding | strengthening | and expands |$)",
-    re.IGNORECASE,
-)
-_BOUGHT = re.compile(
-    r"^(?P<target>.+?) (?:to be |has been |is |was )?acquired by (?P<buyer>.+?)"
-    r"(?:,|;| [-\u2013\u2014] | to | for | in |$)",
-    re.IGNORECASE,
-)
+_LEFT_OUT: dict[Left, str] = {
+    "news_about_a_deal": "news about a deal, such as a closing date, a vote or a dividend",
+    "adviser_or_law_firm": "notices of advisers and law firms",
+    "property_or_rights": "land, buildings and rights",
+    "no_buyer_or_company_named": "headlines that do not name both sides",
+}
 _NAME = r"(?:[A-Z0-9][\w&'\u2019-]*(?:\.\w+)*|and|of|&)"
 _LEADS = re.compile(rf"\b(?i:(?:co-)?led by) (?!CEO|Dr\b|President)(?P<who>{_NAME}(?: {_NAME})*)")
 _LISTED = re.compile(
@@ -133,7 +123,13 @@ class Announcements(BaseModel, extra="forbid", str_strip_whitespace=True):
     since: date | None = Field(
         default=None, description="First day of the announcement. A year ago when left out."
     )
-    until: date | None = None
+    until: date | None = Field(
+        default=None,
+        description=(
+            "Last day of the announcement. To read further back, set it to the read_back_to of "
+            "the answer before."
+        ),
+    )
     limit: int = Field(default=25, ge=1, le=200)
 
     @model_validator(mode="after")
@@ -183,6 +179,17 @@ class _Release(BaseModel):
     url: str
 
 
+@dataclass(slots=True)
+class _Reading:
+    """What was read so far, and what was passed over."""
+
+    kept: dict[str, _Release] = field(default_factory=dict)
+    left: Counter[Left] = field(default_factory=Counter)
+    seen: set[str] = field(default_factory=set)
+    pages: dict[str, tuple[list[_Release], int, int]] = field(default_factory=dict)
+    reached: list[date] = field(default_factory=list)  # Lists that go on beyond this day.
+
+
 def read_releases(page: str, address: str) -> tuple[list[_Release], int]:
     """The announcements of one page and how many cards it holds."""
     soup = BeautifulSoup(page, "html.parser")
@@ -215,9 +222,7 @@ def read_releases(page: str, address: str) -> tuple[list[_Release], int]:
     return found, len(cards)
 
 
-def is_deal(title: str, deal: Deal) -> bool:
-    if deal == "acquisition":
-        return bool(_BUYING.search(title)) and not _NO_DEAL.search(title)
+def is_round(title: str) -> bool:
     if _SHARES.search(title) or not _RAISING.search(title):
         return False
     if _NO_ROUND.search(title) and not _ROUND.search(title):
@@ -263,20 +268,32 @@ def funding_facts(title: str, lead: str) -> dict[str, JsonValue]:
     return facts
 
 
-def acquisition_facts(title: str) -> dict[str, JsonValue]:
-    match = _BOUGHT.match(title) or _BUYER_TARGET.match(title)
+def acquisition_facts(title: str, lead: str) -> dict[str, JsonValue] | Left:
+    """Both sides of a purchase, or why the headline tells of none."""
+    deal = read_purchase(title, lead)
+    if isinstance(deal, str):
+        return deal
     money, dollars = _amount(title)
-    return {
-        "buyer": _party(match["buyer"]) if match else None,
-        "bought": _party(match["target"]) if match else None,
+    if found := _MONEY.search(title):
+        before, after = title[: found.start()], title[found.end() :]
+        if _SIZE_BEFORE.search(before) or _SIZE_AFTER.match(after):
+            money, dollars = None, None
+    facts: dict[str, JsonValue] = {
+        "buyer": deal.buyer,
+        "bought": deal.bought,
+        "stage": deal.stage,
         "amount": money,
         "amount_usd": dollars,
     }
-
-
-def _party(text: str) -> str:
-    """A name without its stock symbol and without what a headline sets before a colon."""
-    return _clean(re.sub(r"^.*: ", "", re.sub(r"\([^)]*:[^)]*\)", "", text)))
+    if deal.merging:
+        facts["merging"] = list(deal.merging)
+    if deal.share:
+        facts["share_bought"] = deal.share
+    if deal.seller:
+        facts["seller"] = deal.seller
+    if deal.from_first_lines:
+        facts["not_in_headline"] = ["buyer", "bought"]
+    return facts
 
 
 def _names(company: str, text: str) -> bool:
@@ -336,10 +353,14 @@ class PrivateDeals(SourceAdapter):
 
     # ------------------------------------------------------------- announcements
 
-    def _addresses(self, options: Announcements) -> list[str]:
+    def _addresses(self, options: Announcements, until: date) -> list[str]:
         if not options.company and not options.words:
+            # The lists start at the first hour of the day that is asked for and go back in time.
+            start = until + timedelta(days=1)
+            day = {"month": f"{start:%m}", "day": f"{start:%d}", "year": f"{start:%Y}"}
+            query = f"{urlencode(day)}&" if start <= datetime.now(UTC).date() else ""
             return [
-                f"{_WIRE}/news-releases/financial-services-latest-news/{name}/?"
+                f"{_WIRE}/news-releases/financial-services-latest-news/{name}/?{query}"
                 for name in _LISTS[options.deal]
             ]
         asked = [f'"{options.company}"'] if options.company else []
@@ -350,62 +371,119 @@ class PrivateDeals(SourceAdapter):
             asked.append(_TOPIC[options.deal])
         return [f"{_WIRE}/search/news/?{urlencode({'keyword': ' '.join(asked)})}&"]
 
+    async def _page(
+        self, address: str, number: int, reading: _Reading
+    ) -> tuple[list[_Release], int, int]:
+        """The announcements of a page, its cards and the results that the whole search has."""
+        url = f"{address}page={number}&pagesize={_PAGE_SIZE}"
+        if url in reading.pages:  # The search for the first day has read it.
+            return reading.pages[url]
+        reply = await self._http.get(url, allowed_hosts=(_WIRE_HOST,), timeout_seconds=45)
+        ensure_success(reply, provider="PR Newswire")
+        releases, cards = read_releases(reply.text, url)
+        total = re.search(r'data-totallist="(\d+)"', reply.text)
+        reading.pages[url] = releases, cards, int(total[1]) if total else 0
+        return reading.pages[url]
+
+    async def _first_page(self, address: str, until: date, reading: _Reading) -> int:
+        """The page of a search on which a day begins. A search takes no date itself."""
+        releases, _, total = await self._page(address, 1, reading)
+        low, high = 1, -(-total // _PAGE_SIZE)
+        if not releases or min(each.day for each in releases) <= until:
+            return 1
+        while low < high:
+            middle = (low + high) // 2
+            releases, _, _ = await self._page(address, middle, reading)
+            if not releases or min(each.day for each in releases) <= until:
+                high = middle
+            else:
+                low = middle + 1
+        return low
+
+    async def _read(
+        self, address: str, since: date, until: date, options: Announcements, reading: _Reading
+    ) -> None:
+        first, kept = 1, 0
+        if "/search/" in address and until < datetime.now(UTC).date():
+            first = await self._first_page(address, until, reading)
+        for number in range(first, first + _PAGES):
+            releases, cards, _ = await self._page(address, number, reading)
+            for release in releases:
+                key = release.title.casefold()
+                if not since <= release.day <= until or key in reading.seen:
+                    continue
+                if options.company and not _names(options.company, release.title):
+                    continue
+                reading.seen.add(key)
+                if options.deal == "funding":
+                    fits = is_round(release.title)
+                elif fits := speaks_of_a_purchase(release.title):
+                    facts = acquisition_facts(release.title, release.lead)
+                    if isinstance(facts, str):
+                        reading.left[facts] += 1
+                        fits = False
+                if fits:
+                    reading.kept[key] = release
+                    kept += 1
+            last = min((release.day for release in releases), default=since)
+            if cards < _PAGE_SIZE or last < since:
+                return
+            if kept >= options.limit:
+                break
+        reading.reached.append(last)
+
     async def _announcements(self, options: Announcements) -> AdapterResult:
         until = options.until or datetime.now(UTC).date()
         since = options.since or until - timedelta(days=365)
-        kept: dict[str, _Release] = {}
-        urls: list[str] = []
-        read = 0
-        reached: list[date] = []
-        complete = True
-        for address in self._addresses(options):
-            for number in range(1, _PAGES + 1):
-                url = f"{address}page={number}&pagesize={_PAGE_SIZE}"
-                reply = await self._http.get(url, allowed_hosts=(_WIRE_HOST,), timeout_seconds=45)
-                ensure_success(reply, provider="PR Newswire")
-                releases, cards = read_releases(reply.text, url)
-                urls.append(url)
-                read += cards
-                for release in releases:
-                    fits = since <= release.day <= until and is_deal(release.title, options.deal)
-                    if fits and (not options.company or _names(options.company, release.title)):
-                        kept.setdefault(release.title.casefold(), release)
-                last = min((release.day for release in releases), default=since)
-                if cards < _PAGE_SIZE or last < since:
-                    break
-            else:
-                complete = False
-                reached.append(last)
-        found = sorted(kept.values(), key=lambda each: each.day, reverse=True)
+        reading = _Reading()
+        for address in self._addresses(options, until):
+            await self._read(address, since, until, options, reading)
+        complete = not reading.reached
+        found = sorted(reading.kept.values(), key=lambda each: each.day, reverse=True)
         shown = found[: options.limit]
         rows = [self._row(release, options.deal) for release in shown]
         notes = [
             "These are the companies' own announcements on one news wire. A round or sale that was "
             "announced elsewhere, or never, is not here.",
-            "company, buyer, amount, round and led_by are read from the headline and first lines. "
-            "Open the link before you rely on one.",
+            "company, buyer, bought, amount, round and led_by are read from the headline and first "
+            "lines. Open the link before you rely on one.",
         ]
-        if not complete:
+        if options.deal == "acquisition":
             notes.append(
-                f"Only the newest {_PAGE_SIZE * _PAGES} results were read, back to "
-                f"{max(reached).isoformat()}. Give words or a company to reach older ones."
+                "stage is the headline's word: agreed, completed, or announced when it says "
+                "neither. merging names two sides that join, and neither is said to buy the other."
+            )
+        if reading.left:
+            told = ", ".join(f"{n} {_LEFT_OUT[kind]}" for kind, n in reading.left.most_common())
+            notes.append(f"Left out as no purchase of a company: {told}.")
+        back = max(reading.reached) if reading.reached else None
+        if len(found) > len(shown):  # A later question must not pass over what was not shown.
+            back = max(back or shown[-1].day, shown[-1].day)
+        if back:
+            notes.append(
+                f"The answer goes back to {back.isoformat()}. Older ones can exist. Set until to "
+                "that day to read on, or raise limit."
             )
         if options.company and not rows:
             notes.append(
                 "No headline of this kind names the company. sec-form-d offerings.search shows the "
                 "rounds that US companies must file."
             )
+        data: dict[str, JsonValue] = {
+            "deals": cast(JsonValue, rows),
+            "count": len(rows),
+            "found": len(found),
+            "announcements_read": sum(page[1] for page in reading.pages.values()),
+            "since": since.isoformat(),
+            "until": until.isoformat(),
+            "read_back_to": back.isoformat() if back else None,
+            "notes": cast(JsonValue, notes),
+        }
+        if options.deal == "acquisition":
+            data["left_out"] = cast(JsonValue, dict(reading.left))
         return AdapterResult(
-            data={
-                "deals": cast(JsonValue, rows),
-                "count": len(rows),
-                "found": len(found),
-                "announcements_read": read,
-                "since": since.isoformat(),
-                "until": until.isoformat(),
-                "notes": cast(JsonValue, notes),
-            },
-            source_urls=urls,
+            data=data,
+            source_urls=list(reading.pages),
             page=Page(total=len(found) if complete else None),
             primitives=[
                 self._event(release.title, release.day, release.url, row)
@@ -415,11 +493,8 @@ class PrivateDeals(SourceAdapter):
 
     @staticmethod
     def _row(release: _Release, deal: Deal) -> dict[str, JsonValue]:
-        facts = (
-            funding_facts(release.title, release.lead)
-            if deal == "funding"
-            else acquisition_facts(release.title)
-        )
+        read = funding_facts if deal == "funding" else acquisition_facts
+        facts = cast("dict[str, JsonValue]", read(release.title, release.lead))
         row: dict[str, JsonValue] = {
             **facts,
             "announced": release.day.isoformat(),

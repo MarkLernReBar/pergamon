@@ -2,7 +2,7 @@
 
 The Common Core of Data has not published them for a district since 2021-22. The Civil Rights Data
 Collection of the US Department of Education counts them in every public school every two years, so
-the schools of a district add up to a newer number. Two states post a yearly file of their own that
+the schools of a district add up to a newer number. Four states post a yearly file of their own that
 is newer still and that carries the state's district code, which the federal list also has.
 """
 
@@ -16,21 +16,39 @@ import re
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
+from urllib.parse import urljoin
 
 from pergamon.config import Settings
 from pergamon.errors import UpstreamError
 from pergamon.http import HttpGateway, ensure_success
 from pergamon.providers.bulk_files import Memory, free_memory, read_file, read_zip_members
+from pergamon.providers.workbook_rows import sheet_rows
 
 FEDERAL_HOST = "civilrightsdata.ed.gov"
 CALIFORNIA_HOST = "www3.cde.ca.gov"
 ILLINOIS_HOST = "www.isbe.net"
+NEW_YORK_HOST = "www.p12.nysed.gov"
+TEXAS_HOST = "rptsvr1.tea.texas.gov"
 _FEDERAL_FIRST = 2023
 _CALIFORNIA_FIRST = 2025
 _ILLINOIS_PAGE = f"https://{ILLINOIS_HOST}/pages/illinois-state-report-card-data.aspx"
 _ILLINOIS_FILE = re.compile(
     r"SourceUrl=(/Documents/(20)?(\d\d)-(?:Report-Card|RC)-Pub(?:lic)?-Data-Set\.xlsx)", re.I
 )
+_NEW_YORK_PAGE = f"https://{NEW_YORK_HOST}/irs/statistics/enroll-n-staff/home.html"
+_NEW_YORK_FILE = re.compile(
+    r'href="([^"]*enrollment-public-district-(20\d\d)-(\d\d)-english-language-learners\.xlsx[^"]*)"',
+    re.I,
+)
+_NEW_YORK_HEADS = (
+    "School_Year",
+    "State_District_Identifier",
+    "Subgroup_Name",
+    "PreK-12 Total",
+)
+_TEXAS_PAGE = f"https://{TEXAS_HOST}/adhocrpt/adspr.html"
+_TEXAS_YEAR = re.compile(r'<option[^>]*value="(\d\d)"[^>]*>\s*(20\d\d)-20\d\d\s*<', re.I)
+_TEXAS_HEADS = ("YEAR", "DISTRICT NUMBER", "ALL ENROLLMENT", "EMERGENT BILINGUAL")
 _MAX_UNPACKED = 200_000_000
 _MAX_TEXT = 90_000_000
 _SECONDS = 90.0
@@ -192,6 +210,46 @@ def read_illinois(sheet: bytes, strings: bytes) -> dict[str, Learners]:
     return out
 
 
+def read_new_york(content: bytes, span: str) -> dict[str, Learners]:
+    """The two rows of each district, learners and everyone else, make up its enrollment."""
+    title = f"{_NAME} of New York"
+    held: dict[str, dict[str, int | None]] = {}
+    for row in sheet_rows(content, _NEW_YORK_HEADS, title=title, sheet=f"public-district-{span}"):
+        if row["School_Year"] == span:
+            code = f"NY-{row['State_District_Identifier'].zfill(12)}"
+            held.setdefault(code, {})[row["Subgroup_Name"]] = _count(row["PreK-12 Total"])
+    out = {}
+    for code, counts in held.items():
+        learners = counts.get("English Language Learner")
+        others = counts.get("Not English Language Learner")
+        both = learners is not None and others is not None
+        out[code] = Learners(learners, (learners or 0) + (others or 0) if both else None)
+    if not any(one.learners is not None for one in out.values()):
+        raise UpstreamError(f"{title} has no counts by district")
+    return out
+
+
+def read_texas(content: bytes, span: str) -> dict[str, Learners]:
+    """Texas calls them emergent bilingual students."""
+    lines = content.decode("utf-8-sig", "replace").splitlines()
+    first = next((n for n, line in enumerate(lines) if "DISTRICT NUMBER" in line), None)
+    if first is None:
+        raise UpstreamError(f"{_NAME} of Texas did not come from the report server")
+    reader = csv.DictReader(lines[first:])
+    if missing := [name for name in _TEXAS_HEADS if name not in (reader.fieldnames or ())]:
+        raise UpstreamError(f"{_NAME} of Texas lacks {missing}")
+    out = {
+        f"TX-{(row['DISTRICT NUMBER'] or '').zfill(6)}": Learners(
+            _count(row["EMERGENT BILINGUAL"] or ""), _count(row["ALL ENROLLMENT"] or "")
+        )
+        for row in reader
+        if row["YEAR"] == span
+    }
+    if not any(one.learners is not None for one in out.values()):
+        raise UpstreamError(f"{_NAME} of Texas has no counts by district")
+    return out
+
+
 class LearnerFiles:
     """The newest file of each publisher, kept for a day."""
 
@@ -200,13 +258,18 @@ class LearnerFiles:
         self._http = http
         self._memory = Memory()
 
-    STATES = ("CA", "IL")
+    STATES = ("CA", "IL", "NY", "TX")
 
     async def federal(self) -> LearnerFile:
         return await self._memory.remember("federal", lambda: self._freed(self._federal))
 
     async def state(self, code: str) -> LearnerFile:
-        build = {"CA": self._california, "IL": self._illinois}[code]
+        build = {
+            "CA": self._california,
+            "IL": self._illinois,
+            "NY": self._new_york,
+            "TX": self._texas,
+        }[code]
         return await self._memory.remember(code, lambda: self._freed(build))
 
     @staticmethod
@@ -322,6 +385,47 @@ class LearnerFiles:
             "Illinois State Board of Education, Report Card Public Data Set",
             "counts under 10 are hidden",
             districts,
+        )
+
+    async def _page(self, url: str, host: str) -> str:
+        page = await self._http.get(url, allowed_hosts=(host,), timeout_seconds=_SECONDS)
+        ensure_success(page, provider=host)
+        return page.text
+
+    async def _new_york(self) -> LearnerFile:
+        found = _NEW_YORK_FILE.findall(await self._page(_NEW_YORK_PAGE, NEW_YORK_HOST))
+        if not found:
+            raise UpstreamError("New York no longer lists its file of English learners")
+        link, starts, ends = max(found, key=lambda one: one[1])
+        url = urljoin(_NEW_YORK_PAGE, html.unescape(link))
+        file = await self._http.get(url, allowed_hosts=(NEW_YORK_HOST,), timeout_seconds=_SECONDS)
+        ensure_success(file, provider=NEW_YORK_HOST)
+        return LearnerFile(
+            int(starts),
+            url,
+            "New York State Education Department, public school enrollment",
+            "counted on one day in October, without charter schools, and small counts are hidden",
+            await asyncio.to_thread(read_new_york, file.content, f"{starts}-{ends}"),
+        )
+
+    async def _texas(self) -> LearnerFile:
+        years = dict(_TEXAS_YEAR.findall(await self._page(_TEXAS_PAGE, TEXAS_HOST)))
+        if not years:
+            raise UpstreamError("Texas no longer lists the years of its report on programs")
+        code = max(years, key=lambda one: years[one])
+        starts = int(years[code])
+        url = (
+            f"https://{TEXAS_HOST}/cgi/sas/broker?_service=marykay&_program=adhoc.std_driver1.sas"
+            f"&RptClass=StudPgm&_debug=0&SchoolYr={code}&report=StateDistrict&format=csv"
+        )
+        file = await self._http.get(url, allowed_hosts=(TEXAS_HOST,), timeout_seconds=_SECONDS)
+        ensure_success(file, provider=TEXAS_HOST)
+        return LearnerFile(
+            starts,
+            url,
+            "Texas Education Agency, Student Program and Special Populations Reports",
+            "counted in the fall as emergent bilingual students, and small counts are hidden",
+            await asyncio.to_thread(read_texas, file.content, f"{starts}-{starts + 1}"),
         )
 
 

@@ -1,14 +1,17 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import re
+import time
+from pathlib import Path
 
 import httpx
 import pytest
 
 from pergamon.errors import UpstreamError, UpstreamResponseTooLarge
 from pergamon.http import HttpGateway
-from pergamon.providers.bulk_files import Memory, read_file, read_pieces
+from pergamon.providers.bulk_files import DiskCache, Memory, read_file, read_pieces
 
 URL = "https://files.example.org/big.csv"
 BODY = bytes(range(256)) * 1000
@@ -151,3 +154,20 @@ async def test_memory_expires() -> None:
     assert [await memory.remember("a", build) for _ in range(2)] == [1, 2]
     await memory.remember("b", build)
     assert list(memory._kept) == ["b"]
+
+
+def test_copies_on_disk_last_for_some_days(tmp_path: Path) -> None:
+    cache = DiskCache(tmp_path, "example", 30)
+    assert cache.read(URL) is None
+    cache.write(URL, BODY)
+    assert DiskCache(tmp_path, "example", 30).read(URL) == BODY
+    (kept,) = (tmp_path / "cache" / "example").iterdir()
+    kept.write_bytes(b"damaged")
+    assert cache.read(URL) is None
+    old = time.time() - 31 * 86_400
+    os.utime(kept, (old, old))
+    DiskCache(tmp_path, "example", 30).write(f"{URL}?2", b"new")
+    assert not kept.exists()
+    nowhere = DiskCache(None, "example", 30)
+    nowhere.write(URL, BODY)
+    assert nowhere.read(URL) is None

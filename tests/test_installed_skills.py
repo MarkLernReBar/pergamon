@@ -83,7 +83,7 @@ def test_read_skill_offline_and_check_counts(capsys):
     assert main(["providers", "--count"]) == 0
     assert json.loads(capsys.readouterr().out) == {
         "providers": 1862,
-        "capabilities": 3930,
+        "capabilities": 3932,
         "publisher_catalogs": 1586,
     }
 

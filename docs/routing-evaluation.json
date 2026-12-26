@@ -1784,8 +1784,7 @@
         ],
         "results": [
           "gdelt/news.volume",
-          "gdelt/news.search",
-          "google-trends-rss/searches.trending"
+          "gdelt/news.search"
         ],
         "rank": 1,
         "correct": true
@@ -2425,8 +2424,7 @@
         ],
         "results": [
           "openlibrary/works.get",
-          "openlibrary/books.search",
-          "ckan/packages.search"
+          "openlibrary/books.search"
         ],
         "rank": 2,
         "correct": true

@@ -13,6 +13,7 @@ from pergamon.config import Settings
 from pergamon.errors import InvalidOptions, UpstreamError
 from pergamon.http import HttpGateway
 from pergamon.providers.florida_lodging import HOST
+from pergamon.providers.hotel_gaps import MAP_HOST, capped_states, gap_notes, gaps
 from pergamon.providers.hotel_operators import _SILENT, HotelOperatorsAdapter
 from pergamon.providers.hotel_search import _start
 from pergamon.providers.texas_hotels import HOST as TEXAS_HOST
@@ -53,12 +54,25 @@ LICENCES = [
 
 
 @pytest.fixture
-async def adapter(settings: Settings, publisher: Publisher):
+def on_the_map() -> list[dict[str, Any]]:
+    return []
+
+
+@pytest.fixture
+def asked_of_the_map() -> list[dict[str, str]]:
+    return []
+
+
+@pytest.fixture
+async def adapter(settings: Settings, publisher: Publisher, on_the_map, asked_of_the_map):
     def answer(request: httpx.Request) -> httpx.Response:
         if request.url.host == HOST:
             return lodging_answer(request, LICENCES)
         if request.url.host == TEXAS_HOST:
             return httpx.Response(404)
+        if request.url.host == MAP_HOST:
+            asked_of_the_map.append(dict(request.url.params))
+            return httpx.Response(200, json=on_the_map)
         return publisher(request)
 
     http = HttpGateway(settings, transport=httpx.MockTransport(answer), resolve_dns=False)
@@ -182,3 +196,94 @@ async def test_searches_without_a_place_or_name_are_refused(adapter, options) ->
 
 def test_a_brand_is_compared_by_its_telling_words() -> None:
     assert _start("The Ritz-Carlton Hotel") == ("ritz", "carlton")
+
+
+def _on_the_map(number: int, name: str, kind: str = "hotel", **tags: str) -> dict[str, Any]:
+    return {
+        "osm_type": "way",
+        "osm_id": number,
+        "type": kind,
+        "name": name,
+        "address": {
+            "house_number": str(number),
+            "road": "Main Street",
+            "town": "Springfield",
+            "ISO3166-2-lvl4": "US-OH",
+            "postcode": "45501",
+        },
+        "extratags": tags or None,
+    }
+
+
+async def test_a_hole_in_a_list_is_named_and_filled_from_the_map(
+    adapter, publisher, on_the_map, asked_of_the_map
+) -> None:
+    states = {"OH": 60, "TX": 60, "GA": 60, "PA": 60, "UT": 20}
+    rows = [
+        hotel(1000 * at + n, name=f"Globex Inn {n}", brand="Globex Inn", state=state)
+        for at, (state, count) in enumerate(states.items(), start=1)
+        for n in range(count)
+    ]
+    for run in RUNS:
+        publisher.files[run, "hilton"] = file(rows)
+    on_the_map += [
+        _on_the_map(1001, "Globex Inn North", rooms="88"),
+        _on_the_map(7, "Globex Inn East", phone="+1 555-010-7777;+1 555-010-8888"),
+        _on_the_map(8, "Globex Inn", kind="yes"),
+        _on_the_map(9, "Initech Suites"),
+    ]
+    data = await find(adapter, name="Globex Inn", city="Springfield", state="OH", limit=100)
+    assert data["hotels_found"] == 61
+    assert data["chain_lists_with_holes"] == [
+        {
+            "chain": "Hilton",
+            "state": "OH",
+            "hotels_listed": 60,
+            "why": "the list stops at about this number in several states",
+        }
+    ]
+    added = next(row for row in data["hotels"] if row["name"] == "Globex Inn East")
+    assert (added["brand"], added["chain"]) == ("Globex Inn", "Hilton")
+    assert added["brand_from"] == "the hotel's name on OpenStreetMap"
+    assert added["phone"] == "5550107777"
+    assert added["sources"][0]["url"] == "https://www.openstreetmap.org/way/7"
+    # The map gives the rooms of a hotel that the chain lists without them.
+    known = next(row for row in data["hotels"] if row["street"] == "1001 Main St")
+    assert (known["rooms"], known["rooms_from"]) == (88, "OpenStreetMap")
+    assert any("The Hilton list lacks hotels in OH" in note for note in data["notes"])
+    assert any("volunteers" in note for note in data["notes"])
+    assert asked_of_the_map[0]["amenity"] == "Globex Inn"
+    # Nothing is missing in Utah, and the map does not answer for a whole state.
+    await find(adapter, name="Globex Inn", city="Springfield", state="UT")
+    await find(adapter, name="Globex Inn", state="OH")
+    assert len(asked_of_the_map) == 1
+
+
+def test_where_a_list_has_holes() -> None:
+    assert capped_states(["TX"] * 60 + ["OH"] * 60 + ["GA"] * 60) == frozenset()
+    whole = {"CA": 500, "TX": 400, "OH": 60, "GA": 60, "PA": 60, "NY": 60}
+    assert not capped_states(state for state, count in whole.items() for _ in range(count))
+    cut = {"CA": 65, "TX": 60, "OH": 60, "GA": 60, "PA": 60, "UT": 9}
+    found = capped_states(state for state, count in cut.items() for _ in range(count))
+    assert found == {"CA", "TX", "OH", "GA", "PA"}
+
+    def places(chain: str, brand: str, **states: int) -> list[tuple[str, str, str]]:
+        return [(chain, brand, state) for state, count in states.items() for _ in range(count)]
+
+    holes = gaps(
+        [
+            *places("Acme", "Acme Inn", CA=700, TX=600, FL=10, UT=20),
+            *places("Globex", "Globex Inn", CA=200, TX=300, UT=20),
+            *places("Globex", "Globex Suites", FL=80),
+            *places("Initech", "Initech Lodge", CA=900, TX=900, FL=400, UT=40),
+            *places("Motel 6", "Motel 6", CA=90),
+        ],
+        {},
+    )
+    assert [(gap.chain, gap.state, gap.reason, gap.brands) for gap in holes] == [
+        ("Acme", "FL", "few", ()),
+        ("Globex", "FL", "no brand", ("Globex Inn",)),
+        ("Motel 6", "", "short", ()),
+    ]
+    assert gap_notes(holes, None)[1] == "The Globex list has no Globex Inn hotel in FL."
+    assert "stated about 1,600" in gap_notes(holes[2:], "OH")[0]

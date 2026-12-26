@@ -6,6 +6,12 @@ and crawler. So a question about one brand needs the count file and one or a few
 
 A crawler often fails or stops early and is fine a week later. On 2026-12-19 one US brand in five
 was far short. The counts of the last eight runs show which one is whole, and ``_choose`` picks it.
+Some crawlers fail for months. Then the last good crawl of the past half year is read, and
+``_older_runs`` finds it.
+
+Some crawlers list the pharmacy, fuel pumps and liquor shop of one store as places of their own.
+``data/store_kinds.json`` holds how many stores such a brand has, measured from the files with
+``scripts/measure_store_kinds.py``. A count of chains uses those numbers.
 """
 
 from __future__ import annotations
@@ -22,6 +28,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from difflib import get_close_matches
 from functools import lru_cache
+from importlib import resources
 from typing import Annotated, Any, Literal, cast
 from urllib.parse import urlsplit
 
@@ -42,7 +49,7 @@ from pergamon.http import HttpGateway, HttpResult, ensure_success
 from pergamon.intents.locations import _COUNTRY_ALIAS, _COUNTRY_NAMES
 from pergamon.primitives import Observation, Organization, Place, Primitive
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.bulk_files import Memory, free_memory
+from pergamon.providers.bulk_files import DiskCache, Memory, free_memory
 
 _LIST_HOST = "data.alltheplaces.xyz"
 _FILE_HOST = "alltheplaces-data.openaddresses.io"
@@ -53,6 +60,14 @@ _RUNS = f"https://{_FILE_HOST}/runs"
 # The brand list the crawlers use for categories and other spellings.
 _LABELS = f"https://{_CODE_HOST}/alltheplaces/alltheplaces/master/locations/data/nsi.json"
 _RECENT_RUNS = 8
+_BACK_DAYS = 200  # How far back the last good crawl of a failing crawler may lie.
+_OLD_DAYS = 45  # From here on an answer says that stores may have opened or closed since.
+_FEWEST_OLDER = 20
+_NEARLY_ALL = 0.7
+_FEWER_THAN_STATED = 0.93
+_FEW_OF_MAPPED = 0.6  # A crawl with fewer than this share of the stores on the map missed some.
+_FIRST_PAGE = 5  # An older crawl this many times as large shows that the new ones stop early.
+_DISK_DAYS = 30
 _OLDER_RUNS = 4
 _FIRST_FILES = date(2025, 4, 17)  # Older runs have no file per crawler.
 _MAX_FILE_BYTES = 180_000_000
@@ -112,6 +127,12 @@ _PERSONAL_KINDS = frozenset(
 # A machine at a store is a place of its own. Two crawlers name one store fuel and convenience.
 _MACHINES = frozenset(
     ("atm", "charging station", "charge point", "parcel locker", "vending machine")
+)
+# Beside one of these, a fuel station or pharmacy of the same chain is a department of a store.
+_LARGE_STORES = frozenset(
+    "supermarket,wholesale,department store,general,variety store,convenience,doityourself".split(
+        ","
+    )
 )
 # What people say and what the crawlers call it. These fit a kind exactly.
 _KIND_WORDS = {
@@ -230,9 +251,10 @@ _PERSONAL_NOTE = (
     "Rows with may_be_personal set to true can show one person's name, phone, email or web page."
 )
 _KIND_NOTE = (
-    "Counts cover every kind of place, such as the ATMs of a bank or the fuel station beside a "
-    "shop, and can include closed or announced places. brands.counts splits them by kind and "
-    "leaves those out."
+    "locations counts stores. Where a chain lists the pharmacy, fuel pumps or bank machine of a "
+    "store as places of their own, places_listed has all of them and locations leaves them out, "
+    "as last measured in its file. It can include closed or announced places. brands.counts "
+    "reads the file itself, splits it by kind and leaves those out."
 )
 
 _GROUP_KEYS = ("kind", "zip", "city", "state", "country")
@@ -390,6 +412,102 @@ def _choose(counts: Sequence[int]) -> int | None:
     return at
 
 
+def _mapped(tables: Iterable[dict[str, dict[str, Any]]]) -> dict[str, int]:
+    """How many places OpenStreetMap has of the brands that each crawler reads."""
+    held: defaultdict[str, dict[str, int]] = defaultdict(dict)
+    for table in tables:
+        for code, facts in table.items():
+            for crawlers in facts["splits"].values():
+                for crawler in crawlers:
+                    held[crawler].setdefault(code, facts["mapped"] or 0)
+    return {crawler: sum(codes.values()) for crawler, codes in held.items()}
+
+
+def _first_page_only(counts: Sequence[int], now: int, before: int, mapped: int) -> bool:
+    """Whether runs that agree read only the first page of what an older run read whole.
+
+    A crawler can also have listed far too much once, such as the mail boxes of a store. Of two
+    counts the one nearer to the map is right. Without the map only a count that never moves by one
+    looks like the end of a page.
+    """
+    if mapped:
+        return abs(math.log(before / mapped)) < abs(math.log(now / mapped))
+    return counts.count(now) >= 3
+
+
+def _older_runs(
+    series: dict[str, Sequence[int]], recent: int, mapped: dict[str, int] | None = None
+) -> dict[str, int]:
+    """Crawlers whose recent runs all failed, with the place of their last good run.
+
+    ``series`` counts places by crawler from the newest run to the oldest. Recent runs that agree
+    three times are right, unless an older one is five times as large and fits the map better. Then
+    they only read the first page. A crawler that lives on under another name, such as with _us,
+    needs no old run.
+    """
+    living = {_crawler_name(name)[0] for name, counts in series.items() if any(counts[:recent])}
+    found = {}
+    for crawler, counts in series.items():
+        at, back = _choose(counts[:recent]), _choose(counts)
+        if back is not None and back < recent and (before := _choose(counts[recent:])) is not None:
+            if counts[recent + before] > _FIRST_PAGE * counts[back]:
+                back = recent + before
+        if back is None or back < recent or counts[back] < _FEWEST_OLDER:
+            continue
+        if at is None:
+            if _crawler_name(crawler)[0] not in living:
+                found[crawler] = back
+            continue
+        sure = sum(_agree(counts[at], other) for other in counts[:recent]) >= 3
+        if counts[back] <= (_FIRST_PAGE if sure else 1.1) * counts[at]:
+            continue
+        places = (mapped or {}).get(crawler, 0)
+        if not sure or _first_page_only(counts[:recent], counts[at], counts[back], places):
+            found[crawler] = back
+    return found
+
+
+@dataclass(frozen=True, slots=True)
+class _Split:
+    """What one crawler listed of one brand in one country when its file was last measured."""
+
+    measured: str
+    places: int
+    stores: int
+    others: dict[str, int]  # Places of another kind at a store, such as pharmacy.
+
+    def stores_in(self, count: int) -> int | None:
+        """Stores in a count of places. Nothing when the crawler now lists something else."""
+        if 0.85 <= count / self.places <= 1.15 and (
+            abs(count - self.places) <= abs(count - self.stores)
+        ):
+            return self.stores
+        return count if count <= 1.1 * self.stores else None  # Only the stores, or a new list.
+
+
+@lru_cache(maxsize=1)
+def _stated() -> dict[str, dict[str, JsonValue]]:
+    """The number of US stores that a chain gives on its own page, by brand name."""
+    text = resources.files("pergamon.data").joinpath("store_counts_stated.json").read_bytes()
+    return {
+        _key(brand): {"stores": stores, "as_of": as_of, "covers": covers, "url": url}
+        for brand, stores, as_of, covers, url in json.loads(text)["rows"]
+    }
+
+
+_Splits = dict[tuple[str, str], dict[str, _Split]]
+
+
+@lru_cache(maxsize=1)
+def _measured_splits() -> _Splits:
+    """By crawler and brand code, then by country."""
+    text = resources.files("pergamon.data").joinpath("store_kinds.json").read_bytes()
+    found: defaultdict[tuple[str, str], dict[str, _Split]] = defaultdict(dict)
+    for crawler, code, country, measured, places, stores, others in json.loads(text)["rows"]:
+        found[crawler, code][country] = _Split(measured, places, stores, others)
+    return dict(found)
+
+
 @dataclass(slots=True)
 class _Brand:
     code: str | None  # The Wikidata number, such as Q37158. Some crawlers give none.
@@ -403,6 +521,9 @@ class _Brand:
     # Locations by crawler and country, one number per run from newest to oldest. The country is
     # empty when the crawl gives none.
     counts: dict[tuple[str, str], list[int]] = field(default_factory=dict)
+    # How many runs are recent, and the older run to read for crawlers that failed in all of them.
+    recent: int = _RECENT_RUNS
+    older: dict[str, int] = field(default_factory=dict)
 
 
 @dataclass(frozen=True, slots=True)
@@ -414,6 +535,9 @@ class _Source:
     count: int
     newest: int
     usual: bool
+    stores: int = 0  # The same as count, unless a store is listed as several places.
+    split: _Split | None = None
+    own: bool = False  # Named after the brand. Others read the list of a dealer or franchisee.
 
 
 @dataclass(frozen=True, slots=True)
@@ -421,6 +545,7 @@ class _Catalog:
     runs: tuple[str, ...]
     brands: dict[str, _Brand]
     gaps: tuple[str, ...]
+    recent: int = _RECENT_RUNS
 
 
 @dataclass(slots=True)
@@ -715,9 +840,12 @@ def _merge(
     tables: Sequence[dict[str, dict[str, Any]]],
     crawlers: Sequence[dict[str, int]],
     labels: dict[str, _Label],
+    older: dict[str, int] | None = None,
+    recent: int = _RECENT_RUNS,
 ) -> dict[str, _Brand]:
     brands: dict[str, _Brand] = {}
     known: set[str] = set()
+    seen: set[str] = set()
     for at, table in enumerate(tables):
         for code, facts in table.items():
             if code not in brands:
@@ -727,7 +855,7 @@ def _merge(
                 brand.categories, brand.kinds = label.categories, frozenset(label.kinds)
                 brand.description, brand.mapped = facts["description"], facts["mapped"]
                 brands[code] = brand
-            if facts["agreed"] and facts["names"]:
+            if facts["agreed"] and facts["names"] and (at < recent or code not in seen):
                 # One failed crawl called Marriott after the few places it found.
                 brands[code].name = facts["names"][0]
             brands[code].others.update(facts["names"])
@@ -738,6 +866,7 @@ def _merge(
                     slot = (crawler, home)
                     counts = brands[code].counts.setdefault(slot, [0] * len(runs))
                     counts[at] += number
+        seen.update(table)
     _drop_old_codes(brands)
     # A crawler that names no brand code is a brand of its own.
     for at, table_ in enumerate(crawlers):
@@ -746,6 +875,9 @@ def _merge(
                 name, home = _crawler_name(crawler)
                 brand = brands.setdefault(crawler, _Brand(None, name))
                 brand.counts.setdefault((crawler, home), [0] * len(runs))[at] = number
+    for brand in brands.values():
+        brand.recent = recent
+        brand.older = {name: older[name] for name, _ in brand.counts if older and name in older}
     return brands
 
 
@@ -761,24 +893,59 @@ def _sources(
         if country == "all" or home == country or (unknown and not home):
             kept = series.setdefault(crawler, [0] * len(runs))
             series[crawler] = [a + b for a, b in zip(kept, counts, strict=True)]
-    found = []
+    found: list[_Source] = []
+    gone: list[_Source] = []
     for crawler, counts in series.items():
-        at = _choose(counts)
-        if at is not None:
-            usual = any(_agree(counts[at], n) for i, n in enumerate(counts) if i != at)
-            found.append(_Source(crawler, runs[at], counts[at], counts[0], usual))
-    return sorted(found, key=lambda s: (-s.count, s.crawler))
+        at = _choose(counts[: brand.recent])
+        back = brand.older.get(crawler)
+        if back is not None and counts[back] > (counts[at] if at is not None else 0):
+            at = back
+        if at is None:
+            continue
+        split = _measured_splits().get((crawler, brand.code or ""), {}).get(country)
+        stores = split.stores_in(counts[at]) if split else None
+        source = _Source(
+            crawler,
+            runs[at],
+            counts[at],
+            counts[0],
+            any(_agree(counts[at], n) for i, n in enumerate(counts) if i != at) or at == back,
+            counts[at] if stores is None else stores,
+            split,
+            country != "all" and _is_own(crawler, brand.name),
+        )
+        (found if any(counts[: brand.recent]) else gone).append(source)
+    # A crawler that ended may have a successor that lists the same stores.
+    most = max((source.count for source in found), default=0)
+    found += [source for source in gone if most * 2 < source.count]
+    return sorted(found, key=lambda s: (-s.stores, s.crawler))
+
+
+def _is_own(crawler: str, brand: str) -> bool:
+    """kfc_us is KFC's own list. kbp_foods_us is the list of a company that runs some of them."""
+    name, stem = "".join(_words(brand)), "".join(_words(_crawler_name(crawler)[0]))
+    return bool(stem) and (stem.startswith(name[:12]) or name.startswith(stem))
+
+
+def _chain_lists(sources: Sequence[_Source]) -> Sequence[_Source]:
+    """Without the lists of dealers and franchisees, whose stores the chain's own list has too."""
+    own = [source for source in sources if source.own]
+    return own if own and own[0].stores >= _NEARLY_ALL * sources[0].stores else sources
+
+
+def _used(sources: Sequence[_Source]) -> Sequence[_Source]:
+    """The crawlers whose counts add up."""
+    kept = _chain_lists(sources)
+    return kept[:1] if _overlap(kept) else kept
 
 
 def _overlap(sources: Sequence[_Source]) -> bool:
     """Whether two crawlers are so alike in size that they may list the same stores."""
-    return len(sources) > 1 and sources[1].count * 2 >= sources[0].count > 20
+    return len(sources) > 1 and sources[1].stores * 2 >= sources[0].stores > 20
 
 
 def _total(sources: Sequence[_Source]) -> int:
-    if _overlap(sources):
-        return sources[0].count
-    return sum(source.count for source in sources)
+    return sum(source.stores for source in _used(sources))
 
 
 def _size(brand: _Brand, country: str, runs: Sequence[str]) -> int:
@@ -945,6 +1112,35 @@ class _Stores:
             for side in (-1, 0, 1)
             for other in self._kept.get((square[0] + up, square[1] + side), ())
         )
+
+
+def _count_stores(rows: Iterable[dict[str, JsonValue]]) -> tuple[int, Counter[str]]:
+    """How many stores the rows stand for, and the places of other kinds that belong to one.
+
+    The kind with the most addresses is the store. A pharmacy, fuel station or bank machine at
+    such a store is part of it. Fuel pumps of a supermarket across the road are no store either,
+    and those of a convenience chain are. Two rows of one kind at one address are one store.
+    """
+    rows = [row for row in rows if row["status"] in ("open", "closing")]
+    addresses: defaultdict[str, set[str]] = defaultdict(set)
+    for row in rows:
+        addresses[str(row["kind"])].add(_place(row))
+    if not addresses:
+        return 0, Counter()
+    main = max(addresses, key=lambda kind: (kind not in _MACHINES, len(addresses[kind]), kind))
+    stores, others, seen = _Stores(), Counter[str](), set[str]()
+    for row in (row for row in rows if row["kind"] == main):
+        if _place(row) not in seen:
+            seen.add(_place(row))
+            stores.add(row)
+    apart = set()
+    for row in (row for row in rows if row["kind"] != main):
+        department = main in _LARGE_STORES - {"convenience"} and row["kind"] not in _LARGE_STORES
+        if row["kind"] in _MACHINES or department or stores.has(row):
+            others[str(row["kind"])] += 1
+        else:
+            apart.add(_place(row))
+    return len(seen | apart), others
 
 
 def _alike(one: dict[str, JsonValue], two: dict[str, JsonValue]) -> bool:
@@ -1140,6 +1336,7 @@ class StoreLocationsAdapter(SourceAdapter):
         self._http = http
         self._memory = Memory(_TTL_SECONDS)
         self._files = Memory(_TTL_SECONDS)
+        self._disk = DiskCache(settings.lakehouse_dir, "all-the-places", _DISK_DAYS)
         self._kept_bytes = 0
         super().__init__()
 
@@ -1205,7 +1402,7 @@ class StoreLocationsAdapter(SourceAdapter):
             self._files, self._kept_bytes = Memory(_TTL_SECONDS), 0
         try:
             runs = await self._memory.remember("history", self._history)
-            catalog = await self._catalog(runs[:_RECENT_RUNS])
+            catalog = await self._catalog(runs)
             if isinstance(options, BrandSearch):
                 return await asyncio.to_thread(self._search, catalog, options)
             asked = cast("LocationSearch | BrandCounts | BrandChanges", options)
@@ -1230,6 +1427,15 @@ class StoreLocationsAdapter(SourceAdapter):
         ensure_success(result, provider="All the Places")
         return result
 
+    async def _run_file(self, url: str, max_bytes: int | None = None) -> bytes | None:
+        """A file of one run. It never changes, so a copy on disk is as good."""
+        if (held := await asyncio.to_thread(self._disk.read, url)) is not None:
+            return held
+        result = await self._get(url, max_bytes)
+        if result is not None and result.content:
+            await asyncio.to_thread(self._disk.write, url, result.content)
+        return result.content if result else None
+
     async def _history(self) -> tuple[str, ...]:
         """Every run with files, newest start first. A run that started earlier can end later."""
         result = await self._get(_HISTORY)
@@ -1247,14 +1453,43 @@ class StoreLocationsAdapter(SourceAdapter):
         result = await self._get(_LABELS, 60_000_000)
         return await asyncio.to_thread(_read_labels, result.content) if result else {}
 
-    async def _catalog(self, runs: tuple[str, ...], *, recent: bool = True) -> _Catalog:
+    async def _catalog(self, every: tuple[str, ...], *, recent: bool = True) -> _Catalog:
+        runs = every[:_RECENT_RUNS]
+
         async def table(run: str) -> dict[str, dict[str, Any]] | None:
-            result = await self._get(f"{_RUNS}/{run}/stats/_insights.json", 60_000_000)
-            return await asyncio.to_thread(_slim, result.content) if result else None
+            content = await self._run_file(f"{_RUNS}/{run}/stats/_insights.json", 60_000_000)
+            return await asyncio.to_thread(_slim, content) if content else None
 
         async def crawlers(run: str) -> dict[str, int]:
-            result = await self._get(f"{_RUNS}/{run}/stats/_results.json")
-            return _crawler_counts(result.content) if result else {}
+            content = await self._run_file(f"{_RUNS}/{run}/stats/_results.json")
+            return _crawler_counts(content) if content else {}
+
+        async def back(
+            sizes: list[dict[str, int]], held: list[dict[str, dict[str, Any]]]
+        ) -> tuple[list[str], list[Any], dict[str, int]]:
+            """The runs of the past half year that hold the last good crawl of some crawler."""
+            first = (date.fromisoformat(runs[0][:10]) - timedelta(days=_BACK_DAYS)).isoformat()
+            older = [run for run in every[_RECENT_RUNS:] if run[:10] >= first]
+            counts = [*sizes, *await asyncio.gather(*map(crawlers, older))]
+            names = {name for one in counts for name in one}
+            good = _older_runs(
+                {name: [one.get(name, 0) for one in counts] for name in names},
+                len(sizes),
+                await asyncio.to_thread(_mapped, held),
+            )
+            wanted = sorted({at for at in good.values()})
+            tables = await asyncio.gather(*(table(older[at - len(sizes)]) for at in wanted))
+            kept = [
+                (at, older[at - len(sizes)], rows, counts[at])
+                for at, rows in zip(wanted, tables, strict=True)
+                if rows
+            ]
+            places = {at: len(sizes) + i for i, (at, *_) in enumerate(kept)}
+            return (
+                [run for _, run, _, _ in kept],
+                [(rows, size) for _, _, rows, size in kept],
+                {name: places[at] for name, at in good.items() if at in places},
+            )
 
         async def build() -> _Catalog:
             gaps = []
@@ -1277,10 +1512,21 @@ class StoreLocationsAdapter(SourceAdapter):
                 gaps.append(f"The count file of crawl {', '.join(lost)} is empty and was skipped.")
             if not recent:
                 self._kept_bytes += _CATALOG_BYTES  # Dropped with the files when many are kept.
-            kept = tuple(run for run, _ in found)
-            sizes = await asyncio.gather(*map(crawlers, kept))
-            brands = await asyncio.to_thread(_merge, kept, [t for _, t in found], sizes, labels)
-            return _Catalog(kept, brands, tuple(gaps))
+            kept = [run for run, _ in found]
+            read = [rows for _, rows in found]
+            sizes = list(await asyncio.gather(*map(crawlers, kept)))
+            older: dict[str, int] = {}
+            if recent and len(every) > _RECENT_RUNS:
+                try:
+                    more, extra, older = await back(sizes, read)
+                except UpstreamError:
+                    gaps.append("Older crawls could not be read, so more chains may be missing.")
+                else:
+                    kept += more
+                    read += [rows for rows, _ in extra]
+                    sizes += [size for _, size in extra]
+            brands = await asyncio.to_thread(_merge, kept, read, sizes, labels, older, len(found))
+            return _Catalog(tuple(kept), brands, tuple(gaps), len(found))
 
         if recent:
             return await self._memory.remember("catalog", build)
@@ -1363,6 +1609,7 @@ class StoreLocationsAdapter(SourceAdapter):
         """What makes a count look wrong, in plain words."""
         notes = []
         # A crawler with one place in fifty changes no answer.
+        sources = _chain_lists(sources)
         main = [s for s in sources[:_MOST_CRAWLERS] if s.count * 50 >= _total(sources)]
         for source in main:
             if source.run != runs[0]:
@@ -1371,16 +1618,25 @@ class StoreLocationsAdapter(SourceAdapter):
                     f"{source.crawler}, which looks wrong beside other recent crawls. This uses "
                     f"the crawl of {source.run[:10]} with {source.count:,}."
                 )
+                age = date.fromisoformat(runs[0][:10]) - date.fromisoformat(source.run[:10])
+                if age.days > _OLD_DAYS:
+                    notes.append(
+                        f"No good crawl of {source.crawler} is newer, so stores may have opened "
+                        "or closed since."
+                    )
             if not source.usual and source.count > 5:
                 notes.append(
                     f"No other recent crawl of {source.crawler} found a similar number, so "
                     f"{source.count:,} may be too low or too high."
                 )
-        every = _size(brand, "all", runs)
-        if brand.mapped and brand.mapped > 50 and every < 0.6 * brand.mapped:
+        # The map counts the fuel pumps of a store apart too.
+        listed = sum(source.count for source in _sources(brand, "all", runs))
+        every = max(_size(brand, "all", runs), listed)
+        if brand.mapped and brand.mapped > 50 and every < _FEW_OF_MAPPED * brand.mapped:
             notes.append(
                 f"OpenStreetMap has {brand.mapped:,} places of this brand worldwide and the crawls "
-                f"have {every:,}, so stores are probably missing here."
+                f"have {every:,}, so stores may be missing here. The map can list the shop and the "
+                "pumps of one store apart."
             )
         return notes
 
@@ -1451,6 +1707,8 @@ class StoreLocationsAdapter(SourceAdapter):
                 for _, brand, size in counted
             )
         )
+        if not named and options.min_locations > 1:
+            notes += self._too_few_crawled(catalog, options, counted)
         if equipment:
             sized = sorted(equipment, key=lambda b: -_size(b, options.country, catalog.runs))
             large = [
@@ -1533,6 +1791,32 @@ class StoreLocationsAdapter(SourceAdapter):
             Page(total=len(kept), next_cursor=str(end) if shown and end < len(kept) else None),
         )
 
+    def _too_few_crawled(
+        self, catalog: _Catalog, options: BrandSearch, counted: Sequence[tuple[int, _Brand, int]]
+    ) -> list[str]:
+        """Chains under the wanted size only because their crawl found few of their stores."""
+        short = [
+            (brand, size)
+            for _, brand, size in counted
+            if 0 < size < options.min_locations <= (brand.mapped or 0)
+            and size < _FEW_OF_MAPPED * (brand.mapped or 0)
+            # The map counts the whole world, so the chain must be one of this country.
+            and size > 0.8 * _size(brand, "all", catalog.runs)
+        ]
+        if not short:
+            return []
+        short.sort(key=lambda row: -(row[0].mapped or 0))
+        names = ", ".join(
+            f"{brand.name} ({size:,} crawled, {brand.mapped:,} on the map)"
+            for brand, size in short[:8]
+        )
+        return [
+            f"Left out {len(short):,} chains whose crawl found fewer than "
+            f"{options.min_locations:,} stores although OpenStreetMap has more, such as {names}. "
+            "The map can list the shop and the pumps of one store apart, so check these on their "
+            "own websites."
+        ]
+
     def _short_facts(
         self, catalog: _Catalog, brand: _Brand, size: int, country: str
     ) -> dict[str, JsonValue]:
@@ -1543,6 +1827,7 @@ class StoreLocationsAdapter(SourceAdapter):
             "categories": cast("list[JsonValue]", brand.categories),
             "kinds": cast("list[JsonValue]", sorted(brand.kinds)),
             "locations": size or None,
+            **self._listed(sources),
             "country": country,
             "crawl_dates": cast("list[JsonValue]", sorted({s.run[:10] for s in sources})),
             "has_warnings": bool(self._doubts(brand, catalog.runs, sources)),
@@ -1559,35 +1844,76 @@ class StoreLocationsAdapter(SourceAdapter):
                 f"{unknown:,} places give no country and are not counted in {country}. They can be "
                 "anywhere. brands.counts reads their addresses."
             )
-        if country != "all" and _overlap(sources):
+        lists = _chain_lists(sources)
+        if left := [source.crawler for source in sources if source not in lists]:
             warnings.append(
-                f"{sources[0].crawler} and {sources[1].crawler} may list the same stores, so only "
+                f"Not added: {', '.join(left)}, the list of a dealer or franchisee. The chain's "
+                "own list should have these stores too."
+            )
+        if country != "all" and _overlap(lists):
+            warnings.append(
+                f"{lists[0].crawler} and {lists[1].crawler} may list the same stores, so only "
                 "the larger is counted. Use brands.counts for a count without doubles."
             )
+        stated = _stated().get(_key(brand.name)) if country == "US" and size else None
+        if stated and size < _FEWER_THAN_STATED * cast("int", stated["stores"]):
+            warnings.append(
+                f"The chain itself states {stated['stores']:,} stores ({stated['covers']}, "
+                f"{stated['as_of']}), so stores are missing here."
+            )
         used = {source.crawler for source in sources}
+        shown = [*range(catalog.recent), *sorted({at for at in brand.older.values()})]
+        others: Counter[str] = Counter()
+        for source in _used(sources):
+            if source.split and source.stores < source.count:
+                others.update(source.split.others)
+        if others:
+            measured = min(s.split.measured for s in sources if s.split)
+            warnings.append(
+                f"locations counts stores as last measured on {measured}. The crawl also lists "
+                "places at those stores: "
+                + ", ".join(f"{name} {number:,}" for name, number in others.most_common())
+                + "."
+            )
+        for source in sources:
+            if source.split and source.split.stores_in(source.count) is None:
+                warnings.append(
+                    f"{source.crawler} listed one store as several places when it was measured on "
+                    f"{source.split.measured}, and its number has changed since. locations may "
+                    "count a store more than once. brands.counts reads the file and gives stores."
+                )
         recent = [
             sum(
                 counts[at]
                 for (crawler, home), counts in brand.counts.items()
                 if crawler in used and (country == "all" or home == (country if size else ""))
             )
-            for at in range(len(catalog.runs))
+            for at in shown
         ]
         return {
             **self._head(brand),
             "locations": size or None,
+            **self._listed(sources),
             "country": country,
             "crawl_dates": cast("list[JsonValue]", sorted({s.run[:10] for s in sources})),
             "found_by_recent_crawls": [
-                {"crawl_date": run[:10], "locations": number}
-                for run, number in zip(catalog.runs, recent, strict=True)
+                {"crawl_date": catalog.runs[at][:10], "locations": number}
+                for at, number in zip(shown, recent, strict=True)
             ],
             "countries": self._countries(catalog, brand)[:10],
             "openstreetmap_places_worldwide": brand.mapped,
+            **({"stated_by_chain": stated} if stated else {}),
             "crawlers": [source.crawler for source in sources],
             "warnings": cast("list[JsonValue]", warnings),
             "wikidata_url": _wikidata(brand),
         }
+
+    @staticmethod
+    def _listed(sources: Sequence[_Source]) -> dict[str, JsonValue]:
+        """Every place the crawls list, when that is more than the number of stores."""
+        used = _used(sources)
+        listed = sum(source.count for source in used)
+        return {"places_listed": listed} if listed > sum(s.stores for s in used) else {}
 
     @staticmethod
     def _countries(catalog: _Catalog, brand: _Brand) -> list[JsonValue]:
@@ -1609,12 +1935,12 @@ class StoreLocationsAdapter(SourceAdapter):
 
         async def read() -> bytes | str:
             try:
-                result = await self._get(url, _MAX_FILE_BYTES)
+                content = await self._run_file(url, _MAX_FILE_BYTES)
             except UpstreamResponseTooLarge:
                 return "is too large to read here. Set country to one country to try another crawl"
-            if result is None:
+            if content is None:
                 return "is gone"
-            packed = await asyncio.to_thread(zlib.compress, result.content, 1)
+            packed = await asyncio.to_thread(zlib.compress, content, 1)
             self._kept_bytes += len(packed)
             return packed
 
@@ -1860,8 +2186,13 @@ class StoreLocationsAdapter(SourceAdapter):
                 "by_kind": _by(kept, "kind"),
                 "crawls": found.crawls,
             }
+            stores, inside = _count_stores(kept)
+            data["stores"] = stores
             if len(cast("dict[str, JsonValue]", data["by_kind"])) > 1:
-                notes.append("Several kinds of place are counted. Set kind to count one.")
+                notes.append(
+                    "Several kinds of place are counted. Set kind to count one. stores counts "
+                    f"each store once, without {inside.total():,} places of another kind at one."
+                )
         if len(groups) > asked.limit:
             notes.append(f"Shows the {asked.limit} largest of {len(groups):,} groups.")
         shown = groups[: asked.limit]

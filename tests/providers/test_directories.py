@@ -368,3 +368,74 @@ async def test_bbb_people_that_cannot_be_read_are_counted(
     await http.close()
     assert [person["name"] for person in result.data["contacts"]] == names
     assert ("note" in result.data) is skipped
+
+
+def _yp_card(number: int, website: str | None) -> str:
+    link = f'<a class="track-visit-website" href="{website}">Website</a>' if website else ""
+    return (
+        f'<div class="result"><a class="business-name" href="/austin-tx/mip/example-{number}">'
+        f'Example {number}</a><div class="phones">(512) 555-01{number:02}</div>{link}</div>'
+    )
+
+
+async def test_a_page_that_yellow_pages_made_is_not_the_website(settings) -> None:
+    own = "http://www.examplefloors.com"
+    made = "http://examplefloorco.localsearch.com"
+    # The directory also links to the listing of another business.
+    other = "http://yellowpages.com/austin-tx/mip/sample-tile-22"
+    lookalike = "https://notyellowpages.com/austin"
+    cards = [_yp_card(n, site) for n, site in enumerate((own, made, other, None, lookalike), 1)]
+    business = {"@type": "LocalBusiness", "name": "Example 2", "url": made}
+    profile = (
+        f'<script type="application/ld+json">{json.dumps(business)}</script>'
+        f'<a class="track-visit-website" href="{made}">Website</a>'
+    )
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        page = "".join(cards) if request.url.path == "/search" else profile
+        return httpx.Response(200, text=page)
+
+    http = HttpGateway(settings, transport=httpx.MockTransport(handler), resolve_dns=False)
+    adapter = YellowPagesAdapter(http)
+    listed = await adapter.execute(
+        "businesses.search", YellowPagesSearchOptions(query="floors"), request_id="test"
+    )
+    read = await adapter.execute(
+        "profiles.get",
+        YellowPagesProfileOptions(url="https://www.yellowpages.com/austin-tx/mip/example-2"),
+        request_id="test",
+    )
+    await http.close()
+    rows = listed.data["businesses"]
+    assert [row["website"] for row in rows] == [own, None, None, None, lookalike]
+    assert [row["directory_page"] for row in rows] == [None, made, other, None, None]
+    assert listed.data["website_note"].startswith("2 of 5 listings have no website here")
+    assert [card.website for card in listed.primitives] == [own, None, None, None, lookalike]
+    assert read.data["business"]["website"] is None
+    assert read.data["business"]["directory_page"] == made
+    assert "Yellow Pages made itself" in read.data["business"]["website_note"]
+    assert read.primitives[0].website is None
+
+
+@pytest.mark.parametrize(
+    ("adapter", "options", "imitates"),
+    [
+        (YellowPagesAdapter, YellowPagesSearchOptions(query="floors"), False),
+        (BBBAdapter, BBBSearchOptions(query="floors"), True),
+    ],
+)
+async def test_yellow_pages_is_asked_with_an_ordinary_request(
+    settings, monkeypatch, adapter, options, imitates
+) -> None:
+    asked: list[bool] = []
+
+    async def get(url: str, **given: object) -> None:
+        asked.append(bool(given.get("browser")))
+        raise UpstreamError("stop here")
+
+    http = HttpGateway(settings, resolve_dns=False)
+    monkeypatch.setattr(http, "get", get)
+    with pytest.raises(UpstreamError, match="stop here"):
+        await adapter(http).execute("businesses.search", options, request_id="test")
+    await http.close()
+    assert asked == [imitates]

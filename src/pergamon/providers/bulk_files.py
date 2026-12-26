@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import asyncio
 import ctypes
+import hashlib
+import logging
 import re
 import struct
 import time
@@ -18,6 +20,7 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
+from pathlib import Path
 from typing import Any, TypeVar, cast
 
 from pergamon.config import Settings
@@ -208,6 +211,47 @@ class Memory:
             self._kept = {name: held for name, held in self._kept.items() if held[0] > now}
             self._kept[key] = (now + self._ttl, value)
             return value
+
+
+class DiskCache:
+    """Packed copies of files that never change, such as those of one dated run.
+
+    It does nothing without a folder. A copy goes when it is older than ``days``.
+    """
+
+    def __init__(self, store: Path | None, name: str, days: int) -> None:
+        self._folder = store / "cache" / name if store else None
+        self._days = days
+        self._swept = False
+
+    def _path(self, url: str) -> Path | None:
+        name = hashlib.sha256(url.encode()).hexdigest()[:40]
+        return self._folder / f"{name}.z" if self._folder else None
+
+    def read(self, url: str) -> bytes | None:
+        path = self._path(url)
+        try:
+            return zlib.decompress(path.read_bytes()) if path and path.is_file() else None
+        except (OSError, zlib.error):
+            return None  # A damaged copy is read again from the publisher.
+
+    def write(self, url: str, content: bytes) -> None:
+        path = self._path(url)
+        if path is None:
+            return
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            if not self._swept:
+                self._swept = True
+                before = time.time() - 86_400 * self._days
+                for old in path.parent.glob("*.z"):
+                    if old.stat().st_mtime < before:
+                        old.unlink(missing_ok=True)
+            partial = path.with_suffix(f".{time.monotonic_ns()}.partial")
+            partial.write_bytes(zlib.compress(content, 1))
+            partial.replace(path)
+        except OSError:
+            logging.getLogger(__name__).warning("A public file could not be kept on disk")
 
 
 _ZIP_TAIL_BYTES = 65_536

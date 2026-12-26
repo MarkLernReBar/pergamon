@@ -76,6 +76,14 @@ FIRST = {
         "Licensed tree service companies in New Jersey",
         "Vacation rental managers in Maine",
     ],
+    "business-licenses:trade_licenses.search": [
+        "Which exterminators in Miami, Florida have a license that expires soon",
+        "Licensed asbestos contractors in Virginia",
+    ],
+    "nonprofit-filings:grants.search": [
+        "Which foundations gave grants to this museum",
+        "Animal shelters in Oregon that received grants",
+    ],
     "business-licenses:contractors.permits": [
         "Contractors with the most demolition permits in Seattle this year",
     ],

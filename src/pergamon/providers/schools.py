@@ -599,9 +599,9 @@ class DistrictSearch(_Place):
         100,
     )
     min_english_learners: int | None = _bound(
-        "At least this many students who learn English. California and Illinois have a count of "
-        "their own for the newest school year. Other states use the federal count of 2023-24. "
-        "Each row names its year."
+        "At least this many students who learn English. California, Illinois, New York and Texas "
+        "have a count of their own for the newest school year. Other states use the federal count "
+        "of 2023-24. Each row names its year."
     )
     sort_by: DistrictOrder = Field(
         default="students",

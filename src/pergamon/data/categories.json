@@ -108,7 +108,9 @@
       "providers": [
         "business-licenses",
         "texas-tdlr-licenses",
-        "texas-comptroller-franchise-tax"
+        "texas-comptroller-franchise-tax",
+        "osha-violations",
+        "food-plant-inspections"
       ]
     },
     {
@@ -148,6 +150,7 @@
       "providers": [
         "sec",
         "sec-form-d",
+        "sec-form-adv",
         "edgar-snapshot",
         "coinbase-exchange",
         "coingecko",
@@ -227,7 +230,8 @@
         "census-government-units",
         "dotgov-domains",
         "us-schools",
-        "us-lobbying"
+        "us-lobbying",
+        "warn-notices"
       ]
     },
     {

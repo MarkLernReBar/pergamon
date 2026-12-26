@@ -1,0 +1,154 @@
+"""Offline contract and parser tests for food-plant-inspections (USDA FSIS + openFDA)."""
+
+from __future__ import annotations
+
+import httpx
+import pytest
+from conftest import call_adapter
+from pydantic import ValidationError
+
+from pergamon.config import Settings
+from pergamon.errors import UpstreamError
+from pergamon.http import HttpGateway
+from pergamon.providers.food_plant_inspections import (
+    FSIS_MPI_CSV_URL,
+    FoodPlantInspectionsAdapter,
+)
+
+FSIS_SAMPLE_CSV = "\n".join(
+    [
+        (
+            "establishment_id,establishment_number,establishment_name,duns_number,street,"
+            "city,state,zip,phone,grant_date,activities,dbas,district,circuit,size,latitude,"
+            "longitude,county,fips_code"
+        ),
+        (
+            '124583,M45208+V45208,"ASC Lockers, LLC",,415 Plaza Dr ,West Point,NE,68788,'
+            "(402) 372-6956,11/3/2017,Meat Processing; Meat Slaughter,,15,1528,Very Small,"
+            "41.85,-96.70,Cuming County,31039"
+        ),
+        (
+            '9885,M33886+P33886,"Tyson Foods, Inc.",,2545 E. Ozark Ave. ,Dakota City,NE,68731,'
+            "(402) 241-4000,7/20/2021,Meat Processing; Poultry Processing,"
+            "Tyson Fresh Meats; IBP,15,1528,Large,42.41,-96.41,Dakota County,31043"
+        ),
+        (
+            '5112,M1234+P1234,"Heartland Poultry Co.",,100 Mill Rd,Springdale,AR,72764,'
+            "(479) 555-0100,01/15/2020,Poultry Slaughter; Poultry Processing,"
+            "Heartland Farms,35,3501,Small,36.18,-94.12,Washington County,05143"
+        ),
+    ]
+)
+
+OPENFDA_RECALL_JSON = {
+    "meta": {"results": {"skip": 0, "limit": 20, "total": 1}},
+    "results": [
+        {
+            "recall_number": "F-0363-2025",
+            "recalling_firm": "Tyson Foods, Inc.",
+            "city": "Dakota City",
+            "state": "NE",
+            "status": "Terminated",
+            "classification": "Class II",
+            "report_date": "20250614",
+            "reason_for_recall": "Potential contamination with Listeria monocytogenes.",
+            "product_description": "Frozen breaded chicken strips, 12 lb case",
+        }
+    ],
+}
+
+
+async def test_fsis_and_openfda_search_merges_recall_reason(
+    settings: Settings, json_transport
+) -> None:
+    seen_urls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen_urls.append(str(request.url))
+        if request.url.host == "www.fsis.usda.gov":
+            return httpx.Response(200, text=FSIS_SAMPLE_CSV)
+        if request.url.host == "api.fda.gov":
+            return httpx.Response(200, json=OPENFDA_RECALL_JSON)
+        return httpx.Response(404)
+
+    http = HttpGateway(settings, transport=json_transport(handler), resolve_dns=False)
+    adapter = FoodPlantInspectionsAdapter(settings, http)
+    try:
+        res = await call_adapter(
+            adapter,
+            "establishments.search",
+            {"company_name": "Tyson", "state": "Nebraska", "limit": 10},
+        )
+        assert res.data["total_matches"] == 1
+        assert res.data["recall_count"] == 1
+        est = res.data["establishments"][0]
+        assert est["establishment_number"] == "M33886+P33886"
+        assert est["company"] == "Tyson Foods, Inc."
+        assert est["city"] == "Dakota City"
+        assert est["state"] == "NE"
+        assert est["grant_date"] == "2021-07-20"
+        assert est["activities"] == ["Meat Processing", "Poultry Processing"]
+        assert est["recall_reason"] == "Potential contamination with Listeria monocytogenes."
+        assert est["source_url"] == FSIS_MPI_CSV_URL
+        assert "@" not in str(est)
+        assert len(res.primitives) == 2
+        assert {p.kind for p in res.primitives} == {"organization", "observation"}
+        assert FSIS_MPI_CSV_URL in res.source_urls
+        assert any("api.fda.gov/food/enforcement.json" in u for u in res.source_urls)
+    finally:
+        await http.close()
+
+
+async def test_fsis_state_only_and_openfda_404_handled_cleanly(
+    settings: Settings, json_transport
+) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "www.fsis.usda.gov":
+            return httpx.Response(200, text=FSIS_SAMPLE_CSV)
+        return httpx.Response(404, json={"error": {"code": "NOT_FOUND", "message": "No matches"}})
+
+    http = HttpGateway(settings, transport=json_transport(handler), resolve_dns=False)
+    adapter = FoodPlantInspectionsAdapter(settings, http)
+    try:
+        res = await call_adapter(
+            adapter, "establishments.search", {"state": "NE", "activity": "Slaughter"}
+        )
+        assert res.data["total_matches"] == 1
+        assert res.data["establishments"][0]["company"] == "ASC Lockers, LLC"
+        assert res.data["establishments"][0]["recall_reason"] is None
+
+        res_no_recall = await call_adapter(
+            adapter, "establishments.search", {"company_name": "Heartland"}
+        )
+        assert res_no_recall.data["total_matches"] == 1
+        assert res_no_recall.data["recall_count"] == 0
+        assert res_no_recall.data["establishments"][0]["recall_reason"] is None
+    finally:
+        await http.close()
+
+
+def test_food_plant_input_validation(settings: Settings) -> None:
+    http = HttpGateway(settings, resolve_dns=False)
+    adapter = FoodPlantInspectionsAdapter(settings, http)
+    model = adapter.capability("establishments.search").input_model
+    with pytest.raises(ValidationError):
+        model.model_validate({})
+    with pytest.raises(ValidationError):
+        model.model_validate({"state": "XX"})
+    with pytest.raises(ValidationError):
+        model.model_validate({"state": "NE", "limit": 0})
+
+
+async def test_food_plant_rejects_unreadable_fsis_reply(
+    settings: Settings, json_transport
+) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"status": "ok"})
+
+    http = HttpGateway(settings, transport=json_transport(handler), resolve_dns=False)
+    adapter = FoodPlantInspectionsAdapter(settings, http)
+    try:
+        with pytest.raises(UpstreamError):
+            await call_adapter(adapter, "establishments.search", {"state": "NE"})
+    finally:
+        await http.close()

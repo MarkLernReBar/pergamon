@@ -40,6 +40,7 @@ from pergamon.providers import (
     fedramp,
     finance_sources,
     fleet_sales,
+    food_plant_inspections,
     france_notices,
     health_centers,
     health_records,
@@ -57,6 +58,7 @@ from pergamon.providers import (
     markets_sources,
     news_sources,
     nonprofit_list,
+    osha_violations,
     public_bodies,
     public_filings,
     public_search_metrics,
@@ -67,6 +69,7 @@ from pergamon.providers import (
     sba_loans,
     schools,
     science_sources,
+    sec_form_adv,
     sec_fulltext,
     signals_sources,
     startup_directory,
@@ -82,6 +85,7 @@ from pergamon.providers import (
     us_addresses,
     us_reports,
     version_docs,
+    warn_notices,
     washington_bills,
     website_popularity,
     wordpress_plugins,
@@ -282,6 +286,10 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
         hotel_operators,
         employer_registers,
         industry_directories,
+        osha_violations,
+        food_plant_inspections,
+        sec_form_adv,
+        warn_notices,
     ):
         adapters.extend(module.build_adapters(settings, http))
     adapters.extend(lakehouse.build_adapters(settings.lakehouse_dir))

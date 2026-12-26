@@ -1829,6 +1829,75 @@
     "\\b(?:aircraft|airplanes?|jets?|helicopters?|planes)\\b.*\\bfleet size\\b|\\bfleet size\\b.*\\b(?:aircraft|airplanes?|planes)\\b"
    ],
    "exclude": "\\b(?:near|overhead|right now|live|papers?|toy|model kits?|built|sold|delivered|crash\\w*)\\b"
+  },
+  {
+   "id": "osha_violations",
+   "label": "OSHA inspections, violations and fines",
+   "ask": "Has this plant had an OSHA violation",
+   "routes": [
+    "osha-violations:inspections.search",
+    "osha-ita:establishments.search",
+    "epa-facilities:facilities.search"
+   ],
+   "needs": null,
+   "limits": "Reads the newest published chunks of DOL's daily OSHA inspection and violation catalogs (~200k+ recent inspections and ~300k+ recent violations across all US states). Older archive chunks are not included, so an empty result does not prove zero historical violations.",
+   "match": [
+    "\\bosha\\b.*\\b(?:violat\\w+|inspect\\w+|citations?|cited|fine[sd]?|penalt\\w+)\\b",
+    "\\b(?:violat\\w+|inspect\\w+|citations?|cited|fine[sd]?|penalt\\w+)\\b.*\\bosha\\b"
+   ],
+   "exclude": "\\b(?:papers?|studies|federal register|rules?|regulations?|epa)\\b"
+  },
+  {
+   "id": "food_plant_inspections",
+   "label": "USDA meat, poultry and egg plants and FDA food recalls",
+   "ask": "Which meat plants in Nebraska does USDA inspect",
+   "routes": [
+    "food-plant-inspections:establishments.search",
+    "openfda:recalls.search",
+    "epa-facilities:facilities.search"
+   ],
+   "needs": null,
+   "limits": "Covers every US meat, poultry and egg plant in the USDA FSIS inspection directory, plus FDA food recalls from openFDA. Routine FDA inspections without a recall are not listed.",
+   "match": [
+    "\\b(?:fda|usda|fsis)\\b.*\\b(?:inspect\\w*|warning letters?|form 483|483s?)\\b.*\\b(?:plants?|facilit\\w+|food|manufacturers?|compan\\w+|processors?)\\b",
+    "\\b(?:plants?|facilit\\w+|food|manufacturers?|compan\\w+|processors?)\\b.*\\b(?:fda|usda|fsis)\\b.*\\b(?:inspect\\w*|warning letters?|form 483|483s?)\\b",
+    "\\b(?:plants?|facilit\\w+|food|manufacturers?|compan\\w+|processors?)\\b.*\\binspect\\w* by (?:the )?(?:fda|usda|fsis)\\b"
+   ],
+   "exclude": "\\b(?:papers?|studies|federal register|rules?|regulations?|clinical trials?|restaurants?)\\b"
+  },
+  {
+   "id": "fund_advisers",
+   "label": "Investment advisers by assets and type",
+   "ask": "How much money does this buyout firm manage",
+   "routes": [
+    "sec-form-adv:advisers.search",
+    "iapd:firms.search",
+    "sec-form-d:offerings.search"
+   ],
+   "needs": null,
+   "limits": "Daily SEC Form ADV compilation covering SEC-registered investment advisers and Exempt Reporting Advisers (PE/VC funds), with regulatory AUM, accounts, employees and private fund flag. Exempt Reporting Advisers do not file Item 5F AUM, and state-only advisers are not included.",
+   "match": [
+    "\\b(?:private equity|hedge fund|venture capital|buyout|investment|wealth|registered investment) (?:advis[eo]rs?|managers?|firms?)\\b.*\\b(?:assets|aum|manag(?:e|es|ing)|under management)\\b",
+    "\\bassets under management\\b|\\baum\\b",
+    "\\bform adv\\b"
+   ],
+   "exclude": "\\b(?:property|papers?|studies|mutual funds?|etfs?)\\b"
+  },
+  {
+   "id": "layoff_notices",
+   "label": "Layoffs and site closings under state WARN notices",
+   "ask": "Which companies in Texas filed WARN notices",
+   "routes": [
+    "warn-notices:layoffs.search",
+    "sec-fulltext:events.search"
+   ],
+   "needs": null,
+   "limits": "Reads official state WARN Act layoff and closure portals for TX, CA, IN, MD, VA, WI and IA. Other states are not covered yet, and smaller layoffs below state WARN thresholds are not filed.",
+   "match": [
+    "\\bwarn (?:act |layoff )?(?:notices?|filings?|letters?)\\b",
+    "\\b(?:companies|employers|plants|factories)\\b.*\\b(?:layoffs?|laying off|laid off|plant closings?)\\b"
+   ],
+   "exclude": "\\bpublic(?:ly)?\\b|\\b8-?ks?\\b"
   }
  ],
  "not_covered": [
@@ -2196,40 +2265,6 @@
    "exclude": "\\b(?:papers?|studies|employment|eeoc|opinions?|supreme court)\\b"
   },
   {
-   "id": "osha_violations",
-   "label": "OSHA inspections, violations and fines",
-   "source": "OSHA and the Labor Department, whose files Pergamon does not read yet",
-   "ask": "Has this plant had an OSHA violation",
-   "instead": [
-    "osha-ita:establishments.search",
-    "epa-facilities:facilities.search"
-   ],
-   "help": "OSHA's injury file gives the injuries and employees of larger sites, and EPA gives environmental violations. Neither shows an OSHA fine. Look the company up at osha.gov/ords/imis/establishment.html.",
-   "match": [
-    "\\bosha\\b.*\\b(?:violat\\w+|inspect\\w+|citations?|cited|fine[sd]?|penalt\\w+)\\b",
-    "\\b(?:violat\\w+|inspect\\w+|citations?|cited|fine[sd]?|penalt\\w+)\\b.*\\bosha\\b"
-   ],
-   "exclude": "\\b(?:papers?|studies|federal register|rules?|regulations?|epa)\\b"
-  },
-  {
-   "id": "food_plant_inspections",
-   "label": "FDA and USDA inspections and plant lists",
-   "source": "The FDA data dashboard and the USDA meat and poultry directory, which Pergamon does not read yet",
-   "ask": "Which meat plants in Nebraska does USDA inspect",
-   "instead": [
-    "openfda:recalls.search",
-    "epa-facilities:facilities.search",
-    "employer-registers:headcounts.search"
-   ],
-   "help": "Recalls show the companies that had to act. EPA lists plants with an environmental permit by industry code and place, and benefit filings give a count of employees for the whole company.",
-   "match": [
-    "\\b(?:fda|usda|fsis)\\b.*\\b(?:inspect\\w*|warning letters?|form 483|483s?)\\b.*\\b(?:plants?|facilit\\w+|food|manufacturers?|compan\\w+|processors?)\\b",
-    "\\b(?:plants?|facilit\\w+|food|manufacturers?|compan\\w+|processors?)\\b.*\\b(?:fda|usda|fsis)\\b.*\\b(?:inspect\\w*|warning letters?|form 483|483s?)\\b",
-    "\\b(?:plants?|facilit\\w+|food|manufacturers?|compan\\w+|processors?)\\b.*\\binspect\\w* by (?:the )?(?:fda|usda|fsis)\\b"
-   ],
-   "exclude": "\\b(?:papers?|studies|federal register|rules?|regulations?|clinical trials?|restaurants?)\\b"
-  },
-  {
    "id": "asbestos_licences",
    "label": "Licensed asbestos contractors in most states",
    "source": "Each state licenses these firms. In Texas it is the Department of State Health Services, whose search Pergamon does not read",
@@ -2313,22 +2348,6 @@
    "exclude": "\\b(?:hospitals?|nursing homes?|hospices?|home health|clinics?|skilled nursing|surgery cent\\w+|papers?|studies|research)\\b"
   },
   {
-   "id": "fund_advisers",
-   "label": "Investment advisers by assets and type",
-   "source": "Form ADV data of the SEC, which Pergamon does not read yet",
-   "ask": "How much money does this buyout firm manage",
-   "instead": [
-    "iapd:firms.search",
-    "sec-form-d:offerings.search"
-   ],
-   "help": "The first finds the SEC registration of one adviser by name and has no assets. Form D names a fund and the amount raised in one offering, never what the adviser manages in total.",
-   "match": [
-    "\\b(?:private equity|hedge fund|venture capital|buyout|investment|wealth|registered investment) (?:advis[eo]rs?|managers?|firms?)\\b.*\\b(?:assets|aum|manag(?:e|es|ing)|under management)\\b",
-    "\\bassets under management\\b|\\baum\\b"
-   ],
-   "exclude": "\\b(?:property|papers?|studies|mutual funds?|etfs?)\\b"
-  },
-  {
    "id": "revenue_screens",
    "label": "Lists of public companies by revenue",
    "source": "The SEC publishes it by accounting term and year, which Pergamon does not read as a list yet",
@@ -2373,21 +2392,6 @@
     "\\b(?:planned|upcoming|proposed) (?:new )?(?:hotels?|motels?|resorts?)\\b"
    ],
    "exclude": "\\b(?:permits?|papers?|studies|book|jobs?|hiring)\\b"
-  },
-  {
-   "id": "layoff_notices",
-   "label": "Layoffs and site closings of private companies",
-   "source": "State notices under the federal WARN Act. Each state posts its own list, and Pergamon does not read them yet",
-   "ask": "Which companies in Ohio filed WARN notices",
-   "instead": [
-    "sec-fulltext:events.search"
-   ],
-   "help": "SEC filings show layoffs that public companies report.",
-   "match": [
-    "\\bwarn (?:act |layoff )?(?:notices?|filings?|letters?)\\b",
-    "\\b(?:companies|employers|plants|factories)\\b.*\\b(?:layoffs?|laying off|laid off|plant closings?)\\b"
-   ],
-   "exclude": "\\bpublic(?:ly)?\\b|\\b8-?ks?\\b"
   }
  ]
 }

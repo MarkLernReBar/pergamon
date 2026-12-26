@@ -65161,6 +65161,35 @@
     ]
   },
   {
+    "id": "osha-violations",
+    "name": "OSHA Inspections & Violations (DOL Open Data)",
+    "category": "Licensing & compliance",
+    "website": "https://data.dol.gov/",
+    "discovery_hosts": [
+      "data.dol.gov"
+    ],
+    "license": "U.S. Government public-domain open data (DOL / OSHA).",
+    "credit": "U.S. Department of Labor — Occupational Safety and Health Administration",
+    "operations": [
+      {
+        "id": "inspections.search",
+        "summary": "Search recent U.S. OSHA workplace inspections, violation counts, and penalties by establishment or employer name and state.",
+        "required": [],
+        "optional": [
+          "company_name",
+          "state",
+          "min_penalty",
+          "violations_only",
+          "limit"
+        ],
+        "example": {
+          "company_name": "Tyson",
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
     "id": "osha-ita",
     "name": "OSHA ITA Establishment Headcounts (Local Lakehouse)",
     "category": "Business & contacts",
@@ -82428,6 +82457,36 @@
     ]
   },
   {
+    "id": "sec-form-adv",
+    "name": "SEC Form ADV Investment Advisers (IAPD Compilation)",
+    "category": "Finance & markets",
+    "website": "https://adviserinfo.sec.gov/compilation",
+    "discovery_hosts": [
+      "reports.adviserinfo.sec.gov"
+    ],
+    "license": "U.S. Government public disclosure data (SEC / FINRA IAPD Form ADV).",
+    "credit": "U.S. Securities and Exchange Commission — Form ADV / IAPD",
+    "operations": [
+      {
+        "id": "advisers.search",
+        "summary": "Search SEC Form ADV investment advisers by adviser name, CRD number, state, adviser type, or minimum assets under management (AUM).",
+        "required": [],
+        "optional": [
+          "company_name",
+          "crd_number",
+          "state",
+          "firm_type",
+          "min_aum",
+          "limit"
+        ],
+        "example": {
+          "company_name": "Blackstone",
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
     "id": "sec-form-d",
     "name": "SEC Form D Private Funding Filings",
     "category": "Finance & markets",
@@ -84909,6 +84968,41 @@
           "kind": "publisher",
           "checked_on": "2026-12-12",
           "report": "verification/portals-20261212T160504886772.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "warn-notices",
+    "name": "State WARN Act Layoff Notices",
+    "category": "Government & law",
+    "website": "https://data.texas.gov/dataset/Worker-Adjustment-and-Retraining-Notification-WARN/8w53-c4f6",
+    "discovery_hosts": [
+      "data.texas.gov",
+      "edd.ca.gov",
+      "www.in.gov",
+      "labor.maryland.gov",
+      "virginiaworks.gov",
+      "www.virginiaworks.gov",
+      "dwd.wisconsin.gov",
+      "workforce.iowa.gov"
+    ],
+    "license": "U.S. State Government public-domain open data (state labor agencies).",
+    "credit": "State Workforce & Labor Agencies (TX, CA, IN, MD, VA, WI, IA)",
+    "operations": [
+      {
+        "id": "layoffs.search",
+        "summary": "Search state WARN Act layoff and plant closure notices by employer name and state across TX, CA, IN, MD, VA, WI, and IA.",
+        "required": [],
+        "optional": [
+          "company_name",
+          "state",
+          "min_employees",
+          "limit"
+        ],
+        "example": {
+          "state": "TX",
+          "limit": 2
         }
       }
     ]
@@ -91735,6 +91829,36 @@
           "kind": "publisher",
           "checked_on": "2026-12-12",
           "report": "verification/portals-20261212T160504886772.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "food-plant-inspections",
+    "name": "USDA FSIS & FDA Food Plant Inspections",
+    "category": "Licensing & compliance",
+    "website": "https://www.fsis.usda.gov/inspection/establishments/meat-poultry-and-egg-product-inspection-directory",
+    "discovery_hosts": [
+      "www.fsis.usda.gov",
+      "api.fda.gov"
+    ],
+    "license": "U.S. Government public-domain open data (USDA FSIS & FDA openFDA).",
+    "credit": "USDA Food Safety and Inspection Service (FSIS) & U.S. FDA openFDA",
+    "operations": [
+      {
+        "id": "establishments.search",
+        "summary": "Search USDA FSIS federally inspected meat, poultry, and egg plants by establishment name, state, or activity, with openFDA food recalls.",
+        "required": [],
+        "optional": [
+          "company_name",
+          "state",
+          "activity",
+          "include_recalls",
+          "limit"
+        ],
+        "example": {
+          "state": "NE",
+          "limit": 2
         }
       }
     ]

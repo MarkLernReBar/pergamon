@@ -2427,8 +2427,7 @@
         ],
         "results": [
           "openlibrary/works.get",
-          "openlibrary/books.search",
-          "ckan/packages.search"
+          "openlibrary/books.search"
         ],
         "rank": 2,
         "correct": true

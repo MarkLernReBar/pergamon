@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from functools import partial
 from typing import Any
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urlencode, urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 from bs4.element import Tag
@@ -27,6 +27,13 @@ from openpyxl import load_workbook  # type: ignore[import-untyped]
 from pydantic import JsonValue
 from pypdf import PdfReader
 from pypdf.errors import PyPdfError
+from pypdf.generic import (
+    ArrayObject,
+    ByteStringObject,
+    NameObject,
+    NumberObject,
+    TextStringObject,
+)
 
 from pergamon.errors import UpstreamError
 from pergamon.http import HttpGateway, HttpResult, ensure_success
@@ -1142,6 +1149,259 @@ async def _idaho(http: HttpGateway, start: date, end: date) -> Listing:
     return _listing("ID", [(file.url, idaho_rows(file.content))])
 
 
+# Louisiana and North Dakota post PDF tables, Iowa a workbook, Ohio a CSV file and Connecticut the
+# table behind its page of letters.
+
+_LA = "https://www.laworks.net/Downloads/Downloads_WFD.asp"
+_LA_FILE = "https://www.laworks.net/Downloads/WFD/WarnNotices{}.pdf"
+_LA_REST = re.compile(
+    r"^(?P<address>.*?),? (?P<notice>\d+/\d+/\d{2,4}) (?P<effective>.*?\d+/\d+/\d{2,4}) "
+    r"(?P<workers>[\d,]+) ?(?P<industry>.*)$"
+)
+
+
+def louisiana_rows(content: bytes) -> list[Row]:
+    pieces = [(piece, piece.text.strip()) for piece in pdf_pieces("LA", content)]
+    # Every page repeats the headings. The last one stands before its first row.
+    heads = {piece.page: n for n, (piece, text) in enumerate(pieces) if text == "Industry"}
+    left = next((piece.x for piece, text in pieces if text.startswith("Company Name")), None)
+    if not heads or left is None:
+        raise _changed("LA", "The PDF has no heading Company Name or Industry")
+    cells: list[tuple[str, str]] = []
+    name = rest = ""
+    for number, (piece, text) in enumerate(pieces):
+        if number <= heads.get(piece.page, -1):
+            continue
+        if piece.x < left + 60:
+            if _LA_REST.match(clean(rest)):
+                cells.append((name, rest))
+                name = rest = ""
+            name += f" {text}"
+        else:
+            rest += f" {text}"
+    cells.append((name, rest))
+    rows: list[Row] = []
+    for company, other in ((clean(name), clean(rest)) for name, rest in cells):
+        if not other and (joined := re.match(r"(\D+?) (\d.*)$", company)):
+            company, other = joined[1], joined[2]  # A short name and its address in one piece.
+        match = _LA_REST.match(other)
+        if match is None or len(_DATE.findall(other)) > 3:
+            raise _changed("LA", "Some of its rows cannot be told apart")
+        rows.append({"company": company, **match.groupdict()})
+    return rows
+
+
+async def _louisiana(http: HttpGateway, start: date, end: date) -> Listing:
+    # The file of 2025 runs names and addresses together.
+    first = date(2026, 1, 1)
+    if end < first:
+        raise UpstreamError("Only the notices of Louisiana from 2026 on can be read")
+    read = _by_year("LA", _LA_FILE.format, lambda file: louisiana_rows(file.content))
+    found = await read(http, max(start, first), end)
+    if start < first:
+        found.note = "The older Louisiana files cannot be read, so its notices start in 2026."
+    return found
+
+
+_ND = (
+    "https://www.jobsnd.com/sites/www/files/documents/jsnd-documents/"
+    "WARN%20Notices%202015%20to%20present.pdf"
+)
+_GAP = -1000  # A step of more than one letter's width inside a line leads to the next cell.
+
+
+def _cells_apart(state: str, content: bytes) -> list[_Piece]:
+    """The cells of a PDF whose writer put each row of a table into one string."""
+    found: list[_Piece] = []
+
+    def visit(number: int, text: str, cm: list[float], tm: list[float], *_: object) -> None:
+        if clean(text):
+            found.append(_Piece(number, cm[0] * tm[4] + cm[2] * tm[5] + cm[4], clean(text)))
+
+    try:
+        for number, page in enumerate(PdfReader(io.BytesIO(content)).pages):
+            stream = page.get_contents()
+            if stream is None:
+                continue
+            steps: list[tuple[Any, bytes]] = []
+            for operands, operator in stream.operations:
+                if operator != b"TJ":
+                    steps.append((operands, operator))
+                    continue
+                cell = ArrayObject()
+                for part in operands[0]:
+                    if isinstance(part, int | float) and part < _GAP:
+                        # Moving down a line makes the reader hand over the cell by itself.
+                        steps += [([cell], b"TJ"), ([NumberObject(0), NumberObject(-30)], b"Td")]
+                        cell = ArrayObject()
+                    elif isinstance(part, TextStringObject):
+                        cell.append(ByteStringObject(part.original_bytes))
+                    else:
+                        cell.append(part)
+                steps.append(([cell], operator))
+            stream.operations = steps
+            page[NameObject("/Contents")] = stream
+            page.extract_text(visitor_text=partial(visit, number))
+    except (PyPdfError, ValueError, KeyError, IndexError) as exc:
+        raise _changed(state, "The file is not a readable PDF") from exc
+    return found
+
+
+def north_dakota_rows(content: bytes) -> list[Row]:
+    pieces = _cells_apart("ND", content)
+    notes = next((n for n, piece in enumerate(pieces) if piece.text == "Notes"), None)
+    if notes is None:
+        raise _changed("ND", "The PDF has no heading Notes")
+    # Notes stand in the last column, and so does the number of the page.
+    cells = [piece.text for piece in pieces[notes + 1 :] if piece.x < pieces[notes].x - 10]
+    rows: list[Row] = []
+    names: list[str] = []
+    dates = ""
+    for cell in cells:
+        if cell.startswith("WARN Notices Received"):
+            continue
+        if not names and rows and cell.startswith("("):
+            rows[-1]["workers"] += f" {cell}"
+        elif not dates and not day(cell):
+            names.append(cell)
+        elif day(cell) or not re.search(r"\d", cell):
+            dates = f"{dates} {cell}".strip()
+        else:
+            # The day of the notice comes first, and the days of the layoff follow in many forms.
+            notice, *_ = dates.split(" ", 1)
+            company = names.pop(0) if names else ""
+            while names and company.count("(") > company.count(")"):
+                company = f"{company} {names.pop(0)}"
+            rows.append(
+                {
+                    "company": company,
+                    "city": " ".join(names),
+                    "notice": notice,
+                    "effective": dates[len(notice) :].strip(),
+                    "workers": cell,
+                }
+            )
+            names, dates = [], ""
+    if not rows or names or not all(row["city"] and day(row["notice"]) for row in rows):
+        raise _changed("ND", "Some of its rows cannot be told apart")
+    return rows
+
+
+async def _north_dakota(http: HttpGateway, start: date, end: date) -> Listing:
+    file = await fetch(http, _ND, large=True)
+    return _listing("ND", [(file.url, north_dakota_rows(file.content))])
+
+
+_IA = "https://workforce.iowa.gov/employers/resources/warn/notices"
+
+
+async def _iowa(http: HttpGateway, start: date, end: date) -> Listing:
+    page = await fetch(http, _IA, large=True)
+    anchor = next(
+        (
+            link
+            for link in BeautifulSoup(page.text, "html.parser").find_all("a", href=True)
+            if "WARN Event Log" in clean(link.get_text(" "))
+        ),
+        None,
+    )
+    if anchor is None:
+        raise _changed("IA", "The page links to no event log")
+    file = await fetch(http, urljoin(page.url, str(anchor["href"])), large=True)
+    rows = sheet_rows(
+        "IA",
+        file.content,
+        {
+            "company": "Company",
+            "address": "Street Address",
+            "city": "City",
+            "county": "County",
+            "action": "Notice Type",
+            "workers": "Number of Employees Affected",
+            "notice": "Notice Date",
+            "effective": "Layoff Date",
+            "industry": "Industry",
+        },
+    )
+    for row in rows:
+        if row["action"].startswith("Amendment"):
+            row["action"] = f"Update: {row['action']}"
+    return _listing("IA", [(file.url, rows)])
+
+
+_OH = "https://dam.assets.ohio.gov/raw/upload/jfs.ohio.gov/warn/WARN%20{0}/{0}-warn-notice.csv"
+
+
+def ohio_rows(file: HttpResult) -> list[Row]:
+    rows = by_columns(
+        "OH",
+        [[clean(cell) for cell in line] for line in _csv(file)],
+        {
+            "company": "Company",
+            "received": "Date Received",
+            "link": "URL",
+            "city": "City/County",
+            "action": "Layoff/Closure",
+            "workers": "Potential Number Affected",
+            "effective": "Layoff Date",
+        },
+    )
+    for row in rows:
+        row["city"], _, row["county"] = (part.strip() for part in row["city"].partition("/"))
+    return rows
+
+
+_CT = "https://dolpublicdocumentlibrary.ct.gov/CsblrCategory"
+_CT_LETTERS = "/rapid_response/warn_documents"
+_CT_FIELDS = {
+    "company": "affected_company",
+    "notice": "warn_document_date",
+    "received": "warn_document_received_date",
+    "workers": "number_of_impacted_workers",
+    "address": "layoff_locations__",
+    "effective": "layoff_dates",
+    "closing": "closing_dates_",
+}
+
+
+async def _connecticut(http: HttpGateway, start: date, end: date) -> Listing:
+    page_url = f"{_CT}?{urlencode({'prefix': _CT_LETTERS})}"
+    pages: list[tuple[str, list[Row]]] = []
+    for year in range(end.year, start.year - 1, -1):
+        rows: list[Row] = []
+        for number in range(_PAGES):
+            reply = await fetch(
+                http,
+                f"{_CT}/GetSpecializedData",
+                large=True,
+                params={
+                    "pageSize": 200,
+                    "pageIndex": number,
+                    "prefix": _CT_LETTERS,
+                    "sortedCol": "warn_document_date",
+                    "latestDocumentYear": year,
+                    "module": "WARN",
+                },
+            )
+            body: Any = reply.json()
+            letters = body.get("blobItems") if isinstance(body, dict) else None
+            if not isinstance(letters, list) or not isinstance(body.get("totalPages"), int):
+                raise _changed("CT", "Its table has no rows of the known kind")
+            for letter in letters:
+                facts = letter.get("blobProperties") if isinstance(letter, dict) else None
+                if not isinstance(facts, dict) or f"/{year}/" not in str(letter.get("name")):
+                    raise _changed("CT", "Its table has no rows of the known kind")
+                row = {name: clean(facts.get(key)) for name, key in _CT_FIELDS.items()}
+                closing = row.pop("closing")
+                row["effective"] = row["effective"] or closing
+                row["action"] = f"Closing date {closing}" if day(closing) else ""
+                rows.append(row)
+            if number + 1 >= body["totalPages"]:
+                break
+        pages.append((page_url, rows))
+    return _listing("CT", pages)
+
+
 # Codes that a state explains in a legend.
 _CODES = {
     "WI": {
@@ -1351,6 +1611,14 @@ def _state_list() -> tuple[State, ...]:
             "The workbook covers the state's current budget year, from July.",
         ),
         State(
+            "CT",
+            "Connecticut",
+            f"{_CT}?{urlencode({'prefix': _CT_LETTERS})}",
+            _connecticut,
+            _ALL,
+            "A notice counts as a closure when the state gives a closing date.",
+        ),
+        State(
             "DC",
             "District of Columbia",
             _DC.format(_this_year()),
@@ -1383,6 +1651,23 @@ def _state_list() -> tuple[State, ...]:
             "One file a month, so notices of the current month are missing.",
         ),
         State("IN", "Indiana", _IN, _indiana, _ALL),
+        State(
+            "IA",
+            "Iowa",
+            _IA,
+            _iowa,
+            _ALL,
+            "Read from October 2021 on. An amendment of a notice stands beside it as a row of its "
+            "own.",
+        ),
+        State(
+            "LA",
+            "Louisiana",
+            _LA,
+            _louisiana,
+            _ALL,
+            "A PDF table, read from 2026 on.",
+        ),
         State(
             "MD",
             "Maryland",
@@ -1424,6 +1709,22 @@ def _state_list() -> tuple[State, ...]:
             _NC.format(_this_year()),
             _north_carolina,
             _ALL,
+        ),
+        State(
+            "ND",
+            "North Dakota",
+            _ND,
+            _north_dakota,
+            _ALL,
+            "A PDF table from 2015 on. Few employers file here.",
+        ),
+        State(
+            "OH",
+            "Ohio",
+            _OH.format(_this_year()),
+            _by_year("OH", _OH.format, ohio_rows),
+            "company, city, county, workers, layoff date and the day the state received it",
+            "Read from 2026 on. The state posts no such file for older years.",
         ),
         State(
             "OR",
@@ -1503,21 +1804,16 @@ STATES = {state.code: state for state in _state_list()}
 # Lists that could not be read in December 2026, and why.
 NOT_READ = {
     "CO": ("Colorado", "The state's site refuses automated readers."),
-    "CT": ("Connecticut", "The state posts the letters as PDF files and no table."),
     "HI": ("Hawaii", "The state's list did not open."),
-    "IA": ("Iowa", "The dashboard gives only the notice on its front page."),
     "KY": ("Kentucky", "The state's site refuses automated readers."),
-    "LA": ("Louisiana", "A PDF without clear columns."),
     "MA": ("Massachusetts", "The state's site refuses automated readers."),
     "MN": ("Minnesota", "The state's site asks for a bot check."),
     "MS": ("Mississippi", "The state posts quarterly PDF files, and no list page opened."),
     "MO": ("Missouri", "The state's site asks for a bot check."),
     "NE": ("Nebraska", "The state's report page returns no events."),
-    "NH": ("New Hampshire", "Not checked yet."),
+    "NH": ("New Hampshire", "The state's site refuses automated readers."),
     "NM": ("New Mexico", "The state's site refuses automated readers."),
     "NV": ("Nevada", "The state's site refuses automated readers."),
-    "ND": ("North Dakota", "Not checked yet."),
-    "OH": ("Ohio", "The state's site answers every address with an error page."),
     "OK": ("Oklahoma", "The state's site closed the connection."),
     "TN": ("Tennessee", "The state's site refuses automated readers."),
     "WV": ("West Virginia", "The state posts the letters as PDF files and no table."),

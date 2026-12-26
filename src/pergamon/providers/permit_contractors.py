@@ -1,4 +1,6 @@
-"""Contractors ranked by the building permits a city issued to them, starting with Austin.
+"""Contractors ranked by the building permits a city issued to them.
+
+``city_permit_tables`` describes every city but Austin, whose table is richer and is read here.
 
 Austin publishes every construction permit with the company that holds it. The city adds all
 permits up itself, so a count is complete. Its table also names people, whom this never asks for.
@@ -19,10 +21,24 @@ from typing import Literal, cast
 
 from pydantic import BaseModel, Field, JsonValue, model_validator
 
+from pergamon.company_names import (
+    CANDIDATE_NOTE,
+    MATCHES,
+    WantedName,
+    core_words,
+    full_words,
+    name_words,
+)
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page
-from pergamon.errors import UpstreamError
+from pergamon.errors import InvalidOptions, UpstreamError
 from pergamon.http import HttpGateway, ensure_success
 from pergamon.primitives import Organization, Primitive
+from pergamon.providers.city_permit_tables import (
+    CITIES,
+    City,
+    chicago_columns,
+    chicago_contractors,
+)
 from pergamon.providers.rental_managers import _kind
 
 HOST = "data.austintexas.gov"
@@ -56,31 +72,47 @@ _TRADE = re.compile(
 # Permits that never led to work.
 _VOID = ("VOID", "Withdrawn", "Cancelled", "Cancelled - Contractor Required", "Denied")
 Facts = dict[str, JsonValue]
+CityName = Literal[
+    "austin",
+    "chicago",
+    "new-york",
+    "new-orleans",
+    "mesa",
+    "seattle",
+    "cook-county-suburbs",
+]
+_MOST_PERMITS = 5_000
+_PAGE_ROWS = 10_000
+_PAGES = 10
 
 
 class PermitContractors(BaseModel, extra="forbid", str_strip_whitespace=True):
     """Rank contractors by permits, or list the permits of one."""
 
-    city: Literal["austin"] = "austin"
+    city: CityName = Field(
+        default="austin", description="cook-county-suburbs has demolition permits only."
+    )
     contractor: str | None = Field(
         default=None,
         min_length=3,
         max_length=100,
-        description="Part of a company name. The answer then lists its permits, newest first.",
+        description="Company name. The answer then lists its permits, the nearest name first.",
     )
     permit: Permit = Field(
         default="building", description="Trades hold their own permits, such as electrical."
     )
     property_class: Literal["residential", "commercial"] | None = None
     work: Literal["new", "remodel", "repair", "addition", "demolition", "shell"] | None = Field(
-        default=None, description="new is a new building."
+        default=None, description="new is a new building. Not every city marks each kind."
     )
     issued_from: date | None = Field(default=None, description="Default is one year ago.")
     issued_to: date | None = None
     zip_code: str | None = Field(default=None, pattern=r"^\d{5}$")
     min_permits: int | None = Field(default=None, ge=1, le=100_000)
     max_permits: int | None = Field(default=None, ge=1, le=100_000)
-    sort: Literal["permits", "new_homes", "new_square_feet"] = "permits"
+    sort: Literal["permits", "new_homes", "new_square_feet"] = Field(
+        default="permits", description="Homes and square feet are counted for Austin only."
+    )
     limit: int = Field(default=20, ge=1, le=100)
     offset: int = Field(default=0, ge=0, le=10_000)
 
@@ -92,6 +124,8 @@ class PermitContractors(BaseModel, extra="forbid", str_strip_whitespace=True):
             raise ValueError("min_permits is larger than max_permits")
         if self.contractor and len(re.findall(r"[A-Za-z0-9]", self.contractor)) < 2:
             raise ValueError("contractor needs at least two letters or digits of the name")
+        if self.city != "austin" and self.sort != "permits":
+            raise ValueError("Only Austin counts new homes and square feet. Set sort to permits")
         return self
 
 
@@ -112,21 +146,30 @@ def _clean(name: str) -> str:
 
 
 def _key(name: str) -> str:
-    words = re.findall(r"[a-z0-9]+", _clean(name).casefold().replace("'", "").replace("&", " and "))
-    while len(words) > 1 and words[-1] in {"llc", "inc", "lp", "ltd", "co", "corp", "company"}:
-        words.pop()
-    return " ".join(words)
+    """One key for BROS and BROTHERS, L.L.C. and no ending, and & and AND."""
+    return " ".join(full_words(core_words(name_words(_clean(name))))).casefold()
 
 
 def _is_person(name: str) -> bool:
     return _kind(_clean(name), person_field=False) == "person" and not _TRADE.search(name)
 
 
+def _is_unclear(name: str) -> bool:
+    """Two to four plain words without a word of a trade or a legal form can be a person."""
+    words = _clean(name).split()
+    return (
+        2 <= len(words) <= 4
+        and _kind(_clean(name), person_field=False) == "unclear"
+        and not _TRADE.search(name)
+        and all(word.strip(".,").isalpha() for word in words)
+    )
+
+
 def _whole(value: JsonValue) -> int:
     try:
         return round(float(str(value))) if value not in (None, "") else 0
     except ValueError as exc:
-        raise UpstreamError("Austin sent text where a number belongs") from exc
+        raise UpstreamError("The city sent text where a number belongs") from exc
 
 
 def _sums(rows: Sequence[Mapping[str, JsonValue]]) -> list[Facts]:
@@ -157,9 +200,9 @@ class PermitTable:
     descriptor = CapabilityDescriptor(
         id=CAPABILITY,
         summary=(
-            "Rank contractors, home builders and trades by the building permits the City of "
-            "Austin, Texas issued to them, with new homes and square feet, or list the permits of "
-            "one contractor."
+            "Which contractors pulled the most building or demolition permits in Chicago, New "
+            "York City, Austin, New Orleans, Mesa or Seattle this year? Or list the "
+            "permits of one contractor."
         ),
         input_model=PermitContractors,
     )
@@ -167,21 +210,25 @@ class PermitTable:
     def __init__(self, http: HttpGateway) -> None:
         self._http = http
 
-    async def _ask(self, **clauses: str | int) -> tuple[list[dict[str, JsonValue]], str]:
+    async def _ask(
+        self, host: str = HOST, table: str = TABLE, city: str = "Austin", **clauses: str | int
+    ) -> tuple[list[dict[str, JsonValue]], str]:
         result = await self._http.get(
-            f"https://{HOST}/resource/{TABLE}.json",
-            allowed_hosts=(HOST,),
+            f"https://{host}/resource/{table}.json",
+            allowed_hosts=(host,),
             params={f"${name}": value for name, value in clauses.items()},
             timeout_seconds=_TIMEOUT_SECONDS,
         )
         ensure_success(result, provider=_PROVIDER)
         rows = result.json()
         if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
-            raise UpstreamError("Austin did not send the expected permits")
+            raise UpstreamError(f"{city} did not send the expected permits")
         return cast(list[dict[str, JsonValue]], rows), result.source_url()
 
     async def search(self, options: PermitContractors) -> AdapterResult:
         start = options.issued_from or datetime.now(UTC).date() - timedelta(days=365)
+        if options.city != "austin":
+            return await self._elsewhere(CITIES[options.city], options, start)
         clauses = [
             f"permittype = '{_PERMITS[options.permit]}'",
             f"issue_date >= '{start.isoformat()}'",
@@ -259,48 +306,295 @@ class PermitTable:
     async def _permits(
         self, options: PermitContractors, clauses: list[str], period: Facts
     ) -> AdapterResult:
-        name = str(options.contractor).upper().replace("'", "''").replace("%", "")
-        clauses.append(f"upper(contractor_company_name) like '%{name}%'")
+        wanted = WantedName(str(options.contractor))
+        column = "contractor_company_name"
         columns = (
             "permit_number contractor_company_name contractor_trade issue_date status_current "
             "permit_class_mapped work_class description original_address1 original_zip "
             "housing_units total_new_add_sqft total_job_valuation link"
         ).split()
-        where = " and ".join(clauses)
-        counted, _ = await self._ask(select="count(*) as permits", where=where)
         rows, url = await self._ask(
             select=", ".join(columns),
-            where=where,
+            where=" and ".join([*clauses, wanted.sql(column)]),
             order="issue_date desc, permit_number",
-            limit=options.limit,
-            offset=options.offset,
+            limit=_MOST_PERMITS,
         )
-        if len(counted) != 1 or any("permit_number" not in row for row in rows):
+        if any("permit_number" not in row for row in rows):
             raise UpstreamError("Austin's permits no longer have the expected columns")
-        total = _whole(counted[0].get("permits"))
-        permits = [
-            _permit(row)
-            for row in rows
-            if not _is_person(str(row.get("contractor_company_name") or ""))
+        fits = _nearest(wanted, [(str(row.get(column) or ""), row) for row in rows])
+        return _listed(
+            options,
+            period,
+            [_permit(row) | {"name_match": match} for _, match, row in fits],
+            len(rows) >= _MOST_PERMITS,
+            [f"https://{HOST}/d/{TABLE}", url],
+            "homes_in_building is the size of the whole building or complex, also on a permit for "
+            "its carport or for one remodelled home, so do not add it up.",
+            LICENSE,
+            ATTRIBUTION,
+        )
+
+    # Other cities
+
+    async def _elsewhere(
+        self, city: City, options: PermitContractors, start: date
+    ) -> AdapterResult:
+        clauses = [f"{city.issued} >= '{start.isoformat()}'", city.always]
+        if options.issued_to:
+            clauses.append(f"{city.issued} < '{options.issued_to + timedelta(days=1)}'")
+        for name, value, known in (
+            ("permit", options.permit, city.permits),
+            ("work", options.work, city.work),
+            ("property_class", options.property_class, city.classes),
+        ):
+            if value is None:
+                continue
+            if value not in known:
+                choices = f"Choose {', '.join(known)}" if known else f"Leave out {name}"
+                raise InvalidOptions(
+                    f"The permits of {city.label} do not show {name} {value}. {choices}"
+                )
+            clauses.append(known[value])
+        if options.zip_code:
+            if not city.zip_code:
+                raise InvalidOptions(f"The permits of {city.label} have no ZIP code to filter by")
+            clauses.append(f"{city.zip_code} = '{options.zip_code}'")
+        period: Facts = {
+            "city": city.label,
+            "permit": options.permit,
+            "work": options.work,
+            "issued_from": start.isoformat(),
+            "issued_to": options.issued_to.isoformat() if options.issued_to else None,
+        }
+        clauses = [clause for clause in clauses if clause]
+        table = city.dataset(options.permit)
+        links = [f"https://{city.host}/d/{table}"]
+        if options.contractor:
+            return await self._of_one(city, table, options, clauses, period, links)
+        if city.contractor:
+            rows, url = await self._ask(
+                city.host,
+                table,
+                city.label,
+                select=f"{city.contractor} as name, count(distinct {city.number}) as permits, "
+                f"max({city.issued}) as newest",
+                where=" and ".join(clauses),
+                group=city.contractor,
+                order="permits desc, name",
+                limit=_MOST_NAMES,
+            )
+            if len(rows) >= _MOST_NAMES:
+                raise UpstreamError(f"{city.label} names too many contractors in this period")
+            if any("permits" not in row for row in rows):
+                raise UpstreamError(f"The permits of {city.label} have other columns now")
+        else:
+            rows, url = await self._chicago(city, clauses, options.permit)
+        summed = _sums(rows)
+        unclear = [one for one in summed if _is_unclear(str(one["contractor"]))]
+        companies = [
+            {key: value for key, value in company.items() if not key.startswith("new_")}
+            for company in summed
+            if not _is_person(str(company["contractor"]))
+            and company not in unclear
+            and (options.min_permits or 1) <= cast(int, company["permits"])
+            and (not options.max_permits or cast(int, company["permits"]) <= options.max_permits)
         ]
-        end = options.offset + len(rows)
-        found = sorted({str(permit["contractor"]) for permit in permits})
+        companies.sort(key=lambda one: (-cast(int, one["permits"]), str(one["contractor"])))
+        page = companies[options.offset : options.offset + options.limit]
+        end = options.offset + len(page)
         return AdapterResult(
             data={
                 **period,
-                "permits": cast(JsonValue, permits),
-                "count": len(permits),
-                "total": total,
-                "note": "job_value_usd is what the applicant wrote and is often missing or "
-                "wrong. homes_in_building is the size of the whole building or complex, also on a "
-                "permit for its carport or for one remodelled home, so do not add it up.",
+                "contractors": cast(JsonValue, page),
+                "count": len(page),
+                "total": len(companies),
+                "permits_without_a_company": sum(
+                    _whole(row["permits"]) for row in rows if not row.get("name")
+                ),
+                "permits_of_names_that_can_be_a_person": sum(
+                    cast(int, one["permits"]) for one in unclear
+                ),
+                "note": f"{city.note} Counts are permits in {city.label}, not all work of the "
+                "company. A permit shows approval, not that work has started. Companies are joined "
+                "when their names differ only in punctuation, legal form or short forms such as "
+                "Bros. written_as shows how each name was written. Private people are left out, "
+                "and so is a name that can be a person. Search it with contractor.",
             },
-            primitives=[_organization({"contractor": company}, period) for company in found],
-            source_urls=[f"https://{HOST}/d/{TABLE}", url],
-            page=Page(total=total, next_cursor=str(end) if end < total else None),
-            license=LICENSE,
-            attribution=ATTRIBUTION,
+            primitives=[_organization(company, period, options.city) for company in page],
+            source_urls=[*links, url],
+            page=Page(total=len(companies), next_cursor=str(end) if end < len(companies) else None),
+            license=f"Open data of {city.label}",
+            attribution=city.owner,
         )
+
+    async def _chicago(
+        self, city: City, clauses: list[str], trade: str
+    ) -> tuple[list[dict[str, JsonValue]], str]:
+        """One row for each way a contractor is written, with its permits counted once."""
+        permits: dict[str, set[str]] = defaultdict(set)
+        newest: dict[str, str] = {}
+        nobody: set[str] = set()
+        url = ""
+        for number in range(_PAGES):
+            rows, url = await self._ask(
+                city.host,
+                city.table,
+                city.label,
+                select=", ".join([city.number, city.issued, *chicago_columns()]),
+                where=" and ".join(clauses),
+                order=":id",
+                limit=_PAGE_ROWS,
+                offset=number * _PAGE_ROWS,
+            )
+            for row in rows:
+                if not (permit := str(row.get(city.number) or "")):
+                    raise UpstreamError(f"The permits of {city.label} have other columns now")
+                found = chicago_contractors(row)
+                for name, trades in found.items():
+                    if trade in trades:
+                        permits[name].add(permit)
+                        newest[name] = max(newest.get(name, ""), str(row.get(city.issued) or ""))
+                if not found:
+                    nobody.add(permit)
+            if len(rows) < _PAGE_ROWS:
+                break
+        else:
+            raise InvalidOptions(
+                f"More than {_PAGES * _PAGE_ROWS:,} permits fit. Use a shorter period or set work"
+            )
+        # A company written in two ways on one permit still has one permit.
+        groups: dict[str, list[str]] = defaultdict(list)
+        for name in permits:
+            groups[_key(name)].append(name)
+        seen: dict[str, set[str]] = defaultdict(set)
+        counted: list[dict[str, JsonValue]] = []
+        for key, names in groups.items():
+            for name in sorted(names, key=lambda one: -len(permits[one])):
+                own = permits[name] - seen[key]
+                seen[key] |= own
+                counted.append({"name": name, "permits": len(own), "newest": newest[name]})
+        return [*counted, {"permits": len(nobody)}], url
+
+    async def _of_one(
+        self,
+        city: City,
+        table: str,
+        options: PermitContractors,
+        clauses: list[str],
+        period: Facts,
+        links: list[str],
+    ) -> AdapterResult:
+        wanted = WantedName(str(options.contractor))
+        column = city.contractor or "||' '||".join(
+            f"coalesce({name},'')" for name in chicago_columns() if name.endswith("_name")
+        )
+        rows, url = await self._ask(
+            city.host,
+            table,
+            city.label,
+            select=", ".join(city.columns()),
+            where=" and ".join([*clauses, wanted.sql(column)]),
+            order=f"{city.issued} desc, {city.number}",
+            limit=_MOST_PERMITS,
+        )
+        if any(city.number not in row for row in rows):
+            raise UpstreamError(f"The permits of {city.label} have other columns now")
+        named: list[tuple[str, dict[str, JsonValue]]] = []
+        for row in rows:
+            if city.contractor:
+                named.append((str(row.get(city.contractor) or ""), row))
+                continue
+            held = {
+                name: wanted.rank(name)
+                for name, trades in chicago_contractors(row).items()
+                if options.permit in trades
+            }
+            near = [(rank, name) for name, rank in held.items() if rank is not None]
+            if near:
+                named.append((min(near)[1], row))
+        return _listed(
+            options,
+            period,
+            [
+                _city_permit(city, name, row) | {"name_match": match}
+                for name, match, row in _nearest(wanted, named)
+            ],
+            len(rows) >= _MOST_PERMITS,
+            [*links, url],
+            city.note,
+            f"Open data of {city.label}",
+            city.owner,
+        )
+
+
+def _nearest(
+    wanted: WantedName, rows: Sequence[tuple[str, Mapping[str, JsonValue]]]
+) -> list[tuple[str, str, Mapping[str, JsonValue]]]:
+    """Rows of companies with the asked name, the nearest names first and then as they came."""
+    fits = [
+        (rank, name, row)
+        for name, row in rows
+        if (rank := wanted.rank(_clean(name))) is not None and not _is_person(name)
+    ]
+    fits.sort(key=lambda one: one[0])
+    return [(name, MATCHES[rank], row) for rank, name, row in fits]
+
+
+def _listed(
+    options: PermitContractors,
+    period: Facts,
+    permits: list[Facts],
+    cut: bool,
+    urls: list[str],
+    note: str,
+    license_text: str,
+    attribution: str,
+) -> AdapterResult:
+    """One page of the permits of a contractor."""
+    page = permits[options.offset : options.offset + options.limit]
+    end = options.offset + len(page)
+    said = (
+        f"{CANDIDATE_NOTE} {note} job_value_usd is what the applicant wrote and is often missing "
+        "or wrong."
+    )
+    if cut:
+        said += f" Only the newest {_MOST_PERMITS:,} permits with such a name were read."
+    found = sorted({str(permit["contractor"]) for permit in page})
+    return AdapterResult(
+        data={
+            **period,
+            "permits": cast(JsonValue, page),
+            "count": len(page),
+            "total": None if cut else len(permits),
+            "note": said,
+        },
+        primitives=[_organization({"contractor": name}, period, options.city) for name in found],
+        source_urls=urls,
+        page=Page(
+            total=None if cut else len(permits),
+            next_cursor=str(end) if end < len(permits) else None,
+        ),
+        license=license_text,
+        attribution=attribution,
+    )
+
+
+def _city_permit(city: City, name: str, row: Mapping[str, JsonValue]) -> Facts:
+    link = row.get(city.link) if city.link else None
+    place = " ".join(str(row[part]) for part in city.address if row.get(part))
+    facts: Facts = {
+        "permit_number": row[city.number],
+        "contractor": _clean(name),
+        "issued": str(row.get(city.issued) or "")[:10],
+        "status": row.get(city.status),
+        "work": row.get(city.kind),
+        "description": " ".join(str(row.get(city.description) or "").split())[:300],
+        "address": place,
+        "zip_code": row.get(city.zip_code),
+        "job_value_usd": _whole(row.get(city.value)),
+        "record_url": link.get("url") if isinstance(link, dict) else None,
+    }
+    return {key: value for key, value in facts.items() if value not in (None, "", 0)}
 
 
 def _permit(row: Mapping[str, JsonValue]) -> Facts:
@@ -324,17 +618,20 @@ def _permit(row: Mapping[str, JsonValue]) -> Facts:
     return {name: value for name, value in facts.items() if value not in (None, "", 0)}
 
 
-def _organization(facts: Facts, period: Facts) -> Primitive:
+def _organization(facts: Facts, period: Facts, city: str = "austin") -> Primitive:
     name = str(facts["contractor"])
     count = facts.get("permits")
     return Organization(
-        id=f"{_PROVIDER}:austin-permits:{_key(name).replace(' ', '-')}",
+        id=f"{_PROVIDER}:{city}-permits:{_key(name).replace(' ', '-')}",
         provider=_PROVIDER,
         title=name,
         name=name,
         industry="Construction",
-        url=f"https://{HOST}/d/{TABLE}",
-        summary=f"{count:,} {period['permit']} permits in Austin since {period['issued_from']}."
+        url=f"https://{HOST}/d/{TABLE}"
+        if city == "austin"
+        else f"https://{CITIES[city].host}/d/{CITIES[city].dataset(str(period['permit']))}",
+        summary=f"{count:,} {period['permit']} permits in {period['city']} "
+        f"since {period['issued_from']}."
         if isinstance(count, int)
         else None,
         attributes={**period, **facts},

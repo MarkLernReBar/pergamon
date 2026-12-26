@@ -224,22 +224,55 @@ async def test_wikimedia_editions_share_project_identity_spacing_and_cooldown(se
         await http.close()
 
 
-async def test_every_sec_host_receives_the_configured_contact(settings):
+async def test_every_sec_request_names_the_tool_and_the_contact(settings):
     settings.contact_email = "data@example.org"
     seen = {}
 
     def handle(request):
-        seen[request.url.host] = request.headers.get("from")
+        seen[request.url.host] = request.headers.get_list("user-agent")
         return httpx.Response(200, json={})
 
     http = HttpGateway(settings, transport=httpx.MockTransport(handle), resolve_dns=False)
-    hosts = ("www.sec.gov", "data.sec.gov", "efts.sec.gov", "example.org")
+    hosts = ("www.sec.gov", "data.sec.gov", "efts.sec.gov", "adviserinfo.sec.gov", "example.org")
     try:
         for host in hosts:
-            await http.get(f"https://{host}/", allowed_hosts=hosts)
+            # A header of the provider cannot hide who is asking.
+            await http.get(f"https://{host}/", allowed_hosts=hosts, headers={"user-agent": "Mine"})
     finally:
         await http.close()
-    assert seen == {**dict.fromkeys(hosts[:3], "data@example.org"), "example.org": None}
+    named = [f"{settings.user_agent_header} data@example.org"]
+    assert seen == {**dict.fromkeys(hosts[:4], named), "example.org": ["Mine"]}
+
+
+async def test_sec_rate_block_pauses_every_sec_host(settings):
+    from pergamon.errors import UpstreamRateLimited, UpstreamRejected
+    from pergamon.http import ensure_success
+
+    asked = []
+
+    def handle(request):
+        asked.append(request.url.host)
+        page = "<h1>Your Request Originates from an Undeclared Automated Tool</h1>"
+        if request.url.host == "data.sec.gov":
+            page = "<h1>SEC.gov | Request Rate Threshold Exceeded</h1>"
+        return httpx.Response(403, text=page)
+
+    http = HttpGateway(settings, transport=httpx.MockTransport(handle), resolve_dns=False)
+    hosts = ("www.sec.gov", "data.sec.gov", "efts.sec.gov")
+    try:
+        refused = await http.get("https://www.sec.gov/", allowed_hosts=hosts)
+        with pytest.raises(UpstreamRejected, match="PERGAMON_CONTACT_EMAIL"):
+            ensure_success(refused, provider="sec")
+        blocked = await http.get("https://data.sec.gov/", allowed_hosts=hosts)
+        with pytest.raises(UpstreamRateLimited, match="ten minutes.*or use another network") as err:
+            ensure_success(blocked, provider="sec")
+        assert err.value.headers["Retry-After"] == "600"
+        # The three hosts share the limit, so none of them is asked again.
+        with pytest.raises(UpstreamRateLimited, match="Request Rate Threshold Exceeded"):
+            await http.get("https://efts.sec.gov/", allowed_hosts=hosts)
+    finally:
+        await http.close()
+    assert asked == ["www.sec.gov", "data.sec.gov"]
 
 
 async def test_a_failed_tunnel_gives_its_place_back(

@@ -7,7 +7,7 @@
    "pages": "portfolio|property management|management services|property owners?|owners?|homeowners?|owner services|vacation rental management|rental management",
    "one": "unit|door|home|apartment|rental|property|association|community",
    "bodies": "portfolio",
-   "verbs": "looks? after|cares for|(?:(?<![a-z] )|(?<=\\band )|(?<=\\balso )|(?<=\\bproudly )|(?<=\\bnow )|(?<=\\bcurrently )|(?<=\\bteam )|(?<=\\bstaff )|(?<=\\bmanagers )|(?<=\\bexperts )|(?<=\\bprofessionals ))care for|look(?:ing)? after|caring for|maintains?|provid(?:es?|ing) (?:(?!(?:pest|waste|trash|water|stormwater|landscap\\w*|lawn|turf|tree|vegetation|snow|pool|pond|lake|energy|construction|project|parking|risk|health|medical|pain|disease|fleet|facility|facilities|security|data|it|software|wildlife|mold|air|floor|linen|cleaning)\\b)[\\w,&-]+ ){0,5}?management (?:services? )?(?:for|to|of)|provid(?:es?|ing) (?:(?:and|the|best|expert|full|full-service|complete|professional|personal|quality|exceptional|dedicated|attentive|local|great|hands-on|on-site|round-the-clock),? ){0,5}care (?:for|to)"
+   "verbs": "looks? after|cares for|(?:(?<![a-z] )|(?<=\\band )|(?<=\\balso )|(?<=\\bproudly )|(?<=\\bnow )|(?<=\\bcurrently )|(?<=\\bteam )|(?<=\\bstaff )|(?<=\\bmanagers )|(?<=\\bexperts )|(?<=\\bprofessionals ))care for|look(?:ing)? after|caring for|maintains?|provid(?:es?|ing) (?:(?!(?:pest|waste|trash|water|stormwater|landscap\\w*|lawn|turf|tree|vegetation|snow|pool|pond|lake|energy|construction|project|parking|risk|health|medical|pain|disease|fleet|facility|facilities|security|data|it|software|wildlife|mold|air|floor|linen|cleaning)\\b)[\\w,&-]+ ){0,5}?management (?:services? )?(?:for|to|of)|provid(?:es?|ing) (?:(?:and|the|best|expert|full|full-service|complete|professional|personal|quality|exceptional|dedicated|attentive|local|great|hands-on|on-site|round-the-clock),? ){0,5}care (?:for|to)|manag(?:es?|ing) (?:[\\w-]+ ){0,2}?(?:rentals?|services|operations) (?:for|of|at)"
   },
   "trucks": {
    "nouns": "tractor[- ]trailers|semi-trucks|semi-tractors|trucks|tractors|power units|vehicles|vans(?! lines?\\b)|semis|rigs",
@@ -91,17 +91,18 @@
    "bodies": "portfolio"
   },
   "guest_rooms": {
-   "nouns": "guest rooms and suites|guest rooms|guestrooms|hotel rooms|guest suites|rooms and suites|rooms & suites|rooms|suites|keys(?! (?:to|for|of|steps)\\b)",
+   "nouns": "(?<=different )bedroom suites|(?<=renovated )bedroom suites|(?<=unique )bedroom suites|guest rooms and suites|guest rooms|guestrooms|hotel rooms|guest suites|rooms and suites|rooms & suites|rooms|suites|keys(?! (?:to|for|of|steps)\\b)|cottages|cabins",
    "needs": "guest|hotel|suite|resort|\\binn\\b|lodg|\\bkeys\\b",
-   "adjectives": "guest|hotel|spacious|comfortable|modern|elegant|luxurious|luxury|beautifully|appointed|renovated|newly|historic|boutique|non-smoking|smoke-free|well-appointed|oceanfront",
+   "adjectives": "guest|hotel|spacious|comfortable|modern|elegant|luxurious|luxury|beautifully|appointed|renovated|newly|historic|boutique|non-smoking|smoke-free|well-appointed|oceanfront|different|unique|lakeside|lake-side|lakefront|cedar",
    "pages": "rooms|accommodations|rooms & suites|about the hotel|fact sheet",
    "verbs": "houses?|contains?|features?|offers?",
+   "joined": "(?:guest[- ])?room|suite|unit",
    "one": "guest room|guestroom",
-   "bodies": "hotel|resort|inn|property",
+   "bodies": "hotel|motel|resort|inn|lodge|property",
    "loose_place": "yes"
   },
   "machines": {
-   "nouns": "machining centers|turning centers|press brakes|injection molding machines|machines|mills|lathes|presses|robots|looms|extruders|grinders|spindles|laser cutters|lasers|welders|edms",
+   "nouns": "machine tools|machining centers|turning centers|press brakes|injection molding machines|machines|mills|lathes|presses|robots|looms|extruders|grinders|spindles|laser cutters|lasers|welders|edms",
    "adjectives": "cnc|manual|vertical|horizontal|swiss|swiss-type|turning|milling|grinding|injection|molding|stamping|punch|laser|robotic|welding|wire|sinker|edm|multi-axis|cutting|sewing|knitting|turret|boring|machine|tools|tool",
    "pages": "equipment(?: lists?)?|machine(?: lists?)?|(?<!washing )machines|machinery|capabilities|facility|facilities|shop tour",
    "verbs": "houses?|contains?|home to|equipped with",
@@ -125,7 +126,7 @@
    "topics": [
     "food_safety"
    ],
-   "pattern": "(?<!\\d )(?<!\\d)(?<!sq )\\bSQF\\b(?! (?:building|facility|warehouse|space|of)\\b)|\\bSafe Quality Food\\b"
+   "pattern": "(?<!\\d )(?<!\\d)(?<!sq )(?<!\\dk )\\bSQF\\b(?! (?:building|warehouse|space|of)\\b)|\\bSafe Quality Food\\b"
   },
   {
    "name": "BRCGS",
@@ -337,6 +338,25 @@
   "booking": "book|booking|bookings|book online|reserve(?! stud| fund| analys| account| requirement)|reservation|reservations|(?<!course )(?<!class )(?<!event )(?<!training )(?<!education )(?<!gsa )(?<!award )(?<!conference )(?<!fee )(?<!game )schedule|appointment|appointments|request service|(?:maintenance|repair|service) requests?|request (?:maintenance|repairs?)|quote|quotes|estimate|rfq|order online|courts",
   "payment": "pay(?! equity| gap| transparency| scale| grade| stub)|payment|payments|pay online|pay rent|pay bill|customer center",
   "listings": "available rentals|available homes|rentals|vacancies|homes for rent|houses for rent|apartments for rent|availability|apply|apply now|application|rental listings|rental search|properties|vacation rentals"
+ },
+ "more_pages": {
+   "units_managed": "faqs?|frequently asked questions|associations?|communities|why (?:us|choose \\w+)|careers?",
+   "trucks": "faqs?|frequently asked questions|careers?|drivers?|drive for us|safety|vehicles?|services?",
+   "locations": "faqs?|frequently asked questions|contact(?: us)?|service areas?|areas we serve|store locator|find a store",
+   "technicians": "faqs?|frequently asked questions|careers?|join (?:us|our team)|meet the team|our technicians",
+   "employees": "careers?|jobs|join (?:us|our team)|culture|life at \\w+|working (?:here|at \\w+)|company profile",
+   "service_bays": "faqs?|frequently asked questions|about the shop|truck service|tour",
+   "aircraft": "faqs?|frequently asked questions|aircraft rentals?|rental rates|our planes|training|simulators?",
+   "customers_served": "faqs?|frequently asked questions|weekly (?:pool )?service|maintenance|commercial pools|residential pools",
+   "courts": "faqs?|frequently asked questions|tennis|pickleball|padel|facility rentals?|court info\\w*",
+   "hotels_managed": "faqs?|frequently asked questions|our brands|development|careers?|company profile",
+   "guest_rooms": "faqs?|frequently asked questions|hotel(?: info\\w*| overview| history| facts)?|suites|guest ?rooms|stay|meetings?(?: (?:and|space|events)\\w*)*|press kit|overview",
+   "machines": "faqs?|frequently asked questions|machining|cnc|our shop|tooling|fabrication|technology|services?",
+   "facility_size": "faqs?|frequently asked questions|plants?|warehous(?:e|es|ing)|contact(?: us)?|headquarters",
+   "food_safety": "private labels?|co[- ]?pack\\w*|contract (?:manufacturing|packaging)|co[- ]?manufactur\\w+|sqf|haccp|brc|faqs?|frequently asked questions|our (?:standards|process|commitment|bakery|kitchen)|standards|commitment|sustainability|industrial|food ?service|wholesale",
+   "aerospace_quality": "as ?9100|itar|aerospace|defense|quality (?:assurance|control|policy|system)s?|faqs?|frequently asked questions|industries",
+   "security_compliance": "soc ?2|hipaa|trust cent(?:er|re)|data (?:security|protection)|faqs?|frequently asked questions|platform|product security",
+   "founded": "history|our history|heritage|timeline|milestones|our story|legacy|family|about \\w+(?: \\w+)?"
  },
  "about_pages": "(?<!learn )(?<!read )(?<!more )(?<!out )(?<!all )(?<!talk )about|about us|who we are|our company|our story|history|why us|company",
  "plant_pages": {

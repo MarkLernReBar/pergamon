@@ -171,6 +171,7 @@ async def test_wires_and_power_are_counted_apart(settings: Settings) -> None:
         ({"min_revenue_usd": 8_000, "max_revenue_usd": 9_000}, ["City of Sampleton"]),
         ({"min_peak_megawatts": 10}, ["Acme Power Co"]),
         ({"name": "elm energy"}, ["Elm Energy LLC"]),
+        ({"name": "Acme Power Company"}, ["Acme Power Co"]),
         ({"limit": 1, "offset": 1}, ["Elm Energy LLC"]),
     ],
 )

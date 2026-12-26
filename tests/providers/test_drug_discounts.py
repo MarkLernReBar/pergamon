@@ -139,3 +139,18 @@ def test_a_changed_row_is_an_error() -> None:
 def test_bad_options_stop_before_the_search(options) -> None:
     with pytest.raises(ValidationError):
         dd.EntitySearch.model_validate(options)
+
+
+@pytest.mark.parametrize(
+    ("typed", "match"),
+    [
+        ("Saint Acme's Hosp.", "same_but_ending_or_short_form"),
+        ("St Acmes Hospital, Inc", "same_but_ending_or_short_form"),
+        ("St. Acme", "holds_the_words"),
+    ],
+)
+async def test_short_forms_and_punctuation_do_not_matter(adapter, typed: str, match: str) -> None:
+    data = (await call_adapter(adapter, "entities.search", {"name": typed})).data
+    assert [row["id_340b"] for row in data["entities"]] == ["DSH1", "DSH1A"]
+    assert data["entities"][0]["name_match"] == match
+    assert "candidate" in data["note"]

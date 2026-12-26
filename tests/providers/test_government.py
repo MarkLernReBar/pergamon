@@ -9,6 +9,7 @@ from pydantic import ValidationError
 
 from pergamon.errors import InvalidOptions, ProviderNotConfigured, UpstreamError
 from pergamon.http import HttpGateway
+from pergamon.providers import government
 from pergamon.providers.government import (
     ClinicalTrialsAdapter,
     FederalRegisterAdapter,
@@ -131,6 +132,42 @@ async def test_openfda_recalls_by_company_state_and_date(settings) -> None:
     result = await _recalls(settings, handler, **options)
     assert (result.data["total"], result.data["last_updated"]) == (1, "2026-12-16")
     assert "meat, poultry and egg" in result.data["note"]
+
+
+async def test_openfda_recalls_by_kind_of_food(settings) -> None:
+    asked: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        asked.append(request.url.params["search"])
+        rows = [
+            {"recalling_firm": "Example Bakery, Inc.", "city": "Peoria", "event_id": "1"},
+            {"recalling_firm": "Example Bakery, Inc.", "city": "Peoria", "event_id": "1"},
+            {"recalling_firm": "Example Imports", "city": "Skokie", "event_id": "2"},
+        ]
+        return httpx.Response(200, json={"meta": {"results": {"total": 3}}, "results": rows})
+
+    options = {"category": "food", "state": "IL"}
+    result = await _recalls(settings, handler, **options, food_type="bakery")
+    assert "product_description:(bread OR breads OR " in asked[0]
+    assert 'AND NOT product_description:("ice cream")' in asked[0]
+    assert " OR recalling_firm:(bakery OR bakeries OR " in asked[0]
+    assert asked[0].endswith(') AND state:"IL"')
+    assert [row["food_type_match"] for row in result.data["results"]] == [
+        "company name",
+        "company name",
+        "product",
+    ]
+    assert [(one["company"], one["recalls"]) for one in result.data["companies"]] == [
+        ("Example Bakery, Inc.", 1),
+        ("Example Imports", 1),
+    ]
+    assert "goes by words" in result.data["note"]
+    await _recalls(settings, handler, **options, product_any=["rye bread", "bagels"])
+    assert asked[1] == 'product_description:("rye bread" OR "bagels") AND state:"IL"'
+    with pytest.raises(ValidationError, match="needs category food"):
+        await _recalls(settings, handler, category="drug", food_type="bakery")
+    with pytest.raises(ValidationError, match="at least one word"):
+        await _recalls(settings, handler, category="food", product_any=["bread", "--"])
 
 
 @pytest.mark.parametrize("field", ["company", "product", "reason", "city"])
@@ -383,3 +420,63 @@ async def test_openfda_ndc_and_510k_use_generic_search_options(settings) -> None
     assert seen == ["/drug/ndc.json", "/device/510k.json"]
     assert ndc.data["results"][0]["product_ndc"] == "29485-7533"
     assert device.data["results"][0]["k_number"] == "K232410"
+
+
+async def test_usaspending_asks_the_usual_spellings_and_says_how_near_a_name_is(settings) -> None:
+    bodies: list[dict] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        bodies.append(json.loads(request.content))
+        rows = [
+            _award("A-1", None, **{"Recipient Name": "B & F SAMPLE COMPANY"}),
+            _award("A-2", None, **{"Recipient Name": "ELM HOLDINGS LLC"}),
+        ]
+        return httpx.Response(200, json={"results": rows, "page_metadata": {"hasNext": False}})
+
+    result = await _awards(settings, handler, recipient_search_text=["B. & F. SAMPLE CO"])
+    (body,) = bodies
+    asked = body["filters"]["recipient_search_text"]
+    assert {"B. & F. SAMPLE CO", "B & F SAMPLE CO", "B&F SAMPLE CO"} <= set(asked)
+    assert len(asked) <= 10
+    assert [award["name_match"] for award in result.data["awards"]] == [
+        "same_but_ending_or_short_form",
+        "found_by_parent_or_other_name",
+    ]
+    assert "candidate" in result.data["name_note"]
+
+
+async def test_usaspending_tries_again_without_the_legal_ending(settings) -> None:
+    asked: list[list[str]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        asked.append(json.loads(request.content)["filters"]["recipient_search_text"])
+        rows = [_award("A-1", None, **{"Recipient Name": "ELM SAMPLE LLC"})]
+        found = rows if len(asked) == 2 else []
+        return httpx.Response(200, json={"results": found, "page_metadata": {"hasNext": False}})
+
+    result = await _awards(settings, handler, recipient_search_text=["Elm Sample, Inc."])
+    assert len(asked) == 2 and "ELM SAMPLE" in asked[1]
+    assert result.data["count"] == 1
+
+
+async def test_usaspending_filters_by_agency(settings) -> None:
+    seen: list[dict] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("toptier_agencies/"):
+            agency = {"agency_name": "Department of Samples", "abbreviation": "DOX"}
+            return httpx.Response(200, json={"results": [agency]})
+        seen.append(json.loads(request.content))
+        return httpx.Response(200, json={"results": [], "page_metadata": {"hasNext": False}})
+
+    await _awards(settings, handler, agency="dox")
+    assert seen[0]["filters"]["agencies"] == [
+        {"type": "awarding", "tier": "toptier", "name": "Department of Samples"}
+    ]
+
+
+@pytest.mark.parametrize("names", [1, 3, 6, 10])
+def test_many_names_leave_room_for_few_spellings(names: int) -> None:
+    asked = [f"J.B. Oak & Elm Brothers Company {number}" for number in range(names)]
+    searched = government._recipient_names(asked)
+    assert set(asked) <= {*searched} and len(searched) <= 10

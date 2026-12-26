@@ -5,9 +5,9 @@ list, the sentence that names each product and a reading of how it is named. A l
 "Splunk, Sentinel or similar" does not show which one is in use, so it is marked as an option.
 
 Greenhouse, Lever, Ashby, Workable and Pinpoint give the text of every ad at once. SmartRecruiters,
-Workday, BambooHR, Paylocity, ADP, Oracle and UKG need one request per ad, so only the ads most
-likely to name software are opened. The Breezy list has titles and no ad text, and the answer says
-so.
+Workday, BambooHR and the boards of ``hosted_boards`` and ``page_boards`` need one request per ad,
+so only the ads most likely to name software are opened. The Breezy list has titles and no ad text,
+and the answer says so.
 """
 
 from __future__ import annotations
@@ -42,15 +42,10 @@ from pergamon.http import HttpGateway, HttpResult
 from pergamon.primitive_utils import parse_datetime, string_value
 from pergamon.primitives import JobPosting, Observation, Primitive
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.hosted_boards import (
-    HOSTED,
-    HostedBoard,
-    OracleBoard,
-    UkgBoard,
-    hosted_address,
-)
+from pergamon.providers.hosted_boards import HostedBoard, OracleBoard, UkgBoard
 from pergamon.providers.job_boards import Board as SiteBoard
 from pergamon.providers.job_boards import FoundBoards, board_row, find_boards, site_name
+from pergamon.providers.job_search import EmployersHiring, JobSites
 from pergamon.providers.jobs import (
     AshbyAdapter,
     GreenhouseAdapter,
@@ -60,6 +55,7 @@ from pergamon.providers.jobs import (
     WorkdayAdapter,
 )
 from pergamon.providers.jobs_extra import BambooHRAdapter, BreezyAdapter, PinpointAdapter
+from pergamon.providers.page_boards import BOARDS, board_address
 
 Board = Literal[
     "greenhouse",
@@ -75,6 +71,11 @@ Board = Literal[
     "adp",
     "oracle",
     "ukg",
+    "successfactors",
+    "teamtailor",
+    "jazzhr",
+    "careerplug",
+    "paycom",
 ]
 Category = Literal[
     "siem",
@@ -113,7 +114,7 @@ _FILE = "job_tools_patterns.json"
 _LIST_URL = f"https://github.com/MarkLernReBar/pergamon/blob/main/src/pergamon/data/{_FILE}"
 _LICENSE = "Public job-board data. The ads belong to the employer and its content terms apply."
 # These need one request per ad. The time limit keeps a first call under 15 seconds.
-_ONE_BY_ONE = ("smartrecruiters", "workday", "bamboohr", *HOSTED)
+_ONE_BY_ONE = ("smartrecruiters", "workday", "bamboohr", *BOARDS)
 _SECONDS = 11.0
 _LISTING_PAGES = 5
 _LEVER_PAGES = 10
@@ -183,7 +184,8 @@ class ToolsMentioned(BaseModel, extra="forbid", str_strip_whitespace=True):
         le=100,
         description=(
             "The most ads to open on SmartRecruiters, Workday, BambooHR, Paylocity, ADP, "
-            "Oracle and UKG, which need one request per ad. The other boards are read whole."
+            "Oracle, UKG, SuccessFactors, JazzHR, CareerPlug and Paycom, which need one request "
+            "per ad. The other boards are read whole."
         ),
     )
     skip_ads: int = Field(
@@ -415,8 +417,9 @@ _BOARD_HOMES = {
 _SHARED_HOSTS = frozenset("jobs app www api apply help support".split())
 _ADDRESSES = (
     "Give the address of a board on Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Workday, "
-    "Breezy, Pinpoint, BambooHR, Paylocity, ADP, Oracle or UKG, or give board and account. To "
-    "start from the company's website, use company."
+    "Breezy, Pinpoint, BambooHR, Paylocity, ADP, Oracle, UKG, Teamtailor, JazzHR, CareerPlug or "
+    "Paycom, or give board and account. A SuccessFactors site stands at the company's own address, "
+    "so give board and that host. To start from the company's website, use company."
 )
 
 
@@ -430,7 +433,7 @@ def _read_address(address: str) -> tuple[str, str]:
     path = [unquote(part) for part in url.path.split("/") if part]
     if ".eu." in host:
         raise InvalidOptions(f"{host} is a separate European service that no reader covers yet.")
-    if hosted := hosted_address(host, path, parse_qs(url.query)):
+    if hosted := board_address(host, path, parse_qs(url.query)):
         return hosted
     if host.endswith((".myworkdayjobs.com", ".myworkdaysite.com")):
         if path[:2] == ["wday", "cxs"]:
@@ -465,6 +468,8 @@ def _board_and_account(options: ToolsMentioned) -> tuple[str, str]:
         board = "oracle"
     elif board in ("", "ukg") and UkgBoard.account.fullmatch(account):
         board = "ukg"
+    elif board == "successfactors":
+        account = urlsplit(account if "://" in account else f"https://{account}").hostname or ""
     elif "://" in account or "." in account or "/" in account:
         found, account = _read_address(account)
         if board and board != found:
@@ -478,7 +483,7 @@ def _board_and_account(options: ToolsMentioned) -> tuple[str, str]:
 
 def _as_board_writes(board: str, account: str) -> str:
     """Only some boards tell capitals from small letters."""
-    keeps = ("ashby", "lever", "smartrecruiters", "workday", *HOSTED)
+    keeps = ("ashby", "lever", "smartrecruiters", "workday", *BOARDS)
     return account if board in keeps else account.casefold()
 
 
@@ -1350,8 +1355,9 @@ class JobToolsAdapter(SourceAdapter):
             BambooHRAdapter(http),
         )
         self._readers: dict[str, SourceAdapter] = {each.provider_id: each for each in readers}
-        self._hosted: dict[str, HostedBoard] = {name: kind(http) for name, kind in HOSTED.items()}
+        self._hosted: dict[str, HostedBoard] = {name: kind(http) for name, kind in BOARDS.items()}
         self._http = http
+        self._sites = JobSites(http)
         self._refused: dict[str, tuple[float, str]] = {}
         super().__init__()
 
@@ -1384,6 +1390,14 @@ class JobToolsAdapter(SourceAdapter):
                     input_model=BoardsFind,
                 ),
                 CapabilityDescriptor(
+                    id="employers.search",
+                    summary=(
+                        "Which companies are hiring for a role, or ask for a product such as "
+                        "Splunk in their job ads?"
+                    ),
+                    input_model=EmployersHiring,
+                ),
+                CapabilityDescriptor(
                     id="tools.list",
                     summary=(
                         "Which systems, such as SIEM, EHR and ERP products, can be recognised in "
@@ -1395,13 +1409,15 @@ class JobToolsAdapter(SourceAdapter):
         )
 
     def primitive_capabilities(self) -> set[str]:
-        return {"tools.mentioned", "boards.find", "tools.list"}
+        return {"tools.mentioned", "boards.find", "employers.search", "tools.list"}
 
     async def execute(
         self, capability_id: str, options: BaseModel, *, request_id: str
     ) -> AdapterResult:
         if capability_id == "tools.list":
             return self._list(cast(ToolsList, options))
+        if capability_id == "employers.search":
+            return await self._sites.search(cast(EmployersHiring, options))
         if capability_id == "boards.find":
             return await self._boards(cast(BoardsFind, options))
         return await self._mentioned(cast(ToolsMentioned, options))
@@ -1706,6 +1722,9 @@ class JobToolsAdapter(SourceAdapter):
                 break
             if reader.searches:  # A search finds the ads worth opening on the later pages.
                 break
+        else:
+            if read.total is None:
+                read.notes.append(f"The board has more ads than the {len(rows)} that were listed.")
         read.total = max(read.total or 0, len(rows))
         if reader.searches and len(rows) < read.total:
             searched, skipped = _search_words(options)
@@ -1723,7 +1742,8 @@ class JobToolsAdapter(SourceAdapter):
                 answered.add(searched[word])
                 for job in reply[0]:
                     number = str(job.attributes["id"])
-                    rows.setdefault(number, job)
+                    if reader.whole or number not in rows:  # The list had no text of the ad.
+                        rows[number] = job
                     found[number] += 1
             read.unsearched = {*skipped.values(), *searched.values()} - answered
             read.notes.append(
@@ -1733,6 +1753,10 @@ class JobToolsAdapter(SourceAdapter):
             read.notes.append(f"The board listed {len(rows)} of its {read.total} ads.")
         likely = _likely_titles(options)
         order = sorted(rows, key=lambda n: (-found[n], not likely.search(rows[n].title)))
+        if reader.whole:  # An ad that came with its text needs no call of its own.
+            whole = [n for n in order if rows[n].attributes.get("description")]
+            read.ads += await asyncio.to_thread(lambda: [_make_ad(board, rows[n]) for n in whole])
+            order = [n for n in order if n not in set(whole)]
         calls = [(rows[n], "jobs.get", {"account": account, "number": n}) for n in order]
         return await self._open(board, calls, options, read, started)
 
@@ -2088,8 +2112,11 @@ class JobToolsAdapter(SourceAdapter):
                 "products": cast(JsonValue, shown),
                 "categories": {key: str(group["label"]) for key, group in groups.items()},
                 "how_named_means": dict(HOW_NAMED),
-                "boards_read_whole": [b for b in _MAPPERS if b not in (*_ONE_BY_ONE, "breezy")],
-                "boards_read_ad_by_ad": list(_ONE_BY_ONE),
+                "boards_read_whole": [
+                    *(b for b in _MAPPERS if b not in (*_ONE_BY_ONE, "breezy")),
+                    "teamtailor",
+                ],
+                "boards_read_ad_by_ad": [b for b in _ONE_BY_ONE if b != "teamtailor"],
                 "boards_with_titles_only": ["breezy"],
                 "note": note,
             },

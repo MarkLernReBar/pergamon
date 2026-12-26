@@ -48,7 +48,7 @@ def workbook(name: str, *rows: list[Any]) -> bytes:
 
 
 def pdf(*pages: list[tuple[float, float, str]]) -> bytes:
-    """A small PDF with one text piece for each place."""
+    """A small PDF with one text piece for each place. ``) -9000 (`` in it is a wide step."""
     objects = [
         "<</Type/Catalog/Pages 2 0 R>>",
         f"<</Type/Pages/Count {len(pages)}/Kids["
@@ -57,7 +57,7 @@ def pdf(*pages: list[tuple[float, float, str]]) -> bytes:
         "<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>",
     ]
     for number, pieces in enumerate(pages):
-        text = "\n".join(f"BT /F1 9 Tf 1 0 0 1 {x} {y} Tm ({t}) Tj ET" for x, y, t in pieces)
+        text = "\n".join(f"BT /F1 9 Tf 1 0 0 1 {x} {y} Tm [({t})] TJ ET" for x, y, t in pieces)
         objects.append(
             "<</Type/Page/Parent 2 0 R/MediaBox[0 0 800 600]/Resources<</Font<</F1 3 0 R>>>>"
             f"/Contents {5 + 2 * number} 0 R>>"
@@ -225,10 +225,10 @@ async def test_a_missing_new_year_is_named_and_a_missing_list_is_an_error(
 async def test_a_state_that_fails_is_named_beside_the_others(settings: Settings) -> None:
     book = texas(["2026-03-02", "Birch Mills", "Dallas", "x", 140, "2026-05-01", "", "Irving"])
     handler = answers({"listings-2026": book, "warn-notices/": "<p>Moved</p>"})
-    data = await search(settings, handler, states=["TX", "VA", "OH"])
+    data = await search(settings, handler, states=["TX", "VA", "MN"])
     assert data["states_read"] == ["TX"]
     assert "Virginia has changed" in data["not_read"]["Virginia"]
-    assert data["not_read"]["Ohio"] == NOT_READ["OH"][1]
+    assert data["not_read"]["Minnesota"] == NOT_READ["MN"][1]
 
 
 async def test_an_odd_file_of_one_state_does_not_hide_the_others(
@@ -247,8 +247,8 @@ async def test_an_odd_file_of_one_state_does_not_hide_the_others(
 
 
 async def test_a_state_without_a_reader_says_so(settings: Settings) -> None:
-    with pytest.raises(InvalidOptions, match="Ohio"):
-        await search(settings, answers({}), states=["ohio"])
+    with pytest.raises(InvalidOptions, match="Minnesota"):
+        await search(settings, answers({}), states=["minnesota"])
     with pytest.raises(ValidationError, match="not a US state"):
         await search(settings, answers({}), states=["Atlantis"])
 
@@ -521,3 +521,122 @@ async def test_the_list_of_states_names_every_state(settings: Settings) -> None:
     assert not set(STATES) & set(NOT_READ)
     assert all(state.page.startswith("https://") for state in STATES.values())
     assert layoff_readers.PROVIDER == LayoffNoticesAdapter.provider_id
+
+
+def seen(data: dict[str, Any], *fields: str) -> list[tuple[Any, ...]]:
+    return [tuple(notice.get(field) for field in fields) for notice in data["notices"]]
+
+
+async def test_ohio_csv_below_its_format_line(settings: Settings) -> None:
+    lines = (
+        "s,s,h,s,s,s,s,s,s\n,,,,,,,,\n"
+        "Company,Date Received,URL,City/County,Layoff/Closure,Potential Number Affected,"
+        "Layoff Date,Phone Number,Union\n"
+        "Birch Mills,3/2/2026,https://dam.example/birch.pdf,Marion/Marion,Closure,150,5/1/2026,"
+        "(555) 555-0100,N\n"
+    )
+    data = await search(settings, answers({"2026-warn-notice.csv": lines}), states=["OH"])
+    assert seen(data, "company", "city", "county", "workers", "received_date", "action") == [
+        ("Birch Mills", "Marion", "Marion", 150, "2026-03-02", "closure")
+    ]
+    assert "555-0100" not in json.dumps(data)
+    with pytest.raises(UpstreamError, match="Ohio has changed"):
+        await search(settings, answers({"2026-warn-notice.csv": "a,b\n1,2"}), states=["OH"])
+
+
+async def test_iowa_follows_the_link_to_its_event_log(settings: Settings) -> None:
+    page = (
+        '<a href="/media/1/download">WARN Data by Year</a><a href="/media/2/download">'
+        "WARN Event Log (ADA Compliant)</a>"
+    )
+    heads = "Company|Street Address|City|County|State|ZIP|Notice Type|Number of Employees Affected"
+    book = workbook(
+        "WARN Log",
+        ["Notices over time"],
+        [*heads.split("|"), "Notice Date", "Layoff Date", "Local Workforce Area", "Industry"],
+        ["Birch Mills", "1 Elm St", "Ames", "Story", "IA", 50010, "Closing", 40]
+        + [date(2026, 3, 2), date(2026, 5, 1), "Central", "Food"],
+        ["Birch Mills", "1 Elm St", "Ames", "Story", "IA", 50010, "Amendment", 45]
+        + [date(2026, 4, 2), date(2026, 5, 9), "Central", "Food"],
+    )
+    replies = {"warn/notices": page, "/media/2/": book}
+    data = await search(settings, answers(replies), states=["IA"])
+    assert seen(data, "workers", "notice_date", "action", "is_update") == [
+        (45, "2026-04-02", None, True),
+        (40, "2026-03-02", "closure", None),
+    ]
+    with pytest.raises(UpstreamError, match="no event log"):
+        await search(settings, answers({"warn/notices": "<p>Moved</p>"}), states=["IA"])
+
+
+async def test_louisiana_pdf_with_wrapped_cells(settings: Settings) -> None:
+    head = [(43, 560, "Company Name Address"), (306, 560, "Notice"), (488, 560, "Industry")]
+    first = [
+        (36, 590, "Page 1 of 2"),
+        *head,
+        (41, 540, "Birch"),
+        (41, 528, "Mills LLC"),
+        (156, 540, "1 Elm Street,"),
+        (156, 528, "Monroe, LA 71201 3/02/26 5/01/26 81 Food"),
+        (488, 516, "Manufacturing"),
+        (41, 500, "Oak Foods"),
+        (156, 500, "2 Oak Road Delhi, LA 71232"),
+        (304, 500, "4/02/26 6/01/26 1,200 Retail"),
+    ]
+    second = [*head, (41, 540, "Ash Freight 3 Ash Dr. Houma, LA 70360 5/02/26 7/01/26 9 Transport")]
+    replies = {"WarnNotices2026.pdf": pdf(first, second)}
+    data = await search(settings, answers(replies), states=["LA"], notice_from="2025-06-01")
+    assert seen(data, "company", "address", "workers", "industry") == [
+        ("Ash Freight", "3 Ash Dr. Houma, LA 70360", 9, "Transport"),
+        ("Oak Foods", "2 Oak Road Delhi, LA 71232", 1200, "Retail"),
+        ("Birch Mills LLC", "1 Elm Street, Monroe, LA 71201", 81, "Food Manufacturing"),
+    ]
+    assert "start in 2026" in data["note"]
+    odd = pdf([*head, (41, 540, "Birch Mills"), (156, 540, "Monroe, LA in spring")])
+    with pytest.raises(UpstreamError, match="told apart"):
+        await search(settings, answers({"WarnNotices2026.pdf": odd}), states=["LA"])
+
+
+async def test_north_dakota_pdf_with_a_row_in_one_string(settings: Settings) -> None:
+    gap = ") -9000 ("
+
+    def row(*cells: str) -> str:
+        return gap.join(cells)
+
+    rows = [
+        row("Birch Mills", "Minot, ND", "3/2/2026 beginning 5/1/2026", "111"),
+        "Oak Foods \\(formerly",
+        "Oak\\)",
+        row("Fargo, ND", "4/2/2026", "Not stated", "25+"),
+    ]
+    head = [(52, 560, "Company Name Location WARN Dated"), (543, 560, "Notes")]
+    file = pdf([*head, *((52, 540 - 20 * n, text) for n, text in enumerate(rows))])
+    data = await search(settings, answers({"jobsnd.com": file}), states=["ND"])
+    assert seen(data, "company", "city", "workers", "effective_date") == [
+        ("Oak Foods (formerly Oak)", "Fargo, ND", 25, None),
+        ("Birch Mills", "Minot, ND", 111, "2026-05-01"),
+    ]
+    with pytest.raises(UpstreamError, match="Notes"):
+        await search(settings, answers({"jobsnd.com": pdf([(52, 540, "Moved")])}), states=["ND"])
+
+
+async def test_connecticut_asks_for_each_year(settings: Settings) -> None:
+    def letter(year: int, **facts: str) -> dict[str, Any]:
+        name = f"rapid_response/warn_documents/{year}/Birch Mills.pdf"
+        dated = {"warn_document_date": f"{year}-03-02", "affected_company": "Birch Mills"}
+        return {"name": name, "blobProperties": {**dated, **facts, "union": "Local 1"}}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        asked = request.url.params
+        assert asked["prefix"] == "/rapid_response/warn_documents" and asked["module"] == "WARN"
+        year, number = int(asked["latestDocumentYear"]), int(asked["pageIndex"])
+        facts = {"number_of_impacted_workers": str(year + number), "closing_dates_": "5-1-26"}
+        return httpx.Response(200, json={"totalPages": 2, "blobItems": [letter(year, **facts)]})
+
+    data = await search(settings, handler, states=["CT"], notice_from="2025-01-01")
+    assert sorted(seen(data, "workers", "action", "effective_date")) == [
+        (workers, "closure", "2026-05-01") for workers in (2025, 2026, 2026, 2027)
+    ]
+    for body in ({"blobItems": []}, {"totalPages": 1, "blobItems": [letter(2020)]}):
+        with pytest.raises(UpstreamError, match="Connecticut has changed"):
+            await search(settings, answers({"ct.gov": body}), states=["CT"])

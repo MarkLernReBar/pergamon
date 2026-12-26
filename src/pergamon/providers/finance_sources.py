@@ -5,8 +5,9 @@ from typing import Literal, Self, cast
 
 from pydantic import BaseModel, Field, JsonValue, model_validator
 
+from pergamon.company_names import WantedName, bare_name, spellings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
-from pergamon.errors import ResourceNotFound, UpstreamError, UpstreamRateLimited
+from pergamon.errors import InvalidOptions, ResourceNotFound, UpstreamError, UpstreamRateLimited
 from pergamon.http import HttpGateway, HttpResult, ensure_success
 from pergamon.primitive_utils import (
     as_dict,
@@ -28,9 +29,15 @@ FRANKFURTER_HOSTS = ("api.frankfurter.dev",)
 BLS_HOSTS = ("api.bls.gov",)
 
 FDIC_INSTITUTION_FIELDS = (
-    "CERT,NAME,CITY,STALP,STNAME,ASSET,ACTIVE,WEBADDR,NAMEHCR,FED_RSSD,RSSDHCR,BKCLASS,CHRTAGNT"
+    "CERT,NAME,CITY,STALP,STNAME,ASSET,ACTIVE,WEBADDR,NAMEHCR,FED_RSSD,RSSDHCR,BKCLASS,CHRTAGNT,"
+    "REPDTE"
 )
-FDIC_FINANCIAL_FIELDS = "CERT,REPDTE,ASSET,DEP,NETINC,LNLSNET,EQ"
+FDIC_FINANCIAL_FIELDS = "CERT,REPDTE,ASSET,DEP,NETINC,LNLSNET,EQ,NUMEMP"
+_STAFF_NOTE = (
+    "employees is the full-time equivalent staff in the bank's own quarterly report, on "
+    "employees_as_of. It counts the bank and its subsidiaries, not its holding company."
+)
+_ALL_BANKS = 10_000  # The FDIC lists about 4,300 active banks.
 FDIC_LOCATION_FIELDS = "CERT,NAME,CITY,STALP,ZIP,ADDRESS,COUNTY,MAINOFF"
 FDIC_BRANCH_DEPOSIT_FIELDS = (
     "YEAR,CERT,RSSDID,NAMEFULL,NAMEHCR,RSSDHCR,UNINUMBR,BRNUM,NAMEBR,BKMO,BRSERTYP,"
@@ -88,6 +95,17 @@ def _identifiers(*pairs: tuple[str, str | None]) -> dict[str, str]:
     return {key: value for key, value in pairs if value}
 
 
+def _report_day(value: JsonValue | None) -> str | None:
+    """The quarter end from 09/30/2026 or 20260930. The two FDIC tables write it differently."""
+    text = text_value(value) or ""
+    for form in ("%m/%d/%Y", "%Y%m%d"):
+        try:
+            return datetime.strptime(text, form).date().isoformat()
+        except ValueError:
+            continue
+    return None
+
+
 def _website(value: JsonValue | None) -> str | None:
     host = text_value(value)
     if host is None:
@@ -104,13 +122,35 @@ class EmptyCurrenciesOptions(BaseModel, extra="forbid"):
 
 
 class FDICInstitutionSearchOptions(BaseModel, extra="forbid"):
-    name: str | None = Field(default=None, min_length=2, max_length=200, pattern=r'^[^"\\]+$')
-    state: str | None = Field(default=None, pattern=r"^[A-Za-z]{2}$")
+    name: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=200,
+        pattern=r'^[^"\\]+$',
+        description="Name of the bank. & and and, and Natl and National, are both searched.",
+    )
+    state: str | None = Field(
+        default=None, pattern=r"^[A-Za-z]{2}$", description="Two letters. State of the main office."
+    )
     active: bool = True
-    sort_by: Literal["NAME", "ASSET", "CERT"] = "ASSET"
+    min_employees: int | None = Field(
+        default=None,
+        ge=0,
+        le=1_000_000,
+        description="Full-time equivalent staff in the newest quarterly report.",
+    )
+    max_employees: int | None = Field(default=None, ge=0, le=1_000_000)
+    sort_by: Literal["NAME", "ASSET", "CERT", "EMPLOYEES"] = "ASSET"
     sort_order: Literal["ASC", "DESC"] = "DESC"
     limit: int = Field(default=20, ge=1, le=100)
     offset: int = Field(default=0, ge=0, le=10_000)
+
+    @model_validator(mode="after")
+    def check_staff(self) -> FDICInstitutionSearchOptions:
+        low, high = self.min_employees, self.max_employees
+        if low is not None and high is not None and low > high:
+            raise ValueError("min_employees is larger than max_employees")
+        return self
 
 
 class FDICInstitutionOptions(BaseModel, extra="forbid"):
@@ -166,7 +206,10 @@ class FDICAdapter(SourceAdapter):
             capabilities=(
                 CapabilityDescriptor(
                     id="institutions.search",
-                    summary="Find FDIC-insured institutions by name, state, and active status.",
+                    summary=(
+                        "Which banks in this state have between 1,000 and 10,000 employees? Find "
+                        "FDIC-insured banks by name, state and number of employees."
+                    ),
                     input_model=FDICInstitutionSearchOptions,
                 ),
                 CapabilityDescriptor(
@@ -176,7 +219,10 @@ class FDICAdapter(SourceAdapter):
                 ),
                 CapabilityDescriptor(
                     id="financials.get",
-                    summary="Get reported balance-sheet items for a certificate and report date.",
+                    summary=(
+                        "Get the reported balance sheet and the number of employees of a bank for "
+                        "a certificate and report date."
+                    ),
                     input_model=FDICFinancialsOptions,
                 ),
                 CapabilityDescriptor(
@@ -223,7 +269,7 @@ class FDICAdapter(SourceAdapter):
         cert = optional_int(record.get("CERT"))
         return {
             "cert": cert,
-            "name": text_value(record.get("NAME")),
+            "name": " ".join(str(record.get("NAME") or "").split()) or None,
             "city": text_value(record.get("CITY")),
             "state": text_value(record.get("STALP")),
             "state_name": text_value(record.get("STNAME")),
@@ -235,6 +281,8 @@ class FDICAdapter(SourceAdapter):
             "holding_company_rssd_id": text_value(record.get("RSSDHCR")),
             "bank_class": text_value(record.get("BKCLASS")),
             "chartering_authority": text_value(record.get("CHRTAGNT")),
+            "employees": optional_int(record.get("NUMEMP")),
+            "employees_as_of": _report_day(record.get("REPDTE")) if "NUMEMP" in record else None,
             "record_url": FDIC_INSTITUTION_URL.format(cert=cert) if cert else None,
         }
 
@@ -310,6 +358,83 @@ class FDICAdapter(SourceAdapter):
         note = f"{skipped} of {len(raw_rows)} rows could not be read and were left out."
         return rows, total, {"note": note} if skipped else {}
 
+    async def _with_staff(self, rows: list[dict[str, JsonValue]]) -> str:
+        """Add the staff of the newest quarterly report to these banks. Returns a note."""
+        quarters: dict[str, list[str]] = {}
+        for row in rows:
+            if day := _report_day(row.get("REPDTE")):
+                quarters.setdefault(day.replace("-", ""), []).append(str(row["CERT"]))
+        staff: dict[str, JsonValue] = {}
+        for quarter, certs in quarters.items():
+            result = await self._get(
+                "financials",
+                {
+                    "filters": f"REPDTE:{quarter} AND CERT:({' OR '.join(certs)})",
+                    "fields": "CERT,REPDTE,NUMEMP",
+                    "limit": len(certs),
+                    "format": "json",
+                },
+            )
+            found, _, _ = self._rows(result, context="FDIC staff", needs=("CERT",))
+            staff |= {str(row["CERT"]): row.get("NUMEMP") for row in found}
+        for row in rows:
+            if (count := staff.get(str(row["CERT"]))) is not None:
+                row["NUMEMP"] = count
+        return _STAFF_NOTE
+
+    async def _joined(
+        self, options: FDICInstitutionSearchOptions, params: dict[str, str | int]
+    ) -> tuple[HttpResult, list[dict[str, JsonValue]], dict[str, JsonValue]]:
+        """Every bank under any spelling of the name, since the FDIC takes one at a time."""
+        params = {**params, "limit": _ALL_BANKS, "offset": 0}
+        names = []
+        if options.name:
+            names = [spellings(name, most=6) for name in (options.name, bare_name(options.name))]
+        rows: dict[str, dict[str, JsonValue]] = {}
+        note: dict[str, JsonValue] = {}
+        for some in names or [[""]]:
+            for name in some:
+                search: dict[str, str | int] = {"search": f'NAME:"{name}"'} if name else {}
+                result = await self._get("institutions", {**params, **search})
+                found, total, said = self._rows(
+                    result, context="FDIC institutions", needs=("CERT", "NAME")
+                )
+                if total > _ALL_BANKS:
+                    raise InvalidOptions(f"{total:,} banks fit. Add a state or a name")
+                rows |= {str(row["CERT"]): row for row in found}
+                note |= said
+            if rows:
+                break
+        return result, [*rows.values()], note
+
+    async def _by_staff(
+        self, options: FDICInstitutionSearchOptions, rows: list[dict[str, JsonValue]]
+    ) -> tuple[list[dict[str, JsonValue]], dict[str, JsonValue]]:
+        """The staff is only in the quarterly reports, so every bank that fits is joined here."""
+        # Closed banks filed their last report in different quarters.
+        newest = max((day for row in rows if (day := _report_day(row.get("REPDTE")))), default=None)
+        if newest is None:
+            return [], {}
+        low, high = options.min_employees or 0, options.max_employees
+        reports, _, _ = self._rows(
+            await self._get(
+                "financials",
+                {
+                    "filters": f"REPDTE:{newest.replace('-', '')} AND "
+                    f"NUMEMP:[{low} TO {high if high is not None else '*'}]",
+                    "fields": "CERT,REPDTE,NUMEMP",
+                    "limit": _ALL_BANKS,
+                    "format": "json",
+                },
+            ),
+            context="FDIC staff",
+            needs=("CERT", "NUMEMP"),
+        )
+        staff = {str(row["CERT"]): row for row in reports}
+        fits = [{**row, **staff[str(row["CERT"])]} for row in rows if str(row["CERT"]) in staff]
+        missing = sum(_report_day(row.get("REPDTE")) != newest for row in rows)
+        return fits, {"banks_without_the_newest_report": missing}
+
     async def _search_institutions(self, options: FDICInstitutionSearchOptions) -> AdapterResult:
         filters: list[str] = []
         if options.state:
@@ -321,16 +446,48 @@ class FDICAdapter(SourceAdapter):
             "limit": options.limit,
             "offset": options.offset,
             "format": "json",
-            "sort_by": options.sort_by,
+            "sort_by": "CERT" if options.sort_by == "EMPLOYEES" else options.sort_by,
             "sort_order": options.sort_order,
         }
-        if options.name:
-            params["search"] = f'NAME:"{options.name}"'
-        result = await self._get("institutions", params)
-        rows, total, note = self._rows(
-            result, context="FDIC institutions", needs=("CERT", "NAME"), offset=options.offset
+        by_staff = (
+            options.sort_by == "EMPLOYEES"
+            or options.min_employees is not None
+            or options.max_employees is not None
         )
+        staff_note = _STAFF_NOTE
+        if options.name or by_staff:
+            result, rows, note = await self._joined(options, params)
+            if by_staff:
+                rows, more = await self._by_staff(options, rows)
+                note |= more
+            column = "NUMEMP" if options.sort_by == "EMPLOYEES" else options.sort_by
+            down = options.sort_order == "DESC"
+            if column == "NAME":
+                rows.sort(key=lambda row: str(row["NAME"]).upper(), reverse=down)
+            else:
+                rows.sort(key=lambda row: number_value(row.get(column)) or 0, reverse=down)
+            if options.name:
+                # The FDIC also finds banks by former names, so those come last.
+                asked = WantedName(options.name)
+                rows.sort(key=lambda row: asked.match(str(row["NAME"])) is None)
+            total = len(rows)
+            rows = rows[options.offset : options.offset + options.limit]
+        else:
+            result = await self._get("institutions", params)
+            rows, total, note = self._rows(
+                result, context="FDIC institutions", needs=("CERT", "NAME"), offset=options.offset
+            )
+        if not by_staff:
+            try:
+                staff_note = await self._with_staff(rows)
+            except UpstreamError as exc:
+                staff_note = f"The number of employees could not be read. {exc.message}"
         institutions = [self._institution(row) for row in rows]
+        if options.name:
+            wanted = WantedName(options.name)
+            for one in institutions:
+                one["name_match"] = wanted.label(string_value(one["name"]))
+        said = " ".join(str(one) for one in (note.pop("note", None), staff_note) if one)
         return AdapterResult(
             data={
                 "institutions": institutions,
@@ -338,6 +495,7 @@ class FDICAdapter(SourceAdapter):
                 "total": total,
                 "asset_units": "thousand_usd",
                 **note,
+                "note": said,
             },
             source_urls=[result.source_url()],
             upstream_status=result.status_code,
@@ -366,10 +524,15 @@ class FDICAdapter(SourceAdapter):
         rows, _, _ = self._rows(result, context="FDIC institution", needs=("CERT", "NAME"))
         if not rows:
             raise ResourceNotFound(f"No FDIC institution for CERT {options.cert}")
+        try:
+            staff_note = await self._with_staff(rows[:1])
+        except UpstreamError as exc:
+            staff_note = f"The number of employees could not be read. {exc.message}"
         return AdapterResult(
             data={
                 "institution": self._institution(rows[0]),
                 "asset_units": "thousand_usd",
+                "note": staff_note,
             },
             source_urls=[result.source_url()],
             upstream_status=result.status_code,
@@ -412,6 +575,7 @@ class FDICAdapter(SourceAdapter):
             "net_income_thousand_usd": number_value(row.get("NETINC")),
             "net_loans_and_leases_thousand_usd": number_value(row.get("LNLSNET")),
             "equity_capital_thousand_usd": number_value(row.get("EQ")),
+            "employees": optional_int(row.get("NUMEMP")),
             "record_url": FDIC_INSTITUTION_URL.format(cert=options.cert),
         }
         observed_at = _iso_datetime(report_iso)

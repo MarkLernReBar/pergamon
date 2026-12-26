@@ -99,9 +99,3 @@ class Settings(BaseSettings):
     @property
     def user_agent_header(self) -> str:
         return self.user_agent
-
-    @property
-    def contact_headers(self) -> dict[str, str]:
-        if self.contact_email:
-            return {"From": self.contact_email}
-        return {}

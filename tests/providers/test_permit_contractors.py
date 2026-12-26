@@ -11,7 +11,7 @@ from pydantic import ValidationError
 
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult
-from pergamon.errors import UpstreamError
+from pergamon.errors import InvalidOptions, UpstreamError
 from pergamon.http import HttpGateway
 from pergamon.providers.licenses_sources import BusinessLicensesAdapter
 
@@ -81,7 +81,7 @@ async def test_the_order_and_size_can_be_chosen(settings: Settings) -> None:
 
 async def test_the_permits_of_one_contractor(settings: Settings) -> None:
     result, asked = await ask(
-        settings, [[{"permits": "1"}], [PERMIT]], contractor="o'acme", issued_from="2026-01-01"
+        settings, [[PERMIT]], contractor="Acme Bldrs", issued_from="2026-01-01"
     )
     data: Any = result.data
     assert data["permits"] == [
@@ -92,9 +92,10 @@ async def test_the_permits_of_one_contractor(settings: Settings) -> None:
             "work": "New",
             "homes_in_building": 1,
             "record_url": "https://abc.austintexas.gov/permit/1",
+            "name_match": "same_but_ending_or_short_form",
         }
     ]
-    assert "O%27%27ACME" in asked
+    assert "ACME" in asked and "candidate" in data["note"]
 
 
 @pytest.mark.parametrize("answer", [{"error": True}, "<html>", [{"count": "1"}], [1]])
@@ -109,9 +110,103 @@ async def test_another_reply_is_an_error(settings: Settings, answer: Any) -> Non
         {"min_permits": 5, "max_permits": 1},
         {"issued_from": "2026-02-01", "issued_to": "2026-01-01"},
         {"city": "dallas"},
+        {"city": "chicago", "sort": "new_homes"},
         {"contractor": "%%%"},
     ],
 )
 async def test_unclear_questions_are_refused(settings: Settings, options: dict[str, Any]) -> None:
     with pytest.raises(ValidationError):
         await ask(settings, [], **options)
+
+
+def contacts(number: str, *held: tuple[str, str]) -> dict[str, Any]:
+    row: dict[str, Any] = {
+        "permit_": number,
+        "issue_date": f"2026-0{number}-01T00:00:00.000",
+        "permit_type": "PERMIT - WRECKING/DEMOLITION",
+        "street_number": number,
+        "street_name": "EXAMPLE ST",
+    }
+    for place, (role, name) in enumerate(held, 1):
+        row |= {f"contact_{place}_type": role, f"contact_{place}_name": name}
+    return row
+
+
+CHICAGO = [
+    contacts(
+        "1",
+        ("OWNER", "ELM OWNER LLC"),
+        ("GENERAL CONTRACTOR", "ACME BROS WRECKING INC"),
+        ("CONTRACTOR-GENERAL CONTRACTOR", "ACME BROTHERS WRECKING, INC."),
+        ("CONTRACTOR-ELECTRICAL", "VOLT ELECTRIC CO"),
+    ),
+    contacts("2", ("OWNER", "ELM OWNER LLC"), ("GENERAL CONTRACTOR", "ACME BROS WRECKING INC")),
+    contacts("3", ("OWNER AS GENERAL CONTRACTOR", "ELM OWNER LLC")),
+    contacts("4", ("MASON CONTRACTOR", "Zzyx Qwerton"), ("GENERAL CONTRACTOR", "Robert Sample")),
+]
+
+
+async def test_chicago_counts_a_permit_once_for_each_contractor(settings: Settings) -> None:
+    result, asked = await ask(settings, [CHICAGO], city="chicago", work="demolition")
+    data: Any = result.data
+    assert [(row["contractor"], row["permits"]) for row in data["contractors"]] == [
+        ("ACME BROS WRECKING INC", 2)
+    ]
+    assert data["contractors"][0]["newest_permit"] == "2026-02-01"
+    assert data["permits_without_a_company"] == 1
+    assert data["permits_of_names_that_can_be_a_person"] == 1
+    assert "WRECKING" in asked
+    assert "ELM" not in str(data) and "Sample" not in str(data) and "Zzyx" not in str(data)
+    trade, _ = await ask(settings, [CHICAGO], city="chicago", permit="electrical")
+    assert [row["contractor"] for row in trade.data["contractors"]] == ["VOLT ELECTRIC CO"]
+
+
+async def test_chicago_lists_the_permits_of_a_contractor_and_not_of_an_owner(
+    settings: Settings,
+) -> None:
+    result, asked = await ask(settings, [CHICAGO], city="chicago", contractor="Acme Bros. Wrecking")
+    data: Any = result.data
+    assert [row["permit_number"] for row in data["permits"]] == ["1", "2"]
+    assert data["permits"][0]["address"] == "1 EXAMPLE ST"
+    assert data["permits"][0]["name_match"] == "same_but_ending_or_short_form"
+    assert "contact_15_name" in asked
+    owner, _ = await ask(settings, [CHICAGO], city="chicago", contractor="Elm Owner")
+    assert owner.data["permits"] == []
+
+
+async def test_a_city_with_one_column_joins_the_spellings(settings: Settings) -> None:
+    rows = [
+        {"name": "B. & F. Constr Co", "permits": "2", "newest": "2026-03-01"},
+        {"name": "B & F CONSTRUCTION", "permits": "3", "newest": "2026-04-01"},
+        {"permits": "9", "newest": "2026-04-01"},
+    ]
+    result, asked = await ask(settings, [rows], city="new-york", work="demolition")
+    data: Any = result.data
+    assert [(row["contractor"], row["permits"]) for row in data["contractors"]] == [
+        ("B & F CONSTRUCTION", 5)
+    ]
+    assert "Full+Demolition" in asked and "Initial+Permit" in asked
+    assert "new_homes" not in data["contractors"][0]
+    assert "New York City" in str(result.primitives[0])
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        {"city": "mesa", "work": "demolition"},
+        {"city": "new-york", "permit": "electrical"},
+        {"city": "chicago", "zip_code": "60601"},
+        {"city": "new-orleans", "property_class": "commercial"},
+    ],
+)
+async def test_a_city_says_what_its_permits_do_not_show(
+    settings: Settings, options: dict[str, Any]
+) -> None:
+    with pytest.raises(InvalidOptions, match="permits of"):
+        await ask(settings, [], **options)
+
+
+@pytest.mark.parametrize("city", ["chicago", "seattle"])
+async def test_other_columns_are_an_error(settings: Settings, city: str) -> None:
+    with pytest.raises(UpstreamError):
+        await ask(settings, [[{"unknown": "1"}]], city=city)

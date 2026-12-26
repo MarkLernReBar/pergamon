@@ -20,6 +20,7 @@ from typing import Any, Literal, cast
 
 from pydantic import BaseModel, Field, JsonValue, model_validator
 
+from pergamon.company_names import CANDIDATE_NOTE, WantedName
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import ProviderNotConfigured, ResourceNotFound, UpstreamError
@@ -241,7 +242,10 @@ class EntitySearch(BaseModel, extra="forbid", str_strip_whitespace=True):
         default=None,
         min_length=2,
         max_length=120,
-        description="Words that start words of the organization or site name, in any order.",
+        description=(
+            "Words that start words of the organization or site name, in any order. Punctuation, "
+            "Inc and short forms such as Assn or Ctr do not matter."
+        ),
     )
     state: str | None = Field(default=None, pattern=r"^[A-Za-z]{2}$", description="Two letters.")
     city: str | None = Field(default=None, min_length=2, max_length=60)
@@ -299,8 +303,9 @@ def _where(options: EntitySearch) -> tuple[str, list[Any]]:
         parts.append(sql)
         bound.append(value)
 
-    for word in _plain(options.name or "").split():
-        add("words LIKE ?", f"% {word}%")
+    for forms in WantedName(options.name).starts() if options.name else []:
+        parts.append(f"({' OR '.join('words LIKE ?' for _ in forms)})")
+        bound.extend(f"% {form}%" for form in forms)
     if options.state:
         add("state = ?", options.state.upper())
     if options.city:
@@ -325,7 +330,7 @@ def _where(options: EntitySearch) -> tuple[str, list[Any]]:
 
 
 def _query(
-    path: Path, where: str, bound: list[Any], limit: int, offset: int
+    path: Path, where: str, bound: list[Any], limit: int, offset: int, starts: str = ""
 ) -> tuple[list[dict[str, Any]], int, str]:
     con = _import_duckdb().connect()
     today = datetime.now(UTC).date().isoformat()
@@ -334,8 +339,9 @@ def _query(
     try:
         cursor = con.execute(
             f"SELECT * FROM {source} WHERE {where} "
-            "ORDER BY parent_id IS NOT NULL, name, id_340b LIMIT ? OFFSET ?",
-            [*head, *bound, limit, offset],
+            "ORDER BY NOT starts_with(words, ?), parent_id IS NOT NULL, name, id_340b "
+            "LIMIT ? OFFSET ?",
+            [*head, *bound, starts, limit, offset],
         )
         names = [column[0] for column in cursor.description]
         rows = [dict(zip(names, row, strict=True)) for row in cursor.fetchall()]
@@ -449,7 +455,11 @@ class DrugDiscountAdapter(SourceAdapter):
             limit, offset = 2, 0
         else:
             raise UpstreamError(f"Unsupported request: {capability_id}")
-        rows, total, newest = await asyncio.to_thread(_query, local, where, bound, limit, offset)
+        name = options.name if isinstance(options, EntitySearch) else None
+        starts = f" {' '.join(WantedName(name).core)}" if name else ""
+        rows, total, newest = await asyncio.to_thread(
+            _query, local, where, bound, limit, offset, starts
+        )
         found = [_entity(row) for row in rows]
         items: list[Primitive] = [
             Organization(
@@ -479,6 +489,12 @@ class DrugDiscountAdapter(SourceAdapter):
             }
             return AdapterResult(data=data, primitives=items, source_urls=[_REPORTS])
         end = offset + len(rows)
+        note = ""
+        if name:
+            wanted = WantedName(name)
+            for row in found:
+                row["name_match"] = wanted.label(str(row["name"]), str(row["site"] or ""))
+            note = f" {CANDIDATE_NOTE}"
         return AdapterResult(
             data={
                 "entities": cast(JsonValue, found),
@@ -488,7 +504,8 @@ class DrugDiscountAdapter(SourceAdapter):
                 "note": "list_date is the newest edit in the imported file. HRSA changes the list "
                 "each day, so import a new file when days_old is high. One organization often has "
                 "many sites, and a clinic with two grants is listed twice. A site can end while "
-                "the organization stays in the program. Names of contact persons are left out.",
+                "the organization stays in the program. Names of contact persons are left out."
+                + note,
             },
             primitives=items,
             source_urls=[_REPORTS],

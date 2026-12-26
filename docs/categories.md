@@ -6,24 +6,24 @@ and task cards by these categories.
 
 | Category | Providers | Operations | Task cards | What it covers |
 |---|---:|---:|---:|---|
-| **Business & contacts** | 44 | 97 | 50 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
+| **Business & contacts** | 45 | 100 | 52 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
 | **Licensing & compliance** | 3 | 5 | 4 | Occupational and business licenses, franchise-tax account status and local permit registers. |
 | **Finance & markets** | 27 | 63 | 34 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
 | **Government & law** | 21 | 37 | 20 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
 | **Procurement & spending** | 11 | 24 | 15 | Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use. |
 | **Jobs & careers** | 14 | 24 | 5 | Public job boards and employer vacancy pages. |
 | **Research & academia** | 22 | 39 | 11 | Scholarly papers, preprints, citations, research profiles and repositories. |
-| **Health & medicine** | 15 | 40 | 28 | Clinical trials, healthcare providers, medical practices, hospitals and their owners, drug labels, recalls and global health statistics. |
+| **Health & medicine** | 15 | 41 | 28 | Clinical trials, healthcare providers, medical practices, hospitals and their owners, drug labels, recalls and global health statistics. |
 | **Science & biotech** | 9 | 17 | 6 | Biodiversity, proteins, molecules, structures, species and consumer product composition. |
 | **Science & space** | 3 | 6 | 1 | Space launches, missions, satellites and orbital positions. |
-| **Environment & weather** | 12 | 22 | 11 | Weather, forecasts, floods, storms, earthquakes, fires, elevation, water and environmental hazards. |
+| **Environment & weather** | 12 | 23 | 11 | Weather, forecasts, floods, storms, earthquakes, fires, elevation, water and environmental hazards. |
 | **Maps & geospatial** | 5 | 8 | 3 | Geocoding, boundaries, addresses, elevation and public GIS layers. |
 | **Places & travel** | 11 | 20 | 10 | Transit, flights, aircraft, lodging, public housing listings and holidays. |
 | **News & social** | 11 | 23 | 6 | News coverage, RSS feeds, search trends, community discussions, blogs and social posts. |
 | **Culture & arts** | 10 | 19 | 10 | Museum artworks, music, television, historical advertising and image collections. |
 | **Books & libraries** | 5 | 9 | 1 | Library catalogues, digitised books, archives and bibliographic records. |
 | **Sports & games** | 8 | 10 | 4 | Sports standings, game statistics, fantasy leagues, chess and game data. |
-| **Technology & software** | 25 | 41 | 18 | Software packages, repositories, vulnerabilities, releases, models and AI services. |
+| **Technology & software** | 25 | 42 | 19 | Software packages, repositories, vulnerabilities, releases, models and AI services. |
 | **Web & reference** | 10 | 17 | 8 | Encyclopaedias, structured knowledge, dictionaries, free and throwaway email domains, web rankings and pageviews. |
 | **Data catalogs** | 1,595 | 3,403 | 100 | Open-data portals and catalog adapters for finding dataset metadata and, where supported, rows. |
 
@@ -49,7 +49,7 @@ Occupational and business licenses, franchise-tax account status and local permi
 
 **Keywords:** license, licence, permit, contractor, franchise tax, account status, occupational, registration, compliance
 
-**Task cards:** Find licensed businesses · Check contractor licenses · Find new business signals · Rank Austin builders by permits
+**Task cards:** Find licensed businesses · Check contractor licenses · Find new business signals · Rank contractors by building or demolition permits
 
 **Provider examples:** `business-licenses`, `texas-comptroller-franchise-tax`, `texas-tdlr-licenses`
 

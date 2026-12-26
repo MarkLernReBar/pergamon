@@ -23,6 +23,7 @@ from pydantic import JsonValue
 from websockets.asyncio.client import ClientConnection, connect
 from websockets.exceptions import InvalidStatus, ProxyError, WebSocketException
 
+from pergamon import sec_access
 from pergamon.config import Settings
 from pergamon.errors import (
     NetworkRefused,
@@ -43,7 +44,6 @@ _COOLDOWN_SAFETY_SECONDS = 0.1
 # https://musicbrainz.org/doc/MusicBrainz_API/Rate_Limiting
 # https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits
 # Wikipedia editions and Wikidata share one client quota.
-_SEC_HOSTS = frozenset({"www.sec.gov", "data.sec.gov", "efts.sec.gov"})
 _WIKIMEDIA = "wikimedia"
 _PUBLISHER_INTERVALS = {
     "musicbrainz.org": 1.0 + _COOLDOWN_SAFETY_SECONDS,
@@ -52,6 +52,8 @@ _PUBLISHER_INTERVALS = {
 
 
 def _publisher(host: str) -> str:
+    if host in sec_access.EDGAR_HOSTS:
+        return sec_access.EDGAR
     if host.endswith((".wikipedia.org", ".wikidata.org")):
         return _WIKIMEDIA
     return host
@@ -238,8 +240,13 @@ class HttpGateway:
         host = urlsplit(url).hostname or ""
         await self._check_dns(host)
         request_headers = dict(headers or {})
-        if host in _SEC_HOSTS:
-            request_headers.update(self._settings.contact_headers)
+        if sec_access.is_sec_host(host):
+            request_headers = {
+                name: value
+                for name, value in request_headers.items()
+                if name.casefold() != "user-agent"
+            }
+            request_headers["User-Agent"] = sec_access.user_agent(self._settings)
         publisher = _publisher(host)
         if publisher in {"musicbrainz.org", _WIKIMEDIA}:
             request_headers["User-Agent"] = (
@@ -258,6 +265,8 @@ class HttpGateway:
         async with self._limiter.slot(publisher):
             # Another caller may have received a cooldown while we waited for this slot.
             remaining = self._cooldown_remaining(publisher)
+            if remaining and publisher == sec_access.EDGAR:
+                raise sec_access.rate_blocked(remaining)
             if remaining:
                 raise UpstreamRateLimited(
                     f"Upstream host is inside an explicit Retry-After cooldown: {host}",
@@ -284,6 +293,10 @@ class HttpGateway:
                         raise UpstreamResponseTooLarge("Upstream response exceeds the size limit")
                     chunks.append(chunk)
                 content = b"".join(chunks)
+                if publisher == sec_access.EDGAR and sec_access.is_rate_block(
+                    response.status_code, content
+                ):
+                    self._record_cooldown(publisher, sec_access.BLOCK_SECONDS)
                 return HttpResult(
                     url=str(response.url),
                     status_code=response.status_code,
@@ -331,13 +344,15 @@ class HttpGateway:
         host = urlsplit(url).hostname or ""
         await self._check_dns(host)
         request_headers = dict(headers or {})
-        if host in _SEC_HOSTS:
-            request_headers.update(self._settings.contact_headers)
+        if sec_access.is_sec_host(host):
+            request_headers["User-Agent"] = sec_access.user_agent(self._settings)
         publisher = _publisher(host)
         if self._browser is None:
             self._browser = AsyncSession(impersonate="safari")
         async with self._limiter.slot(publisher):
             remaining = self._cooldown_remaining(publisher)
+            if remaining and publisher == sec_access.EDGAR:
+                raise sec_access.rate_blocked(remaining)
             if remaining:
                 raise UpstreamRateLimited(
                     f"Upstream host is inside an explicit Retry-After cooldown: {host}",
@@ -616,6 +631,8 @@ class HttpGateway:
 def ensure_success(result: HttpResult, *, provider: str) -> None:
     if 200 <= result.status_code < 300:
         return
+    if result.status_code == 403 and sec_access.is_sec_host(urlsplit(result.url).hostname or ""):
+        raise sec_access.refused(result.content)
     wait = HttpGateway._retry_after_seconds(result.header("retry-after") or "")
     retry_seconds = math.ceil(wait) if wait is not None else None
     if result.status_code == 429:

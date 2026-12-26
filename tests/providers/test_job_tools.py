@@ -2601,7 +2601,13 @@ async def test_descriptor_and_no_request_beyond_the_board_hosts(settings) -> Non
     assert [c.id for c in adapter.descriptor.capabilities] == [
         MENTIONED,
         "boards.find",
+        "employers.search",
         "tools.list",
     ]
-    assert adapter.primitive_capabilities() == {MENTIONED, "boards.find", "tools.list"}
+    assert adapter.primitive_capabilities() == {
+        MENTIONED,
+        "boards.find",
+        "employers.search",
+        "tools.list",
+    }
     assert adapter.descriptor.license

@@ -11,7 +11,9 @@ from __future__ import annotations
 import asyncio
 import ctypes
 import re
+import struct
 import time
+import zlib
 from collections.abc import AsyncIterator, Awaitable, Callable
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
@@ -206,3 +208,126 @@ class Memory:
             self._kept = {name: held for name, held in self._kept.items() if held[0] > now}
             self._kept[key] = (now + self._ttl, value)
             return value
+
+
+_ZIP_TAIL_BYTES = 65_536
+_ZIP_LOCAL_HEAD = 30
+# A local header repeats the name and adds fields of its own, which are short.
+_ZIP_LOCAL_SPARE = 4_096
+_ZIP_LIST_BYTES = 20_000_000
+
+
+async def read_range(
+    http: HttpGateway,
+    settings: Settings,
+    *,
+    provider: str,
+    url: str,
+    allowed_hosts: tuple[str, ...],
+    start: int,
+    size: int,
+    timeout_seconds: float = 120.0,
+) -> bytes:
+    """Bytes of a file from ``start`` on. A server that ignores the range is an error."""
+    limit = min(PIECE_BYTES, settings.max_response_bytes)
+
+    async def piece(at: int) -> bytes:
+        last = min(at + limit, start + size) - 1
+        result = await http.get(
+            url,
+            allowed_hosts=allowed_hosts,
+            headers={"Range": f"bytes={at}-{last}", "Accept-Encoding": "identity"},
+            timeout_seconds=timeout_seconds,
+        )
+        ensure_success(result, provider=provider)
+        if result.status_code != 206 or len(result.content) != last - at + 1:
+            raise UpstreamError(f"{provider} did not send the part of the file that was asked for")
+        return result.content
+
+    return b"".join([await piece(at) for at in range(start, start + size, limit)])
+
+
+def _inflate(packed: bytes, size: int) -> bytes:
+    """Unpack no more than one byte beyond the stated size, so a wrong size cannot fill memory."""
+    return zlib.decompressobj(-15).decompress(packed, size + 1)
+
+
+async def read_zip_members(
+    http: HttpGateway,
+    settings: Settings,
+    *,
+    provider: str,
+    url: str,
+    allowed_hosts: tuple[str, ...],
+    wanted: Callable[[str], bool],
+    max_bytes: int,
+    timeout_seconds: float = 120.0,
+) -> dict[str, bytes]:
+    """Unpacked files out of a zip on a server, without a download of the whole zip.
+
+    The list of files is at the end of a zip. So this reads the end first and then only the parts
+    that are wanted. ``max_bytes`` limits what each file may unpack to.
+    """
+    source: dict[str, Any] = {
+        "provider": provider,
+        "url": url,
+        "allowed_hosts": allowed_hosts,
+        "timeout_seconds": timeout_seconds,
+    }
+    first = await http.get(
+        url,
+        allowed_hosts=allowed_hosts,
+        headers={"Range": f"bytes=-{_ZIP_TAIL_BYTES}", "Accept-Encoding": "identity"},
+        timeout_seconds=timeout_seconds,
+    )
+    ensure_success(first, provider=provider)
+    found = _CONTENT_RANGE.fullmatch(first.header("content-range") or "")
+    if first.status_code != 206 or found is None:
+        raise UpstreamError(f"{provider} does not serve parts of {url}")
+    tail, tail_start = first.content, int(found[1])
+    at = tail.rfind(b"PK\x05\x06")
+    if at < 0 or len(tail) < at + 22:
+        raise UpstreamError(f"{url} is not a readable zip file")
+    size, start = struct.unpack_from("<II", tail, at + 12)
+    if start == 0xFFFFFFFF:
+        raise UpstreamError(f"{url} is a zip of a kind this reader lacks")
+    if size > _ZIP_LIST_BYTES:
+        raise UpstreamResponseTooLarge(f"The list of files in {url} is {size:,} bytes")
+    listing = (
+        tail[start - tail_start : start - tail_start + size]
+        if start >= tail_start
+        else await read_range(http, settings, **source, start=start, size=size)
+    )
+    out: dict[str, bytes] = {}
+    at = 0
+    while listing[at : at + 4] == b"PK\x01\x02":
+        method = struct.unpack_from("<H", listing, at + 10)[0]
+        checksum, packed, full, name_size, extra, comment = struct.unpack_from(
+            "<IIIHHH", listing, at + 16
+        )
+        offset = struct.unpack_from("<I", listing, at + 42)[0]
+        name = listing[at + 46 : at + 46 + name_size].decode("utf-8", "replace")
+        at += 46 + name_size + extra + comment
+        if not wanted(name):
+            continue
+        if max(full, packed) > max_bytes:
+            raise UpstreamResponseTooLarge(
+                f"{name} in {url} unpacks to {max(full, packed):,} bytes. The limit here is "
+                f"{max_bytes:,}."
+            )
+        # The last file has no room for the spare bytes before the list starts.
+        room = min(_ZIP_LOCAL_HEAD + name_size + _ZIP_LOCAL_SPARE + packed, start - offset)
+        part = await read_range(http, settings, **source, start=offset, size=room)
+        local_name, local_extra = struct.unpack_from("<HH", part, 26)
+        begin = _ZIP_LOCAL_HEAD + local_name + local_extra
+        body = part[begin : begin + packed]
+        if len(body) != packed or method not in (0, 8):
+            raise UpstreamError(f"{name} in {url} cannot be read")
+        try:
+            content = body if method == 0 else await asyncio.to_thread(_inflate, body, full)
+        except zlib.error as exc:
+            raise UpstreamError(f"{name} in {url} is damaged") from exc
+        if len(content) != full or zlib.crc32(content) != checksum:
+            raise UpstreamError(f"{name} in {url} is damaged")
+        out[name] = content
+    return out

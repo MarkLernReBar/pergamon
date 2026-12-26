@@ -98,7 +98,6 @@ def test_the_first_result_fits(registry, question: str, first: str) -> None:
         ("List of property managers that use Buildium", "software_customers"),
         ("Annual revenue of a private cabinet shop", "private_revenue"),
         ("How many pools does this pool service clean", "customers_served"),
-        ("Diesel repair shops hiring technicians in Dallas", "jobs_by_trade"),
         ("What is the Google rating of this store", "online_ratings"),
         ("Which core banking platform does this credit union run", "core_banking"),
     ],

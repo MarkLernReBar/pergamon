@@ -17,6 +17,7 @@ import asyncio
 import gzip
 import hashlib
 import io
+import json
 import logging
 import re
 import zlib
@@ -25,6 +26,8 @@ from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from datetime import datetime
 from itertools import pairwise
+from pathlib import Path
+from time import monotonic
 from typing import Any, Literal, NamedTuple, cast
 from xml.etree.ElementTree import Element, ParseError
 
@@ -37,7 +40,7 @@ from pypdf.errors import PyPdfError
 from pergamon.banks import US_STATES
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
-from pergamon.errors import InvalidOptions, ResourceNotFound, UpstreamError
+from pergamon.errors import InvalidOptions, ResourceNotFound, UpstreamError, UpstreamRateLimited
 from pergamon.http import HttpGateway, ensure_success
 from pergamon.manifest import DeclarativeAdapter, ProviderManifest
 from pergamon.primitives import Organization, Primitive
@@ -53,7 +56,10 @@ _MOST_LIST_BYTES = 60_000_000
 _MOST_UNPACKED = 400_000_000
 _MOST_REPORT_BYTES = 80_000_000
 _LEAST_ADVISERS = 1_000
-_MOST_REPORTS = 10
+_MOST_REPORTS = 60
+_REPORTS_AT_ONCE = 4  # The SEC allows ten requests a second.
+_REPORT_SECONDS = 45.0
+_KEPT_FILE = "adviser_fund_types.json"
 _MOSTLY_FUNDS = 50
 _LICENSE = "Public disclosure data of the SEC and the states."
 _CREDIT = "U.S. Securities and Exchange Commission, Investment Adviser Public Disclosure"
@@ -340,10 +346,7 @@ class Report:
         )
 
     def types(self) -> JsonValue:
-        return [
-            {"fund_type": kind or "not readable", "funds": count, "gross_assets_usd": money}
-            for kind, count, money in self.by_type()
-        ]
+        return _type_rows(self.by_type())
 
 
 _PLACED = re.compile(
@@ -561,8 +564,9 @@ class AdviserSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
         default=None,
         description=(
             "Keep advisers whose largest private funds are of this type, such as private_equity. "
-            "This opens the report of each adviser in turn, up to 10 in one call, so also set "
-            "assets or a state. Use the next page to go on."
+            "This opens the report of each adviser, up to 60 in one call, so also set assets or a "
+            "state. Use the next page to go on. With PERGAMON_LAKEHOUSE_DIR set, each report is "
+            "read once a year and a whole list then takes one call."
         ),
     )
     sort: Literal["assets", "assets_ascending", "employees", "name"] = "assets"
@@ -644,6 +648,7 @@ class AdviserAdapter(DeclarativeAdapter):
     def __init__(self, manifest: ProviderManifest, settings: Settings, http: HttpGateway) -> None:
         self._settings = settings
         self._memory = Memory()
+        self._types: _KnownTypes | None = None
         super().__init__(manifest, http)
 
     def primitive_capabilities(self) -> set[str]:
@@ -825,30 +830,61 @@ class AdviserAdapter(DeclarativeAdapter):
         self, options: AdviserSearch, found: list[Adviser], urls: list[str], data: Facts
     ) -> tuple[list[Adviser], list[Facts], int]:
         """Open reports in the order of the list until enough advisers fit."""
+        if self._types is None:
+            self._types = await asyncio.to_thread(_KnownTypes, self._settings.lakehouse_dir)
+        known = self._types
         shown: list[Adviser] = []
         rows: list[Facts] = []
         unread: list[JsonValue] = []
-        at = options.offset
-        for row in found[options.offset : options.offset + _MOST_REPORTS]:
-            if len(shown) == options.limit:
+        at, opened = options.offset, 0
+        until = monotonic() + _REPORT_SECONDS
+        stopped: UpstreamError | None = None
+        while at < len(found) and len(shown) < options.limit and stopped is None:
+            batch = found[at : at + _REPORTS_AT_ONCE]
+            missing = [row for row in batch if known.get(row) is None]
+            if missing and (opened >= _MOST_REPORTS or (opened and monotonic() > until)):
                 break
-            at += 1
-            try:
-                report, url = await self._report(row.crd)
-            except UpstreamError as exc:
-                if at == options.offset + 1:
-                    raise
-                unread.append({"name": row.name, "crd_number": row.crd, "problem": exc.message})
-                continue
-            urls.append(url)
-            kinds = report.by_type()
-            if kinds and kinds[0][0] == options.fund_type:
-                shown.append(row)
-                rows.append({**row.facts(), "private_funds_by_type": report.types()})
+            replies = await asyncio.gather(
+                *(self._report(row.crd) for row in missing), return_exceptions=True
+            )
+            opened += len(missing)
+            failed: dict[str, UpstreamError] = {}
+            for row, reply in zip(missing, replies, strict=True):
+                if isinstance(reply, UpstreamError):
+                    failed[row.crd] = reply
+                elif isinstance(reply, BaseException):
+                    raise reply
+                else:
+                    known.keep(row, reply[0].by_type())
+            for row in batch:
+                if len(shown) == options.limit:
+                    break
+                if problem := failed.get(row.crd):
+                    # A refusal is meant for every report, so no other one is asked for.
+                    if isinstance(problem, UpstreamRateLimited) or problem.upstream_status == 403:
+                        stopped = problem
+                        break
+                    if at == options.offset:
+                        raise problem
+                    unread.append(
+                        {"name": row.name, "crd_number": row.crd, "problem": problem.message}
+                    )
+                at += 1
+                kinds = known.get(row)
+                if kinds and kinds[0][0] == options.fund_type:
+                    shown.append(row)
+                    rows.append({**row.facts(), "private_funds_by_type": _type_rows(kinds)})
+                    urls.append(f"https://{HOST}/reports/ADV/{row.crd}/PDF/{row.crd}.pdf")
+        await asyncio.to_thread(known.save)
+        if stopped and at == options.offset:
+            raise stopped
         data |= {
-            "reports_opened": at - options.offset,
+            "reports_opened": opened,
+            "advisers_checked": at - options.offset,
             "candidates_not_opened_yet": len(found) - at,
         }
+        if stopped:
+            data["stopped"] = stopped.message
         if unread:
             data["reports_not_readable"] = unread
         return shown, rows, at
@@ -930,6 +966,64 @@ class AdviserAdapter(DeclarativeAdapter):
         raise InvalidOptions(
             f"{len(fitting)} advisers fit {name!r}. Use the crd_number of one: {some}"
         )
+
+
+FundTypes = list[tuple[FundType | None, int, int]]
+
+
+class _KnownTypes:
+    """The fund types of each report that was read, kept until the adviser files again.
+
+    A report changes about once a year. The totals of thousands of reports fit in a small file, so
+    a list of every private equity firm needs its two hundred reports only once.
+    """
+
+    def __init__(self, folder: Path | None) -> None:
+        self._path = folder / _KEPT_FILE if folder else None
+        self._held: dict[str, FundTypes] = {}
+        self._changed = False
+        if self._path is None or not self._path.is_file():
+            return
+        try:
+            for key, rows in json.loads(self._path.read_text(encoding="utf-8")).items():
+                self._held[str(key)] = [
+                    (kind, int(funds), int(money)) for kind, funds, money in rows
+                ]
+        except (OSError, ValueError, TypeError, AttributeError):
+            self._held.clear()  # A damaged file is written again.
+
+    @staticmethod
+    def _key(row: Adviser) -> str:
+        return f"{row.crd} {row.filed}"
+
+    def get(self, row: Adviser) -> FundTypes | None:
+        return self._held.get(self._key(row))
+
+    def keep(self, row: Adviser, kinds: FundTypes) -> None:
+        for old in [key for key in self._held if key.startswith(f"{row.crd} ")]:
+            del self._held[old]
+        self._held[self._key(row)] = kinds
+        self._changed = True
+
+    def save(self) -> None:
+        if self._path is None or not self._changed:
+            return
+        partial = self._path.with_suffix(".partial")
+        try:
+            self._path.parent.mkdir(parents=True, exist_ok=True)
+            dated = {key: kinds for key, kinds in self._held.items() if not key.endswith(" ")}
+            partial.write_text(json.dumps(dated), encoding="utf-8")
+            partial.replace(self._path)
+            self._changed = False
+        except OSError:
+            logging.getLogger(__name__).warning("The fund types could not be kept on disk")
+
+
+def _type_rows(kinds: FundTypes) -> JsonValue:
+    return [
+        {"fund_type": kind or "not readable", "funds": count, "gross_assets_usd": money}
+        for kind, count, money in kinds
+    ]
 
 
 def _largest(rows: Iterable[Adviser]) -> list[Adviser]:

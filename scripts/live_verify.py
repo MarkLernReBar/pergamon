@@ -680,6 +680,9 @@ def declared_cases() -> list[Case]:
             "cms-hospitals", "hospitals.search",
             {"state": "OR", "min_beds": 301, "report_year": 2024, "limit": 3},
         ),
+        Case("cms-hospitals", "access_agreements.search", {"about_interpreters": True, "limit": 3}),
+        Case("epa-facilities", "greenchill_stores.search", {"state": "TX", "limit": 3}),
+        Case("hotel-operators", "hotels.planned", {"limit": 3}),
         Case("npi", "providers.search", {"last_name": "Smith", "state": "CA", "limit": 2}),
         Case("npi", "providers.get", resolve=resolve_npi_get),
         Case("sec", "companies.get", {"identifier": "AAPL"}),
@@ -695,6 +698,7 @@ def declared_cases() -> list[Case]:
         }),
         Case("sec", "filings.history", {"identifier": "320193", "limit": 5}),
         Case("sec", "filings.search", {"identifier": "AAPL", "form": "10-K", "limit": 2}),
+        Case("sec-form-d", "offerings.search", {"query": "Stripe", "limit": 5}),
         Case("sec-fulltext", "filings.search", {
             "query": "Snowflake", "forms": ["10-K"], "from_date": "2024-01-01",
             "to_date": "2024-12-31", "limit": 2,

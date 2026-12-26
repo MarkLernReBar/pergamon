@@ -650,10 +650,13 @@
    "rules": [
     {
      "host": "{account}.cincwebaxis.com"
+    },
+    {
+     "host": "{account}.cincconnect.com"
     }
    ],
    "confidence": "high",
-   "proof": "Sign-in pages at this address were read in a web search on 25 December 2026",
+   "proof": "Sign-in pages at the first address were read in a web search on 25 December 2026, and a link named Cinc Portal to the second on one company website in December 2026",
    "caution": "The account can be the manager or one association.",
    "vendor_sites": [
     "cincsystems.com"
@@ -1267,10 +1270,50 @@
    "rules": [
     {
      "host": "booking.yourdocket.com"
+    },
+    {
+     "host": "dockethosting.com",
+     "only": [
+      "asset",
+      "script",
+      "link",
+      "frame"
+     ],
+     "paths": [
+      "/{account}"
+     ],
+     "confidence": "medium",
+     "caution": "Docket made or hosts this website. It sells websites together with its dumpster software, so the company probably uses both, but a site can outlive the software."
+    },
+    {
+     "host": "dockethosting2.com",
+     "only": [
+      "asset",
+      "script",
+      "link",
+      "frame"
+     ],
+     "paths": [
+      "/{account}"
+     ],
+     "confidence": "medium",
+     "caution": "Docket made or hosts this website. It sells websites together with its dumpster software, so the company probably uses both, but a site can outlive the software."
+    },
+    {
+     "host": "www.yourdocket.com",
+     "text": "powered by",
+     "confidence": "medium",
+     "caution": "Docket made or hosts this website. It sells websites together with its dumpster software, so the company probably uses both, but a site can outlive the software."
+    },
+    {
+     "host": "yourdocket.com",
+     "text": "powered by",
+     "confidence": "medium",
+     "caution": "Docket made or hosts this website. It sells websites together with its dumpster software, so the company probably uses both, but a site can outlive the software."
     }
    ],
    "confidence": "high",
-   "proof": "https://support.yourdocket.com/hc/en-us/articles/34371824144653-DocketShop-Setup-Step-7-Add-DocketShop-to-Your-Website",
+   "proof": "https://support.yourdocket.com/hc/en-us/articles/34371824144653-DocketShop-Setup-Step-7-Add-DocketShop-to-Your-Website and the files and powered by link of one company website read in December 2026",
    "caution": "The embedded DocketShop form is not recognised.",
    "vendor_sites": [
     "yourdocket.com"
@@ -1768,10 +1811,13 @@
    "rules": [
     {
      "host": "{server}.ecwcloud.com"
+    },
+    {
+     "host": "{server}.eclinicalweb.com"
     }
    ],
    "confidence": "high",
-   "proof": "The address form was read in web search results on 25 December 2026",
+   "proof": "The address forms were read in web search results on 25 December 2026 and on one practice website in December 2026",
    "caution": "The address names a server, not the practice.",
    "vendor_sites": [
     "eclinicalworks.com"
@@ -1803,6 +1849,32 @@
    ],
    "other_names": [
     "Epic"
+   ]
+  },
+  {
+   "product": "MEDENT",
+   "vendor": "MEDENT",
+   "category": "health_records",
+   "role": "portal",
+   "rules": [
+    {
+     "host": "www.medentmobile.com",
+     "paths": [
+      "/portal"
+     ]
+    },
+    {
+     "host": "medentmobile.com",
+     "paths": [
+      "/portal"
+     ]
+    }
+   ],
+   "confidence": "high",
+   "proof": "A patient portal link to this address on one practice website read in December 2026",
+   "caution": "The link names no practice.",
+   "vendor_sites": [
+    "medent.com"
    ]
   },
   {
@@ -2074,6 +2146,50 @@
    "caution": "The script names no account.",
    "vendor_sites": [
     "avantio.com"
+   ]
+  },
+  {
+   "product": "Wander",
+   "vendor": "Wander",
+   "category": "vacation_rental",
+   "role": "operations_system",
+   "rules": [
+    {
+     "host": "assets-websites.wander.com",
+     "only": [
+      "asset",
+      "script",
+      "frame"
+     ]
+    },
+    {
+     "host": "api.wander.com",
+     "only": [
+      "asset",
+      "script",
+      "frame"
+     ]
+    },
+    {
+     "host": "wander.com",
+     "paths": [
+      "/os"
+     ],
+     "text": "powered by"
+    },
+    {
+     "host": "www.wander.com",
+     "paths": [
+      "/os"
+     ],
+     "text": "powered by"
+    }
+   ],
+   "confidence": "medium",
+   "proof": "https://www.wander.com/operators and the files and the powered by link of one company website read in December 2026",
+   "caution": "The sign shows that Wander runs the booking website. The company can use another system behind it for its homes.",
+   "vendor_sites": [
+    "wander.com"
    ]
   },
   {

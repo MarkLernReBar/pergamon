@@ -212,6 +212,7 @@ async def test_without_a_token_the_monthly_table_answers(settings) -> None:
         "registered": "1974-06-01",
         "counts_filed": "2026-10-31",
         "active": True,
+        "name_match": "part_of_a_word",
         "record_url": sales_sources._record_url("900001"),
     }
     # The day the rows end, not the day FMCSA loaded them.

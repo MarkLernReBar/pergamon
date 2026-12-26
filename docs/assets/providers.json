@@ -1238,6 +1238,7 @@
           "country",
           "min_locations",
           "max_locations",
+          "include_equipment",
           "limit",
           "offset"
         ],
@@ -13756,6 +13757,7 @@
           "min_in_specialty",
           "min_locations",
           "record_system",
+          "setting",
           "include_payments",
           "main_specialty_only",
           "limit",
@@ -13947,6 +13949,22 @@
           "kind": "publisher",
           "checked_on": "2026-12-13",
           "report": "benchmarks/0.8/operation-trials.json"
+        }
+      },
+      {
+        "id": "access_agreements.search",
+        "summary": "Did this hospital or clinic settle with the Justice Department over sign language interpreters, HIV or access for disabled patients? Agreements from 2011 to 2022, with terms and amounts.",
+        "required": [],
+        "optional": [
+          "name",
+          "about",
+          "about_interpreters",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "about_interpreters": true,
+          "limit": 3
         }
       }
     ]
@@ -15003,7 +15021,8 @@
           "max_pages",
           "topics",
           "look_for",
-          "limit"
+          "limit",
+          "pages"
         ],
         "example": {
           "domain": "www.phccweb.org",
@@ -29296,6 +29315,23 @@
           "min_people_served": 10000,
           "limit": 2
         }
+      },
+      {
+        "id": "greenchill_stores.search",
+        "summary": "Which supermarkets and grocery stores did the EPA certify for their refrigeration systems (GreenChill), by chain, city, state and level?",
+        "required": [],
+        "optional": [
+          "company",
+          "city",
+          "state",
+          "level",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "state": "TX",
+          "limit": 3
+        }
       }
     ]
   },
@@ -30567,12 +30603,14 @@
     "operations": [
       {
         "id": "institutions.search",
-        "summary": "Find FDIC-insured institutions by name, state, and active status.",
+        "summary": "Which banks in this state have between 1,000 and 10,000 employees? Find FDIC-insured banks by name, state and number of employees.",
         "required": [],
         "optional": [
           "name",
           "state",
           "active",
+          "min_employees",
+          "max_employees",
           "sort_by",
           "sort_order",
           "limit",
@@ -30609,7 +30647,7 @@
       },
       {
         "id": "financials.get",
-        "summary": "Get reported balance-sheet items for a certificate and report date.",
+        "summary": "Get the reported balance sheet and the number of employees of a bank for a certificate and report date.",
         "required": [
           "cert",
           "report_date"
@@ -32060,6 +32098,49 @@
           "kind": "publisher",
           "checked_on": "2026-12-12",
           "report": "verification/portals-20261212T160504886772.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "private-deals",
+    "name": "Funding and acquisition announcements",
+    "category": "Business & contacts",
+    "website": "https://www.prnewswire.com",
+    "license": "Announcements belong to the companies that wrote them. FTC data is public.",
+    "credit": "PR Newswire and the US Federal Trade Commission",
+    "operations": [
+      {
+        "id": "announcements.search",
+        "summary": "Which private companies raised venture funding or were acquired? With the announced amount, series and lead investor, or the buyer and the company bought, by company, industry words and date.",
+        "required": [],
+        "optional": [
+          "deal",
+          "company",
+          "words",
+          "since",
+          "until",
+          "limit"
+        ],
+        "example": {
+          "words": "robotics",
+          "limit": 5
+        }
+      },
+      {
+        "id": "clearances.search",
+        "summary": "Which large acquisitions did the FTC clear early, with buyer, seller and company bought? Includes private equity buyers and private companies.",
+        "required": [],
+        "optional": [
+          "company",
+          "since",
+          "until",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "company": "Capital",
+          "limit": 5
         }
       }
     ]
@@ -35651,7 +35732,7 @@
       },
       {
         "id": "hotels.search",
-        "summary": "How many rooms does this hotel have, which brand is it, and who owns or operates it? Finds hotels by name, city, state, phone, owner or number of rooms.",
+        "summary": "Which company runs this hotel, what brand is it, who owns it and how many rooms does it have? Finds one hotel, or all in a city, by name, phone, owner or rooms, and new hotels in Texas by the start of their tax permit.",
         "required": [],
         "optional": [
           "name",
@@ -35662,6 +35743,9 @@
           "phone",
           "brand",
           "owner",
+          "permit_from",
+          "permit_to",
+          "new_hotels_only",
           "min_rooms",
           "max_rooms",
           "limit",
@@ -35671,6 +35755,19 @@
           "name": "Breakers",
           "city": "Palm Beach",
           "state": "FL",
+          "limit": 3
+        }
+      },
+      {
+        "id": "hotels.planned",
+        "summary": "Which new hotels are planned or under construction? Reads the building permits of New York, Chicago, Los Angeles, Austin and Seattle, with stories, rooms, owner and builder.",
+        "required": [],
+        "optional": [
+          "city",
+          "since",
+          "limit"
+        ],
+        "example": {
           "limit": 3
         }
       },
@@ -47065,7 +47162,7 @@
     "operations": [
       {
         "id": "businesses.search",
-        "summary": "Search one site's business register by business-name substring (query), with optional industry keyword, limit, and offset paging.",
+        "summary": "Search one site's business register by business name (query), however it is punctuated, with optional industry keyword, limit, and offset paging.",
         "required": [
           "site",
           "query"
@@ -47112,7 +47209,7 @@
       },
       {
         "id": "contractors.permits",
-        "summary": "Rank contractors, home builders and trades by the building permits the City of Austin, Texas issued to them, with new homes and square feet, or list the permits of one contractor.",
+        "summary": "Which contractors pulled the most building or demolition permits in Chicago, New York City, Austin, New Orleans, Mesa or Seattle this year? Or list the permits of one contractor.",
         "required": [],
         "optional": [
           "city",
@@ -64881,13 +64978,15 @@
       },
       {
         "id": "recalls.search",
-        "summary": "Which food, drug or device companies in this state had a recall? Search FDA recalls by company, product, reason, state, class and date.",
+        "summary": "Which food, drug or device companies in this state had a recall? Search FDA recalls by company, kind of food such as bakery, product, reason, state, class and date.",
         "required": [
           "category"
         ],
         "optional": [
           "company",
           "product",
+          "product_any",
+          "food_type",
           "reason",
           "state",
           "city",
@@ -82690,6 +82789,7 @@
     ],
     "license": "U.S. Government public-domain SEC EDGAR filings.",
     "credit": "U.S. Securities and Exchange Commission (EDGAR EFTS)",
+    "setting": "PERGAMON_CONTACT_EMAIL",
     "operations": [
       {
         "id": "offerings.search",
@@ -84899,11 +84999,11 @@
   },
   {
     "id": "state-company-registers",
-    "name": "State Company Registers (NY, OR, CO)",
+    "name": "State Company Registers (NY, OR, CO, TX, IA)",
     "category": "Business & contacts",
     "website": "https://data.ny.gov/d/n9v6-gdp6",
-    "license": "Colorado marks its tables as public domain. New York and Oregon state no license on their main tables. Oregon marks its list of last month as a US government work.",
-    "credit": "New York State Department of State, Oregon Secretary of State Corporation Division, Colorado Department of State, Connecticut Secretary of the State",
+    "license": "Colorado marks its tables as public domain. New York and Oregon state no license on their main tables. Oregon marks its list of last month as a US government work. Texas and Iowa state none beside their lists.",
+    "credit": "New York State Department of State, Oregon Secretary of State Corporation Division, Colorado Department of State, Texas Comptroller of Public Accounts, Iowa Secretary of State, Connecticut Secretary of the State",
     "operations": [
       {
         "id": "companies.search",
@@ -86210,6 +86310,23 @@
         "optional": [],
         "example": {
           "company": "webflow.com"
+        }
+      },
+      {
+        "id": "employers.search",
+        "summary": "Which companies are hiring for a role, or ask for a product such as Splunk in their job ads?",
+        "required": [],
+        "optional": [
+          "role",
+          "product",
+          "location",
+          "sites",
+          "direct_only",
+          "page"
+        ],
+        "example": {
+          "role": "security engineer",
+          "product": "Splunk"
         }
       },
       {
@@ -91939,6 +92056,7 @@
         "optional": [
           "query",
           "recipient_search_text",
+          "agency",
           "locations",
           "performed_in",
           "naics_codes",

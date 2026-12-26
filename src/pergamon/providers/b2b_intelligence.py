@@ -27,8 +27,7 @@ from pergamon.http import HttpGateway, ensure_success
 from pergamon.primitives import Filing, Link, Observation, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.utils import as_list, as_object
-
-_DEFAULT_SEC_UA = "PergamonOpenResearch/0.10 (https://github.com/MarkLernReBar/pergamon)"
+from pergamon.sec_access import require_contact
 
 
 class FormDSearchInput(BaseModel, extra="forbid", str_strip_whitespace=True):
@@ -238,6 +237,9 @@ class SecFormDAdapter(SourceAdapter):
         self.http = http
         super().__init__()
 
+    def check_configuration(self) -> None:
+        require_contact(self.settings, "SEC Form D search")
+
     def describe(self) -> ProviderDescriptor:
         return ProviderDescriptor(
             id=self.provider_id,
@@ -269,11 +271,7 @@ class SecFormDAdapter(SourceAdapter):
         if not url.startswith("https://www.sec.gov/Archives/"):
             return None, {"details_error": "The search result has no address for this filing"}
         try:
-            result = await self.http.get(
-                url,
-                headers={"User-Agent": self.settings.user_agent or _DEFAULT_SEC_UA},
-                allowed_hosts=("www.sec.gov",),
-            )
+            result = await self.http.get(url, allowed_hosts=("www.sec.gov",))
             ensure_success(result, provider=self.provider_id)
             return result.url, parse_form_d(result.content)
         except UpstreamError as exc:
@@ -287,10 +285,9 @@ class SecFormDAdapter(SourceAdapter):
             raise UpstreamError("Expected offerings.search with an issuer query")
         q = quote_plus(f'"{options.query}"')
         url = f"https://efts.sec.gov/LATEST/search-index?q={q}&forms=D,D/A"
-        ua = self.settings.user_agent or _DEFAULT_SEC_UA
         result = await self.http.get(
             url,
-            headers={"User-Agent": ua, "Accept": "application/json"},
+            headers={"Accept": "application/json"},
             allowed_hosts=self.discovery_hosts,
         )
         ensure_success(result, provider=self.provider_id)

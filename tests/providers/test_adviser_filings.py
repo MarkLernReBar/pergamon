@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import gzip
 import io
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -268,3 +269,55 @@ async def test_unclear_questions_are_refused(
 ) -> None:
     with pytest.raises(ValidationError):
         await ask(settings, capability, **options)
+
+
+async def _private_equity(settings: Settings, refused: int | None = None) -> tuple[Any, list[int]]:
+    """Fourteen fund managers, of which each second one runs buyout funds."""
+    firms = [firm(n, f"Sample Capital {n}", n * 10**8, n * 10**8) for n in range(20, 34)]
+    opened: list[int] = []
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("manifest.json"):
+            return httpx.Response(200, json=INDEX)
+        if request.url.path.endswith(".xml.gz"):
+            return httpx.Response(200, content=feed(firms))
+        number = int(request.url.path.rsplit("/", 1)[1].removesuffix(".pdf"))
+        opened.append(number)
+        if number == refused:
+            return httpx.Response(403, text="Your request was refused")
+        kind = "private_equity" if number % 2 else "hedge"
+        one = fund(1000000 + number, f"Sample Fund {number}", kind, "$ 5,000,000")
+        return httpx.Response(200, content=report([one], crd=number))
+
+    http = HttpGateway(settings, transport=httpx.MockTransport(answer), resolve_dns=False)
+    try:
+        adapters = extend(build_manifest_adapters(http), settings, http)
+        adapter = next(one for one in adapters if one.provider_id == "iapd")
+        options = {"fund_type": "private_equity", "limit": 50}
+        return (await call_adapter(adapter, "advisers.search", options)).data, opened
+    finally:
+        await http.close()
+
+
+async def test_a_whole_list_takes_one_call_and_each_report_is_read_once(
+    settings: Settings, tmp_path: Path
+) -> None:
+    kept = settings.model_copy(update={"lakehouse_dir": tmp_path})
+    data, opened = await _private_equity(kept)
+    names = [f"Sample Capital {n}" for n in range(33, 20, -2)]
+    assert [row["name"] for row in data["advisers"]] == names
+    assert sorted(opened) == list(range(20, 34)) and data["candidates_not_opened_yet"] == 0
+
+    again, opened = await _private_equity(kept)  # As after a restart.
+    assert again["advisers"] == data["advisers"] and opened == []
+
+
+async def test_a_refused_report_stops_the_others(settings: Settings) -> None:
+    data, opened = await _private_equity(settings, refused=28)
+    # Reports are opened four at a time, so none after the group with 28 is asked for.
+    assert min(opened) == 26 and [row["crd_number"] for row in data["advisers"]] == [
+        "33",
+        "31",
+        "29",
+    ]
+    assert "stopped" in data and data["candidates_not_opened_yet"] == 9

@@ -5,5 +5,13 @@
     "options": {
       "company": "webflow.com"
     }
+  },
+  {
+    "provider": "job-ad-tools",
+    "capability": "employers.search",
+    "options": {
+      "role": "security engineer",
+      "product": "Splunk"
+    }
   }
 ]

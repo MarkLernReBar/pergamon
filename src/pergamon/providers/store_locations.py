@@ -61,6 +61,7 @@ _CATALOG_BYTES = 9_000_000
 _TTL_SECONDS = 21_600
 _TIMEOUT_SECONDS = 40.0
 _MOST_CRAWLERS = 12
+_FULL_ROWS = 100
 _SAME_PLACE_METERS = 200
 _LICENSE = "CC0-1.0, https://creativecommons.org/publicdomain/zero/1.0/"
 _TERRITORIES = {
@@ -148,6 +149,56 @@ _KIND_WORDS = {
             "veterinarian=veterinary,watch=watches,wireless=mobile phone"
         ).split(",")
     )
+}
+# Equipment that stands at other people's places, by its published kind. It is no chain of stores.
+_EQUIPMENT = frozenset(
+    "amenity/atm amenity/bicycle_parking amenity/bicycle_rental amenity/bicycle_repair_station "
+    "amenity/charging_station amenity/food_sharing amenity/parcel_locker amenity/payment_terminal "
+    "amenity/photo_booth amenity/public_bookcase amenity/telephone amenity/trolley_bay "
+    "amenity/vending_machine amenity/waste_basket amenity/weighbridge man_made/charge_point".split()
+)
+# Some crawlers give no kind. These words in a name or description tell equipment.
+_EQUIPMENT_WORDS = re.compile(
+    r"\b(?:atms?|bitcoin|bitstop|cash machines?|charging (?:stations?|network)|lockers?|"
+    r"vending|kiosks?|bookcases?|book exchange|bike ?share|artworks)\b"
+)
+_EATING = frozenset(
+    "amenity/restaurant amenity/fast_food amenity/cafe amenity/ice_cream amenity/bar "
+    "amenity/pub shop/coffee shop/pastry".split()
+)
+# A shop in the brand list that sells work, money or a rental and no goods, and makes of car.
+_NO_RETAIL = frozenset(
+    f"shop/{kind}"
+    for kind in (
+        "beauty bookmaker car car_repair copyshop dry_cleaning funeral_directors glaziery "
+        "gold_buyer groundskeeping hairdresser laundry locksmith lottery mall massage money_lender "
+        "motorcycle motorcycle_repair outpost pawnbroker pest_control plant_hire rental repair "
+        "shoe_repair storage_rental tailor tattoo ticket tool_hire tractor_repair travel_agency "
+        "truck truck_repair"
+    ).split()
+)
+_MORE_RETAIL = frozenset(("amenity/pharmacy", "amenity/fuel"))
+# A warehouse club or fuel station that also sells food is no restaurant chain.
+_BIG_SHOPS = frozenset(
+    "amenity/fuel shop/convenience shop/department_store shop/furniture shop/general "
+    "shop/supermarket shop/wholesale".split()
+)
+_GROUPS = {
+    word: group
+    for group, words in {
+        "retail": "retail,retailer,retailers,store,stores,shop,shops,retail store,retail stores",
+        "restaurant": (
+            "restaurant,restaurants,food service,foodservice,eating place,eating places,dining"
+        ),
+        "chain": "chain,chains,brand,brands,company,companies,all,any",
+    }.items()
+    for word in words.split(",")
+}
+_GROUP_TEXT = {
+    "retail": re.compile(r"\b(?:retail\w*|stores?|shops?|supermarkets?|grocer\w*)\b"),
+    "restaurant": re.compile(
+        r"\b(?:restaurants?|cafes?|coffeehouses?|pizzerias?|diners?|eatery|burgers?|ice cream)\b"
+    ),
 }
 _KIND_ENDINGS = frozenset(
     "store shop salon dealer dealership chain company agency agent office restaurant place "
@@ -345,6 +396,8 @@ class _Brand:
     name: str
     others: set[str] = field(default_factory=set)
     categories: list[str] = field(default_factory=list)
+    # As filed in the brand list, such as shop/books.
+    kinds: frozenset[str] = frozenset()
     description: str | None = None
     mapped: int | None = None
     # Locations by crawler and country, one number per run from newest to oldest. The country is
@@ -450,7 +503,9 @@ class BrandSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
         max_length=60,
         description=(
             "Type of chain, such as fast food, burger, supermarket, gas station, gym, bank "
-            "or self storage."
+            "or self storage. Three wide types also work. retail is every chain that sells goods. "
+            "restaurant is every chain that serves food, fast food and cafes included. chain is "
+            "every kind. Join two with and, as in retail and restaurant."
         ),
     )
     country: Country = Field(
@@ -465,7 +520,23 @@ class BrandSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
     max_locations: int | None = Field(
         default=None, ge=1, le=1_000_000, description="Largest number of locations in the country."
     )
-    limit: int = Field(default=10, ge=1, le=100, description="How many brands to return.")
+    include_equipment: bool = Field(
+        default=False,
+        description=(
+            "Add brands of equipment at other places, such as bank machines, chargers, parcel "
+            "lockers, book boxes and shared bikes. A search by name or by such a type has them "
+            "anyway."
+        ),
+    )
+    limit: int = Field(
+        default=10,
+        ge=1,
+        le=1000,
+        description=(
+            "How many brands to return, the largest first. Over 100 gives short rows with the "
+            "name, type and number of locations."
+        ),
+    )
     offset: int = Field(default=0, ge=0, le=100_000, description="How many brands to skip.")
 
     @model_validator(mode="after")
@@ -579,9 +650,18 @@ def _crawler_counts(content: bytes) -> dict[str, int]:
     }
 
 
-def _read_labels(content: bytes) -> dict[str, tuple[set[str], list[str]]]:
-    """Other spellings and categories of each brand code."""
-    found: defaultdict[str, tuple[set[str], list[str]]] = defaultdict(lambda: (set(), []))
+@dataclass(slots=True)
+class _Label:
+    """What the brand list says about one brand code."""
+
+    names: set[str] = field(default_factory=set)
+    categories: list[str] = field(default_factory=list)
+    kinds: set[str] = field(default_factory=set)
+
+
+def _read_labels(content: bytes) -> dict[str, _Label]:
+    """Other spellings, categories and kinds of each brand code."""
+    found: defaultdict[str, _Label] = defaultdict(_Label)
     for path, group in json.loads(content)["nsi"].items():
         tree, topic, value = path.split("/", 2)
         if tree != "brands" or topic not in _KINDS:
@@ -589,13 +669,16 @@ def _read_labels(content: bytes) -> dict[str, tuple[set[str], list[str]]]:
         for item in group["items"]:
             tags = item["tags"]
             if code := tags.get("brand:wikidata"):
-                names, categories = found[code]
-                names.update(item.get("matchNames", []))
-                names.update(tags[k] for k in ("alt_name", "short_name", "name") if tags.get(k))
+                label = found[code]
+                label.kinds.add(f"{topic}/{value}")
+                label.names.update(item.get("matchNames", []))
+                label.names.update(
+                    tags[k] for k in ("alt_name", "short_name", "name") if tags.get(k)
+                )
                 # The first two cuisines are what a chain is known for.
-                for label in (value, *tags.get("cuisine", "").split(";")[:2]):
-                    if label and (shown := _key(label)) not in categories:
-                        categories.append(shown)
+                for text in (value, *tags.get("cuisine", "").split(";")[:2]):
+                    if text and (shown := _key(text)) not in label.categories:
+                        label.categories.append(shown)
     return dict(found)
 
 
@@ -631,17 +714,17 @@ def _merge(
     runs: Sequence[str],
     tables: Sequence[dict[str, dict[str, Any]]],
     crawlers: Sequence[dict[str, int]],
-    labels: dict[str, tuple[set[str], list[str]]],
+    labels: dict[str, _Label],
 ) -> dict[str, _Brand]:
     brands: dict[str, _Brand] = {}
     known: set[str] = set()
     for at, table in enumerate(tables):
         for code, facts in table.items():
             if code not in brands:
-                names, categories = labels.get(code, (set(), []))
+                label = labels.get(code, _Label())
                 brand = _Brand(code, facts["names"][0] if facts["names"] else code)
-                brand.others = {*facts["names"], *names}
-                brand.categories = categories
+                brand.others = {*facts["names"], *label.names}
+                brand.categories, brand.kinds = label.categories, frozenset(label.kinds)
                 brand.description, brand.mapped = facts["description"], facts["mapped"]
                 brands[code] = brand
             if facts["agreed"] and facts["names"]:
@@ -751,11 +834,69 @@ def _matches(brands: Iterable[_Brand], query: str, country: str) -> list[tuple[i
     return sorted(found, key=lambda pair: (pair[0], -size(pair[1]), pair[1].name))
 
 
+def _wikidata(brand: _Brand) -> str | None:
+    return f"https://www.wikidata.org/wiki/{brand.code}" if brand.code else None
+
+
+def _text_of(brand: _Brand) -> str:
+    return f" {_key(brand.name)} {_key(brand.description or '')} "
+
+
+def _is_equipment(brand: _Brand) -> bool:
+    """Whether all that the brand has are machines, boxes or bikes at other people's places."""
+    if brand.kinds:
+        return brand.kinds <= _EQUIPMENT
+    return bool(_EQUIPMENT_WORDS.search(_text_of(brand)))
+
+
+def _in_group(brand: _Brand, group: str) -> bool:
+    if group == "chain":
+        return True
+    if not brand.kinds:
+        return bool(_GROUP_TEXT[group].search(_text_of(brand)))
+    if group == "restaurant":
+        return bool(brand.kinds & _EATING) and not brand.kinds & _BIG_SHOPS
+    sells = {kind for kind in brand.kinds if kind.startswith("shop/")} | _MORE_RETAIL
+    return bool(brand.kinds & sells - _NO_RETAIL)
+
+
+def _split_category(category: str) -> tuple[frozenset[str], tuple[str, ...]]:
+    """The wide groups and the plain types in words such as retail and restaurant chains."""
+    groups, types = set(), []
+    whole = _key(category)
+    parts = re.split(r"\s*(?:,|/|;|&|\+|\band\b|\bor\b)\s*", category.strip(), flags=re.I)
+    keys = [_key(part) for part in parts if _key(part)]
+    if not any(_wide(key) for key in keys):
+        return frozenset(), (whole,)
+    for key in keys:
+        if group := _wide(key):
+            groups.add(group)
+        else:
+            types.append(key)
+    if len(groups) + len(types) > 1:
+        groups.discard("chain")
+    return frozenset(groups), tuple(types)
+
+
+def _wide(key: str) -> str | None:
+    words = key.split()
+    while len(words) > 1 and words[-1] in ("chain", "chains", "brand", "brands"):
+        words.pop()
+    return _GROUPS.get(" ".join(words))
+
+
 def _in_category(brand: _Brand, category: str) -> bool:
+    groups, types = _split_category(category)
+    return any(_in_group(brand, group) for group in groups) or any(
+        _of_type(brand, one) for one in types
+    )
+
+
+def _of_type(brand: _Brand, category: str) -> bool:
     wanted = _wanted_kinds(category)
     if brand.categories:
         return any(map(wanted.fit, brand.categories))
-    text = f" {_key(brand.name)} {_key(brand.description or '')} "
+    text = _text_of(brand)
     return any(f" {want} " in text for want in (_key(category), *wanted.exact, *wanted.loose))
 
 
@@ -1039,8 +1180,7 @@ class StoreLocationsAdapter(SourceAdapter):
                 CapabilityDescriptor(
                     id="brands.counts",
                     summary=(
-                        "How many locations does this chain have in each state, city or "
-                        "country?"
+                        "How many locations does this chain have in each state, city or country?"
                     ),
                     input_model=BrandCounts,
                 ),
@@ -1103,7 +1243,7 @@ class StoreLocationsAdapter(SourceAdapter):
             raise UpstreamError("All the Places lists no crawl with files")
         return tuple(sorted(set(runs), reverse=True))
 
-    async def _labels(self) -> dict[str, tuple[set[str], list[str]]]:
+    async def _labels(self) -> dict[str, _Label]:
         result = await self._get(_LABELS, 60_000_000)
         return await asyncio.to_thread(_read_labels, result.content) if result else {}
 
@@ -1118,7 +1258,7 @@ class StoreLocationsAdapter(SourceAdapter):
 
         async def build() -> _Catalog:
             gaps = []
-            labels: dict[str, tuple[set[str], list[str]]] = {}
+            labels: dict[str, _Label] = {}
             try:
                 labels = await self._memory.remember("labels", self._labels)
             except (UpstreamError, ValueError, KeyError):
@@ -1215,6 +1355,7 @@ class StoreLocationsAdapter(SourceAdapter):
             "wikidata_id": brand.code,
             "description": brand.description,
             "categories": cast("list[JsonValue]", brand.categories),
+            "kinds": cast("list[JsonValue]", sorted(brand.kinds)),
         }
 
     @staticmethod
@@ -1251,10 +1392,11 @@ class StoreLocationsAdapter(SourceAdapter):
             found = _matches(catalog.brands.values(), options.query, options.country)
             here = [m for m in found if _present(m[1], options.country, catalog.runs)]
             kinds = _wanted_kinds(options.query)
+            wide = _split_category(options.query)[0]
             labels = {label for brand in catalog.brands.values() for label in brand.categories}
             typed: list[tuple[int, _Brand]] = []
             # The Gym Group has no gyms in the US, so there gym means the type.
-            if not here or (here[0][0] > 1 and (kinds.exact | kinds.loose) & labels):
+            if not here or (here[0][0] > 1 and (wide or (kinds.exact | kinds.loose) & labels)):
                 typed = [(0, b) for b in catalog.brands.values() if _in_category(b, options.query)]
                 typed = [t for t in typed if _present(t[1], options.country, catalog.runs)]
             named = not typed
@@ -1265,6 +1407,26 @@ class StoreLocationsAdapter(SourceAdapter):
             found = typed or found
         if options.category:
             found = [(tier, b) for tier, b in found if _in_category(b, options.category)]
+        asked_types = [
+            one
+            for text in (options.query, options.category)
+            if text
+            for one in _split_category(text)[1]
+        ]
+        # Someone who asks for ATMs or parcel lockers wants them.
+        wants_equipment = (
+            named
+            or options.include_equipment
+            or any(
+                _is_equipment(brand) and _of_type(brand, one)
+                for one in asked_types
+                for _, brand in found
+            )
+        )
+        equipment: list[_Brand] = []
+        if not wants_equipment:
+            equipment = [b for _, b in found if _is_equipment(b)]
+            found = [(tier, b) for tier, b in found if not _is_equipment(b)]
         if not found:
             asked = " and ".join(t for t in (options.query, options.category) if t)
             notes.append(
@@ -1289,6 +1451,18 @@ class StoreLocationsAdapter(SourceAdapter):
                 for _, brand, size in counted
             )
         )
+        if equipment:
+            sized = sorted(equipment, key=lambda b: -_size(b, options.country, catalog.runs))
+            large = [
+                b.name
+                for b in sized
+                if options.min_locations <= _size(b, options.country, catalog.runs) <= most
+            ]
+            if large:
+                notes.append(
+                    f"Left out {len(large):,} brands of equipment at other places, such as "
+                    f"{', '.join(large[:3])}. Set include_equipment to true to add them."
+                )
         if lost:
             notes.append(
                 f"Left out {lost:,} brands whose crawlers give no country. Set country to all to "
@@ -1306,8 +1480,27 @@ class StoreLocationsAdapter(SourceAdapter):
             notes.append(f"offset is past the last of {len(kept)} brands.")
         rows: list[JsonValue] = []
         items: list[Primitive] = []
+        short = options.limit > _FULL_ROWS
+        if short and shown:
+            notes.append("Rows are short because limit is over 100. A smaller limit adds details.")
+        unknown = sum(not brand.kinds for _, brand, _ in shown)
+        if unknown and not named:
+            notes.append(
+                f"{unknown:,} of these have no published kind (kinds is empty), so check that they "
+                "are the chains you want."
+            )
+        wide = _split_category(options.category or options.query or "")[0]
+        if not named and "retail" in wide:
+            notes.append(
+                "retail leaves out makes of car, repair, rental and personal services. Ask for "
+                "car dealer or another type to see those."
+            )
         for tier, brand, size in shown:
-            facts = self._brand_facts(catalog, brand, size, options.country)
+            facts = (
+                self._short_facts(catalog, brand, size, options.country)
+                if short
+                else self._brand_facts(catalog, brand, size, options.country)
+            )
             if named:
                 facts["matched_on"] = ("name", "other_name", "start_of_name", "part_of_name",
                                        "start_of_query", "similar_spelling")[tier]  # fmt: skip
@@ -1323,7 +1516,7 @@ class StoreLocationsAdapter(SourceAdapter):
                     else "The number of locations by country is not known",
                     description=brand.description,
                     industry=", ".join(brand.categories) or None,
-                    url=cast("str | None", facts["wikidata_url"]),
+                    url=_wikidata(brand),
                     identifiers={"wikidata": brand.code} if brand.code else {},
                     attributes=facts,
                 )
@@ -1339,6 +1532,21 @@ class StoreLocationsAdapter(SourceAdapter):
             [],
             Page(total=len(kept), next_cursor=str(end) if shown and end < len(kept) else None),
         )
+
+    def _short_facts(
+        self, catalog: _Catalog, brand: _Brand, size: int, country: str
+    ) -> dict[str, JsonValue]:
+        sources = _sources(brand, country, catalog.runs, unknown=not size)
+        return {
+            "brand": brand.name,
+            "wikidata_id": brand.code,
+            "categories": cast("list[JsonValue]", brand.categories),
+            "kinds": cast("list[JsonValue]", sorted(brand.kinds)),
+            "locations": size or None,
+            "country": country,
+            "crawl_dates": cast("list[JsonValue]", sorted({s.run[:10] for s in sources})),
+            "has_warnings": bool(self._doubts(brand, catalog.runs, sources)),
+        }
 
     def _brand_facts(
         self, catalog: _Catalog, brand: _Brand, size: int, country: str
@@ -1378,7 +1586,7 @@ class StoreLocationsAdapter(SourceAdapter):
             "openstreetmap_places_worldwide": brand.mapped,
             "crawlers": [source.crawler for source in sources],
             "warnings": cast("list[JsonValue]", warnings),
-            "wikidata_url": f"https://www.wikidata.org/wiki/{brand.code}" if brand.code else None,
+            "wikidata_url": _wikidata(brand),
         }
 
     @staticmethod

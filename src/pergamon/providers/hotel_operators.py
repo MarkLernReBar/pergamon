@@ -9,7 +9,9 @@ A crawl often stops early and is fine a week later, so the best of the last eigh
 Only the domain of an email is kept.
 
 One hotel can also be looked up by name. That search reads the lists of the other chains too, and
-Florida's lodging licences, which give the rooms of every hotel. See ``hotel_search``.
+two state registers. Florida's lodging licences give the rooms and holder of every hotel. The hotel
+tax permits of Texas give the company behind every hotel. See ``hotel_search``. New hotels come from
+the building permits of large cities. See ``hotel_permits``.
 """
 
 from __future__ import annotations
@@ -22,7 +24,7 @@ import re
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from functools import lru_cache
 from typing import Any, Literal, cast
 
@@ -39,16 +41,23 @@ from pergamon.providers.bulk_files import Memory, free_memory
 from pergamon.providers.florida_lodging import HOST as _FLORIDA_HOST
 from pergamon.providers.florida_lodging import HOTELS, read_florida_lodging
 from pergamon.providers.florida_lodging import PUBLISHER as _FLORIDA_PUBLISHER
+from pergamon.providers.hotel_permits import PlannedHotels, planned
 from pergamon.providers.hotel_search import (
+    OWNER_REGISTERS,
     ROOM_REGISTERS,
     HotelSearch,
     Listing,
     find,
     florida_listing,
     phone_digits,
+    texas_listing,
     words,
 )
 from pergamon.providers.store_locations import _choose
+from pergamon.providers.texas_hotels import LICENSE as _TEXAS_LICENSE
+from pergamon.providers.texas_hotels import PAGE as _TEXAS_PAGE
+from pergamon.providers.texas_hotels import PUBLISHER as _TEXAS_PUBLISHER
+from pergamon.providers.texas_hotels import may_be_a_person, texas_hotels
 
 _LIST_HOST = "data.alltheplaces.xyz"
 _FILE_HOST = "alltheplaces-data.openaddresses.io"
@@ -551,11 +560,13 @@ def _in_place(hotels: Iterable[_Hotel], asked: _Where) -> list[_Hotel]:
 
 class HotelOperatorsAdapter(SourceAdapter):
     provider_id = "hotel-operators"
+    # The open data portals of Texas and the five cities are providers of their own.
     discovery_hosts = (*_HOSTS, _FLORIDA_HOST)
 
-    def __init__(self, http: HttpGateway) -> None:
+    def __init__(self, http: HttpGateway, token: str | None = None) -> None:
         super().__init__()
         self._http = http
+        self._token = token
         self._memory = Memory(_TTL_SECONDS)
 
     def describe(self) -> ProviderDescriptor:
@@ -566,8 +577,9 @@ class HotelOperatorsAdapter(SourceAdapter):
                 "Hotel management companies and the branded hotels they run, read from the domain "
                 "of the contact email that Marriott, IHG and Sonesta publish for each hotel. "
                 "Counts are floors. Other large chains publish no hotel email. Finds one hotel by "
-                "name with its brand, and its rooms for Marriott hotels and for every hotel in "
-                "Florida."
+                "name with its brand, its rooms for Marriott hotels and for every hotel in "
+                "Florida, and the company behind every hotel in Florida and Texas. Lists new "
+                "hotels from the building permits of five large cities."
             ),
             homepage="https://www.alltheplaces.xyz/",
             license=_LICENSE,
@@ -592,11 +604,20 @@ class HotelOperatorsAdapter(SourceAdapter):
                 CapabilityDescriptor(
                     id="hotels.search",
                     summary=(
-                        "How many rooms does this hotel have, which brand is it, and who owns or "
-                        "operates it? Finds hotels by name, city, state, phone, owner or number "
-                        "of rooms."
+                        "Which company runs this hotel, what brand is it, who owns it and how many "
+                        "rooms does it have? Finds one hotel, or all in a city, by name, phone, "
+                        "owner or rooms, and new hotels in Texas by the start of their tax permit."
                     ),
                     input_model=HotelSearch,
+                ),
+                CapabilityDescriptor(
+                    id="hotels.planned",
+                    summary=(
+                        "Which new hotels are planned or under construction? Reads the building "
+                        "permits of New York, Chicago, Los Angeles, Austin and Seattle, with "
+                        "stories, rooms, owner and builder."
+                    ),
+                    input_model=PlannedHotels,
                 ),
                 CapabilityDescriptor(
                     id="chains.coverage",
@@ -610,7 +631,7 @@ class HotelOperatorsAdapter(SourceAdapter):
         )
 
     def primitive_capabilities(self) -> set[str]:
-        return {"operators.search", "operators.hotels", "hotels.search", "chains.coverage"}
+        return {capability.id for capability in self.descriptor.capabilities}
 
     async def execute(
         self, capability_id: str, options: BaseModel, *, request_id: str
@@ -619,6 +640,8 @@ class HotelOperatorsAdapter(SourceAdapter):
             return self._search(await self._hotels(), options)
         if isinstance(options, OperatorHotels):
             return self._list(await self._hotels(), options)
+        if isinstance(options, PlannedHotels):
+            return await self._planned(options)
         if isinstance(options, HotelSearch):
             return await self._find(options)
         if isinstance(options, ChainCoverage):
@@ -986,10 +1009,11 @@ class HotelOperatorsAdapter(SourceAdapter):
 
     async def _find(self, asked: HotelSearch) -> AdapterResult:
         data = await self._hotels()
-        # The other chains give no rooms and no owner, so only a licence can add those.
+        # The other chains give no rooms and no owner, so only a register can add those.
         licensed = asked.state is None or asked.state in ROOM_REGISTERS
+        taxed = asked.state in (None, "TX")
         quiet = None
-        if licensed or not (asked.min_rooms or asked.max_rooms or asked.owner):
+        if licensed or taxed or not (asked.min_rooms or asked.max_rooms or asked.owner):
             quiet = await self._quiet()
         parts = [part for part in (data, quiet) if part]
         listings = []
@@ -1023,13 +1047,59 @@ class HotelOperatorsAdapter(SourceAdapter):
                 for lodging in register.licenses
                 if lodging.rank in HOTELS
             ]
+        texas = texas_hotels(self._http)
+        private = 0
+        if taxed:
+            try:
+                permits = await texas.permits(self._http, self._token)
+            except UpstreamError:
+                if asked.state:
+                    raise
+                taxed = False
+                notes.append("The hotel tax permits of Texas could not be read now.")
+        if taxed:
+            private = permits.private
+            owned: dict[str, tuple[str, str]] = {}
+            try:
+                if asked.owner:
+                    owned = await texas.owned_by(self._http, self._token, words(asked.owner))
+            except (UpstreamError, InvalidOptions) as error:
+                if asked.state:
+                    raise
+                notes.append(f"Hotels in Texas are not in this answer. {error.message}.")
+            for permit in permits.permits:
+                one = texas_listing(permit, permits.updated, _TEXAS_PAGE)
+                one.holder, one.holder_place = owned.get(permit.taxpayer, ("", ""))
+                listings.append(one)
         found, without = find(listings, asked)
         shown = found[asked.offset : asked.offset + asked.limit]
+        try:
+            await self._name_owners(shown)
+        except UpstreamError:
+            notes.append(
+                "Texas did not give the names of the taxpayers now, so licence_holder is empty for "
+                "some hotels there."
+            )
+        # A permit can carry the name of a private host. With no company behind it, none is shown.
+        named = [
+            one
+            for one in shown
+            if one["licence_holder"]
+            or not one["permit_starts"]
+            or len(cast(Any, one["sources"])) > 1
+            or not may_be_a_person(str(one["name"]))
+        ]
+        private, shown = private + len(shown) - len(named), named
         rooms_note = (
             "Rooms come from Marriott's own list and, in Florida, from the state lodging licence "
             "of every hotel and motel."
         )
-        if asked.state and not licensed:
+        if asked.state == "TX":
+            rooms_note = (
+                "Only Marriott publishes rooms in Texas. The state publishes no rooms and no "
+                "revenue of a hotel in its open data."
+            )
+        elif asked.state and not licensed:
             rooms_note = (
                 "No public register read here gives the rooms or owner of every hotel in "
                 f"{asked.state}. Only Marriott publishes rooms there. Rooms and owners of "
@@ -1037,8 +1107,8 @@ class HotelOperatorsAdapter(SourceAdapter):
             )
         elif not asked.state:
             rooms_note += (
-                " Independent hotels outside Florida are not in any list read here, so their "
-                "rooms and owners are not covered."
+                " Independent hotels outside Florida and Texas are not in any list read here, so "
+                "their rooms and owners are not covered."
             )
         if not found:
             notes.append(
@@ -1061,13 +1131,27 @@ class HotelOperatorsAdapter(SourceAdapter):
             "operator_domain is the company part of the hotel's contact email. It can be the "
             "manager, the owner, a parent company or the hotel's own site. No chain names the "
             "operator itself.",
-            "licence_holder is the company on the Florida lodging licence. It is the owner or the "
-            "operator, and often a company set up for one hotel.",
+            "licence_holder is the company on the Florida lodging licence or the one that files "
+            "the Texas hotel tax. It is the owner, a tenant or the operator, and often a company "
+            "set up for one hotel.",
         ]
+        if taxed:
+            notes.append(
+                "In Texas licence_holder is null when the taxpayer is not an active company in the "
+                "state's franchise tax list. permit_starts is the day this company began to file. "
+                "With earlier_permit_at_address the hotel changed hands, and without one it can "
+                "be new, renamed or at an address that is written in another way."
+                + (
+                    f" {private} places that carry or may carry the name of a private person are "
+                    "left out."
+                    if private
+                    else ""
+                )
+            )
         missing = [crawl.chain for part in parts for crawl in part.crawls if not crawl.run]
         if missing:
             notes.append(f"No recent list could be read for {', '.join(missing)}.")
-        end = asked.offset + len(shown)
+        end = min(asked.offset + asked.limit, len(found))
         used = {str(source["url"]) for one in shown for source in cast(Any, one["sources"])}
         everything = [crawl.url for part in parts for crawl in part.crawls if crawl.run]
         return AdapterResult(
@@ -1076,14 +1160,74 @@ class HotelOperatorsAdapter(SourceAdapter):
                 "hotels_found": len(found),
                 "hotels_without_rooms_left_out": without,
                 "states_with_rooms_of_every_hotel": list(ROOM_REGISTERS),
+                "states_with_the_company_of_every_hotel": list(OWNER_REGISTERS),
                 "notes": cast("list[JsonValue]", notes),
             },
             source_urls=sorted(used) or [*everything, _HISTORY],
             page=Page(total=len(found), next_cursor=str(end) if end < len(found) else None),
             primitives=[self._found(one) for one in shown],
-            license=f"{_LICENSE} Florida lodging licences are a Florida public record.",
-            attribution=f"All the Places; {_FLORIDA_PUBLISHER}",
+            license=(
+                f"{_LICENSE} Florida lodging licences are a Florida public record. {_TEXAS_LICENSE}"
+            ),
+            attribution=f"All the Places; {_FLORIDA_PUBLISHER}; {_TEXAS_PUBLISHER}",
             cache_ttl_seconds=_TTL_SECONDS,
+        )
+
+    async def _name_owners(self, shown: Sequence[dict[str, JsonValue]]) -> None:
+        """The permits hold only a number, so the names are read for the hotels that are shown."""
+        nameless = [one for one in shown if one["permit_starts"] and not one["licence_holder"]]
+        numbers = [str(one["licence_number"]).split("-")[0] for one in nameless]
+        names = await texas_hotels(self._http).names(self._http, self._token, {*numbers})
+        for one, number in zip(nameless, numbers, strict=True):
+            if name := names.get(number):
+                one["licence_holder"], one["licence_holder_office"] = name[0], name[1] or None
+
+    async def _planned(self, asked: PlannedHotels) -> AdapterResult:
+        found, urls, failed = await planned(
+            self._http, self._token, asked, datetime.now(UTC).date()
+        )
+        shown = found[: asked.limit]
+        notes = [
+            "One row is one address with all its permits. A permit shows approval, or in New York "
+            "and Seattle an application, and not that work has started or that the hotel is still "
+            "to open. Check status_of_newest and the last date.",
+            "rooms_or_units is read from the description or the unit count of the permit, which "
+            "can include homes in the same building. The brand is seldom stated. Costs under "
+            "100,000 dollars are placeholders and are left out.",
+            "owner and builder are companies only. Los Angeles and Seattle name neither here, "
+            "Austin names no owner and New York no builder.",
+            "Only these five cities are read. Elsewhere, find the city's permits with "
+            "open-data-finder and filter the description for hotel. In Texas hotels.search with "
+            "permit_from also shows hotels that open soon.",
+        ]
+        if failed:
+            notes.insert(0, f"These cities could not be read now: {', '.join(failed)}.")
+        return AdapterResult(
+            data={
+                "hotels": cast("list[JsonValue]", shown),
+                "hotels_found": len(found),
+                "has_warnings": bool(failed),
+                "notes": cast("list[JsonValue]", notes),
+            },
+            source_urls=urls,
+            page=Page(total=len(found)),
+            primitives=[self._site(one) for one in shown],
+            license="Building permits are public records of each city.",
+            attribution="Open data of the cities of New York, Chicago, Los Angeles, Austin and "
+            "Seattle",
+        )
+
+    def _site(self, one: dict[str, JsonValue]) -> Place:
+        address = ", ".join(str(part) for part in (one["address"], one["city"], one["state"]))
+        return Place(
+            id=f"{self.provider_id}:permits:{address}",
+            provider=self.provider_id,
+            title=f"New hotel at {address}",
+            name=address,
+            address=address,
+            place_type="planned hotel",
+            url=str(one["permit_url"] or one["source_url"]),
+            attributes=one,
         )
 
     def _found(self, one: dict[str, JsonValue]) -> Place:
@@ -1201,4 +1345,4 @@ class HotelOperatorsAdapter(SourceAdapter):
 
 
 def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]:
-    return [HotelOperatorsAdapter(http)]
+    return [HotelOperatorsAdapter(http, settings.socrata_app_token)]

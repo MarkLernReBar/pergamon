@@ -12,17 +12,22 @@ from __future__ import annotations
 
 import asyncio
 import re
-import unicodedata
 from collections import Counter
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from email.utils import parsedate_to_datetime
-from itertools import accumulate
 from typing import Annotated, Literal, TypeVar, cast
 
 from pydantic import BaseModel, Field, JsonValue, field_validator, model_validator
 
+from pergamon.company_names import FILLERS as _FILLERS
+from pergamon.company_names import LEGAL_ENDING as _LEGAL_ENDING
+from pergamon.company_names import WantedName as _Wanted
+from pergamon.company_names import fold as _fold
+from pergamon.company_names import name_words as _words
+from pergamon.company_names import sql_letters as _letters
+from pergamon.company_names import sql_text as _quote
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import (
@@ -239,7 +244,6 @@ _MAILBOXES = frozenset(
     "protonmail.com proton.me charter.net cox.net verizon.net".split()
 )
 _BLANKS = {"NONE", "NO INFORMATION PROVIDED", "UNITED STATES", "USA", "US"}
-_LEGAL_ENDING = re.compile(r"\b(LLC|LLP|LP|INC|CORP|CORPORATION|LTD|COMPANY|TRUST|BANK)\b")
 
 _TOWN = Field(
     default=None,
@@ -560,122 +564,6 @@ def _listed(value: _T | list[_T] | None) -> list[_T]:
 def _in_order(first: date, last: date, what: str) -> None:
     if first > last:
         raise ValueError(f"{what}_from is after {what}_to")
-
-
-# Names
-
-_FILLERS = frozenset(("THE", "OF"))
-_ENDINGS = frozenset(
-    "INC LLC LLP LP LTD LIMITED PARTNERSHIP CORP CORPORATION CO COMPANY PLLC PC NA JR SR".split()
-)
-_SHORT_FORMS = {"SAINT": "ST", "MOUNT": "MT", "FORT": "FT"}
-
-
-def _fold(text: str) -> str:
-    plain = unicodedata.normalize("NFKD", text)
-    return "".join(c for c in plain if not unicodedata.combining(c)).upper()
-
-
-def _words(text: str) -> list[str]:
-    """Split a name so that O'Brien, L.L.C., M & T and Saint read the same however typed."""
-    words: list[str] = []
-    after_letter = False
-    text = re.sub(r"['\u2019`.\ufffd]", "", _fold(text))
-    text = re.sub(r"\b([A-Z]{1,2}) ?& ?(?=[A-Z]\b)", r"\1", text)  # AT&T and M & T
-    for word in re.findall(r"[A-Z0-9]+", text):
-        letter = len(word) == 1 and word.isalpha()
-        if word == "AND":
-            continue
-        if letter and after_letter:
-            words[-1] += word
-        else:
-            words.append(_SHORT_FORMS.get(word, word))
-        after_letter = letter
-    return words
-
-
-def _joins(words: Sequence[str], *, person: bool) -> dict[str, Sequence[str]]:
-    """Neighbours that may be written as one word, as in HEALTH CARE, U HAUL and A 1.
-
-    In the name of a person a single letter stays apart, so Robert A is not Roberta. O BRIEN and
-    D ANGELO are the exception.
-    """
-    apart = person and not _LEGAL_ENDING.search(" ".join(words))
-    runs = [words[i : i + size] for size in (2, 3) for i in range(len(words) - size + 1)]
-    return {
-        "".join(run): run
-        for run in runs
-        if not apart
-        or run[0] in ("O", "D", "L")
-        or not any(len(word) == 1 and word.isalpha() for word in run)
-    }
-
-
-def _core(words: Sequence[str]) -> list[str]:
-    """The words that tell a name apart, without fillers and the legal ending."""
-    kept = [word for word in words if word not in _FILLERS] or [*words]
-    while len(kept) > 1 and kept[-1] in _ENDINGS:
-        kept.pop()
-    return kept
-
-
-# Marks that a name can hold inside a word, as in A/C, U-HAUL and O'BRIEN. The portal writes the
-# last one where it lost a curly apostrophe or an accented letter.
-_MARKS = " .'&-/,()+\"`\u2019\ufffd"
-
-
-def _letters(column: str) -> str:
-    out = f"replace(upper({column}),' AND ','')"
-    for mark in _MARKS:
-        out = f"replace({out},{_quote(mark)},'')"
-    return out
-
-
-class _Wanted:
-    """The words of a typed name. ``person`` needs whole words and skips middle initials."""
-
-    def __init__(self, text: str, *, person: bool) -> None:
-        self.typed = _words(text)
-        self.core = _core(self.typed)
-        long = [word for word in self.core if len(word) > 1]
-        self.words = long if person and len(long) > 1 else self.core
-        self.person = person
-        self.joined = _joins(self.typed, person=person)
-
-    def rank(self, name: str) -> int | None:
-        """How near a name is: 0 the same, 1 but for its ending, 2 starts so, 3 holds the words.
-
-        None means that a word is missing.
-        """
-        words = _words(name)
-        have = {*words, *_joins(words, person=self.person)}
-        starts = [word for word in words if word not in _ENDINGS]
-        if not all(
-            word in have
-            or any(word in run and joined in have for joined, run in self.joined.items())
-            or (not self.person and word + "S" in have)
-            or (not self.person and len(word) > 3 and any(w.startswith(word) for w in starts))
-            for word in self.words
-        ):
-            return None
-        core, typed = _core(words), "".join(self.core)
-        if "".join(words) == "".join(self.typed):
-            return 0
-        if "".join(core) == typed:
-            return 1
-        return 2 if typed in accumulate(core) else 3
-
-    def sql(self, column: str) -> str:
-        """Every name with these letters. It finds too many, and ``rank`` drops those."""
-        long = {short: word for word, short in _SHORT_FORMS.items()}
-        return _all(
-            _any(f"{_letters(column)} like '%{form}%'" for form in (word, long.get(word)) if form)
-            for word in sorted(self.words, key=len, reverse=True)[:_SQL_WORDS]
-        )
-
-
-def _quote(text: str) -> str:
-    return "'" + text.replace("'", "''") + "'"
 
 
 def _all(conditions: Iterable[str]) -> str:

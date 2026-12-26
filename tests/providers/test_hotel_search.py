@@ -15,6 +15,7 @@ from pergamon.http import HttpGateway
 from pergamon.providers.florida_lodging import HOST
 from pergamon.providers.hotel_operators import _SILENT, HotelOperatorsAdapter
 from pergamon.providers.hotel_search import _start
+from pergamon.providers.texas_hotels import HOST as TEXAS_HOST
 
 BEACH = {
     "state": "FL",
@@ -56,6 +57,8 @@ async def adapter(settings: Settings, publisher: Publisher):
     def answer(request: httpx.Request) -> httpx.Response:
         if request.url.host == HOST:
             return lodging_answer(request, LICENCES)
+        if request.url.host == TEXAS_HOST:
+            return httpx.Response(404)
         return publisher(request)
 
     http = HttpGateway(settings, transport=httpx.MockTransport(answer), resolve_dns=False)
@@ -106,6 +109,10 @@ async def test_a_hotel_of_a_chain_without_emails_has_a_brand_and_no_rooms(adapte
     data = await find(adapter, name="Globex Inn Springfield")
     (row,) = data["hotels"]
     assert row["brand"] == "Globex Inn" and row["rooms"] is None and row["rooms_reason"]
+    # A search in every state still answers when one register is away.
+    assert "The hotel tax permits of Texas could not be read now." in data["notes"]
+    with pytest.raises(UpstreamError):
+        await find(adapter, name="Globex Inn", state="TX")
 
 
 async def test_hotels_without_a_room_count_are_counted_and_not_returned(adapter) -> None:

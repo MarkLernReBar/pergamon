@@ -471,7 +471,8 @@
         ],
         "results": [
           "tvmaze/shows.search",
-          "citybikes/networks.search"
+          "citybikes/networks.search",
+          "tfl/lines.status"
         ],
         "rank": 1,
         "correct": true
@@ -756,9 +757,7 @@
           "bls/series.observations"
         ],
         "results": [
-          "bls/series.observations",
-          "eurostat/unemployment.monthly",
-          "dbnomics/observations.get"
+          "bls/series.observations"
         ],
         "rank": 1,
         "correct": true
@@ -911,7 +910,7 @@
         "results": [
           "workday/jobs.search",
           "workday/jobs.get",
-          "pinpoint/jobs.list"
+          "job-ad-tools/employers.search"
         ],
         "rank": 1,
         "correct": true
@@ -1496,8 +1495,8 @@
         ],
         "results": [
           "adsb-lol/aircraft.nearby",
-          "business-licenses/businesses.search",
-          "business-licenses/contractors.permits"
+          "hotel-operators/hotels.planned",
+          "business-licenses/businesses.search"
         ],
         "rank": 1,
         "correct": true
@@ -1946,8 +1945,8 @@
         ],
         "results": [
           "nws/alerts.active",
-          "rental-managers/licences.search",
-          "rental-managers/managers.search"
+          "state-company-registers/companies.search",
+          "rental-managers/licences.search"
         ],
         "rank": 1,
         "correct": true
@@ -2529,11 +2528,11 @@
           "lever/postings.list"
         ],
         "results": [
+          "job-ad-tools/employers.search",
           "lever/postings.get",
-          "lever/postings.list",
-          "census-business-dynamics/growth.trend"
+          "lever/postings.list"
         ],
-        "rank": 2,
+        "rank": 3,
         "correct": true
       },
       {
@@ -2982,7 +2981,7 @@
         ],
         "results": [
           "propublica-nonprofits/organizations.search",
-          "nonprofit-filings/organizations.search",
+          "nonprofit-filings/filings.search",
           "propublica-nonprofits/organizations.get"
         ],
         "rank": 1,

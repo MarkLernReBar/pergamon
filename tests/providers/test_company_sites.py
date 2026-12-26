@@ -2180,7 +2180,8 @@ async def test_a_page_near_the_top_goes_first(settings: Settings) -> None:
     nav = "".join(link(f"/{name}", "See") for name in names)
     topics = ["aerospace_quality"]
     _, web = await ask(settings, page("", nav=nav), CLAIMS, topics=topics)
-    assert web.asked[1:] == ["acme.example/iso", "acme.example/services/molding/quality"]
+    # The pages about quality come first and the pages that are left come after them.
+    assert web.asked[1:3] == ["acme.example/iso", "acme.example/services/molding/quality"]
 
 
 # --- bays, aircraft, courts, customers and words asked for

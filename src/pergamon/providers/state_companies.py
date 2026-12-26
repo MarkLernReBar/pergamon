@@ -1,4 +1,6 @@
-"""Companies in the state registers of New York, Oregon and Colorado, with the people they name.
+"""Companies in the registers of five states, with the people they name.
+
+``state_company_files`` says what Texas and Iowa post. The rest of this note is about the others.
 
 Each state posts its register on its own Socrata portal and refreshes it every day or every week.
 
@@ -21,7 +23,7 @@ from __future__ import annotations
 
 import asyncio
 import re
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Awaitable, Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from email.utils import parsedate_to_datetime
@@ -38,6 +40,15 @@ from pydantic import (
 )
 
 from pergamon.banks import US_STATES
+from pergamon.company_names import LEGAL_ENDING as _LEGAL_ENDING
+from pergamon.company_names import MATCHES
+from pergamon.company_names import WantedName as _Wanted
+from pergamon.company_names import fold as _fold
+from pergamon.company_names import name_words as _words
+from pergamon.company_names import spelled as _spelled
+from pergamon.company_names import sql_letters as _letters
+from pergamon.company_names import sql_text as _quote
+from pergamon.company_names import swapped as _swapped
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import (
@@ -50,14 +61,17 @@ from pergamon.errors import (
 from pergamon.http import HttpGateway, ensure_success
 from pergamon.primitives import Organization, Person, Primitive
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.connecticut_registry import (
-    _LEGAL_ENDING,
-    _fold,
-    _in,
-    _letters,
-    _quote,
-    _Wanted,
-    _words,
+from pergamon.providers.bulk_files import Memory
+from pergamon.providers.connecticut_registry import _in
+from pergamon.providers.state_company_files import (
+    IOWA_HOST,
+    IOWA_PAGE,
+    TEXAS_CHARTERS,
+    TEXAS_COUNTIES,
+    TEXAS_RIGHTS,
+    TEXAS_TYPES,
+    IowaFile,
+    load_iowa,
 )
 from pergamon.providers.utils import as_list, as_object, unread_note
 
@@ -71,17 +85,25 @@ _MAX_OLD_NAMES = 200
 _MAX_OFFICES = 1_000
 _MAX_OFFSET = 10_000
 
-StateCode = Literal["NY", "OR", "CO"]
+StateCode = Literal["NY", "OR", "CO", "TX", "IA"]
 CompanyType = Literal["llc", "corporation", "nonprofit", "partnership", "trade_name"]
 Role = Literal["principal", "agent", "mail_contact"]
 Row = Mapping[str, JsonValue]
 Facts = dict[str, JsonValue]
 
-_NAMES: dict[StateCode, str] = {"NY": "New York", "OR": "Oregon", "CO": "Colorado"}
+_NAMES: dict[StateCode, str] = {
+    "NY": "New York",
+    "OR": "Oregon",
+    "CO": "Colorado",
+    "TX": "Texas",
+    "IA": "Iowa",
+}
 _HOSTS: dict[StateCode, str] = {
     "NY": "data.ny.gov",
     "OR": "data.oregon.gov",
     "CO": "data.colorado.gov",
+    "TX": "data.texas.gov",
+    "IA": IOWA_HOST,
 }
 ALLOWED_HOSTS = tuple(_HOSTS.values())
 
@@ -163,10 +185,32 @@ TRADE_NAMES = _Table(
     _co_block(""),
     _co_block("mailing"),
 )
+TAXPAYERS = _Table(
+    "TX",
+    "9cir-efmm",
+    "taxpayer_number",
+    "taxpayer_name",
+    # Half a million partnerships and companies from elsewhere have no charter in Texas.
+    "coalesce(sos_charter_date,responsibility_beginning_date)",
+    ("taxpayer_address", "", "taxpayer_city", "taxpayer_state", "taxpayer_zip"),
+    many_rows=True,
+)
+IOWA = _Table(
+    "IA",
+    "554",
+    "corp_number",
+    "legal_name",
+    "effective_date",
+    tuple(f"ho_{part}" for part in ("address_1", "address_2", "city", "state", "zip", "country")),
+    (),
+    (tuple(f"ra_{part}" for part in ("address_1", "address_2", "city", "state", "zip")),),
+)
 _TABLES: dict[StateCode, tuple[_Table, ...]] = {
     "NY": (ACTIVE,),
     "OR": (BUSINESSES,),
     "CO": (ENTITIES, TRADE_NAMES),
+    "TX": (TAXPAYERS,),
+    "IA": (IOWA,),
 }
 
 # The first filing of each code shows what it stands for.
@@ -261,6 +305,11 @@ _NO_OWNERS_YET = (
     "Oregon names new owners in one list for each month, and the posted lists do not hold this "
     "business. A list comes out a few weeks after its month ends, and a month can be missing."
 )
+_TX_MAIL = "This is the address for tax mail. It can be the office, an accountant or a home."
+_TX_LOST = (
+    "The company lost its right to do business in Texas, most often for a missed tax report or "
+    "payment. It can get the right back."
+)
 _DELINQUENT = "The company missed a yearly report. Many such companies no longer trade."
 
 _GAPS: dict[StateCode, str] = {
@@ -283,6 +332,20 @@ _GAPS: dict[StateCode, str] = {
         "trade name it names the owner. It publishes no county, industry, phone or email. Some "
         "companies from other states are only marked as other, so a search by kind misses them."
     ),
+    "TX": (
+        "The Texas list is the Comptroller's list of companies set up for franchise tax. It is not "
+        "the register of the Secretary of State. Sole owners, most general partnerships and "
+        "companies that ended their tax account are missing. It names no owner, officer or "
+        "registered agent, and no phone or email. The address is the one for tax mail. The "
+        "industry code is given for about one company in five. Active means that the Comptroller "
+        "lets the company do business. That is the usual proof of good standing for tax in Texas."
+    ),
+    "IA": (
+        "Iowa publishes active companies only, so a closed one is missing. It names only the "
+        "registered agent, not owners or officers. It publishes no county, industry, phone or "
+        "email. Sole owners and general partnerships do not have to register. The start date is "
+        "the one on which the registration took effect."
+    ),
 }
 
 
@@ -297,7 +360,9 @@ def _state_code(value: Any) -> Any:
 State = Annotated[StateCode, BeforeValidator(_state_code)]
 _STATES = Field(
     default=None,
-    description="State register to search, NY, OR or CO, or a list. Leave it out for all three.",
+    description=(
+        "State register to search, NY, OR, CO, TX or IA, or a list. Leave it out for all five."
+    ),
 )
 _LIMIT = Field(default=20, ge=1, le=100, description="Rows to return.")
 _OFFSET = Field(default=0, ge=0, le=_MAX_OFFSET, description="Rows to skip, for paging.")
@@ -316,7 +381,7 @@ def _some_city(value: str | None) -> str | None:
 
 
 class CompanySearch(BaseModel, extra="forbid", str_strip_whitespace=True):
-    state: State | Annotated[list[State], Field(min_length=1, max_length=3)] | None = _STATES
+    state: State | Annotated[list[State], Field(min_length=1, max_length=5)] | None = _STATES
     name: str | None = Field(
         default=None,
         min_length=2,
@@ -336,7 +401,7 @@ class CompanySearch(BaseModel, extra="forbid", str_strip_whitespace=True):
         default=None,
         min_length=3,
         max_length=40,
-        description="County, such as Kings or Multnomah. Colorado publishes none.",
+        description="County, such as Kings, Multnomah or Harris. Colorado and Iowa publish none.",
     )
     zip_code: str | None = Field(
         default=None, pattern=r"^\d{5}$", description="ZIP code of the company."
@@ -377,9 +442,11 @@ class CompanySearch(BaseModel, extra="forbid", str_strip_whitespace=True):
     status: Literal["active", "delinquent", "closed", "any"] = Field(
         default="active",
         description=(
-            "delinquent finds Colorado companies that missed a report. closed covers dissolved, "
+            "delinquent finds Colorado companies that missed a report and Texas ones that lost the "
+            "right to do business. closed covers dissolved, "
             "withdrawn, merged and inactive companies. New York needs a name for closed or any. "
-            "Oregon has active ones only. A Colorado trade name goes by the status of its owner."
+            "Oregon and Iowa have active ones only. A Colorado trade name goes by the status of "
+            "its owner."
         ),
     )
     limit: int = _LIMIT
@@ -412,7 +479,7 @@ class CompanySearch(BaseModel, extra="forbid", str_strip_whitespace=True):
 
 
 class CompanyGet(BaseModel, extra="forbid", str_strip_whitespace=True):
-    state: State = Field(description="State register that holds the company, NY, OR or CO.")
+    state: State = Field(description="State register that holds the company, NY, OR, CO, TX or IA.")
     business_id: str = Field(
         pattern=r"^\d{1,12}$", description="The business_id that companies.search returns."
     )
@@ -430,7 +497,7 @@ class PeopleSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
             "as a law office or a parent company."
         ),
     )
-    state: State | Annotated[list[State], Field(min_length=1, max_length=3)] | None = _STATES
+    state: State | Annotated[list[State], Field(min_length=1, max_length=5)] | None = _STATES
     role: Literal["principal", "agent", "mail_contact", "any"] = Field(
         default="any",
         description=(
@@ -580,10 +647,17 @@ def _name_sql(column: str, wanted: _Wanted) -> str:
     the right order, and only the longest word is then looked for without the marks.
     """
     words = sorted(set(wanted.words), key=lambda word: (-len(word), word))
-    out = [f"upper({column}) like '%{'%'.join(word)}%'" for word in words]
+    # BROS has other letters than BROTHERS, so each spelling is asked for.
+    forms = [[word] if wanted.person else _spelled(word) for word in words]
+    out = [_either(f"upper({column}) like '%{'%'.join(form)}%'" for form in some) for some in forms]
     if words[0] not in ("ST", "MT", "FT"):  # Also written SAINT, MOUNT and FORT.
-        out.append(f"{_letters(column)} like '%{words[0]}%'")
+        out.append(_either(f"{_letters(column)} like '%{form}%'" for form in forms[0]))
     return " and ".join(out)
+
+
+def _either(conditions: Iterable[str]) -> str:
+    found = [*conditions]
+    return found[0] if len(found) == 1 else _any(found)
 
 
 def _joined_sql(columns: Iterable[str]) -> str:
@@ -737,7 +811,7 @@ def _company(facts: Facts) -> Facts:
 
 
 def _page_url(state: StateCode, dataset: str) -> str:
-    return f"https://{_HOSTS[state]}/d/{dataset}"
+    return IOWA_PAGE if state == "IA" else f"https://{_HOSTS[state]}/d/{dataset}"
 
 
 def _record_url(state: StateCode, dataset: str, column: str, value: str) -> str:
@@ -1023,6 +1097,83 @@ def _brand(number: str, row: Row) -> Facts:
     )
 
 
+def _texas(number: str, rows: Sequence[Row]) -> Facts:
+    """A taxpayer with a second charter has two rows. The one with the newest status counts."""
+    row = max(rows, key=lambda one: (_text(one, "sos_status_date"), _text(one, "sos_charter_date")))
+    right = _text(row, "right_to_transact_business_code")
+    kind = _text(row, "taxpayer_organizational_type")
+    county = _text(row, "taxpayer_county_code")
+    at = int(county) if county.isdigit() else 0
+    return _company(
+        {
+            "register_state": "TX",
+            "business_id": number,
+            "name": _text(row, "taxpayer_name"),
+            "status": TEXAS_RIGHTS.get(right, right),
+            "status_label": _TX_LOST if right == "N" else None,
+            "charter_status": TEXAS_CHARTERS.get(charter := _text(row, "sos_status_code"), charter),
+            "charter_status_since": _text(row, "sos_status_date"),
+            "registered": _text(row, "sos_charter_date"),
+            "franchise_tax_since": _text(row, "responsibility_beginning_date"),
+            "file_number": _text(row, "secretary_of_state_sos_or_coa_file_number"),
+            "business_type": TEXAS_TYPES.get(kind),
+            "business_type_code": kind,
+            "naics_code": _text(row, "_621111"),
+            "county": TEXAS_COUNTIES[at - 1] if 0 < at <= len(TEXAS_COUNTIES) else None,
+            "address": _address(row, TAXPAYERS.address),
+            "address_label": _TX_MAIL,
+            **_spot(row, TAXPAYERS.address),
+            "record_url": _record_url("TX", TAXPAYERS.dataset, "taxpayer_number", number),
+        }
+    )
+
+
+def _iowa(number: str, row: Row) -> Facts:
+    kind = re.sub(r"^\d+ - (?:REVISED )?", "", _text(row, "corporation_type"))
+    return _company(
+        {
+            "register_state": "IA",
+            "business_id": number,
+            "name": _text(row, "legal_name"),
+            "status": "Active",
+            "registered": _text(row, "effective_date"),
+            "business_type": kind,
+            "office_name": _text(row, "home_office"),
+            "address": _address(row, IOWA.address),
+            "address_label": None,
+            **_spot(row, IOWA.address),
+            "agents": _once([_iowa_agent(row)]),
+            "record_url": IOWA_PAGE,
+        }
+    )
+
+
+def _iowa_agent(row: Row) -> Facts:
+    return _party(_text(row, "registered_agent"), "", _address(row, IOWA.others[0]))
+
+
+def _iowa_fits(row: Row, options: CompanySearch) -> bool:
+    kind, day = _iowa_kind(row), _text(row, "effective_date")
+    return (
+        (not options.registered_from or day >= options.registered_from.isoformat())
+        and (not options.registered_to or "" < day <= options.registered_to.isoformat())
+        and (not _kinds(options) or any(_is_type(kind, one) for one in _kinds(options)))
+        and (not options.formed_in or ("FOREIGN" in kind) == (options.formed_in == "elsewhere"))
+        and (options.street is not None or _in_place(row, IOWA.address, options))
+        and (not options.street or _has_street(row, (IOWA.address, *IOWA.others), options))
+    )
+
+
+def _iowa_kind(row: Row) -> str:
+    """The type in the words of the other states. Iowa calls a corporation only PROFIT."""
+    kind = _text(row, "corporation_type")
+    if "NON-PROFIT" in kind:
+        return f"{kind} NONPROFIT CORPORATION"
+    if re.search(r" (?:DOMESTIC|FOREIGN) (?:PROFIT|PROFESSIONAL)$", kind):
+        return f"{kind} CORPORATION"
+    return kind
+
+
 # Reading the portals
 
 
@@ -1088,15 +1239,21 @@ def _search_forms(name: str, wanted: _Wanted) -> list[str]:
     apart = [f"{joined[:at]} {joined[at:]}" for at in spots]
     initials = re.sub(r"\b([A-Z])([A-Z])\b", r"\1 \2", plain)  # JP MORGAN and J P MORGAN.
     words = [plain, " ".join(wanted.words), site, initials, joined, split.sub(r"\1 ", joined)]
-    return list(dict.fromkeys((*words, *apart)))
+    return list(dict.fromkeys((*words, *apart, *_swapped(plain.split())[:4])))
 
 
 class _Portals:
-    """The three portals for one call. It keeps the date of every table it reads."""
+    """The portals for one call. It keeps the date of every table it reads."""
 
-    def __init__(self, http: HttpGateway, token: str | None) -> None:
+    def __init__(
+        self,
+        http: HttpGateway,
+        token: str | None,
+        iowa: Callable[[], Awaitable[IowaFile]] | None = None,
+    ) -> None:
         self._http = http
         self._token = token
+        self._iowa = iowa
         self.updated: dict[tuple[StateCode, str], str] = {}
 
     async def query(self, state: StateCode, dataset: str, soql: str) -> list[Row]:
@@ -1150,6 +1307,30 @@ class _Portals:
             )
         return found
 
+    async def iowa(self) -> IowaFile:
+        if self._iowa is None:
+            raise UpstreamError("This search has no reader for the Iowa list")
+        listed = await self._iowa()
+        self.updated["IA", IOWA.dataset] = listed.day
+        return listed
+
+    async def _in_iowa(self, options: CompanySearch) -> _Found:
+        listed = await self.iowa()
+        wanted = _Wanted(options.name) if options.name else None
+
+        def fits() -> list[_Key]:
+            keys = []
+            for line in listed.lines:
+                row = listed.row(line)
+                rank = wanted.rank(row["legal_name"]) if wanted else 0
+                if rank is not None and _iowa_fits(row, options):
+                    day = row["effective_date"]
+                    keys.append(_Key(IOWA, row["corp_number"], row["legal_name"], day, rank))
+            return keys
+
+        keys = await asyncio.to_thread(fits)
+        return _Found(keys, len(keys))
+
     # Records
 
     async def load(self, table: _Table, ids: Iterable[str]) -> dict[str, Facts]:
@@ -1158,6 +1339,11 @@ class _Portals:
             return await self._load_new_york(wanted)
         if table is BUSINESSES:
             return await self._load_oregon(wanted)
+        if table is TAXPAYERS:
+            taxpayers = await self.of("TX", table.dataset, table.key, wanted)
+            return {key: _texas(key, found) for key, found in taxpayers.items()}
+        if table is IOWA:
+            return {key: _iowa(key, row) for key, row in (await self.iowa()).get(wanted).items()}
         rows = await self.of("CO", table.dataset, table.key, wanted)
         if table is TRADE_NAMES:
             return {key: _brand(key, found[0]) for key, found in rows.items()}
@@ -1240,6 +1426,8 @@ class _Portals:
         if options.county:
             out.append(await self._county(table, options.county))
         kinds = _kinds(options)
+        if table is TAXPAYERS:
+            return [*out, *_tx_conditions(kinds, options)]
         if table.state == "CO":
             if kinds and table is ENTITIES:
                 codes = [
@@ -1259,6 +1447,12 @@ class _Portals:
         return out
 
     async def _county(self, table: _Table, county: str) -> str:
+        if table is TAXPAYERS:
+            forms = _county_forms(county)
+            codes = [
+                str(at) for at, name in enumerate(TEXAS_COUNTIES, 1) if _squeezed(name) in forms
+            ]
+            return f"taxpayer_county_code in ({','.join(codes or ['0'])})"
         named = _in(_squeezed_sql("county"), sorted(_county_forms(county)))
         if table is ACTIVE:
             return named
@@ -1268,6 +1462,8 @@ class _Portals:
         return _in("upper(city)||'-'||substring(zip,1,5)", pairs)
 
     async def companies(self, table: _Table, options: CompanySearch) -> _Found:
+        if table is IOWA:
+            return await self._in_iowa(options)
         conditions = await self._conditions(table, options)
         wanted = _Wanted(options.name, person=False) if options.name else None
         checked = bool(wanted or options.street)
@@ -1280,11 +1476,11 @@ class _Portals:
             order = f"(upper({table.name}) like '{wanted.core[0]}%') desc,{order}"
         searches = [""]
         if options.street:
-            columns += [column for block in blocks for column in block[:5]]
+            columns += [column for block in blocks for column in block[:5] if column]
             house, words = _street_searches(options.street)
             searches = [f" search {_quote(one)}" for one in words]
             if house:
-                streets = _joined_sql(column for block in blocks for column in block[:2])
+                streets = _joined_sql(column for block in blocks for column in block[:2] if column)
                 filters.append(f"{streets} like '%{house}%'")
         group = f" group by {table.key},{table.name},{table.day}"
         many = table.many_rows and not options.street
@@ -1491,6 +1687,8 @@ class _Portals:
             hits, full = await self._people_new_york(name, options.role, wanted)
         elif state == "OR":
             hits, full = await self._people_oregon(wanted)
+        elif state == "IA":
+            hits, full = await self._people_iowa(wanted), False
         else:
             hits, full = await self._people_colorado(wanted)
         found = _Found()
@@ -1589,6 +1787,20 @@ class _Portals:
         ]
         return hits, any(len(rows) == _MAX_ROWS for rows in replies)
 
+    async def _people_iowa(self, wanted: _Wanted) -> list[_Hit]:
+        """Registered agents only, since Iowa names nobody else."""
+        listed = await self.iowa()
+
+        def fits() -> list[_Hit]:
+            rows = (listed.row(line) for line in listed.lines)
+            return [
+                _Hit(IOWA, row["corp_number"], "agent", _iowa_agent(row), row["effective_date"])
+                for row in rows
+                if wanted.rank(row["registered_agent"]) is not None
+            ]
+
+        return await asyncio.to_thread(fits)
+
     async def _people_colorado(self, wanted: _Wanted) -> tuple[list[_Hit], bool]:
         agent = _joined_sql(("agentfirstname", "agentlastname", "agentorganizationname"))
         owner = _joined_sql(("firstname", "lastname", "registrantorganization"))
@@ -1641,6 +1853,25 @@ def _squeezed_sql(column: str) -> str:
     out = f"upper({column})"
     for mark in " .,-":
         out = f"replace({out},'{mark}','')"
+    return out
+
+
+def _tx_conditions(kinds: Sequence[CompanyType], options: CompanySearch) -> list[str]:
+    """Filters on the codes of the Comptroller. Some codes end in a space or a line break."""
+    out = []
+    right = "right_to_transact_business_code"
+    if options.status == "active":
+        out.append(f"({right} like 'A%' or {right} like 'D%')")
+    elif options.status == "delinquent":
+        out.append(f"{right} like 'N%'")
+    codes = [*TEXAS_TYPES]
+    if kinds:
+        codes = [code for code in codes if any(_is_type(TEXAS_TYPES[code], one) for one in kinds)]
+    if options.formed_in:
+        away = options.formed_in == "elsewhere"
+        codes = [code for code in codes if ("FOREIGN" in TEXAS_TYPES[code]) == away]
+    if len(codes) < len(TEXAS_TYPES):
+        out.append(_in("trim(taxpayer_organizational_type)", codes))
     return out
 
 
@@ -1738,8 +1969,22 @@ def _tables(state: StateCode, options: CompanySearch) -> tuple[list[_Table], str
         brands = "trade_name" in kinds or (not kinds and not _skips_trade_names(options))
         brands = brands and not options.formed_in
         return [ENTITIES] * plain + [TRADE_NAMES] * brands, ""
+    if state == "TX":
+        if kinds == ["trade_name"]:
+            return [], "Texas trade names are filed with each county and are not in this list."
+        if options.status == "closed":
+            return [], "The Texas list leaves out closed companies. Set status to delinquent there."
+        return [TAXPAYERS], (
+            "The Texas list leaves out closed companies." if options.status == "any" else ""
+        )
     if options.status == "delinquent":
-        return [], f"Only Colorado marks companies as delinquent, not {_NAMES[state]}."
+        return [], f"Only Colorado and Texas mark delinquent companies, not {_NAMES[state]}."
+    if state == "IA":
+        if options.county:
+            return [], "Iowa publishes no county. Search a city or a ZIP code there."
+        if options.status == "closed" or kinds == ["trade_name"]:
+            return [], "Iowa publishes active companies only, without trade names."
+        return [IOWA], "Iowa publishes active companies only." if options.status == "any" else ""
     if state == "OR":
         if options.status == "closed":
             return [], "Oregon publishes active businesses only."
@@ -1759,7 +2004,9 @@ class StateCompaniesAdapter(SourceAdapter):
 
     def __init__(self, settings: Settings, http: HttpGateway) -> None:
         self._http = http
+        self._settings = settings
         self._token = settings.socrata_app_token
+        self._memory = Memory()
         super().__init__()
 
     def primitive_capabilities(self) -> set[str]:
@@ -1768,20 +2015,22 @@ class StateCompaniesAdapter(SourceAdapter):
     def describe(self) -> ProviderDescriptor:
         return ProviderDescriptor(
             id=self.provider_id,
-            name="State Company Registers (NY, OR, CO)",
+            name="State Company Registers (NY, OR, CO, TX, IA)",
             description=(
-                "Find companies in the registers of three states, with their status, start date, "
+                "Find companies in the registers of five states, with their status, start date, "
                 "address and registered agent, and the officers, members or owners that the state "
                 "publishes."
             ),
             homepage=_page_url("NY", ACTIVE.dataset),
             license=(
                 "Colorado marks its tables as public domain. New York and Oregon state no license "
-                "on their main tables. Oregon marks its list of last month as a US government work."
+                "on their main tables. Oregon marks its list of last month as a US government "
+                "work. Texas and Iowa state none beside their lists."
             ),
             attribution=(
                 "New York State Department of State, Oregon Secretary of State Corporation "
-                "Division, Colorado Department of State"
+                "Division, Colorado Department of State, Texas Comptroller of Public Accounts, "
+                "Iowa Secretary of State"
             ),
             capabilities=(
                 CapabilityDescriptor(
@@ -1814,7 +2063,11 @@ class StateCompaniesAdapter(SourceAdapter):
     async def execute(
         self, capability_id: str, options: BaseModel, *, request_id: str
     ) -> AdapterResult:
-        portals = _Portals(self._http, self._token)
+        portals = _Portals(
+            self._http,
+            self._token,
+            lambda: load_iowa(self._http, self._settings, self._memory),
+        )
         if capability_id == "companies.search" and isinstance(options, CompanySearch):
             return await self._companies(portals, options)
         if capability_id == "companies.get" and isinstance(options, CompanyGet):
@@ -1844,6 +2097,7 @@ class StateCompaniesAdapter(SourceAdapter):
                     key.table is ACTIVE and _placed(options) and not _shown_in_place(facts, options)
                 )
                 extra: Facts = {
+                    "name_match": MATCHES[key.rank] if options.name else None,
                     "other_name_that_fits": key.old_name,
                     "place_label": _OFFICE_ELSEWHERE if elsewhere else None,
                 }
@@ -1852,7 +2106,10 @@ class StateCompaniesAdapter(SourceAdapter):
         if left := unread_note(len(page) - len(rows), len(page), context="the company tables"):
             notes.append(str(left["note"]))
         if options.name and rows:
-            notes.append("The nearest names come first, and the newest company among equals.")
+            notes.append(
+                "The nearest names come first, and the newest company among equals. name_match "
+                "says how near. A name is a candidate and no proof, so check the address."
+            )
         if _skips_trade_names(options) and {"OR", "CO"} & {*states}:
             notes.append("Trade names are left out. Set business_type to trade_name for them.")
         if "NY" in states and _placed(options):
@@ -1913,6 +2170,12 @@ class StateCompaniesAdapter(SourceAdapter):
 
     async def _people(self, portals: _Portals, options: PeopleSearch) -> AdapterResult:
         states = _states(options.state)
+        reasons: dict[StateCode, list[str]] = {}
+        if "TX" in states:
+            reasons["TX"] = ["The Texas list names no owner, officer or agent."]
+        if options.role in ("principal", "mail_contact") and "IA" in states:
+            reasons["IA"] = ["Iowa names only registered agents."]
+        states = [state for state in states if state not in reasons]
         found, failed = await _every(states, [portals.people(state, options) for state in states])
         # One person can hold several roles in a company and be listed in several filings.
         entries: dict[tuple[str, str, str], list[_Hit]] = {}
@@ -1944,7 +2207,7 @@ class StateCompaniesAdapter(SourceAdapter):
             rows,
             found,
             notes,
-            {},
+            reasons,
             failed,
             states,
             options,
@@ -2018,7 +2281,7 @@ class StateCompaniesAdapter(SourceAdapter):
         if facts is None:
             raise ResourceNotFound(
                 f"The {_NAMES[state]} register has no company with ID {number}. Find the ID with "
-                f"companies.search. {_GAPS['OR'] if state == 'OR' else ''}".strip()
+                f"companies.search. {_GAPS[state] if state in ('OR', 'TX', 'IA') else ''}".strip()
             )
         if state == "NY":
             papers, stock = await asyncio.gather(
@@ -2062,7 +2325,7 @@ class StateCompaniesAdapter(SourceAdapter):
         if len(filings) > options.filing_limit:
             note += "Only the newest filings are shown. Raise filing_limit for more. "
         if not links:
-            note += "Oregon publishes no filing history here. "
+            note += f"{_NAMES[state]} publishes no filing history here. "
         company = _filled(facts)
         return AdapterResult(
             data={

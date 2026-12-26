@@ -535,7 +535,7 @@ _NOTED_SOURCES = frozenset({
     "connecticut-registry", "sba-loans",
     "domain-registration",
     "nonprofit-filings", "cms-provider-metrics",
-    "yc-companies", "email-domain-lists", "layoff-notices",
+    "yc-companies", "email-domain-lists", "layoff-notices", "private-deals",
     "fda-inspections", "osha-enforcement", "hrsa-340b", "electric-utilities",
     "faa-charter-operators",
 })
@@ -761,12 +761,16 @@ _SOURCE_FACTS = {
     ),
     "job-ad-tools": (
         "product", "vendor", "category", "how_named", "sentence", "job_title", "posted", "link",
-        "company",
+        "company", "ads", "jobs",
     ),
     "layoff-notices": (
         "company", "state", "address", "city", "county", "workers", "workers_as_written",
         "notice_date", "received_date", "notice_month", "effective_date", "effective_until",
         "action", "reason", "industry", "is_update", "notice_link", "check", "gives",
+    ),
+    "private-deals": (
+        "company", "amount", "round", "led_by", "buyer", "bought", "seller", "announced",
+        "cleared", "headline", "not_in_headline", "names_a_listed_company", "link",
     ),
     "us-lobbying": (
         "client", "firm", "amount", "period", "quarters", "issues", "agencies", "lobbyists",

@@ -2,7 +2,9 @@
 
 A chain's hotel list gives the brand and sometimes the rooms and an operator's email domain.
 Florida's lodging licences give the rooms and the licence holder of every hotel, also of an
-independent one. The two are joined on the street number and ZIP code, or on the phone.
+independent one. The hotel tax permits of Texas give the company that files the tax for every hotel
+and the day it started, and no rooms. A register and a chain are joined on the street number and
+ZIP code, or on the phone.
 """
 
 from __future__ import annotations
@@ -11,6 +13,7 @@ import re
 from collections import defaultdict
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
+from datetime import date
 from functools import lru_cache
 
 from pydantic import BaseModel, Field, JsonValue, field_validator, model_validator
@@ -19,10 +22,14 @@ from pergamon.banks import US_STATES
 from pergamon.errors import InvalidOptions
 from pergamon.providers.florida_lodging import RANKS, LodgingLicense
 from pergamon.providers.rental_managers import _kind as _name_kind
+from pergamon.providers.texas_hotels import HotelPermit, is_new
 
 FLORIDA = "Florida lodging licence"
 # States with a public file that gives the rooms of every licensed hotel.
 ROOM_REGISTERS = {"FL": FLORIDA}
+TEXAS = "Texas hotel tax permit"
+# States with a public file that names the company behind every hotel.
+OWNER_REGISTERS = {"FL": FLORIDA, "TX": TEXAS}
 
 # Words that say little about which hotel is meant.
 _LOOSE = frozenset("a an and at by collection hotel hotels in inn motel of resort the".split())
@@ -62,7 +69,27 @@ class HotelSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
         default=None,
         min_length=3,
         max_length=150,
-        description="Words of the company that holds the lodging licence. Florida only.",
+        description=(
+            "Words of the company that holds the Florida lodging licence or files the Texas hotel "
+            "tax. Florida and Texas only."
+        ),
+    )
+    permit_from: date | None = Field(
+        default=None,
+        description=(
+            "Texas only. Hotels whose tax permit starts on this day or later, which shows new "
+            "hotels, hotels that open in the coming months and hotels with a new owner."
+        ),
+    )
+    permit_to: date | None = Field(
+        default=None, description="Texas only. Hotels whose tax permit starts by this day."
+    )
+    new_hotels_only: bool = Field(
+        default=False,
+        description=(
+            "Texas only. Leave out hotels with an earlier permit at the same address, which "
+            "changed hands and are not new."
+        ),
     )
     min_rooms: int | None = Field(
         default=None, ge=1, le=20_000, description="Fewest rooms. Hotels without a count drop out."
@@ -102,7 +129,15 @@ class HotelSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
             raise ValueError("The minimum is above the maximum")
         if self.owner and not words(self.owner):
             raise ValueError("Use the name of one company")
+        if self.by_permit and self.state != "TX":
+            raise ValueError("permit_from, permit_to and new_hotels_only need the state TX")
+        if self.permit_from and self.permit_to and self.permit_from > self.permit_to:
+            raise ValueError("permit_from is after permit_to")
         return self
+
+    @property
+    def by_permit(self) -> bool:
+        return bool(self.permit_from or self.permit_to or self.new_hotels_only)
 
     @property
     def one_hotel(self) -> bool:
@@ -130,6 +165,14 @@ class Listing:
     operator_domain: str = ""
     website: str = ""
     licence: LodgingLicense | None = None
+    permit: HotelPermit | None = None
+    # The company on the licence or behind the permit, and where it has its office.
+    holder: str = ""
+    holder_place: str = ""
+
+    @property
+    def registered(self) -> bool:
+        return self.licence is not None or self.permit is not None
 
 
 def phone_digits(text: str) -> str:
@@ -156,13 +199,28 @@ def _street_words(street: str) -> set[str]:
     return {word for word in re.findall(r"[a-z0-9]{3,}", street.casefold()) if word.isalpha()}
 
 
+def _same_street(one: str, other: str) -> bool:
+    """FM 1092 RD is FM 1092 Road, I-35N is North IH-35 and Legend Lake Pkwy is LEGENDLAKE."""
+    if _street_words(one) & _street_words(other):
+        return True
+    (road, plain), (road_too, plain_too) = (
+        (set(re.findall(r"\d+", rest)), re.sub(r"[^a-z]", "", rest.casefold()))
+        for rest in (re.sub(r"^\s*\d+", "", street) for street in (one, other))
+    )
+    return bool(road & road_too) or any(
+        len(word) > 7 and word in text
+        for words_of, text in ((one, plain_too), (other, plain))
+        for word in _street_words(words_of)
+    )
+
+
 def _same_hotel(one: Listing, other: Listing) -> bool:
     if one.phone and one.phone == other.phone and one.zip[:5] == other.zip[:5]:
         return True
     door = _door(one.street, one.zip)
     if not door or door != _door(other.street, other.zip):
         return False
-    return bool(_street_words(one.street) & _street_words(other.street))
+    return _same_street(one.street, other.street)
 
 
 def florida_listing(lodging: LodgingLicense, as_of: str | None) -> Listing:
@@ -180,6 +238,25 @@ def florida_listing(lodging: LodgingLicense, as_of: str | None) -> Listing:
         rooms=lodging.units,
         kind=RANKS[lodging.rank],
         licence=lodging,
+        holder=lodging.holder
+        if _name_kind(lodging.holder) == "company"
+        else "a name that is or may be a private person",
+    )
+
+
+def texas_listing(permit: HotelPermit, as_of: str, url: str) -> Listing:
+    return Listing(
+        source=TEXAS,
+        source_url=url,
+        as_of=as_of,
+        name=permit.name,
+        street=permit.street,
+        city=permit.city.title(),
+        state="TX",
+        zip=permit.zip,
+        phone="",
+        kind=permit.kind,
+        permit=permit,
     )
 
 
@@ -189,7 +266,7 @@ def join(listings: Iterable[Listing]) -> list[list[Listing]]:
     nearby: defaultdict[str, list[list[Listing]]] = defaultdict(list)
     licences = []
     for listing in listings:
-        if listing.licence:
+        if listing.registered:
             licences.append(listing)
             continue
         group = [listing]
@@ -233,12 +310,22 @@ def _fits(group: Sequence[Listing], asked: HotelSearch, brands: frozenset[str]) 
             for one in group
         ):
             return False
-    if brands and not any(one.brand in brands for one in group):
+    # The chain's own list is newer than the name on an old licence.
+    if brands and next((one.brand for one in group if one.brand), "") not in brands:
         return False
     if asked.owner:
         owner = words(asked.owner)
-        if not any(one.licence and owner <= words(one.licence.holder) for one in group):
+        if not any(
+            owner <= words(one.licence.holder if one.licence else one.holder) for one in group
+        ):
             return False
+    if asked.by_permit and not any(
+        one.permit
+        and is_new(one.permit, asked.permit_from, asked.permit_to)
+        and (one.permit.first_at_address or not asked.new_hotels_only)
+        for one in group
+    ):
+        return False
     if asked.name:
         held = frozenset().union(
             *(words(f"{one.name} {one.brand} {one.chain} {one.city}") for one in group)
@@ -255,13 +342,11 @@ def row(group: Sequence[Listing]) -> dict[str, JsonValue]:
     licence = next((one.licence for one in group if one.licence), None)
     counts = [(one.rooms, one) for one in group if one.rooms]
     rooms, by = counts[0] if counts else (None, None)
-    holder = None
-    if licence:
-        company = _name_kind(licence.holder) == "company"
-        holder = licence.holder if company else "a name that is or may be a private person"
+    register = next((one for one in group if one.registered), None)
+    permit = register.permit if register else None
     return {
         "name": first.name,
-        "kind": next((one.kind for one in group if one.licence), first.kind),
+        "kind": register.kind if register else first.kind,
         "brand": first.brand or None,
         "chain": first.chain or None,
         "brand_from": first.brand_from if first.brand else None,
@@ -273,9 +358,12 @@ def row(group: Sequence[Listing]) -> dict[str, JsonValue]:
         "operator_domain": next(
             (one.operator_domain for one in group if one.operator_domain), None
         ),
-        "licence_holder": holder,
-        "licence_number": licence.number if licence else None,
-        "licence_current": licence.current if licence else None,
+        "licence_holder": (register.holder or None) if register else None,
+        "licence_holder_office": (register.holder_place or None) if register else None,
+        "licence_number": licence.number if licence else permit.number if permit else None,
+        "licence_current": licence.current if licence else True if permit else None,
+        "permit_starts": permit.starts if permit else None,
+        "earlier_permit_at_address": not permit.first_at_address if permit else None,
         "licence_expires": licence.expires if licence else None,
         "street": first.street,
         "city": first.city,
@@ -294,7 +382,7 @@ def name_brands(listings: Iterable[Listing]) -> None:
     known: dict[tuple[str, ...], tuple[str, str]] = {}
     licences = []
     for one in listings:
-        if one.licence:
+        if one.registered:
             licences.append(one)
         elif one.brand:
             known.setdefault(_start(one.brand), (one.brand, one.chain))
@@ -304,7 +392,9 @@ def name_brands(listings: Iterable[Listing]) -> None:
             found = known.get(start[:size])
             if found and len("".join(start[:size])) > 2:
                 one.brand, one.chain = found
-                one.brand_from = "the hotel's name on its licence"
+                one.brand_from = (
+                    f"the hotel's name on its {'licence' if one.licence else 'tax permit'}"
+                )
                 break
 
 
@@ -341,6 +431,8 @@ def find(listings: Iterable[Listing], asked: HotelSearch) -> tuple[list[dict[str
     wanted = words(asked.name or "")
 
     def order(one: dict[str, JsonValue]) -> tuple[int, int, str]:
+        if asked.by_permit and one["permit_starts"]:
+            return 0, -int(str(one["permit_starts"]).replace("-", "")), str(one["name"])
         extra = len(words(str(one["name"])) - wanted) if wanted else 0
         rooms = one["rooms"] if isinstance(one["rooms"], int) else 0
         return extra, -rooms, str(one["name"])

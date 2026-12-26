@@ -24,6 +24,7 @@ from typing import Any, Literal, cast
 from pydantic import BaseModel, Field, JsonValue, field_validator, model_validator
 from websockets.exceptions import WebSocketException
 
+from pergamon.company_names import CANDIDATE_NOTE, WantedName
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import UpstreamError
@@ -67,7 +68,10 @@ _FIRM_NAME = Field(
     default=None,
     min_length=2,
     max_length=100,
-    description="Words that start words of the firm name, in any order. Leave out Inc and LLC.",
+    description=(
+        "Words that start words of the firm name, in any order. Punctuation, Inc or LLC and short "
+        "forms such as Bros, Mfg and Co do not matter."
+    ),
 )
 _FEI = Field(
     default=None,
@@ -179,6 +183,17 @@ def _starts(field: str, text: str) -> str:
     return " and ".join(f"WildMatch({value},'* {word}*')" for word in _words(text))
 
 
+def _named(field: str, name: str) -> str:
+    """Every word of a firm name in one of its spellings. Marks become single spaces."""
+    quotes = "'.,()\"'&Chr(39)&Chr(8217)"
+    value = f"PurgeChar([{field}],{quotes})"
+    for mark in ("-", "/", "&", "  ", "  "):
+        value = f"Replace({value},'{mark}',' ')"
+    value = f"' '&{value}&' '"
+    words = [",".join(f"'* {form}*'" for form in forms) for forms in WantedName(name).starts()]
+    return " and ".join(f"WildMatch({value},{patterns})" for patterns in words)
+
+
 def _is(field: str, text: str) -> str:
     """The same words and nothing else."""
     quotes = "'.,()\"'&Chr(39)&Chr(8217)"
@@ -190,7 +205,7 @@ def _selections(options: _Scope) -> dict[str, str]:
     """One search for each field. Two on the same field would replace each other."""
     chosen: dict[str, str] = {}
     if options.firm:
-        chosen["Legal Name"] = "=" + _starts("Legal Name", options.firm)
+        chosen["Legal Name"] = "=" + _named("Legal Name", options.firm)
     if options.fei:
         chosen["FEI Number"] = f"=[FEI Number]='{options.fei.lstrip('0')}'"
     if options.state:
@@ -670,6 +685,11 @@ class FdaInspectionsAdapter(SourceAdapter):
         note: str,
     ) -> AdapterResult:
         end = options.offset + len(rows)
+        if options.firm:
+            wanted = WantedName(options.firm)
+            for row in rows:
+                row["name_match"] = wanted.label(str(row["firm"]))
+            note += f" {CANDIDATE_NOTE}"
         return AdapterResult(
             data={
                 label: cast(JsonValue, rows),

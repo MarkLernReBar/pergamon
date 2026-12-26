@@ -59,6 +59,7 @@ _HOW: dict[str, Callable[[str], str]] = {
     "script": "<script async src='{}'></script>".format,
     "frame": "<iframe src='{}'></iframe>".format,
     "form": "<form method='get' action='{}'><input name='q'></form>".format,
+    "asset": "<link rel='stylesheet' href='{}'>".format,
 }
 
 # How it is linked, the address, the product and the account that the address names.
@@ -182,6 +183,12 @@ _ADDRESSES: list[tuple[str, str, str, str | None]] = [
     ),
     ("link", "https://webpayments.cyncly.com/webPay/0000-aaaa", "Cyncly Payments", None),
     ("form", "https://qconnect.qfloors.com/payments/?companyId=birch0", "QFloors", "birch0"),
+    ("link", "https://birch.cincconnect.com/", "CINC WebAxis", "birch"),
+    # Dumpster rental, holiday homes and patient portals
+    ("asset", "https://dockethosting2.com/birch/wp-content/style.css", "Docket", "birch"),
+    ("asset", "https://api.wander.com/site/style.css", "Wander", None),
+    ("link", "https://www.medentmobile.com/portal/index.php", "MEDENT", None),
+    ("link", "https://birchapp.eclinicalweb.com/portal/1/jsp/login.jsp", "eClinicalWorks", None),
 ]
 
 
@@ -209,11 +216,24 @@ async def test_addresses_met_on_real_sites(
         "https://www.chariotmove.com/",
         "https://www.homewisedocs.com/about",
         "https://secure.rently.com.evil.example/rently_integration.js",
+        "https://www.yourdocket.com/features",
+        "https://www.wander.com/property/lake-house",
+        "https://www.medentmobile.com/",
     ],
 )
 async def test_the_makers_own_pages_are_no_sign(settings: Settings, url: str) -> None:
     data, _ = await ask(settings, {"acme.example": {"/": page(link(url, "Website by"))}})
     assert data["products"] == []
+
+
+@pytest.mark.parametrize(
+    ("url", "product"),
+    [("https://www.yourdocket.com", "Docket"), ("https://www.wander.com/os", "Wander")],
+)
+async def test_powered_by_is_a_weaker_sign(settings: Settings, url: str, product: str) -> None:
+    data, _ = await ask(settings, {"acme.example": {"/": page(link(url, f"Powered by {product}"))}})
+    [row] = data["products"]
+    assert (row["product"], row["confidence"]) == (product, "medium")
 
 
 async def test_a_script_added_by_a_line_of_code(settings: Settings) -> None:

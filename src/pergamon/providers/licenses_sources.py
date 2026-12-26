@@ -10,16 +10,24 @@ contact, or consumer data selected.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Literal, cast
 from urllib.parse import quote
 
 from pydantic import BaseModel, Field, JsonValue, model_validator
 
+from pergamon.company_names import (
+    CANDIDATE_NOTE,
+    MATCHES,
+    NameMatch,
+    WantedName,
+    name_words,
+    sql_text,
+)
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import UpstreamError
-from pergamon.http import HttpGateway, ensure_success
+from pergamon.http import HttpGateway, HttpResult, ensure_success
 from pergamon.primitive_utils import primitive_id, string_value
 from pergamon.primitives import Organization
 from pergamon.providers.base import SourceAdapter
@@ -50,7 +58,8 @@ class BusinessesSearchOptions(BaseModel, extra="forbid"):
 
     @model_validator(mode="after")
     def check_filters(self) -> BusinessesSearchOptions:
-        _like_literal(self.query)
+        if not name_words(self.query):
+            raise ValueError("The name has no searchable characters")
         if self.industry is not None:
             if not _SITES_BY_KEY[self.site].industry_column:
                 raise ValueError(f"Site '{self.site}' does not support an industry filter")
@@ -64,7 +73,15 @@ class WashingtonContractorsOptions(BaseModel, extra="forbid"):
     license_number: str | None = Field(
         default=None, min_length=6, max_length=20, pattern=r"^[A-Za-z0-9*&#-]+$"
     )
-    query: str | None = Field(default=None, min_length=1, max_length=120, pattern=r"^[\x20-\x7E]+$")
+    query: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=120,
+        pattern=r"^[\x20-\x7E]+$",
+        description=(
+            "Business name. Punctuation, Inc or LLC and short forms such as Constr do not matter."
+        ),
+    )
     license_type: str | None = Field(
         default=None, min_length=2, max_length=2, pattern=r"^[A-Za-z]{2}$"
     )
@@ -79,6 +96,8 @@ class WashingtonContractorsOptions(BaseModel, extra="forbid"):
             self.query = self.query.strip()
             if not self.query or "%" in self.query or "_" in self.query:
                 raise ValueError("Supply a business name without wildcard characters")
+            if not name_words(self.query):
+                raise ValueError("Use at least one letter or number of the name")
         return self
 
 
@@ -94,6 +113,8 @@ class _SiteSpec:
     build: Callable[[dict[str, JsonValue]], dict[str, JsonValue]]
     status_filter: str | None = None
     industry_column: str | None = None
+    # Another column with a name of the business, such as its legal or its trade name.
+    other_name_column: str | None = None
     dedupe_key: str | None = None
     dedupe_date_column: str | None = None
 
@@ -292,6 +313,7 @@ _SITES: tuple[_SiteSpec, ...] = (
             "license_start_date",
         ),
         name_column="doing_business_as_name",
+        other_name_column="legal_name",
         build=_chicago,
         status_filter='license_status="AAI"',
         industry_column="license_description",
@@ -318,6 +340,7 @@ _SITES: tuple[_SiteSpec, ...] = (
             "address_zip",
         ),
         name_column="business_name",
+        other_name_column="dba_trade_name",
         build=_new_york,
         status_filter='license_status="Active"',
         industry_column="business_category",
@@ -362,6 +385,7 @@ _SITES: tuple[_SiteSpec, ...] = (
             "zip",
         ),
         name_column="trade_name",
+        other_name_column="business_legal_name",
         build=_seattle,
         industry_column="naics_description",
     ),
@@ -422,6 +446,7 @@ _SITES: tuple[_SiteSpec, ...] = (
             "country",
         ),
         name_column="business_name",
+        other_name_column="trade_name",
         build=_delaware,
         industry_column="category",
     ),
@@ -433,6 +458,7 @@ _SITES: tuple[_SiteSpec, ...] = (
         title="Unified Business Identifiers for entities doing business in Washington",
         columns=("ubi", "businessname", "legalname", "city"),
         name_column="businessname",
+        other_name_column="legalname",
         build=_washington,
     ),
     _SiteSpec(
@@ -567,6 +593,15 @@ def _wa_license(row: dict[str, JsonValue]) -> tuple[dict[str, JsonValue], Organi
     return {**present, "record_url": url}, organization
 
 
+# Names that hold the letters asked for. More than this is a search for a trade, not for a company.
+_MOST_NAMES = 5_000
+
+
+def _wa_registration(fields: Mapping[str, JsonValue]) -> dict[str, JsonValue]:
+    kept = ("license_number", "business_name", "license_type", "status", "expiration_date")
+    return {key: fields[key] for key in kept if key in fields}
+
+
 def _like_literal(value: str) -> str:
     """Reduce a query to a literal fragment safe inside a single-quoted SoQL LIKE."""
     cleaned = value
@@ -578,8 +613,12 @@ def _like_literal(value: str) -> str:
     return cleaned
 
 
-def _build_where(spec: _SiteSpec, query: str, industry: str | None) -> str:
-    clauses = [f"upper({spec.name_column}) like upper('%{_like_literal(query)}%')"]
+def _name_columns(spec: _SiteSpec) -> list[str]:
+    return [column for column in (spec.name_column, spec.other_name_column) if column]
+
+
+def _build_where(spec: _SiteSpec, wanted: WantedName, industry: str | None) -> str:
+    clauses = [wanted.sql(*_name_columns(spec))]
     if spec.status_filter:
         clauses.append(spec.status_filter)
     if industry is not None:
@@ -615,8 +654,8 @@ class BusinessLicensesAdapter(SourceAdapter):
                 CapabilityDescriptor(
                     id="businesses.search",
                     summary=(
-                        "Search one site's business register by business-name substring "
-                        "(query), with optional industry keyword, limit, and offset paging."
+                        "Search one site's business register by business name (query), however it "
+                        "is punctuated, with optional industry keyword, limit, and offset paging."
                     ),
                     input_model=BusinessesSearchOptions,
                 ),
@@ -649,7 +688,8 @@ class BusinessLicensesAdapter(SourceAdapter):
 
     async def _search(self, options: BusinessesSearchOptions) -> AdapterResult:
         spec = _SITES_BY_KEY[options.site]
-        where = _build_where(spec, options.query, options.industry)
+        wanted = WantedName(options.query)
+        where = _build_where(spec, wanted, options.industry)
         result = await self._http.get(
             f"https://{spec.host}/resource/{spec.dataset}.json",
             allowed_hosts=(spec.host,),
@@ -657,8 +697,7 @@ class BusinessLicensesAdapter(SourceAdapter):
                 "$select": ",".join(spec.columns),
                 "$where": where,
                 "$order": ":id",
-                "$limit": options.limit,
-                "$offset": options.offset,
+                "$limit": _MOST_NAMES,
             },
         )
         ensure_success(result, provider=self.provider_id)
@@ -666,7 +705,16 @@ class BusinessLicensesAdapter(SourceAdapter):
         rows = [as_object(row) for row in payload]
         if spec.dedupe_key and spec.dedupe_date_column:
             rows = _latest_per_key(rows, spec.dedupe_key, spec.dedupe_date_column)
-        records = [spec.build(row) for row in rows]
+        near = [
+            (match, row)
+            for row in rows
+            if (match := wanted.match(*(_pick(row, column) for column in _name_columns(spec))))
+        ]
+        near.sort(key=lambda one: MATCHES.index(one[0]))
+        end = min(options.offset + options.limit, len(near))
+        records: list[dict[str, JsonValue]] = [
+            {**spec.build(row), "name_match": match} for match, row in near[options.offset : end]
+        ]
         for record in records:
             if not record.get("id"):
                 raise UpstreamError("Missing establishment identifier")
@@ -674,11 +722,12 @@ class BusinessLicensesAdapter(SourceAdapter):
             _organization(self.provider_id, {**record, "id": f"{spec.key}:{record['id']}"})
             for record in records
         ]
-        next_cursor = (
-            str(options.offset + options.limit)
-            if len(payload) == options.limit and options.offset + options.limit <= 10_000
-            else None
-        )
+        cut = len(payload) == _MOST_NAMES
+        note = CANDIDATE_NOTE
+        if spec.status_filter:
+            note = f"Only active licenses are searched. {note}"
+        if cut:
+            note = f"Only the first {_MOST_NAMES:,} names were read. Add a word. {note}"
         return AdapterResult(
             data={
                 "site": spec.key,
@@ -686,39 +735,53 @@ class BusinessLicensesAdapter(SourceAdapter):
                 "query": options.query,
                 "industry": options.industry,
                 "count": len(records),
-                "records": list(records),
+                "total": None if cut else len(near),
+                "records": cast(JsonValue, records),
+                "note": note,
             },
             source_urls=[result.url],
-            page=Page(next_cursor=next_cursor),
+            page=Page(
+                total=None if cut else len(near),
+                next_cursor=str(end) if options.offset < end < len(near) else None,
+            ),
             primitives=primitives,
             license=_SITE_LICENSES[spec.key],
             attribution=_SITE_ATTRIBUTION[spec.key],
         )
 
-    async def _contractors(self, options: WashingtonContractorsOptions) -> AdapterResult:
-        clauses = []
-        if options.license_number is not None:
-            clauses.append(f"upper({_WA_NUMBER}) = upper('{options.license_number}')")
-        if options.query is not None:
-            name = options.query.replace("'", "''")
-            clauses.append(f"upper({_WA_NAME}) like upper('%{name}%')")
-        if options.license_type is not None:
-            clauses.append(f"{_WA_TYPE} = '{options.license_type.upper()}'")
+    async def _washington(
+        self, clauses: list[str], *, limit: int, order: str = _WA_NUMBER
+    ) -> tuple[list[tuple[dict[str, JsonValue], Organization]], HttpResult]:
         result = await self._http.get(
             f"https://{_WA_HOST}/resource/{_WA_DATASET}.json",
             allowed_hosts=(_WA_HOST,),
             params={
                 "$select": ",".join(_WA_COLUMNS),
                 "$where": " and ".join(clauses),
-                "$order": _WA_NUMBER,
-                "$limit": options.limit,
-                "$offset": options.offset,
+                "$order": order,
+                "$limit": limit,
             },
         )
         ensure_success(result, provider=self.provider_id)
         payload = as_list(result.json(), context="Washington L&I contractor licenses")
-        licenses = [_wa_license(as_object(row)) for row in payload]
-        for fields, _ in licenses:
+        return [_wa_license(as_object(row)) for row in payload], result
+
+    async def _contractors(self, options: WashingtonContractorsOptions) -> AdapterResult:
+        clauses = []
+        wanted = WantedName(options.query) if options.query is not None else None
+        if options.license_number is not None:
+            clauses.append(f"upper({_WA_NUMBER}) = upper('{options.license_number}')")
+        if wanted:
+            clauses.append(wanted.sql(_WA_NAME))
+        if options.license_type is not None:
+            clauses.append(f"{_WA_TYPE} = '{options.license_type.upper()}'")
+        found, result = await self._washington(
+            clauses,
+            limit=_MOST_NAMES,
+            order=f"(contractorlicensestatus = 'ACTIVE') desc, {_WA_NUMBER}",
+        )
+        cut = len(found) == _MOST_NAMES
+        for fields, _ in found:
             if options.license_number and str(fields["license_number"]).upper() != (
                 options.license_number.upper()
             ):
@@ -727,7 +790,49 @@ class BusinessLicensesAdapter(SourceAdapter):
                 fields.get("license_type_code") != options.license_type.upper()
             ):
                 raise UpstreamError("Washington returned a different license type")
-        next_cursor = str(options.offset + len(payload)) if len(payload) == options.limit else None
+        if wanted:
+            for fields, _ in found:
+                fields["name_match"] = wanted.match(str(fields["business_name"]))
+            found = [one for one in found if one[0]["name_match"]]
+            # A company can hold an expired license next to one that is active.
+            found.sort(key=lambda one: str(one[0].get("expiration_date") or ""), reverse=True)
+            found.sort(
+                key=lambda one: (
+                    MATCHES.index(cast(NameMatch, one[0]["name_match"])) > 1,
+                    one[0].get("status") != "ACTIVE",
+                    MATCHES.index(cast(NameMatch, one[0]["name_match"])),
+                )
+            )
+        page = found[options.offset : options.offset + options.limit]
+        licenses = [fields for fields, _ in page]
+        businesses = sorted({str(fields["ubi"]) for fields in licenses if fields.get("ubi")})
+        by_business: dict[str, list[dict[str, JsonValue]]] = {}
+        if businesses:
+            same, _ = await self._washington(
+                [f"ubi in ({', '.join(map(sql_text, businesses))})"], limit=_MOST_NAMES
+            )
+            for fields, _ in same:
+                by_business.setdefault(str(fields.get("ubi")), []).append(fields)
+        for fields in licenses:
+            others = [
+                _wa_registration(one)
+                for one in by_business.get(str(fields.get("ubi")), [])
+                if one["license_number"] != fields["license_number"]
+            ]
+            others.sort(key=lambda one: one.get("status") != "ACTIVE")
+            fields["other_registrations"] = len(others)
+            fields["others_of_this_business"] = cast(JsonValue, others[:10])
+        near = [one for one, _ in found if one.get("name_match") in MATCHES[:2]]
+        end = options.offset + len(page)
+        note = "other_registrations counts the other licenses under the same UBI number."
+        if wanted:
+            active = sum(one.get("status") == "ACTIVE" for one in near)
+            note = (
+                f"{len(near)} licenses have this name but for its ending, {active} of them active. "
+                f"{len(found) - len(near)} more hold the words. {note} {CANDIDATE_NOTE}"
+            )
+        if cut:
+            note = f"Only the first {_MOST_NAMES:,} names were read. Add a word. {note}"
         return AdapterResult(
             data={
                 "source": _WA_SOURCE,
@@ -736,12 +841,17 @@ class BusinessLicensesAdapter(SourceAdapter):
                 "query": options.query,
                 "license_type": options.license_type.upper() if options.license_type else None,
                 "count": len(licenses),
-                "licenses": [lic for lic, _ in licenses],
+                "total": None if cut else len(found),
+                "licenses": cast(JsonValue, licenses),
+                "note": note,
             },
             source_urls=[result.source_url()],
             upstream_status=result.status_code,
-            page=Page(next_cursor=next_cursor),
-            primitives=[primitive for _, primitive in licenses],
+            page=Page(
+                total=None if cut else len(found),
+                next_cursor=str(end) if page and end < len(found) else None,
+            ),
+            primitives=[primitive for _, primitive in page],
             license=_WA_LICENSE,
             attribution=_WA_ATTRIBUTION,
         )

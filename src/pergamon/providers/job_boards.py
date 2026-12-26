@@ -1,8 +1,10 @@
 """The public job board of a company, found from its own website.
 
-A careers page links to the board or loads it in a frame or script. The visit starts at the home
-page, follows the careers link and stops at the first board. It is made by the reader of
-``company_sites``, which waits between pages, keeps to one site and stops at a refusal.
+A careers page links to the board or loads it in a frame or script. A large employer often has a
+careers site of its own, and there the board shows only in the page source or behind the apply
+button of one ad. The visit starts at the home page, follows the careers link, opens the list and
+then one ad, and stops at the first board. It is made by the reader of ``company_sites``, which
+waits between pages, keeps to one site and stops at a refusal.
 """
 
 from __future__ import annotations
@@ -10,12 +12,13 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from html import unescape
 from urllib.parse import urlsplit
 
 from pydantic import JsonValue
 
 from pergamon.errors import InvalidOptions
-from pergamon.http import HttpGateway
+from pergamon.http import HttpGateway, HttpResult
 from pergamon.providers.company_sites import (
     _DOMAIN,
     _REASONS,
@@ -27,8 +30,9 @@ from pergamon.providers.company_sites import (
     _same_site,
     _Unread,
 )
+from pergamon.providers.page_boards import board_behind
 
-_PAGES = 6
+_PAGES = 7
 # What a link to the careers page says, best first.
 _CAREERS = (
     re.compile(
@@ -57,9 +61,7 @@ _OTHER_SYSTEMS = (
         "UKG (no board address)",
     ),
     (r"(?:^|\.)ats\.rippling\.com$", "Rippling"),
-    (r"(?:^|\.)applytojob\.com$", "JazzHR"),
     (r"(?:^|\.)jobvite\.com$", "Jobvite"),
-    (r"(?:^|\.)paycomonline\.net$", "Paycom"),
     (r"(?:^|\.)(?:workforcenow|recruiting|myjobs|recruiting2?)\.adp\.com$", "ADP"),
     (r"(?:^|\.)(?:taleo\.net)$", "Oracle Taleo"),
     (r"\.oraclecloud\.com$", "Oracle Recruiting"),
@@ -68,7 +70,6 @@ _OTHER_SYSTEMS = (
     (r"(?:^|\.)paycor(?:ats)?\.com$|(?:^|\.)newton\.newtonsoftware\.com$", "Paycor"),
     (r"(?:^|\.)eightfold\.ai$", "Eightfold"),
     (r"(?:^|\.)avature\.net$", "Avature"),
-    (r"(?:^|\.)teamtailor\.com$", "Teamtailor"),
     (r"(?:^|\.)recruitee\.com$", "Recruitee"),
     (r"(?:^|\.)personio\.(?:com|de)$", "Personio"),
     (r"(?:^|\.)jobs\.gem\.com$", "Gem"),
@@ -80,10 +81,17 @@ _OTHER_SYSTEMS = (
     (r"(?:^|\.)(?:trinethire|hire\.trakstar)\.com$", "TriNet Hire"),
     (r"(?:^|\.)hrmdirect\.com$", "HRMDirect"),
     (r"(?:^|\.)silkroad\.com$", "SilkRoad"),
-    (r"(?:^|\.)careerplug\.com$", "CareerPlug"),
     (r"(?:^|\.)jobs\.polymer\.co$", "Polymer"),
     (r"(?:^|\.)welcometothejungle\.com$", "Welcome to the Jungle"),
     (r"(?:^|\.)workatastartup\.com$", "Work at a Startup"),
+)
+# Addresses in the source of a page, also inside its scripts and data.
+_SOURCE_ADDRESS = re.compile(r"https?://[\w.-]+\.[a-z]{2,6}(?::443)?/[^\s\"'<>\\)]{0,300}")
+_PHENOM = re.compile(r"https://[^/]+/[\w-]+/[a-z]{2}(?=/|$)")
+_AD = re.compile(
+    r"/(?:[\w-]*jobs?|positions?|openings?|vacanc(?:y|ies)|careers?|requisitions?|jobdetails?)/"
+    r"(?:[^?#]*/)?[^/?#]*\d{4,}",
+    re.I,
 )
 _OTHERS = tuple((re.compile(pattern), name) for pattern, name in _OTHER_SYSTEMS)
 
@@ -141,13 +149,55 @@ def _boards_on(page: _Page, read_address: ReadAddress, found: FoundBoards) -> No
         except InvalidOptions:
             host = _host_of(link.url)
             for pattern, name in _OTHERS:
-                if pattern.search(host):
+                # A script of SuccessFactors is only a part of the page that this company built.
+                if pattern.search(host) and not (link.where == "script" and "Success" in name):
                     found.others.setdefault(name, link.url[:300])
             continue
         if (board, account.casefold()) not in {
             (b.board, b.account.casefold()) for b in found.boards
         }:
             found.boards.append(Board(board, account, link.url[:300], page.url))
+
+
+def _boards_in_source(
+    page: _Page, source: str, read_address: ReadAddress, found: FoundBoards
+) -> None:
+    """Boards that a careers page names only in its scripts, its data or its apply buttons."""
+    text = unescape(source)
+    text = re.sub(r"\\+(?:/|u002[fF])", "/", text).replace("%3A", ":").replace("%2F", "/")
+    host = urlsplit(page.url).hostname or ""
+    if behind := board_behind(text, host):
+        found.boards.append(Board(*behind, f"https://{host}/", page.url))
+        return
+    site = re.search(r"/sites/([\w-]+)", page.url) or re.search(r"\bsites/(CX_?\w*)", text)
+    boards: dict[tuple[str, str], Board] = {}
+    for address in dict.fromkeys(_SOURCE_ADDRESS.findall(text)):
+        parts = urlsplit(address)
+        if (parts.hostname or "").endswith(".oraclecloud.com") and site:
+            address = f"https://{parts.hostname}/hcmUI/CandidateExperience/en/sites/{site[1]}"
+        try:
+            board, account = read_address(address)
+        except InvalidOptions:
+            for pattern, name in _OTHERS:
+                if pattern.search(parts.hostname or "") and "/careers?" in address:
+                    found.others.setdefault(name, address[:300])
+            continue
+        one = Board(board, account, address[:300], page.url)
+        boards.setdefault((board, account.casefold()), one)
+    found.boards += boards.values()
+
+
+def _one_ad(page: _Page, root: str, seen: set[str]) -> str | None:
+    """An ad on a list of ads. Its apply button leads to the board."""
+    ads = [
+        link.url
+        for link in page.links
+        if link.where == "link"
+        and _same_site(_host_of(link.url), root)
+        and _AD.search(urlsplit(link.url).path)
+    ]
+    ads = [url for url in dict.fromkeys(ads) if url.rstrip("/") not in seen]
+    return ads[0] if len(ads) > 2 else None
 
 
 def _next_pages(page: _Page, root: str, seen: set[str]) -> list[str]:
@@ -172,34 +222,68 @@ def _next_pages(page: _Page, root: str, seen: set[str]) -> list[str]:
     return sorted(ranked, key=lambda url: (ranked[url], len(url)))
 
 
-async def find_boards(
-    http: HttpGateway,
-    domain: str,
-    read_address: ReadAddress,
-    refused: dict[str, tuple[float, str]],
-) -> FoundBoards:
-    found = FoundBoards(domain)
-    reader = _Reader(http, domain, False, refused)
-    page = await reader.home()
-    if page is None:
-        reason = reader.visit.reason or "connection_failed"
-        found.trouble = _REASONS.get(reason, reason)
-        if not reader.visit.pages:
-            return found
-        page = reader.visit.pages[0]
-    seen = {page.url.rstrip("/")}
-    found.pages.append(page.url)
-    _boards_on(page, read_address, found)
-    queue = _next_pages(page, reader.root, seen)
-    # Many sites build their menu by script, so the usual address is worth one try.
-    guess = f"https://{urlsplit(page.url).hostname}/careers"
-    while not found.boards and len(found.pages) < _PAGES:
-        if not queue:
-            if guess in seen or found.careers or found.others:
-                break
-            queue = [guess]
-        url = queue.pop(0)
-        seen.add(url.rstrip("/"))
+class _Source(_Reader):
+    """The reader of ``company_sites`` that also keeps the source of the last page."""
+
+    source = ""
+    address = ""
+
+    async def _fetch(self, url: str) -> HttpResult:
+        result = await super()._fetch(url)
+        self.source, self.address = result.text, url
+        return result
+
+
+class _Search:
+    """One walk over a company's site to its job board."""
+
+    def __init__(
+        self,
+        http: HttpGateway,
+        domain: str,
+        read_address: ReadAddress,
+        refused: dict[str, tuple[float, str]],
+    ) -> None:
+        self.found = FoundBoards(domain)
+        self._read_address = read_address
+        self._reader = _Source(http, domain, False, refused)
+        self._seen: set[str] = set()
+        self._queue: list[str] = []
+        self._ads = 0
+        self._shut: set[str] = set()  # Hosts that refused a page. None is asked again.
+
+    def _take(self, page: _Page) -> None:
+        """Note the boards of a page, or what to open next."""
+        found, reader = self.found, self._reader
+        self._seen.add(page.url.rstrip("/"))
+        if page.url in found.pages:
+            return
+        found.pages.append(page.url)
+        _boards_on(page, self._read_address, found)
+        if found.boards:
+            return
+        if len(found.pages) > 1 or self._careers_host(page.url):
+            found.careers = found.careers or page.url
+            _boards_in_source(page, reader.source, self._read_address, found)
+        deeper = _next_pages(page, reader.root, self._seen)
+        self._queue = [*deeper, *(url for url in self._queue if url not in deeper)]
+        if "phenom" in reader.source and (start := _PHENOM.match(page.url)):
+            # These sites draw the link to the list by script. The list names the board.
+            listing = f"{start[0]}/search-results"
+            if listing not in self._seen:
+                self._queue = [listing, *(url for url in self._queue if url != listing)]
+        ad = _one_ad(page, reader.root, self._seen) if self._ads < 2 else None
+        if ad:
+            self._ads += 1
+            self._queue = [ad, *(url for url in self._queue if url != ad)]
+
+    @staticmethod
+    def _careers_host(url: str) -> bool:
+        return bool(re.match(r"https://(?:www\.)?(?:[\w-]*careers?|jobs)\b", url))
+
+    async def _open(self, url: str) -> None:
+        found, reader = self.found, self._reader
+        self._seen.add(url.rstrip("/"))
         try:
             page = await reader.open(url)
         except _Unread as exc:
@@ -207,18 +291,61 @@ async def find_boards(
                 # The careers address of the company may lead straight to its board.
                 target = _Page(url, "", "", [], 0, "", [], None, [])
                 target.links.append(_Link("link_redirect", exc.address, ""))
-                _boards_on(target, read_address, found)
+                _boards_on(target, self._read_address, found)
+                # Or to a careers site under another name, which is still the company's own.
+                host, there = _host_of(exc.address), exc.address.replace("http://", "https://", 1)
+                known = there.rstrip("/") in self._seen or host in self._shut
+                if not (known or found.boards or found.others or _SHARED_SITES.search(host)):
+                    before, reader.root = reader.root, host.removeprefix("www.")
+                    await self._open(there)
+                    if not self._queue and not found.boards:
+                        reader.root = before
+            elif exc.reason in ("script_only", "empty_page"):
+                # The page shows nothing without its scripts, but its source may name the board.
+                self._take(_Page(reader.address, "", "", [], 0, "", [], None, []))
             elif exc.reason in ("refused", "bot_check", "wait"):
+                self._shut.add(_host_of(url))
                 found.trouble = _REASONS[exc.reason]
-                break
-            continue
-        found.pages.append(page.url)
-        seen.add(page.url.rstrip("/"))
-        found.careers = found.careers or page.url
-        _boards_on(page, read_address, found)
-        deeper = _next_pages(page, reader.root, seen)
-        queue = [*deeper, *(url for url in queue if url not in deeper)]
-    return found
+            return
+        self._take(page)
+
+    async def run(self) -> FoundBoards:
+        found, reader = self.found, self._reader
+        page = await reader.home()
+        if page is None:
+            reason = reader.visit.reason or "connection_failed"
+            found.trouble = _REASONS.get(reason, reason)
+            self._shut |= {reader.root, f"www.{reader.root}"}
+            page = reader.visit.pages[0] if reader.visit.pages else None
+        if page:
+            self._take(page)
+        # Many sites build their menu by script, so the usual addresses are worth one try. A
+        # careers site mostly stands on a server of its own.
+        host = urlsplit(page.url).hostname if page else None
+        guesses = [f"https://{host}/careers"] if host else []
+        guesses += [f"https://{name}.{reader.root}/" for name in ("careers", "jobs")]
+        while not found.boards and len(found.pages) < _PAGES:
+            self._queue = [url for url in self._queue if _host_of(url) not in self._shut]
+            if not self._queue:
+                if found.others or not guesses:
+                    break
+                guess = guesses.pop(0)
+                if guess.rstrip("/") in self._seen or (found.careers and "/careers" in guess[8:]):
+                    continue
+                self._queue = [guess]
+            await self._open(self._queue.pop(0))
+        if found.boards or found.careers:
+            found.trouble = found.trouble if not found.pages else None
+        return found
+
+
+async def find_boards(
+    http: HttpGateway,
+    domain: str,
+    read_address: ReadAddress,
+    refused: dict[str, tuple[float, str]],
+) -> FoundBoards:
+    return await _Search(http, domain, read_address, refused).run()
 
 
 def board_row(board: Board) -> dict[str, JsonValue]:

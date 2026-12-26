@@ -62,6 +62,8 @@ class HostedBoard(ABC):
     page_size = 50
     # The board looks for words in ad texts, so the ads worth opening are known.
     searches = False
+    # A list or a search holds the whole text of its ads, so none is opened.
+    whole = False
 
     def __init__(self, http: HttpGateway) -> None:
         self._http = http

@@ -182,7 +182,7 @@ async def test_companies_search_by_ticker_merges_share_classes(settings) -> None
     assert isinstance(org, Organization)
     assert org.identifiers == {"cik": "0001652044", "ticker": "GOOGL"}
     assert result.source_urls == ["https://www.sec.gov/files/company_tickers.json"]
-    assert requests[0].headers["from"] == "test@example.com"
+    assert requests[0].headers["user-agent"].endswith(" test@example.com")
 
 
 async def test_companies_search_ranks_name_matches_and_pages(settings) -> None:

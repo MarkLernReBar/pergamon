@@ -19,6 +19,7 @@ from pergamon.errors import UpstreamError
 from pergamon.http import HttpGateway, ensure_success
 from pergamon.primitive_utils import primitive_id
 from pergamon.primitives import Organization, Primitive
+from pergamon.providers.access_agreements import AccessAgreementList, AccessAgreements
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.state_option import State
 
@@ -177,10 +178,11 @@ class CMSHospitalsAdapter(SourceAdapter):
 
     def __init__(self, http: HttpGateway) -> None:
         self._http = http
+        self._agreements = AccessAgreementList(http)
         super().__init__()
 
     def primitive_capabilities(self) -> set[str]:
-        return {"hospitals.search"}
+        return {"hospitals.search", "access_agreements.search"}
 
     def describe(self) -> ProviderDescriptor:
         return ProviderDescriptor(
@@ -189,7 +191,9 @@ class CMSHospitalsAdapter(SourceAdapter):
             description=(
                 "US hospital facilities from Medicare cost reports with name, address, CMS "
                 "Certification Number and the beds the hospital reported at the end of its "
-                "cost reporting period. Choose an annual release and check its dates."
+                "cost reporting period. Choose an annual release and check its dates. Also the "
+                "Justice Department's agreements with hospitals and clinics over access for "
+                "patients, such as interpreters."
             ),
             homepage=_LANDING,
             license="U.S. Government public data; data.cms.gov terms apply",
@@ -203,6 +207,15 @@ class CMSHospitalsAdapter(SourceAdapter):
                     ),
                     input_model=HospitalSearch,
                 ),
+                CapabilityDescriptor(
+                    id="access_agreements.search",
+                    summary=(
+                        "Did this hospital or clinic settle with the Justice Department over sign "
+                        "language interpreters, HIV or access for disabled patients? Agreements "
+                        "from 2011 to 2022, with terms and amounts."
+                    ),
+                    input_model=AccessAgreements,
+                ),
             ),
         )
 
@@ -214,6 +227,8 @@ class CMSHospitalsAdapter(SourceAdapter):
                 return await self._search(options)
             except ValueError as exc:
                 raise UpstreamError("Invalid CMS hospital cost report response") from exc
+        if isinstance(options, AccessAgreements):
+            return await self._agreements.search(options)
         raise UpstreamError(f"Unsupported CMS hospital request: {capability_id}")
 
     async def _search(self, options: HospitalSearch) -> AdapterResult:

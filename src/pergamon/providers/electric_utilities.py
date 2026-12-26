@@ -21,6 +21,7 @@ from typing import Any, Literal, NamedTuple, cast
 from pydantic import BaseModel, Field, JsonValue, model_validator
 
 from pergamon.banks import US_STATES
+from pergamon.company_names import WantedName
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import UpstreamError
@@ -316,11 +317,11 @@ def _within(value: float | None, low: float | None, high: float | None) -> bool:
 
 
 def _chosen(utilities: Sequence[_Utility], options: UtilitySearch) -> list[_Utility]:
-    name, county = _plain(options.name or ""), _county(options.county or "")
+    wanted, county = WantedName(options.name or ""), _county(options.county or "")
     found = []
     for utility in utilities:
         if (
-            name not in _plain(utility.name)
+            wanted.rank(utility.name) is None
             or options.ownership
             and utility.ownership != options.ownership
             or options.state

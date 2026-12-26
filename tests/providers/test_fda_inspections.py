@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from contextlib import asynccontextmanager
 
 import httpx
@@ -199,7 +200,9 @@ async def test_text_of_the_user_cannot_become_an_expression(settings, monkeypatc
         "inspections.search",
         {"firm": "x') or 1=1 *", "city": "O'Fallon"},
     )
-    assert engine.selected["Legal Name"].endswith("'* 1*')")
+    # Only letters, digits and spaces reach the patterns.
+    patterns = re.findall(r"'\* ([^']*)\*'", engine.selected["Legal Name"])
+    assert patterns and all(re.fullmatch("[A-Z0-9 ]+", one) for one in patterns)
     assert "1=1" not in engine.selected["Legal Name"]
     assert engine.selected["City Name"].endswith("='OFALLON'")
 
@@ -315,3 +318,16 @@ def test_a_channel_stays_on_its_host() -> None:
 def test_a_filter_of_signs_alone_is_refused(options) -> None:
     with pytest.raises(ValidationError):
         fda.CitationSearch(**options)
+
+
+async def test_a_firm_is_asked_for_in_each_spelling(settings, monkeypatch) -> None:
+    engine = Engine([SITE], total=1)
+    result = await call_adapter(
+        reader(settings, monkeypatch, engine), "sites.search", {"firm": "Acme Bros. Mfg, Inc."}
+    )
+    asked = engine.selected["Legal Name"]
+    assert all(f"'* {word}" in asked for word in ("BROS", "BROTHERS", "MFG", "MANUFACTURING"))
+    # A legal ending is no condition of its own.
+    assert "and WildMatch" in asked and "'* INC" not in asked
+    assert "name_match" in result.data["sites"][0]
+    assert "candidate" in result.data["note"]

@@ -300,6 +300,103 @@ async def test_search_by_type_ranks_by_locations(ask: Callable[..., Any]) -> Non
     assert data["total"] == 0 and "No covered brand fits pizza" in data["note"]
 
 
+def _wide_source() -> Source:
+    """Chains of several kinds, two of them without a published kind."""
+    kinds = {
+        "Q1": ("Book Box", "amenity/public_bookcase", 9000),
+        "Q2": ("Plug Net", "amenity/charging_station", 8000),
+        "Q3": ("Mega Club", "shop/wholesale", 700),
+        "Q4": ("Shoe Hall", "shop/shoes", 600),
+        "Q5": ("Burger Hut", "amenity/fast_food", 500),
+        "Q6": ("Trattoria Uno", "amenity/restaurant", 400),
+        "Q7": ("Make of Car", "shop/car", 350),
+        "Q8": ("Cut and Go", "shop/hairdresser", 340),
+        "Q9": ("Pill Corner", "amenity/pharmacy", 330),
+        "Q10": ("Coin Teller", "", 320),
+        "Q11": ("The Hat Store", "", 310),
+        "Q12": ("Sleep Inn Example", "tourism/hotel", 305),
+    }
+    nsi: dict[str, Any] = {
+        f"brands/{kind}": {"items": [_label(name, code)]}
+        for code, (name, kind, _) in kinds.items()
+        if kind
+    }
+    nsi["brands/amenity/fast_food"]["items"].append(_label("Mega Club", "Q3"))
+    rows = [
+        _count(
+            code,
+            name,
+            {"US": {f"c{code}": size}},
+            nsi_brand=name,
+            q_description="American operator of bitcoin machines" if code == "Q10" else None,
+        )
+        for code, (name, _, size) in kinds.items()
+    ]
+    return Source(
+        {
+            "nsi.json": httpx.Response(200, json={"nsi": nsi}),
+            "_insights.json": httpx.Response(200, json={"data": rows}),
+            "_results.json": httpx.Response(200, json={"results": []}),
+        }
+    )
+
+
+@pytest.mark.parametrize(
+    ("options", "brands"),
+    [
+        ({"category": "retail"}, ["Mega Club", "Shoe Hall", "Pill Corner", "The Hat Store"]),
+        ({"category": "Restaurants"}, ["Burger Hut", "Trattoria Uno"]),
+        (
+            {"category": "retail and restaurant chains", "min_locations": 400},
+            ["Mega Club", "Shoe Hall", "Burger Hut", "Trattoria Uno"],
+        ),
+        (
+            {"category": "hotel and restaurant"},
+            ["Burger Hut", "Trattoria Uno", "Sleep Inn Example"],
+        ),
+        (
+            {"category": "chains", "min_locations": 340},
+            [
+                "Mega Club",
+                "Shoe Hall",
+                "Burger Hut",
+                "Trattoria Uno",
+                "Make of Car",
+                "Cut and Go",
+            ],
+        ),
+        ({"min_locations": 600}, ["Mega Club", "Shoe Hall"]),
+        ({"min_locations": 8000, "include_equipment": True}, ["Book Box", "Plug Net"]),
+        ({"category": "charging station"}, ["Plug Net"]),
+        ({"query": "book box"}, ["Book Box"]),
+        ({"category": "fast food"}, ["Mega Club", "Burger Hut"]),
+    ],
+)
+async def test_wide_types_leave_out_equipment(
+    ask: Callable[..., Any], options: dict[str, Any], brands: list[str]
+) -> None:
+    data, _ = await ask(SEARCH, _wide_source(), **options)
+    assert [row["brand"] for row in data["brands"]] == brands
+
+
+async def test_long_list_has_short_rows(ask: Callable[..., Any]) -> None:
+    data, result = await ask(SEARCH, _wide_source(), limit=1000, category="chain")
+    assert (data["count"], result.page.next_cursor) == (9, None)
+    assert data["brands"][0] == {
+        "brand": "Mega Club",
+        "wikidata_id": "Q3",
+        "categories": ["wholesale", "fast food"],
+        "kinds": ["amenity/fast_food", "shop/wholesale"],
+        "locations": 700,
+        "country": "US",
+        "crawl_dates": ["2026-12-19"],
+        "has_warnings": False,
+    }
+    assert "Left out 3 brands of equipment at other places, such as Book Box" in data["note"]
+    assert "1 of these have no published kind" in data["note"]
+    assert "Rows are short" in data["note"]
+
+
 async def test_search_pages_sizes_and_countries(ask: Callable[..., Any]) -> None:
     data, result = await ask(SEARCH, limit=2)
     assert [b["brand"] for b in data["brands"]] == ["Pump King", "Taco Barn"]
@@ -849,7 +946,7 @@ async def test_publisher_errors_are_raised(ask: Callable[..., Any], ending: str)
         (WHERE, {"brand": "x", "limit": 501}),
         (WHERE, {"brand": "x", "url": "https://a.example"}),
         (SEARCH, {"min_locations": 5, "max_locations": 4}),
-        (SEARCH, {"limit": 101}),
+        (SEARCH, {"limit": 1001}),
         (COUNTS, {"brand": "x", "group_by": "country", "state": "TX"}),
         (COUNTS, {"brand": "x", "limit": 501}),
         (CHANGES, {"brand": "x", "since": "2025-01-01"}),

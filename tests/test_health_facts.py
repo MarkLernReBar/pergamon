@@ -23,6 +23,10 @@ from pergamon.sales_facts import fact_routes, matching_gaps
         ("California school districts by English learners", "us-schools:districts.search"),
         ("How many beds does this hospital have?", "cms-hospitals:hospitals.search"),
         ("What does Medicare pay this practice?", "cms-provider-metrics:practices.search"),
+        (
+            "Was this hospital fined over sign language interpreters?",
+            "cms-hospitals:access_agreements.search",
+        ),
     ],
 )
 def test_the_right_source_comes_first(question: str, route: str) -> None:
@@ -35,7 +39,6 @@ def test_the_right_source_comes_first(question: str, route: str) -> None:
     [
         ("Which hospitals are these surgeons affiliated with?", "hospital_affiliations"),
         ("cardiologists who see patients at a hospital in Dallas", "hospital_affiliations"),
-        ("Was this hospital fined over sign language interpreters?", "civil_rights_actions"),
     ],
 )
 def test_a_missing_source_is_named(question: str, gap: str) -> None:

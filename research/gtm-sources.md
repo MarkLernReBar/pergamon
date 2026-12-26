@@ -28,7 +28,6 @@ These facts are listed as not covered in `src/pergamon/data/sales_facts.json`.
 | Revenue of most private companies | SEC Regulation Crowdfunding filings; Sweden company data and annual reports; Franchise disclosure documents; Romania, Latvia, Lithuania and Slovakia registers |
 | Private lease dates and vacancy | None in this list |
 | A full list of the companies that use one product | None in this list |
-| Open jobs by trade and place across employers | None in this list |
 | Customers, pools or accounts a company serves | None in this list |
 | Vendors and suppliers of a private company or hospital | None in this list |
 | Asbestos and demolition notices in most states | None in this list |
@@ -41,15 +40,13 @@ These facts are listed as not covered in `src/pergamon/data/sales_facts.json`.
 | Core banking system of a bank or credit union | None in this list |
 | Rental registrations in most cities | None in this list |
 | Hospitals where a doctor works or has privileges | None in this list |
-| Civil rights actions against a hospital or clinic, such as over interpreters | None in this list |
 | USDA meat, poultry and egg plants and their inspections | USDA meat, poultry and egg plants |
 | Licensed asbestos contractors in most states | None in this list |
 | Open bids of cities, counties and states | US state and city bid sites |
 | All foundation grants to one group, across every giver | None in this list |
 | Pilot schools and repair stations with an FAA certificate | None in this list |
 | Whether a private equity firm owns a company | None in this list |
-| Stores by refrigeration system | None in this list |
-| Hotels that are planned or under construction | None in this list |
+| Warehouses and stores by refrigeration system, such as ammonia | None in this list |
 
 ## Build first (7)
 

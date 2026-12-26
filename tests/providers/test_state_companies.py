@@ -612,6 +612,9 @@ def portal(monkeypatch: pytest.MonkeyPatch) -> Portal:
 
 
 async def ask(handler: Any, capability: str, **options: Any) -> Any:
+    if capability != GET:
+        # Texas and Iowa have tests of their own in test_state_company_files.
+        options.setdefault("state", ["NY", "OR", "CO"])
     settings = Settings(
         _env_file=None,
         min_host_interval_seconds=0,
@@ -1527,7 +1530,7 @@ async def test_portal_errors(monkeypatch):
     ("capability", "options"),
     [
         (SEARCH, {"name": "!!"}),
-        (SEARCH, {"state": "TX"}),
+        (SEARCH, {"state": "NV"}),
         (SEARCH, {"state": []}),
         (SEARCH, {"city": "97205"}),
         (SEARCH, {"county": "123"}),

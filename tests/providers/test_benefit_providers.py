@@ -470,7 +470,14 @@ def test_long_lists_are_cut_and_say_so(ask: Ask) -> None:
 
 
 @pytest.mark.parametrize(
-    "typed", ["acme builders", "ACME Builders Incorporated", "Acme-Builder's Co.", "AcmeBuilders"]
+    "typed",
+    [
+        "acme builders",
+        "ACME Builders Incorporated",
+        "Acme-Builder's Co.",
+        "AcmeBuilders",
+        "Acme Bldrs",
+    ],
 )
 def test_an_employer_matches_however_it_is_spelled(ask: Ask, typed: str) -> None:
     data = ask(PLANS, employer=typed)

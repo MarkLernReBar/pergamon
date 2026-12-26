@@ -1,0 +1,6008 @@
+[
+  {
+    "id": "ga-alcohol-licenses",
+    "name": "Georgia active alcohol licenses",
+    "publisher": "Georgia Department of Revenue",
+    "homepage": "https://dor.georgia.gov/active-alcohol-licenses",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "GA"
+    ],
+    "industries": {
+      "722511": {
+        "words": [
+          "restaurants with an alcohol license",
+          "restaurants that serve alcohol"
+        ],
+        "where": {
+          "License Type": "Consumption on Premises"
+        }
+      },
+      "722410": {
+        "words": [
+          "bars",
+          "taverns",
+          "night clubs",
+          "bars and restaurants that serve alcohol"
+        ],
+        "where": {
+          "License Type": "Consumption on Premises"
+        }
+      },
+      "445320": {
+        "words": [
+          "liquor stores",
+          "package stores",
+          "stores that sell liquor"
+        ],
+        "where": {
+          "License Type": "Retail",
+          "Liquor": "True"
+        }
+      },
+      "445131": {
+        "words": [
+          "convenience and grocery stores that sell beer and wine",
+          "stores that sell beer and wine",
+          "convenience stores"
+        ],
+        "where": {
+          "License Type": "Retail",
+          "Liquor": "False"
+        }
+      },
+      "4248": {
+        "words": [
+          "beer and wine wholesalers",
+          "alcohol wholesalers",
+          "beer distributors",
+          "alcohol importers"
+        ],
+        "where": {
+          "License Type": [
+            "Wholesale",
+            "Importer"
+          ]
+        }
+      },
+      "425120": {
+        "words": [
+          "alcohol brokers",
+          "wine and spirits brokers"
+        ],
+        "where": {
+          "License Type": "Broker"
+        }
+      },
+      "312130": {
+        "words": [
+          "wineries",
+          "farm wineries",
+          "vineyards"
+        ],
+        "where": {
+          "License Type": [
+            "Farm Winery",
+            "Manufacturer/Producer/Winery"
+          ]
+        }
+      },
+      "312120": {
+        "words": [
+          "breweries",
+          "craft breweries",
+          "brew pubs"
+        ],
+        "where": {
+          "License Type": [
+            "Manufacturer/Producer/Brewery",
+            "Brewpub"
+          ]
+        }
+      },
+      "312140": {
+        "words": [
+          "distilleries",
+          "craft distilleries"
+        ],
+        "where": {
+          "License Type": "Manufacturer/Producer-Distille*"
+        }
+      },
+      "721110": {
+        "words": [
+          "hotels with a liquor license",
+          "hotels with room service of alcohol"
+        ],
+        "where": {
+          "License Type": "Hotel In-Room Service"
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://dor.georgia.gov/active-alcohol-licenses",
+    "newest_file": {
+      "link": "/alcohol-accounts-active-([a-z]+-\\d{4})xlsx?/download",
+      "date": "%B-%Y"
+    },
+    "max_megabytes": 30,
+    "key_column": [
+      "License Number",
+      "Legal Name"
+    ],
+    "name_column": "Legal Name",
+    "columns": {
+      "address.street": "Street",
+      "address.city": {
+        "source": [
+          "City"
+        ],
+        "case": "title"
+      },
+      "address.region": "State",
+      "address.postal_code": {
+        "source": [
+          "ZIP"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "county": {
+        "source": [
+          "Local License Location"
+        ],
+        "case": "title",
+        "pattern": "(?i)^(.*) county$"
+      },
+      "license.number": "License Number",
+      "license.type": "License Type",
+      "license.status": "Account Status",
+      "facts.licensing_city_or_county": {
+        "source": [
+          "Local License Location"
+        ],
+        "case": "title"
+      },
+      "facts.sells_liquor": {
+        "source": [
+          "Liquor"
+        ],
+        "values": {
+          "True": "yes",
+          "False": "no"
+        }
+      }
+    },
+    "active": [
+      {
+        "column": "Account Status",
+        "op": "eq",
+        "value": "Active"
+      },
+      {
+        "column": "State",
+        "op": "eq",
+        "value": "GEORGIA"
+      }
+    ],
+    "not_words": {
+      "License Type": [
+        "Special*"
+      ]
+    },
+    "company_words": {
+      "Legal Name": [
+        "* LLC *",
+        "* LLC$",
+        "* LLC,*",
+        "LLC *",
+        "* LLC.*",
+        "* L.L.C *",
+        "* L.L.C$",
+        "* L.L.C,*",
+        "L.L.C *",
+        "* L.L.C.*",
+        "* L L C *",
+        "* L L C$",
+        "* L L C,*",
+        "L L C *",
+        "* L L C.*",
+        "* INC *",
+        "* INC$",
+        "* INC,*",
+        "INC *",
+        "* INC.*",
+        "* INCORPORATED *",
+        "* INCORPORATED$",
+        "* INCORPORATED,*",
+        "INCORPORATED *",
+        "* INCORPORATED.*",
+        "* CORP *",
+        "* CORP$",
+        "* CORP,*",
+        "CORP *",
+        "* CORP.*",
+        "* CORPORATION *",
+        "* CORPORATION$",
+        "* CORPORATION,*",
+        "CORPORATION *",
+        "* CORPORATION.*",
+        "* COMPANY *",
+        "* COMPANY$",
+        "* COMPANY,*",
+        "COMPANY *",
+        "* COMPANY.*",
+        "* COMPANIES *",
+        "* COMPANIES$",
+        "* COMPANIES,*",
+        "COMPANIES *",
+        "* COMPANIES.*",
+        "* CO *",
+        "* CO$",
+        "* CO,*",
+        "CO *",
+        "* CO.*",
+        "* LTD *",
+        "* LTD$",
+        "* LTD,*",
+        "LTD *",
+        "* LTD.*",
+        "* LIMITED *",
+        "* LIMITED$",
+        "* LIMITED,*",
+        "LIMITED *",
+        "* LIMITED.*",
+        "* LP *",
+        "* LP$",
+        "* LP,*",
+        "LP *",
+        "* LP.*",
+        "* L.P *",
+        "* L.P$",
+        "* L.P,*",
+        "L.P *",
+        "* L.P.*",
+        "* LLP *",
+        "* LLP$",
+        "* LLP,*",
+        "LLP *",
+        "* LLP.*",
+        "* LLLP *",
+        "* LLLP$",
+        "* LLLP,*",
+        "LLLP *",
+        "* LLLP.*",
+        "* LC *",
+        "* LC$",
+        "* LC,*",
+        "LC *",
+        "* LC.*",
+        "* PLLC *",
+        "* PLLC$",
+        "* PLLC,*",
+        "PLLC *",
+        "* PLLC.*",
+        "* PC *",
+        "* PC$",
+        "* PC,*",
+        "PC *",
+        "* PC.*",
+        "* P.C *",
+        "* P.C$",
+        "* P.C,*",
+        "P.C *",
+        "* P.C.*",
+        "* PSC *",
+        "* PSC$",
+        "* PSC,*",
+        "PSC *",
+        "* PSC.*",
+        "* P.S.C *",
+        "* P.S.C$",
+        "* P.S.C,*",
+        "P.S.C *",
+        "* P.S.C.*",
+        "* PARTNERSHIP *",
+        "* PARTNERSHIP$",
+        "* PARTNERSHIP,*",
+        "PARTNERSHIP *",
+        "* PARTNERSHIP.*",
+        "* PARTNERS *",
+        "* PARTNERS$",
+        "* PARTNERS,*",
+        "PARTNERS *",
+        "* PARTNERS.*",
+        "* PLC *",
+        "* PLC$",
+        "* PLC,*",
+        "PLC *",
+        "* PLC.*",
+        "* GROUP *",
+        "* GROUP$",
+        "* GROUP,*",
+        "GROUP *",
+        "* GROUP.*",
+        "* HOLDINGS *",
+        "* HOLDINGS$",
+        "* HOLDINGS,*",
+        "HOLDINGS *",
+        "* HOLDINGS.*",
+        "* ENTERPRISE *",
+        "* ENTERPRISE$",
+        "* ENTERPRISE,*",
+        "ENTERPRISE *",
+        "* ENTERPRISE.*",
+        "* ENTERPRISES *",
+        "* ENTERPRISES$",
+        "* ENTERPRISES,*",
+        "ENTERPRISES *",
+        "* ENTERPRISES.*",
+        "* VENTURES *",
+        "* VENTURES$",
+        "* VENTURES,*",
+        "VENTURES *",
+        "* VENTURES.*",
+        "* INVESTMENT *",
+        "* INVESTMENT$",
+        "* INVESTMENT,*",
+        "INVESTMENT *",
+        "* INVESTMENT.*",
+        "* INVESTMENTS *",
+        "* INVESTMENTS$",
+        "* INVESTMENTS,*",
+        "INVESTMENTS *",
+        "* INVESTMENTS.*",
+        "* ASSOCIATION *",
+        "* ASSOCIATION$",
+        "* ASSOCIATION,*",
+        "ASSOCIATION *",
+        "* ASSOCIATION.*",
+        "* ASSOCIATES *",
+        "* ASSOCIATES$",
+        "* ASSOCIATES,*",
+        "ASSOCIATES *",
+        "* ASSOCIATES.*",
+        "* FOUNDATION *",
+        "* FOUNDATION$",
+        "* FOUNDATION,*",
+        "FOUNDATION *",
+        "* FOUNDATION.*",
+        "* SOCIETY *",
+        "* SOCIETY$",
+        "* SOCIETY,*",
+        "SOCIETY *",
+        "* SOCIETY.*",
+        "* CLUB *",
+        "* CLUB$",
+        "* CLUB,*",
+        "CLUB *",
+        "* CLUB.*",
+        "* UNIVERSITY *",
+        "* UNIVERSITY$",
+        "* UNIVERSITY,*",
+        "UNIVERSITY *",
+        "* UNIVERSITY.*",
+        "* COLLEGE *",
+        "* COLLEGE$",
+        "* COLLEGE,*",
+        "COLLEGE *",
+        "* COLLEGE.*",
+        "* COUNTY *",
+        "* COUNTY$",
+        "* COUNTY,*",
+        "COUNTY *",
+        "* COUNTY.*",
+        "* CITY *",
+        "* CITY$",
+        "* CITY,*",
+        "CITY *",
+        "* CITY.*",
+        "* AUTHORITY *",
+        "* AUTHORITY$",
+        "* AUTHORITY,*",
+        "AUTHORITY *",
+        "* AUTHORITY.*",
+        "* CENTER *",
+        "* CENTER$",
+        "* CENTER,*",
+        "CENTER *",
+        "* CENTER.*",
+        "* CENTERS *",
+        "* CENTERS$",
+        "* CENTERS,*",
+        "CENTERS *",
+        "* CENTERS.*",
+        "* COOPERATIVE *",
+        "* COOPERATIVE$",
+        "* COOPERATIVE,*",
+        "COOPERATIVE *",
+        "* COOPERATIVE.*",
+        "* RESTAURANT *",
+        "* RESTAURANT$",
+        "* RESTAURANT,*",
+        "RESTAURANT *",
+        "* RESTAURANT.*",
+        "* RESTAURANTS *",
+        "* RESTAURANTS$",
+        "* RESTAURANTS,*",
+        "RESTAURANTS *",
+        "* RESTAURANTS.*",
+        "* BAR *",
+        "* BAR$",
+        "* BAR,*",
+        "BAR *",
+        "* BAR.*",
+        "* GRILL *",
+        "* GRILL$",
+        "* GRILL,*",
+        "GRILL *",
+        "* GRILL.*",
+        "* GRILLE *",
+        "* GRILLE$",
+        "* GRILLE,*",
+        "GRILLE *",
+        "* GRILLE.*",
+        "* MEXICAN *",
+        "* MEXICAN$",
+        "* MEXICAN,*",
+        "MEXICAN *",
+        "* MEXICAN.*",
+        "* MEXICANA *",
+        "* MEXICANA$",
+        "* MEXICANA,*",
+        "MEXICANA *",
+        "* MEXICANA.*",
+        "* PIZZA *",
+        "* PIZZA$",
+        "* PIZZA,*",
+        "PIZZA *",
+        "* PIZZA.*",
+        "* PIZZERIA *",
+        "* PIZZERIA$",
+        "* PIZZERIA,*",
+        "PIZZERIA *",
+        "* PIZZERIA.*",
+        "* MARKET *",
+        "* MARKET$",
+        "* MARKET,*",
+        "MARKET *",
+        "* MARKET.*",
+        "* WINE *",
+        "* WINE$",
+        "* WINE,*",
+        "WINE *",
+        "* WINE.*",
+        "* WINES *",
+        "* WINES$",
+        "* WINES,*",
+        "WINES *",
+        "* WINES.*",
+        "* HOSPITALITY *",
+        "* HOSPITALITY$",
+        "* HOSPITALITY,*",
+        "HOSPITALITY *",
+        "* HOSPITALITY.*",
+        "* HOUSE *",
+        "* HOUSE$",
+        "* HOUSE,*",
+        "HOUSE *",
+        "* HOUSE.*",
+        "* CUISINE *",
+        "* CUISINE$",
+        "* CUISINE,*",
+        "CUISINE *",
+        "* CUISINE.*",
+        "* LOUNGE *",
+        "* LOUNGE$",
+        "* LOUNGE,*",
+        "LOUNGE *",
+        "* LOUNGE.*",
+        "* FOOD *",
+        "* FOOD$",
+        "* FOOD,*",
+        "FOOD *",
+        "* FOOD.*",
+        "* FOODS *",
+        "* FOODS$",
+        "* FOODS,*",
+        "FOODS *",
+        "* FOODS.*",
+        "* PACKAGE *",
+        "* PACKAGE$",
+        "* PACKAGE,*",
+        "PACKAGE *",
+        "* PACKAGE.*",
+        "* CAFE *",
+        "* CAFE$",
+        "* CAFE,*",
+        "CAFE *",
+        "* CAFE.*",
+        "* VILLAGE *",
+        "* VILLAGE$",
+        "* VILLAGE,*",
+        "VILLAGE *",
+        "* VILLAGE.*",
+        "* BEVERAGE *",
+        "* BEVERAGE$",
+        "* BEVERAGE,*",
+        "BEVERAGE *",
+        "* BEVERAGE.*",
+        "* BEVERAGES *",
+        "* BEVERAGES$",
+        "* BEVERAGES,*",
+        "BEVERAGES *",
+        "* BEVERAGES.*",
+        "* SPIRITS *",
+        "* SPIRITS$",
+        "* SPIRITS,*",
+        "SPIRITS *",
+        "* SPIRITS.*",
+        "* STORE *",
+        "* STORE$",
+        "* STORE,*",
+        "STORE *",
+        "* STORE.*",
+        "* STORES *",
+        "* STORES$",
+        "* STORES,*",
+        "STORES *",
+        "* STORES.*",
+        "* SERVICES *",
+        "* SERVICES$",
+        "* SERVICES,*",
+        "SERVICES *",
+        "* SERVICES.*",
+        "* SERVICE *",
+        "* SERVICE$",
+        "* SERVICE,*",
+        "SERVICE *",
+        "* SERVICE.*",
+        "* KITCHEN *",
+        "* KITCHEN$",
+        "* KITCHEN,*",
+        "KITCHEN *",
+        "* KITCHEN.*",
+        "* TAQUERIA *",
+        "* TAQUERIA$",
+        "* TAQUERIA,*",
+        "TAQUERIA *",
+        "* TAQUERIA.*",
+        "* DEPARTMENT *",
+        "* DEPARTMENT$",
+        "* DEPARTMENT,*",
+        "DEPARTMENT *",
+        "* DEPARTMENT.*",
+        "* RESOURCES *",
+        "* RESOURCES$",
+        "* RESOURCES,*",
+        "RESOURCES *",
+        "* RESOURCES.*",
+        "* ENTERTAINMENT *",
+        "* ENTERTAINMENT$",
+        "* ENTERTAINMENT,*",
+        "ENTERTAINMENT *",
+        "* ENTERTAINMENT.*",
+        "* GARDEN *",
+        "* GARDEN$",
+        "* GARDEN,*",
+        "GARDEN *",
+        "* GARDEN.*",
+        "* MART *",
+        "* MART$",
+        "* MART,*",
+        "MART *",
+        "* MART.*",
+        "* BREWING *",
+        "* BREWING$",
+        "* BREWING,*",
+        "BREWING *",
+        "* BREWING.*",
+        "* BREWERY *",
+        "* BREWERY$",
+        "* BREWERY,*",
+        "BREWERY *",
+        "* BREWERY.*",
+        "* BURGER *",
+        "* BURGER$",
+        "* BURGER,*",
+        "BURGER *",
+        "* BURGER.*",
+        "* BURGERS *",
+        "* BURGERS$",
+        "* BURGERS,*",
+        "BURGERS *",
+        "* BURGERS.*",
+        "* MANAGEMENT *",
+        "* MANAGEMENT$",
+        "* MANAGEMENT,*",
+        "MANAGEMENT *",
+        "* MANAGEMENT.*",
+        "* PUB *",
+        "* PUB$",
+        "* PUB,*",
+        "PUB *",
+        "* PUB.*",
+        "* THAI *",
+        "* THAI$",
+        "* THAI,*",
+        "THAI *",
+        "* THAI.*",
+        "* CIGAR *",
+        "* CIGAR$",
+        "* CIGAR,*",
+        "CIGAR *",
+        "* CIGAR.*",
+        "* CIGARS *",
+        "* CIGARS$",
+        "* CIGARS,*",
+        "CIGARS *",
+        "* CIGARS.*",
+        "* CONCESSIONS *",
+        "* CONCESSIONS$",
+        "* CONCESSIONS,*",
+        "CONCESSIONS *",
+        "* CONCESSIONS.*",
+        "* SPORTS *",
+        "* SPORTS$",
+        "* SPORTS,*",
+        "SPORTS *",
+        "* SPORTS.*",
+        "* SHOP *",
+        "* SHOP$",
+        "* SHOP,*",
+        "SHOP *",
+        "* SHOP.*",
+        "* SOLUTIONS *",
+        "* SOLUTIONS$",
+        "* SOLUTIONS,*",
+        "SOLUTIONS *",
+        "* SOLUTIONS.*",
+        "* SUSHI *",
+        "* SUSHI$",
+        "* SUSHI,*",
+        "SUSHI *",
+        "* SUSHI.*",
+        "* BEER *",
+        "* BEER$",
+        "* BEER,*",
+        "BEER *",
+        "* BEER.*",
+        "* SPA *",
+        "* SPA$",
+        "* SPA,*",
+        "SPA *",
+        "* SPA.*",
+        "* VINEYARDS *",
+        "* VINEYARDS$",
+        "* VINEYARDS,*",
+        "VINEYARDS *",
+        "* VINEYARDS.*",
+        "* VINEYARD *",
+        "* VINEYARD$",
+        "* VINEYARD,*",
+        "VINEYARD *",
+        "* VINEYARD.*",
+        "* WINERY *",
+        "* WINERY$",
+        "* WINERY,*",
+        "WINERY *",
+        "* WINERY.*",
+        "* LIQUOR *",
+        "* LIQUOR$",
+        "* LIQUOR,*",
+        "LIQUOR *",
+        "* LIQUOR.*",
+        "* LIQUORS *",
+        "* LIQUORS$",
+        "* LIQUORS,*",
+        "LIQUORS *",
+        "* LIQUORS.*",
+        "* EATS *",
+        "* EATS$",
+        "* EATS,*",
+        "EATS *",
+        "* EATS.*",
+        "* GOLF *",
+        "* GOLF$",
+        "* GOLF,*",
+        "GOLF *",
+        "* GOLF.*",
+        "* COFFEE *",
+        "* COFFEE$",
+        "* COFFEE,*",
+        "COFFEE *",
+        "* COFFEE.*",
+        "* TAVERN *",
+        "* TAVERN$",
+        "* TAVERN,*",
+        "TAVERN *",
+        "* TAVERN.*",
+        "* RETAIL *",
+        "* RETAIL$",
+        "* RETAIL,*",
+        "RETAIL *",
+        "* RETAIL.*",
+        "* BAKERY *",
+        "* BAKERY$",
+        "* BAKERY,*",
+        "BAKERY *",
+        "* BAKERY.*",
+        "* PROPERTY *",
+        "* PROPERTY$",
+        "* PROPERTY,*",
+        "PROPERTY *",
+        "* PROPERTY.*",
+        "* PROPERTIES *",
+        "* PROPERTIES$",
+        "* PROPERTIES,*",
+        "PROPERTIES *",
+        "* PROPERTIES.*",
+        "* SQUARE *",
+        "* SQUARE$",
+        "* SQUARE,*",
+        "SQUARE *",
+        "* SQUARE.*",
+        "* PASTA *",
+        "* PASTA$",
+        "* PASTA,*",
+        "PASTA *",
+        "* PASTA.*",
+        "* BBQ *",
+        "* BBQ$",
+        "* BBQ,*",
+        "BBQ *",
+        "* BBQ.*",
+        "* STEAKHOUSE *",
+        "* STEAKHOUSE$",
+        "* STEAKHOUSE,*",
+        "STEAKHOUSE *",
+        "* STEAKHOUSE.*",
+        "* SEAFOOD *",
+        "* SEAFOOD$",
+        "* SEAFOOD,*",
+        "SEAFOOD *",
+        "* SEAFOOD.*",
+        "* BISTRO *",
+        "* BISTRO$",
+        "* BISTRO,*",
+        "BISTRO *",
+        "* BISTRO.*",
+        "* DINER *",
+        "* DINER$",
+        "* DINER,*",
+        "DINER *",
+        "* DINER.*",
+        "* HOTEL *",
+        "* HOTEL$",
+        "* HOTEL,*",
+        "HOTEL *",
+        "* HOTEL.*",
+        "* HOTELS *",
+        "* HOTELS$",
+        "* HOTELS,*",
+        "HOTELS *",
+        "* HOTELS.*",
+        "* INN *",
+        "* INN$",
+        "* INN,*",
+        "INN *",
+        "* INN.*",
+        "* RESORT *",
+        "* RESORT$",
+        "* RESORT,*",
+        "RESORT *",
+        "* RESORT.*",
+        "* THEATRE *",
+        "* THEATRE$",
+        "* THEATRE,*",
+        "THEATRE *",
+        "* THEATRE.*",
+        "* THEATER *",
+        "* THEATER$",
+        "* THEATER,*",
+        "THEATER *",
+        "* THEATER.*",
+        "* MUSEUM *",
+        "* MUSEUM$",
+        "* MUSEUM,*",
+        "MUSEUM *",
+        "* MUSEUM.*",
+        "* CHURCH *",
+        "* CHURCH$",
+        "* CHURCH,*",
+        "CHURCH *",
+        "* CHURCH.*",
+        "* SCHOOL *",
+        "* SCHOOL$",
+        "* SCHOOL,*",
+        "SCHOOL *",
+        "* SCHOOL.*",
+        "* GROCERY *",
+        "* GROCERY$",
+        "* GROCERY,*",
+        "GROCERY *",
+        "* GROCERY.*",
+        "* SUPERMARKET *",
+        "* SUPERMARKET$",
+        "* SUPERMARKET,*",
+        "SUPERMARKET *",
+        "* SUPERMARKET.*",
+        "* FARMS *",
+        "* FARMS$",
+        "* FARMS,*",
+        "FARMS *",
+        "* FARMS.*",
+        "* FARM *",
+        "* FARM$",
+        "* FARM,*",
+        "FARM *",
+        "* FARM.*",
+        "* CATERING *",
+        "* CATERING$",
+        "* CATERING,*",
+        "CATERING *",
+        "* CATERING.*",
+        "* EVENTS *",
+        "* EVENTS$",
+        "* EVENTS,*",
+        "EVENTS *",
+        "* EVENTS.*",
+        "* EVENT *",
+        "* EVENT$",
+        "* EVENT,*",
+        "EVENT *",
+        "* EVENT.*",
+        "* TAPROOM *",
+        "* TAPROOM$",
+        "* TAPROOM,*",
+        "TAPROOM *",
+        "* TAPROOM.*",
+        "* DISTILLERY *",
+        "* DISTILLERY$",
+        "* DISTILLERY,*",
+        "DISTILLERY *",
+        "* DISTILLERY.*",
+        "* DISTILLING *",
+        "* DISTILLING$",
+        "* DISTILLING,*",
+        "DISTILLING *",
+        "* DISTILLING.*",
+        "* DISTRIBUTING *",
+        "* DISTRIBUTING$",
+        "* DISTRIBUTING,*",
+        "DISTRIBUTING *",
+        "* DISTRIBUTING.*",
+        "* DISTRIBUTORS *",
+        "* DISTRIBUTORS$",
+        "* DISTRIBUTORS,*",
+        "DISTRIBUTORS *",
+        "* DISTRIBUTORS.*",
+        "* DISTRIBUTION *",
+        "* DISTRIBUTION$",
+        "* DISTRIBUTION,*",
+        "DISTRIBUTION *",
+        "* DISTRIBUTION.*",
+        "* WHOLESALE *",
+        "* WHOLESALE$",
+        "* WHOLESALE,*",
+        "WHOLESALE *",
+        "* WHOLESALE.*",
+        "* IMPORTS *",
+        "* IMPORTS$",
+        "* IMPORTS,*",
+        "IMPORTS *",
+        "* IMPORTS.*",
+        "* BOTTLE *",
+        "* BOTTLE$",
+        "* BOTTLE,*",
+        "BOTTLE *",
+        "* BOTTLE.*",
+        "* GAS *",
+        "* GAS$",
+        "* GAS,*",
+        "GAS *",
+        "* GAS.*",
+        "* OIL *",
+        "* OIL$",
+        "* OIL,*",
+        "OIL *",
+        "* OIL.*",
+        "* FUEL *",
+        "* FUEL$",
+        "* FUEL,*",
+        "FUEL *",
+        "* FUEL.*",
+        "* PETROLEUM *",
+        "* PETROLEUM$",
+        "* PETROLEUM,*",
+        "PETROLEUM *",
+        "* PETROLEUM.*",
+        "* QUICK *",
+        "* QUICK$",
+        "* QUICK,*",
+        "QUICK *",
+        "* QUICK.*",
+        "* CONVENIENCE *",
+        "* CONVENIENCE$",
+        "* CONVENIENCE,*",
+        "CONVENIENCE *",
+        "* CONVENIENCE.*",
+        "* DELI *",
+        "* DELI$",
+        "* DELI,*",
+        "DELI *",
+        "* DELI.*",
+        "* WINGS *",
+        "* WINGS$",
+        "* WINGS,*",
+        "WINGS *",
+        "* WINGS.*",
+        "* TACO *",
+        "* TACO$",
+        "* TACO,*",
+        "TACO *",
+        "* TACO.*",
+        "* TACOS *",
+        "* TACOS$",
+        "* TACOS,*",
+        "TACOS *",
+        "* TACOS.*",
+        "* CANTINA *",
+        "* CANTINA$",
+        "* CANTINA,*",
+        "CANTINA *",
+        "* CANTINA.*",
+        "* CELLAR *",
+        "* CELLAR$",
+        "* CELLAR,*",
+        "CELLAR *",
+        "* CELLAR.*",
+        "* CELLARS *",
+        "* CELLARS$",
+        "* CELLARS,*",
+        "CELLARS *",
+        "* CELLARS.*",
+        "* HOOKAH *",
+        "* HOOKAH$",
+        "* HOOKAH,*",
+        "HOOKAH *",
+        "* HOOKAH.*",
+        "* SMOKE *",
+        "* SMOKE$",
+        "* SMOKE,*",
+        "SMOKE *",
+        "* SMOKE.*",
+        "* VAPE *",
+        "* VAPE$",
+        "* VAPE,*",
+        "VAPE *",
+        "* VAPE.*",
+        "* VAPES *",
+        "* VAPES$",
+        "* VAPES,*",
+        "VAPES *",
+        "* VAPES.*",
+        "* VAPOR *",
+        "* VAPOR$",
+        "* VAPOR,*",
+        "VAPOR *",
+        "* VAPOR.*",
+        "* TOBACCO *",
+        "* TOBACCO$",
+        "* TOBACCO,*",
+        "TOBACCO *",
+        "* TOBACCO.*",
+        "* VENDING *",
+        "* VENDING$",
+        "* VENDING,*",
+        "VENDING *",
+        "* VENDING.*",
+        "* OUTLET *",
+        "* OUTLET$",
+        "* OUTLET,*",
+        "OUTLET *",
+        "* OUTLET.*",
+        "* STATION *",
+        "* STATION$",
+        "* STATION,*",
+        "STATION *",
+        "* STATION.*",
+        "* CORNER *",
+        "* CORNER$",
+        "* CORNER,*",
+        "CORNER *",
+        "* CORNER.*",
+        "* PHARMACY *",
+        "* PHARMACY$",
+        "* PHARMACY,*",
+        "PHARMACY *",
+        "* PHARMACY.*",
+        "* DISCOUNT *",
+        "* DISCOUNT$",
+        "* DISCOUNT,*",
+        "DISCOUNT *",
+        "* DISCOUNT.*",
+        "* TRADING *",
+        "* TRADING$",
+        "* TRADING,*",
+        "TRADING *",
+        "* TRADING.*",
+        "* AMERICAN *",
+        "* AMERICAN$",
+        "* AMERICAN,*",
+        "AMERICAN *",
+        "* AMERICAN.*",
+        "* USA *",
+        "* USA$",
+        "* USA,*",
+        "USA *",
+        "* USA.*",
+        "* MARINA *",
+        "* MARINA$",
+        "* MARINA,*",
+        "MARINA *",
+        "* MARINA.*",
+        "* COMMUNITY *",
+        "* COMMUNITY$",
+        "* COMMUNITY,*",
+        "COMMUNITY *",
+        "* COMMUNITY.*",
+        "* EXPRESS *",
+        "* EXPRESS$",
+        "* EXPRESS,*",
+        "EXPRESS *",
+        "* EXPRESS.*",
+        "*LLC*",
+        "* INC*",
+        "* THE *",
+        "THE *",
+        "*LODGE NO*",
+        "*GOLF*",
+        "*LEGION*",
+        "*VETERANS*",
+        "*MOOSE*",
+        "*CONCESSIONS*",
+        "*DEPARTMENT*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "The name is the legal name of the license holder, not the sign on the door. No phone, website or end date. Suppliers from other states, event licenses and holders with a private name are left out. Bars and restaurants hold the same license.",
+    "counted": 22013,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "ga-tobacco-licenses",
+    "name": "Georgia active tobacco and vapor licenses",
+    "publisher": "Georgia Department of Revenue",
+    "homepage": "https://dor.georgia.gov/active-tobacco-licenses",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "GA"
+    ],
+    "industries": {
+      "445131": {
+        "words": [
+          "convenience stores",
+          "stores that sell tobacco",
+          "gas stations and convenience stores"
+        ],
+        "where": {
+          "License Type": "Retail"
+        }
+      },
+      "459991": {
+        "words": [
+          "tobacco retailers",
+          "smoke shops",
+          "vape shops",
+          "cigar shops"
+        ],
+        "where": {
+          "License Type": "Retail",
+          "Legal Name": [
+            "*SMOKE*",
+            "*VAPE*",
+            "*VAPOR*",
+            "*TOBACCO*",
+            "*CIGAR*",
+            "*HOOKAH*"
+          ]
+        }
+      },
+      "424940": {
+        "words": [
+          "tobacco wholesalers",
+          "tobacco distributors",
+          "vape wholesalers"
+        ],
+        "where": {
+          "License Type": [
+            "Wholesale",
+            "Importer"
+          ]
+        }
+      },
+      "312230": {
+        "words": [
+          "tobacco manufacturers",
+          "cigar makers"
+        ],
+        "where": {
+          "License Type": "Manufacturer"
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://dor.georgia.gov/active-tobacco-licenses",
+    "newest_file": {
+      "link": "/tobacco-accounts?-active-([a-z]+-\\d{4})xlsx?/download",
+      "date": "%B-%Y"
+    },
+    "key_column": [
+      "License Number",
+      "Legal Name"
+    ],
+    "name_column": "Legal Name",
+    "columns": {
+      "address.street": "Street",
+      "address.city": {
+        "source": [
+          "City"
+        ],
+        "case": "title"
+      },
+      "address.region": "State",
+      "address.postal_code": {
+        "source": [
+          "ZIP"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "county": {
+        "source": [
+          "County"
+        ],
+        "case": "title"
+      },
+      "license.number": "License Number",
+      "license.type": "License Type",
+      "license.status": "Account Status",
+      "facts.sells_tobacco": {
+        "source": [
+          "Tobacco"
+        ],
+        "values": {
+          "True": "yes",
+          "False": "no"
+        }
+      },
+      "facts.sells_vapor": {
+        "source": [
+          "Vapor"
+        ],
+        "values": {
+          "True": "yes",
+          "False": "no"
+        }
+      }
+    },
+    "active": [
+      {
+        "column": "Account Status",
+        "op": "eq",
+        "value": "Active"
+      },
+      {
+        "column": "State",
+        "op": "eq",
+        "value": "GEORGIA"
+      }
+    ],
+    "not_words": {
+      "License Type": [
+        "Special*"
+      ]
+    },
+    "company_words": {
+      "Legal Name": [
+        "* LLC *",
+        "* LLC$",
+        "* LLC,*",
+        "LLC *",
+        "* LLC.*",
+        "* L.L.C *",
+        "* L.L.C$",
+        "* L.L.C,*",
+        "L.L.C *",
+        "* L.L.C.*",
+        "* L L C *",
+        "* L L C$",
+        "* L L C,*",
+        "L L C *",
+        "* L L C.*",
+        "* INC *",
+        "* INC$",
+        "* INC,*",
+        "INC *",
+        "* INC.*",
+        "* INCORPORATED *",
+        "* INCORPORATED$",
+        "* INCORPORATED,*",
+        "INCORPORATED *",
+        "* INCORPORATED.*",
+        "* CORP *",
+        "* CORP$",
+        "* CORP,*",
+        "CORP *",
+        "* CORP.*",
+        "* CORPORATION *",
+        "* CORPORATION$",
+        "* CORPORATION,*",
+        "CORPORATION *",
+        "* CORPORATION.*",
+        "* COMPANY *",
+        "* COMPANY$",
+        "* COMPANY,*",
+        "COMPANY *",
+        "* COMPANY.*",
+        "* COMPANIES *",
+        "* COMPANIES$",
+        "* COMPANIES,*",
+        "COMPANIES *",
+        "* COMPANIES.*",
+        "* CO *",
+        "* CO$",
+        "* CO,*",
+        "CO *",
+        "* CO.*",
+        "* LTD *",
+        "* LTD$",
+        "* LTD,*",
+        "LTD *",
+        "* LTD.*",
+        "* LIMITED *",
+        "* LIMITED$",
+        "* LIMITED,*",
+        "LIMITED *",
+        "* LIMITED.*",
+        "* LP *",
+        "* LP$",
+        "* LP,*",
+        "LP *",
+        "* LP.*",
+        "* L.P *",
+        "* L.P$",
+        "* L.P,*",
+        "L.P *",
+        "* L.P.*",
+        "* LLP *",
+        "* LLP$",
+        "* LLP,*",
+        "LLP *",
+        "* LLP.*",
+        "* LLLP *",
+        "* LLLP$",
+        "* LLLP,*",
+        "LLLP *",
+        "* LLLP.*",
+        "* LC *",
+        "* LC$",
+        "* LC,*",
+        "LC *",
+        "* LC.*",
+        "* PLLC *",
+        "* PLLC$",
+        "* PLLC,*",
+        "PLLC *",
+        "* PLLC.*",
+        "* PC *",
+        "* PC$",
+        "* PC,*",
+        "PC *",
+        "* PC.*",
+        "* P.C *",
+        "* P.C$",
+        "* P.C,*",
+        "P.C *",
+        "* P.C.*",
+        "* PSC *",
+        "* PSC$",
+        "* PSC,*",
+        "PSC *",
+        "* PSC.*",
+        "* P.S.C *",
+        "* P.S.C$",
+        "* P.S.C,*",
+        "P.S.C *",
+        "* P.S.C.*",
+        "* PARTNERSHIP *",
+        "* PARTNERSHIP$",
+        "* PARTNERSHIP,*",
+        "PARTNERSHIP *",
+        "* PARTNERSHIP.*",
+        "* PARTNERS *",
+        "* PARTNERS$",
+        "* PARTNERS,*",
+        "PARTNERS *",
+        "* PARTNERS.*",
+        "* PLC *",
+        "* PLC$",
+        "* PLC,*",
+        "PLC *",
+        "* PLC.*",
+        "* GROUP *",
+        "* GROUP$",
+        "* GROUP,*",
+        "GROUP *",
+        "* GROUP.*",
+        "* HOLDINGS *",
+        "* HOLDINGS$",
+        "* HOLDINGS,*",
+        "HOLDINGS *",
+        "* HOLDINGS.*",
+        "* ENTERPRISE *",
+        "* ENTERPRISE$",
+        "* ENTERPRISE,*",
+        "ENTERPRISE *",
+        "* ENTERPRISE.*",
+        "* ENTERPRISES *",
+        "* ENTERPRISES$",
+        "* ENTERPRISES,*",
+        "ENTERPRISES *",
+        "* ENTERPRISES.*",
+        "* VENTURES *",
+        "* VENTURES$",
+        "* VENTURES,*",
+        "VENTURES *",
+        "* VENTURES.*",
+        "* INVESTMENT *",
+        "* INVESTMENT$",
+        "* INVESTMENT,*",
+        "INVESTMENT *",
+        "* INVESTMENT.*",
+        "* INVESTMENTS *",
+        "* INVESTMENTS$",
+        "* INVESTMENTS,*",
+        "INVESTMENTS *",
+        "* INVESTMENTS.*",
+        "* ASSOCIATION *",
+        "* ASSOCIATION$",
+        "* ASSOCIATION,*",
+        "ASSOCIATION *",
+        "* ASSOCIATION.*",
+        "* ASSOCIATES *",
+        "* ASSOCIATES$",
+        "* ASSOCIATES,*",
+        "ASSOCIATES *",
+        "* ASSOCIATES.*",
+        "* FOUNDATION *",
+        "* FOUNDATION$",
+        "* FOUNDATION,*",
+        "FOUNDATION *",
+        "* FOUNDATION.*",
+        "* SOCIETY *",
+        "* SOCIETY$",
+        "* SOCIETY,*",
+        "SOCIETY *",
+        "* SOCIETY.*",
+        "* CLUB *",
+        "* CLUB$",
+        "* CLUB,*",
+        "CLUB *",
+        "* CLUB.*",
+        "* UNIVERSITY *",
+        "* UNIVERSITY$",
+        "* UNIVERSITY,*",
+        "UNIVERSITY *",
+        "* UNIVERSITY.*",
+        "* COLLEGE *",
+        "* COLLEGE$",
+        "* COLLEGE,*",
+        "COLLEGE *",
+        "* COLLEGE.*",
+        "* COUNTY *",
+        "* COUNTY$",
+        "* COUNTY,*",
+        "COUNTY *",
+        "* COUNTY.*",
+        "* CITY *",
+        "* CITY$",
+        "* CITY,*",
+        "CITY *",
+        "* CITY.*",
+        "* AUTHORITY *",
+        "* AUTHORITY$",
+        "* AUTHORITY,*",
+        "AUTHORITY *",
+        "* AUTHORITY.*",
+        "* CENTER *",
+        "* CENTER$",
+        "* CENTER,*",
+        "CENTER *",
+        "* CENTER.*",
+        "* CENTERS *",
+        "* CENTERS$",
+        "* CENTERS,*",
+        "CENTERS *",
+        "* CENTERS.*",
+        "* COOPERATIVE *",
+        "* COOPERATIVE$",
+        "* COOPERATIVE,*",
+        "COOPERATIVE *",
+        "* COOPERATIVE.*",
+        "* RESTAURANT *",
+        "* RESTAURANT$",
+        "* RESTAURANT,*",
+        "RESTAURANT *",
+        "* RESTAURANT.*",
+        "* RESTAURANTS *",
+        "* RESTAURANTS$",
+        "* RESTAURANTS,*",
+        "RESTAURANTS *",
+        "* RESTAURANTS.*",
+        "* BAR *",
+        "* BAR$",
+        "* BAR,*",
+        "BAR *",
+        "* BAR.*",
+        "* GRILL *",
+        "* GRILL$",
+        "* GRILL,*",
+        "GRILL *",
+        "* GRILL.*",
+        "* GRILLE *",
+        "* GRILLE$",
+        "* GRILLE,*",
+        "GRILLE *",
+        "* GRILLE.*",
+        "* MEXICAN *",
+        "* MEXICAN$",
+        "* MEXICAN,*",
+        "MEXICAN *",
+        "* MEXICAN.*",
+        "* MEXICANA *",
+        "* MEXICANA$",
+        "* MEXICANA,*",
+        "MEXICANA *",
+        "* MEXICANA.*",
+        "* PIZZA *",
+        "* PIZZA$",
+        "* PIZZA,*",
+        "PIZZA *",
+        "* PIZZA.*",
+        "* PIZZERIA *",
+        "* PIZZERIA$",
+        "* PIZZERIA,*",
+        "PIZZERIA *",
+        "* PIZZERIA.*",
+        "* MARKET *",
+        "* MARKET$",
+        "* MARKET,*",
+        "MARKET *",
+        "* MARKET.*",
+        "* WINE *",
+        "* WINE$",
+        "* WINE,*",
+        "WINE *",
+        "* WINE.*",
+        "* WINES *",
+        "* WINES$",
+        "* WINES,*",
+        "WINES *",
+        "* WINES.*",
+        "* HOSPITALITY *",
+        "* HOSPITALITY$",
+        "* HOSPITALITY,*",
+        "HOSPITALITY *",
+        "* HOSPITALITY.*",
+        "* HOUSE *",
+        "* HOUSE$",
+        "* HOUSE,*",
+        "HOUSE *",
+        "* HOUSE.*",
+        "* CUISINE *",
+        "* CUISINE$",
+        "* CUISINE,*",
+        "CUISINE *",
+        "* CUISINE.*",
+        "* LOUNGE *",
+        "* LOUNGE$",
+        "* LOUNGE,*",
+        "LOUNGE *",
+        "* LOUNGE.*",
+        "* FOOD *",
+        "* FOOD$",
+        "* FOOD,*",
+        "FOOD *",
+        "* FOOD.*",
+        "* FOODS *",
+        "* FOODS$",
+        "* FOODS,*",
+        "FOODS *",
+        "* FOODS.*",
+        "* PACKAGE *",
+        "* PACKAGE$",
+        "* PACKAGE,*",
+        "PACKAGE *",
+        "* PACKAGE.*",
+        "* CAFE *",
+        "* CAFE$",
+        "* CAFE,*",
+        "CAFE *",
+        "* CAFE.*",
+        "* VILLAGE *",
+        "* VILLAGE$",
+        "* VILLAGE,*",
+        "VILLAGE *",
+        "* VILLAGE.*",
+        "* BEVERAGE *",
+        "* BEVERAGE$",
+        "* BEVERAGE,*",
+        "BEVERAGE *",
+        "* BEVERAGE.*",
+        "* BEVERAGES *",
+        "* BEVERAGES$",
+        "* BEVERAGES,*",
+        "BEVERAGES *",
+        "* BEVERAGES.*",
+        "* SPIRITS *",
+        "* SPIRITS$",
+        "* SPIRITS,*",
+        "SPIRITS *",
+        "* SPIRITS.*",
+        "* STORE *",
+        "* STORE$",
+        "* STORE,*",
+        "STORE *",
+        "* STORE.*",
+        "* STORES *",
+        "* STORES$",
+        "* STORES,*",
+        "STORES *",
+        "* STORES.*",
+        "* SERVICES *",
+        "* SERVICES$",
+        "* SERVICES,*",
+        "SERVICES *",
+        "* SERVICES.*",
+        "* SERVICE *",
+        "* SERVICE$",
+        "* SERVICE,*",
+        "SERVICE *",
+        "* SERVICE.*",
+        "* KITCHEN *",
+        "* KITCHEN$",
+        "* KITCHEN,*",
+        "KITCHEN *",
+        "* KITCHEN.*",
+        "* TAQUERIA *",
+        "* TAQUERIA$",
+        "* TAQUERIA,*",
+        "TAQUERIA *",
+        "* TAQUERIA.*",
+        "* DEPARTMENT *",
+        "* DEPARTMENT$",
+        "* DEPARTMENT,*",
+        "DEPARTMENT *",
+        "* DEPARTMENT.*",
+        "* RESOURCES *",
+        "* RESOURCES$",
+        "* RESOURCES,*",
+        "RESOURCES *",
+        "* RESOURCES.*",
+        "* ENTERTAINMENT *",
+        "* ENTERTAINMENT$",
+        "* ENTERTAINMENT,*",
+        "ENTERTAINMENT *",
+        "* ENTERTAINMENT.*",
+        "* GARDEN *",
+        "* GARDEN$",
+        "* GARDEN,*",
+        "GARDEN *",
+        "* GARDEN.*",
+        "* MART *",
+        "* MART$",
+        "* MART,*",
+        "MART *",
+        "* MART.*",
+        "* BREWING *",
+        "* BREWING$",
+        "* BREWING,*",
+        "BREWING *",
+        "* BREWING.*",
+        "* BREWERY *",
+        "* BREWERY$",
+        "* BREWERY,*",
+        "BREWERY *",
+        "* BREWERY.*",
+        "* BURGER *",
+        "* BURGER$",
+        "* BURGER,*",
+        "BURGER *",
+        "* BURGER.*",
+        "* BURGERS *",
+        "* BURGERS$",
+        "* BURGERS,*",
+        "BURGERS *",
+        "* BURGERS.*",
+        "* MANAGEMENT *",
+        "* MANAGEMENT$",
+        "* MANAGEMENT,*",
+        "MANAGEMENT *",
+        "* MANAGEMENT.*",
+        "* PUB *",
+        "* PUB$",
+        "* PUB,*",
+        "PUB *",
+        "* PUB.*",
+        "* THAI *",
+        "* THAI$",
+        "* THAI,*",
+        "THAI *",
+        "* THAI.*",
+        "* CIGAR *",
+        "* CIGAR$",
+        "* CIGAR,*",
+        "CIGAR *",
+        "* CIGAR.*",
+        "* CIGARS *",
+        "* CIGARS$",
+        "* CIGARS,*",
+        "CIGARS *",
+        "* CIGARS.*",
+        "* CONCESSIONS *",
+        "* CONCESSIONS$",
+        "* CONCESSIONS,*",
+        "CONCESSIONS *",
+        "* CONCESSIONS.*",
+        "* SPORTS *",
+        "* SPORTS$",
+        "* SPORTS,*",
+        "SPORTS *",
+        "* SPORTS.*",
+        "* SHOP *",
+        "* SHOP$",
+        "* SHOP,*",
+        "SHOP *",
+        "* SHOP.*",
+        "* SOLUTIONS *",
+        "* SOLUTIONS$",
+        "* SOLUTIONS,*",
+        "SOLUTIONS *",
+        "* SOLUTIONS.*",
+        "* SUSHI *",
+        "* SUSHI$",
+        "* SUSHI,*",
+        "SUSHI *",
+        "* SUSHI.*",
+        "* BEER *",
+        "* BEER$",
+        "* BEER,*",
+        "BEER *",
+        "* BEER.*",
+        "* SPA *",
+        "* SPA$",
+        "* SPA,*",
+        "SPA *",
+        "* SPA.*",
+        "* VINEYARDS *",
+        "* VINEYARDS$",
+        "* VINEYARDS,*",
+        "VINEYARDS *",
+        "* VINEYARDS.*",
+        "* VINEYARD *",
+        "* VINEYARD$",
+        "* VINEYARD,*",
+        "VINEYARD *",
+        "* VINEYARD.*",
+        "* WINERY *",
+        "* WINERY$",
+        "* WINERY,*",
+        "WINERY *",
+        "* WINERY.*",
+        "* LIQUOR *",
+        "* LIQUOR$",
+        "* LIQUOR,*",
+        "LIQUOR *",
+        "* LIQUOR.*",
+        "* LIQUORS *",
+        "* LIQUORS$",
+        "* LIQUORS,*",
+        "LIQUORS *",
+        "* LIQUORS.*",
+        "* EATS *",
+        "* EATS$",
+        "* EATS,*",
+        "EATS *",
+        "* EATS.*",
+        "* GOLF *",
+        "* GOLF$",
+        "* GOLF,*",
+        "GOLF *",
+        "* GOLF.*",
+        "* COFFEE *",
+        "* COFFEE$",
+        "* COFFEE,*",
+        "COFFEE *",
+        "* COFFEE.*",
+        "* TAVERN *",
+        "* TAVERN$",
+        "* TAVERN,*",
+        "TAVERN *",
+        "* TAVERN.*",
+        "* RETAIL *",
+        "* RETAIL$",
+        "* RETAIL,*",
+        "RETAIL *",
+        "* RETAIL.*",
+        "* BAKERY *",
+        "* BAKERY$",
+        "* BAKERY,*",
+        "BAKERY *",
+        "* BAKERY.*",
+        "* PROPERTY *",
+        "* PROPERTY$",
+        "* PROPERTY,*",
+        "PROPERTY *",
+        "* PROPERTY.*",
+        "* PROPERTIES *",
+        "* PROPERTIES$",
+        "* PROPERTIES,*",
+        "PROPERTIES *",
+        "* PROPERTIES.*",
+        "* SQUARE *",
+        "* SQUARE$",
+        "* SQUARE,*",
+        "SQUARE *",
+        "* SQUARE.*",
+        "* PASTA *",
+        "* PASTA$",
+        "* PASTA,*",
+        "PASTA *",
+        "* PASTA.*",
+        "* BBQ *",
+        "* BBQ$",
+        "* BBQ,*",
+        "BBQ *",
+        "* BBQ.*",
+        "* STEAKHOUSE *",
+        "* STEAKHOUSE$",
+        "* STEAKHOUSE,*",
+        "STEAKHOUSE *",
+        "* STEAKHOUSE.*",
+        "* SEAFOOD *",
+        "* SEAFOOD$",
+        "* SEAFOOD,*",
+        "SEAFOOD *",
+        "* SEAFOOD.*",
+        "* BISTRO *",
+        "* BISTRO$",
+        "* BISTRO,*",
+        "BISTRO *",
+        "* BISTRO.*",
+        "* DINER *",
+        "* DINER$",
+        "* DINER,*",
+        "DINER *",
+        "* DINER.*",
+        "* HOTEL *",
+        "* HOTEL$",
+        "* HOTEL,*",
+        "HOTEL *",
+        "* HOTEL.*",
+        "* HOTELS *",
+        "* HOTELS$",
+        "* HOTELS,*",
+        "HOTELS *",
+        "* HOTELS.*",
+        "* INN *",
+        "* INN$",
+        "* INN,*",
+        "INN *",
+        "* INN.*",
+        "* RESORT *",
+        "* RESORT$",
+        "* RESORT,*",
+        "RESORT *",
+        "* RESORT.*",
+        "* THEATRE *",
+        "* THEATRE$",
+        "* THEATRE,*",
+        "THEATRE *",
+        "* THEATRE.*",
+        "* THEATER *",
+        "* THEATER$",
+        "* THEATER,*",
+        "THEATER *",
+        "* THEATER.*",
+        "* MUSEUM *",
+        "* MUSEUM$",
+        "* MUSEUM,*",
+        "MUSEUM *",
+        "* MUSEUM.*",
+        "* CHURCH *",
+        "* CHURCH$",
+        "* CHURCH,*",
+        "CHURCH *",
+        "* CHURCH.*",
+        "* SCHOOL *",
+        "* SCHOOL$",
+        "* SCHOOL,*",
+        "SCHOOL *",
+        "* SCHOOL.*",
+        "* GROCERY *",
+        "* GROCERY$",
+        "* GROCERY,*",
+        "GROCERY *",
+        "* GROCERY.*",
+        "* SUPERMARKET *",
+        "* SUPERMARKET$",
+        "* SUPERMARKET,*",
+        "SUPERMARKET *",
+        "* SUPERMARKET.*",
+        "* FARMS *",
+        "* FARMS$",
+        "* FARMS,*",
+        "FARMS *",
+        "* FARMS.*",
+        "* FARM *",
+        "* FARM$",
+        "* FARM,*",
+        "FARM *",
+        "* FARM.*",
+        "* CATERING *",
+        "* CATERING$",
+        "* CATERING,*",
+        "CATERING *",
+        "* CATERING.*",
+        "* EVENTS *",
+        "* EVENTS$",
+        "* EVENTS,*",
+        "EVENTS *",
+        "* EVENTS.*",
+        "* EVENT *",
+        "* EVENT$",
+        "* EVENT,*",
+        "EVENT *",
+        "* EVENT.*",
+        "* TAPROOM *",
+        "* TAPROOM$",
+        "* TAPROOM,*",
+        "TAPROOM *",
+        "* TAPROOM.*",
+        "* DISTILLERY *",
+        "* DISTILLERY$",
+        "* DISTILLERY,*",
+        "DISTILLERY *",
+        "* DISTILLERY.*",
+        "* DISTILLING *",
+        "* DISTILLING$",
+        "* DISTILLING,*",
+        "DISTILLING *",
+        "* DISTILLING.*",
+        "* DISTRIBUTING *",
+        "* DISTRIBUTING$",
+        "* DISTRIBUTING,*",
+        "DISTRIBUTING *",
+        "* DISTRIBUTING.*",
+        "* DISTRIBUTORS *",
+        "* DISTRIBUTORS$",
+        "* DISTRIBUTORS,*",
+        "DISTRIBUTORS *",
+        "* DISTRIBUTORS.*",
+        "* DISTRIBUTION *",
+        "* DISTRIBUTION$",
+        "* DISTRIBUTION,*",
+        "DISTRIBUTION *",
+        "* DISTRIBUTION.*",
+        "* WHOLESALE *",
+        "* WHOLESALE$",
+        "* WHOLESALE,*",
+        "WHOLESALE *",
+        "* WHOLESALE.*",
+        "* IMPORTS *",
+        "* IMPORTS$",
+        "* IMPORTS,*",
+        "IMPORTS *",
+        "* IMPORTS.*",
+        "* BOTTLE *",
+        "* BOTTLE$",
+        "* BOTTLE,*",
+        "BOTTLE *",
+        "* BOTTLE.*",
+        "* GAS *",
+        "* GAS$",
+        "* GAS,*",
+        "GAS *",
+        "* GAS.*",
+        "* OIL *",
+        "* OIL$",
+        "* OIL,*",
+        "OIL *",
+        "* OIL.*",
+        "* FUEL *",
+        "* FUEL$",
+        "* FUEL,*",
+        "FUEL *",
+        "* FUEL.*",
+        "* PETROLEUM *",
+        "* PETROLEUM$",
+        "* PETROLEUM,*",
+        "PETROLEUM *",
+        "* PETROLEUM.*",
+        "* QUICK *",
+        "* QUICK$",
+        "* QUICK,*",
+        "QUICK *",
+        "* QUICK.*",
+        "* CONVENIENCE *",
+        "* CONVENIENCE$",
+        "* CONVENIENCE,*",
+        "CONVENIENCE *",
+        "* CONVENIENCE.*",
+        "* DELI *",
+        "* DELI$",
+        "* DELI,*",
+        "DELI *",
+        "* DELI.*",
+        "* WINGS *",
+        "* WINGS$",
+        "* WINGS,*",
+        "WINGS *",
+        "* WINGS.*",
+        "* TACO *",
+        "* TACO$",
+        "* TACO,*",
+        "TACO *",
+        "* TACO.*",
+        "* TACOS *",
+        "* TACOS$",
+        "* TACOS,*",
+        "TACOS *",
+        "* TACOS.*",
+        "* CANTINA *",
+        "* CANTINA$",
+        "* CANTINA,*",
+        "CANTINA *",
+        "* CANTINA.*",
+        "* CELLAR *",
+        "* CELLAR$",
+        "* CELLAR,*",
+        "CELLAR *",
+        "* CELLAR.*",
+        "* CELLARS *",
+        "* CELLARS$",
+        "* CELLARS,*",
+        "CELLARS *",
+        "* CELLARS.*",
+        "* HOOKAH *",
+        "* HOOKAH$",
+        "* HOOKAH,*",
+        "HOOKAH *",
+        "* HOOKAH.*",
+        "* SMOKE *",
+        "* SMOKE$",
+        "* SMOKE,*",
+        "SMOKE *",
+        "* SMOKE.*",
+        "* VAPE *",
+        "* VAPE$",
+        "* VAPE,*",
+        "VAPE *",
+        "* VAPE.*",
+        "* VAPES *",
+        "* VAPES$",
+        "* VAPES,*",
+        "VAPES *",
+        "* VAPES.*",
+        "* VAPOR *",
+        "* VAPOR$",
+        "* VAPOR,*",
+        "VAPOR *",
+        "* VAPOR.*",
+        "* TOBACCO *",
+        "* TOBACCO$",
+        "* TOBACCO,*",
+        "TOBACCO *",
+        "* TOBACCO.*",
+        "* VENDING *",
+        "* VENDING$",
+        "* VENDING,*",
+        "VENDING *",
+        "* VENDING.*",
+        "* OUTLET *",
+        "* OUTLET$",
+        "* OUTLET,*",
+        "OUTLET *",
+        "* OUTLET.*",
+        "* STATION *",
+        "* STATION$",
+        "* STATION,*",
+        "STATION *",
+        "* STATION.*",
+        "* CORNER *",
+        "* CORNER$",
+        "* CORNER,*",
+        "CORNER *",
+        "* CORNER.*",
+        "* PHARMACY *",
+        "* PHARMACY$",
+        "* PHARMACY,*",
+        "PHARMACY *",
+        "* PHARMACY.*",
+        "* DISCOUNT *",
+        "* DISCOUNT$",
+        "* DISCOUNT,*",
+        "DISCOUNT *",
+        "* DISCOUNT.*",
+        "* TRADING *",
+        "* TRADING$",
+        "* TRADING,*",
+        "TRADING *",
+        "* TRADING.*",
+        "* AMERICAN *",
+        "* AMERICAN$",
+        "* AMERICAN,*",
+        "AMERICAN *",
+        "* AMERICAN.*",
+        "* USA *",
+        "* USA$",
+        "* USA,*",
+        "USA *",
+        "* USA.*",
+        "* MARINA *",
+        "* MARINA$",
+        "* MARINA,*",
+        "MARINA *",
+        "* MARINA.*",
+        "* COMMUNITY *",
+        "* COMMUNITY$",
+        "* COMMUNITY,*",
+        "COMMUNITY *",
+        "* COMMUNITY.*",
+        "* EXPRESS *",
+        "* EXPRESS$",
+        "* EXPRESS,*",
+        "EXPRESS *",
+        "* EXPRESS.*",
+        "*LLC*",
+        "* INC*",
+        "* THE *",
+        "THE *",
+        "*LODGE NO*",
+        "*GOLF*",
+        "*LEGION*",
+        "*VETERANS*",
+        "*MOOSE*",
+        "*CONCESSIONS*",
+        "*DEPARTMENT*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "Every store that sells tobacco, so most are gas stations, convenience stores and supermarkets. Smoke and vape shops are found by a word in the legal name, which misses many. No phone or website. Holders with a private name are left out.",
+    "counted": 14563,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "ne-liquor-licenses",
+    "name": "Nebraska active liquor licenses",
+    "publisher": "Nebraska Liquor Control Commission",
+    "homepage": "https://lcc.nebraska.gov/licensing-sdl/active-license-roster",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "NE"
+    ],
+    "industries": {
+      "722410": {
+        "words": [
+          "bars",
+          "taverns",
+          "bars and restaurants that serve alcohol"
+        ],
+        "where": {
+          "Class": [
+            "A",
+            "AB",
+            "C",
+            "I",
+            "IB",
+            "J"
+          ]
+        }
+      },
+      "722511": {
+        "words": [
+          "restaurants with a liquor license",
+          "restaurants that serve alcohol"
+        ],
+        "where": {
+          "Class": [
+            "A",
+            "AB",
+            "C",
+            "I",
+            "IB",
+            "J"
+          ]
+        }
+      },
+      "445320": {
+        "words": [
+          "liquor stores",
+          "stores that sell liquor",
+          "convenience stores that sell alcohol"
+        ],
+        "where": {
+          "Class": "D"
+        }
+      },
+      "445131": {
+        "words": [
+          "stores that sell beer",
+          "convenience stores"
+        ],
+        "where": {
+          "Class": [
+            "B",
+            "D"
+          ]
+        }
+      },
+      "722320": {
+        "words": [
+          "caterers with a liquor license",
+          "bars and restaurants that cater"
+        ],
+        "where": {
+          "Class": "K"
+        }
+      },
+      "312120": {
+        "words": [
+          "breweries",
+          "craft breweries",
+          "microbreweries"
+        ],
+        "where": {
+          "Class": "L"
+        }
+      },
+      "312130": {
+        "words": [
+          "wineries",
+          "farm wineries"
+        ],
+        "where": {
+          "Class": [
+            "Y",
+            "Y1"
+          ]
+        }
+      },
+      "312140": {
+        "words": [
+          "distilleries",
+          "craft distilleries"
+        ],
+        "where": {
+          "Class": "Z"
+        }
+      },
+      "4248": {
+        "words": [
+          "beer and wine wholesalers",
+          "alcohol wholesalers",
+          "beer distributors"
+        ],
+        "where": {
+          "Class": [
+            "W",
+            "X"
+          ]
+        }
+      },
+      "485510": {
+        "words": [
+          "party buses",
+          "party bus companies"
+        ],
+        "where": {
+          "Class": "U"
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://lcc.nebraska.gov/licensing-sdl/active-license-roster",
+    "newest_file": {
+      "link": "Active%20Roster%20(\\d{8})\\.xlsx$",
+      "date": "%m%d%Y"
+    },
+    "key_column": [
+      "Trade Name",
+      "Address"
+    ],
+    "name_column": "Trade Name",
+    "columns": {
+      "address.street": {
+        "source": [
+          "Address"
+        ],
+        "pattern": "^(.+?) ?_x000D_"
+      },
+      "address.region": {
+        "source": [
+          "Address"
+        ],
+        "pattern": ",? ([A-Z]{2}) +\\d{5}"
+      },
+      "address.postal_code": {
+        "source": [
+          "Address"
+        ],
+        "pattern": "[A-Z]{2} +(\\d{5}(?:-\\d{4})?)"
+      },
+      "address.city": "City",
+      "county": "County",
+      "phone": {
+        "source": [
+          "Phone Number"
+        ],
+        "pattern": "^((?!0000000000|9999999999)\\d{10})$"
+      },
+      "license.number": "License Number",
+      "license.type": {
+        "source": [
+          "Class"
+        ],
+        "values": {
+          "A": "Beer, on the premises",
+          "B": "Beer, to take away",
+          "AB": "Beer, on the premises and to take away",
+          "C": "Beer, wine and spirits, on the premises and to take away",
+          "D": "Beer, wine and spirits, to take away",
+          "I": "Beer, wine and spirits, on the premises",
+          "IB": "Beer, wine and spirits on the premises, beer to take away",
+          "J": "Beer and wine, on the premises",
+          "K": "Catering",
+          "L": "Craft brewery",
+          "Y": "Farm winery",
+          "Z": "Micro distillery",
+          "W": "Beer wholesaler",
+          "X": "Wine and spirits wholesaler",
+          "CS": "Cigar shop",
+          "S1": "Direct shipper",
+          "S1R": "Direct shipper, retailer",
+          "S": "Shipper of wine and spirits",
+          "T": "Shipper of beer"
+        }
+      },
+      "license.status": "License State",
+      "license.issued": "Monthly Issue Date",
+      "facts.license_end_month": {
+        "source": [
+          "Monthly Current Expiration Date"
+        ],
+        "pattern": "^(\\d{4}-\\d{2})"
+      }
+    },
+    "repeats": true,
+    "active": [
+      {
+        "column": "License State",
+        "op": "eq",
+        "value": "Active"
+      },
+      {
+        "column": "License Type Group",
+        "op": "ne",
+        "value": "Shipper"
+      }
+    ],
+    "not_words": {
+      "Class": [
+        "NONPROF",
+        "NONPRFTSDL",
+        "SDL*",
+        "P*",
+        "R"
+      ],
+      "Monthly Current Expiration Date": [
+        "2025-*",
+        "2026-0*"
+      ]
+    },
+    "company_words": {
+      "Trade Name": [
+        "* LLC *",
+        "* LLC$",
+        "* LLC,*",
+        "LLC *",
+        "* LLC.*",
+        "* L.L.C *",
+        "* L.L.C$",
+        "* L.L.C,*",
+        "L.L.C *",
+        "* L.L.C.*",
+        "* L L C *",
+        "* L L C$",
+        "* L L C,*",
+        "L L C *",
+        "* L L C.*",
+        "* INC *",
+        "* INC$",
+        "* INC,*",
+        "INC *",
+        "* INC.*",
+        "* INCORPORATED *",
+        "* INCORPORATED$",
+        "* INCORPORATED,*",
+        "INCORPORATED *",
+        "* INCORPORATED.*",
+        "* CORP *",
+        "* CORP$",
+        "* CORP,*",
+        "CORP *",
+        "* CORP.*",
+        "* CORPORATION *",
+        "* CORPORATION$",
+        "* CORPORATION,*",
+        "CORPORATION *",
+        "* CORPORATION.*",
+        "* COMPANY *",
+        "* COMPANY$",
+        "* COMPANY,*",
+        "COMPANY *",
+        "* COMPANY.*",
+        "* COMPANIES *",
+        "* COMPANIES$",
+        "* COMPANIES,*",
+        "COMPANIES *",
+        "* COMPANIES.*",
+        "* CO *",
+        "* CO$",
+        "* CO,*",
+        "CO *",
+        "* CO.*",
+        "* LTD *",
+        "* LTD$",
+        "* LTD,*",
+        "LTD *",
+        "* LTD.*",
+        "* LIMITED *",
+        "* LIMITED$",
+        "* LIMITED,*",
+        "LIMITED *",
+        "* LIMITED.*",
+        "* LP *",
+        "* LP$",
+        "* LP,*",
+        "LP *",
+        "* LP.*",
+        "* L.P *",
+        "* L.P$",
+        "* L.P,*",
+        "L.P *",
+        "* L.P.*",
+        "* LLP *",
+        "* LLP$",
+        "* LLP,*",
+        "LLP *",
+        "* LLP.*",
+        "* LLLP *",
+        "* LLLP$",
+        "* LLLP,*",
+        "LLLP *",
+        "* LLLP.*",
+        "* LC *",
+        "* LC$",
+        "* LC,*",
+        "LC *",
+        "* LC.*",
+        "* PLLC *",
+        "* PLLC$",
+        "* PLLC,*",
+        "PLLC *",
+        "* PLLC.*",
+        "* PC *",
+        "* PC$",
+        "* PC,*",
+        "PC *",
+        "* PC.*",
+        "* P.C *",
+        "* P.C$",
+        "* P.C,*",
+        "P.C *",
+        "* P.C.*",
+        "* PSC *",
+        "* PSC$",
+        "* PSC,*",
+        "PSC *",
+        "* PSC.*",
+        "* P.S.C *",
+        "* P.S.C$",
+        "* P.S.C,*",
+        "P.S.C *",
+        "* P.S.C.*",
+        "* PARTNERSHIP *",
+        "* PARTNERSHIP$",
+        "* PARTNERSHIP,*",
+        "PARTNERSHIP *",
+        "* PARTNERSHIP.*",
+        "* PARTNERS *",
+        "* PARTNERS$",
+        "* PARTNERS,*",
+        "PARTNERS *",
+        "* PARTNERS.*",
+        "* PLC *",
+        "* PLC$",
+        "* PLC,*",
+        "PLC *",
+        "* PLC.*",
+        "* GROUP *",
+        "* GROUP$",
+        "* GROUP,*",
+        "GROUP *",
+        "* GROUP.*",
+        "* HOLDINGS *",
+        "* HOLDINGS$",
+        "* HOLDINGS,*",
+        "HOLDINGS *",
+        "* HOLDINGS.*",
+        "* ENTERPRISE *",
+        "* ENTERPRISE$",
+        "* ENTERPRISE,*",
+        "ENTERPRISE *",
+        "* ENTERPRISE.*",
+        "* ENTERPRISES *",
+        "* ENTERPRISES$",
+        "* ENTERPRISES,*",
+        "ENTERPRISES *",
+        "* ENTERPRISES.*",
+        "* VENTURES *",
+        "* VENTURES$",
+        "* VENTURES,*",
+        "VENTURES *",
+        "* VENTURES.*",
+        "* INVESTMENT *",
+        "* INVESTMENT$",
+        "* INVESTMENT,*",
+        "INVESTMENT *",
+        "* INVESTMENT.*",
+        "* INVESTMENTS *",
+        "* INVESTMENTS$",
+        "* INVESTMENTS,*",
+        "INVESTMENTS *",
+        "* INVESTMENTS.*",
+        "* ASSOCIATION *",
+        "* ASSOCIATION$",
+        "* ASSOCIATION,*",
+        "ASSOCIATION *",
+        "* ASSOCIATION.*",
+        "* ASSOCIATES *",
+        "* ASSOCIATES$",
+        "* ASSOCIATES,*",
+        "ASSOCIATES *",
+        "* ASSOCIATES.*",
+        "* FOUNDATION *",
+        "* FOUNDATION$",
+        "* FOUNDATION,*",
+        "FOUNDATION *",
+        "* FOUNDATION.*",
+        "* SOCIETY *",
+        "* SOCIETY$",
+        "* SOCIETY,*",
+        "SOCIETY *",
+        "* SOCIETY.*",
+        "* CLUB *",
+        "* CLUB$",
+        "* CLUB,*",
+        "CLUB *",
+        "* CLUB.*",
+        "* UNIVERSITY *",
+        "* UNIVERSITY$",
+        "* UNIVERSITY,*",
+        "UNIVERSITY *",
+        "* UNIVERSITY.*",
+        "* COLLEGE *",
+        "* COLLEGE$",
+        "* COLLEGE,*",
+        "COLLEGE *",
+        "* COLLEGE.*",
+        "* COUNTY *",
+        "* COUNTY$",
+        "* COUNTY,*",
+        "COUNTY *",
+        "* COUNTY.*",
+        "* CITY *",
+        "* CITY$",
+        "* CITY,*",
+        "CITY *",
+        "* CITY.*",
+        "* AUTHORITY *",
+        "* AUTHORITY$",
+        "* AUTHORITY,*",
+        "AUTHORITY *",
+        "* AUTHORITY.*",
+        "* CENTER *",
+        "* CENTER$",
+        "* CENTER,*",
+        "CENTER *",
+        "* CENTER.*",
+        "* CENTERS *",
+        "* CENTERS$",
+        "* CENTERS,*",
+        "CENTERS *",
+        "* CENTERS.*",
+        "* COOPERATIVE *",
+        "* COOPERATIVE$",
+        "* COOPERATIVE,*",
+        "COOPERATIVE *",
+        "* COOPERATIVE.*",
+        "* RESTAURANT *",
+        "* RESTAURANT$",
+        "* RESTAURANT,*",
+        "RESTAURANT *",
+        "* RESTAURANT.*",
+        "* RESTAURANTS *",
+        "* RESTAURANTS$",
+        "* RESTAURANTS,*",
+        "RESTAURANTS *",
+        "* RESTAURANTS.*",
+        "* BAR *",
+        "* BAR$",
+        "* BAR,*",
+        "BAR *",
+        "* BAR.*",
+        "* GRILL *",
+        "* GRILL$",
+        "* GRILL,*",
+        "GRILL *",
+        "* GRILL.*",
+        "* GRILLE *",
+        "* GRILLE$",
+        "* GRILLE,*",
+        "GRILLE *",
+        "* GRILLE.*",
+        "* MEXICAN *",
+        "* MEXICAN$",
+        "* MEXICAN,*",
+        "MEXICAN *",
+        "* MEXICAN.*",
+        "* MEXICANA *",
+        "* MEXICANA$",
+        "* MEXICANA,*",
+        "MEXICANA *",
+        "* MEXICANA.*",
+        "* PIZZA *",
+        "* PIZZA$",
+        "* PIZZA,*",
+        "PIZZA *",
+        "* PIZZA.*",
+        "* PIZZERIA *",
+        "* PIZZERIA$",
+        "* PIZZERIA,*",
+        "PIZZERIA *",
+        "* PIZZERIA.*",
+        "* MARKET *",
+        "* MARKET$",
+        "* MARKET,*",
+        "MARKET *",
+        "* MARKET.*",
+        "* WINE *",
+        "* WINE$",
+        "* WINE,*",
+        "WINE *",
+        "* WINE.*",
+        "* WINES *",
+        "* WINES$",
+        "* WINES,*",
+        "WINES *",
+        "* WINES.*",
+        "* HOSPITALITY *",
+        "* HOSPITALITY$",
+        "* HOSPITALITY,*",
+        "HOSPITALITY *",
+        "* HOSPITALITY.*",
+        "* HOUSE *",
+        "* HOUSE$",
+        "* HOUSE,*",
+        "HOUSE *",
+        "* HOUSE.*",
+        "* CUISINE *",
+        "* CUISINE$",
+        "* CUISINE,*",
+        "CUISINE *",
+        "* CUISINE.*",
+        "* LOUNGE *",
+        "* LOUNGE$",
+        "* LOUNGE,*",
+        "LOUNGE *",
+        "* LOUNGE.*",
+        "* FOOD *",
+        "* FOOD$",
+        "* FOOD,*",
+        "FOOD *",
+        "* FOOD.*",
+        "* FOODS *",
+        "* FOODS$",
+        "* FOODS,*",
+        "FOODS *",
+        "* FOODS.*",
+        "* PACKAGE *",
+        "* PACKAGE$",
+        "* PACKAGE,*",
+        "PACKAGE *",
+        "* PACKAGE.*",
+        "* CAFE *",
+        "* CAFE$",
+        "* CAFE,*",
+        "CAFE *",
+        "* CAFE.*",
+        "* VILLAGE *",
+        "* VILLAGE$",
+        "* VILLAGE,*",
+        "VILLAGE *",
+        "* VILLAGE.*",
+        "* BEVERAGE *",
+        "* BEVERAGE$",
+        "* BEVERAGE,*",
+        "BEVERAGE *",
+        "* BEVERAGE.*",
+        "* BEVERAGES *",
+        "* BEVERAGES$",
+        "* BEVERAGES,*",
+        "BEVERAGES *",
+        "* BEVERAGES.*",
+        "* SPIRITS *",
+        "* SPIRITS$",
+        "* SPIRITS,*",
+        "SPIRITS *",
+        "* SPIRITS.*",
+        "* STORE *",
+        "* STORE$",
+        "* STORE,*",
+        "STORE *",
+        "* STORE.*",
+        "* STORES *",
+        "* STORES$",
+        "* STORES,*",
+        "STORES *",
+        "* STORES.*",
+        "* SERVICES *",
+        "* SERVICES$",
+        "* SERVICES,*",
+        "SERVICES *",
+        "* SERVICES.*",
+        "* SERVICE *",
+        "* SERVICE$",
+        "* SERVICE,*",
+        "SERVICE *",
+        "* SERVICE.*",
+        "* KITCHEN *",
+        "* KITCHEN$",
+        "* KITCHEN,*",
+        "KITCHEN *",
+        "* KITCHEN.*",
+        "* TAQUERIA *",
+        "* TAQUERIA$",
+        "* TAQUERIA,*",
+        "TAQUERIA *",
+        "* TAQUERIA.*",
+        "* DEPARTMENT *",
+        "* DEPARTMENT$",
+        "* DEPARTMENT,*",
+        "DEPARTMENT *",
+        "* DEPARTMENT.*",
+        "* RESOURCES *",
+        "* RESOURCES$",
+        "* RESOURCES,*",
+        "RESOURCES *",
+        "* RESOURCES.*",
+        "* ENTERTAINMENT *",
+        "* ENTERTAINMENT$",
+        "* ENTERTAINMENT,*",
+        "ENTERTAINMENT *",
+        "* ENTERTAINMENT.*",
+        "* GARDEN *",
+        "* GARDEN$",
+        "* GARDEN,*",
+        "GARDEN *",
+        "* GARDEN.*",
+        "* MART *",
+        "* MART$",
+        "* MART,*",
+        "MART *",
+        "* MART.*",
+        "* BREWING *",
+        "* BREWING$",
+        "* BREWING,*",
+        "BREWING *",
+        "* BREWING.*",
+        "* BREWERY *",
+        "* BREWERY$",
+        "* BREWERY,*",
+        "BREWERY *",
+        "* BREWERY.*",
+        "* BURGER *",
+        "* BURGER$",
+        "* BURGER,*",
+        "BURGER *",
+        "* BURGER.*",
+        "* BURGERS *",
+        "* BURGERS$",
+        "* BURGERS,*",
+        "BURGERS *",
+        "* BURGERS.*",
+        "* MANAGEMENT *",
+        "* MANAGEMENT$",
+        "* MANAGEMENT,*",
+        "MANAGEMENT *",
+        "* MANAGEMENT.*",
+        "* PUB *",
+        "* PUB$",
+        "* PUB,*",
+        "PUB *",
+        "* PUB.*",
+        "* THAI *",
+        "* THAI$",
+        "* THAI,*",
+        "THAI *",
+        "* THAI.*",
+        "* CIGAR *",
+        "* CIGAR$",
+        "* CIGAR,*",
+        "CIGAR *",
+        "* CIGAR.*",
+        "* CIGARS *",
+        "* CIGARS$",
+        "* CIGARS,*",
+        "CIGARS *",
+        "* CIGARS.*",
+        "* CONCESSIONS *",
+        "* CONCESSIONS$",
+        "* CONCESSIONS,*",
+        "CONCESSIONS *",
+        "* CONCESSIONS.*",
+        "* SPORTS *",
+        "* SPORTS$",
+        "* SPORTS,*",
+        "SPORTS *",
+        "* SPORTS.*",
+        "* SHOP *",
+        "* SHOP$",
+        "* SHOP,*",
+        "SHOP *",
+        "* SHOP.*",
+        "* SOLUTIONS *",
+        "* SOLUTIONS$",
+        "* SOLUTIONS,*",
+        "SOLUTIONS *",
+        "* SOLUTIONS.*",
+        "* SUSHI *",
+        "* SUSHI$",
+        "* SUSHI,*",
+        "SUSHI *",
+        "* SUSHI.*",
+        "* BEER *",
+        "* BEER$",
+        "* BEER,*",
+        "BEER *",
+        "* BEER.*",
+        "* SPA *",
+        "* SPA$",
+        "* SPA,*",
+        "SPA *",
+        "* SPA.*",
+        "* VINEYARDS *",
+        "* VINEYARDS$",
+        "* VINEYARDS,*",
+        "VINEYARDS *",
+        "* VINEYARDS.*",
+        "* VINEYARD *",
+        "* VINEYARD$",
+        "* VINEYARD,*",
+        "VINEYARD *",
+        "* VINEYARD.*",
+        "* WINERY *",
+        "* WINERY$",
+        "* WINERY,*",
+        "WINERY *",
+        "* WINERY.*",
+        "* LIQUOR *",
+        "* LIQUOR$",
+        "* LIQUOR,*",
+        "LIQUOR *",
+        "* LIQUOR.*",
+        "* LIQUORS *",
+        "* LIQUORS$",
+        "* LIQUORS,*",
+        "LIQUORS *",
+        "* LIQUORS.*",
+        "* EATS *",
+        "* EATS$",
+        "* EATS,*",
+        "EATS *",
+        "* EATS.*",
+        "* GOLF *",
+        "* GOLF$",
+        "* GOLF,*",
+        "GOLF *",
+        "* GOLF.*",
+        "* COFFEE *",
+        "* COFFEE$",
+        "* COFFEE,*",
+        "COFFEE *",
+        "* COFFEE.*",
+        "* TAVERN *",
+        "* TAVERN$",
+        "* TAVERN,*",
+        "TAVERN *",
+        "* TAVERN.*",
+        "* RETAIL *",
+        "* RETAIL$",
+        "* RETAIL,*",
+        "RETAIL *",
+        "* RETAIL.*",
+        "* BAKERY *",
+        "* BAKERY$",
+        "* BAKERY,*",
+        "BAKERY *",
+        "* BAKERY.*",
+        "* PROPERTY *",
+        "* PROPERTY$",
+        "* PROPERTY,*",
+        "PROPERTY *",
+        "* PROPERTY.*",
+        "* PROPERTIES *",
+        "* PROPERTIES$",
+        "* PROPERTIES,*",
+        "PROPERTIES *",
+        "* PROPERTIES.*",
+        "* SQUARE *",
+        "* SQUARE$",
+        "* SQUARE,*",
+        "SQUARE *",
+        "* SQUARE.*",
+        "* PASTA *",
+        "* PASTA$",
+        "* PASTA,*",
+        "PASTA *",
+        "* PASTA.*",
+        "* BBQ *",
+        "* BBQ$",
+        "* BBQ,*",
+        "BBQ *",
+        "* BBQ.*",
+        "* STEAKHOUSE *",
+        "* STEAKHOUSE$",
+        "* STEAKHOUSE,*",
+        "STEAKHOUSE *",
+        "* STEAKHOUSE.*",
+        "* SEAFOOD *",
+        "* SEAFOOD$",
+        "* SEAFOOD,*",
+        "SEAFOOD *",
+        "* SEAFOOD.*",
+        "* BISTRO *",
+        "* BISTRO$",
+        "* BISTRO,*",
+        "BISTRO *",
+        "* BISTRO.*",
+        "* DINER *",
+        "* DINER$",
+        "* DINER,*",
+        "DINER *",
+        "* DINER.*",
+        "* HOTEL *",
+        "* HOTEL$",
+        "* HOTEL,*",
+        "HOTEL *",
+        "* HOTEL.*",
+        "* HOTELS *",
+        "* HOTELS$",
+        "* HOTELS,*",
+        "HOTELS *",
+        "* HOTELS.*",
+        "* INN *",
+        "* INN$",
+        "* INN,*",
+        "INN *",
+        "* INN.*",
+        "* RESORT *",
+        "* RESORT$",
+        "* RESORT,*",
+        "RESORT *",
+        "* RESORT.*",
+        "* THEATRE *",
+        "* THEATRE$",
+        "* THEATRE,*",
+        "THEATRE *",
+        "* THEATRE.*",
+        "* THEATER *",
+        "* THEATER$",
+        "* THEATER,*",
+        "THEATER *",
+        "* THEATER.*",
+        "* MUSEUM *",
+        "* MUSEUM$",
+        "* MUSEUM,*",
+        "MUSEUM *",
+        "* MUSEUM.*",
+        "* CHURCH *",
+        "* CHURCH$",
+        "* CHURCH,*",
+        "CHURCH *",
+        "* CHURCH.*",
+        "* SCHOOL *",
+        "* SCHOOL$",
+        "* SCHOOL,*",
+        "SCHOOL *",
+        "* SCHOOL.*",
+        "* GROCERY *",
+        "* GROCERY$",
+        "* GROCERY,*",
+        "GROCERY *",
+        "* GROCERY.*",
+        "* SUPERMARKET *",
+        "* SUPERMARKET$",
+        "* SUPERMARKET,*",
+        "SUPERMARKET *",
+        "* SUPERMARKET.*",
+        "* FARMS *",
+        "* FARMS$",
+        "* FARMS,*",
+        "FARMS *",
+        "* FARMS.*",
+        "* FARM *",
+        "* FARM$",
+        "* FARM,*",
+        "FARM *",
+        "* FARM.*",
+        "* CATERING *",
+        "* CATERING$",
+        "* CATERING,*",
+        "CATERING *",
+        "* CATERING.*",
+        "* EVENTS *",
+        "* EVENTS$",
+        "* EVENTS,*",
+        "EVENTS *",
+        "* EVENTS.*",
+        "* EVENT *",
+        "* EVENT$",
+        "* EVENT,*",
+        "EVENT *",
+        "* EVENT.*",
+        "* TAPROOM *",
+        "* TAPROOM$",
+        "* TAPROOM,*",
+        "TAPROOM *",
+        "* TAPROOM.*",
+        "* DISTILLERY *",
+        "* DISTILLERY$",
+        "* DISTILLERY,*",
+        "DISTILLERY *",
+        "* DISTILLERY.*",
+        "* DISTILLING *",
+        "* DISTILLING$",
+        "* DISTILLING,*",
+        "DISTILLING *",
+        "* DISTILLING.*",
+        "* DISTRIBUTING *",
+        "* DISTRIBUTING$",
+        "* DISTRIBUTING,*",
+        "DISTRIBUTING *",
+        "* DISTRIBUTING.*",
+        "* DISTRIBUTORS *",
+        "* DISTRIBUTORS$",
+        "* DISTRIBUTORS,*",
+        "DISTRIBUTORS *",
+        "* DISTRIBUTORS.*",
+        "* DISTRIBUTION *",
+        "* DISTRIBUTION$",
+        "* DISTRIBUTION,*",
+        "DISTRIBUTION *",
+        "* DISTRIBUTION.*",
+        "* WHOLESALE *",
+        "* WHOLESALE$",
+        "* WHOLESALE,*",
+        "WHOLESALE *",
+        "* WHOLESALE.*",
+        "* IMPORTS *",
+        "* IMPORTS$",
+        "* IMPORTS,*",
+        "IMPORTS *",
+        "* IMPORTS.*",
+        "* BOTTLE *",
+        "* BOTTLE$",
+        "* BOTTLE,*",
+        "BOTTLE *",
+        "* BOTTLE.*",
+        "* GAS *",
+        "* GAS$",
+        "* GAS,*",
+        "GAS *",
+        "* GAS.*",
+        "* OIL *",
+        "* OIL$",
+        "* OIL,*",
+        "OIL *",
+        "* OIL.*",
+        "* FUEL *",
+        "* FUEL$",
+        "* FUEL,*",
+        "FUEL *",
+        "* FUEL.*",
+        "* PETROLEUM *",
+        "* PETROLEUM$",
+        "* PETROLEUM,*",
+        "PETROLEUM *",
+        "* PETROLEUM.*",
+        "* QUICK *",
+        "* QUICK$",
+        "* QUICK,*",
+        "QUICK *",
+        "* QUICK.*",
+        "* CONVENIENCE *",
+        "* CONVENIENCE$",
+        "* CONVENIENCE,*",
+        "CONVENIENCE *",
+        "* CONVENIENCE.*",
+        "* DELI *",
+        "* DELI$",
+        "* DELI,*",
+        "DELI *",
+        "* DELI.*",
+        "* WINGS *",
+        "* WINGS$",
+        "* WINGS,*",
+        "WINGS *",
+        "* WINGS.*",
+        "* TACO *",
+        "* TACO$",
+        "* TACO,*",
+        "TACO *",
+        "* TACO.*",
+        "* TACOS *",
+        "* TACOS$",
+        "* TACOS,*",
+        "TACOS *",
+        "* TACOS.*",
+        "* CANTINA *",
+        "* CANTINA$",
+        "* CANTINA,*",
+        "CANTINA *",
+        "* CANTINA.*",
+        "* CELLAR *",
+        "* CELLAR$",
+        "* CELLAR,*",
+        "CELLAR *",
+        "* CELLAR.*",
+        "* CELLARS *",
+        "* CELLARS$",
+        "* CELLARS,*",
+        "CELLARS *",
+        "* CELLARS.*",
+        "* HOOKAH *",
+        "* HOOKAH$",
+        "* HOOKAH,*",
+        "HOOKAH *",
+        "* HOOKAH.*",
+        "* SMOKE *",
+        "* SMOKE$",
+        "* SMOKE,*",
+        "SMOKE *",
+        "* SMOKE.*",
+        "* VAPE *",
+        "* VAPE$",
+        "* VAPE,*",
+        "VAPE *",
+        "* VAPE.*",
+        "* VAPES *",
+        "* VAPES$",
+        "* VAPES,*",
+        "VAPES *",
+        "* VAPES.*",
+        "* VAPOR *",
+        "* VAPOR$",
+        "* VAPOR,*",
+        "VAPOR *",
+        "* VAPOR.*",
+        "* TOBACCO *",
+        "* TOBACCO$",
+        "* TOBACCO,*",
+        "TOBACCO *",
+        "* TOBACCO.*",
+        "* VENDING *",
+        "* VENDING$",
+        "* VENDING,*",
+        "VENDING *",
+        "* VENDING.*",
+        "* OUTLET *",
+        "* OUTLET$",
+        "* OUTLET,*",
+        "OUTLET *",
+        "* OUTLET.*",
+        "* STATION *",
+        "* STATION$",
+        "* STATION,*",
+        "STATION *",
+        "* STATION.*",
+        "* CORNER *",
+        "* CORNER$",
+        "* CORNER,*",
+        "CORNER *",
+        "* CORNER.*",
+        "* PHARMACY *",
+        "* PHARMACY$",
+        "* PHARMACY,*",
+        "PHARMACY *",
+        "* PHARMACY.*",
+        "* DISCOUNT *",
+        "* DISCOUNT$",
+        "* DISCOUNT,*",
+        "DISCOUNT *",
+        "* DISCOUNT.*",
+        "* TRADING *",
+        "* TRADING$",
+        "* TRADING,*",
+        "TRADING *",
+        "* TRADING.*",
+        "* AMERICAN *",
+        "* AMERICAN$",
+        "* AMERICAN,*",
+        "AMERICAN *",
+        "* AMERICAN.*",
+        "* USA *",
+        "* USA$",
+        "* USA,*",
+        "USA *",
+        "* USA.*",
+        "* MARINA *",
+        "* MARINA$",
+        "* MARINA,*",
+        "MARINA *",
+        "* MARINA.*",
+        "* COMMUNITY *",
+        "* COMMUNITY$",
+        "* COMMUNITY,*",
+        "COMMUNITY *",
+        "* COMMUNITY.*",
+        "* EXPRESS *",
+        "* EXPRESS$",
+        "* EXPRESS,*",
+        "EXPRESS *",
+        "* EXPRESS.*",
+        "*LLC*",
+        "* INC*",
+        "* THE *",
+        "THE *",
+        "*'S *",
+        "*'S$",
+        "*'S,*",
+        "*GOLF*",
+        "*LEGION*",
+        "*VFW*",
+        "*VETERANS*",
+        "*CASEYS*",
+        "* TAP*",
+        "TAP *",
+        "*TAPROOM*",
+        "*TAPS*",
+        "*SALOON*",
+        "* KEG*",
+        "KEG *",
+        "*PUMP*",
+        "* STOP*",
+        "STOP *",
+        "*LIQUOR*",
+        "*SPIRITS*",
+        "*DOLLAR*",
+        "*0*",
+        "*1*",
+        "*2*",
+        "*3*",
+        "*4*",
+        "*5*",
+        "*6*",
+        "*7*",
+        "*8*",
+        "*9*"
+      ],
+      "Licensee": [
+        "* LLC *",
+        "* LLC$",
+        "* LLC,*",
+        "LLC *",
+        "* LLC.*",
+        "* L.L.C *",
+        "* L.L.C$",
+        "* L.L.C,*",
+        "L.L.C *",
+        "* L.L.C.*",
+        "* L L C *",
+        "* L L C$",
+        "* L L C,*",
+        "L L C *",
+        "* L L C.*",
+        "* INC *",
+        "* INC$",
+        "* INC,*",
+        "INC *",
+        "* INC.*",
+        "* INCORPORATED *",
+        "* INCORPORATED$",
+        "* INCORPORATED,*",
+        "INCORPORATED *",
+        "* INCORPORATED.*",
+        "* CORP *",
+        "* CORP$",
+        "* CORP,*",
+        "CORP *",
+        "* CORP.*",
+        "* CORPORATION *",
+        "* CORPORATION$",
+        "* CORPORATION,*",
+        "CORPORATION *",
+        "* CORPORATION.*",
+        "* COMPANY *",
+        "* COMPANY$",
+        "* COMPANY,*",
+        "COMPANY *",
+        "* COMPANY.*",
+        "* COMPANIES *",
+        "* COMPANIES$",
+        "* COMPANIES,*",
+        "COMPANIES *",
+        "* COMPANIES.*",
+        "* CO *",
+        "* CO$",
+        "* CO,*",
+        "CO *",
+        "* CO.*",
+        "* LTD *",
+        "* LTD$",
+        "* LTD,*",
+        "LTD *",
+        "* LTD.*",
+        "* LIMITED *",
+        "* LIMITED$",
+        "* LIMITED,*",
+        "LIMITED *",
+        "* LIMITED.*",
+        "* LP *",
+        "* LP$",
+        "* LP,*",
+        "LP *",
+        "* LP.*",
+        "* L.P *",
+        "* L.P$",
+        "* L.P,*",
+        "L.P *",
+        "* L.P.*",
+        "* LLP *",
+        "* LLP$",
+        "* LLP,*",
+        "LLP *",
+        "* LLP.*",
+        "* LLLP *",
+        "* LLLP$",
+        "* LLLP,*",
+        "LLLP *",
+        "* LLLP.*",
+        "* LC *",
+        "* LC$",
+        "* LC,*",
+        "LC *",
+        "* LC.*",
+        "* PLLC *",
+        "* PLLC$",
+        "* PLLC,*",
+        "PLLC *",
+        "* PLLC.*",
+        "* PC *",
+        "* PC$",
+        "* PC,*",
+        "PC *",
+        "* PC.*",
+        "* P.C *",
+        "* P.C$",
+        "* P.C,*",
+        "P.C *",
+        "* P.C.*",
+        "* PSC *",
+        "* PSC$",
+        "* PSC,*",
+        "PSC *",
+        "* PSC.*",
+        "* P.S.C *",
+        "* P.S.C$",
+        "* P.S.C,*",
+        "P.S.C *",
+        "* P.S.C.*",
+        "* PARTNERSHIP *",
+        "* PARTNERSHIP$",
+        "* PARTNERSHIP,*",
+        "PARTNERSHIP *",
+        "* PARTNERSHIP.*",
+        "* PARTNERS *",
+        "* PARTNERS$",
+        "* PARTNERS,*",
+        "PARTNERS *",
+        "* PARTNERS.*",
+        "* PLC *",
+        "* PLC$",
+        "* PLC,*",
+        "PLC *",
+        "* PLC.*",
+        "* GROUP *",
+        "* GROUP$",
+        "* GROUP,*",
+        "GROUP *",
+        "* GROUP.*",
+        "* HOLDINGS *",
+        "* HOLDINGS$",
+        "* HOLDINGS,*",
+        "HOLDINGS *",
+        "* HOLDINGS.*",
+        "* ENTERPRISE *",
+        "* ENTERPRISE$",
+        "* ENTERPRISE,*",
+        "ENTERPRISE *",
+        "* ENTERPRISE.*",
+        "* ENTERPRISES *",
+        "* ENTERPRISES$",
+        "* ENTERPRISES,*",
+        "ENTERPRISES *",
+        "* ENTERPRISES.*",
+        "* VENTURES *",
+        "* VENTURES$",
+        "* VENTURES,*",
+        "VENTURES *",
+        "* VENTURES.*",
+        "* INVESTMENT *",
+        "* INVESTMENT$",
+        "* INVESTMENT,*",
+        "INVESTMENT *",
+        "* INVESTMENT.*",
+        "* INVESTMENTS *",
+        "* INVESTMENTS$",
+        "* INVESTMENTS,*",
+        "INVESTMENTS *",
+        "* INVESTMENTS.*",
+        "* ASSOCIATION *",
+        "* ASSOCIATION$",
+        "* ASSOCIATION,*",
+        "ASSOCIATION *",
+        "* ASSOCIATION.*",
+        "* ASSOCIATES *",
+        "* ASSOCIATES$",
+        "* ASSOCIATES,*",
+        "ASSOCIATES *",
+        "* ASSOCIATES.*",
+        "* FOUNDATION *",
+        "* FOUNDATION$",
+        "* FOUNDATION,*",
+        "FOUNDATION *",
+        "* FOUNDATION.*",
+        "* SOCIETY *",
+        "* SOCIETY$",
+        "* SOCIETY,*",
+        "SOCIETY *",
+        "* SOCIETY.*",
+        "* CLUB *",
+        "* CLUB$",
+        "* CLUB,*",
+        "CLUB *",
+        "* CLUB.*",
+        "* UNIVERSITY *",
+        "* UNIVERSITY$",
+        "* UNIVERSITY,*",
+        "UNIVERSITY *",
+        "* UNIVERSITY.*",
+        "* COLLEGE *",
+        "* COLLEGE$",
+        "* COLLEGE,*",
+        "COLLEGE *",
+        "* COLLEGE.*",
+        "* COUNTY *",
+        "* COUNTY$",
+        "* COUNTY,*",
+        "COUNTY *",
+        "* COUNTY.*",
+        "* CITY *",
+        "* CITY$",
+        "* CITY,*",
+        "CITY *",
+        "* CITY.*",
+        "* AUTHORITY *",
+        "* AUTHORITY$",
+        "* AUTHORITY,*",
+        "AUTHORITY *",
+        "* AUTHORITY.*",
+        "* CENTER *",
+        "* CENTER$",
+        "* CENTER,*",
+        "CENTER *",
+        "* CENTER.*",
+        "* CENTERS *",
+        "* CENTERS$",
+        "* CENTERS,*",
+        "CENTERS *",
+        "* CENTERS.*",
+        "* COOPERATIVE *",
+        "* COOPERATIVE$",
+        "* COOPERATIVE,*",
+        "COOPERATIVE *",
+        "* COOPERATIVE.*",
+        "*LLC*",
+        "* INC*",
+        "* CLUB*",
+        "*LEGION*",
+        "*VETERANS*",
+        "* POST *",
+        "* POST$"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "Bars and restaurants hold the same license class, and a class D store can be a supermarket, a gas station or a liquor store. Places without a business word in their name or holder are left out, as are nonprofit events. The phone is the one on the license.",
+    "counted": 4854,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "ne-alcohol-shippers",
+    "name": "Wineries, breweries and alcohol suppliers that ship to Nebraska",
+    "publisher": "Nebraska Liquor Control Commission",
+    "homepage": "https://lcc.nebraska.gov/licensing-sdl/active-license-roster",
+    "kind": "license_register",
+    "country": "US",
+    "industries": {
+      "312130": {
+        "words": [
+          "wineries",
+          "wineries that ship to consumers",
+          "direct to consumer wineries",
+          "vineyards"
+        ],
+        "where": {
+          "Class": "S1"
+        }
+      },
+      "445320": {
+        "words": [
+          "wine shops that ship to consumers",
+          "online wine stores"
+        ],
+        "where": {
+          "Class": "S1R"
+        }
+      },
+      "424820": {
+        "words": [
+          "wine and spirits suppliers",
+          "wine importers",
+          "spirits importers"
+        ],
+        "where": {
+          "Class": "S"
+        }
+      },
+      "312120": {
+        "words": [
+          "breweries that sell in other states",
+          "breweries",
+          "beer importers"
+        ],
+        "where": {
+          "Class": "T"
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://lcc.nebraska.gov/licensing-sdl/active-license-roster",
+    "newest_file": {
+      "link": "Active%20Roster%20(\\d{8})\\.xlsx$",
+      "date": "%m%d%Y"
+    },
+    "key_column": [
+      "License Number",
+      "Class"
+    ],
+    "name_column": "Trade Name",
+    "columns": {
+      "address.street": {
+        "source": [
+          "Address"
+        ],
+        "pattern": "^(.+?) ?_x000D_"
+      },
+      "address.region": {
+        "source": [
+          "Address"
+        ],
+        "pattern": ",? ([A-Z]{2}) +\\d{5}"
+      },
+      "address.postal_code": {
+        "source": [
+          "Address"
+        ],
+        "pattern": "[A-Z]{2} +(\\d{5}(?:-\\d{4})?)"
+      },
+      "address.city": {
+        "source": [
+          "Address"
+        ],
+        "pattern": "_x000D_ ?([^,]+?), [A-Z]{2} +\\d{5}"
+      },
+      "phone": {
+        "source": [
+          "Phone Number"
+        ],
+        "pattern": "^((?!0000000000|9999999999)\\d{10})$"
+      },
+      "license.number": "License Number",
+      "license.type": {
+        "source": [
+          "Class"
+        ],
+        "values": {
+          "A": "Beer, on the premises",
+          "B": "Beer, to take away",
+          "AB": "Beer, on the premises and to take away",
+          "C": "Beer, wine and spirits, on the premises and to take away",
+          "D": "Beer, wine and spirits, to take away",
+          "I": "Beer, wine and spirits, on the premises",
+          "IB": "Beer, wine and spirits on the premises, beer to take away",
+          "J": "Beer and wine, on the premises",
+          "K": "Catering",
+          "L": "Craft brewery",
+          "Y": "Farm winery",
+          "Z": "Micro distillery",
+          "W": "Beer wholesaler",
+          "X": "Wine and spirits wholesaler",
+          "CS": "Cigar shop",
+          "S1": "Direct shipper",
+          "S1R": "Direct shipper, retailer",
+          "S": "Shipper of wine and spirits",
+          "T": "Shipper of beer"
+        }
+      },
+      "license.status": "License State",
+      "license.issued": "Monthly Issue Date"
+    },
+    "active": [
+      {
+        "column": "License State",
+        "op": "eq",
+        "value": "Active"
+      },
+      {
+        "column": "License Type Group",
+        "op": "eq",
+        "value": "Shipper"
+      }
+    ],
+    "not_words": {
+      "Monthly Current Expiration Date": [
+        "2025-*",
+        "2026-0*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "Only companies with a license to ship into Nebraska, more than half of them in California. It is not a full list of wineries or breweries. No website or email.",
+    "counted": 1260,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "ky-nursing-homes",
+    "name": "Kentucky long-term care facilities",
+    "publisher": "Kentucky Cabinet for Health and Family Services",
+    "homepage": "https://www.chfs.ky.gov/agencies/os/oig/dhc/Pages/hcf.aspx",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "KY"
+    ],
+    "all_in": "region",
+    "industries": {
+      "623110": {
+        "words": [
+          "nursing homes",
+          "skilled nursing facilities",
+          "long-term care facilities"
+        ],
+        "where": {
+          "NF": [
+            "*0*",
+            "*1*",
+            "*2*",
+            "*3*",
+            "*4*",
+            "*5*",
+            "*6*",
+            "*7*",
+            "*8*",
+            "*9*"
+          ]
+        }
+      },
+      "623210": {
+        "words": [
+          "homes for people with intellectual disabilities",
+          "intermediate care facilities"
+        ],
+        "where": {
+          "ICF/IID": [
+            "*0*",
+            "*1*",
+            "*2*",
+            "*3*",
+            "*4*",
+            "*5*",
+            "*6*",
+            "*7*",
+            "*8*",
+            "*9*"
+          ]
+        }
+      },
+      "623312": {
+        "words": [
+          "personal care homes",
+          "personal care beds"
+        ],
+        "where": {
+          "PC": [
+            "*0*",
+            "*1*",
+            "*2*",
+            "*3*",
+            "*4*",
+            "*5*",
+            "*6*",
+            "*7*",
+            "*8*",
+            "*9*"
+          ]
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.chfs.ky.gov/agencies/os/oig/dhc/Documents/Long%20Term%20Care%20Directory.xlsx",
+    "key_column": [
+      "License #"
+    ],
+    "name_column": "Facility Name",
+    "columns": {
+      "address.street": "Address",
+      "address.city": {
+        "source": [
+          "City"
+        ],
+        "case": "title"
+      },
+      "address.postal_code": "Zip Code",
+      "county": {
+        "source": [
+          "County"
+        ],
+        "case": "title"
+      },
+      "phone": "Telephone",
+      "license.number": "License #",
+      "facts.owner": {
+        "source": [
+          "OWNER"
+        ],
+        "pattern": "(?i)^(.*\\b(?:llc|l\\.l\\.c|inc|corp|corporation|company|co|ltd|lp|llp|pllc|psc|partnership|hospital|health|healthcare|care|center|county|city|district|board|association|foundation|services|group|university|commonwealth|ministries|homes)\\b.*)$"
+      },
+      "license.expires": "Licensure Expiration",
+      "size.beds": {
+        "source": [
+          "Certified\nBeds"
+        ],
+        "blank": [
+          "0"
+        ]
+      },
+      "size.nursing_beds": {
+        "source": [
+          "NF"
+        ],
+        "blank": [
+          "0"
+        ]
+      },
+      "size.personal_care_beds": {
+        "source": [
+          "PC"
+        ],
+        "blank": [
+          "0"
+        ]
+      },
+      "facts.region": {
+        "source": [
+          "Region"
+        ],
+        "values": {
+          "NB": "North",
+          "SB": "South",
+          "EB": "East",
+          "WB": "West"
+        }
+      }
+    },
+    "active": [
+      {
+        "column": "Facility Name",
+        "op": "not_null"
+      }
+    ],
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "No website or email. Beds are the certified ones, and a home with only personal care or disability beds shows none. About 30 licenses show an end date that has passed while the state works on the renewal.",
+    "counted": 309,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "ky-assisted-living",
+    "name": "Kentucky assisted living communities",
+    "publisher": "Kentucky Cabinet for Health and Family Services",
+    "homepage": "https://www.chfs.ky.gov/agencies/os/oig/dhc/Pages/hcf.aspx",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "KY"
+    ],
+    "all_in": "region",
+    "industries": {
+      "623312": {
+        "words": [
+          "assisted living communities",
+          "assisted living facilities",
+          "senior living communities",
+          "retirement homes"
+        ]
+      },
+      "623311": {
+        "words": [
+          "memory care communities",
+          "dementia care facilities"
+        ],
+        "where": {
+          "TYPE": "ALC-DC"
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.chfs.ky.gov/agencies/os/oig/dhc/Documents/Assisted%20Living%20Community%20Directory.xlsx",
+    "key_column": [
+      "LICENSE #",
+      "TYPE",
+      "NAME"
+    ],
+    "name_column": "NAME",
+    "columns": {
+      "address.street": "ADDRESS",
+      "address.city": {
+        "source": [
+          "CITY"
+        ],
+        "case": "title"
+      },
+      "address.postal_code": "ZIP",
+      "county": {
+        "source": [
+          "COUNTY"
+        ],
+        "case": "title"
+      },
+      "phone": "TELEPHONE",
+      "license.number": "LICENSE #",
+      "license.expires": {
+        "source": [
+          "LICENSE\nEXPIRATION"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.type": {
+        "source": [
+          "TYPE"
+        ],
+        "values": {
+          "ALC": "Social model assisted living",
+          "ALC-BH": "Assisted living with basic health care",
+          "ALC-DC": "Assisted living with dementia care"
+        }
+      },
+      "license.status": {
+        "source": [
+          "LICENSE\nEXPIRATION"
+        ],
+        "pattern": "(?i)^(.*pending.*)$"
+      },
+      "size.units": "UNITS"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "A community with two kinds of license has a row for each, so there are fewer communities than rows. Units belong to one license. No website, email or owner.",
+    "counted": 247,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "ky-hospitals",
+    "name": "Kentucky licensed hospitals",
+    "publisher": "Kentucky Cabinet for Health and Family Services",
+    "homepage": "https://www.chfs.ky.gov/agencies/os/oig/dhc/Pages/hcf.aspx",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "KY"
+    ],
+    "all_in": "region",
+    "industries": {
+      "622110": {
+        "words": [
+          "hospitals",
+          "general hospitals",
+          "acute care hospitals",
+          "critical access hospitals"
+        ],
+        "where": {
+          "LIC TYPE": [
+            "ACUTE",
+            "CAH",
+            "REH"
+          ]
+        }
+      },
+      "622210": {
+        "words": [
+          "psychiatric hospitals",
+          "mental health hospitals"
+        ],
+        "where": {
+          "LIC TYPE": "PSY"
+        }
+      },
+      "622310": {
+        "words": [
+          "rehabilitation hospitals",
+          "specialty hospitals"
+        ],
+        "where": {
+          "LIC TYPE": "REHAB"
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.chfs.ky.gov/agencies/os/oig/dhc/Documents/Hospital%20Directory.xlsx",
+    "key_column": [
+      "LICENSE #"
+    ],
+    "name_column": "NAME",
+    "columns": {
+      "address.street": "ADDRESS",
+      "address.city": {
+        "source": [
+          "CITY"
+        ],
+        "case": "title"
+      },
+      "address.postal_code": "ZIP",
+      "county": {
+        "source": [
+          "COUNTY"
+        ],
+        "case": "title"
+      },
+      "phone": "PHONE",
+      "license.number": "LICENSE #",
+      "facts.owner": {
+        "source": [
+          "OWNER"
+        ],
+        "pattern": "(?i)^(.*\\b(?:llc|l\\.l\\.c|inc|corp|corporation|company|co|ltd|lp|llp|pllc|psc|partnership|hospital|health|healthcare|care|center|county|city|district|board|association|foundation|services|group|university|commonwealth|ministries|homes)\\b.*)$"
+      },
+      "license.expires": "LICENSE\nEXPIRATION",
+      "license.type": {
+        "source": [
+          "LIC TYPE"
+        ],
+        "values": {
+          "ACUTE": "Acute care",
+          "Acute": "Acute care",
+          "CAH": "Critical access",
+          "PSY": "Psychiatric",
+          "REHAB": "Rehabilitation",
+          "REH": "Rural emergency"
+        }
+      },
+      "size.beds": "Licensed"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "No website or email. Beds are the licensed ones. Some licenses show an end date that has just passed because the state updates this file once a month.",
+    "counted": 119,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "ky-personal-care-homes",
+    "name": "Kentucky personal care homes",
+    "publisher": "Kentucky Cabinet for Health and Family Services",
+    "homepage": "https://www.chfs.ky.gov/agencies/os/oig/dhc/Pages/hcf.aspx",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "KY"
+    ],
+    "all_in": "region",
+    "industries": {
+      "623312": {
+        "words": [
+          "personal care homes",
+          "residential care homes",
+          "assisted living facilities"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.chfs.ky.gov/agencies/os/oig/dhc/Documents/Personal%20Care%20Home%20Directory.xlsx",
+    "key_column": [
+      "LICENSE #"
+    ],
+    "name_column": "NAME",
+    "columns": {
+      "address.street": "ADDRESS",
+      "address.city": {
+        "source": [
+          "CITY"
+        ],
+        "case": "title"
+      },
+      "address.postal_code": "ZIP",
+      "county": {
+        "source": [
+          "COUNTY"
+        ],
+        "case": "title"
+      },
+      "phone": "TELEPHONE",
+      "license.number": "LICENSE #",
+      "license.expires": {
+        "source": [
+          "LICENSE\nEXPIRATION"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "facts.owner": {
+        "source": [
+          "OWNER"
+        ],
+        "pattern": "(?i)^(.*\\b(?:llc|l\\.l\\.c|inc|corp|corporation|company|co|ltd|lp|llp|pllc|psc|partnership|hospital|health|healthcare|care|center|county|city|district|board|association|foundation|services|group|university|commonwealth|ministries|homes)\\b.*)$"
+      },
+      "size.beds": {
+        "source": [
+          "BEDS"
+        ],
+        "blank": [
+          "0"
+        ]
+      },
+      "license.status": {
+        "source": [
+          "LICENSE\nEXPIRATION"
+        ],
+        "pattern": "(?i)^(.*pending.*)$"
+      }
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "Only homes that are not part of a nursing home. Those are in ky-nursing-homes. No website or email.",
+    "counted": 47,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "ky-family-care-homes",
+    "name": "Kentucky family care homes",
+    "publisher": "Kentucky Cabinet for Health and Family Services",
+    "homepage": "https://www.chfs.ky.gov/agencies/os/oig/dhc/Pages/hcf.aspx",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "KY"
+    ],
+    "all_in": "region",
+    "industries": {
+      "623990": {
+        "words": [
+          "family care homes",
+          "small residential care homes",
+          "adult foster care homes"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.chfs.ky.gov/agencies/os/oig/dhc/Documents/Family%20Care%20Home%20Directory.xlsx",
+    "key_column": [
+      "LICENSE #"
+    ],
+    "name_column": "NAME",
+    "columns": {
+      "address.street": "ADDRESS",
+      "address.city": {
+        "source": [
+          "CITY"
+        ],
+        "case": "title"
+      },
+      "address.postal_code": "ZIP",
+      "county": {
+        "source": [
+          "COUNTY"
+        ],
+        "case": "title"
+      },
+      "phone": "TELEPHONE",
+      "license.number": "LICENSE #",
+      "license.expires": {
+        "source": [
+          "LICENSE\nEXPIRATION"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "size.beds": {
+        "source": [
+          "BEDS"
+        ],
+        "blank": [
+          "0"
+        ]
+      },
+      "license.status": {
+        "source": [
+          "LICENSE\nEXPIRATION"
+        ],
+        "pattern": "(?i)^(.*pending.*)$"
+      }
+    },
+    "company_words": {
+      "NAME": [
+        "* HOME *",
+        "* HOME$",
+        "* HOME,*",
+        "HOME *",
+        "* HOME.*",
+        "* HOMES *",
+        "* HOMES$",
+        "* HOMES,*",
+        "HOMES *",
+        "* HOMES.*",
+        "* CARE *",
+        "* CARE$",
+        "* CARE,*",
+        "CARE *",
+        "* CARE.*",
+        "* FAMILY *",
+        "* FAMILY$",
+        "* FAMILY,*",
+        "FAMILY *",
+        "* FAMILY.*",
+        "* FCH *",
+        "* FCH$",
+        "* FCH,*",
+        "FCH *",
+        "* FCH.*",
+        "* LLC *",
+        "* LLC$",
+        "* LLC,*",
+        "LLC *",
+        "* LLC.*",
+        "* INC *",
+        "* INC$",
+        "* INC,*",
+        "INC *",
+        "* INC.*",
+        "* HOUSE *",
+        "* HOUSE$",
+        "* HOUSE,*",
+        "HOUSE *",
+        "* HOUSE.*",
+        "* MANOR *",
+        "* MANOR$",
+        "* MANOR,*",
+        "MANOR *",
+        "* MANOR.*",
+        "* PLACE *",
+        "* PLACE$",
+        "* PLACE,*",
+        "PLACE *",
+        "* PLACE.*",
+        "* LIVING *",
+        "* LIVING$",
+        "* LIVING,*",
+        "LIVING *",
+        "* LIVING.*",
+        "* ASSISTED *",
+        "* ASSISTED$",
+        "* ASSISTED,*",
+        "ASSISTED *",
+        "* ASSISTED.*",
+        "* RESIDENCE *",
+        "* RESIDENCE$",
+        "* RESIDENCE,*",
+        "RESIDENCE *",
+        "* RESIDENCE.*",
+        "* SERVICES *",
+        "* SERVICES$",
+        "* SERVICES,*",
+        "SERVICES *",
+        "* SERVICES.*",
+        "* LODGE *",
+        "* LODGE$",
+        "* LODGE,*",
+        "LODGE *",
+        "* LODGE.*",
+        "* VILLA *",
+        "* VILLA$",
+        "* VILLA,*",
+        "VILLA *",
+        "* VILLA.*",
+        "* HAVEN *",
+        "* HAVEN$",
+        "* HAVEN,*",
+        "HAVEN *",
+        "* HAVEN.*",
+        "*#*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "Homes for two or three people, often where the operator lives. Homes with only a private name are left out. No website or email.",
+    "counted": 21,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "ky-home-care-agencies",
+    "name": "Kentucky personal services agencies",
+    "publisher": "Kentucky Cabinet for Health and Family Services",
+    "homepage": "https://www.chfs.ky.gov/agencies/os/oig/dhc/Pages/hcf.aspx",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "KY"
+    ],
+    "industries": {
+      "624120": {
+        "words": [
+          "home care agencies",
+          "non-medical home care",
+          "senior care companies",
+          "personal care agencies"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.chfs.ky.gov/agencies/os/oig/dhc/Documents/Personal%20Services%20Agency%20Directory.xlsx",
+    "key_column": [
+      "LICENSE #"
+    ],
+    "name_column": "NAME",
+    "columns": {
+      "address.street": "ADDRESS",
+      "address.city": {
+        "source": [
+          "CITY"
+        ],
+        "case": "title"
+      },
+      "address.postal_code": "ZIP",
+      "county": {
+        "source": [
+          "COUNTY"
+        ],
+        "case": "title"
+      },
+      "phone": "TELEPHONE",
+      "license.number": "LICENSE #",
+      "license.expires": {
+        "source": [
+          "LICENSE\nEXPIRATION"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "facts.owner": {
+        "source": [
+          "OWNER"
+        ],
+        "pattern": "(?i)^(.*\\b(?:llc|l\\.l\\.c|inc|corp|corporation|company|co|ltd|lp|llp|pllc|psc|partnership|hospital|health|healthcare|care|center|county|city|district|board|association|foundation|services|group|university|commonwealth|ministries|homes)\\b.*)$"
+      },
+      "license.status": {
+        "source": [
+          "LICENSE\nEXPIRATION"
+        ],
+        "pattern": "(?i)^(.*pending.*)$"
+      },
+      "address.region": "ST"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "Agencies that help at home without medical care. Home health agencies are in ky-health-care-facilities. More than half of the licenses wait for a renewal and show no end date. No website or email.",
+    "counted": 312,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "ky-health-care-facilities",
+    "name": "Kentucky clinics, home health agencies, surgery centers and other health facilities",
+    "publisher": "Kentucky Cabinet for Health and Family Services",
+    "homepage": "https://www.chfs.ky.gov/agencies/os/oig/dhc/Pages/hcf.aspx",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "KY"
+    ],
+    "industries": {
+      "621610": {
+        "words": [
+          "home health agencies",
+          "home health care",
+          "hospices",
+          "private duty nursing agencies",
+          "home nursing agencies"
+        ],
+        "where": {
+          "FACILITY TYPE": [
+            "Home Health Agency",
+            "Hospice",
+            "PRIVATE DUTY NURSING"
+          ]
+        }
+      },
+      "621493": {
+        "words": [
+          "surgery centers",
+          "ambulatory surgery centers",
+          "outpatient surgery centers"
+        ],
+        "where": {
+          "FACILITY TYPE": "Ambulatory Surgical Center*"
+        }
+      },
+      "621492": {
+        "words": [
+          "dialysis centers",
+          "kidney dialysis clinics"
+        ],
+        "where": {
+          "FACILITY TYPE": [
+            "End-Stage*",
+            "END STAGE*"
+          ]
+        }
+      },
+      "621498": {
+        "words": [
+          "rural health clinics",
+          "outpatient clinics",
+          "infusion centers"
+        ],
+        "where": {
+          "FACILITY TYPE": [
+            "Rural Health Clinic",
+            "Federally Qualified Health Center",
+            "AMBULATORY INFUSION AGENCY",
+            "SPECIALTY INTERMEDIATE CARE CLINIC",
+            "HOSPITAL-OWNED PAIN MANAGEMENT CLINIC",
+            "PAIN MANAGEMENT FACILITIES"
+          ]
+        }
+      },
+      "621420": {
+        "words": [
+          "mental health clinics",
+          "behavioral health centers",
+          "addiction treatment centers",
+          "community mental health centers"
+        ],
+        "where": {
+          "FACILITY TYPE": [
+            "BEHAVIORAL HEALTH SERVICES ORG.",
+            "COMMUNITY MENTAL HEALTH CENTERS*",
+            "Community Mental Health Center",
+            "CD TREATMENT*"
+          ]
+        }
+      },
+      "621340": {
+        "words": [
+          "physical therapy clinics",
+          "outpatient rehabilitation centers",
+          "speech therapy clinics"
+        ],
+        "where": {
+          "FACILITY TYPE": [
+            "Outpatient Physical Therapy*",
+            "Comprehensive Outpatient Rehabilitation*"
+          ]
+        }
+      },
+      "621512": {
+        "words": [
+          "imaging centers",
+          "mobile X-ray companies",
+          "diagnostic imaging centers"
+        ],
+        "where": {
+          "FACILITY TYPE": [
+            "FREESTANDING OR MOBILE TECHNOLOGY",
+            "Portable X-Ray Supplier"
+          ]
+        }
+      },
+      "624120": {
+        "words": [
+          "adult day care centers",
+          "adult day health centers"
+        ],
+        "where": {
+          "FACILITY TYPE": "ADULT DAY HEALTH"
+        }
+      },
+      "623210": {
+        "words": [
+          "group homes for people with disabilities",
+          "homes for people with intellectual disabilities"
+        ],
+        "where": {
+          "FACILITY TYPE": [
+            "MRDD GROUP HOMES",
+            "Intermediate Care Facility*"
+          ]
+        }
+      },
+      "623220": {
+        "words": [
+          "psychiatric residential treatment centers",
+          "residential mental health facilities"
+        ],
+        "where": {
+          "FACILITY TYPE": [
+            "Psychiatric Residential*",
+            "RESIDENTIAL CRISIS*"
+          ]
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.chfs.ky.gov/agencies/os/oig/dhc/Documents/Miscellaneous%20Directory.xlsx",
+    "key_column": [
+      "FACILITY TYPE",
+      "NAME",
+      "ADDRESS"
+    ],
+    "name_column": "NAME",
+    "columns": {
+      "address.street": "ADDRESS",
+      "address.city": {
+        "source": [
+          "CITY"
+        ],
+        "case": "title"
+      },
+      "address.postal_code": "ZIP",
+      "county": {
+        "source": [
+          "COUNTY"
+        ],
+        "case": "title"
+      },
+      "phone": "PHONE",
+      "license.number": "FACILITY ID",
+      "license.expires": {
+        "source": [
+          "LICENSE EXPIRATION"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "facts.owner": {
+        "source": [
+          "OWNER"
+        ],
+        "pattern": "(?i)^(.*\\b(?:llc|l\\.l\\.c|inc|corp|corporation|company|co|ltd|lp|llp|pllc|psc|partnership|hospital|health|healthcare|care|center|county|city|district|board|association|foundation|services|group|university|commonwealth|ministries|homes)\\b.*)$"
+      },
+      "address.region": "STATE",
+      "license.type": {
+        "source": [
+          "FACILITY TYPE"
+        ],
+        "values": {
+          "ADULT DAY HEALTH": "Adult day health care",
+          "FREESTANDING OR MOBILE TECHNOLOGY": "Freestanding or mobile technology",
+          "AMBULATORY INFUSION AGENCY": "Ambulatory infusion agency",
+          "PRIVATE DUTY NURSING": "Private duty nursing",
+          "PSYCHIATRIC RESIDENTIAL TREATMENT FACILITIES": "Psychiatric residential treatment facility",
+          "PSYCHIATRIC RESIDENTIAL TREATMENT FACILITIES-LIC ONLY": "Psychiatric residential treatment facility",
+          "RESIDENTIAL CRISIS STABILIZATION UNIT": "Residential crisis stabilization unit",
+          "HOSPITAL-OWNED PAIN MANAGEMENT CLINIC": "Hospital-owned pain management clinic",
+          "SPECIALTY INTERMEDIATE CARE CLINIC": "Specialty intermediate care clinic",
+          "PAIN MANAGEMENT FACILITIES": "Pain management facility",
+          "END STAGE RENAL DISEASE FACILITIES-LIC ONLY": "End-Stage Renal Disease Facility",
+          "AF ABORTION FACILITIES": "Abortion facility",
+          "CD TREATMENT & FACILITY SPECS": "Chemical dependency treatment",
+          "MRDD GROUP HOMES": "Group home for people with intellectual disabilities",
+          "PRESCRIBED PED. EXTENDED CARE": "Prescribed pediatric extended care",
+          "BEHAVIORAL HEALTH SERVICES ORG.": "Behavioral health services organization",
+          "AMBULATORY SURGICAL CENTER-LICENSED ONLY": "Ambulatory surgical center",
+          "COMMUNITY MENTAL HEALTH CENTERS- LIC ONLY": "Community mental health center",
+          "COMMUNITY MENTAL HEALTH CENTERS": "Community mental health center"
+        }
+      }
+    },
+    "not_words": {
+      "FACILITY TYPE": "HEALTH CARE SERVICE AGENCY"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "One place can have a row for each kind of license. Staffing agencies are in ky-health-care-staffing-agencies. Rural clinics and therapy clinics are federal certificates without an end date. No website, email or size.",
+    "counted": 1280,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "ky-health-care-staffing-agencies",
+    "name": "Health care staffing agencies registered in Kentucky",
+    "publisher": "Kentucky Cabinet for Health and Family Services",
+    "homepage": "https://www.chfs.ky.gov/agencies/os/oig/dhc/Pages/hcf.aspx",
+    "kind": "license_register",
+    "country": "US",
+    "industries": {
+      "561320": {
+        "words": [
+          "medical staffing agencies",
+          "nurse staffing agencies",
+          "health care staffing agencies",
+          "travel nurse agencies"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.chfs.ky.gov/agencies/os/oig/dhc/Documents/Miscellaneous%20Directory.xlsx",
+    "key_column": [
+      "FACILITY ID"
+    ],
+    "name_column": "NAME",
+    "columns": {
+      "address.street": "ADDRESS",
+      "address.city": {
+        "source": [
+          "CITY"
+        ],
+        "case": "title"
+      },
+      "address.postal_code": "ZIP",
+      "county": {
+        "source": [
+          "COUNTY"
+        ],
+        "case": "title"
+      },
+      "phone": "PHONE",
+      "license.number": "FACILITY ID",
+      "license.expires": {
+        "source": [
+          "LICENSE EXPIRATION"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "facts.owner": {
+        "source": [
+          "OWNER"
+        ],
+        "pattern": "(?i)^(.*\\b(?:llc|l\\.l\\.c|inc|corp|corporation|company|co|ltd|lp|llp|pllc|psc|partnership|hospital|health|healthcare|care|center|county|city|district|board|association|foundation|services|group|university|commonwealth|ministries|homes)\\b.*)$"
+      },
+      "address.region": "STATE"
+    },
+    "active": [
+      {
+        "column": "FACILITY TYPE",
+        "op": "eq",
+        "value": "HEALTH CARE SERVICE AGENCY"
+      }
+    ],
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "Agencies that may send nurses and aides to homes in Kentucky. Nine of ten are in other states. No website or email.",
+    "counted": 247,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "ky-medical-laboratories",
+    "name": "Kentucky licensed medical laboratories",
+    "publisher": "Kentucky Cabinet for Health and Family Services",
+    "homepage": "https://www.chfs.ky.gov/agencies/os/oig/dhc/Pages/hcf.aspx",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "KY"
+    ],
+    "industries": {
+      "621511": {
+        "words": [
+          "medical laboratories",
+          "clinical laboratories",
+          "diagnostic labs"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.chfs.ky.gov/agencies/os/oig/dhc/Documents/Laboratory%20Directory.xlsx",
+    "key_column": [
+      "LICENSE #",
+      "NAME",
+      "ADDRESS"
+    ],
+    "name_column": "NAME",
+    "columns": {
+      "address.street": "ADDRESS",
+      "address.city": {
+        "source": [
+          "CITY"
+        ],
+        "case": "title"
+      },
+      "address.postal_code": "ZIP",
+      "county": {
+        "source": [
+          "COUNTY"
+        ],
+        "case": "title"
+      },
+      "phone": "PHONE",
+      "license.number": "LICENSE #",
+      "facts.owner": {
+        "source": [
+          "OWNER"
+        ],
+        "pattern": "(?i)^(.*\\b(?:llc|l\\.l\\.c|inc|corp|corporation|company|co|ltd|lp|llp|pllc|psc|partnership|hospital|health|healthcare|care|center|county|city|district|board|association|foundation|services|group|university|commonwealth|ministries|homes)\\b.*)$"
+      },
+      "address.region": "State"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "Labs with a state license. Labs in doctors' offices are in ky-physician-office-laboratories. No website, email or end date.",
+    "counted": 85,
+    "counted_on": "2026-12-26",
+    "repeats": true
+  },
+  {
+    "id": "ky-physician-office-laboratories",
+    "name": "Kentucky medical practices with their own laboratory",
+    "publisher": "Kentucky Cabinet for Health and Family Services",
+    "homepage": "https://www.chfs.ky.gov/agencies/os/oig/dhc/Pages/hcf.aspx",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "KY"
+    ],
+    "industries": {
+      "621111": {
+        "words": [
+          "medical practices",
+          "doctors offices",
+          "physician groups",
+          "family medicine clinics"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.chfs.ky.gov/agencies/os/oig/dhc/Documents/Physician%20Office%20Laboratories%20Directory.xlsx",
+    "key_column": [
+      "LICENSE"
+    ],
+    "name_column": "NAME",
+    "columns": {
+      "address.street": "ADDRESS",
+      "address.city": {
+        "source": [
+          "CITY"
+        ],
+        "case": "title"
+      },
+      "address.postal_code": "ZIP",
+      "county": {
+        "source": [
+          "COUNTY"
+        ],
+        "case": "title"
+      },
+      "phone": "TELEPHONE",
+      "license.number": "LICENSE",
+      "address.region": "STATE"
+    },
+    "company_words": {
+      "NAME": [
+        "* LLC *",
+        "* LLC$",
+        "* LLC,*",
+        "LLC *",
+        "* LLC.*",
+        "* L.L.C *",
+        "* L.L.C$",
+        "* L.L.C,*",
+        "L.L.C *",
+        "* L.L.C.*",
+        "* L L C *",
+        "* L L C$",
+        "* L L C,*",
+        "L L C *",
+        "* L L C.*",
+        "* INC *",
+        "* INC$",
+        "* INC,*",
+        "INC *",
+        "* INC.*",
+        "* INCORPORATED *",
+        "* INCORPORATED$",
+        "* INCORPORATED,*",
+        "INCORPORATED *",
+        "* INCORPORATED.*",
+        "* CORP *",
+        "* CORP$",
+        "* CORP,*",
+        "CORP *",
+        "* CORP.*",
+        "* CORPORATION *",
+        "* CORPORATION$",
+        "* CORPORATION,*",
+        "CORPORATION *",
+        "* CORPORATION.*",
+        "* COMPANY *",
+        "* COMPANY$",
+        "* COMPANY,*",
+        "COMPANY *",
+        "* COMPANY.*",
+        "* COMPANIES *",
+        "* COMPANIES$",
+        "* COMPANIES,*",
+        "COMPANIES *",
+        "* COMPANIES.*",
+        "* CO *",
+        "* CO$",
+        "* CO,*",
+        "CO *",
+        "* CO.*",
+        "* LTD *",
+        "* LTD$",
+        "* LTD,*",
+        "LTD *",
+        "* LTD.*",
+        "* LIMITED *",
+        "* LIMITED$",
+        "* LIMITED,*",
+        "LIMITED *",
+        "* LIMITED.*",
+        "* LP *",
+        "* LP$",
+        "* LP,*",
+        "LP *",
+        "* LP.*",
+        "* L.P *",
+        "* L.P$",
+        "* L.P,*",
+        "L.P *",
+        "* L.P.*",
+        "* LLP *",
+        "* LLP$",
+        "* LLP,*",
+        "LLP *",
+        "* LLP.*",
+        "* LLLP *",
+        "* LLLP$",
+        "* LLLP,*",
+        "LLLP *",
+        "* LLLP.*",
+        "* LC *",
+        "* LC$",
+        "* LC,*",
+        "LC *",
+        "* LC.*",
+        "* PLLC *",
+        "* PLLC$",
+        "* PLLC,*",
+        "PLLC *",
+        "* PLLC.*",
+        "* PC *",
+        "* PC$",
+        "* PC,*",
+        "PC *",
+        "* PC.*",
+        "* P.C *",
+        "* P.C$",
+        "* P.C,*",
+        "P.C *",
+        "* P.C.*",
+        "* PSC *",
+        "* PSC$",
+        "* PSC,*",
+        "PSC *",
+        "* PSC.*",
+        "* P.S.C *",
+        "* P.S.C$",
+        "* P.S.C,*",
+        "P.S.C *",
+        "* P.S.C.*",
+        "* PARTNERSHIP *",
+        "* PARTNERSHIP$",
+        "* PARTNERSHIP,*",
+        "PARTNERSHIP *",
+        "* PARTNERSHIP.*",
+        "* PARTNERS *",
+        "* PARTNERS$",
+        "* PARTNERS,*",
+        "PARTNERS *",
+        "* PARTNERS.*",
+        "* PLC *",
+        "* PLC$",
+        "* PLC,*",
+        "PLC *",
+        "* PLC.*",
+        "* GROUP *",
+        "* GROUP$",
+        "* GROUP,*",
+        "GROUP *",
+        "* GROUP.*",
+        "* HOLDINGS *",
+        "* HOLDINGS$",
+        "* HOLDINGS,*",
+        "HOLDINGS *",
+        "* HOLDINGS.*",
+        "* ENTERPRISE *",
+        "* ENTERPRISE$",
+        "* ENTERPRISE,*",
+        "ENTERPRISE *",
+        "* ENTERPRISE.*",
+        "* ENTERPRISES *",
+        "* ENTERPRISES$",
+        "* ENTERPRISES,*",
+        "ENTERPRISES *",
+        "* ENTERPRISES.*",
+        "* VENTURES *",
+        "* VENTURES$",
+        "* VENTURES,*",
+        "VENTURES *",
+        "* VENTURES.*",
+        "* INVESTMENT *",
+        "* INVESTMENT$",
+        "* INVESTMENT,*",
+        "INVESTMENT *",
+        "* INVESTMENT.*",
+        "* INVESTMENTS *",
+        "* INVESTMENTS$",
+        "* INVESTMENTS,*",
+        "INVESTMENTS *",
+        "* INVESTMENTS.*",
+        "* ASSOCIATION *",
+        "* ASSOCIATION$",
+        "* ASSOCIATION,*",
+        "ASSOCIATION *",
+        "* ASSOCIATION.*",
+        "* ASSOCIATES *",
+        "* ASSOCIATES$",
+        "* ASSOCIATES,*",
+        "ASSOCIATES *",
+        "* ASSOCIATES.*",
+        "* FOUNDATION *",
+        "* FOUNDATION$",
+        "* FOUNDATION,*",
+        "FOUNDATION *",
+        "* FOUNDATION.*",
+        "* SOCIETY *",
+        "* SOCIETY$",
+        "* SOCIETY,*",
+        "SOCIETY *",
+        "* SOCIETY.*",
+        "* CLUB *",
+        "* CLUB$",
+        "* CLUB,*",
+        "CLUB *",
+        "* CLUB.*",
+        "* UNIVERSITY *",
+        "* UNIVERSITY$",
+        "* UNIVERSITY,*",
+        "UNIVERSITY *",
+        "* UNIVERSITY.*",
+        "* COLLEGE *",
+        "* COLLEGE$",
+        "* COLLEGE,*",
+        "COLLEGE *",
+        "* COLLEGE.*",
+        "* COUNTY *",
+        "* COUNTY$",
+        "* COUNTY,*",
+        "COUNTY *",
+        "* COUNTY.*",
+        "* CITY *",
+        "* CITY$",
+        "* CITY,*",
+        "CITY *",
+        "* CITY.*",
+        "* AUTHORITY *",
+        "* AUTHORITY$",
+        "* AUTHORITY,*",
+        "AUTHORITY *",
+        "* AUTHORITY.*",
+        "* CENTER *",
+        "* CENTER$",
+        "* CENTER,*",
+        "CENTER *",
+        "* CENTER.*",
+        "* CENTERS *",
+        "* CENTERS$",
+        "* CENTERS,*",
+        "CENTERS *",
+        "* CENTERS.*",
+        "* COOPERATIVE *",
+        "* COOPERATIVE$",
+        "* COOPERATIVE,*",
+        "COOPERATIVE *",
+        "* COOPERATIVE.*",
+        "* CLINIC *",
+        "* CLINIC$",
+        "* CLINIC,*",
+        "CLINIC *",
+        "* CLINIC.*",
+        "* CLINICS *",
+        "* CLINICS$",
+        "* CLINICS,*",
+        "CLINICS *",
+        "* CLINICS.*",
+        "* CENTRE *",
+        "* CENTRE$",
+        "* CENTRE,*",
+        "CENTRE *",
+        "* CENTRE.*",
+        "* CARE *",
+        "* CARE$",
+        "* CARE,*",
+        "CARE *",
+        "* CARE.*",
+        "* HEALTH *",
+        "* HEALTH$",
+        "* HEALTH,*",
+        "HEALTH *",
+        "* HEALTH.*",
+        "* HEALTHCARE *",
+        "* HEALTHCARE$",
+        "* HEALTHCARE,*",
+        "HEALTHCARE *",
+        "* HEALTHCARE.*",
+        "* MEDICAL *",
+        "* MEDICAL$",
+        "* MEDICAL,*",
+        "MEDICAL *",
+        "* MEDICAL.*",
+        "* MEDICINE *",
+        "* MEDICINE$",
+        "* MEDICINE,*",
+        "MEDICINE *",
+        "* MEDICINE.*",
+        "* FAMILY *",
+        "* FAMILY$",
+        "* FAMILY,*",
+        "FAMILY *",
+        "* FAMILY.*",
+        "* PRACTICE *",
+        "* PRACTICE$",
+        "* PRACTICE,*",
+        "PRACTICE *",
+        "* PRACTICE.*",
+        "* PEDIATRICS *",
+        "* PEDIATRICS$",
+        "* PEDIATRICS,*",
+        "PEDIATRICS *",
+        "* PEDIATRICS.*",
+        "* PEDIATRIC *",
+        "* PEDIATRIC$",
+        "* PEDIATRIC,*",
+        "PEDIATRIC *",
+        "* PEDIATRIC.*",
+        "* DERMATOLOGY *",
+        "* DERMATOLOGY$",
+        "* DERMATOLOGY,*",
+        "DERMATOLOGY *",
+        "* DERMATOLOGY.*",
+        "* UROLOGY *",
+        "* UROLOGY$",
+        "* UROLOGY,*",
+        "UROLOGY *",
+        "* UROLOGY.*",
+        "* ONCOLOGY *",
+        "* ONCOLOGY$",
+        "* ONCOLOGY,*",
+        "ONCOLOGY *",
+        "* ONCOLOGY.*",
+        "* CARDIOLOGY *",
+        "* CARDIOLOGY$",
+        "* CARDIOLOGY,*",
+        "CARDIOLOGY *",
+        "* CARDIOLOGY.*",
+        "* PHYSICIANS *",
+        "* PHYSICIANS$",
+        "* PHYSICIANS,*",
+        "PHYSICIANS *",
+        "* PHYSICIANS.*",
+        "* PHYSICIAN *",
+        "* PHYSICIAN$",
+        "* PHYSICIAN,*",
+        "PHYSICIAN *",
+        "* PHYSICIAN.*",
+        "* HOSPITAL *",
+        "* HOSPITAL$",
+        "* HOSPITAL,*",
+        "HOSPITAL *",
+        "* HOSPITAL.*",
+        "* WOMENS *",
+        "* WOMENS$",
+        "* WOMENS,*",
+        "WOMENS *",
+        "* WOMENS.*",
+        "* WOMEN'S *",
+        "* WOMEN'S$",
+        "* WOMEN'S,*",
+        "WOMEN'S *",
+        "* WOMEN'S.*",
+        "* OBGYN *",
+        "* OBGYN$",
+        "* OBGYN,*",
+        "OBGYN *",
+        "* OBGYN.*",
+        "* OB/GYN *",
+        "* OB/GYN$",
+        "* OB/GYN,*",
+        "OB/GYN *",
+        "* OB/GYN.*",
+        "* GYNECOLOGY *",
+        "* GYNECOLOGY$",
+        "* GYNECOLOGY,*",
+        "GYNECOLOGY *",
+        "* GYNECOLOGY.*",
+        "* SURGERY *",
+        "* SURGERY$",
+        "* SURGERY,*",
+        "SURGERY *",
+        "* SURGERY.*",
+        "* SURGICAL *",
+        "* SURGICAL$",
+        "* SURGICAL,*",
+        "SURGICAL *",
+        "* SURGICAL.*",
+        "* SURGEONS *",
+        "* SURGEONS$",
+        "* SURGEONS,*",
+        "SURGEONS *",
+        "* SURGEONS.*",
+        "* SPECIALISTS *",
+        "* SPECIALISTS$",
+        "* SPECIALISTS,*",
+        "SPECIALISTS *",
+        "* SPECIALISTS.*",
+        "* WELLNESS *",
+        "* WELLNESS$",
+        "* WELLNESS,*",
+        "WELLNESS *",
+        "* WELLNESS.*",
+        "* ALLERGY *",
+        "* ALLERGY$",
+        "* ALLERGY,*",
+        "ALLERGY *",
+        "* ALLERGY.*",
+        "* ASTHMA *",
+        "* ASTHMA$",
+        "* ASTHMA,*",
+        "ASTHMA *",
+        "* ASTHMA.*",
+        "* ARTHRITIS *",
+        "* ARTHRITIS$",
+        "* ARTHRITIS,*",
+        "ARTHRITIS *",
+        "* ARTHRITIS.*",
+        "* RHEUMATOLOGY *",
+        "* RHEUMATOLOGY$",
+        "* RHEUMATOLOGY,*",
+        "RHEUMATOLOGY *",
+        "* RHEUMATOLOGY.*",
+        "* ENDOCRINOLOGY *",
+        "* ENDOCRINOLOGY$",
+        "* ENDOCRINOLOGY,*",
+        "ENDOCRINOLOGY *",
+        "* ENDOCRINOLOGY.*",
+        "* GASTROENTEROLOGY *",
+        "* GASTROENTEROLOGY$",
+        "* GASTROENTEROLOGY,*",
+        "GASTROENTEROLOGY *",
+        "* GASTROENTEROLOGY.*",
+        "* INTERNAL *",
+        "* INTERNAL$",
+        "* INTERNAL,*",
+        "INTERNAL *",
+        "* INTERNAL.*",
+        "* PRIMARY *",
+        "* PRIMARY$",
+        "* PRIMARY,*",
+        "PRIMARY *",
+        "* PRIMARY.*",
+        "* TREATMENT *",
+        "* TREATMENT$",
+        "* TREATMENT,*",
+        "TREATMENT *",
+        "* TREATMENT.*",
+        "* NETWORK *",
+        "* NETWORK$",
+        "* NETWORK,*",
+        "NETWORK *",
+        "* NETWORK.*",
+        "* SERVICES *",
+        "* SERVICES$",
+        "* SERVICES,*",
+        "SERVICES *",
+        "* SERVICES.*",
+        "* DEPARTMENT *",
+        "* DEPARTMENT$",
+        "* DEPARTMENT,*",
+        "DEPARTMENT *",
+        "* DEPARTMENT.*",
+        "* LABORATORY *",
+        "* LABORATORY$",
+        "* LABORATORY,*",
+        "LABORATORY *",
+        "* LABORATORY.*",
+        "* LAB *",
+        "* LAB$",
+        "* LAB,*",
+        "LAB *",
+        "* LAB.*",
+        "* OFFICE *",
+        "* OFFICE$",
+        "* OFFICE,*",
+        "OFFICE *",
+        "* OFFICE.*",
+        "* FERTILITY *",
+        "* FERTILITY$",
+        "* FERTILITY,*",
+        "FERTILITY *",
+        "* FERTILITY.*",
+        "* NEPHROLOGY *",
+        "* NEPHROLOGY$",
+        "* NEPHROLOGY,*",
+        "NEPHROLOGY *",
+        "* NEPHROLOGY.*",
+        "* DIALYSIS *",
+        "* DIALYSIS$",
+        "* DIALYSIS,*",
+        "DIALYSIS *",
+        "* DIALYSIS.*",
+        "* RECOVERY *",
+        "* RECOVERY$",
+        "* RECOVERY,*",
+        "RECOVERY *",
+        "* RECOVERY.*",
+        "* KENTUCKY *",
+        "* KENTUCKY$",
+        "* KENTUCKY,*",
+        "KENTUCKY *",
+        "* KENTUCKY.*",
+        "* INSTITUTE *",
+        "* INSTITUTE$",
+        "* INSTITUTE,*",
+        "INSTITUTE *",
+        "* INSTITUTE.*",
+        "* COMMUNITY *",
+        "* COMMUNITY$",
+        "* COMMUNITY,*",
+        "COMMUNITY *",
+        "* COMMUNITY.*",
+        "* CANCER *",
+        "* CANCER$",
+        "* CANCER,*",
+        "CANCER *",
+        "* CANCER.*",
+        "* HEMATOLOGY *",
+        "* HEMATOLOGY$",
+        "* HEMATOLOGY,*",
+        "HEMATOLOGY *",
+        "* HEMATOLOGY.*",
+        "* ORTHOPAEDICS *",
+        "* ORTHOPAEDICS$",
+        "* ORTHOPAEDICS,*",
+        "ORTHOPAEDICS *",
+        "* ORTHOPAEDICS.*",
+        "* ORTHOPEDICS *",
+        "* ORTHOPEDICS$",
+        "* ORTHOPEDICS,*",
+        "ORTHOPEDICS *",
+        "* ORTHOPEDICS.*",
+        "* NEUROLOGY *",
+        "* NEUROLOGY$",
+        "* NEUROLOGY,*",
+        "NEUROLOGY *",
+        "* NEUROLOGY.*",
+        "* PULMONARY *",
+        "* PULMONARY$",
+        "* PULMONARY,*",
+        "PULMONARY *",
+        "* PULMONARY.*",
+        "* PAIN *",
+        "* PAIN$",
+        "* PAIN,*",
+        "PAIN *",
+        "* PAIN.*",
+        "* THERAPY *",
+        "* THERAPY$",
+        "* THERAPY,*",
+        "THERAPY *",
+        "* THERAPY.*",
+        "* URGENT *",
+        "* URGENT$",
+        "* URGENT,*",
+        "URGENT *",
+        "* URGENT.*",
+        "* NORTON *",
+        "* NORTON$",
+        "* NORTON,*",
+        "NORTON *",
+        "* NORTON.*",
+        "* BAPTIST *",
+        "* BAPTIST$",
+        "* BAPTIST,*",
+        "BAPTIST *",
+        "* BAPTIST.*",
+        "* BLUEGRASS *",
+        "* BLUEGRASS$",
+        "* BLUEGRASS,*",
+        "BLUEGRASS *",
+        "* BLUEGRASS.*",
+        "* REGIONAL *",
+        "* REGIONAL$",
+        "* REGIONAL,*",
+        "REGIONAL *",
+        "* REGIONAL.*",
+        "* SOLUTIONS *",
+        "* SOLUTIONS$",
+        "* SOLUTIONS,*",
+        "SOLUTIONS *",
+        "* SOLUTIONS.*",
+        "* MANAGEMENT *",
+        "* MANAGEMENT$",
+        "* MANAGEMENT,*",
+        "MANAGEMENT *",
+        "* MANAGEMENT.*",
+        "* OBSTETRICS *",
+        "* OBSTETRICS$",
+        "* OBSTETRICS,*",
+        "OBSTETRICS *",
+        "* OBSTETRICS.*",
+        "* HOSPICE *",
+        "* HOSPICE$",
+        "* HOSPICE,*",
+        "HOSPICE *",
+        "* HOSPICE.*",
+        "* NURSING *",
+        "* NURSING$",
+        "* NURSING,*",
+        "NURSING *",
+        "* NURSING.*",
+        "* SCHOOL *",
+        "* SCHOOL$",
+        "* SCHOOL,*",
+        "SCHOOL *",
+        "* SCHOOL.*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "Only practices that run tests in their own office. The number is the federal laboratory number. Practices with only the name of a doctor are left out. No website, email or end date.",
+    "counted": 1709,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "ky-lead-abatement-companies",
+    "name": "Kentucky certified lead companies",
+    "publisher": "Kentucky Cabinet for Health and Family Services",
+    "homepage": "https://www.chfs.ky.gov/agencies/dph/dphps/psb/Pages/lead.aspx",
+    "kind": "certification",
+    "country": "US",
+    "regions": [
+      "KY"
+    ],
+    "industries": {
+      "562910": {
+        "words": [
+          "lead abatement companies",
+          "lead paint removal contractors",
+          "lead inspectors"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.chfs.ky.gov/agencies/dph/dphps/psb/Documents/currentcompanies.pdf",
+    "pdf": {
+      "cards": [
+        60
+      ],
+      "starts_with": "\\d\\d-\\d{3}$",
+      "fields": {
+        "name": "^(.*?) +\\d\\d-\\d{3}\\b",
+        "number": "^[^|]*?(\\d\\d-\\d{3})(?: \\||$)",
+        "issued": "Certification Period:? *(\\d+/\\d+/\\d{4})",
+        "ends": "Certification Period:?[^|]*- *(\\d+/\\d+/\\d{4})",
+        "street": "Certification Period[^|]*\\| (.*?) \\| [^|]*, ?[A-Z]{2} +\\d{5}",
+        "city": "\\| ([^|,]+), ?[A-Z]{2} +\\d{5}",
+        "state": ", ?([A-Z]{2}) +\\d{5}",
+        "zip": ", ?[A-Z]{2} +(\\d{5}(?:-\\d{4})?)",
+        "phone": "Phone Number: *(\\d{3}-\\d{3}-\\d{4})"
+      }
+    },
+    "key_column": [
+      "number"
+    ],
+    "name_column": "name",
+    "columns": {
+      "address.street": "street",
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": "zip",
+      "phone": "phone",
+      "license.number": "number",
+      "license.issued": {
+        "source": [
+          "issued"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "ends"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active_until": {
+      "source": [
+        "ends"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "The file marks inspection and abatement companies with a color that is not read, so a company may do only one of the two. Some are in other states. No website or email.",
+    "counted": 54,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "ar-medical-marijuana-dispensaries",
+    "name": "Arkansas medical marijuana dispensaries",
+    "publisher": "Arkansas Medical Marijuana Commission",
+    "homepage": "https://www.dfa.arkansas.gov/office/medical-marijuana-commission/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "AR"
+    ],
+    "all_in": "region",
+    "industries": {
+      "459991": {
+        "words": [
+          "cannabis dispensaries",
+          "medical marijuana dispensaries",
+          "marijuana dispensaries"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.dfa.arkansas.gov/office/medical-marijuana-commission/",
+    "newest_file": {
+      "link": "/DispensaryLocations(\\d{8})\\.pdf$",
+      "date": "%Y%m%d"
+    },
+    "pdf": {
+      "columns": [
+        "LICENSE NO.",
+        "BUSINESS NAME",
+        "D/B/A",
+        "BUSINESS PHYSICAL ADDRESS"
+      ],
+      "starts": "LICENSE NO.",
+      "starts_with": "^\\d{5}$",
+      "wrap": "around",
+      "skip": [
+        "^Updated ",
+        "^ZONE \\d"
+      ]
+    },
+    "key_column": [
+      "LICENSE NO."
+    ],
+    "name_column": "BUSINESS NAME",
+    "trade_name_column": "D/B/A",
+    "columns": {
+      "address.street": {
+        "source": [
+          "BUSINESS PHYSICAL ADDRESS@lines"
+        ],
+        "pattern": "^(.+?),? \\| [^|]+$"
+      },
+      "address.city": {
+        "source": [
+          "BUSINESS PHYSICAL ADDRESS@lines"
+        ],
+        "pattern": "\\| ([^|,]+), AR\\b"
+      },
+      "license.number": "LICENSE NO."
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "No phone, website or ZIP code. The state updates the file when a dispensary moves or changes its name.",
+    "counted": 37,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "ar-ignition-interlock-providers",
+    "name": "Arkansas ignition interlock providers",
+    "publisher": "Arkansas Department of Finance and Administration",
+    "homepage": "https://www.dfa.arkansas.gov/office/driver-services/dui-dwi-information/interlock-providers/",
+    "kind": "certification",
+    "country": "US",
+    "regions": [
+      "AR"
+    ],
+    "industries": {
+      "811198": {
+        "words": [
+          "ignition interlock installers",
+          "car breathalyzer companies",
+          "ignition interlock providers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.dfa.arkansas.gov/office/driver-services/dui-dwi-information/interlock-providers/",
+    "pages": {
+      "rows": ".elementor-widget-container figure.wp-block-table tbody tr:has(td)",
+      "frame": ".elementor-widget-container figure.wp-block-table"
+    },
+    "key_column": [
+      "td:nth-of-type(3)"
+    ],
+    "name_column": {
+      "source": [
+        "td:nth-of-type(3)@lines"
+      ],
+      "pattern": "^([^|]+?)(?: \\||$)"
+    },
+    "columns": {
+      "phone": {
+        "source": [
+          "td:nth-of-type(3)"
+        ],
+        "pattern": "(\\(?\\d{3}\\)?[ -]*\\d{3}-\\d{4})"
+      },
+      "website": "td:nth-of-type(3) a@href",
+      "facts.devices": {
+        "source": [
+          "td:nth-of-type(1)"
+        ]
+      }
+    },
+    "always": [
+      "name",
+      "phone"
+    ],
+    "limits": "The state offices of the makers, not every shop that installs the device.",
+    "counted": 6,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "ar-dwi-treatment-programs",
+    "name": "Arkansas alcohol treatment programs for DWI offenders",
+    "publisher": "Arkansas Department of Finance and Administration",
+    "homepage": "https://www.dfa.arkansas.gov/office/driver-services/dui-dwi-information/alcohol-treatment-programs/",
+    "kind": "certification",
+    "country": "US",
+    "regions": [
+      "AR"
+    ],
+    "all_in": "region",
+    "industries": {
+      "621420": {
+        "words": [
+          "alcohol treatment programs",
+          "substance abuse treatment centers",
+          "addiction treatment centers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.dfa.arkansas.gov/office/driver-services/dui-dwi-information/alcohol-treatment-programs/",
+    "pages": {
+      "rows": ".elementor-widget-container figure.wp-block-table tbody tr:has(td)",
+      "frame": ".elementor-widget-container figure.wp-block-table"
+    },
+    "key_column": [
+      "td:nth-of-type(1)",
+      "td:nth-of-type(2)"
+    ],
+    "name_column": "td:nth-of-type(2)",
+    "columns": {
+      "address.street": {
+        "source": [
+          "td:nth-of-type(3)@lines"
+        ],
+        "pattern": "^(.+?),? (?:\\| )?[^,|]+, AR"
+      },
+      "address.city": {
+        "source": [
+          "td:nth-of-type(3)@lines"
+        ],
+        "pattern": "(?:, |\\| )([^,|]+), AR"
+      },
+      "address.postal_code": {
+        "source": [
+          "td:nth-of-type(3)"
+        ],
+        "pattern": "AR (\\d{5})"
+      },
+      "phone": {
+        "source": [
+          "td:nth-of-type(3)"
+        ],
+        "pattern": "(\\(?\\d{3}\\)?[ -]*\\d{3}-\\d{4})"
+      },
+      "website": "td:nth-of-type(5) a[href^=\"http\"]@href",
+      "facts.counties_served": "td:nth-of-type(4)"
+    },
+    "always": [
+      "name",
+      "phone"
+    ],
+    "limits": "Only the programs that the state approved, one for each area. The contact persons are left out.",
+    "counted": 8,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "fl-recovered-materials-dealers",
+    "name": "Florida certified recovered materials dealers",
+    "publisher": "Florida Department of Environmental Protection",
+    "homepage": "https://floridadep.gov/waste/waste-reduction/documents/certified-recovered-materials-dealers",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "industries": {
+      "423930": {
+        "words": [
+          "scrap yards",
+          "metal recyclers",
+          "recycling companies",
+          "recovered materials dealers"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://floridadep.gov/waste/waste-reduction/documents/certified-recovered-materials-dealers",
+    "newest_file": {
+      "link": "/RMD[^/]*Contact[^/]*\\.xlsx"
+    },
+    "key_column": [
+      "Facility ID"
+    ],
+    "name_column": "Facility Name",
+    "columns": {
+      "address.street": "Facility Address",
+      "address.city": {
+        "source": [
+          "City"
+        ],
+        "case": "title"
+      },
+      "address.region": "State",
+      "address.postal_code": "Zip",
+      "county": {
+        "source": [
+          "County"
+        ],
+        "case": "title"
+      },
+      "license.number": "Facility ID",
+      "license.status": {
+        "source": [
+          "Class Status"
+        ],
+        "values": {
+          "ACTIVE(A)": "Active"
+        }
+      }
+    },
+    "active": [
+      {
+        "column": "Class Status",
+        "op": "starts_with",
+        "value": "ACTIVE"
+      }
+    ],
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "Places certified to buy and sell recovered paper, metal, glass, plastic and rubber. No phone or website.",
+    "counted": 358,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "fl-solid-waste-facilities",
+    "name": "Florida permitted solid waste facilities",
+    "publisher": "Florida Department of Environmental Protection",
+    "homepage": "https://floridadep.gov/waste/permitting-compliance-assistance/documents/solid-waste-facility-list-requiring-financial",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "all_in": "region",
+    "industries": {
+      "5622": {
+        "words": [
+          "solid waste facilities",
+          "waste disposal sites",
+          "waste management facilities"
+        ]
+      },
+      "562212": {
+        "words": [
+          "landfills",
+          "construction debris landfills"
+        ],
+        "where": {
+          "FAC_NAME": [
+            "*LANDFILL*",
+            "*DISPOSAL*",
+            "*CLASS I*"
+          ]
+        }
+      },
+      "562920": {
+        "words": [
+          "recycling facilities",
+          "transfer stations",
+          "materials recovery facilities",
+          "waste processing plants"
+        ],
+        "where": {
+          "FAC_NAME": [
+            "*RECYCL*",
+            "*TRANSFER*",
+            "*PROCESS*",
+            "*MRF*",
+            "*RECOVERY*",
+            "*TIRE*"
+          ]
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://floridadep.gov/waste/permitting-compliance-assistance/documents/solid-waste-facility-list-requiring-financial",
+    "newest_file": {
+      "link": "/SW_Facilities[^/]*\\.xlsx"
+    },
+    "key_column": [
+      "WACS"
+    ],
+    "name_column": "FAC_NAME",
+    "columns": {
+      "county": "FAC_COUNTY",
+      "license.number": "WACS",
+      "facts.permit_holder": "PERMITTEE",
+      "facts.district": "DISTRICT"
+    },
+    "repeats": true,
+    "active": [
+      {
+        "column": "TYPE",
+        "op": "eq",
+        "value": "Permittee"
+      }
+    ],
+    "always": [
+      "name",
+      "county"
+    ],
+    "limits": "No address, phone or website. Only sites that must prove they can pay for their closure, some of them already closed. The trade comes from words in the site name.",
+    "counted": 291,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "fl-clean-marinas",
+    "name": "Florida designated clean marinas and boatyards",
+    "publisher": "Florida Department of Environmental Protection",
+    "homepage": "https://floridadep.gov/rcp/clean-marina/content/designated-clean-marinas",
+    "kind": "certification",
+    "country": "US",
+    "regions": [
+      "FL"
+    ],
+    "all_in": "region",
+    "industries": {
+      "713930": {
+        "words": [
+          "marinas",
+          "boat slips",
+          "yacht clubs",
+          "boatyards"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://floridadep.gov/rcp/clean-marina/content/designated-marinas-{district}-district",
+    "pages": {
+      "rows": ".field--name-body.field__item li",
+      "frame": ".field--name-body.field__item",
+      "each": {
+        "district": {
+          "Central": "central",
+          "Northeast": "northeast",
+          "Northwest": "northwest",
+          "South": "south",
+          "Southeast": "southeast",
+          "Southwest": "southwest"
+        }
+      },
+      "max_per_call": 6
+    },
+    "key_column": [
+      "@lines",
+      "each.district"
+    ],
+    "name_column": "@lines",
+    "columns": {
+      "facts.state_district": "each.district"
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Only names and the district of the state agency. No address, phone or website. Boatyards and boat dealers are mixed in, and joining is a free choice.",
+    "counted": 334,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "ak-rural-electric-utilities",
+    "name": "Alaska electric utilities in the Power Cost Equalization program",
+    "publisher": "Alaska Department of Commerce, Community, and Economic Development",
+    "homepage": "https://maps.commerce.alaska.gov/server/rest/services/Services/CDO_Utilities/MapServer/4",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "AK"
+    ],
+    "all_in": "region",
+    "industries": {
+      "221122": {
+        "words": [
+          "electric utilities",
+          "rural electric cooperatives",
+          "power companies"
+        ]
+      }
+    },
+    "reader": "arcgis",
+    "base": "https://maps.commerce.alaska.gov/server/rest/services/Services/CDO_Utilities/MapServer",
+    "dataset": "4",
+    "key_column": [
+      "OBJECTID"
+    ],
+    "name_column": "EntityName",
+    "columns": {
+      "size.residential_customers": "ResidentialCustomers",
+      "size.kwh_sold": "TotalkWhSold",
+      "size.diesel_gallons": {
+        "source": [
+          "TotalDieselFuelUsed"
+        ],
+        "blank": [
+          "0"
+        ]
+      },
+      "size.people_served": "Population",
+      "facts.community": "CommunityName",
+      "facts.year": "DataYear"
+    },
+    "active": [
+      {
+        "column": "IsMostRecent",
+        "op": "eq",
+        "value": 1
+      },
+      {
+        "column": "DataYear",
+        "op": "gte",
+        "value": 2024
+      }
+    ],
+    "always": [
+      "name"
+    ],
+    "limits": "One row for each village, so a utility that serves many villages has many rows. Sizes are for that village and year. Anchorage, Fairbanks, Juneau and other places with cheap power are not in it. No address or phone.",
+    "counted": 189,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "ak-electric-utility-certificates",
+    "name": "Alaska certified electric utilities",
+    "publisher": "Alaska Department of Commerce, Community, and Economic Development",
+    "homepage": "https://maps.commerce.alaska.gov/server/rest/services/Services/CDO_Utilities/MapServer/90",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "AK"
+    ],
+    "all_in": "region",
+    "industries": {
+      "221122": {
+        "words": [
+          "electric utilities",
+          "power companies",
+          "electric cooperatives"
+        ]
+      }
+    },
+    "reader": "arcgis",
+    "base": "https://maps.commerce.alaska.gov/server/rest/services/Services/CDO_Utilities/MapServer",
+    "dataset": "90",
+    "key_column": [
+      "CertificateNumber"
+    ],
+    "name_column": {
+      "source": [
+        "UtilityName"
+      ],
+      "pattern": "(?i)^(?:.*\\bd/b/a )?(.+)$"
+    },
+    "columns": {
+      "license.number": "CertificateNumber",
+      "license.type": "UtilityType",
+      "source_url": "CertificateURL",
+      "facts.last_order_date": "LastOrderEffDate"
+    },
+    "repeats": true,
+    "always": [
+      "name",
+      "license"
+    ],
+    "limits": "The name and certificate of each utility with a service area. No address, phone or size. The date is the one of the last order of the state commission.",
+    "counted": 118,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "ak-water-utility-certificates",
+    "name": "Alaska certified water utilities",
+    "publisher": "Alaska Department of Commerce, Community, and Economic Development",
+    "homepage": "https://maps.commerce.alaska.gov/server/rest/services/Services/CDO_Utilities/MapServer/91",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "AK"
+    ],
+    "all_in": "region",
+    "industries": {
+      "221310": {
+        "words": [
+          "water utilities",
+          "water companies",
+          "community water systems"
+        ]
+      }
+    },
+    "reader": "arcgis",
+    "base": "https://maps.commerce.alaska.gov/server/rest/services/Services/CDO_Utilities/MapServer",
+    "dataset": "91",
+    "key_column": [
+      "CertificateNumber"
+    ],
+    "name_column": {
+      "source": [
+        "UtilityName"
+      ],
+      "pattern": "(?i)^(?:.*\\bd/b/a )?(.+)$"
+    },
+    "columns": {
+      "license.number": "CertificateNumber",
+      "license.type": "UtilityType",
+      "source_url": "CertificateURL",
+      "facts.last_order_date": "LastOrderEffDate"
+    },
+    "repeats": true,
+    "always": [
+      "name",
+      "license"
+    ],
+    "limits": "The name and certificate of each utility with a service area. No address, phone or size. The date is the one of the last order of the state commission.",
+    "counted": 134,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "ak-sewer-utility-certificates",
+    "name": "Alaska certified sewer utilities",
+    "publisher": "Alaska Department of Commerce, Community, and Economic Development",
+    "homepage": "https://maps.commerce.alaska.gov/server/rest/services/Services/CDO_Utilities/MapServer/92",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "AK"
+    ],
+    "all_in": "region",
+    "industries": {
+      "221320": {
+        "words": [
+          "sewer utilities",
+          "wastewater utilities"
+        ]
+      }
+    },
+    "reader": "arcgis",
+    "base": "https://maps.commerce.alaska.gov/server/rest/services/Services/CDO_Utilities/MapServer",
+    "dataset": "92",
+    "key_column": [
+      "CertificateNumber"
+    ],
+    "name_column": {
+      "source": [
+        "UtilityName"
+      ],
+      "pattern": "(?i)^(?:.*\\bd/b/a )?(.+)$"
+    },
+    "columns": {
+      "license.number": "CertificateNumber",
+      "license.type": "UtilityType",
+      "source_url": "CertificateURL",
+      "facts.last_order_date": "LastOrderEffDate"
+    },
+    "repeats": true,
+    "always": [
+      "name",
+      "license"
+    ],
+    "limits": "The name and certificate of each utility with a service area. No address, phone or size. The date is the one of the last order of the state commission.",
+    "counted": 86,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "ak-natural-gas-utility-certificates",
+    "name": "Alaska certified natural gas utilities",
+    "publisher": "Alaska Department of Commerce, Community, and Economic Development",
+    "homepage": "https://maps.commerce.alaska.gov/server/rest/services/Services/CDO_Utilities/MapServer/93",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "AK"
+    ],
+    "all_in": "region",
+    "industries": {
+      "221210": {
+        "words": [
+          "gas utilities",
+          "natural gas utilities"
+        ]
+      }
+    },
+    "reader": "arcgis",
+    "base": "https://maps.commerce.alaska.gov/server/rest/services/Services/CDO_Utilities/MapServer",
+    "dataset": "93",
+    "key_column": [
+      "CertificateNumber"
+    ],
+    "name_column": {
+      "source": [
+        "UtilityName"
+      ],
+      "pattern": "(?i)^(?:.*\\bd/b/a )?(.+)$"
+    },
+    "columns": {
+      "license.number": "CertificateNumber",
+      "license.type": "UtilityType",
+      "source_url": "CertificateURL",
+      "facts.last_order_date": "LastOrderEffDate"
+    },
+    "repeats": true,
+    "always": [
+      "name",
+      "license"
+    ],
+    "limits": "The name and certificate of each utility with a service area. No address, phone or size. The date is the one of the last order of the state commission.",
+    "counted": 6,
+    "counted_on": "2026-12-26"
+  }
+]

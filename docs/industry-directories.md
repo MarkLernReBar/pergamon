@@ -32,7 +32,12 @@ Most `not_built` lists were only seen in a search result. They say `opened: fals
 - `people_left_out` counts rows for people. They are never shown.
 - `trade_fit` appears when only a part of the words fits your trade. Check the `trades` there.
 - `related_directories` names lists of a nearby trade, such as gyms for tennis clubs, or HVAC
-  contractors for plumbers when a list of plumbers is there. They are not read. When no list fits, the error names them. Pass one in `directories` to read it.
+  contractors for plumbers when a list of plumbers is there. They are not read. Pass one in `directories` to read it.
+- When no list fits, or the lists that fit hold no such company, the reply says what comes closest.
+  `closest` holds it, and in an error `details` does: other sources with the call for each, lists of a
+  nearby trade, lists of the same trade in other places, known lists that are not read here with their
+  web address, and general business directories for a US place. None of them was read. None proves that
+  a company exists or not.
 - One call reads ten lists at most. Lists of the exact trade come first, then lists with the facts in
   `needs`, then the closest place: a list of the city, then of the state, then of the country. For a
   whole country it is the other way around. After that, lists with a phone or website come first, then
@@ -40,9 +45,10 @@ Most `not_built` lists were only seen in a search result. They say `opened: fals
 - `other_directories` names the lists that fit and were not read, best first. `would_add` says which of
   them give a phone or website. Pass their IDs in `directories`.
 - `other_sources` names other Pergamon sources of the trade, with the call for each. They were not read.
-- Lists are read side by side, and each gets 45 seconds. A large file that needs longer shows an error,
-  and the others still answer. Name that list alone, and it gets 150 seconds. It stays in memory for 15
-  minutes after that.
+- Lists are read side by side. After 15 seconds a slow list is left out if another list already has
+  rows. The rows you get then fill up from the good lists, and a note names the slow one. If no list has
+  rows yet, they get up to 45 seconds. A large file goes on loading after that, so the next question can
+  find it ready. Name that list alone, and it gets 150 seconds. It stays in memory for 15 minutes.
 - `complete` is true only when every fitting list was read to its end.
 - No `publisher_total` means that the publisher gave no count, or not in time.
 - One company can be in several lists, so do not add the counts together.
@@ -157,12 +163,13 @@ the status `login` or `blocked`. Wait about two seconds between web pages.
 | `active_until` | Column with the last valid day. Rows that ended are left out |
 | `active_from` | Column with the first valid day. Later rows are not current yet |
 | `newest` | Column such as `export_date`. Only its newest value is current. Socrata and CKAN with SQL |
-| `repeats` | `true` when one company has several rows. Then companies are counted, not rows. Socrata, CKAN with SQL and `table_file` |
+| `repeats` | `true` when one company has several rows. Then companies are counted, not rows. Socrata, CKAN with SQL, `table_file`, and `arcgis` with one key column |
 | `companies_only` | Filters that a company row passes. Other rows are people. They are counted, never shown |
-| `company_words` | Column to values, written as in `where`. A company row fits at least one, such as `{"name": ["*LLC*", "*Inc*"]}` |
+| `company_words` | Column to values, written as in `where`. A company row fits at least one, such as `{"name": ["*LLC*", "*Inc*"]}`. Mind surnames: `* CO*` fits Cole, `*SHOP*` fits Bishop and `*HOME*` fits Homer. Write `* CO$`, `* SHOP*` and `* HOMES*` |
 | `person_if_same` | Two columns, such as holder and contact. A row with the same text in both is a person. Not for `dkan`, `opendatasoft` and `data_fair` |
 | `only_trades` | `true` hides rows outside every trade. A site that lists companies only for a chosen trade is read trade by trade |
 | `cities` | Cities that the list covers when it has no city column. Needs exactly one region |
+| `all_in` | `region` when every address on the list is in its one state, as with licensed nursing homes. Rows then show the state and the country. `country` and `city` work the same way. With `county`, only rows that give a county are in the state, as when the column is blank for firms from elsewhere. Leave it out when a firm from elsewhere can be on the list. A postal code in the US, Canada or Australia fills the state without it |
 | `not_searchable` | Columns that the publisher cannot filter. They are checked here |
 | `place_columns` | Only when place filters need other columns than `columns` has: `city`, `region`, `postal_code`, `county`, `country` |
 | `pages`, `item` | Web pages only. See below |
@@ -172,11 +179,12 @@ the status `login` or `blocked`. Wait about two seconds between web pages.
 | `limits` | One to three short sentences: what is missing and what a reader could get wrong |
 | `sql` | `false` when a CKAN portal closed its SQL address |
 | `delimiter`, `encoding`, `max_megabytes` | `table_file` only. The defaults are `,`, `utf-8-sig` and 30. The other encodings are `cp1252` and `utf-16`. 100 MB for one file is the most |
-| `header` | `table_file` only. Names for the columns of a file without a line of names |
+| `header` | `table_file` only. Names for the columns of a file without a line of names. A name over two lines in the file is written in the entry with one blank |
 | `more_files` | `table_file` only. Up to 20 more files on the same host with the same columns |
 | `file_host` | `table_file` only. A second host that the file address moves to |
 | `every_sheet` | `table_file` only. `true` reads all sheets of an Excel file. They need the same columns. The default is the first sheet |
 | `newest_file` | `table_file` only. `base` is then the page that links to the file. `link` is an expression that finds the whole address of the link. When the address holds a date, put it in a group and give its format in `date`, such as `{"link": "/list-(\\d{8})\\.csv$", "date": "%Y%m%d"}`. The newest one is read. Without `date` it is the first link that fits. Not with `more_files` |
+| `file_request` | `table_file` only. The site makes the file when it is asked. `form` is posted to `base`, and `path` is where the JSON reply names the file, such as `{"form": {"type": "45"}, "path": "FileUri"}` |
 | `pdf` | `table_file` only. See "PDF files" |
 
 #### Filters
@@ -198,6 +206,9 @@ as `name_column`.
 - Leave `where` out when the whole list is that one trade.
 - One code can appear once. Join several license types for one trade in a list.
 - Leave out license types you are not sure about, and say so in `limits`.
+- `mixed` is `true` when the publisher keeps different trades in one group, such as salons and banks
+  under Services. Name them in `words`. A listing then shows them all, and the answer says to check.
+- Split a group when another column settles the trade, such as the first digits of a license number.
 
 #### `columns`
 
@@ -224,6 +235,9 @@ A column is text, a list that is joined with a space, or an object:
 | `html` | `true` when the cells of a table hold HTML |
 | `template` | Text around the value, such as `https://www.example.org/member/{}` |
 
+In `json_list`, `NAME@lines` puts a bar between the lines of a text, so `"1 Main St\nDenver, CO"` is
+`1 Main St | Denver, CO` for `pattern`.
+
 Two sources do not come from the publisher:
 
 - `@rows` in a `table_file` with `repeats` is the number of rows of a company. With one row for each
@@ -249,7 +263,7 @@ kept.
 | `opendatasoft` | `https://HOST`, dataset ID | Gives at most 10,000 rows for one question. `active_until` needs a real date column |
 | `data_fair` | `https://data.ademe.fr/data-fair/api/v1/datasets`, dataset ID | `*word*` in `where` finds small, large and first-letter capitals. Mixed capitals need their own value. `active_until` needs a real date column |
 | `dkan` | The address before `/datastore/query`, dataset ID | A choice between values is checked here. Only tested with made-up replies |
-| `arcgis` | The address up to `/FeatureServer` or `/MapServer`, number of the layer | For the map portals of states and cities. Dates need a real date column. Only tested with made-up replies |
+| `arcgis` | The address up to `/FeatureServer` or `/MapServer`, number of the layer | For the map portals of states and cities. Dates need a real date column. Read live from Las Vegas and Alaska. Some services refuse a question with several filters, and that shows as an error. More than about 120 values with `*` in one entry are refused too, so write whole codes in long lists |
 | `table_file` | The address of a CSV, Excel or PDF file, none. Old `.xls` files and a ZIP with one table work too | The whole file is read and kept in memory for 15 minutes |
 | `html_cards` | The list page | See below |
 | `json_list` | A JSON address that the public page itself loads | See below |
@@ -324,7 +338,7 @@ the page.
 | `send` | `form` when the site takes its parameters as a posted form |
 | `script` | `json_list` only. Selector of the script in the page that holds the JSON |
 | `params` | Parameters that are always sent |
-| `each` | Lists to read one after another. Name to `"A-Z"`, a list of values, or our code to the site's value, such as `{"region": {"CO": "6"}}`. It fills `{region}` in `base`, or a parameter of that name |
+| `each` | Lists to read one after another. Name to `"A-Z"`, a list of values, or our code to the site's value, such as `{"region": {"CO": "6"}}`. It fills `{region}` in `base` or in a value of `params`, or a parameter of that name |
 | `filters` | The site's own filters: `city`, `region`, `postal_code`, `country`, `query`. A parameter name, or `{"param", "style", "loose"}`. `style` is `as_typed`, `code` (CO), `name` (Colorado), `slug` (new-york) or `lower`. `loose` is for a search box that also matches other text |
 | `max_per_call` | Pages read in one call, 1 to 10. The default is 5 |
 | `sitemap`, `company_page`, `types` | `schema_org` only. The site map, an expression for company addresses in it, and the mark types |

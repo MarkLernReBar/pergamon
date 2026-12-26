@@ -21,7 +21,7 @@ import zipfile
 import zlib
 from abc import ABC, abstractmethod
 from bisect import bisect_right
-from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Coroutine, Iterable, Iterator, Mapping, Sequence
 from contextlib import suppress
 from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime, timedelta
@@ -57,6 +57,7 @@ from pergamon.providers.industry_directory_entries import (
     TABLE_READERS,
     Column,
     Directory,
+    FileRequest,
     Industry,
     PdfCards,
     PdfTable,
@@ -101,6 +102,7 @@ _MOST_QUESTIONS_KEPT = 20
 _MOST_FILES_KEPT = 2
 _MOST_UNPACKED_BYTES = 400_000_000
 _MOST_VALUES = 100
+_MAKE_FILE_SECONDS = 90.0
 _TOKEN_HELP = "https://dev.socrata.com/docs/app-tokens"
 
 
@@ -163,18 +165,22 @@ def compiled(node: Node, leaf: Callable[[Leaf], str], words: tuple[str, str]) ->
     return leaf(node)
 
 
-def holds(node: Node, row: Mapping[str, JsonValue]) -> bool:
-    """The same condition for a row that is already here."""
+def holds(node: Node, row: Mapping[str, JsonValue], *, loose: bool = False) -> bool:
+    """The same condition for a row that is already here.
+
+    ``loose`` reads exact values as many databases do: capitals, blanks at the end and the
+    difference between an empty text and nothing do not count.
+    """
     if isinstance(node, AllOf):
-        return all(holds(part, row) for part in node.parts)
+        return all(holds(part, row, loose=loose) for part in node.parts)
     if isinstance(node, AnyOf):
-        return any(holds(part, row) for part in node.parts)
+        return any(holds(part, row, loose=loose) for part in node.parts)
     if isinstance(node, Not):
-        return not holds(node.part, row)
+        return not holds(node.part, row, loose=loose)
     cell = row.get(node.column)
     if isinstance(cell, list) and cell and not _is_about_blanks(node):
         # A company with several categories, or on several rows, fits when one of them does.
-        fits = (holds(node, {**row, node.column: item}) for item in cell)
+        fits = (holds(node, {**row, node.column: item}, loose=loose) for item in cell)
         return all(fits) if isinstance(node, Filter) and node.op == "ne" else any(fits)
     if isinstance(node, NotEnded):
         text = plain_text(row.get(node.column))
@@ -187,6 +193,10 @@ def holds(node: Node, row: Mapping[str, JsonValue]) -> bool:
     if isinstance(node, Differs):
         one, other = (plain_text(row.get(name)) for name in (node.column, node.other))
         return not one or not other or one.casefold() != other.casefold()
+    if loose and node.op in ("eq", "ne", "in") and (cell is None or isinstance(cell, str)):
+        given = node.value if isinstance(node.value, list) else [node.value]
+        if (cell or "").rstrip().casefold() in {str(value).rstrip().casefold() for value in given}:
+            return node.op != "ne"
     return row_matches(row, [node])
 
 
@@ -339,6 +349,8 @@ class Question:
     today: date = field(default_factory=lambda: datetime.now().date())
     # The newest value of the column that marks the current copy, once a reader knows it.
     newest: str | None = None
+    # When the caller stops waiting, by the monotonic clock. Rows must be back before that.
+    ends: float | None = field(default=None, compare=False, repr=False)
 
 
 @dataclass(frozen=True)
@@ -376,6 +388,8 @@ def place_forms(place: Place, part: str) -> list[str]:
 
 
 _COUNT_SECONDS = 25.0
+# Asking a large table again after a short wait only doubles its work.
+_TABLE_SECONDS = 40.0
 PLACE_PARTS = ("city", "region", "postal_code", "county", "country")
 
 
@@ -560,6 +574,10 @@ class Reader(ABC):
 
 def succeed(result: HttpResult, entry: Directory) -> None:
     """Raise with the publisher's own reason, such as the name of a column that is gone."""
+    if result.status_code == 414:
+        raise InvalidOptions(
+            f"This question is too long for {entry.name}. Name one trade in industry"
+        )
     try:
         ensure_success(result, provider=entry.name)
     except UpstreamRateLimited:
@@ -628,6 +646,8 @@ class SqlReader(Reader):
 
     # The offset, the number of rows and the newest copy that the first page found.
     shape = ((int,), (int, type(None)), (str, type(None)))
+    # A short answer is the end of the list. Map servers also stop for reasons of their own.
+    sends_all_it_can = True
 
     @abstractmethod
     async def _rows(
@@ -664,8 +684,12 @@ class SqlReader(Reader):
         where = " AND ".join(text for text in (base, people) if text)
         rows, url = await self._rows(entry, where, offset, want)
         total = left_out = None
-        if token is None and not asked.key:
-            line = await self._count(entry, self._counts(entry, people), base)
+        # Fewer rows than wanted are all of them, so a slow table needs no second question.
+        whole = self.sends_all_it_can and 0 < len(rows) < want and not (people or entry.repeats)
+        if token is None and not asked.key and whole:
+            total = size = len(rows)
+        elif token is None and not asked.key:
+            line = await self._count(entry, self._counts(entry, people), base, asked.ends)
             if line is None and not rows:
                 raise UpstreamError(
                     f"{entry.name} sent no rows and did not count in time, so this is not evidence "
@@ -689,10 +713,13 @@ class SqlReader(Reader):
             newest=newest,
         )
 
-    async def _count(self, entry: Directory, pick: str, where: str) -> Row | None:
+    async def _count(
+        self, entry: Directory, pick: str, where: str, ends: float | None
+    ) -> Row | None:
         """The count, or nothing when a large table needs too long. The rows are still good."""
+        left = _COUNT_SECONDS if ends is None else ends - time.monotonic() - 1
         try:
-            async with asyncio.timeout(_COUNT_SECONDS):
+            async with asyncio.timeout(max(0, min(left, _COUNT_SECONDS))):
                 return await self._line(entry, pick, where)
         except TimeoutError:
             return None
@@ -771,6 +798,7 @@ class Socrata(SqlReader):
             params=params,
             headers=headers,
             allowed_hosts=(entry.host,),
+            timeout_seconds=_TABLE_SECONDS,
         )
         if result.status_code == 429 and token:
             result = await self._http.post_json(
@@ -1042,11 +1070,14 @@ _NUMBERS = frozenset(
     f"esriFieldType{name}"
     for name in ("OID", "SmallInteger", "Integer", "BigInteger", "Single", "Double")
 )
-_LONG_ADDRESS = 1500
+# Counted as it is sent, with its percent signs. Some map servers answer 404 from 2,300 letters on.
+_LONG_ADDRESS = 1900
 
 
 class ArcGis(SqlReader):
     """One layer of an ArcGIS feature or map service, as the map portals of states have them."""
+
+    sends_all_it_can = False
 
     def __init__(self, settings: Settings, http: HttpGateway) -> None:
         super().__init__(settings, http)
@@ -1084,7 +1115,7 @@ class ArcGis(SqlReader):
 
     async def _ask(self, entry: Directory, url: str, params: Mapping[str, str | int]) -> Row:
         params = {**params, "f": "json"}
-        if len(str(params.get("where", ""))) > _LONG_ADDRESS:
+        if len(str(httpx.URL(url).copy_merge_params(params))) > _LONG_ADDRESS:
             form = {name: str(value) for name, value in params.items()}
             result = await self._http.post_form(url, form=form, allowed_hosts=(entry.host,))
             succeed(result, entry)
@@ -1094,7 +1125,11 @@ class ArcGis(SqlReader):
         if not isinstance(reply, dict) or "error" in reply:
             # These services answer a mistake with status 200.
             held = reply.get("error") if isinstance(reply, dict) else None
-            said = plain_text(held.get("message")) if isinstance(held, dict) else None
+            said = _said(held) if isinstance(held, dict) else ""
+            if "nested too deeply" in said:
+                raise InvalidOptions(
+                    f"This question is too long for {entry.name}. Name one trade in industry"
+                )
             raise UpstreamError(f"{entry.name} refused the question{f': {said}' if said else ''}")
         return reply
 
@@ -1109,9 +1144,15 @@ class ArcGis(SqlReader):
             "resultOffset": offset,
             "resultRecordCount": want,
         }
-        reply = await self._ask(entry, self._url(entry), params)
-        features = _objects(reply.get("features"), entry)
-        rows = [self._dated(entry, _attributes(item, entry)) for item in features]
+        rows: list[Row] = []
+        while len(rows) < want:
+            # The size of a reply has a limit too, so a page can end early and say so.
+            more = {"resultOffset": offset + len(rows), "resultRecordCount": want - len(rows)}
+            reply = await self._ask(entry, self._url(entry), {**params, **more})
+            features = _objects(reply.get("features"), entry)
+            rows += [self._dated(entry, _attributes(item, entry)) for item in features]
+            if not features or reply.get("exceededTransferLimit") is not True:
+                break
         return rows, str(httpx.URL(self._url(entry)).copy_merge_params({**params, "f": "html"}))
 
     def _dated(self, entry: Directory, row: Row) -> Row:
@@ -1130,6 +1171,11 @@ class ArcGis(SqlReader):
     async def _line(self, entry: Directory, pick: str, where: str) -> Row:
         async def count(condition: str) -> JsonValue:
             asked = {"where": condition or "1=1", "returnCountOnly": "true"}
+            if entry.repeats:
+                # Right for one column only. With two names some services count every row again.
+                key = entry.key_column[0].source[0]
+                asked |= {"outFields": key, "returnDistinctValues": "true"}
+                asked |= {"returnGeometry": "false"}
             return (await self._ask(entry, self._url(entry), asked)).get("count")
 
         total = await count(where)
@@ -1157,6 +1203,13 @@ class ArcGis(SqlReader):
     def _sql(self, entry: Directory, node: Node) -> str:
         types = self._types.get(entry.id, {})
         return compiled(node, lambda leaf: _arc_leaf(leaf, types), (" AND ", " OR "))
+
+
+def _said(error: Row) -> str:
+    """The reason of an ArcGIS service. It can stand in either of two places."""
+    more = error.get("details")
+    texts = [error.get("message"), *(more if isinstance(more, list) else [])]
+    return " ".join(text for item in texts if (text := plain_text(item)))[:300]
 
 
 def _attributes(item: Row, entry: Directory) -> Row:
@@ -1358,9 +1411,29 @@ class TableFile(Reader):
         self._memory = Memory(900.0)
         self._files = Memory(900.0)
         self._read_from: dict[str, str] = {}
+        self._loading: dict[str, asyncio.Task[list[_File]]] = {}
+
+    async def _loaded(
+        self, name: str, fetch: Callable[[], Coroutine[Any, Any, list[_File]]]
+    ) -> list[_File]:
+        """A file goes on loading when the question that asked for it stops waiting."""
+        task = self._loading.get(name)
+        if task is None:
+
+            def ended(done: asyncio.Task[list[_File]]) -> None:
+                self._loading.pop(name, None)
+                if not done.cancelled():
+                    done.exception()  # nobody may be there to hear it
+
+            task = asyncio.create_task(self._files.remember(name, fetch))
+            self._loading[name] = task
+            task.add_done_callback(ended)
+        return await asyncio.shield(task)
 
     async def _addresses(self, entry: Directory) -> tuple[str, ...]:
         """The files to read. A page can name them when every edition has a new address."""
+        if entry.file_request:
+            return (await self._made_file(entry, entry.file_request),)
         if entry.newest_file is None:
             return (entry.base, *entry.more_files)
         page = await self._get(entry, entry.base)
@@ -1381,12 +1454,33 @@ class TableFile(Reader):
                 "layout changed, or this is a block page."
             )
         # Of links without a date the first one counts.
-        url = max(dated, key=lambda held: held[0])[1].partition("#")[0]
-        if urlsplit(url).scheme != "https" or urlsplit(url).hostname not in _hosts(entry):
-            raise UpstreamError(
-                f"{entry.name} moved its file to {urlsplit(url).hostname}, which is not known yet"
+        return (_on_known_host(max(dated, key=lambda held: held[0])[1], entry),)
+
+    async def _made_file(self, entry: Directory, asked: FileRequest) -> str:
+        """Let the site make the file. The reply says where it is, for a while."""
+        try:
+            result = await self._http.post_form(
+                entry.base,
+                form=asked.form,
+                allowed_hosts=(entry.host,),
+                timeout_seconds=_MAKE_FILE_SECONDS,
             )
-        return (url,)
+        except UnsafeUpstreamURL as exc:
+            raise UpstreamError(f"{entry.name} sent us to another site, so it was not read") from (
+                exc
+            )
+        succeed(result, entry)
+        try:
+            path = dig(result.json(), asked.path)
+        except (UpstreamError, ValueError):
+            path = None
+        if not isinstance(path, str) or not path.strip():
+            raise UpstreamError(
+                f"{entry.name} made no file, or its reply changed. This is not evidence that no "
+                "company fits."
+            )
+        # Some sites on Windows write the address with back slashes.
+        return _on_known_host(urljoin(result.url, path.strip().replace("\\", "/")), entry)
 
     async def read(
         self, entry: Directory, asked: Question, token: Token | None, want: int
@@ -1394,8 +1488,9 @@ class TableFile(Reader):
         async def fetch() -> list[_File]:
             held: list[_File] = []
             for n, url in enumerate(await self._addresses(entry)):
-                if n or entry.newest_file:
-                    await asyncio.sleep(PAGE_SECONDS)
+                if n or entry.newest_file or entry.file_request:
+                    # Windows servers name a file otherwise in its first two seconds.
+                    await asyncio.sleep(PAGE_SECONDS * (2 if entry.file_request else 1))
                 file = await read_file(
                     self._http,
                     self._settings,
@@ -1412,7 +1507,7 @@ class TableFile(Reader):
 
         async def load() -> tuple[list[Row], int, int | None, str]:
             # The next question about this file needs no second download.
-            files = await self._files.remember(entry.id, fetch)
+            files = await self._loaded(entry.id, fetch)
             _keep_newest(self._files, _MOST_FILES_KEPT)
             found = await asyncio.to_thread(_fitting_lines, files, entry, asked)
             return *found, self._read_from.get(entry.id, entry.base)
@@ -1428,6 +1523,15 @@ class TableFile(Reader):
         return _offset_batch(
             rows[offset : offset + want], offset, want, total, url=url, people=people
         )
+
+
+def _on_known_host(url: str, entry: Directory) -> str:
+    url = url.partition("#")[0]
+    if urlsplit(url).scheme != "https" or urlsplit(url).hostname not in _hosts(entry):
+        raise UpstreamError(
+            f"{entry.name} moved its file to {urlsplit(url).hostname}, which is not known yet"
+        )
+    return url
 
 
 def _hosts(entry: Directory) -> tuple[str, ...]:
@@ -1712,6 +1816,12 @@ class _ExcelText:
         return text
 
 
+def _heading(text: str, wanted: Sequence[str]) -> str:
+    """The name of a column. A name over two lines has a blank for the line break."""
+    name = text.strip()
+    return name if name in wanted else " ".join(name.split())
+
+
 def _table_rows(file: _File, entry: Directory) -> Iterator[Row]:
     """The rows of one file, with the columns that the entry uses."""
     lines = file.lines()
@@ -1721,7 +1831,7 @@ def _table_rows(file: _File, entry: Directory) -> Iterator[Row]:
         missing = wanted
         # Excel files often have a title above the names of the columns.
         for line in islice(lines, 15):
-            names = [name.strip() for name in line]
+            names = [_heading(name, wanted) for name in line]
             lost = [name for name in wanted if name not in names]
             if not header or len(lost) < len(missing):
                 header, missing = names, lost
@@ -2631,9 +2741,14 @@ class WebReader(Reader):
             params[pages.size_param] = pages.size
         url = entry.base
         for name, value in walk.items():
-            if f"{{{name}}}" in url:
-                url = url.replace(f"{{{name}}}", quote(value, safe=""))
-            else:
+            slot = f"{{{name}}}"
+            # Only the entry has places to fill. The words of a question are sent as they are.
+            slots = [key for key, held in pages.params.items() if slot in str(held)]
+            for key in slots:
+                params[key] = str(params[key]).replace(slot, value)
+            if slot in url:
+                url = url.replace(slot, quote(value, safe=""))
+            elif not slots:
                 params[name] = value
         if isinstance(at, str):
             # The site's own link to its next page. Only the path is kept, so the host is fixed.
@@ -2874,7 +2989,7 @@ class JsonList(WebReader):
         found = _objects(listed, entry)
         total = _site_total(entry, result, reply)
         _agree(entry, total if at == entry.pages.first else 0, 0, found)
-        rows = [{name: dig(item, name) for name in entry.sources} for item in found]
+        rows = [{name: _from_json(item, name) for name in entry.sources} for item in found]
         link = plain_text(dig(reply, entry.pages.more)) if entry.pages.more else None
         return rows, self._following(entry, at, len(rows), total, link), total
 
@@ -2895,7 +3010,18 @@ class JsonList(WebReader):
         reply = result.json()
         if not isinstance(reply, dict):
             raise _not_the_list(entry)
-        return {name: dig(reply, name) for name in entry.sources}
+        return {name: _from_json(reply, name) for name in entry.sources}
+
+
+def _from_json(value: Row, name: str) -> JsonValue | None:
+    """One source of a JSON row. ``@lines`` puts a bar between the lines of a text."""
+    if not name.endswith("@lines"):
+        return dig(value, name)
+    text = dig(value, name.removesuffix("@lines"))
+    if not isinstance(text, str):
+        return None
+    lines = (" ".join(line.split()) for line in re.split(r"(?i)<br\s*/?>|\r|\n", text))
+    return " | ".join(line for line in lines if line) or None
 
 
 class SchemaOrg(WebReader):

@@ -200,6 +200,7 @@
     "regions": [
       "MI"
     ],
+    "all_in": "region",
     "industries": {
       "562211": {
         "words": [
@@ -981,6 +982,7 @@
     "regions": [
       "IN"
     ],
+    "all_in": "region",
     "industries": {
       "623110": {
         "words": [
@@ -1089,6 +1091,7 @@
     "regions": [
       "IN"
     ],
+    "all_in": "region",
     "industries": {
       "623312": {
         "words": [
@@ -1172,6 +1175,7 @@
     "regions": [
       "IN"
     ],
+    "all_in": "region",
     "industries": {
       "621493": {
         "words": [
@@ -1365,6 +1369,7 @@
     "regions": [
       "IN"
     ],
+    "all_in": "region",
     "industries": {
       "622110": {
         "words": [
@@ -1510,6 +1515,7 @@
     "regions": [
       "IN"
     ],
+    "all_in": "region",
     "industries": {
       "621498": {
         "words": [
@@ -2152,6 +2158,7 @@
     "regions": [
       "IN"
     ],
+    "all_in": "county",
     "industries": {
       "424510": {
         "words": [
@@ -2220,6 +2227,7 @@
     "regions": [
       "IN"
     ],
+    "all_in": "county",
     "industries": {
       "562991": {
         "words": [
@@ -2924,6 +2932,7 @@
     "regions": [
       "IN"
     ],
+    "all_in": "region",
     "industries": {
       "3116": {
         "words": [

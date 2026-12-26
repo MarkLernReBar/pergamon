@@ -168,7 +168,8 @@ def _odd_license_days(read: Read) -> list[str]:
     problems = []
     for part in ("issued", "expires"):
         held = [cast(dict[str, str], row.get("license") or {}).get(part) for row in read.listings]
-        if odd := sum(day is not None and read_day(day, None) is None for day in held):
+        days = [day for day in held if day is not None]
+        if odd := sum(len(day) != 10 or read_day(day, None) is None for day in days):
             problems.append(f"license.{part} is not a date in {odd} of {len(held)} rows")
     return problems
 
@@ -262,7 +263,7 @@ def show(results: Sequence[Result]) -> None:
         state = "; ".join(result.problems) or "ok"
         print(f"{result.entry.id:<42}{counted:>9}{people:>9}{result.rows:>6}{shares}  {state}")
         for code, count in result.trades.items():
-            words = result.entry.industries[code].words[0]
+            words = result.entry.industries[code].label[:35]
             print(f"    {code:<8}{words:<36}{'read' if count is None else f'{count:,}':>9}")
 
 

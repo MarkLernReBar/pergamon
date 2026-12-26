@@ -9,6 +9,7 @@
     "regions": [
       "MO"
     ],
+    "all_in": "region",
     "industries": {
       "624120": {
         "words": [
@@ -262,6 +263,7 @@
     "regions": [
       "MO"
     ],
+    "all_in": "region",
     "industries": {
       "623110": {
         "words": [
@@ -745,6 +747,7 @@
     "regions": [
       "MO"
     ],
+    "all_in": "region",
     "industries": {
       "611519": {
         "words": [
@@ -789,6 +792,7 @@
     "regions": [
       "MO"
     ],
+    "all_in": "region",
     "industries": {
       "611519": {
         "words": [
@@ -832,6 +836,7 @@
     "regions": [
       "MO"
     ],
+    "all_in": "region",
     "industries": {
       "611519": {
         "words": [
@@ -1725,6 +1730,7 @@
     "regions": [
       "MO"
     ],
+    "all_in": "region",
     "industries": {
       "621512": {
         "words": [
@@ -1782,6 +1788,7 @@
     "regions": [
       "MO"
     ],
+    "all_in": "region",
     "industries": {
       "31": {
         "words": [
@@ -2848,6 +2855,7 @@
     "regions": [
       "NY"
     ],
+    "all_in": "region",
     "industries": {
       "621493": {
         "words": [
@@ -3839,6 +3847,7 @@
     "regions": [
       "MD"
     ],
+    "all_in": "region",
     "industries": {
       "713210": {
         "words": [
@@ -4032,6 +4041,7 @@
     "regions": [
       "MD"
     ],
+    "all_in": "region",
     "industries": {
       "713910": {
         "words": [
@@ -4072,6 +4082,7 @@
     "regions": [
       "MD"
     ],
+    "all_in": "region",
     "industries": {
       "531110": {
         "words": [
@@ -5033,6 +5044,7 @@
     "regions": [
       "VA"
     ],
+    "all_in": "region",
     "industries": {
       "221114": {
         "words": [
@@ -5967,6 +5979,7 @@
     "regions": [
       "VA"
     ],
+    "all_in": "region",
     "industries": {
       "621493": {
         "words": [
@@ -6609,6 +6622,7 @@
     "regions": [
       "CA"
     ],
+    "all_in": "region",
     "industries": {
       "112120": {
         "words": [
@@ -6711,6 +6725,7 @@
     "regions": [
       "CA"
     ],
+    "all_in": "region",
     "industries": {
       "312130": {
         "words": [

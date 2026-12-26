@@ -633,7 +633,8 @@
     "counted_on": "2026-12-25",
     "cities": [
       "Denver"
-    ]
+    ],
+    "all_in": "city"
   },
   {
     "id": "co-denver-lodging",
@@ -684,7 +685,8 @@
     "counted_on": "2026-12-25",
     "cities": [
       "Denver"
-    ]
+    ],
+    "all_in": "city"
   },
   {
     "id": "co-denver-food-stores",
@@ -1325,6 +1327,7 @@
     "regions": [
       "CO"
     ],
+    "all_in": "region",
     "industries": {
       "112511": {
         "words": [
@@ -1374,6 +1377,7 @@
     "regions": [
       "CO"
     ],
+    "all_in": "region",
     "industries": {
       "488119": {
         "words": [
@@ -5578,6 +5582,7 @@
     "regions": [
       "OR"
     ],
+    "all_in": "region",
     "industries": {
       "459991": {
         "words": [
@@ -5690,6 +5695,7 @@
     "regions": [
       "OR"
     ],
+    "all_in": "region",
     "industries": {
       "722511": {
         "words": [
@@ -7460,6 +7466,7 @@
     "regions": [
       "CT"
     ],
+    "all_in": "region",
     "industries": {
       "459991": {
         "words": [
@@ -9715,6 +9722,7 @@
     "regions": [
       "CT"
     ],
+    "all_in": "region",
     "industries": {
       "611110": {
         "words": [
@@ -14352,6 +14360,7 @@
     "regions": [
       "NJ"
     ],
+    "all_in": "region",
     "industries": {
       "459991": {
         "words": [
@@ -15158,6 +15167,7 @@
     "regions": [
       "NJ"
     ],
+    "all_in": "region",
     "industries": {
       "456110": {
         "words": [
@@ -15204,6 +15214,7 @@
     "regions": [
       "NJ"
     ],
+    "all_in": "region",
     "industries": {
       "519210": {
         "words": [
@@ -15395,6 +15406,7 @@
     "regions": [
       "PA"
     ],
+    "all_in": "region",
     "industries": {
       "623110": {
         "words": [
@@ -16090,6 +16102,7 @@
     "regions": [
       "PA"
     ],
+    "all_in": "region",
     "industries": {
       "611310": {
         "words": [
@@ -16201,6 +16214,7 @@
     "regions": [
       "VT"
     ],
+    "all_in": "region",
     "industries": {
       "624410": {
         "words": [
@@ -16316,6 +16330,7 @@
     "regions": [
       "TX"
     ],
+    "all_in": "county",
     "industries": {
       "238220": {
         "words": [
@@ -16337,7 +16352,14 @@
     ],
     "name_column": "business_name",
     "columns": {
-      "county": "business_county",
+      "county": {
+        "source": [
+          "business_county"
+        ],
+        "blank": [
+          "OUT OF STATE"
+        ]
+      },
       "license.number": "license_number",
       "license.type": "license_type",
       "license.expires": {

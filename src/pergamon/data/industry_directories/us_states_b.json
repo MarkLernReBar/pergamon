@@ -2784,6 +2784,7 @@
     "regions": [
       "TX"
     ],
+    "all_in": "county",
     "industries": {
       "531210": {
         "words": [
@@ -3863,6 +3864,7 @@
     "regions": [
       "TX"
     ],
+    "all_in": "region",
     "industries": {
       "212321": {
         "words": [
@@ -4314,6 +4316,7 @@
     "regions": [
       "IL"
     ],
+    "all_in": "region",
     "industries": {
       "621493": {
         "words": [
@@ -4359,6 +4362,7 @@
     "regions": [
       "IL"
     ],
+    "all_in": "region",
     "industries": {
       "621498": {
         "words": [
@@ -4402,6 +4406,7 @@
     "regions": [
       "IL"
     ],
+    "all_in": "region",
     "industries": {
       "621493": {
         "words": [
@@ -4710,6 +4715,7 @@
     "regions": [
       "IL"
     ],
+    "all_in": "region",
     "industries": {
       "623110": {
         "words": [
@@ -4754,6 +4760,7 @@
     "regions": [
       "IL"
     ],
+    "all_in": "region",
     "industries": {
       "622110": {
         "words": [
@@ -4826,6 +4833,7 @@
     "regions": [
       "IL"
     ],
+    "all_in": "region",
     "industries": {
       "621498": {
         "words": [
@@ -4867,6 +4875,7 @@
     "regions": [
       "IL"
     ],
+    "all_in": "region",
     "industries": {
       "621492": {
         "words": [
@@ -7586,6 +7595,7 @@
     "regions": [
       "CA"
     ],
+    "all_in": "region",
     "industries": {
       "611692": {
         "words": [
@@ -7840,6 +7850,7 @@
     "regions": [
       "CA"
     ],
+    "all_in": "region",
     "industries": {
       "445110": {
         "words": [

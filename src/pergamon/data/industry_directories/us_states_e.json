@@ -2660,6 +2660,7 @@
     "regions": [
       "CT"
     ],
+    "all_in": "region",
     "industries": {
       "522110": {
         "words": [
@@ -2725,6 +2726,7 @@
     "regions": [
       "CT"
     ],
+    "all_in": "region",
     "industries": {
       "562211": {
         "words": [

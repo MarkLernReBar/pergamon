@@ -222,11 +222,25 @@ class Industry(Strict):
             "Leave empty when the whole list is this trade."
         ),
     )
+    mixed: bool = Field(
+        default=False,
+        description=(
+            "true when the publisher keeps different trades in one group, such as banks and salons "
+            "under Services. An answer then names them all and says to check"
+        ),
+    )
 
     @model_validator(mode="after")
     def check(self) -> Industry:
         _check_patterns(self.where)
+        if self.mixed and len(self.words) < 2:
+            raise ValueError("A mixed group needs the words of two trades or more")
         return self
+
+    @property
+    def label(self) -> str:
+        """What a row is called. In a mixed group nobody knows which of the trades it is."""
+        return " or ".join(self.words[:4]) if self.mixed else self.words[0]
 
 
 def _check_patterns(where: Mapping[str, str | tuple[str, ...]]) -> None:
@@ -314,7 +328,8 @@ class Pages(Strict):
         default_factory=dict,
         description=(
             "Lists that must be read one at a time, such as letter, category or region. "
-            "Use A-Z, a list, or our code to the site's value. Fills {name} in base or a parameter."
+            "Use A-Z, a list, or our code to the site's value. Fills {name} in base and in params, "
+            "or else is sent as the parameter name."
         ),
     )
     filters: dict[
@@ -363,6 +378,15 @@ class NewestFile(Strict):
         if re.compile(self.link).groups != int(self.date is not None):
             raise ValueError("link needs one group for the date, and none without a date")
         return self
+
+
+class FileRequest(Strict):
+    """A file that the site makes when it is asked for. ``base`` is the address of that form."""
+
+    form: dict[str, str] = Field(description="The form that is sent.")
+    path: str = Field(
+        min_length=1, description="Path to the address of the file in the JSON reply."
+    )
 
 
 class PdfTable(Strict):
@@ -558,6 +582,13 @@ class Directory(Strict):
             "table_file only. base is the page that links to the file, and this finds the link."
         ),
     )
+    file_request: FileRequest | None = Field(
+        default=None,
+        description=(
+            "table_file only. The site makes the file on request. form is posted to base, and the "
+            "reply says where the file is."
+        ),
+    )
     pdf: PdfTable | PdfCards | None = Field(
         default=None,
         description=(
@@ -622,6 +653,14 @@ class Directory(Strict):
     cities: tuple[str, ...] = Field(
         default=(), description="Cities that the list covers when it has no column that says so."
     )
+    all_in: Literal["city", "region", "country", "county"] | None = Field(
+        default=None,
+        description=(
+            "Every address on the list is in its one city, state or country, as with licensed "
+            "nursing homes. Rows without a state or country then get it. county: only the rows "
+            "with a county are in the state. Leave it out when a firm from elsewhere can be there."
+        ),
+    )
     place_columns: PlaceColumns = PlaceColumns()
     pages: Pages = Pages()
     item: Item | None = None
@@ -652,6 +691,8 @@ class Directory(Strict):
                     f"{field!r} is not a listing field. Use one of {', '.join(_PLAIN_FIELDS)}, "
                     "size.NAME or facts.NAME"
                 )
+        if self.all_in:
+            self._check_all_in(self.all_in)
         for fact in self.always:
             if not self.holds(fact):
                 raise ValueError(f"always names {fact!r}, but no column gives it")
@@ -663,8 +704,11 @@ class Directory(Strict):
         by_sql = self.reader in SQL_READERS and self.sql
         if self.newest and not by_sql:
             raise ValueError("newest needs socrata or ckan with SQL")
-        if self.repeats and not (by_sql or self.reader == "table_file"):
-            raise ValueError("repeats needs socrata, ckan with SQL or table_file")
+        layer = self.reader == "arcgis" and len(self.key_column) == 1
+        if self.repeats and not (by_sql or layer or self.reader == "table_file"):
+            raise ValueError(
+                "repeats needs socrata, ckan with SQL, table_file or arcgis with one key column"
+            )
         if self.person_if_same and not (
             by_sql or self.reader in {"arcgis", "table_file", *WEB_READERS}
         ):
@@ -673,13 +717,15 @@ class Directory(Strict):
             )
         if self.reader in {"opendatasoft", "data_fair"} and self._names_an_end():
             raise ValueError(f"{self.reader} cannot look for the end of a text")
-        for_files = [self.file_host, self.more_files, self.header, self.every_sheet]
-        if any([*for_files, self.newest_file, self.pdf]) and self.reader != "table_file":
+        found = (self.newest_file, self.file_request, self.pdf)
+        for_files = (self.file_host, self.more_files, self.header, self.every_sheet, *found)
+        if any(for_files) and self.reader != "table_file":
             raise ValueError(
-                "file_host, more_files, header, every_sheet, newest_file and pdf are for table_file"
+                "file_host, more_files, header, every_sheet, newest_file, file_request and pdf are "
+                "for table_file"
             )
-        if self.newest_file and self.more_files:
-            raise ValueError("newest_file finds one file, so more_files does not go with it")
+        if sum(map(bool, (self.newest_file, self.file_request, self.more_files))) > 1:
+            raise ValueError("Use one of newest_file, file_request and more_files")
         if self.pdf:
             self._check_pdf(self.pdf)
         if any(urlsplit(url).hostname != self.host for url in self.more_files):
@@ -702,6 +748,14 @@ class Directory(Strict):
         else:
             self._check_pages()
         return self
+
+    def _check_all_in(self, part: str) -> None:
+        named = {"country": self.country, "region": self.regions, "city": self.cities}
+        one = "region" if part == "county" else part
+        if len(named[one]) != 1 or self.country == ("WORLD",):
+            raise ValueError(f"all_in {part} needs exactly one {one}")
+        if part == "county" and "county" not in self.columns:
+            raise ValueError("all_in county needs a county column")
 
     def _names_an_end(self) -> bool:
         rules = [self.active_words, self.not_words, self.company_words]
@@ -755,9 +809,17 @@ class Directory(Strict):
         return urlsplit(self.base).hostname or ""
 
     @cached_property
+    def known_place(self) -> dict[str, str]:
+        """The parts of an address that are the same for the whole list."""
+        parts = {"country": self.country, "region": self.regions, "city": self.cities}
+        upto = {None: 0, "country": 1, "region": 2, "county": 2, "city": 3}[self.all_in]
+        return {part: held[0] for part, held in [*parts.items()][:upto]}
+
+    @cached_property
     def facts(self) -> dict[str, tuple[str, ...]]:
         """Facts on every row, and facts that only the page of one company holds."""
         on_row = {"name", *(["trade_name"] if self.trade_name_column else ()), *self.columns}
+        on_row |= {f"address.{part}" for part in self.known_place}
         on_page = set(self.item.columns if self.item else ()) - on_row
         return {"rows": _fact_names(on_row), "one_company": _fact_names(on_page)}
 
@@ -978,6 +1040,14 @@ _SHARED_BY_MANY = _ROLES.union(
 _SAME_WORK = frozenset(("installation", "builder", "maintenance"))
 _VAGUE = frozenset(("general", "new", "other", "special", "specialty"))
 _OPPOSITES = ({"commercial", "residential"},)
+# These words alone ask for a whole branch, so every kind in a list fits.
+_BRANCHES = {
+    frozenset(("contractor",)): ("23",),
+    frozenset(("farm",)): ("111", "112"),
+    frozenset(("manufacturer",)): ("31", "32", "33"),
+    frozenset(("shop",)): ("44", "45"),
+    frozenset(("wholesaler",)): ("42",),
+}
 _SECTORS = {"31": "3", "32": "3", "33": "3", "44": "4", "45": "4", "48": "5", "49": "5"}
 
 
@@ -1001,7 +1071,14 @@ class Asked:
     @cached_property
     def first(self) -> tuple[str, ...]:
         """The best code, in every edition of NAICS."""
+        if self.branch:
+            return self.branch
         return (self.codes[0], *_other_codes(self.codes[:1])) if self.codes else ()
+
+    @cached_property
+    def branch(self) -> tuple[str, ...]:
+        """The codes of a whole branch, when someone asks for manufacturers or contractors."""
+        return () if self.by_code else _BRANCHES.get(self.phrase.topic, ())
 
     @cached_property
     def main(self) -> tuple[str, ...]:
@@ -1036,6 +1113,8 @@ def asked_industry(text: str) -> Asked:
     codes = tuple(found[0]) if found else ()
     codes += tuple(sorted(_other_codes(codes))) if codes else ()
     phrase = _phrase(plain)
+    codes = tuple(dict.fromkeys((*codes, *_BRANCHES.get(phrase.topic, ()))))
+    codes = tuple(code for code in codes if "-" not in code)
     if not codes and phrase.words <= _ANY_OUTFIT:
         raise InvalidOptions(
             f"industry needs a trade, such as electricians, or a NAICS code. {plain!r} fits any"
@@ -1130,7 +1209,10 @@ def closeness(asked: Asked, codes: Iterable[str], words: Iterable[str]) -> int:
         sure = [c for c in codes if _code_fit(asked, c) == 2 and not _is_rest(c)]
         # Bakeries are food manufacturers, and their code says so.
         kind = any(_is_kind_of(code, want) for code in codes for want in asked.first)
-        best = max(best, 2 if (alike or kind) and sure else 1)
+        # Movers and wedding planners share only the code for all other services. That is no tie.
+        rest = all(_is_rest(code) for code in codes if _code_fit(asked, code))
+        if best or alike or kind or not rest:
+            best = max(best, 2 if (alike or kind) and sure else 1)
     # The words may name one trade out of many that share the rows, such as all store owners.
     wide = len(codes) == 1 and is_wider(codes[0], words, asked)
     return min(best, 1) if wide else best
@@ -1178,9 +1260,16 @@ def matched_industries(entry: Directory, asked: Asked) -> tuple[int, dict[str, I
         code: closeness(asked, [code] if len(code) > 2 or asked.by_code else [], industry.words)
         for code, industry in entry.industries.items()
     }
+    # In a mixed group a part of the rows is another trade.
+    scores = {c: min(s, 2) if entry.industries[c].mixed else s for c, s in scores.items()}
     best = max(scores.values(), default=0)
     if not best:
         return 0, {}
+    kinds = {code for code in entry.industries if asked.branch and code.startswith(asked.branch)}
+    if kinds:
+        best = max(best, 3)
+        kinds |= {code for code, score in scores.items() if score == 5}
+        return best, {code: entry.industries[code] for code in entry.industries if code in kinds}
     # Two trades can both carry the exact words, or share the exact code.
     return best, {code: entry.industries[code] for code, s in scores.items() if s == best}
 
@@ -1215,6 +1304,11 @@ _AUSTRALIA = {
     "TAS": "Tasmania",
     "VIC": "Victoria",
     "WA": "Western Australia",
+}
+# The first digit of an Australian postal code. 2 holds the capital and 0 the Northern Territory.
+_AUSTRALIAN_POSTAL = {
+    **{"1": "NSW", "2": "NSW", "3": "VIC", "4": "QLD", "5": "SA", "6": "WA", "7": "TAS"},
+    **{"8": "VIC", "9": "QLD"},
 }
 _AUSTRALIA_CODES = {name.casefold(): code for code, name in _AUSTRALIA.items()}
 # The first letter of a Canadian postal code. X serves two territories.
@@ -1341,6 +1435,22 @@ class Place:
         if self.country and not {self.country, "WORLD"} & {*countries}:
             return False
         return not regions or self.home is None or self.home.casefold() in regions
+
+
+def region_of_postal(text: str, countries: Iterable[str]) -> tuple[str, str] | None:
+    """Country and state of a US, Canadian or Australian postal code, on a list of those only."""
+    held = {*countries}
+    if held <= {"US", "CA"} and (found := _postal(text, None)):
+        _, value, country = found
+        region = Place(text, country=country, postal_code=value).home
+        return (country, region) if country in held and region else None
+    if held == {"AU"} and re.fullmatch(r"\d{4}", text):
+        number = int(text)
+        if 2600 <= number <= 2618 or 2900 <= number <= 2920 or 200 <= number < 300:
+            return "AU", "ACT"
+        region = "NT" if 800 <= number < 1000 else _AUSTRALIAN_POSTAL.get(text[0])
+        return ("AU", region) if region else None
+    return None
 
 
 def country_code(text: str) -> str | None:

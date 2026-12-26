@@ -931,6 +931,7 @@
     "regions": [
       "ON"
     ],
+    "all_in": "region",
     "industries": {
       "622110": {
         "words": [
@@ -991,6 +992,7 @@
     "regions": [
       "ON"
     ],
+    "all_in": "region",
     "industries": {
       "622210": {
         "words": [
@@ -1032,6 +1034,7 @@
     "regions": [
       "ON"
     ],
+    "all_in": "region",
     "industries": {
       "621410": {
         "words": [
@@ -1100,6 +1103,7 @@
     "regions": [
       "ON"
     ],
+    "all_in": "region",
     "industries": {
       "621340": {
         "words": [
@@ -1146,6 +1150,7 @@
     "regions": [
       "ON"
     ],
+    "all_in": "region",
     "industries": {
       "621340": {
         "words": [
@@ -1301,6 +1306,7 @@
     "regions": [
       "ON"
     ],
+    "all_in": "region",
     "industries": {
       "311710": {
         "words": [
@@ -1355,6 +1361,7 @@
     "regions": [
       "ON"
     ],
+    "all_in": "region",
     "industries": {
       "3116": {
         "words": [
@@ -1418,6 +1425,7 @@
     "regions": [
       "ON"
     ],
+    "all_in": "region",
     "industries": {
       "424520": {
         "words": [
@@ -1462,6 +1470,7 @@
     "regions": [
       "ON"
     ],
+    "all_in": "region",
     "industries": {
       "424910": {
         "words": [
@@ -1748,6 +1757,7 @@
     "regions": [
       "ON"
     ],
+    "all_in": "region",
     "industries": {
       "4453": {
         "words": [
@@ -2059,6 +2069,7 @@
     "regions": [
       "ON"
     ],
+    "all_in": "region",
     "industries": {
       "611110": {
         "words": [
@@ -2118,6 +2129,7 @@
     "regions": [
       "ON"
     ],
+    "all_in": "region",
     "industries": {
       "611710": {
         "words": [
@@ -2166,6 +2178,7 @@
     "regions": [
       "ON"
     ],
+    "all_in": "region",
     "industries": {
       "611110": {
         "words": [
@@ -2217,6 +2230,7 @@
     "regions": [
       "ON"
     ],
+    "all_in": "region",
     "industries": {
       "721310": {
         "words": [
@@ -2262,6 +2276,7 @@
     "regions": [
       "ON"
     ],
+    "all_in": "region",
     "industries": {
       "624190": {
         "words": [
@@ -2349,6 +2364,7 @@
     "regions": [
       "ON"
     ],
+    "all_in": "region",
     "industries": {
       "611210": {
         "words": [
@@ -2664,6 +2680,7 @@
     "regions": [
       "ON"
     ],
+    "all_in": "region",
     "industries": {
       "1114": {
         "words": [
@@ -2947,6 +2964,7 @@
     "regions": [
       "ON"
     ],
+    "all_in": "region",
     "industries": {
       "621512": {
         "words": [
@@ -3362,6 +3380,7 @@
     "regions": [
       "QC"
     ],
+    "all_in": "region",
     "industries": {
       "457110": {
         "words": [
@@ -3614,6 +3633,7 @@
     "regions": [
       "QC"
     ],
+    "all_in": "region",
     "industries": {
       "722511": {
         "words": [
@@ -3701,6 +3721,7 @@
     "regions": [
       "QC"
     ],
+    "all_in": "region",
     "industries": {
       "312120": {
         "words": [
@@ -3793,6 +3814,7 @@
     "regions": [
       "QC"
     ],
+    "all_in": "region",
     "industries": {
       "713290": {
         "words": [
@@ -3955,6 +3977,7 @@
     "regions": [
       "QC"
     ],
+    "all_in": "region",
     "industries": {
       "624410": {
         "words": [
@@ -4024,6 +4047,7 @@
     "regions": [
       "QC"
     ],
+    "all_in": "region",
     "industries": {
       "624410": {
         "words": [
@@ -4077,6 +4101,7 @@
     "regions": [
       "QC"
     ],
+    "all_in": "region",
     "industries": {
       "622110": {
         "words": [
@@ -4149,6 +4174,7 @@
     "regions": [
       "QC"
     ],
+    "all_in": "region",
     "industries": {
       "611310": {
         "words": [
@@ -4191,6 +4217,7 @@
     "regions": [
       "QC"
     ],
+    "all_in": "region",
     "industries": {
       "611210": {
         "words": [
@@ -4236,6 +4263,7 @@
     "regions": [
       "QC"
     ],
+    "all_in": "region",
     "industries": {
       "611110": {
         "words": [
@@ -4290,6 +4318,7 @@
     "regions": [
       "QC"
     ],
+    "all_in": "region",
     "industries": {
       "611110": {
         "words": [
@@ -4362,6 +4391,7 @@
     "regions": [
       "QC"
     ],
+    "all_in": "region",
     "industries": {
       "611710": {
         "words": [
@@ -4404,6 +4434,7 @@
     "regions": [
       "QC"
     ],
+    "all_in": "region",
     "industries": {
       "519210": {
         "words": [
@@ -4589,6 +4620,7 @@
     "regions": [
       "QC"
     ],
+    "all_in": "region",
     "industries": {
       "321113": {
         "words": [
@@ -4670,6 +4702,7 @@
     "regions": [
       "QC"
     ],
+    "all_in": "region",
     "industries": {
       "212": {
         "words": [
@@ -4931,6 +4964,7 @@
     "regions": [
       "QC"
     ],
+    "all_in": "region",
     "industries": {
       "562910": {
         "words": [
@@ -5039,6 +5073,7 @@
     "regions": [
       "QC"
     ],
+    "all_in": "region",
     "industries": {
       "722511": {
         "words": [
@@ -5495,6 +5530,7 @@
     "regions": [
       "QC"
     ],
+    "all_in": "region",
     "industries": {
       "722511": {
         "words": [
@@ -5989,6 +6025,7 @@
     "regions": [
       "QC"
     ],
+    "all_in": "region",
     "industries": {
       "722511": {
         "words": [
@@ -6203,6 +6240,7 @@
     "regions": [
       "QC"
     ],
+    "all_in": "region",
     "industries": {
       "721110": {
         "words": [
@@ -6250,6 +6288,7 @@
     "regions": [
       "QC"
     ],
+    "all_in": "region",
     "industries": {
       "721211": {
         "words": [
@@ -6295,6 +6334,7 @@
     "regions": [
       "QC"
     ],
+    "all_in": "region",
     "industries": {
       "721191": {
         "words": [
@@ -6341,6 +6381,7 @@
     "regions": [
       "QC"
     ],
+    "all_in": "region",
     "industries": {
       "721199": {
         "words": [
@@ -6402,6 +6443,7 @@
     "regions": [
       "QC"
     ],
+    "all_in": "region",
     "industries": {
       "721214": {
         "words": [
@@ -6692,6 +6734,7 @@
     "regions": [
       "QC"
     ],
+    "all_in": "region",
     "industries": {
       "531120": {
         "words": [
@@ -6739,6 +6782,7 @@
     "regions": [
       "QC"
     ],
+    "all_in": "region",
     "industries": {
       "712110": {
         "words": [
@@ -6819,6 +6863,7 @@
     "regions": [
       "QC"
     ],
+    "all_in": "region",
     "industries": {
       "713940": {
         "words": [
@@ -6927,6 +6972,7 @@
     "regions": [
       "QC"
     ],
+    "all_in": "region",
     "industries": {
       "713910": {
         "words": [
@@ -7292,6 +7338,7 @@
     "regions": [
       "NS"
     ],
+    "all_in": "region",
     "industries": {
       "722511": {
         "words": [
@@ -7457,6 +7504,7 @@
     "regions": [
       "NS"
     ],
+    "all_in": "region",
     "industries": {
       "624410": {
         "words": [
@@ -7511,6 +7559,7 @@
     "regions": [
       "NS"
     ],
+    "all_in": "region",
     "industries": {
       "623110": {
         "words": [
@@ -7568,6 +7617,7 @@
     "regions": [
       "NS"
     ],
+    "all_in": "region",
     "industries": {
       "622110": {
         "words": [
@@ -8186,6 +8236,7 @@
     "regions": [
       "NS"
     ],
+    "all_in": "region",
     "industries": {
       "311611": {
         "words": [
@@ -8317,6 +8368,7 @@
     "regions": [
       "NS"
     ],
+    "all_in": "region",
     "industries": {
       "112512": {
         "words": [
@@ -8378,6 +8430,7 @@
     "regions": [
       "NS"
     ],
+    "all_in": "region",
     "industries": {
       "112511": {
         "words": [
@@ -8542,6 +8595,7 @@
     "regions": [
       "NS"
     ],
+    "all_in": "region",
     "industries": {
       "611110": {
         "words": [
@@ -8590,6 +8644,7 @@
     "regions": [
       "NS"
     ],
+    "all_in": "region",
     "industries": {
       "611110": {
         "words": [
@@ -8635,6 +8690,7 @@
     "regions": [
       "NS"
     ],
+    "all_in": "region",
     "industries": {
       "611310": {
         "words": [
@@ -8739,6 +8795,7 @@
     "regions": [
       "NS"
     ],
+    "all_in": "region",
     "industries": {
       "721110": {
         "words": [
@@ -8866,6 +8923,7 @@
     "regions": [
       "NS"
     ],
+    "all_in": "region",
     "industries": {
       "459110": {
         "words": [
@@ -8910,6 +8968,7 @@
     "regions": [
       "NS"
     ],
+    "all_in": "region",
     "industries": {
       "712110": {
         "words": [
@@ -8946,6 +9005,7 @@
     "homepage": "https://data.ademe.fr/datasets/eo1n335dwa-ul7glxa7lm1ho",
     "kind": "certification",
     "country": "FR",
+    "all_in": "country",
     "industries": {
       "238310": {
         "words": [
@@ -9189,6 +9249,7 @@
     "homepage": "https://data.ademe.fr/datasets/wvw1zecq4f4gyvonve5j0hr7",
     "kind": "government",
     "country": "FR",
+    "all_in": "country",
     "industries": {
       "811210": {
         "words": [
@@ -9359,6 +9420,7 @@
     "homepage": "https://data.ademe.fr/datasets/33-qbzxhjapbzzaqx2jfnd49",
     "kind": "government",
     "country": "FR",
+    "all_in": "country",
     "industries": {
       "423930": {
         "words": [
@@ -9498,6 +9560,7 @@
     "homepage": "https://data.ademe.fr/datasets/r-ya3lx8jg9uacsby1ji-twg",
     "kind": "government",
     "country": "FR",
+    "all_in": "country",
     "industries": {
       "212": {
         "words": [
@@ -9838,6 +9901,7 @@
     "homepage": "https://data.ademe.fr/datasets/98adwn-oq4vmb58hg53vevk1",
     "kind": "certification",
     "country": "FR",
+    "all_in": "country",
     "industries": {
       "721110": {
         "words": [
@@ -9918,6 +9982,7 @@
     "homepage": "https://data.ademe.fr/datasets/t1mqi2rmqhchjfo708jozjqy",
     "kind": "certification",
     "country": "FR",
+    "all_in": "country",
     "industries": {
       "561720": {
         "words": [
@@ -9962,6 +10027,7 @@
     "homepage": "https://data.ademe.fr/datasets/le8lhr64ybe5nwdrt46rrf8r",
     "kind": "government",
     "country": "FR",
+    "all_in": "country",
     "industries": {
       "561990": {
         "words": [
@@ -10012,6 +10078,7 @@
     "homepage": "https://data.ademe.fr/datasets/06yxb3kdm0eg5itudx4bex7a",
     "kind": "government",
     "country": "FR",
+    "all_in": "country",
     "industries": {
       "325120": {
         "words": [
@@ -10067,6 +10134,7 @@
     "homepage": "https://data.ademe.fr/datasets/mio2d8euqkvlem7ojds3ftcl",
     "kind": "government",
     "country": "FR",
+    "all_in": "country",
     "industries": {
       "221114": {
         "words": [
@@ -10113,6 +10181,7 @@
     "homepage": "https://data.ademe.fr/datasets/abvsp9zncm8y8xz95q55yjsr",
     "kind": "government",
     "country": "FR",
+    "all_in": "country",
     "industries": {
       "221330": {
         "words": [
@@ -10165,6 +10234,7 @@
     "homepage": "https://data.ademe.fr/datasets/praxibat",
     "kind": "certification",
     "country": "FR",
+    "all_in": "country",
     "industries": {
       "611513": {
         "words": [
@@ -10215,6 +10285,7 @@
     "homepage": "https://data.ademe.fr/datasets/7z94w592-lc0dg2b-qzs00xd",
     "kind": "government",
     "country": "FR",
+    "all_in": "country",
     "industries": {
       "541690": {
         "words": [
@@ -11039,6 +11110,7 @@
     "regions": [
       "QLD"
     ],
+    "all_in": "region",
     "industries": {
       "722410": {
         "words": [
@@ -11105,6 +11177,7 @@
     "regions": [
       "QLD"
     ],
+    "all_in": "region",
     "industries": {
       "623311": {
         "words": [
@@ -11169,6 +11242,7 @@
     "regions": [
       "QLD"
     ],
+    "all_in": "region",
     "industries": {
       "531190": {
         "words": [
@@ -11235,6 +11309,7 @@
     "regions": [
       "QLD"
     ],
+    "all_in": "region",
     "industries": {
       "624410": {
         "words": [
@@ -11448,6 +11523,7 @@
     "regions": [
       "QLD"
     ],
+    "all_in": "region",
     "industries": {
       "519210": {
         "words": [

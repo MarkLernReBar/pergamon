@@ -56,15 +56,18 @@ from pergamon.providers.industry_directory_entries import (
     fold_county,
     is_wider,
     matched_industries,
+    names_the_trade,
     parse_place,
     plain_letters,
     region_code,
+    same_name,
 )
 from pergamon.providers.industry_directory_readers import (
     READERS,
     AllOf,
     Batch,
     Node,
+    Not,
     NotEnded,
     Question,
     Reader,
@@ -86,6 +89,8 @@ from pergamon.providers.industry_directory_readers import (
 PROVIDER = "industry-directories"
 _MOST_DIRECTORIES = 10
 _MOST_NAMED = 20
+_MOST_ADDING = 5
+_CONTACTS = ("phone", "website")
 _TABLE_READS = 5
 # With checks left to do here, a bigger page finds enough fitting rows in one request.
 _CHECKED_PAGE = 200
@@ -211,6 +216,8 @@ def _cells(row: Row, column: Column | None, *, web: bool) -> list[str]:
         texts = filled[0]
     else:
         texts = [column.sep.join(part[0] for part in filled)]
+    if column.split:
+        texts = [piece.strip() for text in texts for piece in text.split(column.split)]
     return [clean for text in texts if (clean := _clean(text, column))]
 
 
@@ -218,6 +225,8 @@ def _clean(text: str, column: Column) -> str | None:
     if column.pattern:
         found = re.search(column.pattern, text)
         text = (found[1] or "").strip() if found else ""
+        if any(name.endswith("@lines") for name in column.source):
+            text = text.replace(" | ", " ")  # a name or a street printed on two lines
     text = column.values.get(text, text)
     if not text or text in column.blank:
         return None
@@ -369,14 +378,14 @@ def build_listing(
         "id": f"{entry.id}:{key}",
         "directory": entry.id,
         "name": names[0],
-        "trade_name": trade[0] if trade and trade[0] != names[0] else None,
+        "trade_name": trade[0] if trade and fold(trade[0]) != fold(names[0]) else None,
         "website": website,
         "domain": domain,
         "phone": _phone(one("phone") or "", dialed),
         "email": email,
         "address": {
             "street": one("address.street"),
-            "city": one("address.city"),
+            "city": (one("address.city") or "").rstrip(" ,;"),
             "region": region,
             "postal_code": _postal_code(one("address.postal_code"), dialed),
             "country": country,
@@ -442,7 +451,7 @@ def _fits(listing: Listing, asked: Question, unsent: Iterable[str]) -> str | Non
             if not has_fact(listing, part.removeprefix("needs ")):
                 return "missing_needed_fact"
         elif place and part == "city":
-            if fold(address.get("city") or "") not in place.city_names:
+            if same_name(address.get("city") or "") not in place.city_names:
                 return "other_place"
         elif place and part == "county":
             if fold_county(str(listing.get("county") or "")) != fold_county(place.county or ""):
@@ -613,7 +622,13 @@ async def collect(
     except TimeoutError:
         # With some pages read, the cursor goes on from there.
         if read.reads == began and not read.listings:
-            read.error = UpstreamError(f"{read.entry.name} took more than {seconds:.0f} seconds")
+            slow = f"{read.entry.name} took more than {seconds:.0f} seconds"
+            if read.entry.reader == "table_file" and seconds != _FILE_SECONDS:
+                slow += (
+                    f". It is one large file. Name {read.entry.id} alone in directories, and it "
+                    f"gets {_FILE_SECONDS:.0f} seconds"
+                )
+            read.error = UpstreamError(slow)
     except PergamonError as exc:
         read.error = exc
     except (httpx.HTTPError, httpx.InvalidURL) as exc:
@@ -711,7 +726,8 @@ def _web_current(entry: Directory, asked: Question) -> Node:
         for column, begins in days
         if column
     ]
-    words = [matching(name, texts) for name, texts in entry.active_words.items()]
+    words: list[Node] = [matching(name, texts) for name, texts in entry.active_words.items()]
+    words += [Not(matching(name, texts)) for name, texts in entry.not_words.items()]
     return AllOf((*entry.active, *words, *named))
 
 
@@ -896,12 +912,27 @@ class IndustryDirectoriesAdapter(SourceAdapter):
         if spare:
             data["other_directories"] = [entry.id for entry in spare[:_MOST_NAMED]]
             data["other_directories_count"] = len(spare)
+            data["would_add"] = cast(JsonValue, _would_add(spare))
         if near:
             data["related_directories"] = near
         if unfit:
             data["cannot_answer"] = dict(sorted(unfit.items())[:_MOST_NAMED])
             data["cannot_answer_count"] = len(unfit)
-        if notes := _notes(reads, spare, unfit, near, listings, cursor):
+        notes = _notes(reads, spare, unfit, near, listings, cursor)
+        if options.industry and not options.directories:
+            asked, place = asked_industry(options.industry), reads[0].question.place
+            needs = reads[0].question.needs
+            if served := _served(asked, place, needs)[:_MOST_ADDING]:
+                data["other_sources"] = [_source(source, place, needs) for _, source in served]
+                notes.append(
+                    "other_sources list this trade too and were not read. Each names its call."
+                )
+            if known := sum(score > 1 for _, score in _unread(asked, place)):
+                notes.append(
+                    f"{known} more lists of this trade are known, and Pergamon does not read them. "
+                    'See directories.find with status "not_built".'
+                )
+        if notes:
             data["notes"] = cast(JsonValue, notes)
         used = [read.entry for read in reads if read.urls]
         lost = any(read.left_out["missing_needed_fact"] for read in reads)
@@ -938,6 +969,15 @@ class IndustryDirectoriesAdapter(SourceAdapter):
             where = f" in {place.text}" if place else ""
             picked = [entry for score, entry in ranked if score > 1]
             loose = [entry for score, entry in ranked if score == 1]
+            if any(score > 3 and _why_not(e, place, needs) is None for score, e in ranked):
+                # With lists of this very trade at hand, a list next to it only adds wrong firms.
+                other = [
+                    entry
+                    for score, entry in ranked
+                    if score == 2 and not asked.by_code and not names_the_trade(entry, asked)
+                ]
+                picked = [entry for entry in picked if entry not in other]
+                loose = other + loose
             if not picked:
                 # A list of all contractors holds roofers. A list of hotels holds no managers.
                 picked = [entry for entry in loose if _wider(entry, asked)]
@@ -956,9 +996,12 @@ class IndustryDirectoriesAdapter(SourceAdapter):
                     f" These list a nearby trade: {'; '.join(named)}. Name one in directories to "
                     "read it."
                 )
+                served = [source.id for _, source in _served(asked, place, needs)[:_MOST_ADDING]]
+                calls = f" Other Pergamon sources do: {', '.join(served)}." if served else ""
                 raise InvalidOptions(
-                    f"No readable directory lists {asked.text}{where}.{others if named else ''} "
-                    "Try directories.find. It also knows sources that are not read here."
+                    f"No readable directory lists {asked.text}{where}.{calls}"
+                    f"{others if named else ''} Try directories.find. It gives the call for each "
+                    "source and knows lists that are not read here."
                 )
             fit = [e for e in picked if _why_not(e, place, needs) is None]
             if fit:
@@ -994,8 +1037,9 @@ class IndustryDirectoriesAdapter(SourceAdapter):
         async with asyncio.TaskGroup() as group:
             for index, read in enumerate(waiting):
                 if want := share + (index < extra):
-                    file = read.entry.reader == "table_file"
-                    seconds = _FILE_SECONDS if file else _CALL_SECONDS
+                    # Nobody waits longer for one large file when other directories answered.
+                    alone = len(waiting) == 1 and read.entry.reader == "table_file"
+                    seconds = _FILE_SECONDS if alone else _CALL_SECONDS
                     reader = self.reader(read.entry)
                     group.create_task(collect(read, reader, want, seconds=seconds))
         for read in waiting:
@@ -1035,13 +1079,20 @@ class IndustryDirectoriesAdapter(SourceAdapter):
         name, _, key = listing_id.partition(":")
         entry = _entry(self._entries(), name)
         reader = self.reader(entry)
-        table = entry.reader in TABLE_READERS
+        # A web list on one page is read again and searched, like a file.
+        listed = entry.item is None and entry.on_one_page
+        table = entry.reader in TABLE_READERS or listed
         parts = tuple(unquote(part) for part in key.split("|"))
         if len(parts) != len(entry.key_column):
             names = " and ".join(column.source[0] for column in entry.key_column)
             raise InvalidOptions(f"An ID of {entry.id} holds {names}, joined with |")
         try:
-            batch = await reader.one(entry, Question(key=parts))
+            if listed:
+                batch = await reader.read(entry, Question(), None, _MOST_ROWS)
+                same = [held for held in batch.rows if key_id(entry, held[1]) == key]
+                batch = replace(batch, rows=same)
+            else:
+                batch = await reader.one(entry, Question(key=parts))
         except ValidationError as exc:
             raise InvalidOptions(
                 f"{entry.id} has no ID like this. A part of it is too long"
@@ -1059,7 +1110,9 @@ class IndustryDirectoriesAdapter(SourceAdapter):
             raise ResourceNotFound(f"{entry.name} marks {key} as a person, not a company")
         # The same key can stand on an ended and on a current row.
         current = table_parts(entry, Question(newest=batch.newest)).get("active")
-        valid = [row for row in firms if current is not None and holds(current, row)]
+        if listed and current is not None:
+            current = _web_current(entry, Question())
+        valid = [row for row in firms if current and holds(current, _shown(entry, row))]
         row = (valid or firms)[0]
         columns = (entry.item.columns or None) if entry.item else None
         own = None if table or not columns else key
@@ -1138,14 +1191,33 @@ def _ranked(
     entries: Iterable[Directory], asked: Asked, place: Place | None, needs: Sequence[str]
 ) -> list[tuple[int, Directory]]:
     """Directories of this trade and place, best first, with how well the trade fits."""
-    held = []
+    held: list[tuple[tuple[Any, ...], int, Directory]] = []
     for entry in entries:
         score, _ = matched_industries(entry, asked)
         if score and (place is None or entry.covers(place)):
-            missing = sum(not entry.holds(need) for need in needs)
-            held.append((-score, missing, not entry.regions, -(entry.counted or 0), entry.id))
-    names = {entry.id: entry for entry in entries}
-    return [(-key[0], names[key[-1]]) for key in sorted(held)]
+            held.append((_order(entry, score, place, needs), score, entry))
+    return [(score, entry) for _, score, entry in sorted(held, key=lambda item: item[0])]
+
+
+def _order(
+    entry: Directory, score: int, place: Place | None, needs: Sequence[str]
+) -> tuple[int, int, int, int, int, str]:
+    """Best first: the trade, the facts asked for, the place, ways to reach a company and size."""
+    missing = sum(not entry.holds(need) for need in needs)
+    contacts = sum(entry.holds(fact) for fact in _CONTACTS)
+    away = _distance(entry, place)
+    return (-score, missing, away, -contacts, -(entry.counted or 0), entry.id)
+
+
+def _distance(entry: Directory, place: Place | None) -> int:
+    """0 for a directory of just the place asked for, and more the less they have in common."""
+    if place is None or not (place.city or place.home):
+        # One list for the whole country says more than the list of one state.
+        return 2 if entry.cities else 1 if entry.regions else 0
+    if entry.cities:
+        # A list of Los Angeles holds a part of California only.
+        return 0 if entry.in_city(place) else 3
+    return 1 if entry.regions else 2
 
 
 def _raise_all(failed: Sequence[Read]) -> None:
@@ -1159,6 +1231,58 @@ def _raise_all(failed: Sequence[Read]) -> None:
             for read, error in zip(failed, errors, strict=True)
         ],
     )
+
+
+def _served(asked: Asked, place: Place | None, needs: Sequence[str]) -> list[tuple[int, Elsewhere]]:
+    """Other Pergamon sources of this trade and place, best first."""
+    held = []
+    for source in elsewhere():
+        score = max((closeness(asked, [c], w) for c, w in source.industries.items()), default=0)
+        if score > 1 and _serves(source, place):
+            missing = sum(need not in source.has for need in needs)
+            contacts = sum(fact in source.has for fact in _CONTACTS)
+            held.append(((-score, missing, -contacts, source.id), score, source))
+    return [(score, source) for _, score, source in sorted(held, key=lambda item: item[0])]
+
+
+def _unread(asked: Asked, place: Place | None) -> list[tuple[CatalogEntry, int]]:
+    """Lists that somebody found and no reader reads yet."""
+    return [
+        (known, closeness(asked, known.naics, known.words))
+        for known in catalog()
+        if known.status == "not_built"
+        and (place is None or place.covered_by(known.country, known.regions))
+    ]
+
+
+def _would_add(spare: Sequence[Directory]) -> dict[str, list[str]]:
+    """The directories that fit, were not read and give a way to reach a company."""
+    held = {fact: [entry.id for entry in spare if entry.holds(fact)] for fact in _CONTACTS}
+    return {fact: names[:_MOST_ADDING] for fact, names in held.items() if names}
+
+
+def _contact_notes(
+    reads: Sequence[Read], spare: Sequence[Directory], listings: Sequence[Listing]
+) -> list[str]:
+    """Which contact facts most rows lack, and which other directory gives them."""
+    notes = []
+    more = _would_add(spare)
+    for fact in _CONTACTS:
+        without = sum(not listing.get(fact) for listing in listings)
+        if without * 2 <= len(listings):
+            continue
+        told = f"{without} of {len(listings)} rows have no {fact}."
+        if fact in more:
+            told += f" These directories give one and were not read: {', '.join(more[fact])}."
+        elif not any(read.entry.holds(fact) for read in reads):
+            page = [r.entry.id for r in reads if r.listings and r.entry.holds_on_page(fact)]
+            told += (
+                f" listings.get gives it for one company of {', '.join(page)}."
+                if page
+                else f" None of the directories that were read gives a {fact}."
+            )
+        notes.append(told)
+    return notes
 
 
 def _notes(
@@ -1179,7 +1303,11 @@ def _notes(
     if cursor:
         notes.append("There may be more. Pass next_cursor with the same options.")
     if spare:
-        notes.append("More directories fit than one call reads. Name them in directories.")
+        notes.append(
+            f"One call reads {_MOST_DIRECTORIES} directories at most. {len(spare)} more fit and "
+            "were not read. See other_directories, best first, and name them in directories."
+        )
+    notes += _contact_notes(reads, spare, listings)
     if near:
         notes.append(
             "related_directories list a wider or a nearby trade and were not read. Name one in "
@@ -1273,8 +1401,7 @@ def find(entries: Mapping[str, Directory], options: FindOptions) -> AdapterResul
             covered = place is None or entry.covers(place)
             kind = options.kind in (None, entry.kind)
             if score and covered and kind and named(entry.name, entry.publisher, entry.id):
-                missing = sum(not entry.holds(need) for need in needs)
-                order = (0, -score, missing, not entry.regions, -(entry.counted or 0), entry.id)
+                order = (0, *_order(entry, score, place, needs))
                 readable.append(entry)
                 found.append((order, _readable(entry, trades, options, needs) | _loose(score)))
     if options.status in (None, "elsewhere"):

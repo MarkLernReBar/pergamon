@@ -65,6 +65,7 @@ ReaderName = Literal[
     "opendatasoft",
     "data_fair",
     "dkan",
+    "arcgis",
     "table_file",
     "html_cards",
     "json_list",
@@ -73,7 +74,9 @@ ReaderName = Literal[
 ]
 WEB_READERS = frozenset({"html_cards", "json_list", "schema_org", "wild_apricot"})
 # Tables where one company can only be read by asking the publisher for its key columns.
-TABLE_READERS = frozenset({"socrata", "ckan", "opendatasoft", "data_fair", "dkan", "table_file"})
+TABLE_READERS = frozenset(
+    {"socrata", "ckan", "opendatasoft", "data_fair", "dkan", "arcgis", "table_file"}
+)
 SQL_READERS = frozenset({"socrata", "ckan"})
 # A source that every entry with repeats has: how many rows of the file are about one company.
 ROWS_OF_COMPANY = "@rows"
@@ -172,6 +175,12 @@ class Column(Strict):
     pad: int | None = Field(
         default=None, ge=2, le=14, description="Digits of a number that lost its first zeros."
     )
+    split: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=3,
+        description="Sign between several values in one cell. Each one is cleaned on its own.",
+    )
     html: bool = Field(default=False, description="The cells of this table hold HTML.")
     template: str | None = Field(
         default=None,
@@ -189,12 +198,12 @@ class Column(Strict):
     def plain(self) -> bool:
         """The publisher's own value, unchanged, so a filter on it can go to the publisher."""
         changed = self.pattern or self.values or self.date or self.pad or self.html or self.template
-        return len(self.source) == 1 and not changed
+        return len(self.source) == 1 and not (changed or self.split)
 
     @property
     def cut(self) -> bool:
         """The value is a piece of one source, so the source holds its text."""
-        changed = self.values or self.date or self.pad or self.html or self.template
+        changed = self.values or self.date or self.pad or self.html or self.template or self.split
         return len(self.source) == 1 and self.pattern is not None and not changed
 
 
@@ -209,6 +218,7 @@ class Industry(Strict):
         default_factory=dict,
         description=(
             "Column to value or values. A value may start or end with * to match part of the text. "
+            "* CO$ fits a text that ends with a blank and CO. "
             "Leave empty when the whole list is this trade."
         ),
     )
@@ -336,6 +346,107 @@ class Item(Strict):
     columns: dict[str, ColumnField] = Field(default_factory=dict)
 
 
+class NewestFile(Strict):
+    """How to find a file whose address changes with every edition. ``base`` is then the page."""
+
+    link: str = Field(description="Expression that the address of the file matches.")
+    date: str | None = Field(
+        default=None,
+        description=(
+            "Date format of group 1 of link, such as %Y%m%d. The latest one is read. Leave it out "
+            "when the first link that matches is the newest."
+        ),
+    )
+
+    @model_validator(mode="after")
+    def check(self) -> NewestFile:
+        if re.compile(self.link).groups != int(self.date is not None):
+            raise ValueError("link needs one group for the date, and none without a date")
+        return self
+
+
+class PdfTable(Strict):
+    """A table that is published as a PDF."""
+
+    columns: dict[str, float | None] = Field(
+        description=(
+            "Every name that is printed above the table, from left to right. The number is the "
+            "left edge of the column in points. Leave all numbers out and the reader finds the "
+            "edges. Write #2 after a name that is there twice."
+        )
+    )
+    titled: bool = Field(default=True, description="False when no page prints the names.")
+    starts: str | None = Field(
+        default=None,
+        description="Column with one line in every row. It tells where a row is. Default: first.",
+    )
+    starts_with: str | None = Field(
+        default=None, description="Expression that this column matches, such as ^\\d+$."
+    )
+    wrap: Literal["below", "around", "above"] | None = Field(
+        default=None,
+        description=(
+            "Where the other lines of a cell stand, seen from the line of the starts column. "
+            "Leave it out when every row has one line or drawn lines part the rows."
+        ),
+    )
+    skip: tuple[str, ...] = Field(
+        default=(), description="Expressions for lines that are no rows, such as a footer."
+    )
+
+    @model_validator(mode="before")
+    @classmethod
+    def names_only(cls, value: Any) -> Any:
+        if isinstance(value, dict) and isinstance(names := value.get("columns"), list):
+            if len(set(names)) != len(names):
+                raise ValueError("Write #2 after a name that is there twice")
+            return {**value, "columns": dict.fromkeys(names)}
+        return value
+
+    @model_validator(mode="after")
+    def check(self) -> PdfTable:
+        edges = [edge for edge in self.columns.values() if edge is not None]
+        if edges and (len(edges) != len(self.columns) or edges != sorted(set(edges))):
+            raise ValueError("Give the left edge of every column, rising, or of none")
+        if not self.titled and not edges:
+            raise ValueError("A table without printed names needs the left edges")
+        if self.starts is not None and self.starts not in self.columns:
+            raise ValueError("starts must be one of the columns")
+        for text in (*self.skip, *([self.starts_with] if self.starts_with else ())):
+            re.compile(text)
+        return self
+
+
+class PdfCards(Strict):
+    """A list in a PDF that prints each company as a block of lines, often two blocks abreast."""
+
+    cards: tuple[float, ...] = Field(
+        min_length=1,
+        max_length=6,
+        description="The left edge of each column of cards in points, from left to right.",
+    )
+    starts_with: str = Field(
+        min_length=1, description="Expression for the first line of every card, such as Type:."
+    )
+    fields: dict[str, str] = Field(
+        min_length=1,
+        description=(
+            "Name to an expression with one group. It reads the lines of a card, with a bar "
+            "between them. The names are the source columns."
+        ),
+    )
+
+    @model_validator(mode="after")
+    def check(self) -> PdfCards:
+        if list(self.cards) != sorted(set(self.cards)):
+            raise ValueError("Give the left edges from left to right")
+        re.compile(self.starts_with)
+        for name, text in self.fields.items():
+            if re.compile(text).groups != 1:
+                raise ValueError(f"The expression of {name} needs exactly one group")
+        return self
+
+
 # Common software behind many directories. An entry names a preset and gives only what differs.
 PRESETS: dict[str, dict[str, Any]] = {
     # WordPress GeoDirectory. Proved on the member lists of two sites.
@@ -437,6 +548,23 @@ class Directory(Strict):
         default=(),
         description="table_file only. Names for the columns of a file without a line of names.",
     )
+    every_sheet: bool = Field(
+        default=False,
+        description="table_file only. Read all sheets of an Excel file, not only the first.",
+    )
+    newest_file: NewestFile | None = Field(
+        default=None,
+        description=(
+            "table_file only. base is the page that links to the file, and this finds the link."
+        ),
+    )
+    pdf: PdfTable | PdfCards | None = Field(
+        default=None,
+        description=(
+            "table_file only. The file is a PDF with a table or with cards. In a table NAME@lines "
+            "is a source that puts a bar between the lines of a cell."
+        ),
+    )
     key_column: Annotated[tuple[ColumnField, ...], BeforeValidator(_as_tuple)] = Field(
         min_length=1, max_length=4
     )
@@ -447,6 +575,10 @@ class Directory(Strict):
     active_words: dict[str, str | tuple[str, ...]] = Field(
         default_factory=dict,
         description="Column to values, written as in where. A current row fits every column.",
+    )
+    not_words: dict[str, str | tuple[str, ...]] = Field(
+        default_factory=dict,
+        description="Column to values, written as in where. A row that fits one is left out.",
     )
     active_until: ColumnField | None = Field(
         default=None, description="Column with the last valid day. Earlier rows are not current."
@@ -525,17 +657,31 @@ class Directory(Strict):
                 raise ValueError(f"always names {fact!r}, but no column gives it")
         _check_patterns(self.company_words)
         _check_patterns(self.active_words)
+        _check_patterns(self.not_words)
+        if self.not_words and self.reader == "data_fair":
+            raise ValueError("data_fair cannot leave out rows by not_words")
         by_sql = self.reader in SQL_READERS and self.sql
         if self.newest and not by_sql:
             raise ValueError("newest needs socrata or ckan with SQL")
         if self.repeats and not (by_sql or self.reader == "table_file"):
             raise ValueError("repeats needs socrata, ckan with SQL or table_file")
-        if self.person_if_same and not (by_sql or self.reader in {"table_file", *WEB_READERS}):
+        if self.person_if_same and not (
+            by_sql or self.reader in {"arcgis", "table_file", *WEB_READERS}
+        ):
             raise ValueError(
-                "person_if_same needs socrata, ckan with SQL, table_file or a web page"
+                "person_if_same needs socrata, ckan with SQL, arcgis, table_file or a web page"
             )
-        if (self.file_host or self.more_files or self.header) and self.reader != "table_file":
-            raise ValueError("file_host, more_files and header are for table_file")
+        if self.reader in {"opendatasoft", "data_fair"} and self._names_an_end():
+            raise ValueError(f"{self.reader} cannot look for the end of a text")
+        for_files = [self.file_host, self.more_files, self.header, self.every_sheet]
+        if any([*for_files, self.newest_file, self.pdf]) and self.reader != "table_file":
+            raise ValueError(
+                "file_host, more_files, header, every_sheet, newest_file and pdf are for table_file"
+            )
+        if self.newest_file and self.more_files:
+            raise ValueError("newest_file finds one file, so more_files does not go with it")
+        if self.pdf:
+            self._check_pdf(self.pdf)
         if any(urlsplit(url).hostname != self.host for url in self.more_files):
             raise ValueError("more_files must be on the same host as base")
         if ROWS_OF_COMPANY in self.sources and not (self.repeats and self.reader == "table_file"):
@@ -557,11 +703,30 @@ class Directory(Strict):
             self._check_pages()
         return self
 
+    def _names_an_end(self) -> bool:
+        rules = [self.active_words, self.not_words, self.company_words]
+        rules += [industry.where for industry in self.industries.values()]
+        given = (value for rule in rules for value in rule.values())
+        texts = (text for value in given for text in ((value,) if type(value) is str else value))
+        return any(text.startswith("*") and text.endswith("$") for text in texts)
+
+    def _check_pdf(self, plan: PdfTable | PdfCards) -> None:
+        if self.header or self.delimiter != "," or self.encoding != "utf-8-sig":
+            raise ValueError("header, delimiter and encoding do not go with pdf")
+        if isinstance(plan, PdfCards):
+            known = {*plan.fields}
+        else:
+            known = {*plan.columns, *(f"{name}@lines" for name in plan.columns)}
+        if lost := {*self.sources} - known - {ROWS_OF_COMPANY}:
+            raise ValueError(f"pdf does not name {sorted(lost)[0]!r}")
+
     def _check_table(self) -> None:
         if (self.dataset is None) == (self.reader != "table_file"):
             raise ValueError(f"{self.reader} needs a dataset, and only table_file has none")
         if "{" in self.base:
             raise ValueError("A table address has no placeholders")
+        if self.reader == "arcgis" and not re.search(r"/(Feature|Map)Server$", self.base):
+            raise ValueError("base of arcgis ends with FeatureServer or MapServer. dataset is 0")
         if not all(column.plain for column in self.key_column):
             raise ValueError("Each key column of a table must be one unchanged column")
 
@@ -617,9 +782,16 @@ class Directory(Strict):
         # A dot reaches into an object, and no table service filters by a part of one.
         return source in self.not_searchable or (self.reader == "socrata" and "." in source)
 
+    @property
+    def on_one_page(self) -> bool:
+        """A web list that one request reads from start to end."""
+        pages = self.pages
+        more = pages.next != "none" or pages.each or pages.sitemap
+        return self.reader in WEB_READERS and not more
+
     def in_city(self, place: Place) -> bool:
         """The whole list is in the city that was asked for."""
-        return place.city is not None and bool({*map(fold, self.cities)} & {*place.city_names})
+        return place.city is not None and bool({*map(same_name, self.cities)} & place.city_names)
 
     def covers(self, place: Place) -> bool:
         if not place.covered_by(self.country, self.regions):
@@ -647,7 +819,8 @@ class Directory(Strict):
         columns += [c for c in extra if c is not None]
         names = [name for column in columns for name in column.source]
         names += [f.column for f in (*self.active, *self.companies_only)]
-        names += [*self.company_words, *self.active_words, *(self.person_if_same or ())]
+        names += [*self.company_words, *self.active_words, *self.not_words]
+        names += self.person_if_same or ()
         names += [self.newest] if self.newest else []
         if self.tells_trades:
             names += [name for ind in self.industries.values() for name in ind.where]
@@ -980,6 +1153,15 @@ def _named_together() -> dict[frozenset[str], frozenset[frozenset[str]]]:
     return {one: frozenset(others) for one, others in found.items()}
 
 
+def names_the_trade(entry: Directory, asked: Asked) -> bool:
+    """A trade of the directory has every word that was asked for, as restaurants and bars have for
+    restaurants. Else only a code or a part fits: some lists name plumbers and HVAC contractors side
+    by side, and grain elevators are no elevators."""
+    trades = matched_industries(entry, asked)[1].values()
+    topics = (_phrase(text).topic for industry in trades for text in industry.words)
+    return any(asked.phrase.topic <= topic for topic in topics)
+
+
 def _opposite(one: Phrase, other: Phrase) -> bool:
     return any(
         len(pair & one.words) == 1
@@ -1152,7 +1334,7 @@ class Place:
 
     @property
     def city_names(self) -> frozenset[str]:
-        return frozenset(map(fold, self.cities))
+        return frozenset(map(same_name, self.cities))
 
     def covered_by(self, countries: Iterable[str], regions: Iterable[str]) -> bool:
         countries, regions = tuple(countries), {r.casefold() for r in regions}
@@ -1291,8 +1473,14 @@ def fold(text: str) -> str:
     return re.sub(r"^(saint|st) ", "st ", plain_letters(re.sub(r"\([^)]*\)", " ", text)))
 
 
+@lru_cache(maxsize=65_536)
+def same_name(text: str) -> str:
+    """A name to compare. One table writes McLean and La Porte, the next Mc Lean and LAPORTE."""
+    return re.sub(r"[\s,;]", "", fold(text))
+
+
 def fold_county(text: str) -> str:
-    return re.sub(r" (county|parish)$", "", fold(text))
+    return same_name(re.sub(r" (county|parish)$", "", fold(text)))
 
 
 def spellings(text: str) -> list[str]:
@@ -1302,6 +1490,10 @@ def spellings(text: str) -> list[str]:
     if found := re.fullmatch(r"(?i)(saint|st\.?)[ -](.+)", base):
         forms += [f"{word} {found[2]}" for word in ("Saint", "St.", "St")]
         forms += [f"{word}-{found[2]}" for word in ("Saint", "St")] if "-" in base else []
+    if found := re.fullmatch(r"(?i)(mc|la|le|de|du)( ?)([a-z].{2,})", base):
+        # McLean, Mc Lean, La Porte and LaPorte. A capital or a blank shows where to split.
+        if found[1].lower() == "mc" or found[2] or found[3][0].isupper() > base.isupper():
+            forms += [f"{found[1]}{glue}{found[3]}" for glue in (" ", "")]
     forms += [form.replace("-", " ") for form in forms]
     forms += [without_accents(form) for form in forms]
     cased = [f for form in forms for f in (form, form.upper(), _title(form), form.lower())]

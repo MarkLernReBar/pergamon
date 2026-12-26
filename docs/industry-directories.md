@@ -31,8 +31,18 @@ Most `not_built` lists were only seen in a search result. They say `opened: fals
 - `limits` says what a list leaves out. Read it before you quote a total.
 - `people_left_out` counts rows for people. They are never shown.
 - `trade_fit` appears when only a part of the words fits your trade. Check the `trades` there.
-- `related_directories` names lists of a nearby trade, such as gyms for tennis clubs. They are not
-  read. When no list fits, the error names them. Pass one in `directories` to read it.
+- `related_directories` names lists of a nearby trade, such as gyms for tennis clubs, or HVAC
+  contractors for plumbers when a list of plumbers is there. They are not read. When no list fits, the error names them. Pass one in `directories` to read it.
+- One call reads ten lists at most. Lists of the exact trade come first, then lists with the facts in
+  `needs`, then the closest place: a list of the city, then of the state, then of the country. For a
+  whole country it is the other way around. After that, lists with a phone or website come first, then
+  long ones.
+- `other_directories` names the lists that fit and were not read, best first. `would_add` says which of
+  them give a phone or website. Pass their IDs in `directories`.
+- `other_sources` names other Pergamon sources of the trade, with the call for each. They were not read.
+- Lists are read side by side, and each gets 45 seconds. A large file that needs longer shows an error,
+  and the others still answer. Name that list alone, and it gets 150 seconds. It stays in memory for 15
+  minutes after that.
 - `complete` is true only when every fitting list was read to its end.
 - No `publisher_total` means that the publisher gave no count, or not in time.
 - One company can be in several lists, so do not add the counts together.
@@ -50,6 +60,8 @@ Every ID must be unique across all files. Copy the closest entry that is already
 | Codes, text dates or names in two columns | `ny-dmv-facilities` in `vehicles.json` |
 | A WordPress site with GeoDirectory | `automotive-recyclers-association` in `member_lists.json` |
 | A member directory on Wild Apricot | `cai-arizona-service-providers` in `associations.json` |
+| A file whose address changes with every edition | `fl-cpa-firms` in `us_florida.json` |
+| A PDF with a table or with cards | The examples under "PDF files" |
 | An ordinary web page with cards | `canadian-association-of-movers` in `member_lists.json` |
 
 The model is in `src/pergamon/providers/industry_directory_entries.py`. It refuses unknown fields,
@@ -141,6 +153,7 @@ the status `login` or `blocked`. Wait about two seconds between web pages.
 | `columns` | Listing field to source column. See below |
 | `active` | Filters that a current row passes. All must pass |
 | `active_words` | Column to values, written as in `where`. A current row fits every column. Use it for text dates, such as `{"updated": ["*-25", "*-26"]}` |
+| `not_words` | Column to values, written as in `where`. A row that fits one is left out, such as `{"name": "* AUDIT$"}`. A blank cell stays in. Not for `data_fair` |
 | `active_until` | Column with the last valid day. Rows that ended are left out |
 | `active_from` | Column with the first valid day. Later rows are not current yet |
 | `newest` | Column such as `export_date`. Only its newest value is current. Socrata and CKAN with SQL |
@@ -162,6 +175,9 @@ the status `login` or `blocked`. Wait about two seconds between web pages.
 | `header` | `table_file` only. Names for the columns of a file without a line of names |
 | `more_files` | `table_file` only. Up to 20 more files on the same host with the same columns |
 | `file_host` | `table_file` only. A second host that the file address moves to |
+| `every_sheet` | `table_file` only. `true` reads all sheets of an Excel file. They need the same columns. The default is the first sheet |
+| `newest_file` | `table_file` only. `base` is then the page that links to the file. `link` is an expression that finds the whole address of the link. When the address holds a date, put it in a group and give its format in `date`, such as `{"link": "/list-(\\d{8})\\.csv$", "date": "%Y%m%d"}`. The newest one is read. Without `date` it is the first link that fits. Not with `more_files` |
+| `pdf` | `table_file` only. See "PDF files" |
 
 #### Filters
 
@@ -177,7 +193,8 @@ as `name_column`.
 
 - `words` are what people type. Give 1 to 5 everyday names. The first one is shown on each listing.
 - `where` is column to value or list of values. Several columns must all fit. A list means any of
-  them. `*` at the start means "contains", and `*` only at the end means "starts with".
+  them. `*` at the start means "contains", and `*` only at the end means "starts with". `*` at the start
+  and `$` at the end mean "ends with", such as `* CO$`. `opendatasoft` and `data_fair` cannot do that.
 - Leave `where` out when the whole list is that one trade.
 - One code can appear once. Join several license types for one trade in a list.
 - Leave out license types you are not sure about, and say so in `limits`.
@@ -197,9 +214,10 @@ A column is text, a list that is joined with a space, or an object:
 | `source` | List of source columns |
 | `sep` | Text between joined columns. The default is a space |
 | `first` | `true` takes the first filled column and joins nothing |
+| `split` | Text between several values in one cell. Each one goes through `values`. With `"split": " "` the cell `RBC ROC` gives two services |
 | `values` | Publisher code to words. Other values stay as they are |
 | `date` | Format of a text date, such as `%m/%d/%Y`. It is shown as 2027-06-30. ISO dates need nothing. Any other date without a format is compared as text and loses current rows. The checker looks for it |
-| `pattern` | Keeps group 1 of this expression |
+| `pattern` | Keeps group 1 of this expression. A ` | ` that `@lines` left inside the group becomes a blank |
 | `blank` | Values that mean nothing is there |
 | `case` | `title`, `upper` or `lower` |
 | `pad` | Digits of a number that lost its first zeros, such as 5 for a ZIP code |
@@ -214,7 +232,7 @@ Two sources do not come from the publisher:
 - `each.NAME` on a web page is our code for the part of the list a row is from, such as `each.region`
   for CO. It can also be a second key column.
 
-A column with `pattern`, `values`, `date`, `pad`, `html` or `template`, or with several sources, cannot be filtered by the
+A column with `pattern`, `values`, `split`, `date`, `pad`, `html` or `template`, or with several sources, cannot be filtered by the
 publisher. `active_until` and `county` are the exceptions. Keep city, state and ZIP plain, or name
 plain ones in `place_columns`.
 
@@ -231,11 +249,60 @@ kept.
 | `opendatasoft` | `https://HOST`, dataset ID | Gives at most 10,000 rows for one question. `active_until` needs a real date column |
 | `data_fair` | `https://data.ademe.fr/data-fair/api/v1/datasets`, dataset ID | `*word*` in `where` finds small, large and first-letter capitals. Mixed capitals need their own value. `active_until` needs a real date column |
 | `dkan` | The address before `/datastore/query`, dataset ID | A choice between values is checked here. Only tested with made-up replies |
-| `table_file` | The CSV or Excel address, none. A ZIP with one table works too | The whole file is read and kept in memory for 15 minutes |
+| `arcgis` | The address up to `/FeatureServer` or `/MapServer`, number of the layer | For the map portals of states and cities. Dates need a real date column. Only tested with made-up replies |
+| `table_file` | The address of a CSV, Excel or PDF file, none. Old `.xls` files and a ZIP with one table work too | The whole file is read and kept in memory for 15 minutes |
 | `html_cards` | The list page | See below |
 | `json_list` | A JSON address that the public page itself loads | See below |
 | `schema_org` | A list page with JSON-LD marks | See below |
 | `wild_apricot` | The member directory page | Use the preset of the same name |
+
+### PDF files
+
+A table needs the names that are printed above it, from left to right:
+
+```json
+"pdf": {
+  "columns": ["LICENSE NUMBER", "NAME", "CITY", "PHONE"],
+  "starts": "LICENSE NUMBER",
+  "starts_with": "^\\d+$",
+  "wrap": "below",
+  "skip": ["^Page \\d+"]
+}
+```
+
+| Key | What it holds |
+| --- | --- |
+| `columns` | Every printed name, also of columns you do not use. Names over two lines are one name. Write `#2` after a name that is there twice. The names must be the ones in the file, or reading stops |
+| Left edges | Write `{"NAME": 85.0, "CITY": 270.0}` in place of the list to give the left edge of each column in points. Without them the reader looks for drawn lines, then for white space |
+| `titled` | `false` when no page prints names. Then the left edges are needed |
+| `starts` | A column with one line in every row, such as a license number or ZIP code. The default is the first |
+| `starts_with` | An expression that this column matches. It keeps footers out |
+| `wrap` | Where the other lines of a cell stand, seen from the line of `starts`: `below`, `around` or `above`. Leave it out when each row has one line, or when lines are drawn between the rows |
+| `skip` | Expressions for lines that are no rows |
+
+Repeated names and page numbers do no harm. `NAME@lines` is a source with ` | ` between the lines of a
+cell, for an address that is printed in one column.
+
+Some files print each company as a block of lines, often two side by side:
+
+```json
+"pdf": {
+  "cards": [72, 317],
+  "starts_with": "Type:",
+  "fields": {
+    "name": "^[^|]*\\| (.*?) \\| Phone",
+    "phone": "Phone Number: ([^|]*?) \\|",
+    "city": "\\| ([^|]*?), [A-Z]{2} \\d{5}$"
+  }
+}
+```
+
+`cards` holds the left edge of each column of blocks. `starts_with` fits the first line of every block. A
+blank line ends it. Each expression in `fields` has one group and reads the lines of a block with ` | `
+between them. The names in `fields` are the source columns.
+
+The checker cannot see a cell in the wrong column. Look at the city, ZIP and phone of a few rows. If a
+ZIP code stands in the city, give the left edges. Scanned files hold pictures and cannot be read.
 
 ### Web pages
 
@@ -281,6 +348,9 @@ When a page of its own holds more about one company, add `item`:
 
 `listings.get` then reads that page. `name` is required for `html_cards`. Facts that are only there
 are not used by `listings.search`, and the reply says so.
+
+Without `item`, `listings.get` works for tables, files and web lists on one page. It reads the list
+again and finds the row by its key.
 
 ### Presets
 

@@ -3432,7 +3432,11 @@
       }
     },
     "reader": "table_file",
-    "base": "https://www2.myfloridalicense.com/cpa/licensereports/cpalicensedata20260709.xlsx",
+    "base": "https://www2.myfloridalicense.com/certified-public-accounting/public-records/",
+    "newest_file": {
+      "link": "/cpalicensedata(\\d{8})\\.xlsx$",
+      "date": "%Y%m%d"
+    },
     "key_column": "LICENSE NUMBER",
     "name_column": "LICENSEE NAME",
     "columns": {
@@ -3570,7 +3574,7 @@
       "city",
       "license"
     ],
-    "limits": "The file is from July 9, 2026 and its address holds that date, so a newer file has another address. A firm of one accountant often carries that person's name. Accountants are left out. No phone or website.",
+    "limits": "On December 25, 2026 the newest file was from July 9, so newer firms can be missing. A firm of one accountant often carries that person's name. Accountants are left out. No phone or website.",
     "counted": 4933,
     "counted_on": "2026-12-25"
   },

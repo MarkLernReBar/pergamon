@@ -1,0 +1,3305 @@
+[
+  {
+    "id": "nc-adult-care-homes",
+    "name": "North Carolina licensed adult care homes",
+    "publisher": "North Carolina Division of Health Service Regulation",
+    "homepage": "https://info.ncdhhs.gov/dhsr/reports.htm",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "NC"
+    ],
+    "industries": {
+      "623312": {
+        "words": [
+          "assisted living facilities",
+          "adult care homes",
+          "senior living communities",
+          "retirement homes",
+          "rest homes"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://info.ncdhhs.gov/dhsr/data/Ahlist.xlsx",
+    "key_column": "License #",
+    "name_column": "DBA Name",
+    "columns": {
+      "address.street": "Site Address",
+      "address.city": "Site City",
+      "address.region": "Site State",
+      "address.postal_code": "Site Zip",
+      "county": "County",
+      "phone": "Facility Contact Number",
+      "license.number": "License #",
+      "license.expires": {
+        "source": [
+          "Expiry Date"
+        ],
+        "date": "%d-%b-%y"
+      },
+      "parent": {
+        "source": [
+          "Name of Licensee Legal Name"
+        ],
+        "pattern": "(?i)^(?=.*\\b(?:LLC|L\\.L\\.C|INC|INCORPORATED|INCL|CORP|CORPORATION|COMPANY|CO|LTD|LP|L\\.P|LLP|LLLP|PLLC|LIMITED|PARTNERSHIP|ASSOCIATES|HOSPITALS?|HEALTH|HEALTHCARE|HOMECARE|CARE|CENTER|COUNTY|UNIVERSITY|CHURCH|SERVICES?|HOMES?|HOUSE|GROUP|FOUNDATION|AUTHORITY|STATE|DEPT|MINISTRIES|RETIREMENT|ENTERPRISES?|OPERATIONS|HOLDINGS|ASSOCIATION|SENIOR|LIVING)\\b)(.+)$"
+      },
+      "size.beds": "Bed Count",
+      "facts.star_rating": {
+        "source": [
+          "Star Rating"
+        ],
+        "blank": [
+          "N/A",
+          "0"
+        ]
+      }
+    },
+    "company_words": {
+      "Name of Licensee Legal Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "* INC*",
+        "*,INC*",
+        "*CORP*",
+        "* LTD*",
+        "* LP*",
+        "*L.P.*",
+        "* LLP*",
+        "*LLLP*",
+        "*PLLC*",
+        "*COMPANY*",
+        "*LIMITED*",
+        "*PARTNERSHIP*",
+        "*ASSOCIAT*",
+        "*ENTERPRISE*",
+        "*CARE*",
+        "*HEALTH*",
+        "*HOME*",
+        "*HOUSE*",
+        "*HOSPI*",
+        "*SERVICE*",
+        "*LIVING*",
+        "*CENTER*",
+        "*MANOR*",
+        "*PLACE*",
+        "*VILLAGE*",
+        "*RETIREMENT*",
+        "*ASSISTED*",
+        "*GROUP*",
+        "*COUNTY*",
+        "*UNIVERSITY*",
+        "*FOUNDATION*",
+        "*ACADEMY*",
+        "*AGENCY*",
+        "*STAFF*",
+        "*SOLUTIONS*",
+        "*NURS*",
+        "*RESIDENTIAL*",
+        "*FACILITY*",
+        "*COTTAGE*",
+        "*ESTATES*",
+        "*HAVEN*",
+        "*MINISTR*",
+        "*CHURCH*",
+        "*DEPT*",
+        "*STATE *",
+        "*TREATMENT*",
+        "*RECOVERY*",
+        "*BEHAVIORAL*",
+        "*COUNSELING*",
+        "*PROGRAM*"
+      ],
+      "DBA Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "* INC*",
+        "*,INC*",
+        "*CORP*",
+        "* LTD*",
+        "* LP*",
+        "*L.P.*",
+        "* LLP*",
+        "*LLLP*",
+        "*PLLC*",
+        "*COMPANY*",
+        "*LIMITED*",
+        "*PARTNERSHIP*",
+        "*ASSOCIAT*",
+        "*ENTERPRISE*",
+        "*CARE*",
+        "*HEALTH*",
+        "*HOME*",
+        "*HOUSE*",
+        "*HOSPI*",
+        "*SERVICE*",
+        "*LIVING*",
+        "*CENTER*",
+        "*MANOR*",
+        "*PLACE*",
+        "*VILLAGE*",
+        "*RETIREMENT*",
+        "*ASSISTED*",
+        "*GROUP*",
+        "*COUNTY*",
+        "*UNIVERSITY*",
+        "*FOUNDATION*",
+        "*ACADEMY*",
+        "*AGENCY*",
+        "*STAFF*",
+        "*SOLUTIONS*",
+        "*NURS*",
+        "*RESIDENTIAL*",
+        "*FACILITY*",
+        "*COTTAGE*",
+        "*ESTATES*",
+        "*HAVEN*",
+        "*MINISTR*",
+        "*CHURCH*",
+        "*DEPT*",
+        "*STATE *",
+        "*TREATMENT*",
+        "*RECOVERY*",
+        "*BEHAVIORAL*",
+        "*COUNSELING*",
+        "*PROGRAM*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "counted": 565,
+    "counted_on": "2026-12-26",
+    "limits": "Homes with seven or more beds. No website or email. Smaller ones are in nc-family-care-homes. Most licenses end on December 31, and the file can be a month or two behind on renewals."
+  },
+  {
+    "id": "nc-family-care-homes",
+    "name": "North Carolina licensed family care homes",
+    "publisher": "North Carolina Division of Health Service Regulation",
+    "homepage": "https://info.ncdhhs.gov/dhsr/reports.htm",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "NC"
+    ],
+    "industries": {
+      "623312": {
+        "words": [
+          "family care homes",
+          "small assisted living homes",
+          "board and care homes"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://info.ncdhhs.gov/dhsr/data/Fchlist.xlsx",
+    "key_column": "License #",
+    "name_column": "DBA Name",
+    "columns": {
+      "address.street": "Site Address",
+      "address.city": "Site City",
+      "address.region": "Site State",
+      "address.postal_code": "Site Zip",
+      "county": "County",
+      "phone": "Facility Contact Number",
+      "license.number": "License #",
+      "license.expires": {
+        "source": [
+          "Expiry Date"
+        ],
+        "date": "%d-%b-%y"
+      },
+      "parent": {
+        "source": [
+          "Name of Licensee Legal Name"
+        ],
+        "pattern": "(?i)^(?=.*\\b(?:LLC|L\\.L\\.C|INC|INCORPORATED|INCL|CORP|CORPORATION|COMPANY|CO|LTD|LP|L\\.P|LLP|LLLP|PLLC|LIMITED|PARTNERSHIP|ASSOCIATES|HOSPITALS?|HEALTH|HEALTHCARE|HOMECARE|CARE|CENTER|COUNTY|UNIVERSITY|CHURCH|SERVICES?|HOMES?|HOUSE|GROUP|FOUNDATION|AUTHORITY|STATE|DEPT|MINISTRIES|RETIREMENT|ENTERPRISES?|OPERATIONS|HOLDINGS|ASSOCIATION|SENIOR|LIVING)\\b)(.+)$"
+      },
+      "size.beds": "Bed Count",
+      "facts.star_rating": {
+        "source": [
+          "Star Rating"
+        ],
+        "blank": [
+          "N/A",
+          "0"
+        ]
+      }
+    },
+    "company_words": {
+      "Name of Licensee Legal Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "* INC*",
+        "*,INC*",
+        "*CORP*",
+        "* LTD*",
+        "* LP*",
+        "*L.P.*",
+        "* LLP*",
+        "*LLLP*",
+        "*PLLC*",
+        "*COMPANY*",
+        "*LIMITED*",
+        "*PARTNERSHIP*",
+        "*ASSOCIAT*",
+        "*ENTERPRISE*",
+        "*CARE*",
+        "*HEALTH*",
+        "*HOME*",
+        "*HOUSE*",
+        "*HOSPI*",
+        "*SERVICE*",
+        "*LIVING*",
+        "*CENTER*",
+        "*MANOR*",
+        "*PLACE*",
+        "*VILLAGE*",
+        "*RETIREMENT*",
+        "*ASSISTED*",
+        "*GROUP*",
+        "*COUNTY*",
+        "*UNIVERSITY*",
+        "*FOUNDATION*",
+        "*ACADEMY*",
+        "*AGENCY*",
+        "*STAFF*",
+        "*SOLUTIONS*",
+        "*NURS*",
+        "*RESIDENTIAL*",
+        "*FACILITY*",
+        "*COTTAGE*",
+        "*ESTATES*",
+        "*HAVEN*",
+        "*MINISTR*",
+        "*CHURCH*",
+        "*DEPT*",
+        "*STATE *",
+        "*TREATMENT*",
+        "*RECOVERY*",
+        "*BEHAVIORAL*",
+        "*COUNSELING*",
+        "*PROGRAM*"
+      ],
+      "DBA Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "* INC*",
+        "*,INC*",
+        "*CORP*",
+        "* LTD*",
+        "* LP*",
+        "*L.P.*",
+        "* LLP*",
+        "*LLLP*",
+        "*PLLC*",
+        "*COMPANY*",
+        "*LIMITED*",
+        "*PARTNERSHIP*",
+        "*ASSOCIAT*",
+        "*ENTERPRISE*",
+        "*CARE*",
+        "*HEALTH*",
+        "*HOME*",
+        "*HOUSE*",
+        "*HOSPI*",
+        "*SERVICE*",
+        "*LIVING*",
+        "*CENTER*",
+        "*MANOR*",
+        "*PLACE*",
+        "*VILLAGE*",
+        "*RETIREMENT*",
+        "*ASSISTED*",
+        "*GROUP*",
+        "*COUNTY*",
+        "*UNIVERSITY*",
+        "*FOUNDATION*",
+        "*ACADEMY*",
+        "*AGENCY*",
+        "*STAFF*",
+        "*SOLUTIONS*",
+        "*NURS*",
+        "*RESIDENTIAL*",
+        "*FACILITY*",
+        "*COTTAGE*",
+        "*ESTATES*",
+        "*HAVEN*",
+        "*MINISTR*",
+        "*CHURCH*",
+        "*DEPT*",
+        "*STATE *",
+        "*TREATMENT*",
+        "*RECOVERY*",
+        "*BEHAVIORAL*",
+        "*COUNSELING*",
+        "*PROGRAM*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "counted": 513,
+    "counted_on": "2026-12-26",
+    "limits": "Small homes with two to six beds. Homes held by a person under a name without a company or care word are left out. No website or email. Most licenses end on December 31, and the file can be a month or two behind on renewals."
+  },
+  {
+    "id": "nc-home-care-agencies",
+    "name": "North Carolina licensed home care agencies",
+    "publisher": "North Carolina Division of Health Service Regulation",
+    "homepage": "https://info.ncdhhs.gov/dhsr/reports.htm",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "NC"
+    ],
+    "industries": {
+      "621610": {
+        "words": [
+          "home care agencies",
+          "in-home care agencies",
+          "senior home care companies",
+          "companion care agencies"
+        ],
+        "where": {
+          "Home Care Services": [
+            "*In-Home Aide*",
+            "*Companion*",
+            "*Nursing Care*",
+            "*Hospice*",
+            "*Therapy*",
+            "*Infusion*"
+          ]
+        }
+      },
+      "532283": {
+        "words": [
+          "home medical equipment companies",
+          "durable medical equipment suppliers"
+        ],
+        "where": {
+          "Home Care Services": "*Durable Medical Equipment*"
+        }
+      },
+      "561320": {
+        "words": [
+          "home care agencies that also staff nurses"
+        ],
+        "where": {
+          "Home Care Services": "*Nursing Pool Service*"
+        }
+      },
+      "62134": {
+        "words": [
+          "in-home physical therapy companies",
+          "home therapy companies"
+        ],
+        "where": {
+          "Home Care Services": [
+            "*Physical Therapy*",
+            "*Occupational Therapy*",
+            "*Speech Therapy*"
+          ]
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://info.ncdhhs.gov/dhsr/data/hclist.xlsx",
+    "key_column": "License #",
+    "name_column": "DBA Name",
+    "columns": {
+      "address.street": "Site Address",
+      "address.city": "Site City",
+      "address.region": "Site State",
+      "address.postal_code": "Site Zip",
+      "county": "County",
+      "phone": "Facility Contact Number",
+      "license.number": "License #",
+      "license.expires": {
+        "source": [
+          "Expiry Date"
+        ],
+        "date": "%d-%b-%y"
+      },
+      "parent": {
+        "source": [
+          "Name of Licensee Legal Name"
+        ],
+        "pattern": "(?i)^(?=.*\\b(?:LLC|L\\.L\\.C|INC|INCORPORATED|INCL|CORP|CORPORATION|COMPANY|CO|LTD|LP|L\\.P|LLP|LLLP|PLLC|LIMITED|PARTNERSHIP|ASSOCIATES|HOSPITALS?|HEALTH|HEALTHCARE|HOMECARE|CARE|CENTER|COUNTY|UNIVERSITY|CHURCH|SERVICES?|HOMES?|HOUSE|GROUP|FOUNDATION|AUTHORITY|STATE|DEPT|MINISTRIES|RETIREMENT|ENTERPRISES?|OPERATIONS|HOLDINGS|ASSOCIATION|SENIOR|LIVING)\\b)(.+)$"
+      },
+      "services": {
+        "source": [
+          "Home Care Services"
+        ],
+        "split": ","
+      }
+    },
+    "active": [
+      {
+        "column": "Expiry Date",
+        "op": "ne",
+        "value": "31-Dec-24"
+      }
+    ],
+    "company_words": {
+      "Name of Licensee Legal Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "* INC*",
+        "*,INC*",
+        "*CORP*",
+        "* LTD*",
+        "* LP*",
+        "*L.P.*",
+        "* LLP*",
+        "*LLLP*",
+        "*PLLC*",
+        "*COMPANY*",
+        "*LIMITED*",
+        "*PARTNERSHIP*",
+        "*ASSOCIAT*",
+        "*ENTERPRISE*",
+        "*CARE*",
+        "*HEALTH*",
+        "*HOME*",
+        "*HOUSE*",
+        "*HOSPI*",
+        "*SERVICE*",
+        "*LIVING*",
+        "*CENTER*",
+        "*MANOR*",
+        "*PLACE*",
+        "*VILLAGE*",
+        "*RETIREMENT*",
+        "*ASSISTED*",
+        "*GROUP*",
+        "*COUNTY*",
+        "*UNIVERSITY*",
+        "*FOUNDATION*",
+        "*ACADEMY*",
+        "*AGENCY*",
+        "*STAFF*",
+        "*SOLUTIONS*",
+        "*NURS*",
+        "*RESIDENTIAL*",
+        "*FACILITY*",
+        "*COTTAGE*",
+        "*ESTATES*",
+        "*HAVEN*",
+        "*MINISTR*",
+        "*CHURCH*",
+        "*DEPT*",
+        "*STATE *",
+        "*TREATMENT*",
+        "*RECOVERY*",
+        "*BEHAVIORAL*",
+        "*COUNSELING*",
+        "*PROGRAM*"
+      ],
+      "DBA Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "* INC*",
+        "*,INC*",
+        "*CORP*",
+        "* LTD*",
+        "* LP*",
+        "*L.P.*",
+        "* LLP*",
+        "*LLLP*",
+        "*PLLC*",
+        "*COMPANY*",
+        "*LIMITED*",
+        "*PARTNERSHIP*",
+        "*ASSOCIAT*",
+        "*ENTERPRISE*",
+        "*CARE*",
+        "*HEALTH*",
+        "*HOME*",
+        "*HOUSE*",
+        "*HOSPI*",
+        "*SERVICE*",
+        "*LIVING*",
+        "*CENTER*",
+        "*MANOR*",
+        "*PLACE*",
+        "*VILLAGE*",
+        "*RETIREMENT*",
+        "*ASSISTED*",
+        "*GROUP*",
+        "*COUNTY*",
+        "*UNIVERSITY*",
+        "*FOUNDATION*",
+        "*ACADEMY*",
+        "*AGENCY*",
+        "*STAFF*",
+        "*SOLUTIONS*",
+        "*NURS*",
+        "*RESIDENTIAL*",
+        "*FACILITY*",
+        "*COTTAGE*",
+        "*ESTATES*",
+        "*HAVEN*",
+        "*MINISTR*",
+        "*CHURCH*",
+        "*DEPT*",
+        "*STATE *",
+        "*TREATMENT*",
+        "*RECOVERY*",
+        "*BEHAVIORAL*",
+        "*COUNSELING*",
+        "*PROGRAM*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "counted": 3429,
+    "counted_on": "2026-12-25",
+    "limits": "One row for each licensed office. No website, email or staff count. Agencies held by a person under a personal name are left out. The file is from October 2026."
+  },
+  {
+    "id": "nc-home-health-agencies",
+    "name": "North Carolina licensed home health agencies",
+    "publisher": "North Carolina Division of Health Service Regulation",
+    "homepage": "https://info.ncdhhs.gov/dhsr/reports.htm",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "NC"
+    ],
+    "industries": {
+      "621610": {
+        "words": [
+          "home health agencies",
+          "visiting nurse agencies",
+          "home nursing agencies"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://info.ncdhhs.gov/dhsr/data/hhlist.xlsx",
+    "more_files": [
+      "https://info.ncdhhs.gov/dhsr/data/hhhos.xlsx"
+    ],
+    "key_column": "License #",
+    "name_column": "DBA Name",
+    "columns": {
+      "address.street": "Site Address",
+      "address.city": "Site City",
+      "address.region": "Site State",
+      "address.postal_code": "Site Zip",
+      "county": "County",
+      "phone": "Facility Contact Number",
+      "license.number": "License #",
+      "license.expires": {
+        "source": [
+          "Expiry Date"
+        ],
+        "date": "%d-%b-%y"
+      },
+      "parent": {
+        "source": [
+          "Name of Licensee Legal Name"
+        ],
+        "pattern": "(?i)^(?=.*\\b(?:LLC|L\\.L\\.C|INC|INCORPORATED|INCL|CORP|CORPORATION|COMPANY|CO|LTD|LP|L\\.P|LLP|LLLP|PLLC|LIMITED|PARTNERSHIP|ASSOCIATES|HOSPITALS?|HEALTH|HEALTHCARE|HOMECARE|CARE|CENTER|COUNTY|UNIVERSITY|CHURCH|SERVICES?|HOMES?|HOUSE|GROUP|FOUNDATION|AUTHORITY|STATE|DEPT|MINISTRIES|RETIREMENT|ENTERPRISES?|OPERATIONS|HOLDINGS|ASSOCIATION|SENIOR|LIVING)\\b)(.+)$"
+      }
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "counted": 211,
+    "counted_on": "2026-12-25",
+    "limits": "Agencies with a home health license, some with hospice too. All are also in nc-home-care-agencies. One row for each office, so chains have many. No website or email."
+  },
+  {
+    "id": "nc-hospices",
+    "name": "North Carolina licensed hospices",
+    "publisher": "North Carolina Division of Health Service Regulation",
+    "homepage": "https://info.ncdhhs.gov/dhsr/reports.htm",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "NC"
+    ],
+    "industries": {
+      "621610": {
+        "words": [
+          "hospices",
+          "hospice agencies",
+          "hospice care providers"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://info.ncdhhs.gov/dhsr/data/hoslist.xlsx",
+    "more_files": [
+      "https://info.ncdhhs.gov/dhsr/data/hchos.xlsx",
+      "https://info.ncdhhs.gov/dhsr/data/hhhos.xlsx"
+    ],
+    "key_column": "License #",
+    "name_column": "DBA Name",
+    "columns": {
+      "address.street": "Site Address",
+      "address.city": "Site City",
+      "address.region": "Site State",
+      "address.postal_code": "Site Zip",
+      "county": "County",
+      "phone": "Facility Contact Number",
+      "license.number": "License #",
+      "license.expires": {
+        "source": [
+          "Expiry Date"
+        ],
+        "date": "%d-%b-%y"
+      },
+      "parent": {
+        "source": [
+          "Name of Licensee Legal Name"
+        ],
+        "pattern": "(?i)^(?=.*\\b(?:LLC|L\\.L\\.C|INC|INCORPORATED|INCL|CORP|CORPORATION|COMPANY|CO|LTD|LP|L\\.P|LLP|LLLP|PLLC|LIMITED|PARTNERSHIP|ASSOCIATES|HOSPITALS?|HEALTH|HEALTHCARE|HOMECARE|CARE|CENTER|COUNTY|UNIVERSITY|CHURCH|SERVICES?|HOMES?|HOUSE|GROUP|FOUNDATION|AUTHORITY|STATE|DEPT|MINISTRIES|RETIREMENT|ENTERPRISES?|OPERATIONS|HOLDINGS|ASSOCIATION|SENIOR|LIVING)\\b)(.+)$"
+      }
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "counted": 245,
+    "counted_on": "2026-12-25",
+    "limits": "One row for each licensed office, so chains have many. The list does not say which have inpatient beds. No website or email."
+  },
+  {
+    "id": "nc-hospitals",
+    "name": "North Carolina licensed hospitals",
+    "publisher": "North Carolina Division of Health Service Regulation",
+    "homepage": "https://info.ncdhhs.gov/dhsr/reports.htm",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "NC"
+    ],
+    "industries": {
+      "622110": {
+        "words": [
+          "hospitals",
+          "general hospitals",
+          "medical centers"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://info.ncdhhs.gov/dhsr/data/hllist.xlsx",
+    "key_column": "License #",
+    "name_column": "DBA Name",
+    "columns": {
+      "address.street": "Site Address",
+      "address.city": "Site City",
+      "address.region": "Site State",
+      "address.postal_code": "Site Zip",
+      "county": "County",
+      "license.number": "License #",
+      "parent": {
+        "source": [
+          "Name of Licensee Legal Name"
+        ],
+        "pattern": "(?i)^(?=.*\\b(?:LLC|L\\.L\\.C|INC|INCORPORATED|INCL|CORP|CORPORATION|COMPANY|CO|LTD|LP|L\\.P|LLP|LLLP|PLLC|LIMITED|PARTNERSHIP|ASSOCIATES|HOSPITALS?|HEALTH|HEALTHCARE|HOMECARE|CARE|CENTER|COUNTY|UNIVERSITY|CHURCH|SERVICES?|HOMES?|HOUSE|GROUP|FOUNDATION|AUTHORITY|STATE|DEPT|MINISTRIES|RETIREMENT|ENTERPRISES?|OPERATIONS|HOLDINGS|ASSOCIATION|SENIOR|LIVING)\\b)(.+)$"
+      },
+      "size.general_beds": "General Beds",
+      "size.rehabilitation_beds": "Inpatient Rehabilitation Beds",
+      "size.psychiatric_beds": "Licensed Psych Total Beds",
+      "size.nursing_home_beds": "NH Total Beds",
+      "size.shared_operating_rooms": "Shared Inpatient Ambulatory Surgery Rooms",
+      "size.endoscopy_rooms": "Endoscopy Rooms",
+      "facts.medicare_number": "Provider Number"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "counted": 119,
+    "counted_on": "2026-12-25",
+    "limits": "No phone, website or email. Beds are the general beds of the license, and other bed types stand apart. Psychiatric hospitals are in nc-psychiatric-hospitals."
+  },
+  {
+    "id": "nc-psychiatric-hospitals",
+    "name": "North Carolina licensed psychiatric hospitals",
+    "publisher": "North Carolina Division of Health Service Regulation",
+    "homepage": "https://info.ncdhhs.gov/dhsr/reports.htm",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "NC"
+    ],
+    "industries": {
+      "622210": {
+        "words": [
+          "psychiatric hospitals",
+          "mental health hospitals",
+          "behavioral health hospitals",
+          "eating disorder hospitals"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://info.ncdhhs.gov/dhsr/data/PsycList.xlsx",
+    "key_column": "License #",
+    "name_column": "DBA Name",
+    "columns": {
+      "address.street": "Site Address",
+      "address.city": "Site City",
+      "address.region": "Site State",
+      "address.postal_code": "Site Zip",
+      "county": "County",
+      "phone": "Facility Contact Number",
+      "license.number": "License #",
+      "license.expires": {
+        "source": [
+          "Expiry Date"
+        ],
+        "date": "%d-%b-%y"
+      },
+      "parent": {
+        "source": [
+          "Name of Licensee Legal Name"
+        ],
+        "pattern": "(?i)^(?=.*\\b(?:LLC|L\\.L\\.C|INC|INCORPORATED|INCL|CORP|CORPORATION|COMPANY|CO|LTD|LP|L\\.P|LLP|LLLP|PLLC|LIMITED|PARTNERSHIP|ASSOCIATES|HOSPITALS?|HEALTH|HEALTHCARE|HOMECARE|CARE|CENTER|COUNTY|UNIVERSITY|CHURCH|SERVICES?|HOMES?|HOUSE|GROUP|FOUNDATION|AUTHORITY|STATE|DEPT|MINISTRIES|RETIREMENT|ENTERPRISES?|OPERATIONS|HOLDINGS|ASSOCIATION|SENIOR|LIVING)\\b)(.+)$"
+      },
+      "size.beds": {
+        "source": [
+          "Psych\nTotal Beds"
+        ],
+        "blank": [
+          "0"
+        ]
+      }
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "counted": 15,
+    "counted_on": "2026-12-25",
+    "limits": "A short list. Psychiatric units inside a general hospital are in nc-hospitals. No website or email."
+  },
+  {
+    "id": "nc-surgery-centers",
+    "name": "North Carolina licensed ambulatory surgery centers",
+    "publisher": "North Carolina Division of Health Service Regulation",
+    "homepage": "https://info.ncdhhs.gov/dhsr/reports.htm",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "NC"
+    ],
+    "industries": {
+      "621493": {
+        "words": [
+          "surgery centers",
+          "ambulatory surgery centers",
+          "outpatient surgery centers",
+          "endoscopy centers"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://info.ncdhhs.gov/dhsr/data/Aslist.xlsx",
+    "key_column": "License #",
+    "name_column": "DBA Name",
+    "columns": {
+      "address.street": "Site Address",
+      "address.city": "Site City",
+      "address.region": "Site State",
+      "address.postal_code": "Site Zip",
+      "county": "County",
+      "phone": "Facility Contact Number",
+      "license.number": "License #",
+      "license.expires": {
+        "source": [
+          "Expiry Date"
+        ],
+        "date": "%d-%b-%y"
+      },
+      "parent": {
+        "source": [
+          "Name of Licensee Legal Name"
+        ],
+        "pattern": "(?i)^(?=.*\\b(?:LLC|L\\.L\\.C|INC|INCORPORATED|INCL|CORP|CORPORATION|COMPANY|CO|LTD|LP|L\\.P|LLP|LLLP|PLLC|LIMITED|PARTNERSHIP|ASSOCIATES|HOSPITALS?|HEALTH|HEALTHCARE|HOMECARE|CARE|CENTER|COUNTY|UNIVERSITY|CHURCH|SERVICES?|HOMES?|HOUSE|GROUP|FOUNDATION|AUTHORITY|STATE|DEPT|MINISTRIES|RETIREMENT|ENTERPRISES?|OPERATIONS|HOLDINGS|ASSOCIATION|SENIOR|LIVING)\\b)(.+)$"
+      },
+      "size.operating_rooms": "Surgical ORs",
+      "size.endoscopy_rooms": "Endoscopy Rooms"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "counted": 167,
+    "counted_on": "2026-12-25",
+    "limits": "Half have endoscopy rooms only, and those show 0 operating rooms. Surgery done inside a hospital is not here. No website or email."
+  },
+  {
+    "id": "nc-cardiac-rehab-programs",
+    "name": "North Carolina certified cardiac rehabilitation programs",
+    "publisher": "North Carolina Division of Health Service Regulation",
+    "homepage": "https://info.ncdhhs.gov/dhsr/reports.htm",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "NC"
+    ],
+    "industries": {
+      "621498": {
+        "words": [
+          "cardiac rehabilitation centers",
+          "cardiac rehab programs",
+          "heart rehab clinics"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://info.ncdhhs.gov/dhsr/data/Crplist.xlsx",
+    "key_column": "License #",
+    "name_column": "DBA Name",
+    "columns": {
+      "address.street": "Site Address",
+      "address.city": "Site City",
+      "address.region": "Site State",
+      "address.postal_code": "Site Zip",
+      "county": "County",
+      "phone": "Facility Contact Number",
+      "license.number": "License #",
+      "license.expires": {
+        "source": [
+          "Expiry Date"
+        ],
+        "date": "%d-%b-%y"
+      },
+      "parent": {
+        "source": [
+          "Name of Licensee Legal Name"
+        ],
+        "pattern": "(?i)^(?=.*\\b(?:LLC|L\\.L\\.C|INC|INCORPORATED|INCL|CORP|CORPORATION|COMPANY|CO|LTD|LP|L\\.P|LLP|LLLP|PLLC|LIMITED|PARTNERSHIP|ASSOCIATES|HOSPITALS?|HEALTH|HEALTHCARE|HOMECARE|CARE|CENTER|COUNTY|UNIVERSITY|CHURCH|SERVICES?|HOMES?|HOUSE|GROUP|FOUNDATION|AUTHORITY|STATE|DEPT|MINISTRIES|RETIREMENT|ENTERPRISES?|OPERATIONS|HOLDINGS|ASSOCIATION|SENIOR|LIVING)\\b)(.+)$"
+      }
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "counted": 86,
+    "counted_on": "2026-12-25",
+    "limits": "Most belong to a hospital, and the row shows the program, not the hospital. No website or email."
+  },
+  {
+    "id": "nc-nursing-homes",
+    "name": "North Carolina licensed nursing homes",
+    "publisher": "North Carolina Division of Health Service Regulation",
+    "homepage": "https://info.ncdhhs.gov/dhsr/reports.htm",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "NC"
+    ],
+    "industries": {
+      "623110": {
+        "words": [
+          "nursing homes",
+          "skilled nursing facilities",
+          "long term care facilities",
+          "rehab and nursing centers"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://info.ncdhhs.gov/dhsr/data/Nhlist_co.xlsx",
+    "key_column": "License #",
+    "name_column": "DBA Name",
+    "columns": {
+      "address.street": "Site Address",
+      "address.city": "Site City",
+      "address.region": "Site State",
+      "address.postal_code": "Site Zip",
+      "county": "County",
+      "phone": "Facility Contact Number",
+      "license.number": "License #",
+      "parent": {
+        "source": [
+          "Name of Licensee Legal Name"
+        ],
+        "pattern": "(?i)^(?=.*\\b(?:LLC|L\\.L\\.C|INC|INCORPORATED|INCL|CORP|CORPORATION|COMPANY|CO|LTD|LP|L\\.P|LLP|LLLP|PLLC|LIMITED|PARTNERSHIP|ASSOCIATES|HOSPITALS?|HEALTH|HEALTHCARE|HOMECARE|CARE|CENTER|COUNTY|UNIVERSITY|CHURCH|SERVICES?|HOMES?|HOUSE|GROUP|FOUNDATION|AUTHORITY|STATE|DEPT|MINISTRIES|RETIREMENT|ENTERPRISES?|OPERATIONS|HOLDINGS|ASSOCIATION|SENIOR|LIVING)\\b)(.+)$"
+      },
+      "size.beds": "Nursing Facility Beds Total",
+      "size.adult_care_beds": "Adult Care Home Beds Total",
+      "size.special_care_beds": "NH Special Care Unit Beds"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "counted": 423,
+    "counted_on": "2026-12-25",
+    "limits": "No website, email or end date. Beds are the licensed nursing beds, not the ones in use. Four in ten also have adult care beds, shown apart. The file is from October 2026."
+  },
+  {
+    "id": "nc-nurse-staffing-agencies",
+    "name": "North Carolina licensed nursing pools",
+    "publisher": "North Carolina Division of Health Service Regulation",
+    "homepage": "https://info.ncdhhs.gov/dhsr/reports.htm",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "NC"
+    ],
+    "industries": {
+      "561320": {
+        "words": [
+          "nurse staffing agencies",
+          "healthcare staffing agencies",
+          "nursing pools",
+          "travel nurse agencies",
+          "medical staffing companies"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://info.ncdhhs.gov/dhsr/data/nursingpool.xlsx",
+    "key_column": "License #",
+    "name_column": "DBA Name",
+    "columns": {
+      "address.street": "Site Address",
+      "address.city": "Site City",
+      "address.region": "Site State",
+      "address.postal_code": "Site Zip",
+      "county": "County",
+      "phone": "Facility Contact Number",
+      "license.number": "License #",
+      "license.expires": {
+        "source": [
+          "Expiry Date"
+        ],
+        "date": "%d-%b-%y"
+      },
+      "parent": {
+        "source": [
+          "Name of Licensee Legal Name"
+        ],
+        "pattern": "(?i)^(?=.*\\b(?:LLC|L\\.L\\.C|INC|INCORPORATED|INCL|CORP|CORPORATION|COMPANY|CO|LTD|LP|L\\.P|LLP|LLLP|PLLC|LIMITED|PARTNERSHIP|ASSOCIATES|HOSPITALS?|HEALTH|HEALTHCARE|HOMECARE|CARE|CENTER|COUNTY|UNIVERSITY|CHURCH|SERVICES?|HOMES?|HOUSE|GROUP|FOUNDATION|AUTHORITY|STATE|DEPT|MINISTRIES|RETIREMENT|ENTERPRISES?|OPERATIONS|HOLDINGS|ASSOCIATION|SENIOR|LIVING)\\b)(.+)$"
+      },
+      "license.issued": {
+        "source": [
+          "Effective Date"
+        ],
+        "date": "%d-%b-%y"
+      }
+    },
+    "company_words": {
+      "Name of Licensee Legal Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "* INC*",
+        "*,INC*",
+        "*CORP*",
+        "* LTD*",
+        "* LP*",
+        "*L.P.*",
+        "* LLP*",
+        "*LLLP*",
+        "*PLLC*",
+        "*COMPANY*",
+        "*LIMITED*",
+        "*PARTNERSHIP*",
+        "*ASSOCIAT*",
+        "*ENTERPRISE*",
+        "*CARE*",
+        "*HEALTH*",
+        "*HOME*",
+        "*HOUSE*",
+        "*HOSPI*",
+        "*SERVICE*",
+        "*LIVING*",
+        "*CENTER*",
+        "*MANOR*",
+        "*PLACE*",
+        "*VILLAGE*",
+        "*RETIREMENT*",
+        "*ASSISTED*",
+        "*GROUP*",
+        "*COUNTY*",
+        "*UNIVERSITY*",
+        "*FOUNDATION*",
+        "*ACADEMY*",
+        "*AGENCY*",
+        "*STAFF*",
+        "*SOLUTIONS*",
+        "*NURS*",
+        "*RESIDENTIAL*",
+        "*FACILITY*",
+        "*COTTAGE*",
+        "*ESTATES*",
+        "*HAVEN*",
+        "*MINISTR*",
+        "*CHURCH*",
+        "*DEPT*",
+        "*STATE *",
+        "*TREATMENT*",
+        "*RECOVERY*",
+        "*BEHAVIORAL*",
+        "*COUNSELING*",
+        "*PROGRAM*"
+      ],
+      "DBA Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "* INC*",
+        "*,INC*",
+        "*CORP*",
+        "* LTD*",
+        "* LP*",
+        "*L.P.*",
+        "* LLP*",
+        "*LLLP*",
+        "*PLLC*",
+        "*COMPANY*",
+        "*LIMITED*",
+        "*PARTNERSHIP*",
+        "*ASSOCIAT*",
+        "*ENTERPRISE*",
+        "*CARE*",
+        "*HEALTH*",
+        "*HOME*",
+        "*HOUSE*",
+        "*HOSPI*",
+        "*SERVICE*",
+        "*LIVING*",
+        "*CENTER*",
+        "*MANOR*",
+        "*PLACE*",
+        "*VILLAGE*",
+        "*RETIREMENT*",
+        "*ASSISTED*",
+        "*GROUP*",
+        "*COUNTY*",
+        "*UNIVERSITY*",
+        "*FOUNDATION*",
+        "*ACADEMY*",
+        "*AGENCY*",
+        "*STAFF*",
+        "*SOLUTIONS*",
+        "*NURS*",
+        "*RESIDENTIAL*",
+        "*FACILITY*",
+        "*COTTAGE*",
+        "*ESTATES*",
+        "*HAVEN*",
+        "*MINISTR*",
+        "*CHURCH*",
+        "*DEPT*",
+        "*STATE *",
+        "*TREATMENT*",
+        "*RECOVERY*",
+        "*BEHAVIORAL*",
+        "*COUNSELING*",
+        "*PROGRAM*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "counted": 643,
+    "counted_on": "2026-12-25",
+    "limits": "Agencies licensed to staff nurses in North Carolina. Two thirds have their office in another state. No website or email. The file is from October 2026."
+  },
+  {
+    "id": "nc-mental-health-facilities",
+    "name": "North Carolina licensed mental health, disability and addiction facilities",
+    "publisher": "North Carolina Division of Health Service Regulation",
+    "homepage": "https://info.ncdhhs.gov/dhsr/reports.htm",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "NC"
+    ],
+    "industries": {
+      "621420": {
+        "words": [
+          "outpatient mental health centers",
+          "outpatient addiction treatment centers",
+          "substance abuse clinics",
+          "mental health clinics"
+        ],
+        "where": {
+          "Program Code": [
+            "27G.4400",
+            "27G.4500",
+            "27G.3600",
+            "27G.3700",
+            "27G.3300",
+            "27G.1100",
+            "27G.1200",
+            "27G.1400"
+          ]
+        }
+      },
+      "62142": {
+        "words": [
+          "opioid treatment programs",
+          "methadone clinics"
+        ],
+        "where": {
+          "Program Code": [
+            "27G.3600"
+          ]
+        }
+      },
+      "623210": {
+        "words": [
+          "group homes",
+          "homes for people with developmental disabilities"
+        ],
+        "where": {
+          "Program Code": [
+            "27G.5600B",
+            "27G.5600C",
+            "27G.2100"
+          ]
+        }
+      },
+      "62321": {
+        "words": [
+          "intermediate care facilities for people with disabilities",
+          "ICF homes"
+        ],
+        "where": {
+          "ICF/IID": "true"
+        }
+      },
+      "623220": {
+        "words": [
+          "residential mental health facilities",
+          "psychiatric residential treatment facilities",
+          "youth residential treatment centers"
+        ],
+        "where": {
+          "Program Code": [
+            "27G.5600A",
+            "27G.1300",
+            "27G.1700",
+            "27G.1800",
+            "27G.1900",
+            "27G.5000",
+            "27G.5200"
+          ]
+        }
+      },
+      "62322": {
+        "words": [
+          "drug rehab centers",
+          "residential addiction treatment centers",
+          "detox centers",
+          "sober living programs"
+        ],
+        "where": {
+          "Program Code": [
+            "27G.3100",
+            "27G.3200",
+            "27G.3400",
+            "27G.4100",
+            "27G.4300",
+            "27G.5600D",
+            "27G.5600E"
+          ]
+        }
+      },
+      "624120": {
+        "words": [
+          "adult day programs",
+          "day programs for people with disabilities",
+          "vocational programs for people with disabilities"
+        ],
+        "where": {
+          "Program Code": [
+            "27G.2300",
+            "27G.5400",
+            "27G.5500"
+          ]
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://info.ncdhhs.gov/dhsr/data/mhlist.xlsx",
+    "key_column": "License #",
+    "name_column": "DBA Name",
+    "columns": {
+      "address.street": "Site Address",
+      "address.city": "Site City",
+      "address.region": "Site State",
+      "address.postal_code": "Site Zip",
+      "county": "County",
+      "phone": "Facility Contact Number",
+      "license.number": "License #",
+      "license.expires": {
+        "source": [
+          "Expiry Date"
+        ],
+        "date": "%d-%b-%y"
+      },
+      "parent": {
+        "source": [
+          "Name of Licensee Legal Name"
+        ],
+        "pattern": "(?i)^(?=.*\\b(?:LLC|L\\.L\\.C|INC|INCORPORATED|INCL|CORP|CORPORATION|COMPANY|CO|LTD|LP|L\\.P|LLP|LLLP|PLLC|LIMITED|PARTNERSHIP|ASSOCIATES|HOSPITALS?|HEALTH|HEALTHCARE|HOMECARE|CARE|CENTER|COUNTY|UNIVERSITY|CHURCH|SERVICES?|HOMES?|HOUSE|GROUP|FOUNDATION|AUTHORITY|STATE|DEPT|MINISTRIES|RETIREMENT|ENTERPRISES?|OPERATIONS|HOLDINGS|ASSOCIATION|SENIOR|LIVING)\\b)(.+)$"
+      },
+      "size.beds": {
+        "source": [
+          "Total Bed Count"
+        ],
+        "blank": [
+          "0"
+        ]
+      },
+      "license.issued": {
+        "source": [
+          "License Origination Date"
+        ],
+        "date": "%d-%b-%y"
+      },
+      "services": "Program Code Type"
+    },
+    "active": [
+      {
+        "column": "Expiry Date",
+        "op": "ne",
+        "value": "31-Dec-25"
+      }
+    ],
+    "company_words": {
+      "Name of Licensee Legal Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "* INC*",
+        "*,INC*",
+        "*CORP*",
+        "* LTD*",
+        "* LP*",
+        "*L.P.*",
+        "* LLP*",
+        "*LLLP*",
+        "*PLLC*",
+        "*COMPANY*",
+        "*LIMITED*",
+        "*PARTNERSHIP*",
+        "*ASSOCIAT*",
+        "*ENTERPRISE*",
+        "*CARE*",
+        "*HEALTH*",
+        "*HOME*",
+        "*HOUSE*",
+        "*HOSPI*",
+        "*SERVICE*",
+        "*LIVING*",
+        "*CENTER*",
+        "*MANOR*",
+        "*PLACE*",
+        "*VILLAGE*",
+        "*RETIREMENT*",
+        "*ASSISTED*",
+        "*GROUP*",
+        "*COUNTY*",
+        "*UNIVERSITY*",
+        "*FOUNDATION*",
+        "*ACADEMY*",
+        "*AGENCY*",
+        "*STAFF*",
+        "*SOLUTIONS*",
+        "*NURS*",
+        "*RESIDENTIAL*",
+        "*FACILITY*",
+        "*COTTAGE*",
+        "*ESTATES*",
+        "*HAVEN*",
+        "*MINISTR*",
+        "*CHURCH*",
+        "*DEPT*",
+        "*STATE *",
+        "*TREATMENT*",
+        "*RECOVERY*",
+        "*BEHAVIORAL*",
+        "*COUNSELING*",
+        "*PROGRAM*"
+      ],
+      "DBA Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "* INC*",
+        "*,INC*",
+        "*CORP*",
+        "* LTD*",
+        "* LP*",
+        "*L.P.*",
+        "* LLP*",
+        "*LLLP*",
+        "*PLLC*",
+        "*COMPANY*",
+        "*LIMITED*",
+        "*PARTNERSHIP*",
+        "*ASSOCIAT*",
+        "*ENTERPRISE*",
+        "*CARE*",
+        "*HEALTH*",
+        "*HOME*",
+        "*HOUSE*",
+        "*HOSPI*",
+        "*SERVICE*",
+        "*LIVING*",
+        "*CENTER*",
+        "*MANOR*",
+        "*PLACE*",
+        "*VILLAGE*",
+        "*RETIREMENT*",
+        "*ASSISTED*",
+        "*GROUP*",
+        "*COUNTY*",
+        "*UNIVERSITY*",
+        "*FOUNDATION*",
+        "*ACADEMY*",
+        "*AGENCY*",
+        "*STAFF*",
+        "*SOLUTIONS*",
+        "*NURS*",
+        "*RESIDENTIAL*",
+        "*FACILITY*",
+        "*COTTAGE*",
+        "*ESTATES*",
+        "*HAVEN*",
+        "*MINISTR*",
+        "*CHURCH*",
+        "*DEPT*",
+        "*STATE *",
+        "*TREATMENT*",
+        "*RECOVERY*",
+        "*BEHAVIORAL*",
+        "*COUNSELING*",
+        "*PROGRAM*"
+      ]
+    },
+    "repeats": true,
+    "companies_only": [
+      {
+        "column": "Program Code",
+        "op": "ne",
+        "value": "27G.5600F"
+      }
+    ],
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "counted": 3043,
+    "counted_on": "2026-12-25",
+    "limits": "Licensed places, not private practices of therapists. The 430 homes where a family takes in a client are left out, and so are holders with only a personal name. The phone is often that of the operator's office. No website or email. Most licenses end on December 31, and the file can be a month or two behind on renewals."
+  },
+  {
+    "id": "nc-memory-care-units",
+    "name": "North Carolina homes with a special care unit",
+    "publisher": "North Carolina Division of Health Service Regulation",
+    "homepage": "https://info.ncdhhs.gov/dhsr/acls/faclistings.html",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "NC"
+    ],
+    "industries": {
+      "623312": {
+        "words": [
+          "memory care facilities",
+          "Alzheimer's care facilities",
+          "dementia care homes"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://info.ncdhhs.gov/dhsr/acls/doc/sculist.xlsx",
+    "key_column": "License Number",
+    "name_column": "Facility",
+    "columns": {
+      "address.street": "Site Address",
+      "address.city": "Site City",
+      "address.region": "Site State",
+      "address.postal_code": "Site Zip",
+      "county": "County",
+      "phone": "Phone",
+      "license.number": "License Number",
+      "parent": {
+        "source": [
+          "Licensee"
+        ],
+        "pattern": "(?i)^(?=.*\\b(?:LLC|L\\.L\\.C|INC|INCORPORATED|INCL|CORP|CORPORATION|COMPANY|CO|LTD|LP|L\\.P|LLP|LLLP|PLLC|LIMITED|PARTNERSHIP|ASSOCIATES|HOSPITALS?|HEALTH|HEALTHCARE|HOMECARE|CARE|CENTER|COUNTY|UNIVERSITY|CHURCH|SERVICES?|HOMES?|HOUSE|GROUP|FOUNDATION|AUTHORITY|STATE|DEPT|MINISTRIES|RETIREMENT|ENTERPRISES?|OPERATIONS|HOLDINGS|ASSOCIATION|SENIOR|LIVING)\\b)(.+)$"
+      },
+      "size.beds": "# Beds",
+      "size.memory_care_beds": "Alz. Lic."
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "counted": 273,
+    "counted_on": "2026-12-25",
+    "limits": "Adult care homes with a unit for people with Alzheimer's or another dementia. All are also in nc-adult-care-homes. Memory units inside nursing homes are not here. No website, email or end date."
+  },
+  {
+    "id": "ct-mortgage-companies",
+    "name": "Connecticut licensed mortgage companies",
+    "publisher": "Connecticut Department of Banking",
+    "homepage": "https://portal.ct.gov/dob/consumer-credit-licenses/consumer-credit-licenses",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "CT"
+    ],
+    "industries": {
+      "522292": {
+        "words": [
+          "mortgage lenders",
+          "mortgage companies",
+          "home loan companies"
+        ],
+        "where": {
+          "License Name": [
+            "CT Mortgage Lender*",
+            "CT Mortgage Correspondent Lender*"
+          ]
+        }
+      },
+      "522310": {
+        "words": [
+          "mortgage brokers"
+        ],
+        "where": {
+          "License Name": "CT Mortgage Broker*"
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://portal.ct.gov/-/media/dob/consumer-credit-licenses/mortgage_lenders.xlsx",
+    "more_files": [
+      "https://portal.ct.gov/-/media/dob/consumer-credit-licenses/mortgage_brokers.xlsx",
+      "https://portal.ct.gov/-/media/dob/consumer-credit-licenses/mortgage_correspondent_lenders.xlsx"
+    ],
+    "key_column": "License Number",
+    "name_column": "Company Name",
+    "columns": {
+      "address.street": "Street",
+      "address.city": "City",
+      "address.region": "State",
+      "address.postal_code": "Postal Code",
+      "license.number": "License Number",
+      "license.type": "License Name"
+    },
+    "active": [
+      {
+        "column": "License Number",
+        "op": "not_null"
+      }
+    ],
+    "company_words": {
+      "Company Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "* INC*",
+        "*,INC*",
+        "*CORP*",
+        "*COMPANY*",
+        "* CO",
+        "* CO.*",
+        "*LTD*",
+        "* LP*",
+        "*L.P*",
+        "* LLP*",
+        "*PLLC*",
+        "*P.C.*",
+        "*LIMITED*",
+        "*BANK*",
+        "*GROUP*",
+        "*FINANC*",
+        "*MORTGAGE*",
+        "*LENDING*",
+        "*FUNDING*",
+        "*CAPITAL*",
+        "*SERVICE*",
+        "*LOAN*",
+        "*CREDIT*",
+        "*ASSOC*",
+        "*TRUST*",
+        "*AUTHORITY*",
+        "*AGENCY*",
+        "*PARTNER*",
+        "*FOUNDATION*",
+        "*MBOCAL*",
+        "*TRUVION*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "counted": 1953,
+    "counted_on": "2026-12-25",
+    "limits": "Most have their office in another state, and each branch has a row, so there are more rows than companies. Banks need no such license. Loan officers are people and are not here. No phone, website or email. The state sends a new file about once a month, without end dates."
+  },
+  {
+    "id": "ct-consumer-lenders",
+    "name": "Connecticut licensed consumer lenders and check cashers",
+    "publisher": "Connecticut Department of Banking",
+    "homepage": "https://portal.ct.gov/dob/consumer-credit-licenses/consumer-credit-licenses",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "CT"
+    ],
+    "industries": {
+      "522291": {
+        "words": [
+          "consumer lenders",
+          "small loan companies",
+          "personal loan companies"
+        ],
+        "where": {
+          "License Name": "CT Small Loan*"
+        }
+      },
+      "522220": {
+        "words": [
+          "sales finance companies",
+          "auto finance companies",
+          "installment finance companies"
+        ],
+        "where": {
+          "License Name": "CT Sales Finance*"
+        }
+      },
+      "52239": {
+        "words": [
+          "student loan servicers",
+          "loan servicing companies"
+        ],
+        "where": {
+          "License Name": "CT Student Loan*"
+        }
+      },
+      "522390": {
+        "words": [
+          "check cashers",
+          "check cashing stores"
+        ],
+        "where": {
+          "License Name": "CT Check Cashing*"
+        }
+      },
+      "541990": {
+        "words": [
+          "credit counseling agencies",
+          "debt adjusters",
+          "debt management companies"
+        ],
+        "where": {
+          "License Name": "CT Debt Adjuster*"
+        }
+      },
+      "541890": {
+        "words": [
+          "mortgage lead generation companies",
+          "lead generators"
+        ],
+        "where": {
+          "License Name": "CT Lead Generator*"
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://portal.ct.gov/-/media/dob/consumer-credit-licenses/small_loan_lenders.xlsx",
+    "more_files": [
+      "https://portal.ct.gov/-/media/dob/consumer-credit-licenses/sales_finance_companies.xlsx",
+      "https://portal.ct.gov/-/media/dob/consumer-credit-licenses/student_loan_servicers.xlsx",
+      "https://portal.ct.gov/-/media/dob/consumer-credit-licenses/check_cashers.xlsx",
+      "https://portal.ct.gov/-/media/dob/consumer-credit-licenses/debt_adjusters.xlsx",
+      "https://portal.ct.gov/-/media/dob/consumer-credit-licenses/lead_generators.xlsx"
+    ],
+    "key_column": "License Number",
+    "name_column": "Company Name",
+    "columns": {
+      "address.street": "Street",
+      "address.city": "City",
+      "address.region": "State",
+      "address.postal_code": "Postal Code",
+      "license.number": "License Number",
+      "license.type": "License Name"
+    },
+    "active": [
+      {
+        "column": "License Number",
+        "op": "not_null"
+      }
+    ],
+    "company_words": {
+      "Company Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "* INC*",
+        "*,INC*",
+        "*CORP*",
+        "*COMPANY*",
+        "* CO",
+        "* CO.*",
+        "*LTD*",
+        "* LP*",
+        "*L.P*",
+        "* LLP*",
+        "*PLLC*",
+        "*P.C.*",
+        "*LIMITED*",
+        "*BANK*",
+        "*GROUP*",
+        "*FINANC*",
+        "*MORTGAGE*",
+        "*LENDING*",
+        "*FUNDING*",
+        "*CAPITAL*",
+        "*SERVICE*",
+        "*LOAN*",
+        "*CREDIT*",
+        "*ASSOC*",
+        "*TRUST*",
+        "*AUTHORITY*",
+        "*AGENCY*",
+        "*PARTNER*",
+        "*FOUNDATION*",
+        "*MBOCAL*",
+        "*TRUVION*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "counted": 568,
+    "counted_on": "2026-12-25",
+    "limits": "Many are in other states, and each branch has a row. Pick a trade, because one company can hold several licenses. A third of the check cashers are Walmart stores. No phone, website or email. The state sends a new file about once a month, without end dates."
+  },
+  {
+    "id": "ct-collection-agencies",
+    "name": "Connecticut licensed consumer collection agencies",
+    "publisher": "Connecticut Department of Banking",
+    "homepage": "https://portal.ct.gov/dob/consumer-credit-licenses/consumer-credit-licenses/consumer-collection-agencies-licensed-in-connecticut",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "CT"
+    ],
+    "industries": {
+      "561440": {
+        "words": [
+          "collection agencies",
+          "debt collectors",
+          "debt buyers"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://portal.ct.gov/-/media/dob/consumer-credit-licenses/consumer_collection_agencies.xlsx",
+    "key_column": "License Number",
+    "name_column": "Company Name",
+    "columns": {
+      "address.street": "Street",
+      "address.city": "City",
+      "address.region": "State",
+      "address.postal_code": "Postal Code",
+      "license.number": "License Number",
+      "license.type": "License Name"
+    },
+    "active": [
+      {
+        "column": "License Number",
+        "op": "not_null"
+      }
+    ],
+    "company_words": {
+      "Company Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "* INC*",
+        "*,INC*",
+        "*CORP*",
+        "*COMPANY*",
+        "* CO",
+        "* CO.*",
+        "*LTD*",
+        "* LP*",
+        "*L.P*",
+        "* LLP*",
+        "*PLLC*",
+        "*P.C.*",
+        "*LIMITED*",
+        "*BANK*",
+        "*GROUP*",
+        "*FINANC*",
+        "*MORTGAGE*",
+        "*LENDING*",
+        "*FUNDING*",
+        "*CAPITAL*",
+        "*SERVICE*",
+        "*LOAN*",
+        "*CREDIT*",
+        "*ASSOC*",
+        "*TRUST*",
+        "*AUTHORITY*",
+        "*AGENCY*",
+        "*PARTNER*",
+        "*FOUNDATION*",
+        "*MBOCAL*",
+        "*TRUVION*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "counted": 662,
+    "counted_on": "2026-12-25",
+    "limits": "Any firm that collects from people in Connecticut, so most are in other states. Mortgage servicers and debt buyers are here too. Each branch has a row. No phone, website or email. The state sends a new file about once a month, without end dates."
+  },
+  {
+    "id": "ct-money-transmitters",
+    "name": "Connecticut licensed money transmitters",
+    "publisher": "Connecticut Department of Banking",
+    "homepage": "https://portal.ct.gov/dob/consumer-credit-licenses/consumer-credit-licenses/money-transmitters-licensed-in-connecticut",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "CT"
+    ],
+    "industries": {
+      "522320": {
+        "words": [
+          "money transmitters",
+          "money transfer companies",
+          "payment companies",
+          "crypto exchanges"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://portal.ct.gov/-/media/dob/consumer-credit-licenses/money_transmitters.xlsx",
+    "key_column": "License Number",
+    "name_column": "Company Name",
+    "columns": {
+      "address.street": "Street",
+      "address.city": "City",
+      "address.region": "State",
+      "address.postal_code": "Postal Code",
+      "license.number": "License Number",
+      "license.type": "License Name"
+    },
+    "active": [
+      {
+        "column": "License Number",
+        "op": "not_null"
+      }
+    ],
+    "company_words": {
+      "Company Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "* INC*",
+        "*,INC*",
+        "*CORP*",
+        "*COMPANY*",
+        "* CO",
+        "* CO.*",
+        "*LTD*",
+        "* LP*",
+        "*L.P*",
+        "* LLP*",
+        "*PLLC*",
+        "*P.C.*",
+        "*LIMITED*",
+        "*BANK*",
+        "*GROUP*",
+        "*FINANC*",
+        "*MORTGAGE*",
+        "*LENDING*",
+        "*FUNDING*",
+        "*CAPITAL*",
+        "*SERVICE*",
+        "*LOAN*",
+        "*CREDIT*",
+        "*ASSOC*",
+        "*TRUST*",
+        "*AUTHORITY*",
+        "*AGENCY*",
+        "*PARTNER*",
+        "*FOUNDATION*",
+        "*MBOCAL*",
+        "*TRUVION*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "counted": 220,
+    "counted_on": "2026-12-25",
+    "limits": "Payment, remittance, payroll and digital currency firms together. The list does not say which is which. Most are in other states. No phone, website or email. The state sends a new file about once a month, without end dates."
+  },
+  {
+    "id": "ct-commercial-financing-companies",
+    "name": "Connecticut registered commercial financing providers and brokers",
+    "publisher": "Connecticut Department of Banking",
+    "homepage": "https://portal.ct.gov/dob/consumer-credit-licenses/consumer-credit-licenses/commercial-financing-providers-and-brokers-registered-in-ct",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "CT"
+    ],
+    "industries": {
+      "522299": {
+        "words": [
+          "merchant cash advance companies",
+          "business lenders",
+          "small business loan companies",
+          "commercial financing companies"
+        ],
+        "where": {
+          "License Name": "CT Commercial Financing Provider*"
+        }
+      },
+      "522310": {
+        "words": [
+          "business loan brokers",
+          "commercial finance brokers",
+          "merchant cash advance brokers"
+        ],
+        "where": {
+          "License Name": "CT Commercial Financing Broker*"
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://portal.ct.gov/-/media/dob/consumer-credit-licenses/commercial_financing_brokers_providers.xlsx",
+    "key_column": "License Number",
+    "name_column": "Company Name",
+    "columns": {
+      "address.street": "Street",
+      "address.city": "City",
+      "address.region": "State",
+      "address.postal_code": "Postal Code",
+      "license.number": "License Number",
+      "license.type": "License Name"
+    },
+    "active": [
+      {
+        "column": "License Number",
+        "op": "not_null"
+      }
+    ],
+    "company_words": {
+      "Company Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "* INC*",
+        "*,INC*",
+        "*CORP*",
+        "*COMPANY*",
+        "* CO",
+        "* CO.*",
+        "*LTD*",
+        "* LP*",
+        "*L.P*",
+        "* LLP*",
+        "*PLLC*",
+        "*P.C.*",
+        "*LIMITED*",
+        "*BANK*",
+        "*GROUP*",
+        "*FINANC*",
+        "*MORTGAGE*",
+        "*LENDING*",
+        "*FUNDING*",
+        "*CAPITAL*",
+        "*SERVICE*",
+        "*LOAN*",
+        "*CREDIT*",
+        "*ASSOC*",
+        "*TRUST*",
+        "*AUTHORITY*",
+        "*AGENCY*",
+        "*PARTNER*",
+        "*FOUNDATION*",
+        "*MBOCAL*",
+        "*TRUVION*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "counted": 192,
+    "counted_on": "2026-12-25",
+    "limits": "Firms that give or arrange sales-based financing for small businesses. Banks need not register. Over half are in Florida and New York. No phone, website or email. The state sends a new file about once a month, without end dates."
+  },
+  {
+    "id": "ct-household-goods-movers",
+    "name": "Connecticut certified household goods movers",
+    "publisher": "Connecticut Department of Transportation",
+    "homepage": "https://portal.ct.gov/dot/publictrans/bureau-of-public-transportation/household-goods-movers-with-ctdot-cert",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "CT"
+    ],
+    "industries": {
+      "484210": {
+        "words": [
+          "moving companies",
+          "movers",
+          "household goods movers",
+          "moving and storage companies"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://portal.ct.gov/dot/-/media/dot/public-transportation/hhg-annual-registration.xlsx",
+    "key_column": "cert No. HG:",
+    "name_column": "Legal Name",
+    "trade_name_column": {
+      "source": [
+        "DBA"
+      ],
+      "pattern": "(?i)^(?:DBA\\s+)?(.+)$"
+    },
+    "columns": {
+      "address.street": "Mailing/Business  Address",
+      "address.city": {
+        "source": [
+          "City, State, Zip"
+        ],
+        "pattern": "^([^,]+?),? +[A-Z]{2}\\b"
+      },
+      "address.region": {
+        "source": [
+          "City, State, Zip"
+        ],
+        "pattern": "^[^,]+?,? +([A-Z]{2})\\b"
+      },
+      "address.postal_code": {
+        "source": [
+          "City, State, Zip"
+        ],
+        "pattern": "^[^/]*?(\\d{5})\\b"
+      },
+      "license.number": "cert No. HG:"
+    },
+    "active": [
+      {
+        "column": "City, State, Zip",
+        "op": "not_null"
+      }
+    ],
+    "company_words": {
+      "Legal Name": [
+        "*LLC*",
+        "*INC*",
+        "*CORP*",
+        "*MOV*",
+        "*STORAGE*",
+        "*VAN*",
+        "*COMPANY*",
+        "* CO*",
+        "*LTD*",
+        "*TRANSPORT*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "counted": 110,
+    "counted_on": "2026-12-25",
+    "limits": "Movers with a 2026 state certificate, which covers moves inside Connecticut. No phone, website, truck count or end date. The address can be a mailing address, and some rows hold two."
+  },
+  {
+    "id": "ct-livery-companies",
+    "name": "Connecticut livery companies with a state permit",
+    "publisher": "Connecticut Department of Transportation",
+    "homepage": "https://portal.ct.gov/dot/publictrans/bureau-of-public-transportation",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "CT"
+    ],
+    "industries": {
+      "485320": {
+        "words": [
+          "limousine companies",
+          "livery companies",
+          "car services",
+          "black car services"
+        ]
+      },
+      "485991": {
+        "words": [
+          "medical transportation companies",
+          "wheelchair van companies"
+        ],
+        "where": {
+          "LEGAL NAME": [
+            "*MEDICAL*",
+            "*AMBULANCE*",
+            "*MEDI*",
+            "*CARE*",
+            "*HEALTH*",
+            "*WHEELCHAIR*"
+          ]
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://portal.ct.gov/dot/-/media/dot/public-transportation/generalliverypermitholders.pdf",
+    "pdf": {
+      "columns": {
+        "LEGAL NAME": 18,
+        "DBA": 238,
+        "BUSINESS ADDRESS": 396,
+        "CITY, STATE, ZIP": 565,
+        "PERMIT": 715
+      },
+      "starts": "PERMIT",
+      "starts_with": "^\\d+$",
+      "wrap": "above",
+      "skip": [
+        "^TOTAL NUMBER"
+      ]
+    },
+    "key_column": [
+      "PERMIT",
+      "LEGAL NAME"
+    ],
+    "repeats": true,
+    "name_column": {
+      "source": [
+        "LEGAL NAME"
+      ],
+      "pattern": "^(.+?)(?: ?\\((?:LIVERY|Z PLATES)[^)]*\\))*$"
+    },
+    "trade_name_column": "DBA",
+    "columns": {
+      "address.street": "BUSINESS ADDRESS",
+      "address.city": {
+        "source": [
+          "CITY, STATE, ZIP"
+        ],
+        "pattern": "^([^,\\d]+?)\\.?(?:[, ]+[A-Z]{2}\\b)?\\.?[, ]*(?:\\d{5}.*)?$"
+      },
+      "address.region": {
+        "source": [
+          "CITY, STATE, ZIP"
+        ],
+        "pattern": "[, ]([A-Z]{2})\\.?[, ]*(?:\\d{5}.*)?$"
+      },
+      "address.postal_code": {
+        "source": [
+          "CITY, STATE, ZIP"
+        ],
+        "pattern": "\\b(\\d{5})\\b"
+      },
+      "license.number": "PERMIT"
+    },
+    "company_words": {
+      "LEGAL NAME": [
+        "*LLC*",
+        "*L.L.C*",
+        "* INC*",
+        "*,INC*",
+        "*CORP*",
+        "*LTD*",
+        "* CO$",
+        "* CO.$",
+        "* PC$",
+        "*COMPANY*",
+        "*LIMOUSINE*",
+        "*TRANSP*",
+        "*TAXI*",
+        "*SERVICE*",
+        "*AMBULANCE*",
+        "*AGENCY*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "counted": 346,
+    "counted_on": "2026-12-25",
+    "limits": "Firms that may drive passengers for hire inside Connecticut, by the state's December 2026 list. No phone, website, vehicle count or end date. Holders with only a personal name are left out. Medical ones are found by words in the name. Many are one-car firms at a home address."
+  },
+  {
+    "id": "ct-interstate-livery-companies",
+    "name": "Connecticut livery companies that cross state lines",
+    "publisher": "Connecticut Department of Transportation",
+    "homepage": "https://portal.ct.gov/dot/publictrans/bureau-of-public-transportation",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "CT"
+    ],
+    "industries": {
+      "485320": {
+        "words": [
+          "limousine companies",
+          "livery companies",
+          "car services",
+          "black car services"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://portal.ct.gov/dot/-/media/dot/public-transportation/fhaliveryregistrationlist.pdf",
+    "pdf": {
+      "columns": {
+        "Legal Name": 18,
+        "DBA": 242,
+        "Physical Address": 396,
+        "City, State, Zip": 541,
+        "Phone No.": 648,
+        "Permit No.": 705
+      },
+      "starts": "Permit No.",
+      "starts_with": "^\\d+$",
+      "wrap": "above",
+      "skip": [
+        "^TOTAL NUMBER"
+      ]
+    },
+    "key_column": [
+      "Permit No.",
+      "Legal Name"
+    ],
+    "repeats": true,
+    "name_column": {
+      "source": [
+        "Legal Name"
+      ],
+      "pattern": "^(.+?)(?: ?\\((?:LIVERY|Z PLATES)[^)]*\\))*$"
+    },
+    "trade_name_column": "DBA",
+    "columns": {
+      "address.street": "Physical Address",
+      "address.city": {
+        "source": [
+          "City, State, Zip"
+        ],
+        "pattern": "^([^,\\d]+?)\\.?(?:[, ]+[A-Z]{2}\\b)?\\.?[, ]*(?:\\d{5}.*)?$"
+      },
+      "address.region": {
+        "source": [
+          "City, State, Zip"
+        ],
+        "pattern": "[, ]([A-Z]{2})\\.?[, ]*(?:\\d{5}.*)?$"
+      },
+      "address.postal_code": {
+        "source": [
+          "City, State, Zip"
+        ],
+        "pattern": "\\b(\\d{5})\\b"
+      },
+      "phone": "Phone No.",
+      "license.number": "Permit No."
+    },
+    "company_words": {
+      "Legal Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "* INC*",
+        "*,INC*",
+        "*CORP*",
+        "*LTD*",
+        "* CO$",
+        "* CO.$",
+        "* PC$",
+        "*COMPANY*",
+        "*LIMOUSINE*",
+        "*TRANSP*",
+        "*TAXI*",
+        "*SERVICE*",
+        "*AMBULANCE*",
+        "*AGENCY*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "counted": 142,
+    "counted_on": "2026-12-25",
+    "limits": "Firms with federal authority to drive passengers between states, by the state's December 2026 list. Holders with only a personal name are left out, almost half of the list. Many are one-car firms at a home address, so the phone can be a mobile. No website or vehicle count."
+  },
+  {
+    "id": "ct-waste-transporters",
+    "name": "Connecticut permitted hazardous and regulated waste transporters",
+    "publisher": "Connecticut Department of Energy and Environmental Protection",
+    "homepage": "https://portal.ct.gov/DEEP/Waste-Management-and-Disposal/Transporters-and-Facilities/Commercial-Hazardous--Regulated-Waste-Facilities",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "CT"
+    ],
+    "industries": {
+      "562112": {
+        "words": [
+          "hazardous waste haulers",
+          "hazardous waste transporters",
+          "regulated waste haulers",
+          "waste oil haulers"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://portal.ct.gov/-/media/deep/waste_management_and_disposal/transporters/deep-waste-transporter-list.pdf",
+    "pdf": {
+      "columns": {
+        "Permit No.": 10,
+        "EPA ID": 97,
+        "Transporter Name": 159,
+        "Site Street Address": 367,
+        "Town": 523,
+        "Phone No.": 608,
+        "PED": 670,
+        "N": 715,
+        "H": 731,
+        "SP": 744
+      },
+      "starts": "Permit No.",
+      "starts_with": "^\\d+ CT-[A-Z]+-\\d+$",
+      "wrap": "below",
+      "skip": [
+        "^State:",
+        "^Page \\d+ of",
+        "^Transporter Public List"
+      ]
+    },
+    "key_column": "Transporter Name",
+    "repeats": true,
+    "name_column": "Transporter Name",
+    "columns": {
+      "address.street": "Site Street Address",
+      "address.city": "Town",
+      "phone": "Phone No.",
+      "license.number": {
+        "source": [
+          "Permit No."
+        ],
+        "pattern": "(CT-[A-Z]+-\\d+)$"
+      },
+      "license.expires": {
+        "source": [
+          "PED"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "facts.epa_id": {
+        "source": [
+          "EPA ID"
+        ],
+        "blank": [
+          "N/A"
+        ]
+      }
+    },
+    "active_until": {
+      "source": [
+        "PED"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "always": [
+      "name",
+      "city",
+      "phone",
+      "license"
+    ],
+    "counted": 130,
+    "counted_on": "2026-12-25",
+    "limits": "Haulers permitted to work in Connecticut, with many from other states. Permits past their end date are left out, though the state still lists some. The list puts the state in a heading that is not read, so a town can lie elsewhere. A firm with two permits shows one of them. No website."
+  },
+  {
+    "id": "ct-spill-cleanup-contractors",
+    "name": "Connecticut permitted spill cleanup contractors",
+    "publisher": "Connecticut Department of Energy and Environmental Protection",
+    "homepage": "https://portal.ct.gov/DEEP/Waste-Management-and-Disposal/Transporters-and-Facilities/Commercial-Hazardous--Regulated-Waste-Facilities",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "CT"
+    ],
+    "industries": {
+      "562910": {
+        "words": [
+          "spill cleanup contractors",
+          "environmental cleanup companies",
+          "emergency spill response companies"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://portal.ct.gov/-/media/deep/waste_management_and_disposal/transporters/deep-spill-cleanup-contractor-list.pdf",
+    "pdf": {
+      "columns": {
+        "Permit No.": 10,
+        "EPA ID": 97,
+        "Transporter Name": 158,
+        "Site Street Address": 361,
+        "Town": 484,
+        "Zipcode": 568,
+        "Phone No.": 610,
+        "PED": 670,
+        "N": 715,
+        "H": 731,
+        "SP": 744
+      },
+      "starts": "Permit No.",
+      "starts_with": "^\\d+ CT-[A-Z]+-\\d+$",
+      "wrap": "below",
+      "skip": [
+        "^State:",
+        "^Page \\d+ of",
+        "^Transporter Public List"
+      ]
+    },
+    "key_column": "Transporter Name",
+    "repeats": true,
+    "name_column": "Transporter Name",
+    "columns": {
+      "address.street": "Site Street Address",
+      "address.city": "Town",
+      "address.postal_code": {
+        "source": [
+          "Zipcode"
+        ],
+        "pattern": "^(\\d{5})"
+      },
+      "phone": "Phone No.",
+      "license.number": {
+        "source": [
+          "Permit No."
+        ],
+        "pattern": "(CT-[A-Z]+-\\d+)$"
+      },
+      "license.expires": {
+        "source": [
+          "PED"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "facts.epa_id": {
+        "source": [
+          "EPA ID"
+        ],
+        "blank": [
+          "N/A"
+        ]
+      }
+    },
+    "active_until": {
+      "source": [
+        "PED"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "always": [
+      "name",
+      "city",
+      "phone",
+      "license"
+    ],
+    "counted": 27,
+    "counted_on": "2026-12-25",
+    "limits": "Firms that may clean up oil and chemical spills in Connecticut. Some are in other states, and the list puts the state in a heading that is not read. A firm with two permits shows one of them. No website."
+  },
+  {
+    "id": "ct-insurance-companies",
+    "name": "Insurance companies licensed in Connecticut",
+    "publisher": "Connecticut Insurance Department",
+    "homepage": "https://portal.ct.gov/cid/consumer-resource-library/find-an-insurance-company",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "CT"
+    ],
+    "industries": {
+      "5241": {
+        "words": [
+          "insurance companies",
+          "insurers",
+          "insurance carriers"
+        ]
+      },
+      "524126": {
+        "words": [
+          "property and casualty insurers"
+        ],
+        "where": {
+          "COMPANY TYPE": "*Property*"
+        }
+      },
+      "524113": {
+        "words": [
+          "life insurance companies"
+        ],
+        "where": {
+          "COMPANY TYPE": "*Life*"
+        }
+      },
+      "524130": {
+        "words": [
+          "reinsurance companies",
+          "reinsurers"
+        ],
+        "where": {
+          "COMPANY TYPE": [
+            "*Accredited*",
+            "*Reinsur*"
+          ]
+        }
+      },
+      "524127": {
+        "words": [
+          "title insurance companies"
+        ],
+        "where": {
+          "COMPANY": "*Title*"
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://portal.ct.gov/cid/-/media/cid/1_lists/licencom.pdf",
+    "pdf": {
+      "columns": {
+        "COMPANY": 20,
+        "DOMICILE TYPE": 235,
+        "DOMICILE STATE": 295,
+        "COMPANY TYPE": 352,
+        "NAIC CODE": 512,
+        "GROUP NO.": 553
+      }
+    },
+    "key_column": "COMPANY",
+    "name_column": {
+      "source": [
+        "COMPANY"
+      ],
+      "pattern": "^(.+?)(?: *-? *\\b(?:RJR?|AA|CR)\\b[- A\\d]*| *-)?$"
+    },
+    "repeats": true,
+    "columns": {
+      "license.type": {
+        "source": [
+          "COMPANY TYPE"
+        ],
+        "values": {
+          "Reinsurance (Property-": "Reinsurance (Property)"
+        }
+      },
+      "license.number": "NAIC CODE",
+      "facts.home_state": "DOMICILE STATE",
+      "facts.insurance_group_number": "GROUP NO."
+    },
+    "always": [
+      "name"
+    ],
+    "counted": 1747,
+    "counted_on": "2026-12-25",
+    "limits": "Insurers that may sell in Connecticut, wherever they are based. The license number is the national NAIC code, and firms with the same group number belong together. No address, phone or website. The list is from September 30, 2026. Long names can be cut."
+  },
+  {
+    "id": "ct-credit-unions",
+    "name": "Credit unions in Connecticut",
+    "publisher": "Connecticut Department of Banking",
+    "homepage": "https://portal.ct.gov/dob/credit-union-information/credit-union-information/credit-unions-in-connecticut",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "CT"
+    ],
+    "industries": {
+      "522130": {
+        "words": [
+          "credit unions"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://portal.ct.gov/dob/credit-union-information/credit-union-information/credit-unions-in-connecticut",
+    "key_column": "td:nth-of-type(1)",
+    "name_column": {
+      "source": [
+        "td:nth-of-type(1)"
+      ],
+      "pattern": "^(.+?)(?: Operates the following.*)?$"
+    },
+    "columns": {
+      "website": "td:nth-of-type(1) a@href",
+      "phone": {
+        "source": [
+          "td:nth-of-type(2) a[href^='tel:']"
+        ]
+      },
+      "address.street": {
+        "source": [
+          "td:nth-of-type(2)@lines"
+        ],
+        "pattern": "^(.+?) \\| [^|]+?, [A-Z]{2} \\d{5}"
+      },
+      "address.city": {
+        "source": [
+          "td:nth-of-type(2)@lines"
+        ],
+        "pattern": "(?:^|\\| )([^|]+?), [A-Z]{2} \\d{5}"
+      },
+      "address.region": {
+        "source": [
+          "td:nth-of-type(2)@lines"
+        ],
+        "pattern": ", ([A-Z]{2}) \\d{5}"
+      },
+      "address.postal_code": {
+        "source": [
+          "td:nth-of-type(2)@lines"
+        ],
+        "pattern": ", [A-Z]{2} (\\d{5})"
+      },
+      "facts.regulator": "td:nth-of-type(4)"
+    },
+    "pages": {
+      "rows": "table.table-container tbody tr:has(a)",
+      "frame": "#ctcus"
+    },
+    "always": [
+      "name",
+      "website",
+      "phone",
+      "city"
+    ],
+    "counted": 75,
+    "counted_on": "2026-12-25",
+    "limits": "Main offices only, no branches. The last eleven have their main office in another state and a branch in Connecticut. One in eight has no website here. No size such as assets or members."
+  },
+  {
+    "id": "ct-banks",
+    "name": "Banks with a main office in Connecticut",
+    "publisher": "Connecticut Department of Banking",
+    "homepage": "https://portal.ct.gov/dob/bank-information/bank-information/banks-in-connecticut",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "CT"
+    ],
+    "industries": {
+      "522110": {
+        "words": [
+          "banks",
+          "local banks",
+          "community banks",
+          "savings banks"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://portal.ct.gov/dob/bank-information/bank-information/banks-in-connecticut",
+    "key_column": "td:nth-of-type(1)",
+    "name_column": {
+      "source": [
+        "td:nth-of-type(1)"
+      ],
+      "pattern": "^(.+?)(?: ,? ?\\*| , N\\.A\\.| Operates the following.*)?$"
+    },
+    "columns": {
+      "website": "td:nth-of-type(1) a@href",
+      "phone": "td:nth-of-type(2) a[href^='tel:']",
+      "address.city": {
+        "source": [
+          "td:nth-of-type(2)@lines"
+        ],
+        "pattern": "(?:^|\\| )([A-Z][A-Za-z .]+?),? (?:CT )?0\\d{4}\\b"
+      },
+      "address.postal_code": {
+        "source": [
+          "td:nth-of-type(2)@lines"
+        ],
+        "pattern": "\\b(0\\d{4})\\b"
+      },
+      "address.street": {
+        "source": [
+          "td:nth-of-type(2)@lines"
+        ],
+        "pattern": "^(.+?),? \\| [A-Z][A-Za-z .]+?,? (?:CT )?0\\d{4}\\b"
+      },
+      "facts.charter": "td:nth-of-type(4)"
+    },
+    "pages": {
+      "rows": "table:has(th:-soup-contains('Charter Type')) tr:has(a)",
+      "frame": "table.table-container"
+    },
+    "always": [
+      "name",
+      "website",
+      "city"
+    ],
+    "counted": 30,
+    "counted_on": "2026-12-25",
+    "limits": "State and national banks with their main office in Connecticut. Large banks from other states that have branches here are left out. No branches, and no size such as assets."
+  },
+  {
+    "id": "ct-hazardous-waste-facilities",
+    "name": "Connecticut commercial hazardous and regulated waste facilities",
+    "publisher": "Connecticut Department of Energy and Environmental Protection",
+    "homepage": "https://portal.ct.gov/DEEP/Waste-Management-and-Disposal/Transporters-and-Facilities/Commercial-Hazardous--Regulated-Waste-Facilities",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "CT"
+    ],
+    "industries": {
+      "562211": {
+        "words": [
+          "hazardous waste treatment and disposal sites",
+          "hazardous waste facilities",
+          "used oil recyclers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://portal.ct.gov/DEEP/Waste-Management-and-Disposal/Transporters-and-Facilities/Commercial-Hazardous--Regulated-Waste-Facilities",
+    "key_column": [
+      "td:nth-of-type(1)",
+      "td:nth-of-type(3)"
+    ],
+    "name_column": {
+      "source": [
+        "td:nth-of-type(1)"
+      ],
+      "pattern": "^(.+?)(?: \\((?:Formerly|FKA).*)?$"
+    },
+    "columns": {
+      "address.street": "td:nth-of-type(2)",
+      "address.city": "td:nth-of-type(3)",
+      "phone": "td:nth-of-type(4)",
+      "facts.epa_id": {
+        "source": [
+          "td:nth-of-type(5)"
+        ],
+        "blank": [
+          "Not Applicable",
+          "Not A pplicable"
+        ]
+      },
+      "services": "td:nth-of-type(6)"
+    },
+    "pages": {
+      "rows": "table tr:has(td:nth-of-type(6))",
+      "frame": "table[aria-label]"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "counted": 14,
+    "counted_on": "2026-12-25",
+    "limits": "A short list of places that take waste from other businesses. Haulers are in ct-waste-transporters, and spill cleanup firms in ct-spill-cleanup-contractors. No website or end date."
+  },
+  {
+    "id": "cincinnati-food-licenses",
+    "name": "Cincinnati licensed food businesses",
+    "publisher": "City of Cincinnati",
+    "homepage": "https://data.cincinnati-oh.gov/d/rg6p-b3h3",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "OH"
+    ],
+    "industries": {
+      "7225": {
+        "words": [
+          "restaurants and other food places",
+          "food service businesses",
+          "places to eat"
+        ]
+      },
+      "4451": {
+        "words": [
+          "grocery stores",
+          "food markets",
+          "convenience stores"
+        ],
+        "where": {
+          "business_name": [
+            "*KROGER*",
+            "*GROCER*",
+            "*FOOD MART*",
+            "*SUPERMARKET*",
+            "*MINI MART*",
+            "*ALDI*",
+            "*WHOLE FOODS*",
+            "*CONVENIENCE*",
+            "*FOODMART*",
+            "*FOOD STORE*"
+          ]
+        }
+      },
+      "722515": {
+        "words": [
+          "coffee shops",
+          "cafes",
+          "bakeries"
+        ],
+        "where": {
+          "business_name": [
+            "*COFFEE*",
+            "*CAFE*",
+            "*BAKERY*",
+            "*STARBUCKS*",
+            "*DUNKIN*",
+            "*BAGEL*"
+          ]
+        }
+      },
+      "722320": {
+        "words": [
+          "caterers",
+          "catering companies"
+        ],
+        "where": {
+          "business_name": "*CATERING*"
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.cincinnati-oh.gov",
+    "dataset": "rg6p-b3h3",
+    "key_column": "license_no",
+    "name_column": {
+      "source": [
+        "business_name"
+      ],
+      "pattern": "^\"?(.+?)\"?$"
+    },
+    "columns": {
+      "address.street": "address",
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": "postal_code",
+      "phone": "phone_number",
+      "facts.neighborhood": {
+        "source": [
+          "neighborhood"
+        ],
+        "blank": [
+          "N/A"
+        ]
+      },
+      "license.number": "license_no",
+      "license.status": "license_status"
+    },
+    "active": [
+      {
+        "column": "license_status",
+        "op": "eq",
+        "value": "Issued"
+      },
+      {
+        "column": "action_date",
+        "op": "gte",
+        "value": "2025-07-01"
+      }
+    ],
+    "not_words": {
+      "business_name": [
+        "*SCHOOL*",
+        "*ACADEMY*",
+        "*ELEMENTARY*",
+        "*DAYCARE*",
+        "*DAY CARE*",
+        "*CHILD*",
+        "*LEARNING*",
+        "*MONTESSORI*",
+        "*HEAD START*",
+        "*KINDER*",
+        "*HOSPITAL*",
+        "*BREAKROOM*",
+        "*NURSING*",
+        "*RETIREMENT*",
+        "*SENIOR*",
+        "*CHURCH*",
+        "*YMCA*",
+        "*STADIUM*",
+        "*BALL PARK*",
+        "*BALLPARK*",
+        "*ARENA*",
+        "*RECREATION*",
+        "*COLLEGE*",
+        "*UNIVERSITY*",
+        "*WALGREEN*",
+        "*CVS*",
+        "*DOLLAR *",
+        "TQL *",
+        "NIPPERT*",
+        "PAYCOR*",
+        "*VENDING*"
+      ]
+    },
+    "repeats": true,
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "counted": 1882,
+    "counted_on": "2026-12-25",
+    "license": "Public Domain",
+    "limits": "Places with an issued license and an inspection since July 2025. Schools, day cares, hospitals and stadium stands are left out by words in the name, and some remain. Groceries, bars, hotels and gas stations are in it too. Groceries, cafes and caterers are found by words in the name."
+  },
+  {
+    "id": "cincinnati-septage-haulers",
+    "name": "Cincinnati permitted septage and liquid waste haulers",
+    "publisher": "City of Cincinnati",
+    "homepage": "https://data.cincinnati-oh.gov/d/igbj-eb77",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "OH"
+    ],
+    "industries": {
+      "562991": {
+        "words": [
+          "septic pumpers",
+          "septic companies",
+          "septage haulers",
+          "portable toilet companies"
+        ]
+      },
+      "562219": {
+        "words": [
+          "liquid waste haulers",
+          "grease trap pumpers"
+        ],
+        "where": {
+          "commercial": "x"
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.cincinnati-oh.gov",
+    "dataset": "igbj-eb77",
+    "key_column": "facility_name",
+    "name_column": "facility_name",
+    "columns": {
+      "phone": "phone_number",
+      "facts.sanitary_waste": {
+        "source": [
+          "sanitary"
+        ],
+        "values": {
+          "x": "yes"
+        }
+      },
+      "facts.commercial_waste": {
+        "source": [
+          "commercial"
+        ],
+        "values": {
+          "x": "yes"
+        }
+      },
+      "facts.industrial_waste": {
+        "source": [
+          "industrial"
+        ],
+        "values": {
+          "x": "yes"
+        }
+      }
+    },
+    "always": [
+      "name",
+      "phone"
+    ],
+    "counted": 17,
+    "counted_on": "2026-12-25",
+    "license": "Public Domain",
+    "limits": "Only firms that may unload at the city sewer district's station, so it is a short list. No address, website or end date."
+  },
+  {
+    "id": "cincinnati-industrial-plants",
+    "name": "Cincinnati industrial plants with a wastewater permit",
+    "publisher": "City of Cincinnati",
+    "homepage": "https://data.cincinnati-oh.gov/d/vk4w-fyeh",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "OH"
+    ],
+    "industries": {
+      "33": {
+        "words": [
+          "factories",
+          "manufacturers",
+          "industrial plants"
+        ]
+      },
+      "3328": {
+        "words": [
+          "metal finishers",
+          "plating shops",
+          "powder coaters"
+        ],
+        "where": {
+          "facility_applicable_standard": [
+            "*433*",
+            "*413*"
+          ]
+        }
+      },
+      "325": {
+        "words": [
+          "chemical manufacturers",
+          "soap and pharmaceutical plants"
+        ],
+        "where": {
+          "facility_applicable_standard": [
+            "*414*",
+            "*415*",
+            "*439*"
+          ]
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.cincinnati-oh.gov",
+    "dataset": "vk4w-fyeh",
+    "key_column": "facility_id",
+    "name_column": "facility_name",
+    "repeats": true,
+    "columns": {
+      "address.street": {
+        "source": [
+          "premise_address"
+        ],
+        "pattern": "^(.+), [^,]+, [A-Z]{2} \\d{5}"
+      },
+      "address.city": {
+        "source": [
+          "premise_address"
+        ],
+        "pattern": ", ([^,]+), [A-Z]{2} \\d{5}"
+      },
+      "address.region": {
+        "source": [
+          "premise_address"
+        ],
+        "pattern": ", ([A-Z]{2}) \\d{5}"
+      },
+      "address.postal_code": {
+        "source": [
+          "premise_address"
+        ],
+        "pattern": ", [A-Z]{2} (\\d{5})(?:-\\d{4})?$"
+      },
+      "phone": "facility_contact_phone",
+      "license.status": "permit_status",
+      "size.wastewater_gallons_a_day": "flow",
+      "facts.permit_years": "permit_period"
+    },
+    "active": [
+      {
+        "column": "facility_status",
+        "op": "eq",
+        "value": "Active"
+      },
+      {
+        "column": "permit_status",
+        "op": "eq",
+        "value": "Issued"
+      }
+    ],
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "counted": 164,
+    "counted_on": "2026-12-25",
+    "license": "Public Domain",
+    "limits": "Plants whose wastewater goes to the sewer district of Hamilton County, so small shops are missing. Hospitals, landfills and laboratories are in it too. The phone is that of the plant's contact. Seven in ten show permit years that have passed, though the district lists them as active."
+  },
+  {
+    "id": "cincinnati-certified-diverse-businesses",
+    "name": "Cincinnati certified small, minority and women-owned businesses",
+    "publisher": "City of Cincinnati",
+    "homepage": "https://data.cincinnati-oh.gov/d/2iq3-bugw",
+    "kind": "certification",
+    "country": "US",
+    "regions": [
+      "OH"
+    ],
+    "industries": {
+      "2362": {
+        "words": [
+          "construction companies",
+          "general contractors"
+        ],
+        "where": {
+          "business_name": [
+            "*CONSTRUCT*",
+            "*CONTRACT*",
+            "*BUILDERS*"
+          ]
+        }
+      },
+      "561720": {
+        "words": [
+          "commercial cleaning companies",
+          "janitorial companies"
+        ],
+        "where": {
+          "business_name": [
+            "*CLEANING*",
+            "*JANITOR*",
+            "*SANITATION*"
+          ]
+        }
+      },
+      "484": {
+        "words": [
+          "trucking companies",
+          "haulers"
+        ],
+        "where": {
+          "business_name": [
+            "*TRUCKING*",
+            "*HAULING*",
+            "*TRANSPORT*"
+          ]
+        }
+      },
+      "238210": {
+        "words": [
+          "electrical contractors",
+          "electricians"
+        ],
+        "where": {
+          "business_name": [
+            "*ELECTRIC*"
+          ]
+        }
+      },
+      "238220": {
+        "words": [
+          "HVAC contractors",
+          "mechanical contractors",
+          "plumbers"
+        ],
+        "where": {
+          "business_name": [
+            "*MECHANICAL*",
+            "*PLUMB*",
+            "*HEATING*"
+          ]
+        }
+      },
+      "541310": {
+        "words": [
+          "architects",
+          "architecture firms"
+        ],
+        "where": {
+          "business_name": [
+            "*ARCHITECT*"
+          ]
+        }
+      },
+      "5416": {
+        "words": [
+          "consulting companies",
+          "business consultants"
+        ],
+        "where": {
+          "business_name": [
+            "*CONSULT*"
+          ]
+        }
+      },
+      "561730": {
+        "words": [
+          "landscapers",
+          "landscaping companies",
+          "lawn care companies"
+        ],
+        "where": {
+          "business_name": [
+            "*LANDSCAP*",
+            "*LAWN*"
+          ]
+        }
+      },
+      "5418": {
+        "words": [
+          "marketing agencies",
+          "advertising agencies"
+        ],
+        "where": {
+          "business_name": [
+            "*MARKETING*",
+            "*COMMUNICATIONS*",
+            "*CREATIVE*",
+            "*MEDIA*"
+          ]
+        }
+      }
+    },
+    "reader": "socrata",
+    "base": "https://data.cincinnati-oh.gov",
+    "dataset": "2iq3-bugw",
+    "key_column": "business_name",
+    "name_column": "business_name",
+    "columns": {
+      "website": {
+        "source": [
+          "website"
+        ],
+        "pattern": "(?i)^(https?://[^\\s@/]+\\.[^\\s@]+)$",
+        "case": "lower"
+      },
+      "address.street": "address",
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": "zip",
+      "license.type": "cert_type",
+      "license.status": "cert_status"
+    },
+    "active": [
+      {
+        "column": "cert_status",
+        "op": "eq",
+        "value": "ACTIVE"
+      }
+    ],
+    "repeats": true,
+    "company_words": {
+      "business_name": [
+        "*LLC*",
+        "* INC*",
+        "*,INC*",
+        "*CORP*",
+        "* LTD*",
+        "*COMPANY*",
+        "* CO",
+        "* CO.*",
+        "*SERVICE*",
+        "*GROUP*",
+        "*DESIGN*",
+        "*CONSULT*",
+        "*SOLUTIONS*",
+        "*SUPPLY*",
+        "*TRUCKING*",
+        "*MECHANICAL*",
+        "*PAVING*",
+        "*PHOTOGRAPHY*",
+        "*WELLNESS*",
+        "*CREATIVE*",
+        "*COMMUNICATIONS*",
+        "*LAWN*",
+        "*LANDSCAP*",
+        "*TRAINING*",
+        "*FIRE &*",
+        "*OPERATIONS*",
+        "*RECORDINGS*",
+        "*CUSTOMER*",
+        "*CINCY*",
+        "*ARCHITECT*",
+        "*ENHANCEMENT*",
+        "*PRINTING*",
+        "*AGENCY*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "counted": 85,
+    "counted_on": "2026-12-25",
+    "license": "Public Domain",
+    "limits": "The city does not give a trade. The trades here come from words in the name, so most firms are found without a trade. Names that look like a person's are left out. No phone, email or end date."
+  }
+]

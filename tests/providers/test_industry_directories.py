@@ -6,6 +6,7 @@ import io
 import json
 import re
 import sqlite3
+import struct
 import zipfile
 from collections.abc import Callable
 from datetime import date, timedelta
@@ -441,6 +442,25 @@ async def test_get_reads_one_row_by_its_key(settings: Settings) -> None:
         await call_adapter(held, GET, {"id": "ex-electricians:7"})
 
 
+async def test_get_finds_a_company_on_a_list_of_one_page(settings: Settings) -> None:
+    one_page = cards(
+        pages={"rows": "div.card", "frame": "div.list"},
+        companies_only=[{"column": "h3", "op": "ne", "value": "Carter Movers"}],
+        active_until={"source": [".state"], "pattern": "until (.+)", "date": "%m/%d/%Y"},
+    )
+    members = [(1, "Alpha Moving", "until 01/31/2020"), (2, "Bravo Van Lines", "until 01/31/2099")]
+    held = adapter(settings, lambda request: page(*members, MEMBERS[2]), one_page)
+    result = await call_adapter(held, GET, {"id": "ex-movers:2"})
+    assert result.data["listing"]["name"] == "Bravo Van Lines"
+    assert result.data["current"] is True
+    ended = await call_adapter(held, GET, {"id": "ex-movers:1"})
+    assert ended.data["current"] is False
+    with pytest.raises(ResourceNotFound, match="as a person"):
+        await call_adapter(held, GET, {"id": "ex-movers:3"})
+    with pytest.raises(ResourceNotFound, match="no company 9"):
+        await call_adapter(held, GET, {"id": "ex-movers:9"})
+
+
 async def test_get_never_returns_a_person_or_another_company(settings: Settings) -> None:
     person = adapter(settings, socrata([row(7, company=None)], []), table())
     with pytest.raises(ResourceNotFound, match="as a person"):
@@ -451,6 +471,54 @@ async def test_get_never_returns_a_person_or_another_company(settings: Settings)
     none = adapter(settings, socrata([], []), table())
     with pytest.raises(ResourceNotFound):
         await call_adapter(none, GET, {"id": "ex-electricians:7"})
+
+
+@pytest.mark.parametrize("asked", ["Mc Lean, VA", "McLean, VA", "MCLEAN, VA"])
+async def test_one_city_is_found_in_every_spelling(settings: Settings, asked: str) -> None:
+    lines = ["number,company,city,type", "1,A LLC,McLean,EC", "2,B LLC,MC LEAN,EC"]
+    lines += ['3,C LLC,"McLean,",EC', "4,D LLC,McKenney,EC"]
+    entry = table(
+        reader="table_file",
+        dataset=None,
+        base="https://data.example.com/a.csv",
+        header=["number", "company", "city", "type"],
+        regions=["VA"],
+        active=[],
+        columns={"address.city": "city"},
+    )
+    held = adapter(settings, lambda r: httpx.Response(200, text="\n".join(lines)), entry)
+    result = await call_adapter(held, SEARCH, {"industry": "electricians", "place": asked})
+    assert names(result) == ["A LLC", "B LLC", "C LLC"]
+    # The comma that some tables leave behind the city is not part of its name.
+    assert result.data["listings"][2]["address"]["city"] == "McLean"
+
+
+async def test_a_list_next_to_the_trade_is_named_but_not_read(settings: Settings) -> None:
+    def trade(name: str, *words: str) -> dict[str, Any]:
+        return table(id=name, industries={"238220": {"words": list(words)}})
+
+    held = adapter(
+        settings,
+        socrata([row(1)], []),
+        trade("ex-hvac", "HVAC contractors"),
+        trade("ex-plumbers", "plumbers"),
+    )
+    result = await call_adapter(held, SEARCH, {"industry": "plumbers"})
+    assert [entry["id"] for entry in result.data["directories"]] == ["ex-plumbers"]
+    assert result.data["related_directories"] == {"ex-hvac": ["HVAC contractors"]}
+    # On its own it is still the best answer, and the report says to check it.
+    alone = adapter(settings, socrata([row(1)], []), trade("ex-hvac", "HVAC contractors"))
+    result = await call_adapter(alone, SEARCH, {"industry": "plumbers"})
+    assert "Check" in result.data["directories"][0]["trade_fit"]
+
+
+async def test_a_postal_code_puts_the_list_of_its_state_first(settings: Settings) -> None:
+    whole = table(id="ex-whole-country", regions=[])
+    held = adapter(settings, socrata([row(1)], []), whole, table())
+    for place in ("80202", "Denver, CO", "Colorado"):
+        result = await call_adapter(held, SEARCH, {"industry": "electricians", "place": place})
+        found = [entry["id"] for entry in result.data["directories"]]
+        assert found == ["ex-electricians", "ex-whole-country"], place
 
 
 # Web pages
@@ -904,6 +972,9 @@ def test_city_spellings_cover_accents_and_hyphens() -> None:
     assert {"Montréal", "MONTRÉAL", "Montreal", "MONTREAL"} <= set(spellings("Montréal"))
     assert {"St. Louis", "SAINT LOUIS", "St Louis"} <= set(spellings("Saint Louis"))
     assert {"Winston-Salem", "WINSTON SALEM"} <= set(spellings("Winston-Salem"))
+    assert {"McLean", "Mc Lean", "MC LEAN"} <= set(spellings("McLean")) & set(spellings("Mc Lean"))
+    assert {"La Porte", "LAPORTE"} <= set(spellings("La Porte")) & set(spellings("LaPorte"))
+    assert len(spellings("Detroit")) == 3 and "De s Moines" not in spellings("Des Moines")
     assert parse_place("Montreal, QC").city_names == parse_place("Montréal, QC").city_names
     assert "manhattan" in parse_place("New York, NY").city_names
     assert "brooklyn" not in parse_place("New York, NY").city_names
@@ -999,8 +1070,9 @@ HOSTILE = "x' OR 1=1 --"
 
 def sql_of(entry: dict[str, Any], asked: readers.Question, reader: type[readers.SqlReader]) -> str:
     held = reader(None, None)  # type: ignore[arg-type]
-    parts = readers.table_parts(Directory.model_validate(entry), asked)
-    return " AND ".join(held._sql(node) for node in parts.values())
+    held_entry = Directory.model_validate(entry)
+    parts = readers.table_parts(held_entry, asked)
+    return " AND ".join(held._sql(held_entry, node) for node in parts.values())
 
 
 @pytest.fixture
@@ -1751,6 +1823,8 @@ async def test_several_files_without_a_header_and_with_many_rows(settings: Setti
     assert first["size"] == {"trucks": 2} and first["facts"] == {"trucks": ["T1", "T2"]}
     report = result.data["directories"][0]
     assert report["publisher_total"] == 2 and report["people_left_out"] == 1
+    # The first file is the source, because its page says which list this is.
+    assert result.source_urls == ["https://data.example.com/a.csv"]
     # The ended row stays out here too.
     one = await call_adapter(held, GET, {"id": first["id"]})
     assert one.data["listing"]["size"] == {"trucks": 2} and one.data["current"] is True
@@ -1871,3 +1945,556 @@ async def test_a_slow_count_does_not_lose_the_rows(
     empty = adapter(settings, socrata([], []), table())
     with pytest.raises(UpstreamError, match="not evidence"):
         await call_adapter(empty, SEARCH, {"industry": "electricians"})
+
+
+# PDF tables
+
+
+def pdf_file(*pages: list[tuple[float, float, str]], boxes: str = "") -> bytes:
+    """A PDF with these texts at these places, and drawn lines when asked."""
+    objects = ["<< /Type /Catalog /Pages 2 0 R >>", ""]
+    objects.append("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")
+    kids = []
+    for texts in pages:
+        body = boxes + "".join(f"BT /F1 9 Tf {x} {y} Td ({text}) Tj ET\n" for x, y, text in texts)
+        objects.append(f"<< /Length {len(body)} >>\nstream\n{body}\nendstream")
+        objects.append(
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 800] /Resources << /Font << /F1 3 0 R "
+            f">> >> /Contents {len(objects)} 0 R >>"
+        )
+        kids.append(f"{len(objects)} 0 R")
+    objects[1] = f"<< /Type /Pages /Kids [{' '.join(kids)}] /Count {len(kids)} >>"
+    text, places = "%PDF-1.4\n", []
+    for number, held in enumerate(objects, 1):
+        places.append(len(text))
+        text += f"{number} 0 obj\n{held}\nendobj\n"
+    table_of_places = "".join(f"{at:010} 00000 n \n" for at in places)
+    start = len(text)
+    text += f"xref\n0 {len(objects) + 1}\n0000000000 65535 f \n{table_of_places}"
+    size = len(objects) + 1
+    return (text + f"trailer\n<< /Size {size} /Root 1 0 R >>\nstartxref\n{start}\n%%EOF").encode()
+
+
+# The names stand in the middle of wide columns, over two lines, as in the rosters of states.
+PDF_NAMES = [
+    *[(250.0, 760.0, "LICENSED DEALERS"), (42.0, 730.0, "LICENSE"), (42.0, 720.0, "NUMBER")],
+    *[(150.0, 725.0, "NAME"), (290.0, 725.0, "CITY"), (390.0, 725.0, "PHONE")],
+]
+
+
+def pdf_row(y: float, number: int, name: str, city: str = "Denver") -> list[tuple[Any, ...]]:
+    phone = f"303-555-01{number:02}"
+    return [(40, y, str(number)), (90, y, name), (280, y, city), (380, y, phone)]
+
+
+def pdf_entry(**changes: Any) -> dict[str, Any]:
+    plan = {"columns": ["LICENSE NUMBER", "NAME", "CITY", "PHONE"], **changes}
+    return table(
+        reader="table_file",
+        dataset=None,
+        base="https://data.example.com/roster.pdf",
+        industries={"441110": {"words": ["car dealers"]}},
+        key_column="LICENSE NUMBER",
+        name_column="NAME",
+        columns={"address.city": "CITY", "phone": "PHONE"},
+        active=[],
+        companies_only=[],
+        pdf=plan,
+    )
+
+
+async def read_pdf(settings: Settings, content: bytes, entry: dict[str, Any]) -> AdapterResult:
+    held = adapter(settings, lambda _: httpx.Response(200, content=content), entry)
+    return await call_adapter(held, SEARCH, {"industry": "car dealers", "limit": 100})
+
+
+def pdf_shown(result: AdapterResult) -> list[tuple[str, str, str, str]]:
+    return [
+        (x["license"]["number"] if "license" in x else x["id"], x["name"], x["address"]["city"], p)
+        for x in result.data["listings"]
+        for p in [x["phone"]]
+    ]
+
+
+async def test_a_pdf_table_over_two_pages(settings: Settings) -> None:
+    one = [*PDF_NAMES, *pdf_row(700, 1, "Alpha Motors LLC"), *pdf_row(688, 2, "Beta Cars Inc")]
+    two = [*PDF_NAMES, *pdf_row(700, 3, "Gamma Autos", "Boulder"), (280, 30, "Page 2 of 2")]
+    result = await read_pdf(settings, pdf_file(one, two), pdf_entry())
+    assert pdf_shown(result) == [
+        ("ex-electricians:1", "Alpha Motors LLC", "Denver", "+13035550101"),
+        ("ex-electricians:2", "Beta Cars Inc", "Denver", "+13035550102"),
+        ("ex-electricians:3", "Gamma Autos", "Boulder", "+13035550103"),
+    ]
+    assert result.data["complete"] and result.data["directories"][0]["publisher_total"] == 3
+
+
+@pytest.mark.parametrize(
+    ("wrap", "above", "below"), [("below", 0, 1), ("around", 0.5, 0.5), ("above", 1, 0)]
+)
+async def test_cells_of_a_pdf_that_go_over_two_lines(
+    settings: Settings, wrap: str, above: float, below: float
+) -> None:
+    rows: list[tuple[Any, ...]] = []
+    for number in range(1, 5):
+        y = 700 - 25 * number
+        long = [(90, y + 10 * above, f"Long Name {number}"), (90, y - 10 * below, "Motors LLC")]
+        plain = pdf_row(y, number, "")
+        rows += [cell for cell in plain if cell[2]] + (long if number % 2 else [(90, y, "Cars")])
+    content = pdf_file([*PDF_NAMES, *rows])
+    result = await read_pdf(settings, content, pdf_entry(wrap=wrap))
+    wanted = ["Long Name 1 Motors LLC", "Cars", "Long Name 3 Motors LLC", "Cars"]
+    assert names(result) == wanted
+    # Nobody guesses where the other lines belong.
+    with pytest.raises(UpstreamError, match="wrap"):
+        await read_pdf(settings, content, pdf_entry())
+    # Drawn lines between the rows say it.
+    heights = [687.5 - 25 * n + 5 * (above - below) for n in range(5)]
+    drawn = "".join(f"30 {y} m 500 {y} l S\n" for y in heights)
+    result = await read_pdf(settings, pdf_file([*PDF_NAMES, *rows], boxes=drawn), pdf_entry())
+    assert names(result) == wanted
+
+
+async def test_one_text_of_a_pdf_can_fill_two_cells(settings: Settings) -> None:
+    """Some programs draw a whole row as one text with blanks between the cells."""
+    header = [(40.0, 725.0, "NUMBER"), (90.0, 725.0, "NAME"), (280.0, 725.0, "CITY")]
+    rows = [(72.0, 700.0 - 12 * n, f"{n} Firm{n} Motors") for n in range(1, 9)]
+    rows += [(280.0, 700.0 - 12 * n, "Denver") for n in range(1, 9)]
+    entry = pdf_entry(columns=["NUMBER", "NAME", "CITY"])
+    entry |= {"key_column": "NUMBER", "columns": {"address.city": "CITY"}}
+    result = await read_pdf(settings, pdf_file([*header, *rows]), entry)
+    assert names(result) == [f"Firm{n} Motors" for n in range(1, 9)]
+
+
+PDF_ROWS = [cell for n in range(1, 9) for cell in pdf_row(700 - 12 * n, n, f"Firm{n} Motors")]
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        b"<html>Blocked</html>",
+        b"{}",
+        b"[]",
+        b"",
+        b"%PDF-1.4 broken",
+        pdf_file([]),
+        pdf_file([(40, 700, "This page was moved")]),
+        # Another name, one more column, a column at another place and no rows.
+        pdf_file([*PDF_NAMES[:-1], (390.0, 725.0, "FAX"), *PDF_ROWS]),
+        pdf_file([*PDF_NAMES, (500.0, 725.0, "COUNTY"), *PDF_ROWS]),
+        pdf_file([*PDF_NAMES]),
+    ],
+)
+async def test_a_pdf_that_changed_raises(settings: Settings, content: bytes) -> None:
+    with pytest.raises(UpstreamError, match="not evidence"):
+        await read_pdf(settings, content, pdf_entry())
+
+
+async def test_shifted_cells_of_a_pdf_raise(settings: Settings) -> None:
+    edges = {"LICENSE NUMBER": 30.0, "NAME": 85.0, "CITY": 270.0, "PHONE": 370.0}
+    content = pdf_file([*PDF_NAMES, *PDF_ROWS])
+    assert names(await read_pdf(settings, content, pdf_entry(columns=edges)))[0] == "Firm1 Motors"
+    # The phones begin left of this edge, so they would end up with the cities.
+    with pytest.raises(UpstreamError, match="under another name"):
+        await read_pdf(settings, content, pdf_entry(columns={**edges, "PHONE": 394.0}))
+    with pytest.raises(UpstreamError, match="another place"):
+        wrong = {**edges, "CITY": 330.0}
+        await read_pdf(settings, content, pdf_entry(columns=wrong))
+
+
+async def test_the_lines_of_a_pdf_cell_can_stay_apart(settings: Settings) -> None:
+    rows = [cell for n in (1, 2) for cell in pdf_row(700 - 30 * n, n, f"Firm{n}", "1 Main St")]
+    rows += [(280, 690 - 30 * n, "Denver, CO 80202") for n in (1, 2)]
+    entry = pdf_entry(wrap="below")
+    entry["columns"] = {
+        "address.street": {"source": ["CITY@lines"], "pattern": r"^(.*?) \|"},
+        "address.city": {"source": ["CITY@lines"], "pattern": r"\| (.*?),"},
+    }
+    result = await read_pdf(settings, pdf_file([*PDF_NAMES, *rows]), entry)
+    address = result.data["listings"][1]["address"]
+    assert (address["street"], address["city"]) == ("1 Main St", "Denver")
+
+
+async def test_a_name_on_two_lines_of_a_pdf_cell_stays_whole(settings: Settings) -> None:
+    rows = [cell for n in (1, 2) for cell in pdf_row(700 - 40 * n, n, f"Firm{n}", f"Shop{n} and")]
+    rows += [(280, 650, "Sons LLC"), (280, 640, "1 Main St"), (280, 630, "Denver, CO 80202")]
+    rows += [(280, 610, "2 Main St"), (280, 600, "Denver, CO 80202")]
+    entry = pdf_entry(wrap="below")
+    entry["name_column"] = {
+        "source": ["CITY@lines"],
+        "pattern": r"^(.+?)(?: \| [^|]+ \| [^|]+)?$",
+    }
+    entry["columns"] = {
+        "address.street": {"source": ["CITY@lines"], "pattern": r"\| ([^|]+) \| [^|]+, CO"},
+        "address.city": {"source": ["CITY@lines"], "pattern": r"\| ([^|,]+), CO"},
+    }
+    result = await read_pdf(settings, pdf_file([*PDF_NAMES, *rows]), entry)
+    assert [(x["name"], x["address"]["street"]) for x in result.data["listings"]] == [
+        ("Shop1 and Sons LLC", "1 Main St"),
+        ("Shop2 and", "2 Main St"),
+    ]
+
+
+async def test_a_pdf_with_cards_side_by_side(settings: Settings) -> None:
+    def card(x: float, y: float, name: str, phone: str = "") -> list[tuple[float, float, str]]:
+        texts = ["Hamilton Type: WELL", *name.split("/"), *([f"Phone: {phone}"] if phone else [])]
+        texts.append("Westfield, IN 46074")
+        return [(x, y - 11 * n, text) for n, text in enumerate(texts)]
+
+    fields = {
+        "type": r"Type: (\w+)",
+        "name": r"^[^|]*\| (.*?) \| (?:Phone|Westfield)",
+        "phone": r"Phone: ([^|]*) \|",
+        "city": r"\| ([^|]*), [A-Z]{2} \d{5}$",
+    }
+    entry = pdf_entry() | {
+        "pdf": {"cards": [40, 300], "starts_with": "Type:", "fields": fields},
+        "key_column": "name",
+        "name_column": "name",
+        "columns": {"address.city": "city", "phone": "phone"},
+    }
+    texts = [(40.0, 760.0, "Licensed well drillers in Hamilton"), (40.0, 40.0, "Page 1")]
+    texts += card(40, 720, "Alpha Wells/and Pumps LLC", "317-555-0101")
+    texts += card(300, 720, "Beta Drilling", "317-555-0102") + card(40, 640, "Gamma Pumps")
+    result = await read_pdf(settings, pdf_file(texts), entry)
+    assert [(x["name"], x.get("phone"), x["address"]["city"]) for x in result.data["listings"]] == [
+        ("Alpha Wells and Pumps LLC", "+13175550101", "Westfield"),
+        ("Gamma Pumps", None, "Westfield"),
+        ("Beta Drilling", "+13175550102", "Westfield"),
+    ]
+    for changed in ("Kind: WELL", "Type: "):
+        other = [(x, y, text.replace("Type: WELL", changed)) for x, y, text in texts]
+        with pytest.raises(UpstreamError, match="no card"):
+            await read_pdf(settings, pdf_file(other), entry)
+
+
+# Files that move, and old Excel files
+
+
+async def test_the_newest_file_is_found_on_its_page(settings: Settings) -> None:
+    asked: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        asked.append(request.url.path)
+        if request.url.path == "/files":
+            links = ("list-12312025.csv", "list-07012026.csv", "/other/list-01022026.csv", "x.pdf")
+            return httpx.Response(200, html="".join(f'<a href="{link}">x</a>' for link in links))
+        return httpx.Response(200, text=lines(HEADER, ("1", "Alpha Electric", "Denver", "EC")))
+
+    entry = table(
+        reader="table_file",
+        dataset=None,
+        base="https://data.example.com/files",
+        newest_file={"link": r"list-(\d{8})\.csv$", "date": "%m%d%Y"},
+        columns={"address.city": "city"},
+        active=[],
+    )
+    result = await call_adapter(adapter(settings, handler, entry), SEARCH, {"industry": "238210"})
+    assert names(result) == ["Alpha Electric"]
+    assert asked == ["/files", "/list-07012026.csv"]
+    assert result.source_urls == ["https://data.example.com/list-07012026.csv"]
+    gone = adapter(settings, lambda _: httpx.Response(200, html="<p>Moved</p>"), entry)
+    with pytest.raises(UpstreamError, match="links to no file"):
+        await call_adapter(gone, SEARCH, {"industry": "238210"})
+    away = '<a href="https://other.example.com/list-07012026.csv">x</a>'
+    other = adapter(settings, lambda _: httpx.Response(200, html=away), entry)
+    with pytest.raises(UpstreamError, match=r"other\.example\.com"):
+        await call_adapter(other, SEARCH, {"industry": "238210"})
+
+
+def old_excel(*sheets: list[list[str | float]]) -> bytes:
+    """A small workbook as Excel 5 wrote it, with the zero byte that some programs add."""
+
+    def record(kind: int, body: bytes) -> bytes:
+        return struct.pack("<HH", kind, len(body)) + body
+
+    begin, end = record(0x0809, struct.pack("<HHHH", 0x0500, 5, 0, 0)), record(0x000A, b"")
+    parts = []
+    for rows in sheets:
+        cells = b""
+        for y, line in enumerate(rows):
+            for x, value in enumerate(line):
+                place = struct.pack("<HHH", y, x, 0)
+                if isinstance(value, str):
+                    text = value.encode("cp1252") + b"\0"
+                    cells += record(0x0204, place + struct.pack("<H", len(text)) + text)
+                else:
+                    cells += record(0x0203, place + struct.pack("<d", value))
+        parts.append(begin + cells + end)
+    style = record(0x00E0, bytes(16))
+    head = len(begin) + len(style) + len(end) + len(sheets) * (4 + 7 + 1)
+    named = b""
+    for n in range(len(sheets)):
+        at = head + sum(map(len, parts[:n]))
+        named += record(0x0085, struct.pack("<IBBB", at, 0, 0, 1) + b"S")
+    book = (begin + style + named + end + b"".join(parts)).ljust(4096, b"\0")
+    book += bytes(-len(book) % 512)
+    size = len(book) // 512
+    top = struct.pack("<HHHHH6x", 0x3E, 3, 0xFFFE, 9, 6)
+    top += struct.pack("<9I", 0, 1, 1, 0, 4096, 0xFFFFFFFE, 0, 0xFFFFFFFE, 0)
+    top = readers._OLD_OFFICE + bytes(16) + top + struct.pack("<109I", 0, *[0xFFFFFFFF] * 108)
+    links = [0xFFFFFFFD, 0xFFFFFFFE, *range(3, size + 2), 0xFFFFFFFE]
+    folder = b""
+    for name, kind, first, length in (("Root Entry", 5, 0xFFFFFFFE, 0), ("Book", 2, 2, len(book))):
+        plain = (name + "\0").encode("utf-16-le")
+        folder += plain.ljust(64, b"\0") + struct.pack("<HB", len(plain), kind)
+        folder += bytes(49) + struct.pack("<III", first, length, 0)
+    table_of_links = struct.pack("<128I", *links, *[0xFFFFFFFF] * (128 - len(links)))
+    return top + table_of_links + folder.ljust(512, b"\0") + book
+
+
+async def test_old_excel_files(settings: Settings) -> None:
+    first = [["number", "company", "city", "type"], [1.0, "Alpha Électrique", "Denver", "EC"]]
+    second = [["number", "company", "city", "type"], [2.5, "Beta Electric", "Boulder", "EC"]]
+    entry = table(
+        reader="table_file",
+        dataset=None,
+        base="https://data.example.com/a.xls",
+        columns={"address.city": "city"},
+        active=[],
+    )
+
+    async def ids(content: bytes, **changes: Any) -> list[str]:
+        held = adapter(settings, lambda _: httpx.Response(200, content=content), entry | changes)
+        found = await call_adapter(held, SEARCH, {"industry": "electricians"})
+        return [f"{x['id']} {x['name']}" for x in found.data["listings"]]
+
+    book = old_excel(first, second)
+    assert await ids(book) == ["ex-electricians:1 Alpha Électrique"]
+    assert (await ids(book, every_sheet=True))[1] == "ex-electricians:2.5 Beta Electric"
+    with pytest.raises(UpstreamError):
+        await ids(book[:1500])
+
+
+# ArcGIS
+
+
+def arcgis(rows: list[dict[str, Any]], seen: list[str], **layer: Any) -> Handler:
+    fields = [
+        *({"name": n, "type": "esriFieldTypeString"} for n in ("company", "city", "state", "type")),
+        *({"name": n, "type": "esriFieldTypeInteger"} for n in ("number", "zip")),
+        {"name": "until", "type": "esriFieldTypeDate"},
+    ]
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        params = request.url.params
+        if not request.url.path.endswith("/query"):
+            return httpx.Response(200, json={"fields": fields, "maxRecordCount": 2} | layer)
+        if params.get("returnCountOnly"):
+            people = 0 if "company IS NOT NULL" in params["where"] else 3
+            return httpx.Response(200, json={"count": len(rows) + people})
+        seen.append(params["where"])
+        start, size = int(params["resultOffset"]), int(params["resultRecordCount"])
+        found = [{"attributes": held} for held in rows[start : start + size]]
+        return httpx.Response(200, json={"features": found})
+
+    return handler
+
+
+def arcgis_entry(**changes: Any) -> dict[str, Any]:
+    columns = {"address.city": "city", "address.region": "state", "address.postal_code": "zip"}
+    return table(
+        reader="arcgis",
+        base="https://data.example.com/arcgis/rest/services/Firms/FeatureServer",
+        dataset="0",
+        columns=columns | {"license.expires": "until"},
+        active=[],
+        active_until="until",
+        **changes,
+    )
+
+
+async def test_arcgis_layers(settings: Settings) -> None:
+    seen: list[str] = []
+    rows = [row(n) | {"number": n, "zip": 80202, "until": 4_102_444_800_000} for n in range(1, 6)]
+    held = adapter(settings, arcgis(rows, seen), arcgis_entry())
+    options = {"industry": "electricians", "place": "O'Fallon, CO 80202", "query": "100%"}
+    result = await call_adapter(held, SEARCH, options)
+    # The service gives two rows at once, whatever is asked for.
+    assert result.data["count"] == 5 and len(seen) == 3
+    assert "UPPER(city) IN ('O''FALLON')" in seen[0] and "type = 'EC'" in seen[0]
+    assert "CAST(zip AS VARCHAR(30)) LIKE '80202%'" in seen[0] and "LIKE '%100%'" in seen[0]
+    assert re.search(r"until >= DATE '\d{4}-\d\d-\d\d'", seen[0])
+    found = await call_adapter(held, SEARCH, {"industry": "electricians"})
+    assert found.data["count"] == 5 and found.data["complete"]
+    report = found.data["directories"][0]
+    assert (report["publisher_total"], report["people_left_out"]) == (5, 3)
+    assert found.data["listings"][0]["license"] == {"expires": "2100-01-01"}
+    seen.clear()
+    await call_adapter(held, GET, {"id": "ex-electricians:1"})
+    assert seen == ["(number = 1)"]
+
+
+@pytest.mark.parametrize(
+    "layer",
+    [{"error": {"code": 499, "message": "Token Required"}}, {"fields": []}, {"fields": [{}]}],
+)
+async def test_an_arcgis_mistake_raises(settings: Settings, layer: dict[str, Any]) -> None:
+    held = adapter(settings, arcgis([row(1)], [], **layer), arcgis_entry())
+    with pytest.raises(UpstreamError):
+        await call_adapter(held, SEARCH, {"industry": "electricians"})
+
+
+# Values in a cell
+
+
+async def test_a_cell_with_several_codes_and_the_end_of_a_name(settings: Settings) -> None:
+    services = {"source": ["codes"], "split": " ", "values": {"RBC": "Homes", "ROC": "Roofs"}}
+    words = {"company": ["* LLC$", "* CO$"]}
+    entry = table(columns={"services": services}, companies_only=[], company_words=words)
+    entry |= {"always": ["name"], "not_words": {"company": "* AUDIT CO$"}}
+    people = [row(2, company="Pat Cooper"), row(3, company="Pat Texaco")]
+    rows = [row(1, company="Alpha Co", codes="RBC ROC "), *people]
+    seen: list[str] = []
+    result = await call_adapter(
+        adapter(settings, socrata(rows, seen), entry), SEARCH, {"industry": "electricians"}
+    )
+    [listing] = result.data["listings"]
+    assert listing["name"] == "Alpha Co" and listing["services"] == ["Homes", "Roofs"]
+    assert "upper(`company`) like '% CO'" in seen[0]
+    assert "(`company` IS NULL OR (NOT (upper(`company`) like '% AUDIT CO')))" in seen[0]
+    current = readers.table_parts(Directory.model_validate(entry), readers.Question())["active"]
+    kept = [readers.holds(current, row(4, company=c)) for c in ("Alpha Audit Co", "Alpha Co", None)]
+    assert kept == [False, True, True]
+    with pytest.raises(ValidationError, match="end of a text"):
+        Directory.model_validate(entry | {"reader": "opendatasoft"})
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"pdf": {"columns": ["number"]}},
+        {"pdf": {"cards": [1], "starts_with": "a", "fields": {"company": "a"}}},
+        {"pdf": {"cards": [1], "starts_with": "a", "fields": {"company": "(a)"}}},
+        {"pdf": {"columns": ["number", "company", "type"]}, "reader": "socrata", "dataset": "a"},
+        {"pdf": {"columns": {"number": 1, "company": None}}},
+        {"pdf": {"columns": ["number", "number"]}},
+        {"pdf": {"columns": ["number", "company", "type"], "titled": False}},
+        {"pdf": {"columns": ["number", "company", "type"], "starts": "city"}},
+        {"newest_file": {"link": "a.csv", "date": "%Y"}},
+        {"newest_file": {"link": "a.csv"}, "more_files": ["https://data.example.com/b.csv"]},
+        {"reader": "arcgis", "dataset": "0"},
+    ],
+)
+def test_mistakes_in_file_settings_are_refused(changes: dict[str, Any]) -> None:
+    entry = table(columns={}, active=[], companies_only=[], always=["name"])
+    Directory.model_validate(entry)
+    with pytest.raises(ValidationError):
+        Directory.model_validate({**entry, "reader": "table_file", "dataset": None, **changes})
+
+
+# Which lists one call reads
+
+
+def held_list(name: str, **changes: Any) -> dict[str, Any]:
+    return table(id=name, name=f"List {name}") | {"regions": [], "columns": COLUMNS} | changes
+
+
+COLUMNS = {"address.city": "city", "address.region": "state"}
+
+
+@pytest.mark.parametrize(
+    ("asked", "wanted"),
+    [
+        ({"place": "Denver, CO"}, ["city", "state-phone", "state", "country-both", "country"]),
+        ({"place": "Colorado"}, ["state-phone", "state", "country-both", "country", "city"]),
+        ({"place": "US"}, ["country-both", "country", "state-phone", "state", "city"]),
+        ({}, ["country-both", "country", "state-phone", "state", "city"]),
+        ({"place": "Colorado", "needs": ["phone"]}, ["state-phone", "country-both"]),
+    ],
+)
+async def test_the_closest_and_fullest_lists_come_first(
+    settings: Settings, asked: dict[str, Any], wanted: list[str]
+) -> None:
+    entries = [
+        held_list("country", counted=900_000, counted_on="2026-01-01"),
+        held_list("country-both", columns=COLUMNS | {"phone": "phone", "website": "site"}),
+        held_list("state", regions=["CO"], counted=5_000, counted_on="2026-01-01"),
+        held_list("state-phone", regions=["CO"], columns=COLUMNS | {"phone": "phone"}),
+        held_list("city", regions=["CO"], cities=["Denver"]),
+        # Solar installers in other words, and a list of another state.
+        held_list("nearby", industries={"238220": {"words": ["plumbers"]}}),
+        held_list("away", regions=["TX"], columns={"address.city": "city"}),
+    ]
+    held = adapter(settings, socrata([row(1)], []), *entries)
+    asked = {"industry": "electricians", **asked}
+    result = await call_adapter(held, SEARCH, asked)
+    read = [report["id"] for report in result.data["directories"]]
+    assert [name for name in read if name != "away"] == wanted
+    found = await call_adapter(held, FIND, asked | {"status": "readable"})
+    listed = [x["id"] for x in found.data["directories"] if x["id"] != "away"]
+    assert listed[: len(wanted)] == wanted
+
+
+async def test_an_answer_says_what_was_not_read(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(listings, "_MOST_DIRECTORIES", 1)
+    entries = [
+        held_list("near", regions=["CO"]),
+        held_list("phones", columns=COLUMNS | {"phone": "phone"}),
+        held_list("sites", columns=COLUMNS | {"website": "site"}),
+        held_list("nothing"),
+    ]
+    held = adapter(settings, socrata([row(1), row(2)], []), *entries)
+    asked = {"industry": "electricians", "place": "Colorado"}
+    result = await call_adapter(held, SEARCH, asked)
+    assert result.data["other_directories"] == ["phones", "sites", "nothing"]
+    assert result.data["would_add"] == {"phone": ["phones"], "website": ["sites"]}
+    notes = " ".join(result.data["notes"])
+    assert (
+        "2 of 2 rows have no phone. These directories give one and were not read: phones" in notes
+    )
+    assert "3 more fit and were not read" in notes and result.data["complete"] is False
+    # Without another list to name, the answer says that too.
+    alone = await call_adapter(held, SEARCH, asked | {"directories": ["near"]})
+    notes = " ".join(alone.data["notes"])
+    assert "None of the directories that were read gives a website" in notes
+    assert "would_add" not in alone.data and "other_sources" not in alone.data
+
+
+async def test_other_sources_of_the_trade_are_named(settings: Settings) -> None:
+    entry = held_list("homes", industries={"623110": {"words": ["nursing homes"]}})
+    asked = {"industry": "nursing homes", "place": "Ohio"}
+    result = await call_adapter(adapter(settings, socrata([row(1)], []), entry), SEARCH, asked)
+    [source] = [x for x in result.data["other_sources"] if x["id"] == "cms-nursing-homes"]
+    assert source["next"]["provider"] == "cms-provider-metrics" and "phone" in source["has"]
+    empty = adapter(settings, socrata([], []), table())
+    with pytest.raises(InvalidOptions, match="Other Pergamon sources do: cms-nursing-homes"):
+        await call_adapter(empty, SEARCH, asked)
+
+
+async def test_a_large_file_does_not_hold_the_others(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    good = socrata([row(1), row(2)], [])
+    running, most = 0, 0
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal running, most
+        running += 1
+        most = max(most, running)
+        await asyncio.sleep(0.8 if request.url.path == "/big.csv" else 0.05)
+        running -= 1
+        if request.url.path == "/big.csv":
+            return httpx.Response(200, text=lines(HEADER, ("7", "Big File", "Denver", "EC")))
+        return good(request)
+
+    big = held_list(
+        "big",
+        reader="table_file",
+        dataset=None,
+        base="https://files.example.com/big.csv",
+        columns={"address.city": "city"},
+        active=[],
+    )
+    monkeypatch.setattr(listings, "_CALL_SECONDS", 0.4)
+    held = adapter(settings, handler, big, held_list("fast"), held_list("other"))  # type: ignore[arg-type]
+    result = await call_adapter(held, SEARCH, {"industry": "electricians"})
+    status = {x["id"]: x for x in result.data["directories"]}
+    assert most == 3 and status["fast"]["status"] == status["other"]["status"] == "read"
+    assert "Name big alone in directories" in status["big"]["error"] and result.page.next_cursor
+    alone = {"industry": "electricians", "directories": ["big"]}
+    assert names(await call_adapter(held, SEARCH, alone)) == ["Big File"]
+    # The file is kept, so the full question reads it now.
+    again = await call_adapter(held, SEARCH, {"industry": "electricians"})
+    assert "Big File" in names(again)

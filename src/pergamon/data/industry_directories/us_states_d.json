@@ -1,0 +1,5947 @@
+[
+  {
+    "id": "mi-scrap-tire-haulers",
+    "name": "Michigan registered scrap tire haulers",
+    "publisher": "Michigan Department of Environment, Great Lakes, and Energy",
+    "homepage": "https://www.michigan.gov/egle/about/organization/materials-management/scrap-tires/hauler/registered-haulers",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MI"
+    ],
+    "industries": {
+      "562119": {
+        "words": [
+          "scrap tire haulers",
+          "tire haulers",
+          "used tire haulers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.michigan.gov/egle/about/organization/materials-management/scrap-tires/hauler/registered-haulers",
+    "key_column": [
+      "td:nth-of-type(1)",
+      "td:nth-of-type(2)"
+    ],
+    "name_column": "td:nth-of-type(2)",
+    "columns": {
+      "address.street": "td:nth-of-type(3)",
+      "address.city": "td:nth-of-type(4)",
+      "address.region": "td:nth-of-type(5)",
+      "address.postal_code": "td:nth-of-type(6)",
+      "phone": "td:nth-of-type(7)",
+      "license.number": "td:nth-of-type(8)"
+    },
+    "pages": {
+      "rows": "table.data-table tbody tr",
+      "frame": "table.data-table"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "Only haulers registered with the state. No email, website or number of trucks.",
+    "counted": 53,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mi-scrap-tire-collection-sites",
+    "name": "Michigan registered scrap tire collection sites",
+    "publisher": "Michigan Department of Environment, Great Lakes, and Energy",
+    "homepage": "https://www.michigan.gov/egle/about/organization/materials-management/scrap-tires/collection-site-and-processor/collection-site-list",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MI"
+    ],
+    "industries": {
+      "562920": {
+        "words": [
+          "scrap tire collection sites",
+          "tire recyclers",
+          "scrap tire recyclers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.michigan.gov/egle/about/organization/materials-management/scrap-tires/collection-site-and-processor/collection-site-list",
+    "key_column": [
+      "td:nth-of-type(1)",
+      "td:nth-of-type(2)"
+    ],
+    "name_column": "td:nth-of-type(2)",
+    "columns": {
+      "address.street": "td:nth-of-type(3)",
+      "address.city": "td:nth-of-type(4)",
+      "address.region": "td:nth-of-type(5)",
+      "address.postal_code": "td:nth-of-type(6)",
+      "phone": "td:nth-of-type(7)",
+      "license.number": "td:nth-of-type(8)"
+    },
+    "pages": {
+      "rows": "table.table tbody tr",
+      "frame": "table.table"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "Sites that store scrap tires, among them recyclers and salvage yards. No email or website.",
+    "counted": 33,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mi-scrap-tire-processors",
+    "name": "Michigan scrap tire processors",
+    "publisher": "Michigan Department of Environment, Great Lakes, and Energy",
+    "homepage": "https://www.michigan.gov/egle/about/organization/materials-management/scrap-tires/processors",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MI"
+    ],
+    "industries": {
+      "562920": {
+        "words": [
+          "scrap tire processors",
+          "tire recyclers",
+          "scrap tire recyclers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.michigan.gov/egle/about/organization/materials-management/scrap-tires/processors",
+    "key_column": [
+      "td:nth-of-type(1)",
+      "td:nth-of-type(2)"
+    ],
+    "name_column": "td:nth-of-type(2)",
+    "columns": {
+      "address.street": "td:nth-of-type(3)",
+      "address.city": "td:nth-of-type(4)",
+      "address.region": "td:nth-of-type(5)",
+      "address.postal_code": "td:nth-of-type(6)",
+      "phone": "td:nth-of-type(7)",
+      "facts.state_site_number": "td:nth-of-type(1)"
+    },
+    "pages": {
+      "rows": "table.table tbody tr",
+      "frame": "table.table"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "A short list. Some firms are in nearby states. No email or website.",
+    "counted": 10,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mi-scrap-tire-end-users",
+    "name": "Michigan certified scrap tire end users",
+    "publisher": "Michigan Department of Environment, Great Lakes, and Energy",
+    "homepage": "https://www.michigan.gov/egle/about/organization/materials-management/scrap-tires/certified-end-users",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MI"
+    ],
+    "industries": {
+      "562920": {
+        "words": [
+          "scrap tire end users",
+          "tire derived fuel users"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.michigan.gov/egle/about/organization/materials-management/scrap-tires/certified-end-users",
+    "key_column": [
+      "td:nth-of-type(1)",
+      "td:nth-of-type(2)"
+    ],
+    "name_column": "td:nth-of-type(2)",
+    "columns": {
+      "address.street": "td:nth-of-type(3)",
+      "address.city": "td:nth-of-type(4)",
+      "address.region": "td:nth-of-type(5)",
+      "address.postal_code": "td:nth-of-type(6)",
+      "phone": "td:nth-of-type(7)",
+      "facts.state_site_number": "td:nth-of-type(1)"
+    },
+    "pages": {
+      "rows": "table.table tbody tr",
+      "frame": "table.table"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "A short list of firms that use scrap tires, such as landfills and power plants. No email or website.",
+    "counted": 7,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mi-hazardous-waste-facilities",
+    "name": "Michigan licensed hazardous waste facilities",
+    "publisher": "Michigan Department of Environment, Great Lakes, and Energy",
+    "homepage": "https://www.michigan.gov/egle/about/organization/materials-management/hazardous-waste/liquid-industrial-byproducts/licensed-tsdfs",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MI"
+    ],
+    "industries": {
+      "562211": {
+        "words": [
+          "hazardous waste treatment and disposal sites",
+          "hazardous waste facilities",
+          "hazardous waste landfills"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.michigan.gov/egle/about/organization/materials-management/hazardous-waste/liquid-industrial-byproducts/licensed-tsdfs",
+    "key_column": [
+      "td:nth-of-type(2)",
+      "td:nth-of-type(1)"
+    ],
+    "name_column": "td:nth-of-type(1)",
+    "columns": {
+      "facts.epa_site_id": "td:nth-of-type(2)"
+    },
+    "pages": {
+      "rows": "table.table tbody tr",
+      "frame": "table.table"
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Only a name and the federal site number, which finds the address in the EPA register. Some sites treat only the waste of their own plant.",
+    "counted": 18,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mi-lead-abatement-firms",
+    "name": "Michigan certified lead abatement firms",
+    "publisher": "Michigan Department of Health and Human Services",
+    "homepage": "https://www.michigan.gov/mileadsafe/lead-services/hire-lead-professional/certified-lead-abatement-firms",
+    "kind": "certification",
+    "country": "US",
+    "regions": [
+      "MI"
+    ],
+    "industries": {
+      "562910": {
+        "words": [
+          "lead abatement companies",
+          "lead abatement contractors",
+          "lead paint removal contractors"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.michigan.gov/mileadsafe/lead-services/hire-lead-professional/certified-lead-abatement-firms",
+    "key_column": "td:nth-of-type(1)",
+    "name_column": "td:nth-of-type(2)",
+    "columns": {
+      "address.city": "td:nth-of-type(3)",
+      "phone": {
+        "source": [
+          "td:nth-of-type(5)"
+        ],
+        "blank": [
+          "Not Listed"
+        ]
+      },
+      "email": {
+        "source": [
+          "td:nth-of-type(6)"
+        ],
+        "blank": [
+          "Not Listed"
+        ]
+      },
+      "license.number": "td:nth-of-type(1)"
+    },
+    "person_if_same": [
+      "td:nth-of-type(2)",
+      "td:nth-of-type(4)"
+    ],
+    "pages": {
+      "rows": "table.table tbody tr",
+      "frame": "table.table"
+    },
+    "always": [
+      "name",
+      "city",
+      "license"
+    ],
+    "limits": "No street or website, and personal email addresses are left out. A few firms are in other states, which the list does not say.",
+    "counted": 198,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mi-liquor-licenses",
+    "name": "Michigan liquor licenses",
+    "publisher": "Michigan Liquor Control Commission",
+    "homepage": "https://www.michigan.gov/lara/bureau-list/lcc/licensing-list",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MI"
+    ],
+    "industries": {
+      "722410": {
+        "words": [
+          "bars",
+          "taverns",
+          "bars and restaurants that serve alcohol",
+          "brew pubs"
+        ],
+        "where": {
+          "Type (Deprecated)": [
+            "Class C",
+            "Tavern",
+            "Brew Pub",
+            "Class G-1"
+          ]
+        }
+      },
+      "722511": {
+        "words": [
+          "restaurants with a liquor license",
+          "restaurants and bars"
+        ],
+        "where": {
+          "Type (Deprecated)": [
+            "Class C",
+            "Tavern",
+            "Brew Pub"
+          ]
+        }
+      },
+      "445320": {
+        "words": [
+          "liquor stores",
+          "stores that sell liquor",
+          "party stores"
+        ],
+        "where": {
+          "Type (Deprecated)": [
+            "Specially Designated Distributor",
+            "Specially Designated Distributor Resort"
+          ]
+        }
+      },
+      "445131": {
+        "words": [
+          "convenience and grocery stores that sell beer and wine",
+          "stores that sell beer and wine"
+        ],
+        "where": {
+          "Type (Deprecated)": [
+            "Specially Designated Merchant"
+          ]
+        }
+      },
+      "813410": {
+        "words": [
+          "private clubs",
+          "veterans clubs",
+          "social clubs"
+        ],
+        "where": {
+          "Type (Deprecated)": [
+            "Club"
+          ]
+        }
+      },
+      "721110": {
+        "words": [
+          "hotels with a liquor license"
+        ],
+        "where": {
+          "Type (Deprecated)": [
+            "A-Hotel",
+            "B-Hotel"
+          ]
+        }
+      },
+      "312130": {
+        "words": [
+          "wineries",
+          "wine makers"
+        ],
+        "where": {
+          "Type (Deprecated)": [
+            "Small Wine Maker",
+            "Wine Maker"
+          ]
+        }
+      },
+      "312120": {
+        "words": [
+          "breweries",
+          "craft breweries",
+          "microbreweries"
+        ],
+        "where": {
+          "Type (Deprecated)": [
+            "Micro Brewer",
+            "Brewer"
+          ]
+        }
+      },
+      "312140": {
+        "words": [
+          "distilleries",
+          "craft distilleries"
+        ],
+        "where": {
+          "Type (Deprecated)": [
+            "Small Distiller",
+            "Manufacturer of Spirits",
+            "Brandy Manufacturer",
+            "Manufacturer of Mixed Spirits"
+          ]
+        }
+      },
+      "4248": {
+        "words": [
+          "beer and wine wholesalers",
+          "alcohol wholesalers",
+          "beer distributors"
+        ],
+        "where": {
+          "Type (Deprecated)": [
+            "Wholesale"
+          ]
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.michigan.gov/lara/-/media/Project/Websites/lara/lcc/License-Lists/Master-License-List.xlsx",
+    "key_column": "LARA Business ID",
+    "name_column": {
+      "source": [
+        "DBA",
+        "Account Name"
+      ],
+      "first": true
+    },
+    "columns": {
+      "address.street": {
+        "source": [
+          "Address"
+        ],
+        "pattern": "^(.+?), ?[^,]+, ?[A-Z]{2},? "
+      },
+      "address.city": {
+        "source": [
+          "Address"
+        ],
+        "pattern": "([^,]+), ?[A-Z]{2},? \\d{5}"
+      },
+      "address.region": {
+        "source": [
+          "Address"
+        ],
+        "pattern": ", ?([A-Z]{2}),? \\d{5}"
+      },
+      "address.postal_code": {
+        "source": [
+          "Address"
+        ],
+        "pattern": "[A-Z]{2},? (\\d{5}(?:-\\d{4})?)"
+      },
+      "county": {
+        "source": [
+          "County: County"
+        ],
+        "blank": [
+          "OUTSTATE",
+          "UNKNOWN"
+        ],
+        "case": "title"
+      },
+      "phone": "Phone",
+      "services": "Type (Deprecated)",
+      "license.number": "Number",
+      "license.status": "Status",
+      "facts.license_group": "Group",
+      "facts.legal_name": {
+        "source": [
+          "Account Name"
+        ],
+        "pattern": "^(.*(?:L\\.?L\\.?C\\b|\\bINC\\b|\\bCORP|\\bCOMPANY\\b|\\bCO\\.|\\bLTD\\b|\\bLIMITED\\b|\\bL\\.?P\\b|\\bLLP\\b|\\bCLUB\\b|\\bASSOC).*)$"
+      },
+      "facts.licenses": "@rows"
+    },
+    "repeats": true,
+    "active": [
+      {
+        "column": "Status",
+        "op": "in",
+        "value": [
+          "Active",
+          "Conditional"
+        ]
+      }
+    ],
+    "company_words": {
+      "DBA": [
+        "*A*",
+        "*E*",
+        "*I*",
+        "*O*",
+        "*U*",
+        "*Y*",
+        "*0*",
+        "*1*",
+        "*2*",
+        "*3*",
+        "*4*",
+        "*5*",
+        "*6*",
+        "*7*",
+        "*8*",
+        "*9*"
+      ],
+      "Account Name": [
+        "* LLC*",
+        "* L.L.C*",
+        "* L.L.C.*",
+        "* L.C.*",
+        "* LC*",
+        "* PLLC*",
+        "* INC*",
+        "* INC.*",
+        "* INCORPORATED*",
+        "* CORP*",
+        "* CORPORATION*",
+        "* COMPANY*",
+        "* LTD*",
+        "* LIMITED*",
+        "* L.P.*",
+        "* LLP*",
+        "* PARTNERSHIP*",
+        "* CLUB*",
+        "* LODGE*",
+        "* POST*",
+        "* ASSOCIATION*",
+        "* HOTEL*",
+        "* SOCIETY*",
+        "* FOUNDATION*",
+        "* UNIVERSITY*",
+        "* COLLEGE*",
+        "* AUTHORITY*",
+        "* TRIBE*",
+        "* ORDER OF*",
+        "* CITY OF*",
+        "* COUNTY*",
+        "* TOWNSHIP*",
+        "*ORDER OF*",
+        "*TRIBE*",
+        "*AUTHORITY*"
+      ]
+    },
+    "always": [
+      "name",
+      "city",
+      "street"
+    ],
+    "max_megabytes": 30,
+    "limits": "The name is the trade name, or the license holder when there is none. A bar and a restaurant hold the same license, and each licensed place is one row, so a winery can be there more than once. Holders without a company or trade name and escrowed licenses are left out. Large stores that sell spirits count as liquor stores.",
+    "counted": 17892,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mi-body-art-facilities",
+    "name": "Michigan licensed body art facilities",
+    "publisher": "Michigan Department of Health and Human Services",
+    "homepage": "https://www.michigan.gov/mdhhs/doing-business/licensing/body-art",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MI"
+    ],
+    "industries": {
+      "812199": {
+        "words": [
+          "tattoo shops",
+          "tattoo studios",
+          "piercing studios",
+          "permanent makeup studios"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.michigan.gov/mdhhs/-/media/Project/Websites/mdhhs/Body-Art/Licensed-Facilities.pdf",
+    "pdf": {
+      "columns": [
+        "County",
+        "Facility",
+        "Phone #/Website",
+        "License #",
+        "Issue Date",
+        "Services Offered"
+      ],
+      "starts": "License #",
+      "starts_with": "^BA-",
+      "wrap": "below",
+      "skip": [
+        "^State of Michigan$",
+        "^Licensed Body Art Facilities$",
+        "^\\d\\d/\\d\\d/\\d{4}$"
+      ]
+    },
+    "key_column": "License #",
+    "name_column": {
+      "source": [
+        "Facility@lines"
+      ],
+      "pattern": "^(.+?)(?: \\| [^|]+ \\| [^|]+)?$"
+    },
+    "columns": {
+      "address.street": {
+        "source": [
+          "Facility@lines"
+        ],
+        "pattern": "\\| ([^|]+) \\| [^|]+, ?MI,? \\d{5}"
+      },
+      "address.city": {
+        "source": [
+          "Facility@lines"
+        ],
+        "pattern": "\\| ([^|,]+), ?MI,? \\d{5}"
+      },
+      "address.region": {
+        "source": [
+          "Facility@lines"
+        ],
+        "pattern": ", ?(MI),? \\d{5}"
+      },
+      "address.postal_code": {
+        "source": [
+          "Facility@lines"
+        ],
+        "pattern": "MI,? (\\d{5}(?:-\\d{4})?)"
+      },
+      "county": "County",
+      "phone": {
+        "source": [
+          "Phone #/Website"
+        ],
+        "pattern": "^(\\(?\\d{3}\\)?[-. ]*\\d{3}[-. ]*\\d{4})"
+      },
+      "website": {
+        "source": [
+          "Phone #/Website@lines"
+        ],
+        "pattern": "^[-()\\d. ]+\\| (.+)$"
+      },
+      "services": "Services Offered",
+      "license.number": "License #",
+      "license.issued": {
+        "source": [
+          "Issue Date"
+        ],
+        "date": "%d/%m/%Y"
+      }
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "The date is the first issue of the license, not its end. No email or number of artists. Some small studios carry the name of their owner.",
+    "counted": 1223,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "mi-electronics-recyclers",
+    "name": "Michigan registered electronics recyclers",
+    "publisher": "Michigan Department of Environment, Great Lakes, and Energy",
+    "homepage": "https://www.michigan.gov/egle/about/organization/materials-management/ewaste/takeback-program",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MI"
+    ],
+    "industries": {
+      "562920": {
+        "words": [
+          "electronics recyclers",
+          "e-waste recyclers",
+          "computer recyclers"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.michigan.gov/egle/about/organization/materials-management/ewaste/takeback-program",
+    "newest_file": {
+      "link": "(?i)/(\\d{4})-(?:registered|ewaste)-recycl[^/]*\\.pdf",
+      "date": "%Y"
+    },
+    "pdf": {
+      "columns": [
+        "Registered Recyclers",
+        "Location",
+        "Home Web Site"
+      ],
+      "wrap": "below",
+      "skip": [
+        "^Page "
+      ],
+      "starts": "Home Web Site"
+    },
+    "key_column": [
+      "Registered Recyclers",
+      "Location"
+    ],
+    "name_column": "Registered Recyclers",
+    "columns": {
+      "address.city": {
+        "source": [
+          "Location@lines"
+        ],
+        "pattern": "^([^,|]+),"
+      },
+      "address.region": {
+        "source": [
+          "Location@lines"
+        ],
+        "pattern": "^[^,|]+, ?([A-Za-z ]+)"
+      },
+      "website": "Home Web Site"
+    },
+    "always": [
+      "name",
+      "city"
+    ],
+    "limits": "Recyclers registered for the state's take-back program, some in other states. Only the first place of each firm is shown. No street or phone.",
+    "counted": 16,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mi-electronics-manufacturers",
+    "name": "Michigan registered electronics manufacturers",
+    "publisher": "Michigan Department of Environment, Great Lakes, and Energy",
+    "homepage": "https://www.michigan.gov/egle/about/organization/materials-management/ewaste/takeback-program",
+    "kind": "license_register",
+    "country": "US",
+    "industries": {
+      "3341": {
+        "words": [
+          "computer and printer makers",
+          "electronics manufacturers",
+          "television makers"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.michigan.gov/egle/about/organization/materials-management/ewaste/takeback-program",
+    "newest_file": {
+      "link": "(?i)/(\\d{4})-(?:registered|ewaste)-m(?:anufacturer|fr)[^/]*\\.pdf",
+      "date": "%Y"
+    },
+    "pdf": {
+      "columns": [
+        "Registered Manufacturers",
+        "Takeback Web Site",
+        "Video Display Devices",
+        "Computers",
+        "Printers"
+      ],
+      "wrap": "below",
+      "skip": [
+        "^Page ",
+        "^RETURN TO TOP"
+      ],
+      "starts": "Registered Manufacturers",
+      "starts_with": "^(?!Inc\\.$|LLC$)"
+    },
+    "key_column": "Registered Manufacturers",
+    "name_column": "Registered Manufacturers",
+    "columns": {
+      "facts.takeback_page": {
+        "source": [
+          "Takeback Web Site"
+        ],
+        "pattern": "^(\\S+)$"
+      }
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Brands that sell computers, printers or screens in Michigan, not makers with a plant there. No address or phone. The link is their take-back page.",
+    "counted": 14,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "in-home-health-agencies",
+    "name": "Indiana licensed home health agencies",
+    "publisher": "Indiana Department of Health",
+    "homepage": "https://www.in.gov/health/reports/QAMIS/hhadir/wdirHha.htm",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "IN"
+    ],
+    "industries": {
+      "621610": {
+        "words": [
+          "home health agencies",
+          "home health care",
+          "home nursing agencies"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.in.gov/health/reports/QAMIS/hhadir/wdirHha.htm",
+    "key_column": [
+      "p:nth-of-type(1) strong",
+      "p:nth-of-type(2)"
+    ],
+    "name_column": "p:nth-of-type(1) strong",
+    "columns": {
+      "address.street": "p:nth-of-type(2)",
+      "address.city": {
+        "source": [
+          "p:nth-of-type(3)"
+        ],
+        "pattern": "^([^,]+),"
+      },
+      "address.postal_code": {
+        "source": [
+          "p:nth-of-type(3)"
+        ],
+        "pattern": "(\\d{5})(?:-?\\d{4})?$"
+      },
+      "phone": {
+        "source": [
+          "p:nth-of-type(4)"
+        ],
+        "pattern": "Tel: ?(\\d{10})"
+      },
+      "license.number": {
+        "source": [
+          "p:nth-of-type(6)"
+        ],
+        "pattern": "License (?:Number|#): ?(\\S+)"
+      },
+      "license.expires": {
+        "source": [
+          "p:nth-of-type(7)"
+        ],
+        "pattern": "Lic Expire Date: ?(\\d{1,2}/\\d{1,2}/\\d{4})",
+        "date": "%m/%d/%Y"
+      },
+      "facts.counties_served": {
+        "source": [
+          "p:nth-of-type(8)"
+        ],
+        "pattern": "Counties Served: ?(.+)$"
+      }
+    },
+    "active_until": {
+      "source": [
+        "p:nth-of-type(7)"
+      ],
+      "pattern": "Lic Expire Date: ?(\\d{1,2}/\\d{1,2}/\\d{4})",
+      "date": "%m/%d/%Y"
+    },
+    "pages": {
+      "rows": ".provider",
+      "frame": ".report-header",
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "Agencies without a current license are left out. No website, email or number of staff. Many agencies give no counties served.",
+    "counted": 377,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "in-personal-services-agencies",
+    "name": "Indiana licensed personal services agencies",
+    "publisher": "Indiana Department of Health",
+    "homepage": "https://www.in.gov/health/reports/QAMIS/psadir/wdirPsa.htm",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "IN"
+    ],
+    "industries": {
+      "624120": {
+        "words": [
+          "home care agencies",
+          "non-medical home care",
+          "private duty home care",
+          "personal care agencies",
+          "companion care"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.in.gov/health/reports/QAMIS/psadir/wdirPsa.htm",
+    "key_column": [
+      "h3",
+      "p:nth-of-type(2)"
+    ],
+    "name_column": "h3",
+    "columns": {
+      "address.street": "p:nth-of-type(2)",
+      "address.city": {
+        "source": [
+          "p:nth-of-type(3)"
+        ],
+        "pattern": "^([^,]+),"
+      },
+      "address.postal_code": {
+        "source": [
+          "p:nth-of-type(3)"
+        ],
+        "pattern": "(\\d{5})(?:-?\\d{4})?$"
+      },
+      "phone": {
+        "source": [
+          "p:nth-of-type(5)"
+        ],
+        "pattern": "Tel: ?(\\d{10})"
+      },
+      "license.number": {
+        "source": [
+          "p:nth-of-type(7)"
+        ],
+        "pattern": "License (?:Number|#): ?(\\S+)"
+      },
+      "license.expires": {
+        "source": [
+          "p:nth-of-type(8)"
+        ],
+        "pattern": "Lic Expire Date: ?(\\d{1,2}/\\d{1,2}/\\d{4})",
+        "date": "%m/%d/%Y"
+      },
+      "county": {
+        "source": [
+          "p:nth-of-type(3)"
+        ],
+        "pattern": ", ?([A-Z][A-Z .]+?) +\\d{5}"
+      }
+    },
+    "active_until": {
+      "source": [
+        "p:nth-of-type(8)"
+      ],
+      "pattern": "Lic Expire Date: ?(\\d{1,2}/\\d{1,2}/\\d{4})",
+      "date": "%m/%d/%Y"
+    },
+    "pages": {
+      "rows": ".provider",
+      "frame": ".report-header",
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "Non-medical care at home only. Home health agencies are in another list. No website, email or number of staff. A few agencies carry the name of their owner.",
+    "trade_name_column": "p:nth-of-type(1) em",
+    "counted": 2856,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "in-nursing-homes",
+    "name": "Indiana licensed nursing homes",
+    "publisher": "Indiana Department of Health",
+    "homepage": "https://www.in.gov/health/reports/QAMIS/ltcdir/wdirLtc.htm",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "IN"
+    ],
+    "industries": {
+      "623110": {
+        "words": [
+          "nursing homes",
+          "long-term care facilities",
+          "skilled nursing facilities"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.in.gov/health/reports/QAMIS/ltcdir/wdirLtc.htm",
+    "key_column": [
+      {
+        "source": [
+          "p:nth-of-type(1) em",
+          "h3"
+        ],
+        "first": true
+      },
+      "p:nth-of-type(2)"
+    ],
+    "name_column": {
+      "source": [
+        "p:nth-of-type(1) em",
+        "h3"
+      ],
+      "first": true
+    },
+    "columns": {
+      "address.street": "p:nth-of-type(2)",
+      "address.city": {
+        "source": [
+          "p:nth-of-type(3)"
+        ],
+        "pattern": "^([^,]+),"
+      },
+      "address.postal_code": {
+        "source": [
+          "p:nth-of-type(3)"
+        ],
+        "pattern": "(\\d{5})(?:-?\\d{4})?$"
+      },
+      "phone": {
+        "source": [
+          "p:nth-of-type(5)"
+        ],
+        "pattern": "Tel: ?(\\d{10})"
+      },
+      "license.number": {
+        "source": [
+          "p:nth-of-type(7)"
+        ],
+        "pattern": "License (?:Number|#): ?(\\S+)"
+      },
+      "license.expires": {
+        "source": [
+          "p:nth-of-type(8)"
+        ],
+        "pattern": "Lic Expire Date: ?(\\d{1,2}/\\d{1,2}/\\d{4})",
+        "date": "%m/%d/%Y"
+      },
+      "size.beds": {
+        "source": [
+          "p:nth-of-type(9)"
+        ],
+        "pattern": "Bed Capacity: ?(\\d+)"
+      },
+      "facts.bed_types": {
+        "source": [
+          "p:nth-of-type(10)"
+        ],
+        "pattern": "Bed Breakdown: ?(.+)$"
+      },
+      "parent": "h3"
+    },
+    "active_until": {
+      "source": [
+        "p:nth-of-type(8)"
+      ],
+      "pattern": "Lic Expire Date: ?(\\d{1,2}/\\d{1,2}/\\d{4})",
+      "date": "%m/%d/%Y"
+    },
+    "pages": {
+      "rows": ".provider",
+      "frame": ".report-header",
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "The parent is the licensed owner, often a county hospital that does not run the home. No website or email. Homes with residential care only are in another list.",
+    "counted": 507,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "in-assisted-living",
+    "name": "Indiana licensed residential care facilities",
+    "publisher": "Indiana Department of Health",
+    "homepage": "https://www.in.gov/health/reports/QAMIS/resdir/wdirRes.htm",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "IN"
+    ],
+    "industries": {
+      "623312": {
+        "words": [
+          "assisted living facilities",
+          "assisted living",
+          "residential care facilities"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.in.gov/health/reports/QAMIS/resdir/wdirRes.htm",
+    "key_column": [
+      "p:nth-of-type(1) strong",
+      "p:nth-of-type(2)"
+    ],
+    "name_column": "p:nth-of-type(1) strong",
+    "columns": {
+      "address.street": "p:nth-of-type(2)",
+      "address.city": {
+        "source": [
+          "p:nth-of-type(3)"
+        ],
+        "pattern": "^([^,]+),"
+      },
+      "address.postal_code": {
+        "source": [
+          "p:nth-of-type(3)"
+        ],
+        "pattern": "(\\d{5})(?:-?\\d{4})?$"
+      },
+      "phone": {
+        "source": [
+          "p:nth-of-type(5)"
+        ],
+        "pattern": "Tel: ?(\\d{10})"
+      },
+      "license.number": {
+        "source": [
+          "p:nth-of-type(7)"
+        ],
+        "pattern": "License (?:Number|#): ?(\\S+)"
+      },
+      "license.expires": {
+        "source": [
+          "p:nth-of-type(8)"
+        ],
+        "pattern": "Lic Expire Date: ?(\\d{1,2}/\\d{1,2}/\\d{4})",
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active_until": {
+      "source": [
+        "p:nth-of-type(8)"
+      ],
+      "pattern": "Lic Expire Date: ?(\\d{1,2}/\\d{1,2}/\\d{4})",
+      "date": "%m/%d/%Y"
+    },
+    "pages": {
+      "rows": ".provider",
+      "frame": ".report-header",
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "Only homes with a current residential care license. Assisted living without that license is not listed. No website, email or bed count.",
+    "counted": 225,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "in-surgery-centers",
+    "name": "Indiana licensed ambulatory surgery centers",
+    "publisher": "Indiana Department of Health",
+    "homepage": "https://www.in.gov/health/reports/QAMIS/ascdir/wdirAsc.htm",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "IN"
+    ],
+    "industries": {
+      "621493": {
+        "words": [
+          "ambulatory surgery centers",
+          "surgery centers",
+          "outpatient surgery centers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.in.gov/health/reports/QAMIS/ascdir/wdirAsc.htm",
+    "key_column": [
+      "h3",
+      "p:nth-of-type(2)"
+    ],
+    "name_column": "h3",
+    "columns": {
+      "address.street": "p:nth-of-type(2)",
+      "address.city": {
+        "source": [
+          "p:nth-of-type(3)"
+        ],
+        "pattern": "^([^,]+),"
+      },
+      "address.postal_code": {
+        "source": [
+          "p:nth-of-type(3)"
+        ],
+        "pattern": "(\\d{5})(?:-?\\d{4})?$"
+      },
+      "phone": {
+        "source": [
+          "p:nth-of-type(5)"
+        ],
+        "pattern": "Tel: ?(\\d{10})"
+      },
+      "license.number": {
+        "source": [
+          "p:nth-of-type(7)"
+        ],
+        "pattern": "License (?:Number|#): ?(\\S+)"
+      },
+      "license.expires": {
+        "source": [
+          "p:nth-of-type(8)"
+        ],
+        "pattern": "Lic Expire Date: ?(\\d{1,2}/\\d{1,2}/\\d{4})",
+        "date": "%m/%d/%Y"
+      },
+      "facts.takes_medicare": {
+        "source": [
+          "p:nth-of-type(9)"
+        ],
+        "pattern": "Medicare: ?([YN])",
+        "values": {
+          "Y": "yes",
+          "N": "no"
+        }
+      },
+      "facts.takes_medicaid": {
+        "source": [
+          "p:nth-of-type(10)"
+        ],
+        "pattern": "Medicaid: ?([YN])",
+        "values": {
+          "Y": "yes",
+          "N": "no"
+        }
+      }
+    },
+    "active_until": {
+      "source": [
+        "p:nth-of-type(8)"
+      ],
+      "pattern": "Lic Expire Date: ?(\\d{1,2}/\\d{1,2}/\\d{4})",
+      "date": "%m/%d/%Y"
+    },
+    "pages": {
+      "rows": ".provider",
+      "frame": ".report-header",
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "Centers that still wait for a license are left out. No website, email or number of rooms. Office based surgery without this license is not listed.",
+    "trade_name_column": "p:nth-of-type(1) em",
+    "counted": 157,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "in-hospices",
+    "name": "Indiana licensed hospices",
+    "publisher": "Indiana Department of Health",
+    "homepage": "https://www.in.gov/health/reports/QAMIS/hspcdir/wdirHsp.htm",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "IN"
+    ],
+    "industries": {
+      "621610": {
+        "words": [
+          "hospices",
+          "hospice agencies",
+          "hospice care"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.in.gov/health/reports/QAMIS/hspcdir/wdirHsp.htm",
+    "key_column": [
+      "p:nth-of-type(1) strong",
+      "p:nth-of-type(2)"
+    ],
+    "name_column": "p:nth-of-type(1) strong",
+    "columns": {
+      "address.street": "p:nth-of-type(2)",
+      "address.city": {
+        "source": [
+          "p:nth-of-type(3)"
+        ],
+        "pattern": "^([^,]+),"
+      },
+      "address.postal_code": {
+        "source": [
+          "p:nth-of-type(3)"
+        ],
+        "pattern": "(\\d{5})(?:-?\\d{4})?$"
+      },
+      "phone": {
+        "source": [
+          "p:nth-of-type(4)"
+        ],
+        "pattern": "Tel: ?(\\d{10})"
+      },
+      "license.number": {
+        "source": [
+          "p:nth-of-type(6)"
+        ],
+        "pattern": "License (?:Number|#): ?(\\S+)"
+      },
+      "license.expires": {
+        "source": [
+          "p:nth-of-type(7)"
+        ],
+        "pattern": "Lic Expire Date: ?(\\d{1,2}/\\d{1,2}/\\d{4})",
+        "date": "%m/%d/%Y"
+      },
+      "facts.counties_served": {
+        "source": [
+          "p:nth-of-type(8)"
+        ],
+        "pattern": "Counties Served: ?(.+)$"
+      }
+    },
+    "active_until": {
+      "source": [
+        "p:nth-of-type(7)"
+      ],
+      "pattern": "Lic Expire Date: ?(\\d{1,2}/\\d{1,2}/\\d{4})",
+      "date": "%m/%d/%Y"
+    },
+    "pages": {
+      "rows": ".provider",
+      "frame": ".report-header",
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "No website, email or number of beds. Many hospices give no counties served.",
+    "counted": 113,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "in-hospitals",
+    "name": "Indiana licensed hospitals",
+    "publisher": "Indiana Department of Health",
+    "homepage": "https://www.in.gov/health/reports/QAMIS/hosdir/wdirHos.htm",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "IN"
+    ],
+    "industries": {
+      "622110": {
+        "words": [
+          "hospitals",
+          "general hospitals",
+          "acute care hospitals"
+        ],
+        "where": {
+          "p:nth-of-type(6)": [
+            "*SHORT TERM*",
+            "*CRITICAL ACCESS*",
+            "*HOSP-LIC*",
+            "*Organ Transplant*",
+            "*Pediatric*"
+          ]
+        }
+      },
+      "622210": {
+        "words": [
+          "psychiatric hospitals",
+          "mental health hospitals"
+        ],
+        "where": {
+          "p:nth-of-type(6)": "*PSYCHIATRIC*"
+        }
+      },
+      "622310": {
+        "words": [
+          "rehabilitation hospitals",
+          "long-term acute care hospitals",
+          "specialty hospitals"
+        ],
+        "where": {
+          "p:nth-of-type(6)": [
+            "*REHABILITATION*",
+            "*LONG TERM*"
+          ]
+        }
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.in.gov/health/reports/QAMIS/hosdir/wdirHos.htm",
+    "key_column": [
+      {
+        "source": [
+          "p:nth-of-type(1) em",
+          "h3"
+        ],
+        "first": true
+      },
+      "p:nth-of-type(2)"
+    ],
+    "name_column": {
+      "source": [
+        "p:nth-of-type(1) em",
+        "h3"
+      ],
+      "first": true
+    },
+    "columns": {
+      "address.street": "p:nth-of-type(2)",
+      "address.city": {
+        "source": [
+          "p:nth-of-type(3)"
+        ],
+        "pattern": "^([^,]+),"
+      },
+      "address.postal_code": {
+        "source": [
+          "p:nth-of-type(3)"
+        ],
+        "pattern": "(\\d{5})(?:-?\\d{4})?$"
+      },
+      "phone": {
+        "source": [
+          "p:nth-of-type(4)"
+        ],
+        "pattern": "Tel: ?(\\d{10})"
+      },
+      "license.number": {
+        "source": [
+          "p:nth-of-type(8)"
+        ],
+        "pattern": "License (?:Number|#): ?(\\S+)"
+      },
+      "license.expires": {
+        "source": [
+          "p:nth-of-type(9)"
+        ],
+        "pattern": "Lic Expire Date: ?(\\d{1,2}/\\d{1,2}/\\d{4})",
+        "date": "%m/%d/%Y"
+      },
+      "services": {
+        "source": [
+          "p:nth-of-type(6)"
+        ],
+        "pattern": "Type of Hospital: ?Hospital ([A-Za-z' -]+?)(?: HOSPITALS)?$",
+        "blank": [
+          "HOSP-LIC"
+        ],
+        "case": "title"
+      },
+      "size.beds": {
+        "source": [
+          "p:nth-of-type(7)"
+        ],
+        "pattern": "Beds: ?(\\d+)",
+        "blank": [
+          "0"
+        ]
+      },
+      "parent": "h3"
+    },
+    "pages": {
+      "rows": ".provider",
+      "frame": ".report-header",
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "The parent is the licensed owner. Beds are those set up and staffed. Psychiatric hospitals have no license number here, and a few licenses show an end date that has passed. A name that starts with PR is still under review.",
+    "active": [
+      {
+        "column": "p:nth-of-type(1) em",
+        "op": "ne",
+        "value": "TEST FACILITY"
+      }
+    ],
+    "counted": 193,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "in-rural-health-clinics",
+    "name": "Indiana rural health clinics",
+    "publisher": "Indiana Department of Health",
+    "homepage": "https://www.in.gov/health/reports/QAMIS/rhcdir/wdirRhc.htm",
+    "kind": "certification",
+    "country": "US",
+    "regions": [
+      "IN"
+    ],
+    "industries": {
+      "621498": {
+        "words": [
+          "rural health clinics",
+          "community clinics"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.in.gov/health/reports/QAMIS/rhcdir/wdirRhc.htm",
+    "key_column": [
+      "p:nth-of-type(1) strong",
+      "p:nth-of-type(2)"
+    ],
+    "name_column": "p:nth-of-type(1) strong",
+    "columns": {
+      "address.street": "p:nth-of-type(2)",
+      "address.city": {
+        "source": [
+          "p:nth-of-type(3)"
+        ],
+        "pattern": "^([^,]+),"
+      },
+      "address.postal_code": {
+        "source": [
+          "p:nth-of-type(3)"
+        ],
+        "pattern": "(\\d{5})(?:-?\\d{4})?$"
+      },
+      "phone": {
+        "source": [
+          "p:nth-of-type(5)"
+        ],
+        "pattern": "Tel: ?(\\d{10})"
+      }
+    },
+    "pages": {
+      "rows": ".provider",
+      "frame": ".report-header",
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "Clinics certified as rural health clinics only. The state gives no license number for them. No website or email.",
+    "counted": 154,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "in-nurse-aide-training",
+    "name": "Indiana approved nurse aide training programs",
+    "publisher": "Indiana Department of Health",
+    "homepage": "https://www.in.gov/health/reports/QAMIS/nat/wdirNat.htm",
+    "kind": "certification",
+    "country": "US",
+    "regions": [
+      "IN"
+    ],
+    "industries": {
+      "611519": {
+        "words": [
+          "nurse aide training schools",
+          "nurse aide training programs",
+          "CNA schools"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.in.gov/health/reports/QAMIS/nat/wdirNat.htm",
+    "key_column": [
+      "p:nth-of-type(1) strong",
+      "p:nth-of-type(2)"
+    ],
+    "name_column": "p:nth-of-type(1) strong",
+    "columns": {
+      "address.street": "p:nth-of-type(2)",
+      "address.city": {
+        "source": [
+          "p:nth-of-type(3)"
+        ],
+        "pattern": "^([^,]+),"
+      },
+      "address.postal_code": {
+        "source": [
+          "p:nth-of-type(3)"
+        ],
+        "pattern": "(\\d{5})(?:-?\\d{4})?$"
+      },
+      "phone": {
+        "source": [
+          "p:nth-of-type(4)"
+        ],
+        "pattern": "Tel: ?(\\d{10})"
+      },
+      "license.expires": {
+        "source": [
+          "p:nth-of-type(7)"
+        ],
+        "pattern": "NAT Expire Date: ?(\\d{1,2}/\\d{1,2}/\\d{4})",
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active_until": {
+      "source": [
+        "p:nth-of-type(7)"
+      ],
+      "pattern": "NAT Expire Date: ?(\\d{1,2}/\\d{1,2}/\\d{4})",
+      "date": "%m/%d/%Y"
+    },
+    "pages": {
+      "rows": ".provider",
+      "frame": ".report-header",
+      "trades_on_row": true
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "Many programs are run by high schools and nursing homes. The date is the end of the approval. No website or email.",
+    "counted": 275,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "in-asbestos-training",
+    "name": "Indiana approved asbestos training providers",
+    "publisher": "Indiana Department of Environmental Management",
+    "homepage": "https://www.in.gov/idem/asbestos/files/training_course_providers.pdf",
+    "kind": "certification",
+    "country": "US",
+    "regions": [
+      "IN"
+    ],
+    "industries": {
+      "611519": {
+        "words": [
+          "asbestos training schools",
+          "asbestos training providers"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.in.gov/idem/asbestos/files/training_course_providers.pdf",
+    "pdf": {
+      "columns": {
+        "Provider": 60,
+        "Contact": 315
+      },
+      "titled": false,
+      "starts": "Contact",
+      "starts_with": "^(?:Mr|Ms|Mrs|Dr)s?\\.? ",
+      "wrap": "below",
+      "skip": [
+        "^INDIANA DEPARTMENT",
+        "^Page \\d",
+        "^Indiana (?:Training|TCP)",
+        "^(?:Disclaimer|Environmental Management does|This |[a-z][^|]*\\.? [a-z])",
+        "@idem"
+      ]
+    },
+    "key_column": "Provider",
+    "name_column": {
+      "source": [
+        "Provider@lines"
+      ],
+      "pattern": "^([^|]+)"
+    },
+    "columns": {
+      "address.street": {
+        "source": [
+          "Contact@lines"
+        ],
+        "pattern": "^[^|]+\\| ([^|]+) \\|"
+      },
+      "address.city": {
+        "source": [
+          "Contact@lines"
+        ],
+        "pattern": "\\| ([^|,]+?),? [A-Z]{2},? \\d{5}"
+      },
+      "address.region": {
+        "source": [
+          "Contact@lines"
+        ],
+        "pattern": " ([A-Z]{2}),? \\d{5}"
+      },
+      "address.postal_code": {
+        "source": [
+          "Contact@lines"
+        ],
+        "pattern": " [A-Z]{2},? (\\d{5})"
+      },
+      "phone": {
+        "source": [
+          "Contact@lines"
+        ],
+        "pattern": "\\| [^|\\d]*(\\(?\\d{3}\\)?[ -]*\\d{3}[ -]+\\d{4})"
+      },
+      "facts.courses": {
+        "source": [
+          "Provider@lines"
+        ],
+        "pattern": "^[^|]+\\| (.+)$"
+      }
+    },
+    "always": [
+      "name",
+      "city",
+      "phone"
+    ],
+    "limits": "Schools that may teach asbestos courses for Indiana licenses, many in other states. The list also names a contact person and that person's email, which are not shown.",
+    "counted": 21,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "in-elevator-contractors",
+    "name": "Indiana licensed elevator contractors",
+    "publisher": "Indiana Department of Homeland Security",
+    "homepage": "https://www.in.gov/dhs/fire-and-building-safety/elevators-and-amusement-rides/elevator-contractors",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "IN"
+    ],
+    "industries": {
+      "238290": {
+        "words": [
+          "elevator contractors",
+          "elevator companies",
+          "elevator repair companies"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.in.gov/dhs/fire-and-building-safety/elevators-and-amusement-rides/elevator-contractors",
+    "key_column": [
+      "td:nth-of-type(1)",
+      "td:nth-of-type(3)"
+    ],
+    "name_column": "td:nth-of-type(1)",
+    "columns": {
+      "address.street": {
+        "source": [
+          "td:nth-of-type(2)"
+        ],
+        "pattern": "^(.+?),[^,]+, *[A-Z]{2}\\.? *\\d{5}"
+      },
+      "address.city": {
+        "source": [
+          "td:nth-of-type(2)"
+        ],
+        "pattern": "(?:^|,) *([^,\\d]+), *[A-Z]{2}\\.? *\\d{5}"
+      },
+      "address.region": {
+        "source": [
+          "td:nth-of-type(2)"
+        ],
+        "pattern": ", *([A-Z]{2})\\.? *\\d{5}"
+      },
+      "address.postal_code": {
+        "source": [
+          "td:nth-of-type(2)"
+        ],
+        "pattern": "(\\d{5}(?:-\\d{4})?)$"
+      },
+      "phone": "td:nth-of-type(3)"
+    },
+    "pages": {
+      "rows": "#table34665 tbody tr",
+      "frame": "#table34665"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "The state writes short names, such as American, and adds the state for branches elsewhere. No license number, email or website.",
+    "counted": 58,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "in-health-care-staffing-agencies",
+    "name": "Indiana registered temporary health care staffing agencies",
+    "publisher": "Indiana Department of Health",
+    "homepage": "https://www.in.gov/health/cshcr/temporary-healthcare-staffing-agency-registry/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "IN"
+    ],
+    "industries": {
+      "561320": {
+        "words": [
+          "nurse staffing agencies",
+          "health care staffing agencies",
+          "medical staffing agencies",
+          "temporary staffing agencies"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.in.gov/health/cshcr/temporary-healthcare-staffing-agency-registry/",
+    "key_column": [
+      "td:nth-of-type(1)",
+      "td:nth-of-type(2)"
+    ],
+    "name_column": "td:nth-of-type(1)",
+    "columns": {
+      "address.street": "td:nth-of-type(2)",
+      "address.city": "td:nth-of-type(3)",
+      "address.region": "td:nth-of-type(4)"
+    },
+    "pages": {
+      "rows": ".table-sortable table tbody tr",
+      "frame": ".table-sortable table"
+    },
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "limits": "Many agencies are in other states and staff facilities in Indiana. No phone, email or website.",
+    "counted": 309,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "in-title-agencies",
+    "name": "Indiana licensed title insurance agencies",
+    "publisher": "Indiana Department of Insurance",
+    "homepage": "https://www.in.gov/idoi/title/where-to-get-title/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "IN"
+    ],
+    "industries": {
+      "541191": {
+        "words": [
+          "title agencies",
+          "title companies",
+          "title insurance agencies"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.in.gov/idoi/title/where-to-get-title/",
+    "key_column": [
+      "td:nth-of-type(4)",
+      "td:nth-of-type(2)"
+    ],
+    "name_column": "td:nth-of-type(1)",
+    "columns": {
+      "address.street": {
+        "source": [
+          "td:nth-of-type(8)@lines"
+        ],
+        "pattern": "^([^|]+?) \\|"
+      },
+      "address.city": {
+        "source": [
+          "td:nth-of-type(8)@lines"
+        ],
+        "pattern": "\\| ([^|,]+), [A-Z]{2} \\d{5}"
+      },
+      "address.region": {
+        "source": [
+          "td:nth-of-type(8)@lines"
+        ],
+        "pattern": ", ([A-Z]{2}) \\d{5}"
+      },
+      "address.postal_code": {
+        "source": [
+          "td:nth-of-type(8)@lines"
+        ],
+        "pattern": "[A-Z]{2} (\\d{5}(?:-?\\d{4})?)$"
+      },
+      "email": "td:nth-of-type(9)",
+      "license.number": "td:nth-of-type(4)",
+      "license.type": "td:nth-of-type(7)",
+      "license.status": "td:nth-of-type(5)",
+      "license.issued": {
+        "source": [
+          "td:nth-of-type(6)"
+        ],
+        "date": "%m-%d-%Y"
+      },
+      "facts.npn": "td:nth-of-type(3)"
+    },
+    "active": [
+      {
+        "column": "td:nth-of-type(5)",
+        "op": "eq",
+        "value": "Active"
+      }
+    ],
+    "companies_only": [
+      {
+        "column": "td:nth-of-type(7)",
+        "op": "in",
+        "value": [
+          "Resident Producer Org.",
+          "Non-Resident Producer Org."
+        ]
+      }
+    ],
+    "pages": {
+      "rows": "table tbody tr",
+      "frame": "table"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "The state last updated this list on May 10, 2025. It has no phone, website or end date. Title agents who are people are left out.",
+    "counted": 577,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "in-highway-consultants",
+    "name": "Indiana prequalified highway consultants",
+    "publisher": "Indiana Department of Transportation",
+    "homepage": "https://www.in.gov/indot/doing-business-with-indot/consultants/consultants-prequalification/",
+    "kind": "certification",
+    "country": "US",
+    "regions": [
+      "IN"
+    ],
+    "industries": {
+      "541330": {
+        "words": [
+          "civil engineers",
+          "engineering firms",
+          "highway engineers",
+          "bridge engineers"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.in.gov/indot/doing-business-with-indot/consultants/consultants-prequalification/",
+    "newest_file": {
+      "link": "Prequalified(?: |%20|\\+)Consultan\\D*(\\d{1,2}-\\d{1,2}-\\d{2})\\.xlsx",
+      "date": "%m-%d-%y"
+    },
+    "key_column": "Consultants Name",
+    "name_column": "Consultants Name",
+    "trade_name_column": "DBA",
+    "columns": {
+      "address.street": "Address",
+      "address.city": "City",
+      "address.region": {
+        "source": [
+          "State"
+        ],
+        "blank": [
+          "Un"
+        ]
+      },
+      "address.postal_code": "Zip Code",
+      "phone": "Phone #",
+      "services": "Work Type Description",
+      "license.expires": {
+        "source": [
+          "General/Technical Expires On"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "facts.veteran_owned": {
+        "source": [
+          "IVOSB"
+        ],
+        "values": {
+          "Y": "yes",
+          "N": "no"
+        }
+      }
+    },
+    "place_columns": {
+      "region": "State"
+    },
+    "repeats": true,
+    "active_until": {
+      "source": [
+        "General/Technical Expires On"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "Firms approved to work for the state highway department, many from other states. No email, website or staff count. The services are the kinds of work a firm is approved for.",
+    "counted": 312,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "in-wetland-delineators",
+    "name": "Indiana approved wetland delineators",
+    "publisher": "Indiana Department of Transportation",
+    "homepage": "https://www.in.gov/indot/doing-business-with-indot/consultants/consultants-prequalification/",
+    "kind": "certification",
+    "country": "US",
+    "regions": [
+      "IN"
+    ],
+    "industries": {
+      "541620": {
+        "words": [
+          "wetland delineators",
+          "wetland consultants",
+          "environmental consultants"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.in.gov/indot/doing-business-with-indot/consultants/consultants-prequalification/",
+    "newest_file": {
+      "link": "Wetland(?: |%20|\\+)Delineator\\D*(\\d{1,2}-\\d{1,2}-\\d{2})\\.xlsx",
+      "date": "%m-%d-%y"
+    },
+    "key_column": "Consultants Name",
+    "name_column": "Consultants Name",
+    "trade_name_column": "DBA",
+    "columns": {
+      "address.street": "Address",
+      "address.city": "City",
+      "address.region": {
+        "source": [
+          "State"
+        ],
+        "blank": [
+          "Un"
+        ]
+      },
+      "address.postal_code": "Zip Code",
+      "phone": "Phone #",
+      "services": "Work Type Description",
+      "license.expires": {
+        "source": [
+          "General/Technical Expires On"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "facts.veteran_owned": {
+        "source": [
+          "IVOSB"
+        ],
+        "values": {
+          "Y": "yes",
+          "N": "no"
+        }
+      }
+    },
+    "place_columns": {
+      "region": "State"
+    },
+    "repeats": true,
+    "active_until": {
+      "source": [
+        "General/Technical Expires On"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "Firms approved to work for the state highway department. No email or website.",
+    "counted": 62,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "in-buy-indiana-businesses",
+    "name": "Buy Indiana certified businesses",
+    "publisher": "Indiana Department of Administration",
+    "homepage": "https://www.in.gov/idoa/procurement/supplier-resource-center/programs-and-preferences/buy-indiana/",
+    "kind": "certification",
+    "country": "US",
+    "regions": [
+      "IN"
+    ],
+    "industries": {
+      "99": {
+        "words": [
+          "businesses that sell to the state of Indiana",
+          "Indiana state suppliers"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.in.gov/idoa/procurement/files/buy_in_approved_certs.xlsx",
+    "key_column": "Bidder",
+    "name_column": "Company Name",
+    "columns": {
+      "license.number": "Bidder",
+      "license.issued": {
+        "source": [
+          "Certification Valid From"
+        ],
+        "date": "%Y-%m-%d %H:%M:%S"
+      },
+      "license.expires": {
+        "source": [
+          "Expires On"
+        ],
+        "date": "%Y-%m-%d %H:%M:%S"
+      }
+    },
+    "active_until": {
+      "source": [
+        "Expires On"
+      ],
+      "date": "%Y-%m-%d %H:%M:%S"
+    },
+    "always": [
+      "name",
+      "license"
+    ],
+    "limits": "Only names, bidder numbers and dates. The list does not say the trade or the place. Some firms are national companies that employ people in Indiana.",
+    "counted": 833,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "in-grain-buyers",
+    "name": "Indiana licensed grain buyers and warehouses",
+    "publisher": "Indiana State Department of Agriculture",
+    "homepage": "https://www.in.gov/isda/divisions/indiana-grain-buyers/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "IN"
+    ],
+    "industries": {
+      "424510": {
+        "words": [
+          "grain elevators",
+          "grain buyers",
+          "grain dealers"
+        ]
+      },
+      "493130": {
+        "words": [
+          "grain warehouses",
+          "grain storage"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.in.gov/isda/files/Licensees-by-Name-06.18.2026.pdf",
+    "pdf": {
+      "columns": [
+        "No.",
+        "Grain Licensee Name",
+        "City",
+        "County",
+        "Status"
+      ],
+      "skip": [
+        "Last Updated"
+      ]
+    },
+    "key_column": "No.",
+    "name_column": "Grain Licensee Name",
+    "columns": {
+      "address.city": "City",
+      "county": {
+        "source": [
+          "County"
+        ],
+        "blank": [
+          "Out of State"
+        ]
+      },
+      "license.status": "Status"
+    },
+    "active": [
+      {
+        "column": "Status",
+        "op": "eq",
+        "value": "Active"
+      }
+    ],
+    "always": [
+      "name",
+      "city"
+    ],
+    "limits": "The edition of June 18, 2026. The number is a line number, and the list does not say whether a firm buys or stores grain. No street, phone or website.",
+    "counted": 390,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "in-septic-haulers",
+    "name": "Indiana permitted septage haulers",
+    "publisher": "Indiana Department of Environmental Management",
+    "homepage": "https://www.in.gov/idem/waste/waste-industries/septage-management/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "IN"
+    ],
+    "industries": {
+      "562991": {
+        "words": [
+          "septic pumpers",
+          "septic pumping companies",
+          "septic services",
+          "septic companies",
+          "portable toilet companies"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.in.gov/idem/waste/files/permits_issued_sw_facilities.pdf",
+    "pdf": {
+      "columns": {
+        "SW ID": 20,
+        "PERMITTEE": 40,
+        "BUSINESS NAME": 180,
+        "PM": 540,
+        "CI": 562,
+        "COUNTY": 580,
+        "EXP": 655,
+        "PHONE": 697,
+        "EMAIL": 751,
+        "Domestic Septage": 930,
+        "Grease": 980,
+        "Chemical Toilets": 1020,
+        "Storage Treatment": 1062,
+        "Land Application": 1104,
+        "# Permits": 1145
+      },
+      "titled": false,
+      "skip": [
+        "^SW BUSINESS",
+        "^PERMITTEE PM",
+        "^ID NAME",
+        "^Contact ",
+        "^Updated "
+      ],
+      "wrap": "around",
+      "starts": "SW ID",
+      "starts_with": "^\\d+$"
+    },
+    "key_column": "SW ID",
+    "name_column": {
+      "source": [
+        "BUSINESS NAME"
+      ],
+      "pattern": "^([^;]+)"
+    },
+    "trade_name_column": {
+      "source": [
+        "BUSINESS NAME"
+      ],
+      "pattern": "^[^;]+; *(.+?);?$"
+    },
+    "columns": {
+      "county": {
+        "source": [
+          "COUNTY"
+        ],
+        "pattern": "^(?!State of)(.+)$"
+      },
+      "phone": "PHONE",
+      "email": "EMAIL",
+      "license.number": "SW ID",
+      "license.expires": {
+        "source": [
+          "EXP"
+        ],
+        "date": "%m-%d-%y"
+      },
+      "facts.hauls_septage": {
+        "source": [
+          "Domestic Septage"
+        ],
+        "values": {
+          "X": "yes"
+        }
+      },
+      "facts.hauls_grease": {
+        "source": [
+          "Grease"
+        ],
+        "values": {
+          "X": "yes"
+        }
+      },
+      "facts.hauls_chemical_toilets": {
+        "source": [
+          "Chemical Toilets"
+        ],
+        "values": {
+          "X": "yes"
+        }
+      }
+    },
+    "active": [
+      {
+        "column": "EXP",
+        "op": "ne",
+        "value": "PENDING"
+      }
+    ],
+    "active_until": {
+      "source": [
+        "EXP"
+      ],
+      "date": "%m-%d-%y"
+    },
+    "always": [
+      "name",
+      "phone",
+      "license"
+    ],
+    "company_words": {
+      "BUSINESS NAME": [
+        "*septic*",
+        "*sewer*",
+        "*sewage*",
+        "*drain*",
+        "*sanit*",
+        "*pump*",
+        "*service*",
+        "*llc*",
+        "*l.l.c*",
+        "*inc*",
+        "*corp*",
+        "*company*",
+        "*excavat*",
+        "*toilet*",
+        "*portable*",
+        "*rental*",
+        "*environ*",
+        "*waste*",
+        "*plumb*",
+        "*john*",
+        "*tank*",
+        "*grease*",
+        "*recycl*",
+        "*enterpris*",
+        "*contract*",
+        "*construct*",
+        "*farm*",
+        "*dispos*",
+        "*clean*",
+        "*industr*",
+        "*solution*",
+        "*ltd*",
+        "*haul*",
+        "*truck*",
+        "*oil*",
+        "*vac*",
+        "*potty*",
+        "*restroom*",
+        "*& *",
+        "*'s *",
+        "*’s *",
+        "*energy*",
+        "*town*",
+        "*city*",
+        "*univers*",
+        "*facil*",
+        "*rooter*",
+        "*rumpke*",
+        "*aqualis*",
+        "*cans*",
+        "* co$",
+        "* co *"
+      ]
+    },
+    "limits": "Only the county of the office, with no street or city. Permits that wait for renewal are left out, and so are a few haulers whose name has no company word.",
+    "counted": 385,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "in-waste-tire-companies",
+    "name": "Indiana waste tire processors, storage sites and transporters",
+    "publisher": "Indiana Department of Environmental Management",
+    "homepage": "https://www.in.gov/idem/recycle/resources/waste-tire-recycling-and-proper-disposal",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "IN"
+    ],
+    "industries": {
+      "562920": {
+        "words": [
+          "tire recyclers",
+          "scrap tire recyclers",
+          "waste tire processors"
+        ],
+        "where": {
+          "SW Program ID": [
+            "*-P-*",
+            "*-S-*"
+          ]
+        }
+      },
+      "562119": {
+        "words": [
+          "scrap tire haulers",
+          "tire haulers",
+          "waste tire transporters"
+        ],
+        "where": {
+          "SW Program ID": "*-T-*"
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.in.gov/idem/waste/files/permits_issued_reg_facilities_waste_tire.pdf",
+    "pdf": {
+      "columns": [
+        "Master AI ID",
+        "SW Program ID",
+        "Facility Name",
+        "County",
+        "Facility Address",
+        "Facility City",
+        "State/Zip",
+        "Telephone"
+      ],
+      "starts_with": "^\\d+$",
+      "wrap": "below"
+    },
+    "key_column": "SW Program ID",
+    "name_column": "Facility Name",
+    "columns": {
+      "address.street": "Facility Address",
+      "address.city": "Facility City",
+      "address.region": {
+        "source": [
+          "State/Zip"
+        ],
+        "pattern": "^([A-Z]{2})\\b"
+      },
+      "address.postal_code": {
+        "source": [
+          "State/Zip"
+        ],
+        "pattern": "(\\d{5})(?:-?\\d{4})?$"
+      },
+      "county": {
+        "source": [
+          "County"
+        ],
+        "blank": [
+          "Out of State"
+        ]
+      },
+      "phone": "Telephone",
+      "license.number": "SW Program ID",
+      "license.type": {
+        "source": [
+          "SW Program ID"
+        ],
+        "pattern": "-([A-Z])-",
+        "values": {
+          "P": "Processing",
+          "S": "Storage",
+          "T": "Transporter"
+        }
+      }
+    },
+    "always": [
+      "name",
+      "city",
+      "license"
+    ],
+    "limits": "The state shows no end date of a registration. No email or website.",
+    "counted": 93,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "in-solid-waste-facilities",
+    "name": "Indiana permitted solid waste facilities",
+    "publisher": "Indiana Department of Environmental Management",
+    "homepage": "https://www.in.gov/idem/files/permits_issued_sw_facilities_.pdf",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "IN"
+    ],
+    "industries": {
+      "562": {
+        "words": [
+          "waste facilities",
+          "transfer stations",
+          "landfills"
+        ]
+      },
+      "562212": {
+        "words": [
+          "landfills",
+          "solid waste landfills"
+        ],
+        "where": {
+          "Facility Name": [
+            "*landfill*",
+            "*disposal*"
+          ]
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.in.gov/idem/files/permits_issued_sw_facilities_.pdf",
+    "pdf": {
+      "columns": {
+        "Master AI ID": 68,
+        "SW Program ID": 114,
+        "Facility Name": 177,
+        "County": 344,
+        "Facility Address": 406,
+        "Facility City": 528,
+        "State/Zip": 596,
+        "Telephone": 659
+      },
+      "titled": false,
+      "starts_with": "^\\d+$",
+      "wrap": "around",
+      "skip": [
+        "^Report Date",
+        "^Master SW$",
+        "^Facility Name County",
+        "^AI ID Program",
+        "^INDIANA DEPARTMENT",
+        "^Authorized Operating",
+        "^Permitted Solid Waste Land",
+        "^(?:Construction/Demolition|Material Recovery Facility|Medical Waste Processor|Municipal Solid|Non-Municipal|Resource Recovery System|Restricted Waste Site|Shredder|Solid Waste Processing|Solidification Facility)[^0-9]*$",
+        "^Solid Waste Incinerator",
+        "^Transfer Station$"
+      ]
+    },
+    "key_column": "SW Program ID",
+    "name_column": "Facility Name",
+    "columns": {
+      "address.street": "Facility Address",
+      "address.city": "Facility City",
+      "address.region": {
+        "source": [
+          "State/Zip"
+        ],
+        "pattern": "^([A-Z]{2})\\b"
+      },
+      "address.postal_code": {
+        "source": [
+          "State/Zip"
+        ],
+        "pattern": "(\\d{5})(?:-?\\d{4})?$"
+      },
+      "county": {
+        "source": [
+          "County"
+        ],
+        "blank": [
+          "Out of State"
+        ]
+      },
+      "phone": "Telephone",
+      "license.number": "SW Program ID"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "The state's report of December 12, 2023, the newest on its site, so some sites may have closed since. The kind of site is known only from its name, and some names lack their last words, Transfer Station. Landfills of power plants and factories are in the list too.",
+    "counted": 180,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "in-well-drillers",
+    "name": "Indiana licensed water well contractors",
+    "publisher": "Indiana Department of Natural Resources",
+    "homepage": "https://www.in.gov/dnr/water/ground-water-wells/licensed-water-well-drilling-contractors/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "IN"
+    ],
+    "industries": {
+      "237110": {
+        "words": [
+          "water well drillers",
+          "well drillers",
+          "well drilling companies"
+        ],
+        "where": {
+          "type": [
+            "*DWS*",
+            "WS*",
+            "*/WS*",
+            "*IC*",
+            "*MW*",
+            "*IRR*",
+            "WD*"
+          ]
+        }
+      },
+      "238220": {
+        "words": [
+          "well pump installers",
+          "well pump repair companies",
+          "water pump companies"
+        ],
+        "where": {
+          "type": "*PI*"
+        }
+      },
+      "238910": {
+        "words": [
+          "environmental drilling companies",
+          "geotechnical drilling companies",
+          "test drilling companies"
+        ],
+        "where": {
+          "type": [
+            "*ENV*",
+            "*DEW*"
+          ]
+        }
+      },
+      "238990": {
+        "words": [
+          "geothermal drillers",
+          "geothermal well drillers"
+        ],
+        "where": {
+          "type": "*GEO*"
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.in.gov/dA/dd5314ed40/wa-Indiana_contractors.pdf?language_id=1",
+    "more_files": [
+      "https://www.in.gov/dA/34545cd226/wa-Illinois_contractors.pdf?language_id=1",
+      "https://www.in.gov/dA/ff96101449/wa-Kentucky_contractors.pdf?language_id=1",
+      "https://www.in.gov/dA/fb6086a43d/wa-Michigan_contractors.pdf?language_id=1",
+      "https://www.in.gov/dA/edc0d54aa4/wa-Ohio_contractors.pdf?language_id=1",
+      "https://www.in.gov/dA/93e6ed0eff/wa-Distant_contractors.pdf?language_id=1"
+    ],
+    "pdf": {
+      "cards": [
+        72,
+        317
+      ],
+      "starts_with": "Type:",
+      "fields": {
+        "county": "^(.*?) ?Type:",
+        "type": "Type: (?:[^|]*Type: )?([^|]*?)(?: \\||$)",
+        "name": "^[^|]*\\| (.*?)(?: \\| Phone|$)",
+        "phone": "Phone Number: ([^|]*?)(?: \\||$)",
+        "street": "Phone Number: [^|]*\\| (.*) \\| [^|]*$",
+        "city": "\\| ([^|]*?),? [A-Z]{2} \\d{5}[^|]*$",
+        "state": " ([A-Z]{2}) \\d{5}[^|]*$",
+        "zip": " (\\d{5}(?:-\\d{4})?)$"
+      }
+    },
+    "key_column": [
+      "name",
+      "phone"
+    ],
+    "name_column": "name",
+    "columns": {
+      "phone": "phone",
+      "address.street": "street",
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": "zip",
+      "county": "county",
+      "services": {
+        "source": [
+          "type"
+        ],
+        "split": "/",
+        "values": {
+          "DWS": "Home water supply wells",
+          "WS": "Water supply wells",
+          "PI": "Pump installation and repair",
+          "ENV": "Environmental or geotechnical drilling",
+          "GEO": "Geothermal wells",
+          "DEW": "Dewatering",
+          "IC": "Industrial and commercial wells",
+          "ICM": "Industrial, commercial and municipal wells",
+          "MW": "Municipal wells",
+          "IRR": "Irrigation wells",
+          "OTHER": "Other",
+          "Other": "Other"
+        }
+      }
+    },
+    "not_words": {
+      "name": "*Independent Contractor*",
+      "type": "*GOV*"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "The state's files of July 2026, with firms from nearby states. The county is where the firm sits. Independent contractors who are people and public agencies are left out, but a few firms carry the name of their owner. No email, website or license number.",
+    "counted": 330,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "in-electronics-collectors",
+    "name": "Indiana registered electronics collectors",
+    "publisher": "Indiana Department of Environmental Management",
+    "homepage": "https://www.in.gov/idem/recycle/indiana-e-cycle/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "IN"
+    ],
+    "industries": {
+      "562920": {
+        "words": [
+          "electronics recyclers",
+          "e-waste collection sites",
+          "electronics recycling drop-off sites"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.in.gov/idem/recycle/indiana-e-cycle/",
+    "newest_file": {
+      "link": "/ewaste_collectors_list\\.pdf"
+    },
+    "pdf": {
+      "columns": [
+        "County",
+        "Name of Collector",
+        "City",
+        "Address",
+        "State",
+        "Zip Code",
+        "Website Address (If Provided)",
+        "Phone Number"
+      ],
+      "starts": "State",
+      "starts_with": "^[A-Z]{2}$",
+      "skip": [
+        "^https?://\\S+$",
+        "^\\d{6,}\\d*$"
+      ]
+    },
+    "key_column": [
+      "Name of Collector",
+      "Address",
+      "City"
+    ],
+    "name_column": "Name of Collector",
+    "columns": {
+      "address.street": "Address",
+      "address.city": "City",
+      "address.region": "State",
+      "address.postal_code": "Zip Code",
+      "county": "County",
+      "phone": "Phone Number",
+      "website": {
+        "source": [
+          "Website Address (If Provided)"
+        ],
+        "pattern": "^((?:https?://|www\\.)\\S+)$"
+      }
+    },
+    "always": [
+      "name",
+      "city",
+      "phone"
+    ],
+    "limits": "Places that take old electronics, among them Best Buy and Goodwill stores and county waste districts. No email.",
+    "counted": 283,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "in-electronics-recyclers",
+    "name": "Indiana registered electronics recyclers",
+    "publisher": "Indiana Department of Environmental Management",
+    "homepage": "https://www.in.gov/idem/recycle/indiana-e-cycle/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "IN"
+    ],
+    "industries": {
+      "562920": {
+        "words": [
+          "electronics recyclers",
+          "e-waste recyclers",
+          "computer recyclers"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.in.gov/idem/recycle/indiana-e-cycle/",
+    "newest_file": {
+      "link": "/ewaste_recyclers_list\\.pdf"
+    },
+    "pdf": {
+      "columns": [
+        "Name of Recycler",
+        "County",
+        "City",
+        "Address",
+        "State",
+        "Zip Code",
+        "Website (If Provided)",
+        "Phone Number"
+      ],
+      "starts": "State",
+      "starts_with": "^[A-Z]{2}$",
+      "skip": [
+        "^https?://\\S+$",
+        "^\\d{6,}\\d*$"
+      ]
+    },
+    "key_column": [
+      "Name of Recycler",
+      "Address",
+      "City"
+    ],
+    "name_column": "Name of Recycler",
+    "columns": {
+      "address.street": "Address",
+      "address.city": "City",
+      "address.region": "State",
+      "address.postal_code": "Zip Code",
+      "county": "County",
+      "phone": "Phone Number",
+      "website": {
+        "source": [
+          "Website (If Provided)"
+        ],
+        "pattern": "^((?:https?://|www\\.)\\S+)$"
+      }
+    },
+    "always": [
+      "name",
+      "city",
+      "phone"
+    ],
+    "limits": "Recyclers registered for the state's program, many in other states. No email.",
+    "counted": 18,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "in-electronics-manufacturers",
+    "name": "Indiana registered electronics manufacturers",
+    "publisher": "Indiana Department of Environmental Management",
+    "homepage": "https://www.in.gov/idem/recycle/indiana-e-cycle/",
+    "kind": "license_register",
+    "country": "US",
+    "industries": {
+      "3341": {
+        "words": [
+          "computer and printer makers",
+          "electronics manufacturers",
+          "television makers"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.in.gov/idem/recycle/indiana-e-cycle/",
+    "newest_file": {
+      "link": "/ewaste_manufacturers_contact\\.pdf"
+    },
+    "pdf": {
+      "columns": {
+        "Name of Manufacturer": 15,
+        "Primary Contact": 222,
+        "E-mail Address": 398,
+        "Telephone Number": 598
+      },
+      "skip": [
+        "Registered Manufacturers"
+      ]
+    },
+    "key_column": "Name of Manufacturer",
+    "name_column": "Name of Manufacturer",
+    "columns": {
+      "phone": "Telephone Number"
+    },
+    "always": [
+      "name",
+      "phone"
+    ],
+    "limits": "Brands that sell screens or computers in Indiana, not makers with a plant there. The list names a contact person and that person's email, which are not shown. No address.",
+    "counted": 65,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "in-meat-poultry-establishments",
+    "name": "Indiana state inspected meat and poultry establishments",
+    "publisher": "Indiana State Board of Animal Health",
+    "homepage": "https://www.in.gov/boah/meat-and-poultry-inspection/",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "IN"
+    ],
+    "industries": {
+      "3116": {
+        "words": [
+          "meat processors",
+          "slaughterhouses",
+          "meat plants",
+          "poultry processors",
+          "custom butchers"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.in.gov/boah/meat-and-poultry-inspection/",
+    "newest_file": {
+      "link": "/(\\d{4})-MPI-Establishments[^/]*\\.pdf",
+      "date": "%Y"
+    },
+    "pdf": {
+      "columns": {
+        "No": 50,
+        "Establishment Name": 92,
+        "Address": 228,
+        "City": 368,
+        "Zip": 442,
+        "Phone": 503
+      },
+      "titled": false,
+      "starts_with": "^\\d+$",
+      "wrap": "below",
+      "skip": [
+        "^Board of Animal Health$",
+        "^Meat & Poultry Inspection Division$",
+        "^Establishment Name",
+        "^nd$",
+        "^st$",
+        "^th$",
+        "^\\*+ ",
+        "P a g e",
+        "^February|^[A-Z][a-z]+ \\d+ ?, \\d{4}$",
+        "^Custom Exempt",
+        "^Meat (?:Harvest|and Poultry)",
+        "^Poultry Processors",
+        "^Limited Permit"
+      ]
+    },
+    "key_column": "Establishment Name",
+    "name_column": {
+      "source": [
+        "Establishment Name"
+      ],
+      "pattern": "^(.+?)(?:,? *(?:# ?\\d|\\(|\\*).*)?$"
+    },
+    "trade_name_column": {
+      "source": [
+        "Establishment Name"
+      ],
+      "pattern": "\\(dba ([^)]+)\\)"
+    },
+    "columns": {
+      "address.street": {
+        "source": [
+          "Address"
+        ],
+        "pattern": "^(.+?)(?: (?:Send )?Mail(?: |:).*)?$"
+      },
+      "address.city": {
+        "source": [
+          "City@lines"
+        ],
+        "pattern": "^([A-Za-z. ]*[A-Za-z])",
+        "blank": [
+          "City"
+        ]
+      },
+      "address.postal_code": {
+        "source": [
+          "Zip@lines",
+          "City"
+        ],
+        "first": true,
+        "pattern": "(?:^|\\D)(\\d{5})(?!\\d)"
+      },
+      "phone": {
+        "source": [
+          "Phone",
+          "Zip"
+        ],
+        "first": true,
+        "pattern": "(\\d{3}-\\d{3}-\\d{4})"
+      },
+      "license.number": {
+        "source": [
+          "Establishment Name"
+        ],
+        "pattern": "# ?(\\d+)"
+      }
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "Plants under state inspection and butchers who work only for the owner of the animal. The list does not say here which plants slaughter. Plants under federal inspection are not in it.",
+    "counted": 139,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "in-renderers",
+    "name": "Indiana licensed renderers and dead stock haulers",
+    "publisher": "Indiana State Board of Animal Health",
+    "homepage": "https://www.in.gov/boah/boah-rules/compliance-issues/list-of-licensed-renderers",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "IN"
+    ],
+    "industries": {
+      "311613": {
+        "words": [
+          "rendering plants",
+          "renderers",
+          "dead stock haulers"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://www.in.gov/boah/boah-rules/compliance-issues/list-of-licensed-renderers",
+    "key_column": ".accordion-header",
+    "name_column": ".accordion-header",
+    "columns": {
+      "address.city": {
+        "source": [
+          "tr:-soup-contains(\"Location\") td:nth-of-type(2)"
+        ],
+        "pattern": "^(?:Substation at )?([^,]+), [A-Z]{2}$"
+      },
+      "address.region": {
+        "source": [
+          "tr:-soup-contains(\"Location\") td:nth-of-type(2)"
+        ],
+        "pattern": ", ([A-Z]{2})$"
+      },
+      "phone": {
+        "source": [
+          "tr:-soup-contains(\"Phone\") td:nth-of-type(2)"
+        ],
+        "pattern": "(\\d{3}-\\d{3}-\\d{4})"
+      },
+      "email": "tr:-soup-contains(\"Email\") td:nth-of-type(2)",
+      "website": {
+        "source": [
+          "tr:-soup-contains(\"Website\") td:nth-of-type(2) a@href",
+          "tr:-soup-contains(\"Website\") td:nth-of-type(2)"
+        ],
+        "first": true
+      },
+      "facts.about": "tr:-soup-contains(\"Info\") td:nth-of-type(2)"
+    },
+    "pages": {
+      "rows": ".accordion-item",
+      "frame": ".accordion"
+    },
+    "always": [
+      "name",
+      "phone"
+    ],
+    "limits": "Firms that collect or render dead animals, some of them pet crematories. Three have no place, and none has a street.",
+    "counted": 14,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "wi-vehicle-dealers",
+    "name": "Wisconsin licensed motor vehicle dealers",
+    "publisher": "Wisconsin Department of Transportation",
+    "homepage": "https://www.wisconsindot.gov/Pages/dmv/dlr-agents/tips-tls-dlr/buyerslicissued.aspx",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "WI"
+    ],
+    "industries": {
+      "441120": {
+        "words": [
+          "used car dealers",
+          "car dealers",
+          "used car dealerships"
+        ]
+      },
+      "441110": {
+        "words": [
+          "new car dealers",
+          "car dealerships"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.wisconsindot.gov/generalupload/web-report-dlrs-bus-mv.pdf",
+    "pdf": {
+      "columns": [
+        "DEALER PLATE NUMBER",
+        "NAME",
+        "BLIC DBA NAME",
+        "ADDRESS",
+        "CITY",
+        "ZIP CODE",
+        "COUNTY",
+        "STATE",
+        "LICENSE EXPIRATION DATE"
+      ],
+      "wrap": "around",
+      "skip": [
+        "GRAND TOTAL"
+      ]
+    },
+    "key_column": [
+      "DEALER PLATE NUMBER",
+      "ADDRESS"
+    ],
+    "name_column": {
+      "source": [
+        "BLIC DBA NAME",
+        "NAME"
+      ],
+      "first": true
+    },
+    "columns": {
+      "address.street": "ADDRESS",
+      "address.city": {
+        "source": [
+          "CITY"
+        ],
+        "pattern": "^(.+?)\\d*$"
+      },
+      "address.region": "STATE",
+      "address.postal_code": {
+        "source": [
+          "ZIP CODE",
+          "CITY"
+        ],
+        "first": true,
+        "pattern": "(\\d{5})$"
+      },
+      "county": "COUNTY",
+      "license.expires": {
+        "source": [
+          "LICENSE EXPIRATION DATE"
+        ],
+        "date": "%m/%d/%y"
+      },
+      "license.number": "DEALER PLATE NUMBER",
+      "facts.trade_names": "BLIC DBA NAME",
+      "facts.legal_name": {
+        "source": [
+          "NAME"
+        ],
+        "pattern": "^(.*\\b(?:LLC|L\\.L\\.C|L\\ L\\ C|INC|INCORPORATED|CORP|CORPORATION|COMPANY|LTD|LIMITED|LP|LLP|AUTO|AUTOS|MOTOR|MOTORS|MOTORSPORTS|CAR|CARS|SALES|SALVAGE|RECYCLING|REPAIR|SERVICE|SERVICES|PARTS|CYCLE|CYCLES|TRUCK|TRUCKS|TOWING|RV|TRAILER|TRAILERS|DEALERS|ENTERPRISES|GARAGE|CO|AUCTION|LEASING|AUTOMOTIVE|HARLEY|SCRAP|METAL|METALS|YARD|WRECKING|IRON|UNION|WHOLESALE|WHOLESALER|WHOLESALERS|SHOP|KARS|CUSTOM|CUSTOMS|GROUP|TRADE|ALLIANCE|PLC|PLLC|USA|CLASSICS|IMPORTS|EQUIPMENT|TRANSPORT|COOPERATIVE|HOLDINGS|CYCLERY|TRUCKING|FORD|CHEVROLET|TOYOTA|HONDA|AUTOBODY|VEHICLES|COLLISION|DISTRIBUTING|CAMPERS|MARINE|CITY|COUNTY|AUCTIONS|INC\\.|CO\\.|CORP\\.|CO|LC)(?![A-Z]).*)$"
+      }
+    },
+    "active_until": {
+      "source": [
+        "LICENSE EXPIRATION DATE"
+      ],
+      "date": "%m/%d/%y"
+    },
+    "company_words": {
+      "NAME": [
+        "* LLC *",
+        "* LLC$",
+        "* LLC,*",
+        "LLC *",
+        "* L.L.C *",
+        "* L.L.C$",
+        "* L.L.C,*",
+        "L.L.C *",
+        "* L L C *",
+        "* L L C$",
+        "* L L C,*",
+        "L L C *",
+        "* INC *",
+        "* INC$",
+        "* INC,*",
+        "INC *",
+        "* INCORPORATED *",
+        "* INCORPORATED$",
+        "* INCORPORATED,*",
+        "INCORPORATED *",
+        "* CORP *",
+        "* CORP$",
+        "* CORP,*",
+        "CORP *",
+        "* CORPORATION *",
+        "* CORPORATION$",
+        "* CORPORATION,*",
+        "CORPORATION *",
+        "* COMPANY *",
+        "* COMPANY$",
+        "* COMPANY,*",
+        "COMPANY *",
+        "* LTD *",
+        "* LTD$",
+        "* LTD,*",
+        "LTD *",
+        "* LIMITED *",
+        "* LIMITED$",
+        "* LIMITED,*",
+        "LIMITED *",
+        "* LP *",
+        "* LP$",
+        "* LP,*",
+        "LP *",
+        "* LLP *",
+        "* LLP$",
+        "* LLP,*",
+        "LLP *",
+        "* AUTO *",
+        "* AUTO$",
+        "* AUTO,*",
+        "AUTO *",
+        "* AUTOS *",
+        "* AUTOS$",
+        "* AUTOS,*",
+        "AUTOS *",
+        "* MOTOR *",
+        "* MOTOR$",
+        "* MOTOR,*",
+        "MOTOR *",
+        "* MOTORS *",
+        "* MOTORS$",
+        "* MOTORS,*",
+        "MOTORS *",
+        "* MOTORSPORTS *",
+        "* MOTORSPORTS$",
+        "* MOTORSPORTS,*",
+        "MOTORSPORTS *",
+        "* CAR *",
+        "* CAR$",
+        "* CAR,*",
+        "CAR *",
+        "* CARS *",
+        "* CARS$",
+        "* CARS,*",
+        "CARS *",
+        "* SALES *",
+        "* SALES$",
+        "* SALES,*",
+        "SALES *",
+        "* SALVAGE *",
+        "* SALVAGE$",
+        "* SALVAGE,*",
+        "SALVAGE *",
+        "* RECYCLING *",
+        "* RECYCLING$",
+        "* RECYCLING,*",
+        "RECYCLING *",
+        "* REPAIR *",
+        "* REPAIR$",
+        "* REPAIR,*",
+        "REPAIR *",
+        "* SERVICE *",
+        "* SERVICE$",
+        "* SERVICE,*",
+        "SERVICE *",
+        "* SERVICES *",
+        "* SERVICES$",
+        "* SERVICES,*",
+        "SERVICES *",
+        "* PARTS *",
+        "* PARTS$",
+        "* PARTS,*",
+        "PARTS *",
+        "* CYCLE *",
+        "* CYCLE$",
+        "* CYCLE,*",
+        "CYCLE *",
+        "* CYCLES *",
+        "* CYCLES$",
+        "* CYCLES,*",
+        "CYCLES *",
+        "* TRUCK *",
+        "* TRUCK$",
+        "* TRUCK,*",
+        "TRUCK *",
+        "* TRUCKS *",
+        "* TRUCKS$",
+        "* TRUCKS,*",
+        "TRUCKS *",
+        "* TOWING *",
+        "* TOWING$",
+        "* TOWING,*",
+        "TOWING *",
+        "* RV *",
+        "* RV$",
+        "* RV,*",
+        "RV *",
+        "* TRAILER *",
+        "* TRAILER$",
+        "* TRAILER,*",
+        "TRAILER *",
+        "* TRAILERS *",
+        "* TRAILERS$",
+        "* TRAILERS,*",
+        "TRAILERS *",
+        "* DEALERS *",
+        "* DEALERS$",
+        "* DEALERS,*",
+        "DEALERS *",
+        "* ENTERPRISES *",
+        "* ENTERPRISES$",
+        "* ENTERPRISES,*",
+        "ENTERPRISES *",
+        "* GARAGE *",
+        "* GARAGE$",
+        "* GARAGE,*",
+        "GARAGE *",
+        "* CO *",
+        "* CO$",
+        "* CO,*",
+        "CO *",
+        "* AUCTION *",
+        "* AUCTION$",
+        "* AUCTION,*",
+        "AUCTION *",
+        "* LEASING *",
+        "* LEASING$",
+        "* LEASING,*",
+        "LEASING *",
+        "* AUTOMOTIVE *",
+        "* AUTOMOTIVE$",
+        "* AUTOMOTIVE,*",
+        "AUTOMOTIVE *",
+        "* HARLEY *",
+        "* HARLEY$",
+        "* HARLEY,*",
+        "HARLEY *",
+        "* SCRAP *",
+        "* SCRAP$",
+        "* SCRAP,*",
+        "SCRAP *",
+        "* METAL *",
+        "* METAL$",
+        "* METAL,*",
+        "METAL *",
+        "* METALS *",
+        "* METALS$",
+        "* METALS,*",
+        "METALS *",
+        "* YARD *",
+        "* YARD$",
+        "* YARD,*",
+        "YARD *",
+        "* WRECKING *",
+        "* WRECKING$",
+        "* WRECKING,*",
+        "WRECKING *",
+        "* IRON *",
+        "* IRON$",
+        "* IRON,*",
+        "IRON *",
+        "* UNION *",
+        "* UNION$",
+        "* UNION,*",
+        "UNION *",
+        "* WHOLESALE *",
+        "* WHOLESALE$",
+        "* WHOLESALE,*",
+        "WHOLESALE *",
+        "* WHOLESALER *",
+        "* WHOLESALER$",
+        "* WHOLESALER,*",
+        "WHOLESALER *",
+        "* WHOLESALERS *",
+        "* WHOLESALERS$",
+        "* WHOLESALERS,*",
+        "WHOLESALERS *",
+        "* SHOP *",
+        "* SHOP$",
+        "* SHOP,*",
+        "SHOP *",
+        "* KARS *",
+        "* KARS$",
+        "* KARS,*",
+        "KARS *",
+        "* CUSTOM *",
+        "* CUSTOM$",
+        "* CUSTOM,*",
+        "CUSTOM *",
+        "* CUSTOMS *",
+        "* CUSTOMS$",
+        "* CUSTOMS,*",
+        "CUSTOMS *",
+        "* GROUP *",
+        "* GROUP$",
+        "* GROUP,*",
+        "GROUP *",
+        "* TRADE *",
+        "* TRADE$",
+        "* TRADE,*",
+        "TRADE *",
+        "* ALLIANCE *",
+        "* ALLIANCE$",
+        "* ALLIANCE,*",
+        "ALLIANCE *",
+        "* PLC *",
+        "* PLC$",
+        "* PLC,*",
+        "PLC *",
+        "* PLLC *",
+        "* PLLC$",
+        "* PLLC,*",
+        "PLLC *",
+        "* USA *",
+        "* USA$",
+        "* USA,*",
+        "USA *",
+        "* CLASSICS *",
+        "* CLASSICS$",
+        "* CLASSICS,*",
+        "CLASSICS *",
+        "* IMPORTS *",
+        "* IMPORTS$",
+        "* IMPORTS,*",
+        "IMPORTS *",
+        "* EQUIPMENT *",
+        "* EQUIPMENT$",
+        "* EQUIPMENT,*",
+        "EQUIPMENT *",
+        "* TRANSPORT *",
+        "* TRANSPORT$",
+        "* TRANSPORT,*",
+        "TRANSPORT *",
+        "* COOPERATIVE *",
+        "* COOPERATIVE$",
+        "* COOPERATIVE,*",
+        "COOPERATIVE *",
+        "* HOLDINGS *",
+        "* HOLDINGS$",
+        "* HOLDINGS,*",
+        "HOLDINGS *",
+        "* CYCLERY *",
+        "* CYCLERY$",
+        "* CYCLERY,*",
+        "CYCLERY *",
+        "* TRUCKING *",
+        "* TRUCKING$",
+        "* TRUCKING,*",
+        "TRUCKING *",
+        "* FORD *",
+        "* FORD$",
+        "* FORD,*",
+        "FORD *",
+        "* CHEVROLET *",
+        "* CHEVROLET$",
+        "* CHEVROLET,*",
+        "CHEVROLET *",
+        "* TOYOTA *",
+        "* TOYOTA$",
+        "* TOYOTA,*",
+        "TOYOTA *",
+        "* HONDA *",
+        "* HONDA$",
+        "* HONDA,*",
+        "HONDA *",
+        "* AUTOBODY *",
+        "* AUTOBODY$",
+        "* AUTOBODY,*",
+        "AUTOBODY *",
+        "* VEHICLES *",
+        "* VEHICLES$",
+        "* VEHICLES,*",
+        "VEHICLES *",
+        "* COLLISION *",
+        "* COLLISION$",
+        "* COLLISION,*",
+        "COLLISION *",
+        "* DISTRIBUTING *",
+        "* DISTRIBUTING$",
+        "* DISTRIBUTING,*",
+        "DISTRIBUTING *",
+        "* CAMPERS *",
+        "* CAMPERS$",
+        "* CAMPERS,*",
+        "CAMPERS *",
+        "* MARINE *",
+        "* MARINE$",
+        "* MARINE,*",
+        "MARINE *",
+        "* CITY *",
+        "* CITY$",
+        "* CITY,*",
+        "CITY *",
+        "* COUNTY *",
+        "* COUNTY$",
+        "* COUNTY,*",
+        "COUNTY *",
+        "* AUCTIONS *",
+        "* AUCTIONS$",
+        "* AUCTIONS,*",
+        "AUCTIONS *",
+        "* INC. *",
+        "* INC.$",
+        "* INC.,*",
+        "INC. *",
+        "* CO. *",
+        "* CO.$",
+        "* CO.,*",
+        "CO. *",
+        "* CORP. *",
+        "* CORP.$",
+        "* CORP.,*",
+        "CORP. *",
+        "* CO *",
+        "* CO$",
+        "* CO,*",
+        "CO *",
+        "* LC *",
+        "* LC$",
+        "* LC,*",
+        "LC *"
+      ],
+      "BLIC DBA NAME": [
+        "*A*",
+        "*E*",
+        "*I*",
+        "*O*",
+        "*U*",
+        "*Y*",
+        "*0*",
+        "*1*",
+        "*2*",
+        "*3*",
+        "*4*",
+        "*5*",
+        "*6*",
+        "*7*",
+        "*8*",
+        "*9*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "The state does not say who sells new and who sells used cars. Truck dealers and credit unions that sell cars are in the list too. No phone, email or website. The name is the trade name when there is one. Dealers in the name of a person alone are left out.",
+    "repeats": true,
+    "counted": 2751,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "wi-motorcycle-dealers",
+    "name": "Wisconsin licensed motorcycle dealers",
+    "publisher": "Wisconsin Department of Transportation",
+    "homepage": "https://www.wisconsindot.gov/Pages/dmv/dlr-agents/tips-tls-dlr/buyerslicissued.aspx",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "WI"
+    ],
+    "industries": {
+      "441227": {
+        "words": [
+          "motorcycle dealers",
+          "motorcycle and powersports dealers"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.wisconsindot.gov/generalupload/web-report-dlrs-bus-mc.pdf",
+    "pdf": {
+      "columns": [
+        "DEALER PLATE NUMBER",
+        "NAME",
+        "ADDRESS",
+        "CITY",
+        "ZIP CODE",
+        "COUNTY",
+        "STATE",
+        "LICENSE EXPIRATION DATE"
+      ],
+      "wrap": "around",
+      "skip": [
+        "GRAND TOTAL"
+      ]
+    },
+    "key_column": [
+      "DEALER PLATE NUMBER",
+      "ADDRESS"
+    ],
+    "name_column": "NAME",
+    "columns": {
+      "address.street": "ADDRESS",
+      "address.city": {
+        "source": [
+          "CITY"
+        ],
+        "pattern": "^(.+?)\\d*$"
+      },
+      "address.region": "STATE",
+      "address.postal_code": {
+        "source": [
+          "ZIP CODE",
+          "CITY"
+        ],
+        "first": true,
+        "pattern": "(\\d{5})$"
+      },
+      "county": "COUNTY",
+      "license.expires": {
+        "source": [
+          "LICENSE EXPIRATION DATE"
+        ],
+        "date": "%m/%d/%y"
+      },
+      "license.number": "DEALER PLATE NUMBER"
+    },
+    "active_until": {
+      "source": [
+        "LICENSE EXPIRATION DATE"
+      ],
+      "date": "%m/%d/%y"
+    },
+    "company_words": {
+      "NAME": [
+        "* LLC *",
+        "* LLC$",
+        "* LLC,*",
+        "LLC *",
+        "* L.L.C *",
+        "* L.L.C$",
+        "* L.L.C,*",
+        "L.L.C *",
+        "* L L C *",
+        "* L L C$",
+        "* L L C,*",
+        "L L C *",
+        "* INC *",
+        "* INC$",
+        "* INC,*",
+        "INC *",
+        "* INCORPORATED *",
+        "* INCORPORATED$",
+        "* INCORPORATED,*",
+        "INCORPORATED *",
+        "* CORP *",
+        "* CORP$",
+        "* CORP,*",
+        "CORP *",
+        "* CORPORATION *",
+        "* CORPORATION$",
+        "* CORPORATION,*",
+        "CORPORATION *",
+        "* COMPANY *",
+        "* COMPANY$",
+        "* COMPANY,*",
+        "COMPANY *",
+        "* LTD *",
+        "* LTD$",
+        "* LTD,*",
+        "LTD *",
+        "* LIMITED *",
+        "* LIMITED$",
+        "* LIMITED,*",
+        "LIMITED *",
+        "* LP *",
+        "* LP$",
+        "* LP,*",
+        "LP *",
+        "* LLP *",
+        "* LLP$",
+        "* LLP,*",
+        "LLP *",
+        "* AUTO *",
+        "* AUTO$",
+        "* AUTO,*",
+        "AUTO *",
+        "* AUTOS *",
+        "* AUTOS$",
+        "* AUTOS,*",
+        "AUTOS *",
+        "* MOTOR *",
+        "* MOTOR$",
+        "* MOTOR,*",
+        "MOTOR *",
+        "* MOTORS *",
+        "* MOTORS$",
+        "* MOTORS,*",
+        "MOTORS *",
+        "* MOTORSPORTS *",
+        "* MOTORSPORTS$",
+        "* MOTORSPORTS,*",
+        "MOTORSPORTS *",
+        "* CAR *",
+        "* CAR$",
+        "* CAR,*",
+        "CAR *",
+        "* CARS *",
+        "* CARS$",
+        "* CARS,*",
+        "CARS *",
+        "* SALES *",
+        "* SALES$",
+        "* SALES,*",
+        "SALES *",
+        "* SALVAGE *",
+        "* SALVAGE$",
+        "* SALVAGE,*",
+        "SALVAGE *",
+        "* RECYCLING *",
+        "* RECYCLING$",
+        "* RECYCLING,*",
+        "RECYCLING *",
+        "* REPAIR *",
+        "* REPAIR$",
+        "* REPAIR,*",
+        "REPAIR *",
+        "* SERVICE *",
+        "* SERVICE$",
+        "* SERVICE,*",
+        "SERVICE *",
+        "* SERVICES *",
+        "* SERVICES$",
+        "* SERVICES,*",
+        "SERVICES *",
+        "* PARTS *",
+        "* PARTS$",
+        "* PARTS,*",
+        "PARTS *",
+        "* CYCLE *",
+        "* CYCLE$",
+        "* CYCLE,*",
+        "CYCLE *",
+        "* CYCLES *",
+        "* CYCLES$",
+        "* CYCLES,*",
+        "CYCLES *",
+        "* TRUCK *",
+        "* TRUCK$",
+        "* TRUCK,*",
+        "TRUCK *",
+        "* TRUCKS *",
+        "* TRUCKS$",
+        "* TRUCKS,*",
+        "TRUCKS *",
+        "* TOWING *",
+        "* TOWING$",
+        "* TOWING,*",
+        "TOWING *",
+        "* RV *",
+        "* RV$",
+        "* RV,*",
+        "RV *",
+        "* TRAILER *",
+        "* TRAILER$",
+        "* TRAILER,*",
+        "TRAILER *",
+        "* TRAILERS *",
+        "* TRAILERS$",
+        "* TRAILERS,*",
+        "TRAILERS *",
+        "* DEALERS *",
+        "* DEALERS$",
+        "* DEALERS,*",
+        "DEALERS *",
+        "* ENTERPRISES *",
+        "* ENTERPRISES$",
+        "* ENTERPRISES,*",
+        "ENTERPRISES *",
+        "* GARAGE *",
+        "* GARAGE$",
+        "* GARAGE,*",
+        "GARAGE *",
+        "* CO *",
+        "* CO$",
+        "* CO,*",
+        "CO *",
+        "* AUCTION *",
+        "* AUCTION$",
+        "* AUCTION,*",
+        "AUCTION *",
+        "* LEASING *",
+        "* LEASING$",
+        "* LEASING,*",
+        "LEASING *",
+        "* AUTOMOTIVE *",
+        "* AUTOMOTIVE$",
+        "* AUTOMOTIVE,*",
+        "AUTOMOTIVE *",
+        "* HARLEY *",
+        "* HARLEY$",
+        "* HARLEY,*",
+        "HARLEY *",
+        "* SCRAP *",
+        "* SCRAP$",
+        "* SCRAP,*",
+        "SCRAP *",
+        "* METAL *",
+        "* METAL$",
+        "* METAL,*",
+        "METAL *",
+        "* METALS *",
+        "* METALS$",
+        "* METALS,*",
+        "METALS *",
+        "* YARD *",
+        "* YARD$",
+        "* YARD,*",
+        "YARD *",
+        "* WRECKING *",
+        "* WRECKING$",
+        "* WRECKING,*",
+        "WRECKING *",
+        "* IRON *",
+        "* IRON$",
+        "* IRON,*",
+        "IRON *",
+        "* UNION *",
+        "* UNION$",
+        "* UNION,*",
+        "UNION *",
+        "* WHOLESALE *",
+        "* WHOLESALE$",
+        "* WHOLESALE,*",
+        "WHOLESALE *",
+        "* WHOLESALER *",
+        "* WHOLESALER$",
+        "* WHOLESALER,*",
+        "WHOLESALER *",
+        "* WHOLESALERS *",
+        "* WHOLESALERS$",
+        "* WHOLESALERS,*",
+        "WHOLESALERS *",
+        "* SHOP *",
+        "* SHOP$",
+        "* SHOP,*",
+        "SHOP *",
+        "* KARS *",
+        "* KARS$",
+        "* KARS,*",
+        "KARS *",
+        "* CUSTOM *",
+        "* CUSTOM$",
+        "* CUSTOM,*",
+        "CUSTOM *",
+        "* CUSTOMS *",
+        "* CUSTOMS$",
+        "* CUSTOMS,*",
+        "CUSTOMS *",
+        "* GROUP *",
+        "* GROUP$",
+        "* GROUP,*",
+        "GROUP *",
+        "* TRADE *",
+        "* TRADE$",
+        "* TRADE,*",
+        "TRADE *",
+        "* ALLIANCE *",
+        "* ALLIANCE$",
+        "* ALLIANCE,*",
+        "ALLIANCE *",
+        "* PLC *",
+        "* PLC$",
+        "* PLC,*",
+        "PLC *",
+        "* PLLC *",
+        "* PLLC$",
+        "* PLLC,*",
+        "PLLC *",
+        "* USA *",
+        "* USA$",
+        "* USA,*",
+        "USA *",
+        "* CLASSICS *",
+        "* CLASSICS$",
+        "* CLASSICS,*",
+        "CLASSICS *",
+        "* IMPORTS *",
+        "* IMPORTS$",
+        "* IMPORTS,*",
+        "IMPORTS *",
+        "* EQUIPMENT *",
+        "* EQUIPMENT$",
+        "* EQUIPMENT,*",
+        "EQUIPMENT *",
+        "* TRANSPORT *",
+        "* TRANSPORT$",
+        "* TRANSPORT,*",
+        "TRANSPORT *",
+        "* COOPERATIVE *",
+        "* COOPERATIVE$",
+        "* COOPERATIVE,*",
+        "COOPERATIVE *",
+        "* HOLDINGS *",
+        "* HOLDINGS$",
+        "* HOLDINGS,*",
+        "HOLDINGS *",
+        "* CYCLERY *",
+        "* CYCLERY$",
+        "* CYCLERY,*",
+        "CYCLERY *",
+        "* TRUCKING *",
+        "* TRUCKING$",
+        "* TRUCKING,*",
+        "TRUCKING *",
+        "* FORD *",
+        "* FORD$",
+        "* FORD,*",
+        "FORD *",
+        "* CHEVROLET *",
+        "* CHEVROLET$",
+        "* CHEVROLET,*",
+        "CHEVROLET *",
+        "* TOYOTA *",
+        "* TOYOTA$",
+        "* TOYOTA,*",
+        "TOYOTA *",
+        "* HONDA *",
+        "* HONDA$",
+        "* HONDA,*",
+        "HONDA *",
+        "* AUTOBODY *",
+        "* AUTOBODY$",
+        "* AUTOBODY,*",
+        "AUTOBODY *",
+        "* VEHICLES *",
+        "* VEHICLES$",
+        "* VEHICLES,*",
+        "VEHICLES *",
+        "* COLLISION *",
+        "* COLLISION$",
+        "* COLLISION,*",
+        "COLLISION *",
+        "* DISTRIBUTING *",
+        "* DISTRIBUTING$",
+        "* DISTRIBUTING,*",
+        "DISTRIBUTING *",
+        "* CAMPERS *",
+        "* CAMPERS$",
+        "* CAMPERS,*",
+        "CAMPERS *",
+        "* MARINE *",
+        "* MARINE$",
+        "* MARINE,*",
+        "MARINE *",
+        "* CITY *",
+        "* CITY$",
+        "* CITY,*",
+        "CITY *",
+        "* COUNTY *",
+        "* COUNTY$",
+        "* COUNTY,*",
+        "COUNTY *",
+        "* AUCTIONS *",
+        "* AUCTIONS$",
+        "* AUCTIONS,*",
+        "AUCTIONS *",
+        "* INC. *",
+        "* INC.$",
+        "* INC.,*",
+        "INC. *",
+        "* CO. *",
+        "* CO.$",
+        "* CO.,*",
+        "CO. *",
+        "* CORP. *",
+        "* CORP.$",
+        "* CORP.,*",
+        "CORP. *",
+        "* CO *",
+        "* CO$",
+        "* CO,*",
+        "CO *",
+        "* LC *",
+        "* LC$",
+        "* LC,*",
+        "LC *"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "Long city names are cut off, such as OCONOMOW. No phone, email or website. Dealers in the name of a person alone are left out.",
+    "counted": 85,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "wi-rv-dealers",
+    "name": "Wisconsin licensed recreational vehicle dealers",
+    "publisher": "Wisconsin Department of Transportation",
+    "homepage": "https://www.wisconsindot.gov/Pages/dmv/dlr-agents/tips-tls-dlr/buyerslicissued.aspx",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "WI"
+    ],
+    "industries": {
+      "441210": {
+        "words": [
+          "RV dealers",
+          "RV and trailer dealers",
+          "camper dealers"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.wisconsindot.gov/generalupload/web-report-dlrs-bus-rv.pdf",
+    "pdf": {
+      "columns": [
+        "DEALER PLATE NUMBER",
+        "NAME",
+        "BLIC DBA NAME",
+        "ADDRESS",
+        "CITY",
+        "ZIP CODE",
+        "COUNTY",
+        "STATE",
+        "LICENSE EXPIRATION DATE"
+      ],
+      "wrap": "around",
+      "skip": [
+        "GRAND TOTAL"
+      ]
+    },
+    "key_column": [
+      "DEALER PLATE NUMBER",
+      "ADDRESS"
+    ],
+    "name_column": {
+      "source": [
+        "BLIC DBA NAME",
+        "NAME"
+      ],
+      "first": true
+    },
+    "columns": {
+      "address.street": "ADDRESS",
+      "address.city": {
+        "source": [
+          "CITY"
+        ],
+        "pattern": "^(.+?)\\d*$"
+      },
+      "address.region": "STATE",
+      "address.postal_code": {
+        "source": [
+          "ZIP CODE",
+          "CITY"
+        ],
+        "first": true,
+        "pattern": "(\\d{5})$"
+      },
+      "county": "COUNTY",
+      "license.expires": {
+        "source": [
+          "LICENSE EXPIRATION DATE"
+        ],
+        "date": "%m/%d/%y"
+      },
+      "license.number": "DEALER PLATE NUMBER",
+      "facts.trade_names": "BLIC DBA NAME",
+      "facts.legal_name": {
+        "source": [
+          "NAME"
+        ],
+        "pattern": "^(.*\\b(?:LLC|L\\.L\\.C|L\\ L\\ C|INC|INCORPORATED|CORP|CORPORATION|COMPANY|LTD|LIMITED|LP|LLP|AUTO|AUTOS|MOTOR|MOTORS|MOTORSPORTS|CAR|CARS|SALES|SALVAGE|RECYCLING|REPAIR|SERVICE|SERVICES|PARTS|CYCLE|CYCLES|TRUCK|TRUCKS|TOWING|RV|TRAILER|TRAILERS|DEALERS|ENTERPRISES|GARAGE|CO|AUCTION|LEASING|AUTOMOTIVE|HARLEY|SCRAP|METAL|METALS|YARD|WRECKING|IRON|UNION|WHOLESALE|WHOLESALER|WHOLESALERS|SHOP|KARS|CUSTOM|CUSTOMS|GROUP|TRADE|ALLIANCE|PLC|PLLC|USA|CLASSICS|IMPORTS|EQUIPMENT|TRANSPORT|COOPERATIVE|HOLDINGS|CYCLERY|TRUCKING|FORD|CHEVROLET|TOYOTA|HONDA|AUTOBODY|VEHICLES|COLLISION|DISTRIBUTING|CAMPERS|MARINE|CITY|COUNTY|AUCTIONS|INC\\.|CO\\.|CORP\\.|CO|LC)(?![A-Z]).*)$"
+      }
+    },
+    "active_until": {
+      "source": [
+        "LICENSE EXPIRATION DATE"
+      ],
+      "date": "%m/%d/%y"
+    },
+    "company_words": {
+      "NAME": [
+        "* LLC *",
+        "* LLC$",
+        "* LLC,*",
+        "LLC *",
+        "* L.L.C *",
+        "* L.L.C$",
+        "* L.L.C,*",
+        "L.L.C *",
+        "* L L C *",
+        "* L L C$",
+        "* L L C,*",
+        "L L C *",
+        "* INC *",
+        "* INC$",
+        "* INC,*",
+        "INC *",
+        "* INCORPORATED *",
+        "* INCORPORATED$",
+        "* INCORPORATED,*",
+        "INCORPORATED *",
+        "* CORP *",
+        "* CORP$",
+        "* CORP,*",
+        "CORP *",
+        "* CORPORATION *",
+        "* CORPORATION$",
+        "* CORPORATION,*",
+        "CORPORATION *",
+        "* COMPANY *",
+        "* COMPANY$",
+        "* COMPANY,*",
+        "COMPANY *",
+        "* LTD *",
+        "* LTD$",
+        "* LTD,*",
+        "LTD *",
+        "* LIMITED *",
+        "* LIMITED$",
+        "* LIMITED,*",
+        "LIMITED *",
+        "* LP *",
+        "* LP$",
+        "* LP,*",
+        "LP *",
+        "* LLP *",
+        "* LLP$",
+        "* LLP,*",
+        "LLP *",
+        "* AUTO *",
+        "* AUTO$",
+        "* AUTO,*",
+        "AUTO *",
+        "* AUTOS *",
+        "* AUTOS$",
+        "* AUTOS,*",
+        "AUTOS *",
+        "* MOTOR *",
+        "* MOTOR$",
+        "* MOTOR,*",
+        "MOTOR *",
+        "* MOTORS *",
+        "* MOTORS$",
+        "* MOTORS,*",
+        "MOTORS *",
+        "* MOTORSPORTS *",
+        "* MOTORSPORTS$",
+        "* MOTORSPORTS,*",
+        "MOTORSPORTS *",
+        "* CAR *",
+        "* CAR$",
+        "* CAR,*",
+        "CAR *",
+        "* CARS *",
+        "* CARS$",
+        "* CARS,*",
+        "CARS *",
+        "* SALES *",
+        "* SALES$",
+        "* SALES,*",
+        "SALES *",
+        "* SALVAGE *",
+        "* SALVAGE$",
+        "* SALVAGE,*",
+        "SALVAGE *",
+        "* RECYCLING *",
+        "* RECYCLING$",
+        "* RECYCLING,*",
+        "RECYCLING *",
+        "* REPAIR *",
+        "* REPAIR$",
+        "* REPAIR,*",
+        "REPAIR *",
+        "* SERVICE *",
+        "* SERVICE$",
+        "* SERVICE,*",
+        "SERVICE *",
+        "* SERVICES *",
+        "* SERVICES$",
+        "* SERVICES,*",
+        "SERVICES *",
+        "* PARTS *",
+        "* PARTS$",
+        "* PARTS,*",
+        "PARTS *",
+        "* CYCLE *",
+        "* CYCLE$",
+        "* CYCLE,*",
+        "CYCLE *",
+        "* CYCLES *",
+        "* CYCLES$",
+        "* CYCLES,*",
+        "CYCLES *",
+        "* TRUCK *",
+        "* TRUCK$",
+        "* TRUCK,*",
+        "TRUCK *",
+        "* TRUCKS *",
+        "* TRUCKS$",
+        "* TRUCKS,*",
+        "TRUCKS *",
+        "* TOWING *",
+        "* TOWING$",
+        "* TOWING,*",
+        "TOWING *",
+        "* RV *",
+        "* RV$",
+        "* RV,*",
+        "RV *",
+        "* TRAILER *",
+        "* TRAILER$",
+        "* TRAILER,*",
+        "TRAILER *",
+        "* TRAILERS *",
+        "* TRAILERS$",
+        "* TRAILERS,*",
+        "TRAILERS *",
+        "* DEALERS *",
+        "* DEALERS$",
+        "* DEALERS,*",
+        "DEALERS *",
+        "* ENTERPRISES *",
+        "* ENTERPRISES$",
+        "* ENTERPRISES,*",
+        "ENTERPRISES *",
+        "* GARAGE *",
+        "* GARAGE$",
+        "* GARAGE,*",
+        "GARAGE *",
+        "* CO *",
+        "* CO$",
+        "* CO,*",
+        "CO *",
+        "* AUCTION *",
+        "* AUCTION$",
+        "* AUCTION,*",
+        "AUCTION *",
+        "* LEASING *",
+        "* LEASING$",
+        "* LEASING,*",
+        "LEASING *",
+        "* AUTOMOTIVE *",
+        "* AUTOMOTIVE$",
+        "* AUTOMOTIVE,*",
+        "AUTOMOTIVE *",
+        "* HARLEY *",
+        "* HARLEY$",
+        "* HARLEY,*",
+        "HARLEY *",
+        "* SCRAP *",
+        "* SCRAP$",
+        "* SCRAP,*",
+        "SCRAP *",
+        "* METAL *",
+        "* METAL$",
+        "* METAL,*",
+        "METAL *",
+        "* METALS *",
+        "* METALS$",
+        "* METALS,*",
+        "METALS *",
+        "* YARD *",
+        "* YARD$",
+        "* YARD,*",
+        "YARD *",
+        "* WRECKING *",
+        "* WRECKING$",
+        "* WRECKING,*",
+        "WRECKING *",
+        "* IRON *",
+        "* IRON$",
+        "* IRON,*",
+        "IRON *",
+        "* UNION *",
+        "* UNION$",
+        "* UNION,*",
+        "UNION *",
+        "* WHOLESALE *",
+        "* WHOLESALE$",
+        "* WHOLESALE,*",
+        "WHOLESALE *",
+        "* WHOLESALER *",
+        "* WHOLESALER$",
+        "* WHOLESALER,*",
+        "WHOLESALER *",
+        "* WHOLESALERS *",
+        "* WHOLESALERS$",
+        "* WHOLESALERS,*",
+        "WHOLESALERS *",
+        "* SHOP *",
+        "* SHOP$",
+        "* SHOP,*",
+        "SHOP *",
+        "* KARS *",
+        "* KARS$",
+        "* KARS,*",
+        "KARS *",
+        "* CUSTOM *",
+        "* CUSTOM$",
+        "* CUSTOM,*",
+        "CUSTOM *",
+        "* CUSTOMS *",
+        "* CUSTOMS$",
+        "* CUSTOMS,*",
+        "CUSTOMS *",
+        "* GROUP *",
+        "* GROUP$",
+        "* GROUP,*",
+        "GROUP *",
+        "* TRADE *",
+        "* TRADE$",
+        "* TRADE,*",
+        "TRADE *",
+        "* ALLIANCE *",
+        "* ALLIANCE$",
+        "* ALLIANCE,*",
+        "ALLIANCE *",
+        "* PLC *",
+        "* PLC$",
+        "* PLC,*",
+        "PLC *",
+        "* PLLC *",
+        "* PLLC$",
+        "* PLLC,*",
+        "PLLC *",
+        "* USA *",
+        "* USA$",
+        "* USA,*",
+        "USA *",
+        "* CLASSICS *",
+        "* CLASSICS$",
+        "* CLASSICS,*",
+        "CLASSICS *",
+        "* IMPORTS *",
+        "* IMPORTS$",
+        "* IMPORTS,*",
+        "IMPORTS *",
+        "* EQUIPMENT *",
+        "* EQUIPMENT$",
+        "* EQUIPMENT,*",
+        "EQUIPMENT *",
+        "* TRANSPORT *",
+        "* TRANSPORT$",
+        "* TRANSPORT,*",
+        "TRANSPORT *",
+        "* COOPERATIVE *",
+        "* COOPERATIVE$",
+        "* COOPERATIVE,*",
+        "COOPERATIVE *",
+        "* HOLDINGS *",
+        "* HOLDINGS$",
+        "* HOLDINGS,*",
+        "HOLDINGS *",
+        "* CYCLERY *",
+        "* CYCLERY$",
+        "* CYCLERY,*",
+        "CYCLERY *",
+        "* TRUCKING *",
+        "* TRUCKING$",
+        "* TRUCKING,*",
+        "TRUCKING *",
+        "* FORD *",
+        "* FORD$",
+        "* FORD,*",
+        "FORD *",
+        "* CHEVROLET *",
+        "* CHEVROLET$",
+        "* CHEVROLET,*",
+        "CHEVROLET *",
+        "* TOYOTA *",
+        "* TOYOTA$",
+        "* TOYOTA,*",
+        "TOYOTA *",
+        "* HONDA *",
+        "* HONDA$",
+        "* HONDA,*",
+        "HONDA *",
+        "* AUTOBODY *",
+        "* AUTOBODY$",
+        "* AUTOBODY,*",
+        "AUTOBODY *",
+        "* VEHICLES *",
+        "* VEHICLES$",
+        "* VEHICLES,*",
+        "VEHICLES *",
+        "* COLLISION *",
+        "* COLLISION$",
+        "* COLLISION,*",
+        "COLLISION *",
+        "* DISTRIBUTING *",
+        "* DISTRIBUTING$",
+        "* DISTRIBUTING,*",
+        "DISTRIBUTING *",
+        "* CAMPERS *",
+        "* CAMPERS$",
+        "* CAMPERS,*",
+        "CAMPERS *",
+        "* MARINE *",
+        "* MARINE$",
+        "* MARINE,*",
+        "MARINE *",
+        "* CITY *",
+        "* CITY$",
+        "* CITY,*",
+        "CITY *",
+        "* COUNTY *",
+        "* COUNTY$",
+        "* COUNTY,*",
+        "COUNTY *",
+        "* AUCTIONS *",
+        "* AUCTIONS$",
+        "* AUCTIONS,*",
+        "AUCTIONS *",
+        "* INC. *",
+        "* INC.$",
+        "* INC.,*",
+        "INC. *",
+        "* CO. *",
+        "* CO.$",
+        "* CO.,*",
+        "CO. *",
+        "* CORP. *",
+        "* CORP.$",
+        "* CORP.,*",
+        "CORP. *",
+        "* CO *",
+        "* CO$",
+        "* CO,*",
+        "CO *",
+        "* LC *",
+        "* LC$",
+        "* LC,*",
+        "LC *"
+      ],
+      "BLIC DBA NAME": [
+        "*A*",
+        "*E*",
+        "*I*",
+        "*O*",
+        "*U*",
+        "*Y*",
+        "*0*",
+        "*1*",
+        "*2*",
+        "*3*",
+        "*4*",
+        "*5*",
+        "*6*",
+        "*7*",
+        "*8*",
+        "*9*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "No phone, email or website. The name is the trade name when there is one. Dealers in the name of a person alone are left out.",
+    "repeats": true,
+    "counted": 118,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "wi-salvage-dealers",
+    "name": "Wisconsin licensed vehicle salvage dealers",
+    "publisher": "Wisconsin Department of Transportation",
+    "homepage": "https://www.wisconsindot.gov/Pages/dmv/dlr-agents/tips-tls-dlr/buyerslicissued.aspx",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "WI"
+    ],
+    "industries": {
+      "423140": {
+        "words": [
+          "auto salvage yards",
+          "salvage yards",
+          "used auto parts dealers"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.wisconsindot.gov/generalupload/web-report-sl.pdf",
+    "pdf": {
+      "columns": [
+        "SALVAGE TYPE",
+        "DEALER PLATE NUMBER",
+        "NAME",
+        "ADDRESS",
+        "CITY",
+        "ZIP CODE",
+        "COUNTY",
+        "STATE",
+        "LICENSE EXPIRATION DATE"
+      ],
+      "starts": "DEALER PLATE NUMBER",
+      "wrap": "around",
+      "skip": [
+        "GRAND TOTAL"
+      ]
+    },
+    "key_column": [
+      "DEALER PLATE NUMBER",
+      "ADDRESS"
+    ],
+    "name_column": "NAME",
+    "columns": {
+      "address.street": "ADDRESS",
+      "address.city": {
+        "source": [
+          "CITY"
+        ],
+        "pattern": "^(.+?)\\d*$"
+      },
+      "address.region": "STATE",
+      "address.postal_code": {
+        "source": [
+          "ZIP CODE",
+          "CITY"
+        ],
+        "first": true,
+        "pattern": "(\\d{5})$"
+      },
+      "county": "COUNTY",
+      "license.expires": {
+        "source": [
+          "LICENSE EXPIRATION DATE"
+        ],
+        "date": "%m/%d/%y"
+      },
+      "license.number": "DEALER PLATE NUMBER",
+      "license.type": "SALVAGE TYPE"
+    },
+    "active_until": {
+      "source": [
+        "LICENSE EXPIRATION DATE"
+      ],
+      "date": "%m/%d/%y"
+    },
+    "company_words": {
+      "NAME": [
+        "* LLC *",
+        "* LLC$",
+        "* LLC,*",
+        "LLC *",
+        "* L.L.C *",
+        "* L.L.C$",
+        "* L.L.C,*",
+        "L.L.C *",
+        "* L L C *",
+        "* L L C$",
+        "* L L C,*",
+        "L L C *",
+        "* INC *",
+        "* INC$",
+        "* INC,*",
+        "INC *",
+        "* INCORPORATED *",
+        "* INCORPORATED$",
+        "* INCORPORATED,*",
+        "INCORPORATED *",
+        "* CORP *",
+        "* CORP$",
+        "* CORP,*",
+        "CORP *",
+        "* CORPORATION *",
+        "* CORPORATION$",
+        "* CORPORATION,*",
+        "CORPORATION *",
+        "* COMPANY *",
+        "* COMPANY$",
+        "* COMPANY,*",
+        "COMPANY *",
+        "* LTD *",
+        "* LTD$",
+        "* LTD,*",
+        "LTD *",
+        "* LIMITED *",
+        "* LIMITED$",
+        "* LIMITED,*",
+        "LIMITED *",
+        "* LP *",
+        "* LP$",
+        "* LP,*",
+        "LP *",
+        "* LLP *",
+        "* LLP$",
+        "* LLP,*",
+        "LLP *",
+        "* AUTO *",
+        "* AUTO$",
+        "* AUTO,*",
+        "AUTO *",
+        "* AUTOS *",
+        "* AUTOS$",
+        "* AUTOS,*",
+        "AUTOS *",
+        "* MOTOR *",
+        "* MOTOR$",
+        "* MOTOR,*",
+        "MOTOR *",
+        "* MOTORS *",
+        "* MOTORS$",
+        "* MOTORS,*",
+        "MOTORS *",
+        "* MOTORSPORTS *",
+        "* MOTORSPORTS$",
+        "* MOTORSPORTS,*",
+        "MOTORSPORTS *",
+        "* CAR *",
+        "* CAR$",
+        "* CAR,*",
+        "CAR *",
+        "* CARS *",
+        "* CARS$",
+        "* CARS,*",
+        "CARS *",
+        "* SALES *",
+        "* SALES$",
+        "* SALES,*",
+        "SALES *",
+        "* SALVAGE *",
+        "* SALVAGE$",
+        "* SALVAGE,*",
+        "SALVAGE *",
+        "* RECYCLING *",
+        "* RECYCLING$",
+        "* RECYCLING,*",
+        "RECYCLING *",
+        "* REPAIR *",
+        "* REPAIR$",
+        "* REPAIR,*",
+        "REPAIR *",
+        "* SERVICE *",
+        "* SERVICE$",
+        "* SERVICE,*",
+        "SERVICE *",
+        "* SERVICES *",
+        "* SERVICES$",
+        "* SERVICES,*",
+        "SERVICES *",
+        "* PARTS *",
+        "* PARTS$",
+        "* PARTS,*",
+        "PARTS *",
+        "* CYCLE *",
+        "* CYCLE$",
+        "* CYCLE,*",
+        "CYCLE *",
+        "* CYCLES *",
+        "* CYCLES$",
+        "* CYCLES,*",
+        "CYCLES *",
+        "* TRUCK *",
+        "* TRUCK$",
+        "* TRUCK,*",
+        "TRUCK *",
+        "* TRUCKS *",
+        "* TRUCKS$",
+        "* TRUCKS,*",
+        "TRUCKS *",
+        "* TOWING *",
+        "* TOWING$",
+        "* TOWING,*",
+        "TOWING *",
+        "* RV *",
+        "* RV$",
+        "* RV,*",
+        "RV *",
+        "* TRAILER *",
+        "* TRAILER$",
+        "* TRAILER,*",
+        "TRAILER *",
+        "* TRAILERS *",
+        "* TRAILERS$",
+        "* TRAILERS,*",
+        "TRAILERS *",
+        "* DEALERS *",
+        "* DEALERS$",
+        "* DEALERS,*",
+        "DEALERS *",
+        "* ENTERPRISES *",
+        "* ENTERPRISES$",
+        "* ENTERPRISES,*",
+        "ENTERPRISES *",
+        "* GARAGE *",
+        "* GARAGE$",
+        "* GARAGE,*",
+        "GARAGE *",
+        "* CO *",
+        "* CO$",
+        "* CO,*",
+        "CO *",
+        "* AUCTION *",
+        "* AUCTION$",
+        "* AUCTION,*",
+        "AUCTION *",
+        "* LEASING *",
+        "* LEASING$",
+        "* LEASING,*",
+        "LEASING *",
+        "* AUTOMOTIVE *",
+        "* AUTOMOTIVE$",
+        "* AUTOMOTIVE,*",
+        "AUTOMOTIVE *",
+        "* HARLEY *",
+        "* HARLEY$",
+        "* HARLEY,*",
+        "HARLEY *",
+        "* SCRAP *",
+        "* SCRAP$",
+        "* SCRAP,*",
+        "SCRAP *",
+        "* METAL *",
+        "* METAL$",
+        "* METAL,*",
+        "METAL *",
+        "* METALS *",
+        "* METALS$",
+        "* METALS,*",
+        "METALS *",
+        "* YARD *",
+        "* YARD$",
+        "* YARD,*",
+        "YARD *",
+        "* WRECKING *",
+        "* WRECKING$",
+        "* WRECKING,*",
+        "WRECKING *",
+        "* IRON *",
+        "* IRON$",
+        "* IRON,*",
+        "IRON *",
+        "* UNION *",
+        "* UNION$",
+        "* UNION,*",
+        "UNION *",
+        "* WHOLESALE *",
+        "* WHOLESALE$",
+        "* WHOLESALE,*",
+        "WHOLESALE *",
+        "* WHOLESALER *",
+        "* WHOLESALER$",
+        "* WHOLESALER,*",
+        "WHOLESALER *",
+        "* WHOLESALERS *",
+        "* WHOLESALERS$",
+        "* WHOLESALERS,*",
+        "WHOLESALERS *",
+        "* SHOP *",
+        "* SHOP$",
+        "* SHOP,*",
+        "SHOP *",
+        "* KARS *",
+        "* KARS$",
+        "* KARS,*",
+        "KARS *",
+        "* CUSTOM *",
+        "* CUSTOM$",
+        "* CUSTOM,*",
+        "CUSTOM *",
+        "* CUSTOMS *",
+        "* CUSTOMS$",
+        "* CUSTOMS,*",
+        "CUSTOMS *",
+        "* GROUP *",
+        "* GROUP$",
+        "* GROUP,*",
+        "GROUP *",
+        "* TRADE *",
+        "* TRADE$",
+        "* TRADE,*",
+        "TRADE *",
+        "* ALLIANCE *",
+        "* ALLIANCE$",
+        "* ALLIANCE,*",
+        "ALLIANCE *",
+        "* PLC *",
+        "* PLC$",
+        "* PLC,*",
+        "PLC *",
+        "* PLLC *",
+        "* PLLC$",
+        "* PLLC,*",
+        "PLLC *",
+        "* USA *",
+        "* USA$",
+        "* USA,*",
+        "USA *",
+        "* CLASSICS *",
+        "* CLASSICS$",
+        "* CLASSICS,*",
+        "CLASSICS *",
+        "* IMPORTS *",
+        "* IMPORTS$",
+        "* IMPORTS,*",
+        "IMPORTS *",
+        "* EQUIPMENT *",
+        "* EQUIPMENT$",
+        "* EQUIPMENT,*",
+        "EQUIPMENT *",
+        "* TRANSPORT *",
+        "* TRANSPORT$",
+        "* TRANSPORT,*",
+        "TRANSPORT *",
+        "* COOPERATIVE *",
+        "* COOPERATIVE$",
+        "* COOPERATIVE,*",
+        "COOPERATIVE *",
+        "* HOLDINGS *",
+        "* HOLDINGS$",
+        "* HOLDINGS,*",
+        "HOLDINGS *",
+        "* CYCLERY *",
+        "* CYCLERY$",
+        "* CYCLERY,*",
+        "CYCLERY *",
+        "* TRUCKING *",
+        "* TRUCKING$",
+        "* TRUCKING,*",
+        "TRUCKING *",
+        "* FORD *",
+        "* FORD$",
+        "* FORD,*",
+        "FORD *",
+        "* CHEVROLET *",
+        "* CHEVROLET$",
+        "* CHEVROLET,*",
+        "CHEVROLET *",
+        "* TOYOTA *",
+        "* TOYOTA$",
+        "* TOYOTA,*",
+        "TOYOTA *",
+        "* HONDA *",
+        "* HONDA$",
+        "* HONDA,*",
+        "HONDA *",
+        "* AUTOBODY *",
+        "* AUTOBODY$",
+        "* AUTOBODY,*",
+        "AUTOBODY *",
+        "* VEHICLES *",
+        "* VEHICLES$",
+        "* VEHICLES,*",
+        "VEHICLES *",
+        "* COLLISION *",
+        "* COLLISION$",
+        "* COLLISION,*",
+        "COLLISION *",
+        "* DISTRIBUTING *",
+        "* DISTRIBUTING$",
+        "* DISTRIBUTING,*",
+        "DISTRIBUTING *",
+        "* CAMPERS *",
+        "* CAMPERS$",
+        "* CAMPERS,*",
+        "CAMPERS *",
+        "* MARINE *",
+        "* MARINE$",
+        "* MARINE,*",
+        "MARINE *",
+        "* CITY *",
+        "* CITY$",
+        "* CITY,*",
+        "CITY *",
+        "* COUNTY *",
+        "* COUNTY$",
+        "* COUNTY,*",
+        "COUNTY *",
+        "* AUCTIONS *",
+        "* AUCTIONS$",
+        "* AUCTIONS,*",
+        "AUCTIONS *",
+        "* INC. *",
+        "* INC.$",
+        "* INC.,*",
+        "INC. *",
+        "* CO. *",
+        "* CO.$",
+        "* CO.,*",
+        "CO. *",
+        "* CORP. *",
+        "* CORP.$",
+        "* CORP.,*",
+        "CORP. *",
+        "* CO *",
+        "* CO$",
+        "* CO,*",
+        "CO *",
+        "* LC *",
+        "* LC$",
+        "* LC,*",
+        "LC *"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "The state's salvage types are numbers without an explanation. No phone, email or website. Dealers in the name of a person alone are left out.",
+    "counted": 304,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "wi-auto-auctions",
+    "name": "Wisconsin licensed vehicle auction dealers",
+    "publisher": "Wisconsin Department of Transportation",
+    "homepage": "https://www.wisconsindot.gov/Pages/dmv/dlr-agents/tips-tls-dlr/buyerslicissued.aspx",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "WI"
+    ],
+    "industries": {
+      "423110": {
+        "words": [
+          "auto auctions",
+          "vehicle auctions",
+          "car auctions"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.wisconsindot.gov/generalupload/web-report-dlrs-bus-auction.pdf",
+    "pdf": {
+      "columns": [
+        "LICENSE PLATE #",
+        "NAME",
+        "DOING BUSINESS AS",
+        "ADDRESS",
+        "CITY",
+        "ZIP CODE",
+        "COUNTY",
+        "STATE",
+        "LICENSE EXPIRATION DATE"
+      ],
+      "wrap": "around",
+      "skip": [
+        "GRAND TOTAL"
+      ]
+    },
+    "key_column": [
+      "LICENSE PLATE #",
+      "ADDRESS"
+    ],
+    "name_column": {
+      "source": [
+        "DOING BUSINESS AS",
+        "NAME"
+      ],
+      "first": true
+    },
+    "columns": {
+      "address.street": "ADDRESS",
+      "address.city": {
+        "source": [
+          "CITY"
+        ],
+        "pattern": "^(.+?)\\d*$"
+      },
+      "address.region": "STATE",
+      "address.postal_code": {
+        "source": [
+          "ZIP CODE",
+          "CITY"
+        ],
+        "first": true,
+        "pattern": "(\\d{5})$"
+      },
+      "county": "COUNTY",
+      "license.expires": {
+        "source": [
+          "LICENSE EXPIRATION DATE"
+        ],
+        "date": "%m/%d/%y"
+      },
+      "license.number": "LICENSE PLATE #",
+      "facts.legal_name": {
+        "source": [
+          "NAME"
+        ],
+        "pattern": "^(.*\\b(?:LLC|L\\.L\\.C|L\\ L\\ C|INC|INCORPORATED|CORP|CORPORATION|COMPANY|LTD|LIMITED|LP|LLP|AUTO|AUTOS|MOTOR|MOTORS|MOTORSPORTS|CAR|CARS|SALES|SALVAGE|RECYCLING|REPAIR|SERVICE|SERVICES|PARTS|CYCLE|CYCLES|TRUCK|TRUCKS|TOWING|RV|TRAILER|TRAILERS|DEALERS|ENTERPRISES|GARAGE|CO|AUCTION|LEASING|AUTOMOTIVE|HARLEY|SCRAP|METAL|METALS|YARD|WRECKING|IRON|UNION|WHOLESALE|WHOLESALER|WHOLESALERS|SHOP|KARS|CUSTOM|CUSTOMS|GROUP|TRADE|ALLIANCE|PLC|PLLC|USA|CLASSICS|IMPORTS|EQUIPMENT|TRANSPORT|COOPERATIVE|HOLDINGS|CYCLERY|TRUCKING|FORD|CHEVROLET|TOYOTA|HONDA|AUTOBODY|VEHICLES|COLLISION|DISTRIBUTING|CAMPERS|MARINE|CITY|COUNTY|AUCTIONS|INC\\.|CO\\.|CORP\\.|CO|LC)(?![A-Z]).*)$"
+      }
+    },
+    "active_until": {
+      "source": [
+        "LICENSE EXPIRATION DATE"
+      ],
+      "date": "%m/%d/%y"
+    },
+    "company_words": {
+      "NAME": [
+        "* LLC *",
+        "* LLC$",
+        "* LLC,*",
+        "LLC *",
+        "* L.L.C *",
+        "* L.L.C$",
+        "* L.L.C,*",
+        "L.L.C *",
+        "* L L C *",
+        "* L L C$",
+        "* L L C,*",
+        "L L C *",
+        "* INC *",
+        "* INC$",
+        "* INC,*",
+        "INC *",
+        "* INCORPORATED *",
+        "* INCORPORATED$",
+        "* INCORPORATED,*",
+        "INCORPORATED *",
+        "* CORP *",
+        "* CORP$",
+        "* CORP,*",
+        "CORP *",
+        "* CORPORATION *",
+        "* CORPORATION$",
+        "* CORPORATION,*",
+        "CORPORATION *",
+        "* COMPANY *",
+        "* COMPANY$",
+        "* COMPANY,*",
+        "COMPANY *",
+        "* LTD *",
+        "* LTD$",
+        "* LTD,*",
+        "LTD *",
+        "* LIMITED *",
+        "* LIMITED$",
+        "* LIMITED,*",
+        "LIMITED *",
+        "* LP *",
+        "* LP$",
+        "* LP,*",
+        "LP *",
+        "* LLP *",
+        "* LLP$",
+        "* LLP,*",
+        "LLP *",
+        "* AUTO *",
+        "* AUTO$",
+        "* AUTO,*",
+        "AUTO *",
+        "* AUTOS *",
+        "* AUTOS$",
+        "* AUTOS,*",
+        "AUTOS *",
+        "* MOTOR *",
+        "* MOTOR$",
+        "* MOTOR,*",
+        "MOTOR *",
+        "* MOTORS *",
+        "* MOTORS$",
+        "* MOTORS,*",
+        "MOTORS *",
+        "* MOTORSPORTS *",
+        "* MOTORSPORTS$",
+        "* MOTORSPORTS,*",
+        "MOTORSPORTS *",
+        "* CAR *",
+        "* CAR$",
+        "* CAR,*",
+        "CAR *",
+        "* CARS *",
+        "* CARS$",
+        "* CARS,*",
+        "CARS *",
+        "* SALES *",
+        "* SALES$",
+        "* SALES,*",
+        "SALES *",
+        "* SALVAGE *",
+        "* SALVAGE$",
+        "* SALVAGE,*",
+        "SALVAGE *",
+        "* RECYCLING *",
+        "* RECYCLING$",
+        "* RECYCLING,*",
+        "RECYCLING *",
+        "* REPAIR *",
+        "* REPAIR$",
+        "* REPAIR,*",
+        "REPAIR *",
+        "* SERVICE *",
+        "* SERVICE$",
+        "* SERVICE,*",
+        "SERVICE *",
+        "* SERVICES *",
+        "* SERVICES$",
+        "* SERVICES,*",
+        "SERVICES *",
+        "* PARTS *",
+        "* PARTS$",
+        "* PARTS,*",
+        "PARTS *",
+        "* CYCLE *",
+        "* CYCLE$",
+        "* CYCLE,*",
+        "CYCLE *",
+        "* CYCLES *",
+        "* CYCLES$",
+        "* CYCLES,*",
+        "CYCLES *",
+        "* TRUCK *",
+        "* TRUCK$",
+        "* TRUCK,*",
+        "TRUCK *",
+        "* TRUCKS *",
+        "* TRUCKS$",
+        "* TRUCKS,*",
+        "TRUCKS *",
+        "* TOWING *",
+        "* TOWING$",
+        "* TOWING,*",
+        "TOWING *",
+        "* RV *",
+        "* RV$",
+        "* RV,*",
+        "RV *",
+        "* TRAILER *",
+        "* TRAILER$",
+        "* TRAILER,*",
+        "TRAILER *",
+        "* TRAILERS *",
+        "* TRAILERS$",
+        "* TRAILERS,*",
+        "TRAILERS *",
+        "* DEALERS *",
+        "* DEALERS$",
+        "* DEALERS,*",
+        "DEALERS *",
+        "* ENTERPRISES *",
+        "* ENTERPRISES$",
+        "* ENTERPRISES,*",
+        "ENTERPRISES *",
+        "* GARAGE *",
+        "* GARAGE$",
+        "* GARAGE,*",
+        "GARAGE *",
+        "* CO *",
+        "* CO$",
+        "* CO,*",
+        "CO *",
+        "* AUCTION *",
+        "* AUCTION$",
+        "* AUCTION,*",
+        "AUCTION *",
+        "* LEASING *",
+        "* LEASING$",
+        "* LEASING,*",
+        "LEASING *",
+        "* AUTOMOTIVE *",
+        "* AUTOMOTIVE$",
+        "* AUTOMOTIVE,*",
+        "AUTOMOTIVE *",
+        "* HARLEY *",
+        "* HARLEY$",
+        "* HARLEY,*",
+        "HARLEY *",
+        "* SCRAP *",
+        "* SCRAP$",
+        "* SCRAP,*",
+        "SCRAP *",
+        "* METAL *",
+        "* METAL$",
+        "* METAL,*",
+        "METAL *",
+        "* METALS *",
+        "* METALS$",
+        "* METALS,*",
+        "METALS *",
+        "* YARD *",
+        "* YARD$",
+        "* YARD,*",
+        "YARD *",
+        "* WRECKING *",
+        "* WRECKING$",
+        "* WRECKING,*",
+        "WRECKING *",
+        "* IRON *",
+        "* IRON$",
+        "* IRON,*",
+        "IRON *",
+        "* UNION *",
+        "* UNION$",
+        "* UNION,*",
+        "UNION *",
+        "* WHOLESALE *",
+        "* WHOLESALE$",
+        "* WHOLESALE,*",
+        "WHOLESALE *",
+        "* WHOLESALER *",
+        "* WHOLESALER$",
+        "* WHOLESALER,*",
+        "WHOLESALER *",
+        "* WHOLESALERS *",
+        "* WHOLESALERS$",
+        "* WHOLESALERS,*",
+        "WHOLESALERS *",
+        "* SHOP *",
+        "* SHOP$",
+        "* SHOP,*",
+        "SHOP *",
+        "* KARS *",
+        "* KARS$",
+        "* KARS,*",
+        "KARS *",
+        "* CUSTOM *",
+        "* CUSTOM$",
+        "* CUSTOM,*",
+        "CUSTOM *",
+        "* CUSTOMS *",
+        "* CUSTOMS$",
+        "* CUSTOMS,*",
+        "CUSTOMS *",
+        "* GROUP *",
+        "* GROUP$",
+        "* GROUP,*",
+        "GROUP *",
+        "* TRADE *",
+        "* TRADE$",
+        "* TRADE,*",
+        "TRADE *",
+        "* ALLIANCE *",
+        "* ALLIANCE$",
+        "* ALLIANCE,*",
+        "ALLIANCE *",
+        "* PLC *",
+        "* PLC$",
+        "* PLC,*",
+        "PLC *",
+        "* PLLC *",
+        "* PLLC$",
+        "* PLLC,*",
+        "PLLC *",
+        "* USA *",
+        "* USA$",
+        "* USA,*",
+        "USA *",
+        "* CLASSICS *",
+        "* CLASSICS$",
+        "* CLASSICS,*",
+        "CLASSICS *",
+        "* IMPORTS *",
+        "* IMPORTS$",
+        "* IMPORTS,*",
+        "IMPORTS *",
+        "* EQUIPMENT *",
+        "* EQUIPMENT$",
+        "* EQUIPMENT,*",
+        "EQUIPMENT *",
+        "* TRANSPORT *",
+        "* TRANSPORT$",
+        "* TRANSPORT,*",
+        "TRANSPORT *",
+        "* COOPERATIVE *",
+        "* COOPERATIVE$",
+        "* COOPERATIVE,*",
+        "COOPERATIVE *",
+        "* HOLDINGS *",
+        "* HOLDINGS$",
+        "* HOLDINGS,*",
+        "HOLDINGS *",
+        "* CYCLERY *",
+        "* CYCLERY$",
+        "* CYCLERY,*",
+        "CYCLERY *",
+        "* TRUCKING *",
+        "* TRUCKING$",
+        "* TRUCKING,*",
+        "TRUCKING *",
+        "* FORD *",
+        "* FORD$",
+        "* FORD,*",
+        "FORD *",
+        "* CHEVROLET *",
+        "* CHEVROLET$",
+        "* CHEVROLET,*",
+        "CHEVROLET *",
+        "* TOYOTA *",
+        "* TOYOTA$",
+        "* TOYOTA,*",
+        "TOYOTA *",
+        "* HONDA *",
+        "* HONDA$",
+        "* HONDA,*",
+        "HONDA *",
+        "* AUTOBODY *",
+        "* AUTOBODY$",
+        "* AUTOBODY,*",
+        "AUTOBODY *",
+        "* VEHICLES *",
+        "* VEHICLES$",
+        "* VEHICLES,*",
+        "VEHICLES *",
+        "* COLLISION *",
+        "* COLLISION$",
+        "* COLLISION,*",
+        "COLLISION *",
+        "* DISTRIBUTING *",
+        "* DISTRIBUTING$",
+        "* DISTRIBUTING,*",
+        "DISTRIBUTING *",
+        "* CAMPERS *",
+        "* CAMPERS$",
+        "* CAMPERS,*",
+        "CAMPERS *",
+        "* MARINE *",
+        "* MARINE$",
+        "* MARINE,*",
+        "MARINE *",
+        "* CITY *",
+        "* CITY$",
+        "* CITY,*",
+        "CITY *",
+        "* COUNTY *",
+        "* COUNTY$",
+        "* COUNTY,*",
+        "COUNTY *",
+        "* AUCTIONS *",
+        "* AUCTIONS$",
+        "* AUCTIONS,*",
+        "AUCTIONS *",
+        "* INC. *",
+        "* INC.$",
+        "* INC.,*",
+        "INC. *",
+        "* CO. *",
+        "* CO.$",
+        "* CO.,*",
+        "CO. *",
+        "* CORP. *",
+        "* CORP.$",
+        "* CORP.,*",
+        "CORP. *",
+        "* CO *",
+        "* CO$",
+        "* CO,*",
+        "CO *",
+        "* LC *",
+        "* LC$",
+        "* LC,*",
+        "LC *"
+      ],
+      "DOING BUSINESS AS": [
+        "*A*",
+        "*E*",
+        "*I*",
+        "*O*",
+        "*U*",
+        "*Y*",
+        "*0*",
+        "*1*",
+        "*2*",
+        "*3*",
+        "*4*",
+        "*5*",
+        "*6*",
+        "*7*",
+        "*8*",
+        "*9*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "No phone, email or website. The name is the trade name when there is one. Dealers in the name of a person alone are left out.",
+    "counted": 21,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "wi-wholesale-car-dealers",
+    "name": "Wisconsin licensed wholesale vehicle dealers",
+    "publisher": "Wisconsin Department of Transportation",
+    "homepage": "https://www.wisconsindot.gov/Pages/dmv/dlr-agents/tips-tls-dlr/buyerslicissued.aspx",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "WI"
+    ],
+    "industries": {
+      "423110": {
+        "words": [
+          "wholesale car dealers",
+          "auto wholesalers",
+          "vehicle wholesalers"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.wisconsindot.gov/generalupload/web-report-wholesalers.pdf",
+    "pdf": {
+      "columns": [
+        "LICENSE PLATE #",
+        "NAME",
+        "DOING BUSINESS AS",
+        "ADDRESS",
+        "CITY",
+        "ZIP CODE",
+        "COUNTY",
+        "STATE",
+        "LICENSE EXPIRATION DATE"
+      ],
+      "wrap": "around",
+      "skip": [
+        "GRAND TOTAL"
+      ]
+    },
+    "key_column": [
+      "LICENSE PLATE #",
+      "ADDRESS"
+    ],
+    "name_column": "NAME",
+    "columns": {
+      "address.street": "ADDRESS",
+      "address.city": {
+        "source": [
+          "CITY"
+        ],
+        "pattern": "^(.+?)\\d*$"
+      },
+      "address.region": "STATE",
+      "address.postal_code": {
+        "source": [
+          "ZIP CODE",
+          "CITY"
+        ],
+        "first": true,
+        "pattern": "(\\d{5})$"
+      },
+      "county": "COUNTY",
+      "license.expires": {
+        "source": [
+          "LICENSE EXPIRATION DATE"
+        ],
+        "date": "%m/%d/%y"
+      },
+      "license.number": "LICENSE PLATE #"
+    },
+    "active_until": {
+      "source": [
+        "LICENSE EXPIRATION DATE"
+      ],
+      "date": "%m/%d/%y"
+    },
+    "company_words": {
+      "NAME": [
+        "* LLC *",
+        "* LLC$",
+        "* LLC,*",
+        "LLC *",
+        "* L.L.C *",
+        "* L.L.C$",
+        "* L.L.C,*",
+        "L.L.C *",
+        "* L L C *",
+        "* L L C$",
+        "* L L C,*",
+        "L L C *",
+        "* INC *",
+        "* INC$",
+        "* INC,*",
+        "INC *",
+        "* INCORPORATED *",
+        "* INCORPORATED$",
+        "* INCORPORATED,*",
+        "INCORPORATED *",
+        "* CORP *",
+        "* CORP$",
+        "* CORP,*",
+        "CORP *",
+        "* CORPORATION *",
+        "* CORPORATION$",
+        "* CORPORATION,*",
+        "CORPORATION *",
+        "* COMPANY *",
+        "* COMPANY$",
+        "* COMPANY,*",
+        "COMPANY *",
+        "* LTD *",
+        "* LTD$",
+        "* LTD,*",
+        "LTD *",
+        "* LIMITED *",
+        "* LIMITED$",
+        "* LIMITED,*",
+        "LIMITED *",
+        "* LP *",
+        "* LP$",
+        "* LP,*",
+        "LP *",
+        "* LLP *",
+        "* LLP$",
+        "* LLP,*",
+        "LLP *",
+        "* AUTO *",
+        "* AUTO$",
+        "* AUTO,*",
+        "AUTO *",
+        "* AUTOS *",
+        "* AUTOS$",
+        "* AUTOS,*",
+        "AUTOS *",
+        "* MOTOR *",
+        "* MOTOR$",
+        "* MOTOR,*",
+        "MOTOR *",
+        "* MOTORS *",
+        "* MOTORS$",
+        "* MOTORS,*",
+        "MOTORS *",
+        "* MOTORSPORTS *",
+        "* MOTORSPORTS$",
+        "* MOTORSPORTS,*",
+        "MOTORSPORTS *",
+        "* CAR *",
+        "* CAR$",
+        "* CAR,*",
+        "CAR *",
+        "* CARS *",
+        "* CARS$",
+        "* CARS,*",
+        "CARS *",
+        "* SALES *",
+        "* SALES$",
+        "* SALES,*",
+        "SALES *",
+        "* SALVAGE *",
+        "* SALVAGE$",
+        "* SALVAGE,*",
+        "SALVAGE *",
+        "* RECYCLING *",
+        "* RECYCLING$",
+        "* RECYCLING,*",
+        "RECYCLING *",
+        "* REPAIR *",
+        "* REPAIR$",
+        "* REPAIR,*",
+        "REPAIR *",
+        "* SERVICE *",
+        "* SERVICE$",
+        "* SERVICE,*",
+        "SERVICE *",
+        "* SERVICES *",
+        "* SERVICES$",
+        "* SERVICES,*",
+        "SERVICES *",
+        "* PARTS *",
+        "* PARTS$",
+        "* PARTS,*",
+        "PARTS *",
+        "* CYCLE *",
+        "* CYCLE$",
+        "* CYCLE,*",
+        "CYCLE *",
+        "* CYCLES *",
+        "* CYCLES$",
+        "* CYCLES,*",
+        "CYCLES *",
+        "* TRUCK *",
+        "* TRUCK$",
+        "* TRUCK,*",
+        "TRUCK *",
+        "* TRUCKS *",
+        "* TRUCKS$",
+        "* TRUCKS,*",
+        "TRUCKS *",
+        "* TOWING *",
+        "* TOWING$",
+        "* TOWING,*",
+        "TOWING *",
+        "* RV *",
+        "* RV$",
+        "* RV,*",
+        "RV *",
+        "* TRAILER *",
+        "* TRAILER$",
+        "* TRAILER,*",
+        "TRAILER *",
+        "* TRAILERS *",
+        "* TRAILERS$",
+        "* TRAILERS,*",
+        "TRAILERS *",
+        "* DEALERS *",
+        "* DEALERS$",
+        "* DEALERS,*",
+        "DEALERS *",
+        "* ENTERPRISES *",
+        "* ENTERPRISES$",
+        "* ENTERPRISES,*",
+        "ENTERPRISES *",
+        "* GARAGE *",
+        "* GARAGE$",
+        "* GARAGE,*",
+        "GARAGE *",
+        "* CO *",
+        "* CO$",
+        "* CO,*",
+        "CO *",
+        "* AUCTION *",
+        "* AUCTION$",
+        "* AUCTION,*",
+        "AUCTION *",
+        "* LEASING *",
+        "* LEASING$",
+        "* LEASING,*",
+        "LEASING *",
+        "* AUTOMOTIVE *",
+        "* AUTOMOTIVE$",
+        "* AUTOMOTIVE,*",
+        "AUTOMOTIVE *",
+        "* HARLEY *",
+        "* HARLEY$",
+        "* HARLEY,*",
+        "HARLEY *",
+        "* SCRAP *",
+        "* SCRAP$",
+        "* SCRAP,*",
+        "SCRAP *",
+        "* METAL *",
+        "* METAL$",
+        "* METAL,*",
+        "METAL *",
+        "* METALS *",
+        "* METALS$",
+        "* METALS,*",
+        "METALS *",
+        "* YARD *",
+        "* YARD$",
+        "* YARD,*",
+        "YARD *",
+        "* WRECKING *",
+        "* WRECKING$",
+        "* WRECKING,*",
+        "WRECKING *",
+        "* IRON *",
+        "* IRON$",
+        "* IRON,*",
+        "IRON *",
+        "* UNION *",
+        "* UNION$",
+        "* UNION,*",
+        "UNION *",
+        "* WHOLESALE *",
+        "* WHOLESALE$",
+        "* WHOLESALE,*",
+        "WHOLESALE *",
+        "* WHOLESALER *",
+        "* WHOLESALER$",
+        "* WHOLESALER,*",
+        "WHOLESALER *",
+        "* WHOLESALERS *",
+        "* WHOLESALERS$",
+        "* WHOLESALERS,*",
+        "WHOLESALERS *",
+        "* SHOP *",
+        "* SHOP$",
+        "* SHOP,*",
+        "SHOP *",
+        "* KARS *",
+        "* KARS$",
+        "* KARS,*",
+        "KARS *",
+        "* CUSTOM *",
+        "* CUSTOM$",
+        "* CUSTOM,*",
+        "CUSTOM *",
+        "* CUSTOMS *",
+        "* CUSTOMS$",
+        "* CUSTOMS,*",
+        "CUSTOMS *",
+        "* GROUP *",
+        "* GROUP$",
+        "* GROUP,*",
+        "GROUP *",
+        "* TRADE *",
+        "* TRADE$",
+        "* TRADE,*",
+        "TRADE *",
+        "* ALLIANCE *",
+        "* ALLIANCE$",
+        "* ALLIANCE,*",
+        "ALLIANCE *",
+        "* PLC *",
+        "* PLC$",
+        "* PLC,*",
+        "PLC *",
+        "* PLLC *",
+        "* PLLC$",
+        "* PLLC,*",
+        "PLLC *",
+        "* USA *",
+        "* USA$",
+        "* USA,*",
+        "USA *",
+        "* CLASSICS *",
+        "* CLASSICS$",
+        "* CLASSICS,*",
+        "CLASSICS *",
+        "* IMPORTS *",
+        "* IMPORTS$",
+        "* IMPORTS,*",
+        "IMPORTS *",
+        "* EQUIPMENT *",
+        "* EQUIPMENT$",
+        "* EQUIPMENT,*",
+        "EQUIPMENT *",
+        "* TRANSPORT *",
+        "* TRANSPORT$",
+        "* TRANSPORT,*",
+        "TRANSPORT *",
+        "* COOPERATIVE *",
+        "* COOPERATIVE$",
+        "* COOPERATIVE,*",
+        "COOPERATIVE *",
+        "* HOLDINGS *",
+        "* HOLDINGS$",
+        "* HOLDINGS,*",
+        "HOLDINGS *",
+        "* CYCLERY *",
+        "* CYCLERY$",
+        "* CYCLERY,*",
+        "CYCLERY *",
+        "* TRUCKING *",
+        "* TRUCKING$",
+        "* TRUCKING,*",
+        "TRUCKING *",
+        "* FORD *",
+        "* FORD$",
+        "* FORD,*",
+        "FORD *",
+        "* CHEVROLET *",
+        "* CHEVROLET$",
+        "* CHEVROLET,*",
+        "CHEVROLET *",
+        "* TOYOTA *",
+        "* TOYOTA$",
+        "* TOYOTA,*",
+        "TOYOTA *",
+        "* HONDA *",
+        "* HONDA$",
+        "* HONDA,*",
+        "HONDA *",
+        "* AUTOBODY *",
+        "* AUTOBODY$",
+        "* AUTOBODY,*",
+        "AUTOBODY *",
+        "* VEHICLES *",
+        "* VEHICLES$",
+        "* VEHICLES,*",
+        "VEHICLES *",
+        "* COLLISION *",
+        "* COLLISION$",
+        "* COLLISION,*",
+        "COLLISION *",
+        "* DISTRIBUTING *",
+        "* DISTRIBUTING$",
+        "* DISTRIBUTING,*",
+        "DISTRIBUTING *",
+        "* CAMPERS *",
+        "* CAMPERS$",
+        "* CAMPERS,*",
+        "CAMPERS *",
+        "* MARINE *",
+        "* MARINE$",
+        "* MARINE,*",
+        "MARINE *",
+        "* CITY *",
+        "* CITY$",
+        "* CITY,*",
+        "CITY *",
+        "* COUNTY *",
+        "* COUNTY$",
+        "* COUNTY,*",
+        "COUNTY *",
+        "* AUCTIONS *",
+        "* AUCTIONS$",
+        "* AUCTIONS,*",
+        "AUCTIONS *",
+        "* INC. *",
+        "* INC.$",
+        "* INC.,*",
+        "INC. *",
+        "* CO. *",
+        "* CO.$",
+        "* CO.,*",
+        "CO. *",
+        "* CORP. *",
+        "* CORP.$",
+        "* CORP.,*",
+        "CORP. *",
+        "* CO *",
+        "* CO$",
+        "* CO,*",
+        "CO *",
+        "* LC *",
+        "* LC$",
+        "* LC,*",
+        "LC *"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "Dealers that sell only to other dealers, some in other states. No phone, email or website. Dealers in the name of a person alone are left out.",
+    "repeats": true,
+    "trade_name_column": {
+      "source": [
+        "DOING BUSINESS AS"
+      ],
+      "pattern": "^(.*[A-Za-z]{3}.*)$"
+    },
+    "counted": 1781,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "wi-highway-contractors",
+    "name": "Wisconsin prequalified highway contractors",
+    "publisher": "Wisconsin Department of Transportation",
+    "homepage": "https://www.wisconsindot.gov/Pages/doing-bus/contractors/hcci/default.aspx",
+    "kind": "certification",
+    "country": "US",
+    "regions": [
+      "WI"
+    ],
+    "industries": {
+      "237310": {
+        "words": [
+          "highway contractors",
+          "road contractors",
+          "bridge contractors",
+          "paving contractors"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://www.wisconsindot.gov/hccidocs/prequal.pdf",
+    "pdf": {
+      "columns": {
+        "Vendor": 60,
+        "Vendor Name & Address": 120,
+        "Phone/Fax Number": 375,
+        "Bid Bond Exp": 459,
+        "Prequal Exp": 516,
+        "Contractor's Rated Capacities": 568
+      },
+      "starts_with": "^[A-Z&]{1,4}\\d{2,4}$",
+      "wrap": "below"
+    },
+    "key_column": "Vendor",
+    "name_column": {
+      "source": [
+        "Vendor Name & Address@lines"
+      ],
+      "pattern": "^(.+?)(?: \\| [^|]+ \\| [^|]+)?$"
+    },
+    "columns": {
+      "address.street": {
+        "source": [
+          "Vendor Name & Address@lines"
+        ],
+        "pattern": "\\| ([^|]+) \\| [^|]+, [A-Z]{2} \\d{5}"
+      },
+      "address.city": {
+        "source": [
+          "Vendor Name & Address@lines"
+        ],
+        "pattern": "\\| ([^|,]+), [A-Z]{2} \\d{5}"
+      },
+      "address.region": {
+        "source": [
+          "Vendor Name & Address@lines"
+        ],
+        "pattern": ", ([A-Z]{2}) \\d{5}"
+      },
+      "address.postal_code": {
+        "source": [
+          "Vendor Name & Address@lines"
+        ],
+        "pattern": ", [A-Z]{2} (\\d{5}(?:-\\d{4})?)"
+      },
+      "phone": {
+        "source": [
+          "Phone/Fax Number@lines"
+        ],
+        "pattern": "^(\\(\\d{3}\\) ?\\d{3}-\\d{4})"
+      },
+      "license.expires": {
+        "source": [
+          "Prequal Exp"
+        ],
+        "pattern": "(\\d\\d/\\d\\d/\\d{4})",
+        "date": "%m/%d/%Y"
+      }
+    },
+    "active_until": {
+      "source": [
+        "Prequal Exp"
+      ],
+      "pattern": "(\\d\\d/\\d\\d/\\d{4})",
+      "date": "%m/%d/%Y"
+    },
+    "always": [
+      "name",
+      "city",
+      "phone"
+    ],
+    "limits": "Contractors that may bid on state road work, many from other states. No email or website, and the kinds of work are not mapped.",
+    "counted": 216,
+    "counted_on": "2026-12-26"
+  }
+]

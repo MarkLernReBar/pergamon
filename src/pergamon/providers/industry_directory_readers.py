@@ -1,4 +1,4 @@
-"""Readers for industry directories: open tables, one CSV file and ordinary web pages.
+"""Readers for industry directories: open tables, CSV, Excel and PDF files, and web pages.
 
 Each reader has one job. It turns an entry, a question and a position into rows, the next position
 and the publisher's own count. A question arrives as named parts, such as place and industry. A
@@ -13,17 +13,20 @@ import csv
 import html
 import io
 import json
+import math
 import re
+import struct
 import time
 import zipfile
 import zlib
 from abc import ABC, abstractmethod
+from bisect import bisect_right
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from contextlib import suppress
 from dataclasses import dataclass, field, replace
-from datetime import date, datetime
+from datetime import UTC, date, datetime, timedelta
 from functools import lru_cache
-from itertools import islice, product
+from itertools import groupby, islice, pairwise, product
 from typing import Any, Literal, cast
 from urllib.parse import parse_qs, quote, unquote, urljoin, urlsplit
 from xml.etree.ElementTree import ParseError
@@ -34,6 +37,10 @@ from defusedxml import DefusedXmlException
 from defusedxml import ElementTree as SafeXml
 from openpyxl import load_workbook  # type: ignore[import-untyped]
 from pydantic import JsonValue
+from pypdf import PdfReader
+from pypdf.errors import PyPdfError
+from pypdf.generic import ContentStream
+from pypdf.generic._font import Font
 
 from pergamon.config import Settings
 from pergamon.errors import (
@@ -51,13 +58,15 @@ from pergamon.providers.industry_directory_entries import (
     Column,
     Directory,
     Industry,
+    PdfCards,
+    PdfTable,
     Place,
     SiteFilter,
     country_name,
-    fold,
     fold_county,
     plain_letters,
     region_name,
+    same_name,
     spellings,
     without_accents,
 )
@@ -114,7 +123,7 @@ class Text:
 
     column: str
     values: tuple[str, ...]
-    how: Literal["same", "starts", "holds"]
+    how: Literal["same", "starts", "holds", "ends"]
 
 
 @dataclass(frozen=True)
@@ -135,12 +144,19 @@ class AnyOf:
     parts: tuple[Node, ...]
 
 
+@dataclass(frozen=True)
+class Not:
+    part: Node
+
+
 Leaf = Filter | NotEnded | Text | Differs
-Node = Leaf | AllOf | AnyOf
+Node = Leaf | AllOf | AnyOf | Not
 
 
 def compiled(node: Node, leaf: Callable[[Leaf], str], words: tuple[str, str]) -> str:
     """One condition in the publisher's language. ``words`` are its AND and OR."""
+    if isinstance(node, Not):
+        return f"(NOT {compiled(node.part, leaf, words)})"
     if isinstance(node, (AllOf, AnyOf)):
         joined = words[0] if isinstance(node, AllOf) else words[1]
         return "(" + joined.join(compiled(part, leaf, words) for part in node.parts) + ")"
@@ -153,6 +169,8 @@ def holds(node: Node, row: Mapping[str, JsonValue]) -> bool:
         return all(holds(part, row) for part in node.parts)
     if isinstance(node, AnyOf):
         return any(holds(part, row) for part in node.parts)
+    if isinstance(node, Not):
+        return not holds(node.part, row)
     cell = row.get(node.column)
     if isinstance(cell, list) and cell and not _is_about_blanks(node):
         # A company with several categories, or on several rows, fits when one of them does.
@@ -178,15 +196,18 @@ def _is_about_blanks(node: Leaf) -> bool:
 
 def _text_fits(node: Text, text: str) -> bool:
     if node.how == "same":
-        return fold(text) in _folded(node.values)
+        return same_name(text) in _folded(node.values)
     if node.how == "starts":
         return squeezed(text).startswith(tuple(map(squeezed, node.values)))
+    if node.how == "ends":
+        # The blank in " CO" is the point: COOPER and TEXACO do not fit.
+        return text.casefold().endswith(tuple(value.casefold() for value in node.values))
     return any(plain_letters(value) in plain_letters(text) for value in node.values)
 
 
 @lru_cache(maxsize=1024)
 def _folded(values: tuple[str, ...]) -> frozenset[str]:
-    return frozenset(map(fold, values))
+    return frozenset(map(same_name, values))
 
 
 def squeezed(text: str) -> str:
@@ -238,8 +259,13 @@ def day_sql(node: NotEnded, column: str, part: str, size: str) -> str:
 
 
 def matching(column: str, pattern: str | Iterable[str]) -> Node:
-    """Exact values, or part of the text when a value starts or ends with ``*``."""
-    values = [pattern] if isinstance(pattern, str) else list(pattern)
+    """Exact values, or part of the text when a value starts or ends with ``*``.
+
+    ``* CO$`` fits a text that ends with a blank and CO.
+    """
+    given = [pattern] if isinstance(pattern, str) else list(pattern)
+    ends = tuple(value[1:-1] for value in given if value.startswith("*") and value.endswith("$"))
+    values = [v for v in given if not (v.startswith("*") and v.endswith("$"))]
     exact = [value for value in values if not (value.startswith("*") or value.endswith("*"))]
     nodes: list[Node] = [
         Filter(
@@ -250,6 +276,8 @@ def matching(column: str, pattern: str | Iterable[str]) -> Node:
         for value in values
         if value not in exact
     ]
+    if ends:
+        nodes.append(Text(column, ends, "ends"))
     if exact:
         nodes.insert(0, _one_of(column, exact))
     return nodes[0] if len(nodes) == 1 else AnyOf(tuple(nodes))
@@ -364,6 +392,10 @@ def table_parts(entry: Directory, asked: Question) -> dict[str, Node]:
         return {"key": AllOf((*same, *([newest] if newest else ())))}
     current: list[Node] = [*entry.active, *([newest] if newest else ())]
     current += [matching(name, words) for name, words in entry.active_words.items()]
+    for name, words in entry.not_words.items():
+        # A blank cell is not one of these words, and a database needs to hear that.
+        blank = Filter(column=name, op="is_null")
+        current.append(AnyOf((blank, Not(matching(name, words)))))
     if until := entry.active_until:
         current.append(NotEnded(until.source[0], until.date, asked.today))
     if start := entry.active_from:
@@ -598,16 +630,16 @@ class SqlReader(Reader):
     shape = ((int,), (int, type(None)), (str, type(None)))
 
     @abstractmethod
-    async def _rows(self, entry: Directory, where: str, offset: int, want: int) -> HttpResult: ...
+    async def _rows(
+        self, entry: Directory, where: str, offset: int, want: int
+    ) -> tuple[list[Row], str]:
+        """Rows from this position on, and the address they came from."""
 
     @abstractmethod
     async def _line(self, entry: Directory, pick: str, where: str) -> Row: ...
 
     @abstractmethod
-    def _held(self, result: HttpResult, entry: Directory) -> list[Row]: ...
-
-    @abstractmethod
-    def _sql(self, node: Node) -> str: ...
+    def _sql(self, entry: Directory, node: Node) -> str: ...
 
     @abstractmethod
     def _counts(self, entry: Directory, people: str | None) -> str:
@@ -627,11 +659,10 @@ class SqlReader(Reader):
         asked = replace(asked, newest=newest)
         parts = table_parts(entry, asked)
         companies = parts.pop("companies", None)
-        base = " AND ".join(self._sql(node) for node in parts.values())
-        people = self._sql(companies) if companies else None
+        base = " AND ".join(self._sql(entry, node) for node in parts.values())
+        people = self._sql(entry, companies) if companies else None
         where = " AND ".join(text for text in (base, people) if text)
-        result = await self._rows(entry, where, offset, want)
-        rows = self._held(result, entry)
+        rows, url = await self._rows(entry, where, offset, want)
         total = left_out = None
         if token is None and not asked.key:
             line = await self._count(entry, self._counts(entry, people), base)
@@ -652,7 +683,7 @@ class SqlReader(Reader):
         return Batch(
             rows=[([offset + n, size, newest], row) for n, row in enumerate(rows)],
             next=[end, size, newest] if rows and left else None,
-            url=result.url,
+            url=url,
             total=total,
             people=left_out,
             newest=newest,
@@ -668,7 +699,7 @@ class SqlReader(Reader):
 
     async def _newest(self, entry: Directory, asked: Question) -> str | None:
         current = table_parts(entry, Question(today=asked.today)).get("active")
-        where = self._sql(current) if current else ""
+        where = self._sql(entry, current) if current else ""
         pick = f"max({self._name(str(entry.newest))}) AS newest"
         return plain_text((await self._line(entry, pick, where)).get("newest"))
 
@@ -686,13 +717,15 @@ class SqlReader(Reader):
         return batch
 
     async def _some(self, entry: Directory, node: Node) -> Batch:
-        result = await self._rows(entry, self._sql(node), 0, 50)
-        rows = [(cast(Token, [0, None, None]), row) for row in self._held(result, entry)]
-        return Batch(rows=rows, next=None, url=result.url)
+        held, url = await self._rows(entry, self._sql(entry, node), 0, 50)
+        rows = [(cast(Token, [0, None, None]), row) for row in held]
+        return Batch(rows=rows, next=None, url=url)
 
 
 class Socrata(SqlReader):
-    async def _rows(self, entry: Directory, where: str, offset: int, want: int) -> HttpResult:
+    async def _rows(
+        self, entry: Directory, where: str, offset: int, want: int
+    ) -> tuple[list[Row], str]:
         columns = dict.fromkeys(source.split(".")[0] for source in entry.sources)
         params: dict[str, str | int] = {
             "$select": soql_select(columns),
@@ -705,7 +738,8 @@ class Socrata(SqlReader):
             params["$offset"] = offset
         if where:
             params["$where"] = where
-        return await self._query(entry, params)
+        result = await self._query(entry, params)
+        return _objects(result.json(), entry), result.url
 
     async def _line(self, entry: Directory, pick: str, where: str) -> Row:
         params: dict[str, str | int] = {"$select": pick}
@@ -713,9 +747,6 @@ class Socrata(SqlReader):
             params["$where"] = where
         rows = _objects((await self._query(entry, params)).json(), entry)
         return rows[0] if rows else {}
-
-    def _held(self, result: HttpResult, entry: Directory) -> list[Row]:
-        return _objects(result.json(), entry)
 
     def _name(self, column: str) -> str:
         return _soql_column(column)
@@ -728,7 +759,7 @@ class Socrata(SqlReader):
         held = f",count(distinct case({people},{key})) as companies" if people else ""
         return f"count(distinct {key}) as total{held}"
 
-    def _sql(self, node: Node) -> str:
+    def _sql(self, entry: Directory, node: Node) -> str:
         return compiled(node, _soql_leaf, (" AND ", " OR "))
 
     async def _query(self, entry: Directory, params: dict[str, str | int]) -> HttpResult:
@@ -777,6 +808,9 @@ def _soql_leaf(node: Leaf) -> str:
     if isinstance(node, Text):
         if node.how == "same":
             return compiled(_one_of(node.column, node.values), _soql_leaf, (" AND ", " OR "))
+        if node.how == "ends":
+            likes = (f"upper({column}) like {_soql_literal('%' + t)}" for t in _shouted(node))
+            return "(" + " OR ".join(likes) + ")"
         function = "starts_with" if node.how == "starts" else "contains"
         # A ZIP code can be a number, and a number has no capitals.
         found = [
@@ -806,12 +840,15 @@ class Ckan(SqlReader):
             return await super().read(entry, asked, token, want)
         return await self._search(entry, table_parts(entry, asked), _start(token), max(want, 100))
 
-    async def _rows(self, entry: Directory, where: str, offset: int, want: int) -> HttpResult:
+    async def _rows(
+        self, entry: Directory, where: str, offset: int, want: int
+    ) -> tuple[list[Row], str]:
         fields = ",".join(_pg_identifier(name) for name in entry.sources)
         order = ",".join(_pg_identifier(column.source[0]) for column in entry.key_column)
-        return await self._run(
+        result = await self._run(
             entry, f"SELECT {fields}", where, f" ORDER BY {order} LIMIT {want} OFFSET {offset}"
         )
+        return self._held(result, entry), result.url
 
     async def _line(self, entry: Directory, pick: str, where: str) -> Row:
         rows = self._held(await self._run(entry, f"SELECT {pick}", where, ""), entry)
@@ -840,7 +877,7 @@ class Ckan(SqlReader):
         held = f", {firm} AS companies" if people else ""
         return f"count(DISTINCT {key}) AS total{held}"
 
-    def _sql(self, node: Node) -> str:
+    def _sql(self, entry: Directory, node: Node) -> str:
         return compiled(node, _ckan_leaf, (" AND ", " OR "))
 
     async def _search(
@@ -909,6 +946,9 @@ def _ckan_text(node: Text, column: str) -> str:
         # concat turns a number into text. CKAN does not allow CAST.
         found = [f"concat({column}) ILIKE {_like(value, '', '%')}" for value in node.values]
         return "(" + " OR ".join(found) + ")"
+    if node.how == "ends":
+        found = [f"rtrim({column}) ILIKE {_like(value, '%', '')}" for value in node.values]
+        return "(" + " OR ".join(found) + ")"
     old, new = map(_pg_literal, LETTERS)
     text = f"btrim(translate(lower({column}), {old}, {new}))"
     values = list(dict.fromkeys(plain_letters(value) for value in node.values))
@@ -926,7 +966,7 @@ def _flat(node: Node) -> list[Filter] | None:
     if isinstance(node, Filter):
         return [node]
     if isinstance(node, Text):
-        found = _as_filters(node)
+        found = _as_filters(node) if node.how != "ends" else []
         return found if len(found) == 1 else None
     if isinstance(node, AnyOf):
         return _flat(node.parts[0]) if len(node.parts) == 1 else None
@@ -996,6 +1036,180 @@ class Opendatasoft(Reader):
         if not node.begins:
             return found
         return f"({odsql_where([Filter(column=node.column, op='is_null')])} or {found})"
+
+
+_NUMBERS = frozenset(
+    f"esriFieldType{name}"
+    for name in ("OID", "SmallInteger", "Integer", "BigInteger", "Single", "Double")
+)
+_LONG_ADDRESS = 1500
+
+
+class ArcGis(SqlReader):
+    """One layer of an ArcGIS feature or map service, as the map portals of states have them."""
+
+    def __init__(self, settings: Settings, http: HttpGateway) -> None:
+        super().__init__(settings, http)
+        self._layers = Memory(900.0)
+        self._types: dict[str, dict[str, str]] = {}
+
+    async def read(
+        self, entry: Directory, asked: Question, token: Token | None, want: int
+    ) -> Batch:
+        most = await self._layer(entry)
+        return await super().read(entry, asked, token, min(want, most))
+
+    async def _layer(self, entry: Directory) -> int:
+        """Learn the types of the columns, and how many rows the service gives at once."""
+
+        async def load() -> tuple[dict[str, str], int]:
+            layer = await self._ask(entry, f"{entry.base}/{entry.dataset}", {})
+            listed = layer.get("fields")
+            types = {
+                str(item["name"]): str(item.get("type"))
+                for item in (listed if isinstance(listed, list) else [])
+                if isinstance(item, dict) and item.get("name")
+            }
+            if not types:
+                raise UpstreamError(f"{entry.name} sent no list of its columns")
+            if lost := [name for name in entry.sources if name not in types]:
+                raise UpstreamError(
+                    f"{entry.name} no longer has the column {lost[0]!r}. The layout changed."
+                )
+            most = layer.get("maxRecordCount")
+            return types, most if isinstance(most, int) and most > 0 else 1000
+
+        self._types[entry.id], most = await self._layers.remember(entry.id, load)
+        return most
+
+    async def _ask(self, entry: Directory, url: str, params: Mapping[str, str | int]) -> Row:
+        params = {**params, "f": "json"}
+        if len(str(params.get("where", ""))) > _LONG_ADDRESS:
+            form = {name: str(value) for name, value in params.items()}
+            result = await self._http.post_form(url, form=form, allowed_hosts=(entry.host,))
+            succeed(result, entry)
+        else:
+            result = await self._get(entry, url, params)
+        reply = result.json()
+        if not isinstance(reply, dict) or "error" in reply:
+            # These services answer a mistake with status 200.
+            held = reply.get("error") if isinstance(reply, dict) else None
+            said = plain_text(held.get("message")) if isinstance(held, dict) else None
+            raise UpstreamError(f"{entry.name} refused the question{f': {said}' if said else ''}")
+        return reply
+
+    async def _rows(
+        self, entry: Directory, where: str, offset: int, want: int
+    ) -> tuple[list[Row], str]:
+        params: dict[str, str | int] = {
+            "where": where or "1=1",
+            "outFields": ",".join(entry.sources),
+            "returnGeometry": "false",
+            "orderByFields": ",".join(column.source[0] for column in entry.key_column),
+            "resultOffset": offset,
+            "resultRecordCount": want,
+        }
+        reply = await self._ask(entry, self._url(entry), params)
+        features = _objects(reply.get("features"), entry)
+        rows = [self._dated(entry, _attributes(item, entry)) for item in features]
+        return rows, str(httpx.URL(self._url(entry)).copy_merge_params({**params, "f": "html"}))
+
+    def _dated(self, entry: Directory, row: Row) -> Row:
+        """Days come as milliseconds since 1970."""
+        types = self._types[entry.id]
+        return {
+            name: datetime.fromtimestamp(value / 1000, UTC).date().isoformat()
+            if types.get(name) == "esriFieldTypeDate" and isinstance(value, (int, float))
+            else value
+            for name, value in row.items()
+        }
+
+    def _url(self, entry: Directory) -> str:
+        return f"{entry.base}/{entry.dataset}/query"
+
+    async def _line(self, entry: Directory, pick: str, where: str) -> Row:
+        async def count(condition: str) -> JsonValue:
+            asked = {"where": condition or "1=1", "returnCountOnly": "true"}
+            return (await self._ask(entry, self._url(entry), asked)).get("count")
+
+        total = await count(where)
+        if not pick:
+            return {"total": total}
+        return {
+            "total": total,
+            "companies": await count(" AND ".join(text for text in (where, pick) if text)),
+        }
+
+    def _counts(self, entry: Directory, people: str | None) -> str:
+        return people or ""
+
+    def row_url(self, entry: Directory, key: Sequence[str]) -> str:
+        types = self._types.get(entry.id, {})
+        where = " AND ".join(
+            f"{column.source[0]} = {_arc_value(types.get(column.source[0], ''), value)}"
+            for column, value in zip(entry.key_column, key, strict=True)
+        )
+        return f"{self._url(entry)}?where={quote(where, safe='')}&outFields=*&f=html"
+
+    def _name(self, column: str) -> str:
+        return column
+
+    def _sql(self, entry: Directory, node: Node) -> str:
+        types = self._types.get(entry.id, {})
+        return compiled(node, lambda leaf: _arc_leaf(leaf, types), (" AND ", " OR "))
+
+
+def _attributes(item: Row, entry: Directory) -> Row:
+    held = item.get("attributes")
+    if not isinstance(held, dict):
+        raise UpstreamError(f"{entry.name} sent an answer without rows, so it could not be read")
+    return held
+
+
+def _arc_value(kind: str, value: Any) -> str:
+    if kind in _NUMBERS and re.fullmatch(r"-?\d+(\.\d+)?", str(value)):
+        return str(value)
+    if kind == "esriFieldTypeDate":
+        return f"DATE {_pg_literal(str(value))}"
+    return _pg_literal(str(value))
+
+
+def _arc_leaf(node: Leaf, types: Mapping[str, str]) -> str:
+    column = node.column
+    kind = types.get(column, "")
+    if not re.fullmatch(r"\w+(\.\w+)*", column):
+        raise InvalidOptions(f"{column!r} is not a column of an ArcGIS layer")
+    if isinstance(node, Differs):
+        return (
+            f"({column} IS NULL OR {node.other} IS NULL OR UPPER({column}) <> UPPER({node.other}))"
+        )
+    if isinstance(node, NotEnded):
+        if node.format:
+            raise InvalidOptions("arcgis needs a real date column for active_until")
+        found = f"{column} {'<=' if node.begins else '>='} " + _arc_value(kind, node.today)
+        return f"({column} IS NULL OR {found})" if node.begins else found
+    if isinstance(node, Text):
+        texts, how = _shouted(node), node.how
+    elif node.op in ("contains", "starts_with"):
+        texts, how = [str(node.value).upper()], "holds" if node.op == "contains" else "starts"
+    elif node.op in ("is_null", "not_null"):
+        return f"{column} IS {'NOT ' if node.op == 'not_null' else ''}NULL"
+    else:
+        given = node.value if isinstance(node.value, list) else [node.value]
+        if kind in _NUMBERS and any(not re.fullmatch(r"-?\d+(\.\d+)?", str(v)) for v in given):
+            return "1=0"
+        values = ", ".join(_arc_value(kind, value) for value in given)
+        sign = {"eq": "=", "ne": "<>", "gt": ">", "gte": ">=", "lt": "<", "lte": "<="}
+        return (
+            f"{column} IN ({values})" if node.op == "in" else f"{column} {sign[node.op]} {values}"
+        )
+    text = f"CAST({column} AS VARCHAR(30))" if kind in _NUMBERS else f"UPPER({column})"
+    if how == "same":
+        return f"{text} IN ({', '.join(map(_pg_literal, texts))})"
+    head, tail = "" if how == "starts" else "%", "" if how == "ends" else "%"
+    # One sign of any kind stands for a percent sign or a bar, because services differ on escapes.
+    likes = (_pg_literal(head + re.sub(r"[%_]", "_", value) + tail) for value in texts)
+    return "(" + " OR ".join(f"{text} LIKE {like}" for like in likes) + ")"
 
 
 _LUCENE = re.compile(r'([+\-!(){}\[\]^"~*?:\\/&|<>=\s])')
@@ -1137,31 +1351,63 @@ class Dkan(Reader):
 
 
 class TableFile(Reader):
-    """One CSV or Excel file, also inside a ZIP. Only the rows that fit are kept."""
+    """CSV, Excel and PDF tables, also a CSV file in a ZIP. Only the rows that fit are kept."""
 
     def __init__(self, settings: Settings, http: HttpGateway) -> None:
         super().__init__(settings, http)
         self._memory = Memory(900.0)
         self._files = Memory(900.0)
+        self._read_from: dict[str, str] = {}
+
+    async def _addresses(self, entry: Directory) -> tuple[str, ...]:
+        """The files to read. A page can name them when every edition has a new address."""
+        if entry.newest_file is None:
+            return (entry.base, *entry.more_files)
+        page = await self._get(entry, entry.base)
+        wanted = re.compile(entry.newest_file.link)
+        dated: list[tuple[date, str]] = []
+        for link in _soup(page).select("a[href]"):
+            url = urljoin(page.url, str(link["href"]).strip())
+            if not (found := wanted.search(url)):
+                continue
+            layout = entry.newest_file.date
+            if layout is None:
+                dated.append((date.min, url))
+            elif day := read_day(unquote(found[1]), layout):
+                dated.append((day, url))
+        if not dated:
+            raise UpstreamError(
+                f"The page of {entry.name} links to no file like the ones it had before. The "
+                "layout changed, or this is a block page."
+            )
+        # Of links without a date the first one counts.
+        url = max(dated, key=lambda held: held[0])[1].partition("#")[0]
+        if urlsplit(url).scheme != "https" or urlsplit(url).hostname not in _hosts(entry):
+            raise UpstreamError(
+                f"{entry.name} moved its file to {urlsplit(url).hostname}, which is not known yet"
+            )
+        return (url,)
 
     async def read(
         self, entry: Directory, asked: Question, token: Token | None, want: int
     ) -> Batch:
-        async def fetch() -> list[bytes]:
-            held = []
-            for n, url in enumerate((entry.base, *entry.more_files)):
-                if n:
+        async def fetch() -> list[_File]:
+            held: list[_File] = []
+            for n, url in enumerate(await self._addresses(entry)):
+                if n or entry.newest_file:
                     await asyncio.sleep(PAGE_SECONDS)
                 file = await read_file(
                     self._http,
                     self._settings,
                     provider=entry.name,
                     url=url,
-                    allowed_hosts=(entry.host, *([entry.file_host] if entry.file_host else ())),
+                    allowed_hosts=_hosts(entry),
                     max_bytes=entry.max_megabytes * 1_000_000,
                     whole=True,
                 )
-                held.append(file.content)
+                held += await asyncio.to_thread(_as_tables, file.content, entry)
+                if n == 0:
+                    self._read_from[entry.id] = file.source_url
             return held
 
         async def load() -> tuple[list[Row], int, int | None, str]:
@@ -1169,7 +1415,7 @@ class TableFile(Reader):
             files = await self._files.remember(entry.id, fetch)
             _keep_newest(self._files, _MOST_FILES_KEPT)
             found = await asyncio.to_thread(_fitting_lines, files, entry, asked)
-            return *found, entry.base
+            return *found, self._read_from.get(entry.id, entry.base)
 
         rows, total, people, url = await self._memory.remember(f"{entry.id} {asked!r}", load)
         _keep_newest(self._memory, _MOST_QUESTIONS_KEPT)
@@ -1184,17 +1430,42 @@ class TableFile(Reader):
         )
 
 
+def _hosts(entry: Directory) -> tuple[str, ...]:
+    return (entry.host, *([entry.file_host] if entry.file_host else ()))
+
+
 def _keep_newest(memory: Memory, most: int) -> None:
     while len(memory._kept) > most:
         memory._kept.pop(next(iter(memory._kept)))
 
 
-def _lines(content: bytes, entry: Directory) -> Iterator[list[str]]:
-    """The rows of a CSV or Excel file, header first."""
+@dataclass(frozen=True)
+class _File:
+    """The text of one table. Excel and PDF files are turned into it once, when they arrive."""
+
+    content: bytes
+    delimiter: str = ","
+    encoding: str = "utf-8"
+
+    def lines(self) -> Iterator[list[str]]:
+        text = io.TextIOWrapper(
+            io.BytesIO(self.content), self.encoding, errors="replace", newline=""
+        )
+        yield from csv.reader(text, delimiter=self.delimiter)
+
+
+def _as_tables(content: bytes, entry: Directory) -> list[_File]:
+    """The table of a file, or each sheet of it when the entry wants them all."""
+    if entry.pdf:
+        return [_File(_pdf_as_csv(content, entry))]
+    if content.startswith(_OLD_OFFICE):
+        try:
+            return [_File(_as_csv(rows)) for rows in _old_excel(content, entry.every_sheet)]
+        except (struct.error, IndexError, KeyError, ValueError, OverflowError) as exc:
+            raise UpstreamError(f"{entry.name} sent an Excel file that could not be read") from exc
     if not content.startswith(b"PK"):
-        text = io.TextIOWrapper(io.BytesIO(content), entry.encoding, errors="replace", newline="")
-        yield from csv.reader(text, delimiter=entry.delimiter)
-        return
+        _refuse_block_page(content, entry)
+        return [_File(content, entry.delimiter, entry.encoding)]
     try:
         with zipfile.ZipFile(io.BytesIO(content)) as archive:
             names = [info for info in archive.infolist() if not info.is_dir()]
@@ -1202,28 +1473,248 @@ def _lines(content: bytes, entry: Directory) -> Iterator[list[str]]:
                 raise UpstreamError(f"{entry.name} sent a file that is too large to unpack")
             if any(info.filename == "[Content_Types].xml" for info in names):
                 book = load_workbook(io.BytesIO(content), read_only=True, data_only=True)
-                for cells in book.worksheets[0].iter_rows(values_only=True):
-                    yield ["" if cell is None else str(cell) for cell in cells]
-                return
+                return [
+                    _File(
+                        _as_csv(
+                            ["" if cell is None else str(cell) for cell in row]
+                            for row in sheet.iter_rows(values_only=True)
+                        )
+                    )
+                    for sheet in book.worksheets[: None if entry.every_sheet else 1]
+                ]
             tables = [i for i in names if i.filename.lower().endswith((".csv", ".txt"))]
             if len(tables) != 1:
                 raise UpstreamError(f"{entry.name} sent a ZIP file with {len(tables)} tables")
-            with archive.open(tables[0]) as packed:
-                unpacked = io.TextIOWrapper(packed, entry.encoding, errors="replace", newline="")
-                yield from csv.reader(unpacked, delimiter=entry.delimiter)
+            return [_File(archive.read(tables[0]), entry.delimiter, entry.encoding)]
     except (zipfile.BadZipFile, zlib.error, NotImplementedError, KeyError, RuntimeError) as exc:
         raise UpstreamError(f"{entry.name} sent a file that could not be unpacked") from exc
 
 
-def _table_rows(content: bytes, entry: Directory) -> Iterator[Row]:
-    """The rows of one file, with the columns that the entry uses."""
-    not_the_file = UpstreamError(
+def _as_csv(rows: Iterable[Sequence[str]]) -> bytes:
+    text = io.StringIO()
+    csv.writer(text).writerows(rows)
+    return text.getvalue().encode()
+
+
+def _not_the_file(entry: Directory) -> UpstreamError:
+    return UpstreamError(
         f"{entry.name} sent something that is not its file, such as a block page. This is not "
         "evidence that no company fits."
     )
+
+
+def _refuse_block_page(content: bytes, entry: Directory) -> None:
     if content[:200].lstrip(b"\xef\xbb\xbf \t\r\n")[:1] in (b"", b"<", b"{", b"["):
-        raise not_the_file
-    lines = _lines(content, entry)
+        raise _not_the_file(entry)
+
+
+_OLD_OFFICE = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
+_NO_SECTOR = 0xFFFFFFFA
+
+
+def _old_excel(content: bytes, every_sheet: bool = False) -> list[list[list[str]]]:
+    """The first visible sheet of an Excel file from before 2007, or all of them."""
+    records = list(_excel_records(_workbook_stream(content)))
+    texts: list[str] = []
+    sheets: list[int] = []
+    styles: list[int] = []
+    layouts: dict[int, str] = {}
+    since_1904 = False
+    version = struct.unpack_from("<H", records[0][2])[0]
+    if records[0][1] != 0x0809 or version not in (0x0500, 0x0600):
+        raise ValueError("The file is older than Excel 5")
+
+    def one_text(body: bytes, at: int) -> str:
+        if version == 0x0600:
+            return _ExcelText([body], at).read()
+        size = struct.unpack_from("<H", body, at)[0]
+        return body[at + 2 : at + 2 + size].decode("cp1252", "replace")
+
+    for number, (_, kind, body) in enumerate(records):
+        if kind == 0x002F:
+            raise ValueError("The file needs a password")
+        if kind == 0x0085 and body[4] == 0 and body[5] == 0:
+            sheets.append(struct.unpack_from("<I", body)[0])
+        elif kind == 0x0022:
+            since_1904 = body[0] == 1
+        elif kind == 0x00E0:
+            styles.append(struct.unpack_from("<H", body, 2)[0])
+        elif kind == 0x041E:
+            code = struct.unpack_from("<H", body)[0]
+            layouts[code] = (
+                one_text(body, 2) if version == 0x0600 else body[3:].decode("cp1252", "replace")
+            )
+        elif kind == 0x00FC:
+            pieces = [body]
+            for _, following, more in records[number + 1 :]:
+                if following != 0x003C:
+                    break
+                pieces.append(more)
+            held = _ExcelText(pieces, 8)
+            texts = [held.read() for _ in range(struct.unpack_from("<I", body, 4)[0])]
+        elif kind == 0x000A:
+            break
+    dated = [_is_day(code, layouts.get(code, "")) for code in styles]
+
+    def shown(value: float, style: int) -> str:
+        if dated[style] and value > 0:
+            zero = datetime(1904, 1, 1) if since_1904 else datetime(1899, 12, 30)
+            return str(zero + timedelta(days=round(value * 86400) / 86400))
+        return str(int(value)) if value == int(value) else repr(value)
+
+    places = {at: n for n, (at, _, _) in enumerate(records)}
+    return [
+        _old_sheet(records[places[at] :], texts, shown, one_text)
+        for at in sheets[: None if every_sheet else 1]
+    ]
+
+
+def _old_sheet(
+    records: Sequence[tuple[int, int, bytes]],
+    texts: Sequence[str],
+    shown: Callable[[float, int], str],
+    one_text: Callable[[bytes, int], str],
+) -> list[list[str]]:
+    cells: dict[tuple[int, int], str] = {}
+    waiting: tuple[int, int] | None = None
+    depth = 0
+    for _, kind, body in records:
+        # A chart inside the sheet has a beginning and an end of its own.
+        depth += (kind == 0x0809) - (kind == 0x000A)
+        if depth == 0:
+            break
+        if kind == 0x0207 and waiting:
+            cells[waiting], waiting = one_text(body, 0), None
+        if depth > 1 or kind not in (0x00FD, 0x0204, 0x00D6, 0x0203, 0x027E, 0x00BD, 0x0006):
+            continue
+        row, column, style = struct.unpack_from("<HHH", body)
+        if kind == 0x00FD:
+            cells[row, column] = texts[struct.unpack_from("<I", body, 6)[0]]
+        elif kind in (0x0204, 0x00D6):
+            cells[row, column] = one_text(body, 6)
+        elif kind == 0x0203:
+            cells[row, column] = shown(struct.unpack_from("<d", body, 6)[0], style)
+        elif kind == 0x027E:
+            cells[row, column] = shown(_short_number(body, 6), style)
+        elif kind == 0x00BD:
+            for n, at in enumerate(range(4, len(body) - 2, 6)):
+                style = struct.unpack_from("<H", body, at)[0]
+                cells[row, column + n] = shown(_short_number(body, at + 2), style)
+        elif body[12:14] != b"\xff\xff":
+            cells[row, column] = shown(struct.unpack_from("<d", body, 6)[0], style)
+        elif body[6] == 0:
+            waiting = (row, column)
+    rows, columns = (max((place[n] for place in cells), default=-1) + 1 for n in (0, 1))
+    # Some programs end each text with a zero byte.
+    return [
+        [cells.get((row, column), "").rstrip("\0") for column in range(columns)]
+        for row in range(rows)
+    ]
+
+
+def _workbook_stream(content: bytes) -> bytes:
+    """The workbook inside an old Office file, which is a small file system of its own."""
+    size, small = (1 << power for power in struct.unpack_from("<HH", content, 30))
+    first, _, limit, small_first = struct.unpack_from("<IIII", content, 48)
+    more = struct.unpack_from("<I", content, 68)[0]
+
+    def sector(number: int) -> bytes:
+        return content[(number + 1) * size : (number + 2) * size]
+
+    def table(data: bytes) -> tuple[int, ...]:
+        return struct.unpack(f"<{len(data) // 4}I", data[: len(data) // 4 * 4])
+
+    parts = [*struct.unpack_from("<109I", content, 76)]
+    while more < _NO_SECTOR and len(parts) * size < len(content) + 109 * size:
+        held = table(sector(more))
+        parts, more = [*parts, *held[:-1]], held[-1]
+    links = [n for part in parts if part < _NO_SECTOR for n in table(sector(part))]
+
+    def chain(number: int, after: Sequence[int], piece: Callable[[int], bytes]) -> bytes:
+        found, seen = [], set()
+        while number < _NO_SECTOR:
+            if number in seen:
+                raise ValueError("The file runs in a circle")
+            seen.add(number)
+            found.append(piece(number))
+            number = after[number]
+        return b"".join(found)
+
+    folder = chain(first, links, sector)
+    files: dict[str, tuple[int, int]] = {}
+    root = _NO_SECTOR
+    for at in range(0, len(folder), 128):
+        length, kind = struct.unpack_from("<HB", folder, at + 64)
+        begin, total = struct.unpack_from("<II", folder, at + 116)
+        files[folder[at : at + max(0, length - 2)].decode("utf-16-le", "replace")] = begin, total
+        root = begin if kind == 5 else root
+    begin, total = files.get("Workbook") or files["Book"]
+    if total >= limit:
+        return chain(begin, links, sector)[:total]
+    held_small = chain(root, links, sector)
+    after = table(chain(small_first, links, sector))
+    return chain(begin, after, lambda n: held_small[n * small : (n + 1) * small])[:total]
+
+
+def _excel_records(stream: bytes) -> Iterator[tuple[int, int, bytes]]:
+    at = 0
+    while at + 4 <= len(stream):
+        kind, length = struct.unpack_from("<HH", stream, at)
+        yield at, kind, stream[at + 4 : at + 4 + length]
+        at += 4 + length
+
+
+def _short_number(body: bytes, at: int) -> float:
+    held = struct.unpack_from("<I", body, at)[0]
+    if held & 2:
+        value = float(struct.unpack_from("<i", body, at)[0] >> 2)
+    else:
+        value = struct.unpack("<d", struct.pack("<Q", (held & 0xFFFFFFFC) << 32))[0]
+    return value / 100 if held & 1 else value
+
+
+def _is_day(code: int, layout: str) -> bool:
+    plain = re.sub(r'"[^"]*"|\[[^\]]*\]|\\.', "", layout).lower()
+    return 14 <= code <= 22 or (bool(plain) and bool(re.search(r"[dy]", plain)))
+
+
+class _ExcelText:
+    """Texts that follow each other, also when a record ends in the middle of one."""
+
+    def __init__(self, pieces: list[bytes], at: int) -> None:
+        self._pieces, self._piece, self._at = pieces, 0, at
+
+    def _take(self, size: int) -> bytes:
+        found = b""
+        while len(found) < size:
+            held = self._pieces[self._piece]
+            part = held[self._at : self._at + size - len(found)]
+            found, self._at = found + part, self._at + len(part)
+            if len(found) < size:
+                self._piece, self._at = self._piece + 1, 0
+        return found
+
+    def read(self) -> str:
+        length, flags = struct.unpack("<HB", self._take(3))
+        styled = struct.unpack("<H", self._take(2))[0] if flags & 8 else 0
+        extra = struct.unpack("<I", self._take(4))[0] if flags & 4 else 0
+        text, wide = "", flags & 1
+        while length:
+            if self._at >= len(self._pieces[self._piece]):
+                self._piece, self._at = self._piece + 1, 0
+                # The rest of a text says again if its letters take one byte or two.
+                wide = self._take(1)[0] & 1
+            room = (len(self._pieces[self._piece]) - self._at) >> wide
+            count = min(length, room)
+            text += self._take(count << wide).decode("utf-16-le" if wide else "latin-1", "replace")
+            length -= count
+        self._take(4 * styled + extra)
+        return text
+
+
+def _table_rows(file: _File, entry: Directory) -> Iterator[Row]:
+    """The rows of one file, with the columns that the entry uses."""
+    lines = file.lines()
     header = list(entry.header)
     if not header:
         wanted = [name for name in entry.sources if name != ROWS_OF_COMPANY]
@@ -1256,11 +1747,11 @@ def _table_rows(content: bytes, entry: Directory) -> Iterator[Row]:
         raise UpstreamError(f"{entry.name} sent a file that could not be read") from exc
     if entry.header and widest <= last:
         # Without a line of names only the width of the lines tells a table from other text.
-        raise not_the_file
+        raise _not_the_file(entry)
 
 
 def _fitting_lines(
-    files: Sequence[bytes], entry: Directory, asked: Question
+    files: Sequence[_File], entry: Directory, asked: Question
 ) -> tuple[list[Row], int, int | None]:
     parts = table_parts(entry, asked)
     companies = parts.pop("companies", None)
@@ -1269,7 +1760,7 @@ def _fitting_lines(
     # With several rows for one company, every key and the place of its first row.
     at: dict[tuple[str, ...], int] = {}
     persons: set[tuple[str, ...]] = set()
-    every = (row for content in files for row in _table_rows(content, entry))
+    every = (row for file in files for row in _table_rows(file, entry))
     fitting: Iterable[Row] = (r for r in every if all(holds(node, r) for node in parts.values()))
     current = table_parts(entry, Question(today=asked.today)).get("active")
     if asked.key and entry.repeats and current:
@@ -1305,6 +1796,683 @@ def _join_rows(first: Row, other: Row) -> None:
             known = held if isinstance(held, list) else [held] if held else []
             if value not in known:
                 first[name] = [*known, value] if known else value
+
+
+# ------------------------------------------------------------------------------- PDF tables
+
+_MOST_PDF_PAGES = 2000
+_HEADER_LINES = 8
+_PAGE_NUMBER = re.compile(r"(?i)(page:? ?)\d+( ?(of|/) ?\d+)?|\d+ ?(of|/) ?\d+")
+
+
+@dataclass(frozen=True)
+class _Run:
+    """Letters that a PDF draws side by side, with the place of each word in them."""
+
+    y: float
+    size: float
+    words: tuple[tuple[float, float, str], ...]
+
+    @property
+    def x0(self) -> float:
+        return self.words[0][0]
+
+    @property
+    def x1(self) -> float:
+        return self.words[-1][1]
+
+
+@dataclass
+class _Line:
+    """Everything on one height of a page, by column once the columns are known."""
+
+    y: float
+    size: float
+    runs: list[_Run]
+    cells: dict[int, str] = field(default_factory=dict)
+
+    @property
+    def text(self) -> str:
+        return " ".join(w[2] for run in self.runs for w in run.words)
+
+
+@dataclass
+class _Sheet:
+    """One page: its lines from top to bottom, and the lines and boxes that are drawn on it."""
+
+    lines: list[_Line]
+    # Height, left end and right end of each level line. Place, low end and high end of the others.
+    rules: list[tuple[float, float, float]]
+    uprights: list[tuple[float, float, float]]
+    # The lines of each printed header, and the left and right end of every name in it.
+    headers: list[tuple[int, int]] = field(default_factory=list)
+    names: list[tuple[float, float]] = field(default_factory=list)
+    edges: list[float] = field(default_factory=list)
+
+
+class _Drawing:
+    """The letters and lines of one PDF page, placed as a reader sees them."""
+
+    def __init__(self, page: Any) -> None:
+        self.runs: list[_Run] = []
+        self.rules: list[tuple[float, float, float]] = []
+        self.uprights: list[tuple[float, float, float]] = []
+        self._letters: list[tuple[float, float, str]] = []
+        self._at: tuple[float, float] | None = None
+        self._fresh = False
+        self._size = 1.0
+        box, turn = page.mediabox, int(page.rotation or 0) % 360
+        start = {
+            90: (0, -1, 1, 0, 0, float(box.right)),
+            180: (-1, 0, 0, -1, float(box.right), float(box.top)),
+            270: (0, 1, -1, 0, float(box.top), 0),
+        }.get(turn, (1, 0, 0, 1, 0, 0))
+        contents = page.get("/Contents")
+        if contents is not None:
+            fonts = page._layout_mode_fonts()
+            self._draw(contents.get_object(), page.pdf, fonts, page.get("/Resources"), start, 0)
+        self._end_run()
+
+    def _draw(
+        self, stream: Any, pdf: Any, fonts: dict[str, Any], held: Any, start: Any, depth: int
+    ) -> None:
+        now: dict[str, Any] = {"m": start, "Tc": 0.0, "Tw": 0.0, "Tz": 100.0, "Ts": 0.0, "TL": 0.0}
+        now |= {"font": None, "size": 0.0}
+        kept: list[dict[str, Any]] = []
+        text = line = _times((1, 0, 0, 1, 0, 0), (1, 0, 0, 1, 0, 0))
+        pen: tuple[float, float] | None = None
+        for given, op in ContentStream(stream, pdf, "bytes").operations:
+            if op == b"q":
+                kept.append(dict(now))
+            elif op == b"Q":
+                now = kept.pop() if kept else now
+            elif op == b"cm" and len(given) == 6:
+                now["m"] = _times(given, now["m"])
+            elif op in (b"Tc", b"Tw", b"Tz", b"Ts", b"TL") and given:
+                now[op.decode()] = float(given[0])
+            elif op == b"Tf" and len(given) == 2:
+                now["font"], now["size"] = fonts.get(given[0]), float(given[1])
+            elif op == b"BT":
+                self._fresh = True
+                text = line = (1, 0, 0, 1, 0, 0)
+            elif op == b"Tm" and len(given) == 6:
+                text = line = tuple(map(float, given))
+            elif op in (b"Td", b"TD", b"T*", b"'", b'"'):
+                if op == b'"' and len(given) == 3:
+                    now["Tw"], now["Tc"] = float(given[0]), float(given[1])
+                if op == b"TD":
+                    now["TL"] = -float(given[1])
+                step = given if op in (b"Td", b"TD") else (0, -now["TL"])
+                text = line = _times((1, 0, 0, 1, *step), line)
+                if op in (b"'", b'"') and given:
+                    text = self._show([given[-1]], now, text)
+            elif op in (b"Tj", b"TJ") and given:
+                text = self._show(given[0] if op == b"TJ" else given, now, text)
+            elif op == b"re" and len(given) == 4:
+                x, y, width, height = map(float, given)
+                for at in (y, y + height):
+                    self._rule(_point(now["m"], x, at), _point(now["m"], x + width, at))
+                for at in (x, x + width):
+                    self._rule(_point(now["m"], at, y), _point(now["m"], at, y + height))
+            elif op == b"m" and len(given) == 2:
+                pen = _point(now["m"], *map(float, given))
+            elif op == b"l" and len(given) == 2 and pen:
+                end = _point(now["m"], *map(float, given))
+                self._rule(pen, end)
+                pen = end
+            elif op == b"Do" and given and depth < 5:
+                self._form(given[0], pdf, fonts, held, now["m"], depth)
+
+    def _form(
+        self, name: Any, pdf: Any, fonts: dict[str, Any], held: Any, start: Any, depth: int
+    ) -> None:
+        """A piece of the page that is kept on its own."""
+        forms = held.get_object().get("/XObject") if held is not None else None
+        form = forms.get_object().get(name) if forms is not None else None
+        form = form.get_object() if form is not None else None
+        if form is None or form.get("/Subtype") != "/Form":
+            return
+        inner = form.get("/Resources")
+        listed = inner.get_object().get("/Font") if inner is not None else None
+        own = {
+            key: Font.from_font_resource(font.get_object())
+            for key, font in (listed.get_object().items() if listed is not None else ())
+        }
+        start = _times(form.get("/Matrix", (1, 0, 0, 1, 0, 0)), start)
+        self._draw(form, pdf, fonts | own, inner if inner is not None else held, start, depth + 1)
+
+    def _rule(self, one: tuple[float, float], other: tuple[float, float]) -> None:
+        if abs(one[1] - other[1]) < 1 and abs(one[0] - other[0]) > 10:
+            left, right = sorted((one[0], other[0]))
+            self.rules.append((one[1], left, right))
+        elif abs(one[0] - other[0]) < 1 and abs(one[1] - other[1]) > 3:
+            low, high = sorted((one[1], other[1]))
+            self.uprights.append((one[0], low, high))
+
+    def _show(self, pieces: Any, now: dict[str, Any], text: Any) -> Any:
+        font, size, wide = now["font"], now["size"], now["Tz"] / 100
+        for piece in pieces:
+            if not isinstance(piece, (str, bytes)):
+                text = _times((1, 0, 0, 1, -float(piece) / 1000 * size * wide, 0), text)
+                continue
+            if font is None or not font.interpretable:
+                raise ValueError("a font without letters")
+            for letter, width, blank in _letters(piece, font):
+                step = (width / 1000 * size + now["Tc"] + (now["Tw"] if blank else 0)) * wide
+                place = _times(text, now["m"])
+                across, up = place[0] * size, place[1] * size
+                tall = (place[2] ** 2 + place[3] ** 2) ** 0.5 * abs(size)
+                text = _times((1, 0, 0, 1, step, 0), text)
+                # Text that runs up the side of a page is not part of a table.
+                if across > 0 and abs(up) < abs(across) / 10 and tall > 0:
+                    x, y = _point(_times((1, 0, 0, 1, 0, now["Ts"]), place), 0, 0)
+                    self._add(letter, x, x + step * place[0], y, tall)
+        return text
+
+    def _add(self, letter: str, x0: float, x1: float, y: float, size: float) -> None:
+        end = self._at
+        beside = end and abs(end[1] - y) < size / 4 and -size / 2 < x0 - end[0] < size * 0.8
+        if self._fresh and end and abs(x0 - end[0]) > size / 20:
+            # Cells are often drawn one by one, and a long text can end right at the next cell.
+            beside = False
+        self._fresh = False
+        if not beside:
+            self._end_run()
+        elif end and x0 - end[0] > size * 0.18:
+            self._letters.append((end[0], x0, " "))
+        self._size = size
+        self._letters.append((x0, x1, letter))
+        self._at = (x1, y)
+
+    def _end_run(self) -> None:
+        pieces: list[list[tuple[float, float, str]]] = []
+        fresh = True
+        for x0, x1, letter in self._letters:
+            if not letter.strip():
+                fresh = True
+            elif not pieces or (fresh and x0 - pieces[-1][-1][1] > self._size * 0.8):
+                # Some tables fill a cell with blanks up to the next one.
+                pieces.append([(x0, x1, letter)])
+                fresh = False
+            elif fresh:
+                pieces[-1].append((x0, x1, letter))
+                fresh = False
+            else:
+                begin, _, held = pieces[-1][-1]
+                pieces[-1][-1] = (begin, x1, held + letter)
+        if self._at:
+            self.runs += [_Run(self._at[1], self._size, tuple(words)) for words in pieces]
+        self._letters, self._at = [], None
+
+
+def _times(one: Any, other: Any) -> tuple[float, ...]:
+    a, b, c, d, e, f = map(float, one)
+    g, h, i, j, k, m = other
+    across = (a * g + b * i, a * h + b * j, c * g + d * i, c * h + d * j)
+    return *across, e * g + f * i + k, e * h + f * j + m
+
+
+def _point(matrix: Any, x: float, y: float) -> tuple[float, float]:
+    a, b, c, d, e, f = matrix
+    return a * x + c * y + e, b * x + d * y + f
+
+
+def _letters(piece: str | bytes, font: Any) -> Iterator[tuple[str, float, bool]]:
+    """Each letter of a text in a PDF, its width, and whether word spacing applies to it."""
+    codes: Iterable[tuple[str, str]]
+    if isinstance(piece, str):
+        codes = ((sign, sign) for sign in piece)
+    elif isinstance(font.encoding, str):
+        codes = ((sign, sign) for sign in piece.decode(font.encoding, "replace"))
+    else:
+        codes = ((chr(code), font.encoding.get(code, chr(code))) for code in piece)
+    simple = not isinstance(font.encoding, str)
+    for raw, sign in codes:
+        width = font.space_width if raw == font.space_char else font.get_text_width(raw)
+        letter = str(font.character_map.get(sign, sign))
+        yield letter, float(width), simple and raw == " "
+
+
+def _sheet(page: Any) -> _Sheet:
+    drawing = _Drawing(page)
+    lines: list[_Line] = []
+    for run in sorted(drawing.runs, key=lambda run: -run.y):
+        if lines and lines[-1].y - run.y < min(run.size, lines[-1].size) * 0.3:
+            lines[-1].runs.append(run)
+        else:
+            lines.append(_Line(run.y, run.size, [run]))
+    for line in lines:
+        line.runs.sort(key=lambda run: run.x0)
+    return _Sheet(lines, drawing.rules, drawing.uprights)
+
+
+def _bare(text: str) -> str:
+    return re.sub(r"\s", "", text).casefold()
+
+
+def _find_headers(sheet: _Sheet, names: Sequence[str]) -> None:
+    """Every place where the page prints the names of the columns, over one line or several."""
+    whole = sorted("".join(names))
+    first = 0
+    while first < len(sheet.lines):
+        letters: list[str] = []
+        for last in range(first, min(first + _HEADER_LINES, len(sheet.lines))):
+            letters += _bare(sheet.lines[last].text)
+            if len(letters) >= len(whole):
+                break
+        found = _header_names(sheet.lines[first : last + 1], names) if letters else None
+        if found and sorted(letters) == whole:
+            sheet.names = sheet.names or found
+            sheet.headers.append((first, last))
+            first = last
+        first += 1
+
+
+def _header_names(lines: Sequence[_Line], names: Sequence[str]) -> list[tuple[float, float]] | None:
+    """Where each name stands, when these lines are the header and nothing else."""
+    words = sorted(
+        (word[0], word[1], -line.y, word[2])
+        for line in lines
+        for run in line.runs
+        for word in run.words
+    )
+    # Words above each other belong to one name.
+    groups: list[list[tuple[float, float, float, str]]] = []
+    end = 0.0
+    for word in words:
+        if groups and word[0] < end - 0.5:
+            groups[-1].append(word)
+        else:
+            groups.append([word])
+        end = max(end, word[1]) if len(groups[-1]) > 1 else word[1]
+    found, at = [], 0
+    for name in names:
+        held: list[tuple[float, float, float, str]] = []
+        while at < len(groups):
+            held += groups[at]
+            at += 1
+            text = _bare("".join(w[3] for w in sorted(held, key=lambda w: (w[2], w[0]))))
+            if len(text) >= len(name):
+                break
+        else:
+            text = ""
+        if not held or text != name:
+            return None
+        found.append((min(w[0] for w in held), max(w[1] for w in held)))
+    return found if at == len(groups) else None
+
+
+def _body(sheet: _Sheet, skip: Sequence[re.Pattern[str]]) -> list[_Line]:
+    """The lines of a page without its title, its headers, page numbers and known footers."""
+    after = sheet.headers[0][1] + 1 if sheet.headers else 0
+    return [
+        line
+        for n, line in enumerate(sheet.lines)
+        if n >= after
+        and not any(first <= n <= last for first, last in sheet.headers)
+        and not _PAGE_NUMBER.fullmatch(line.text)
+        and not any(rule.search(line.text) for rule in skip)
+    ]
+
+
+def _find_edges(
+    sheets: Sequence[_Sheet], skip: Sequence[re.Pattern[str]], entry: Directory
+) -> None:
+    """The left end of every column on every page, from the white strips between the cells."""
+    alike: list[list[_Sheet]] = []
+    for sheet in sheets:
+        same = alike and (
+            not sheet.names
+            or all(
+                abs(a - c) < 3 and abs(b - d) < 3
+                for (a, b), (c, d) in zip(sheet.names, alike[-1][0].names, strict=True)
+            )
+        )
+        if same:
+            alike[-1].append(sheet)
+        elif sheet.names:
+            alike.append([sheet])
+    for group in alike:
+        lines = [line for sheet in group for line in _body(sheet, skip)]
+        runs = [run for line in lines for run in line.runs]
+        whole = [(run.x0, run.x1) for run in runs]
+        words = [(word[0], word[1]) for run in runs for word in run.words]
+        edges = [float("-inf")]
+        if drawn := _drawn_edges(group, lines):
+            edges += drawn
+        for (left, right), (begin, end) in [] if drawn else pairwise(group[0].names):
+            between = (left + right) / 2, (begin + end) / 2
+            # Two cells with one blank between them look like one text, so words come second.
+            edge = _strip(whole, *between, edges[-1], first=True)
+            edge = _strip(words, *between, edges[-1], first=False) if edge is None else edge
+            if edge is None:
+                raise _changed_pdf(
+                    entry, "the cells of two columns run into each other. Give the left edges"
+                )
+            edges.append(edge)
+        for sheet in group:
+            sheet.edges = edges
+
+
+def _drawn_edges(group: Sequence[_Sheet], lines: Sequence[_Line]) -> list[float] | None:
+    """The upright lines between the columns, when the table is drawn with lines or boxes."""
+    heights: dict[int, float] = {}
+    for sheet in group:
+        for x, low, high in sheet.uprights:
+            heights[round(x)] = heights.get(round(x), 0.0) + high - low
+    # Two boxes side by side, and a box that is filled and then cut out, count the same line often.
+    needed = sum(line.size for line in lines) * 0.8
+    tall = sorted(x for x in heights if sum(heights.get(x + n, 0.0) for n in (-1, 0, 1)) > needed)
+    edges = []
+    for (_, right), (begin, _) in pairwise(group[0].names):
+        between = [x for x in tall if right - 2 <= x <= begin + 2]
+        if not between or between[-1] - between[0] > 4:
+            return None
+        edges.append(float(between[-1]) - 1)
+    return edges
+
+
+def _check_places(sheets: Sequence[_Sheet], entry: Directory) -> None:
+    """Cells stand under their own name. If not, the columns were told apart wrongly."""
+    names = next(sheet.names for sheet in sheets if sheet.names)
+    held, strange = [0] * len(names), [0] * len(names)
+    for sheet in sheets:
+        names = sheet.names or names
+        for run in (run for line in sheet.lines if line.cells for run in line.runs):
+            for own, group in groupby(run.words, key=lambda w: _column_at(w[0], sheet.edges)):
+                words = [*group]
+                x0, x1 = words[0][0], words[-1][1]
+                away = [max(left - x1, x0 - right, 0.0) for left, right in names]
+                held[own] += 1
+                strange[own] += away[own] > 0 and min(away) == 0
+    for n, count in enumerate(strange):
+        if count > max(2, held[n] * 0.1):
+            raise _changed_pdf(
+                entry, f"cells of column {n + 1} stand under another name. Give the left edges"
+            )
+
+
+def _strip(
+    texts: Sequence[tuple[float, float]], low: float, high: float, before: float, *, first: bool
+) -> float | None:
+    """The right end of a strip that no text crosses, with cells to its left.
+
+    Between whole texts it is the first one. A later one stands behind the cells of the next column.
+    Between words it is the widest one, because the words of a cell have small gaps too.
+    """
+    crossing = [0] * max(2, int(high - low) + 1)
+    for x0, x1 in texts:
+        for at in range(max(0, int(x0 - low)), min(len(crossing), int(x1 - low) + 1)):
+            crossing[at] += 1
+    # A long text can run into the next cell now and then.
+    few = max(1, len(texts) * 0.01)
+    ends = sorted(x1 for x0, x1 in texts if x0 >= before)
+    strips = []
+    for strip in _stretches(range(len(crossing)), lambda at: crossing[at] <= few):
+        if cells := bisect_right(ends, low + strip[0] + 1):
+            # A strip next to a stray word does not end a column that has cells.
+            strips.append((cells >= few, -strip[0] if first else len(strip), strip))
+    if not strips:
+        return None
+    best = max(strips)[2]
+    least = min(crossing[at] for at in best)
+    return low + max(_stretches(best, lambda at: crossing[at] == least), key=len)[-1]
+
+
+def _stretches(places: Iterable[int], fits: Callable[[int], bool]) -> list[list[int]]:
+    return [[*held] for free, held in groupby(places, key=fits) if free]
+
+
+def _changed_pdf(entry: Directory, what: str) -> UpstreamError:
+    return UpstreamError(
+        f"{entry.name} sent a PDF that could not be read as the table that is known: {what}. The "
+        "layout may have changed. This is not evidence that no company fits."
+    )
+
+
+def _fill_cells(line: _Line, edges: Sequence[float]) -> None:
+    """Put each word in its column. A long text that runs into the next cell stays whole."""
+    held: dict[int, list[str]] = {}
+    for n, run in enumerate(line.runs):
+        own = _column_at(run.x0, edges)
+        after = line.runs[n + 1 :]
+        covered = any(other.x0 < run.x1 - 1 for other in after)
+        for x0, _, text in run.words:
+            held.setdefault(own if covered else _column_at(x0, edges), []).append(text)
+    line.cells = {column: " ".join(texts) for column, texts in held.items()}
+
+
+def _column_at(x: float, edges: Sequence[float]) -> int:
+    return max(0, sum(edge <= x + 1.5 for edge in edges) - 1)
+
+
+def _pdf_sheets(content: bytes, entry: Directory) -> list[_Sheet]:
+    if not content.startswith(b"%PDF-"):
+        raise _not_the_file(entry)
+    try:
+        document = PdfReader(io.BytesIO(content), strict=False)
+        if document.is_encrypted and not document.decrypt(""):
+            raise _changed_pdf(entry, "it needs a password")
+        if len(document.pages) > _MOST_PDF_PAGES:
+            raise _changed_pdf(entry, f"it has {len(document.pages):,} pages")
+        sheets = [_sheet(page) for page in document.pages]
+    except (PyPdfError, ValueError, KeyError, TypeError, AttributeError, RecursionError) as exc:
+        raise _changed_pdf(entry, "its text could not be taken out") from exc
+    sheets = [sheet for sheet in sheets if sheet.lines]
+    if not sheets:
+        raise _changed_pdf(entry, "it holds pictures and no text")
+    return sheets
+
+
+def _pdf_rows(content: bytes, plan: PdfTable, entry: Directory) -> list[list[list[str]]]:
+    """The rows of a table that is published as a PDF. Each cell is a list of its lines."""
+    sheets = _pdf_sheets(content, entry)
+    skip = [re.compile(text) for text in plan.skip]
+    names = [_bare(re.sub(r"#\d+$", "", name)) for name in plan.columns]
+    given = [edge for edge in plan.columns.values() if edge is not None]
+    if plan.titled:
+        for sheet in sheets:
+            _find_headers(sheet, names)
+        if not any(sheet.headers for sheet in sheets):
+            raise _changed_pdf(entry, "no page has the names of the columns above the rows")
+        while not sheets[0].headers:
+            # A cover page has no table.
+            sheets.pop(0)
+        titles = {line.text for s in sheets if s.headers for line in s.lines[: s.headers[0][0]]}
+        for sheet in sheets:
+            # Later pages often repeat the title of the first one, without the names.
+            while not sheet.headers and sheet.lines and sheet.lines[0].text in titles:
+                sheet.lines.pop(0)
+    if given:
+        for sheet in sheets:
+            sheet.edges = given
+            for n, (left, right) in enumerate(sheet.names):
+                if _column_at((left + right) / 2, given) != n:
+                    raise _changed_pdf(entry, "a column stands at another place")
+    else:
+        _find_edges(sheets, skip, entry)
+    return _pdf_records(sheets, skip, plan, entry)
+
+
+def _pdf_cards(sheets: Sequence[_Sheet], plan: PdfCards, entry: Directory) -> list[list[str]]:
+    """The parts of each card. A card ends at a blank line, at the next card or with the page."""
+    starts = re.compile(plan.starts_with)
+    cards: list[list[str]] = []
+    for sheet in sheets:
+        for n, left in enumerate(plan.cards):
+            right = plan.cards[n + 1] if n + 1 < len(plan.cards) else math.inf
+            card: list[str] | None = None
+            before = math.inf
+            for line in sheet.lines:
+                runs = [run for run in line.runs if left - 2 <= run.x0 < right - 2]
+                if not runs:
+                    continue
+                text = _Line(line.y, line.size, runs).text
+                if starts.search(text):
+                    card = [text]
+                    cards.append(card)
+                elif card is not None and before - line.y <= line.size * 1.8:
+                    card.append(text)
+                else:
+                    card = None
+                before = line.y
+    if not cards:
+        raise _changed_pdf(entry, "no card was found")
+    wanted = [re.compile(text) for text in plan.fields.values()]
+    rows = []
+    for card in cards:
+        parts = [part.search(" | ".join(card)) for part in wanted]
+        # A name or a street over two lines is one text again.
+        rows.append([(found[1] or "").replace(" | ", " ") if found else "" for found in parts])
+    for n, name in enumerate(plan.fields):
+        if not any(row[n] for row in rows):
+            raise _changed_pdf(entry, f"no card has {name}")
+    return [[*plan.fields], *rows]
+
+
+def _pdf_as_csv(content: bytes, entry: Directory) -> bytes:
+    """A PDF table as the CSV file that the rest of this reader takes."""
+    plan = entry.pdf
+    if isinstance(plan, PdfCards):
+        return _as_csv(_pdf_cards(_pdf_sheets(content, entry), plan, entry))
+    assert plan is not None
+    apart = [name for name in plan.columns if f"{name}@lines" in entry.sources]
+    places = [[*plan.columns].index(name) for name in apart]
+    rows = [[*plan.columns, *(f"{name}@lines" for name in apart)]]
+    for record in _pdf_rows(content, plan, entry):
+        rows.append([" ".join(cell) for cell in record] + [" | ".join(record[n]) for n in places])
+    return _as_csv(rows)
+
+
+def _pdf_records(
+    sheets: Sequence[_Sheet], skip: Sequence[re.Pattern[str]], plan: PdfTable, entry: Directory
+) -> list[list[list[str]]]:
+    order = [*plan.columns]
+    first = order.index(plan.starts) if plan.starts else 0
+    starts = re.compile(plan.starts_with) if plan.starts_with else None
+    pages = []
+    for sheet in sheets:
+        pages.append(_body(sheet, skip))
+        for line in pages[-1]:
+            _fill_cells(line, sheet.edges)
+    if plan.titled:
+        _check_places(sheets, entry)
+    records: list[list[_Line]] = []
+    loose: list[int] = []
+    for number, (sheet, lines) in enumerate(zip(sheets, pages, strict=True), 1):
+        begins = [
+            bool(line.cells.get(first))
+            and (starts is None or bool(starts.search(line.cells[first])))
+            for line in lines
+        ]
+        found, left = _grouped(lines, begins, sheet, plan, entry, records)
+        records += found
+        loose += [number] * left
+    if not records:
+        raise _changed_pdf(entry, "no row was found under the names of the columns")
+    alone = sum(len({n for line in record for n in line.cells}) == 1 for record in records)
+    if len(order) > 2 and alone > 2 + len(records) * 0.03:
+        raise _changed_pdf(
+            entry,
+            f"{alone} rows have one cell only. Name a column with one line in each row in starts",
+        )
+    if len(loose) > 3 + len(records) * 0.02:
+        raise _changed_pdf(
+            entry, f"{len(loose)} lines belong to no row, the first one on page {loose[0]}"
+        )
+    return [
+        [[line.cells[n] for line in record if n in line.cells] for n in range(len(order))]
+        for record in records
+    ]
+
+
+def _grouped(
+    lines: Sequence[_Line],
+    begins: Sequence[bool],
+    sheet: _Sheet,
+    plan: PdfTable,
+    entry: Directory,
+    before: list[list[_Line]],
+) -> tuple[list[list[_Line]], int]:
+    """The lines of each row on one page, and how many lines belong to none."""
+    rows = [n for n, begin in enumerate(begins) if begin]
+    if not rows:
+        return [], len(lines)
+    if len(rows) == len(lines):
+        return [[line] for line in lines], 0
+    if plan.wrap is None:
+        return _by_rules(lines, begins, sheet, entry)
+    found: list[list[_Line]] = []
+    if plan.wrap == "below":
+        loose = 0
+        for n, line in enumerate(lines):
+            held = found[-1] if found else before[-1] if before else None
+            if begins[n]:
+                found.append([line])
+            elif held is None or (n and _far(lines[n - 1], line)):
+                loose += 1
+            else:
+                held.append(line)
+        return found, loose
+    if plan.wrap == "above":
+        waiting: list[_Line] = []
+        for n, line in enumerate(lines):
+            waiting.append(line)
+            if begins[n]:
+                found.append(waiting)
+                waiting = []
+        return found, len(waiting)
+    # around: the name of a row stands in the middle of its cells, so they reach as far up as down.
+    at = loose = 0
+    for n in rows:
+        top = lines[at].y - lines[n].y
+        tight = [lines[at].y - lines[at + 1].y] if at < n else []
+        room = (tight[0] if tight else lines[n].size) * 0.4
+        end = n
+        while end + 1 < len(lines) and lines[n].y - lines[end + 1].y <= top + room:
+            end += 1
+            if begins[end]:
+                raise _changed_pdf(entry, "two rows share a line. Is wrap right?")
+        # A cell of one line can stand a little higher than the others.
+        if abs((lines[n].y - lines[end].y) - top) > max(room, lines[n].size * 0.75):
+            loose += 1
+        found.append(list(lines[at : end + 1]))
+        at = end + 1
+        if at >= len(lines):
+            break
+    return found, loose + len(lines) - at
+
+
+def _far(one: _Line, other: _Line) -> bool:
+    return one.y - other.y > max(one.size, other.size) * 2.2
+
+
+def _by_rules(
+    lines: Sequence[_Line], begins: Sequence[bool], sheet: _Sheet, entry: Directory
+) -> tuple[list[list[_Line]], int]:
+    """Rows that stand between drawn lines or in boxes."""
+    left = min(run.x0 for line in lines for run in line.runs)
+    right = max(run.x1 for line in lines for run in line.runs)
+    heights: list[tuple[float, float]] = []
+    for y, x0, x1 in sorted(sheet.rules, reverse=True):
+        width = max(0.0, min(x1, right) - max(x0, left))
+        if heights and heights[-1][0] - y < 1.5:
+            heights[-1] = (heights[-1][0], heights[-1][1] + width)
+        else:
+            heights.append((y, width))
+    drawn = [y for y, width in heights if width > (right - left) * 0.6]
+    bands: dict[int, list[int]] = {}
+    for n, line in enumerate(lines):
+        middle = line.y + line.size * 0.3
+        bands.setdefault(sum(y > middle for y in drawn), []).append(n)
+    if any(sum(begins[n] for n in held) > 1 for held in bands.values()):
+        raise _changed_pdf(
+            entry,
+            "cells go over several lines and no drawn line parts the rows. Say where the other "
+            "lines stand with wrap",
+        )
+    rows = [[lines[n] for n in held] for held in bands.values() if any(begins[n] for n in held)]
+    return rows, len(lines) - sum(map(len, rows))
 
 
 # ------------------------------------------------------------------------ ordinary web pages
@@ -1903,6 +3071,7 @@ READERS: dict[str, type[Reader]] = {
     "opendatasoft": Opendatasoft,
     "data_fair": DataFair,
     "dkan": Dkan,
+    "arcgis": ArcGis,
     "table_file": TableFile,
     "html_cards": HtmlCards,
     "json_list": JsonList,

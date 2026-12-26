@@ -1,0 +1,3676 @@
+[
+  {
+    "id": "mn-construction-contractor-registrations",
+    "name": "Minnesota registered construction contractors",
+    "publisher": "Minnesota Department of Labor and Industry",
+    "homepage": "https://www.dli.mn.gov/license-and-registration-lookup",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MN"
+    ],
+    "industries": {
+      "23": {
+        "words": [
+          "construction contractors",
+          "building trades contractors",
+          "construction subcontractors",
+          "commercial construction contractors",
+          "contractors"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://secure.doli.state.mn.us/ccld/data/MNDLILicRegCertExport_Contractor_Registrations.csv",
+    "key_column": "Lic_Number",
+    "name_column": {
+      "source": [
+        "Name",
+        "DBA_Name"
+      ],
+      "sep": " | ",
+      "pattern": "(?i)^(?:(?![^|]*(?:LLC|L\\.L\\.C|INCORPORATED|CORPORATION|COMPANY|COMPANIES|SERVICE|ELECTRIC|PLUMB|CONSTR|CONTRACT|HEATING|HOMES|HOME |BUILD|SYSTEM|MECHANICAL|GROUP|ENTERPRISE|REMODEL|ROOF|SIGNS|SOLUTION|TECHNOLOG|CARPENTRY|DESIGN|EXTERIOR|INTERIOR|PARTNERS|BROTHERS|EXCAVAT|DRYWALL|MASONRY|CONCRETE|PAINTING|WATER |REFRIGERATION|RESTORATION|RENOVATION|IMPROVEMENT|SUPPLY|INDUSTR|PROPERT|CUSTOM|SIDING|WINDOW|FLOORING|INSULATION|MAINTENANCE|COMMUNICATION|CONTROL|SECURITY|ENERGY|SOLAR|HVAC|AIR COND|COOLING|PIPING|SEWER|SEPTIC|UTILITIES|CITY OF|COUNTY|UNIVERSITY|SCHOOL|HOSPITAL|ELEVATOR|ASSOCIATES|ASSOCIATION|CONSULTING|DEVELOPMENT|HOUSING|LANDSCAP|ASPHALT|PAVING|CABINET|WOODWORK|REPAIR|NETWORK|TELECOM|CULLIGAN|COLLEGE|TRAINING|INSTITUTE|COUNCIL|PRODUCTS|MANUFACTUR|AMERICAN|MINNESOTA|MIDWEST|RESIDENTIAL|MANAGEMENT|GUTTER|LIGHTING|SPECIALT|KITCHEN|CONNECTION| INC| CORP| LTD| LLP| PLLC| & SON| AND SON| BROS| CO\\.))[^|]*\\| )?([^|]+?)(?: ?\\||$)"
+    },
+    "trade_name_column": {
+      "source": [
+        "Name",
+        "DBA_Name"
+      ],
+      "sep": " | ",
+      "pattern": "(?i)^(?=[^|]*(?:LLC|L\\.L\\.C|INCORPORATED|CORPORATION|COMPANY|COMPANIES|SERVICE|ELECTRIC|PLUMB|CONSTR|CONTRACT|HEATING|HOMES|HOME |BUILD|SYSTEM|MECHANICAL|GROUP|ENTERPRISE|REMODEL|ROOF|SIGNS|SOLUTION|TECHNOLOG|CARPENTRY|DESIGN|EXTERIOR|INTERIOR|PARTNERS|BROTHERS|EXCAVAT|DRYWALL|MASONRY|CONCRETE|PAINTING|WATER |REFRIGERATION|RESTORATION|RENOVATION|IMPROVEMENT|SUPPLY|INDUSTR|PROPERT|CUSTOM|SIDING|WINDOW|FLOORING|INSULATION|MAINTENANCE|COMMUNICATION|CONTROL|SECURITY|ENERGY|SOLAR|HVAC|AIR COND|COOLING|PIPING|SEWER|SEPTIC|UTILITIES|CITY OF|COUNTY|UNIVERSITY|SCHOOL|HOSPITAL|ELEVATOR|ASSOCIATES|ASSOCIATION|CONSULTING|DEVELOPMENT|HOUSING|LANDSCAP|ASPHALT|PAVING|CABINET|WOODWORK|REPAIR|NETWORK|TELECOM|CULLIGAN|COLLEGE|TRAINING|INSTITUTE|COUNCIL|PRODUCTS|MANUFACTUR|AMERICAN|MINNESOTA|MIDWEST|RESIDENTIAL|MANAGEMENT|GUTTER|LIGHTING|SPECIALT|KITCHEN|CONNECTION| INC| CORP| LTD| LLP| PLLC| & SON| AND SON| BROS| CO\\.))[^|]*\\| (?=.*(?:LLC|L\\.L\\.C|INCORPORATED|CORPORATION|COMPANY|COMPANIES|SERVICE|ELECTRIC|PLUMB|CONSTR|CONTRACT|HEATING|HOMES|HOME |BUILD|SYSTEM|MECHANICAL|GROUP|ENTERPRISE|REMODEL|ROOF|SIGNS|SOLUTION|TECHNOLOG|CARPENTRY|DESIGN|EXTERIOR|INTERIOR|PARTNERS|BROTHERS|EXCAVAT|DRYWALL|MASONRY|CONCRETE|PAINTING|WATER |REFRIGERATION|RESTORATION|RENOVATION|IMPROVEMENT|SUPPLY|INDUSTR|PROPERT|CUSTOM|SIDING|WINDOW|FLOORING|INSULATION|MAINTENANCE|COMMUNICATION|CONTROL|SECURITY|ENERGY|SOLAR|HVAC|AIR COND|COOLING|PIPING|SEWER|SEPTIC|UTILITIES|CITY OF|COUNTY|UNIVERSITY|SCHOOL|HOSPITAL|ELEVATOR|ASSOCIATES|ASSOCIATION|CONSULTING|DEVELOPMENT|HOUSING|LANDSCAP|ASPHALT|PAVING|CABINET|WOODWORK|REPAIR|NETWORK|TELECOM|CULLIGAN|COLLEGE|TRAINING|INSTITUTE|COUNCIL|PRODUCTS|MANUFACTUR|AMERICAN|MINNESOTA|MIDWEST|RESIDENTIAL|MANAGEMENT|GUTTER|LIGHTING|SPECIALT|KITCHEN|CONNECTION| INC| CORP| LTD| LLP| PLLC| & SON| AND SON| BROS| CO\\.))(.+)$"
+    },
+    "columns": {
+      "address.street": [
+        "Addr1",
+        "Addr2"
+      ],
+      "address.city": "City",
+      "address.region": "St",
+      "address.postal_code": {
+        "source": [
+          "Zip"
+        ],
+        "pad": 5
+      },
+      "phone": "Phone_No",
+      "license.number": "Lic_Number",
+      "license.type": "License_Subtype",
+      "license.status": "Status",
+      "license.issued": {
+        "source": [
+          "Orig_Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "Exp_Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "facts.enforcement_action": {
+        "source": [
+          "Enforcement_Action"
+        ],
+        "values": {
+          "0": "no",
+          "1": "yes"
+        }
+      }
+    },
+    "active": [
+      {
+        "column": "Status",
+        "op": "eq",
+        "value": "Issued"
+      }
+    ],
+    "active_until": {
+      "source": [
+        "Exp_Date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "companies_only": [
+      {
+        "column": "Bus_Pers",
+        "op": "eq",
+        "value": "Business"
+      },
+      {
+        "column": "License_Subtype",
+        "op": "eq",
+        "value": "Business Entity"
+      }
+    ],
+    "company_words": {
+      "Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "*INCORPORATED*",
+        "*CORPORATION*",
+        "*COMPANY*",
+        "*COMPANIES*",
+        "*SERVICE*",
+        "*ELECTRIC*",
+        "*PLUMB*",
+        "*CONSTR*",
+        "*CONTRACT*",
+        "*HEATING*",
+        "*HOMES*",
+        "*HOME *",
+        "*BUILD*",
+        "*SYSTEM*",
+        "*MECHANICAL*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*REMODEL*",
+        "*ROOF*",
+        "*SIGNS*",
+        "*SOLUTION*",
+        "*TECHNOLOG*",
+        "*CARPENTRY*",
+        "*DESIGN*",
+        "*EXTERIOR*",
+        "*INTERIOR*",
+        "*PARTNERS*",
+        "*BROTHERS*",
+        "*EXCAVAT*",
+        "*DRYWALL*",
+        "*MASONRY*",
+        "*CONCRETE*",
+        "*PAINTING*",
+        "*WATER *",
+        "*REFRIGERATION*",
+        "*RESTORATION*",
+        "*RENOVATION*",
+        "*IMPROVEMENT*",
+        "*SUPPLY*",
+        "*INDUSTR*",
+        "*PROPERT*",
+        "*CUSTOM*",
+        "*SIDING*",
+        "*WINDOW*",
+        "*FLOORING*",
+        "*INSULATION*",
+        "*MAINTENANCE*",
+        "*COMMUNICATION*",
+        "*CONTROL*",
+        "*SECURITY*",
+        "*ENERGY*",
+        "*SOLAR*",
+        "*HVAC*",
+        "*AIR COND*",
+        "*COOLING*",
+        "*PIPING*",
+        "*SEWER*",
+        "*SEPTIC*",
+        "*UTILITIES*",
+        "*CITY OF*",
+        "*COUNTY*",
+        "*UNIVERSITY*",
+        "*SCHOOL*",
+        "*HOSPITAL*",
+        "*ELEVATOR*",
+        "*ASSOCIATES*",
+        "*ASSOCIATION*",
+        "*CONSULTING*",
+        "*DEVELOPMENT*",
+        "*HOUSING*",
+        "*LANDSCAP*",
+        "*ASPHALT*",
+        "*PAVING*",
+        "*CABINET*",
+        "*WOODWORK*",
+        "*REPAIR*",
+        "*NETWORK*",
+        "*TELECOM*",
+        "*CULLIGAN*",
+        "*COLLEGE*",
+        "*TRAINING*",
+        "*INSTITUTE*",
+        "*COUNCIL*",
+        "*PRODUCTS*",
+        "*MANUFACTUR*",
+        "*AMERICAN*",
+        "*MINNESOTA*",
+        "*MIDWEST*",
+        "*RESIDENTIAL*",
+        "*MANAGEMENT*",
+        "*GUTTER*",
+        "*LIGHTING*",
+        "*SPECIALT*",
+        "*KITCHEN*",
+        "*CONNECTION*",
+        "* INC*",
+        "* CORP*",
+        "* LTD*",
+        "* LLP*",
+        "* PLLC*",
+        "* & SON*",
+        "* AND SON*",
+        "* BROS*",
+        "* CO.*"
+      ],
+      "DBA_Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "*INCORPORATED*",
+        "*CORPORATION*",
+        "*COMPANY*",
+        "*COMPANIES*",
+        "*SERVICE*",
+        "*ELECTRIC*",
+        "*PLUMB*",
+        "*CONSTR*",
+        "*CONTRACT*",
+        "*HEATING*",
+        "*HOMES*",
+        "*HOME *",
+        "*BUILD*",
+        "*SYSTEM*",
+        "*MECHANICAL*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*REMODEL*",
+        "*ROOF*",
+        "*SIGNS*",
+        "*SOLUTION*",
+        "*TECHNOLOG*",
+        "*CARPENTRY*",
+        "*DESIGN*",
+        "*EXTERIOR*",
+        "*INTERIOR*",
+        "*PARTNERS*",
+        "*BROTHERS*",
+        "*EXCAVAT*",
+        "*DRYWALL*",
+        "*MASONRY*",
+        "*CONCRETE*",
+        "*PAINTING*",
+        "*WATER *",
+        "*REFRIGERATION*",
+        "*RESTORATION*",
+        "*RENOVATION*",
+        "*IMPROVEMENT*",
+        "*SUPPLY*",
+        "*INDUSTR*",
+        "*PROPERT*",
+        "*CUSTOM*",
+        "*SIDING*",
+        "*WINDOW*",
+        "*FLOORING*",
+        "*INSULATION*",
+        "*MAINTENANCE*",
+        "*COMMUNICATION*",
+        "*CONTROL*",
+        "*SECURITY*",
+        "*ENERGY*",
+        "*SOLAR*",
+        "*HVAC*",
+        "*AIR COND*",
+        "*COOLING*",
+        "*PIPING*",
+        "*SEWER*",
+        "*SEPTIC*",
+        "*UTILITIES*",
+        "*CITY OF*",
+        "*COUNTY*",
+        "*UNIVERSITY*",
+        "*SCHOOL*",
+        "*HOSPITAL*",
+        "*ELEVATOR*",
+        "*ASSOCIATES*",
+        "*ASSOCIATION*",
+        "*CONSULTING*",
+        "*DEVELOPMENT*",
+        "*HOUSING*",
+        "*LANDSCAP*",
+        "*ASPHALT*",
+        "*PAVING*",
+        "*CABINET*",
+        "*WOODWORK*",
+        "*REPAIR*",
+        "*NETWORK*",
+        "*TELECOM*",
+        "*CULLIGAN*",
+        "*COLLEGE*",
+        "*TRAINING*",
+        "*INSTITUTE*",
+        "*COUNCIL*",
+        "*PRODUCTS*",
+        "*MANUFACTUR*",
+        "*AMERICAN*",
+        "*MINNESOTA*",
+        "*MIDWEST*",
+        "*RESIDENTIAL*",
+        "*MANAGEMENT*",
+        "*GUTTER*",
+        "*LIGHTING*",
+        "*SPECIALT*",
+        "*KITCHEN*",
+        "*CONNECTION*",
+        "* INC*",
+        "* CORP*",
+        "* LTD*",
+        "* LLP*",
+        "* PLLC*",
+        "* & SON*",
+        "* AND SON*",
+        "* BROS*",
+        "* CO.*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "The file does not say what work a contractor does. At least 700 are also in mn-residential-contractors. Sole proprietors and firms under a personal name are left out as people. No website or email.",
+    "counted": 14459,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mn-electrical-contractors",
+    "name": "Minnesota licensed electrical, low voltage and sign contractors",
+    "publisher": "Minnesota Department of Labor and Industry",
+    "homepage": "https://www.dli.mn.gov/license-and-registration-lookup",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MN"
+    ],
+    "industries": {
+      "238210": {
+        "words": [
+          "electrical contractors",
+          "electricians"
+        ],
+        "where": {
+          "License_Subtype": [
+            "Class A Electrical Contractor",
+            "Class B Electrical Contractor"
+          ]
+        }
+      },
+      "517": {
+        "words": [
+          "low voltage contractors",
+          "technology system contractors",
+          "data cabling contractors",
+          "satellite system installers"
+        ],
+        "where": {
+          "License_Subtype": [
+            "Technology Systems Contractor",
+            "Satellite System Contractor"
+          ]
+        }
+      },
+      "339950": {
+        "words": [
+          "sign companies",
+          "sign installers",
+          "electrical sign contractors"
+        ],
+        "where": {
+          "License_Subtype": "Sign Contractor Bond"
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://secure.doli.state.mn.us/ccld/data/MNDLILicRegCertExport_Electrical.csv",
+    "key_column": "Lic_Number",
+    "name_column": {
+      "source": [
+        "Name",
+        "DBA_Name"
+      ],
+      "sep": " | ",
+      "pattern": "(?i)^(?:(?![^|]*(?:LLC|L\\.L\\.C|INCORPORATED|CORPORATION|COMPANY|COMPANIES|SERVICE|ELECTRIC|PLUMB|CONSTR|CONTRACT|HEATING|HOMES|HOME |BUILD|SYSTEM|MECHANICAL|GROUP|ENTERPRISE|REMODEL|ROOF|SIGNS|SOLUTION|TECHNOLOG|CARPENTRY|DESIGN|EXTERIOR|INTERIOR|PARTNERS|BROTHERS|EXCAVAT|DRYWALL|MASONRY|CONCRETE|PAINTING|WATER |REFRIGERATION|RESTORATION|RENOVATION|IMPROVEMENT|SUPPLY|INDUSTR|PROPERT|CUSTOM|SIDING|WINDOW|FLOORING|INSULATION|MAINTENANCE|COMMUNICATION|CONTROL|SECURITY|ENERGY|SOLAR|HVAC|AIR COND|COOLING|PIPING|SEWER|SEPTIC|UTILITIES|CITY OF|COUNTY|UNIVERSITY|SCHOOL|HOSPITAL|ELEVATOR|ASSOCIATES|ASSOCIATION|CONSULTING|DEVELOPMENT|HOUSING|LANDSCAP|ASPHALT|PAVING|CABINET|WOODWORK|REPAIR|NETWORK|TELECOM|CULLIGAN|COLLEGE|TRAINING|INSTITUTE|COUNCIL|PRODUCTS|MANUFACTUR|AMERICAN|MINNESOTA|MIDWEST|RESIDENTIAL|MANAGEMENT|GUTTER|LIGHTING|SPECIALT|KITCHEN|CONNECTION| INC| CORP| LTD| LLP| PLLC| & SON| AND SON| BROS| CO\\.))[^|]*\\| )?([^|]+?)(?: ?\\||$)"
+    },
+    "trade_name_column": {
+      "source": [
+        "Name",
+        "DBA_Name"
+      ],
+      "sep": " | ",
+      "pattern": "(?i)^(?=[^|]*(?:LLC|L\\.L\\.C|INCORPORATED|CORPORATION|COMPANY|COMPANIES|SERVICE|ELECTRIC|PLUMB|CONSTR|CONTRACT|HEATING|HOMES|HOME |BUILD|SYSTEM|MECHANICAL|GROUP|ENTERPRISE|REMODEL|ROOF|SIGNS|SOLUTION|TECHNOLOG|CARPENTRY|DESIGN|EXTERIOR|INTERIOR|PARTNERS|BROTHERS|EXCAVAT|DRYWALL|MASONRY|CONCRETE|PAINTING|WATER |REFRIGERATION|RESTORATION|RENOVATION|IMPROVEMENT|SUPPLY|INDUSTR|PROPERT|CUSTOM|SIDING|WINDOW|FLOORING|INSULATION|MAINTENANCE|COMMUNICATION|CONTROL|SECURITY|ENERGY|SOLAR|HVAC|AIR COND|COOLING|PIPING|SEWER|SEPTIC|UTILITIES|CITY OF|COUNTY|UNIVERSITY|SCHOOL|HOSPITAL|ELEVATOR|ASSOCIATES|ASSOCIATION|CONSULTING|DEVELOPMENT|HOUSING|LANDSCAP|ASPHALT|PAVING|CABINET|WOODWORK|REPAIR|NETWORK|TELECOM|CULLIGAN|COLLEGE|TRAINING|INSTITUTE|COUNCIL|PRODUCTS|MANUFACTUR|AMERICAN|MINNESOTA|MIDWEST|RESIDENTIAL|MANAGEMENT|GUTTER|LIGHTING|SPECIALT|KITCHEN|CONNECTION| INC| CORP| LTD| LLP| PLLC| & SON| AND SON| BROS| CO\\.))[^|]*\\| (?=.*(?:LLC|L\\.L\\.C|INCORPORATED|CORPORATION|COMPANY|COMPANIES|SERVICE|ELECTRIC|PLUMB|CONSTR|CONTRACT|HEATING|HOMES|HOME |BUILD|SYSTEM|MECHANICAL|GROUP|ENTERPRISE|REMODEL|ROOF|SIGNS|SOLUTION|TECHNOLOG|CARPENTRY|DESIGN|EXTERIOR|INTERIOR|PARTNERS|BROTHERS|EXCAVAT|DRYWALL|MASONRY|CONCRETE|PAINTING|WATER |REFRIGERATION|RESTORATION|RENOVATION|IMPROVEMENT|SUPPLY|INDUSTR|PROPERT|CUSTOM|SIDING|WINDOW|FLOORING|INSULATION|MAINTENANCE|COMMUNICATION|CONTROL|SECURITY|ENERGY|SOLAR|HVAC|AIR COND|COOLING|PIPING|SEWER|SEPTIC|UTILITIES|CITY OF|COUNTY|UNIVERSITY|SCHOOL|HOSPITAL|ELEVATOR|ASSOCIATES|ASSOCIATION|CONSULTING|DEVELOPMENT|HOUSING|LANDSCAP|ASPHALT|PAVING|CABINET|WOODWORK|REPAIR|NETWORK|TELECOM|CULLIGAN|COLLEGE|TRAINING|INSTITUTE|COUNCIL|PRODUCTS|MANUFACTUR|AMERICAN|MINNESOTA|MIDWEST|RESIDENTIAL|MANAGEMENT|GUTTER|LIGHTING|SPECIALT|KITCHEN|CONNECTION| INC| CORP| LTD| LLP| PLLC| & SON| AND SON| BROS| CO\\.))(.+)$"
+    },
+    "columns": {
+      "address.street": [
+        "Addr1",
+        "Addr2"
+      ],
+      "address.city": "City",
+      "address.region": "St",
+      "address.postal_code": {
+        "source": [
+          "Zip"
+        ],
+        "pad": 5
+      },
+      "phone": "Phone_No",
+      "license.number": "Lic_Number",
+      "license.type": "License_Subtype",
+      "license.status": "Status",
+      "license.issued": {
+        "source": [
+          "Orig_Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "Exp_Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "facts.enforcement_action": {
+        "source": [
+          "Enforcement_Action"
+        ],
+        "values": {
+          "0": "no",
+          "1": "yes"
+        }
+      }
+    },
+    "active": [
+      {
+        "column": "Status",
+        "op": "eq",
+        "value": "Issued"
+      }
+    ],
+    "active_until": {
+      "source": [
+        "Exp_Date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "companies_only": [
+      {
+        "column": "Bus_Pers",
+        "op": "eq",
+        "value": "Business"
+      }
+    ],
+    "company_words": {
+      "Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "*INCORPORATED*",
+        "*CORPORATION*",
+        "*COMPANY*",
+        "*COMPANIES*",
+        "*SERVICE*",
+        "*ELECTRIC*",
+        "*PLUMB*",
+        "*CONSTR*",
+        "*CONTRACT*",
+        "*HEATING*",
+        "*HOMES*",
+        "*HOME *",
+        "*BUILD*",
+        "*SYSTEM*",
+        "*MECHANICAL*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*REMODEL*",
+        "*ROOF*",
+        "*SIGNS*",
+        "*SOLUTION*",
+        "*TECHNOLOG*",
+        "*CARPENTRY*",
+        "*DESIGN*",
+        "*EXTERIOR*",
+        "*INTERIOR*",
+        "*PARTNERS*",
+        "*BROTHERS*",
+        "*EXCAVAT*",
+        "*DRYWALL*",
+        "*MASONRY*",
+        "*CONCRETE*",
+        "*PAINTING*",
+        "*WATER *",
+        "*REFRIGERATION*",
+        "*RESTORATION*",
+        "*RENOVATION*",
+        "*IMPROVEMENT*",
+        "*SUPPLY*",
+        "*INDUSTR*",
+        "*PROPERT*",
+        "*CUSTOM*",
+        "*SIDING*",
+        "*WINDOW*",
+        "*FLOORING*",
+        "*INSULATION*",
+        "*MAINTENANCE*",
+        "*COMMUNICATION*",
+        "*CONTROL*",
+        "*SECURITY*",
+        "*ENERGY*",
+        "*SOLAR*",
+        "*HVAC*",
+        "*AIR COND*",
+        "*COOLING*",
+        "*PIPING*",
+        "*SEWER*",
+        "*SEPTIC*",
+        "*UTILITIES*",
+        "*CITY OF*",
+        "*COUNTY*",
+        "*UNIVERSITY*",
+        "*SCHOOL*",
+        "*HOSPITAL*",
+        "*ELEVATOR*",
+        "*ASSOCIATES*",
+        "*ASSOCIATION*",
+        "*CONSULTING*",
+        "*DEVELOPMENT*",
+        "*HOUSING*",
+        "*LANDSCAP*",
+        "*ASPHALT*",
+        "*PAVING*",
+        "*CABINET*",
+        "*WOODWORK*",
+        "*REPAIR*",
+        "*NETWORK*",
+        "*TELECOM*",
+        "*CULLIGAN*",
+        "*COLLEGE*",
+        "*TRAINING*",
+        "*INSTITUTE*",
+        "*COUNCIL*",
+        "*PRODUCTS*",
+        "*MANUFACTUR*",
+        "*AMERICAN*",
+        "*MINNESOTA*",
+        "*MIDWEST*",
+        "*RESIDENTIAL*",
+        "*MANAGEMENT*",
+        "*GUTTER*",
+        "*LIGHTING*",
+        "*SPECIALT*",
+        "*KITCHEN*",
+        "*CONNECTION*",
+        "* INC*",
+        "* CORP*",
+        "* LTD*",
+        "* LLP*",
+        "* PLLC*",
+        "* & SON*",
+        "* AND SON*",
+        "* BROS*",
+        "* CO.*"
+      ],
+      "DBA_Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "*INCORPORATED*",
+        "*CORPORATION*",
+        "*COMPANY*",
+        "*COMPANIES*",
+        "*SERVICE*",
+        "*ELECTRIC*",
+        "*PLUMB*",
+        "*CONSTR*",
+        "*CONTRACT*",
+        "*HEATING*",
+        "*HOMES*",
+        "*HOME *",
+        "*BUILD*",
+        "*SYSTEM*",
+        "*MECHANICAL*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*REMODEL*",
+        "*ROOF*",
+        "*SIGNS*",
+        "*SOLUTION*",
+        "*TECHNOLOG*",
+        "*CARPENTRY*",
+        "*DESIGN*",
+        "*EXTERIOR*",
+        "*INTERIOR*",
+        "*PARTNERS*",
+        "*BROTHERS*",
+        "*EXCAVAT*",
+        "*DRYWALL*",
+        "*MASONRY*",
+        "*CONCRETE*",
+        "*PAINTING*",
+        "*WATER *",
+        "*REFRIGERATION*",
+        "*RESTORATION*",
+        "*RENOVATION*",
+        "*IMPROVEMENT*",
+        "*SUPPLY*",
+        "*INDUSTR*",
+        "*PROPERT*",
+        "*CUSTOM*",
+        "*SIDING*",
+        "*WINDOW*",
+        "*FLOORING*",
+        "*INSULATION*",
+        "*MAINTENANCE*",
+        "*COMMUNICATION*",
+        "*CONTROL*",
+        "*SECURITY*",
+        "*ENERGY*",
+        "*SOLAR*",
+        "*HVAC*",
+        "*AIR COND*",
+        "*COOLING*",
+        "*PIPING*",
+        "*SEWER*",
+        "*SEPTIC*",
+        "*UTILITIES*",
+        "*CITY OF*",
+        "*COUNTY*",
+        "*UNIVERSITY*",
+        "*SCHOOL*",
+        "*HOSPITAL*",
+        "*ELEVATOR*",
+        "*ASSOCIATES*",
+        "*ASSOCIATION*",
+        "*CONSULTING*",
+        "*DEVELOPMENT*",
+        "*HOUSING*",
+        "*LANDSCAP*",
+        "*ASPHALT*",
+        "*PAVING*",
+        "*CABINET*",
+        "*WOODWORK*",
+        "*REPAIR*",
+        "*NETWORK*",
+        "*TELECOM*",
+        "*CULLIGAN*",
+        "*COLLEGE*",
+        "*TRAINING*",
+        "*INSTITUTE*",
+        "*COUNCIL*",
+        "*PRODUCTS*",
+        "*MANUFACTUR*",
+        "*AMERICAN*",
+        "*MINNESOTA*",
+        "*MIDWEST*",
+        "*RESIDENTIAL*",
+        "*MANAGEMENT*",
+        "*GUTTER*",
+        "*LIGHTING*",
+        "*SPECIALT*",
+        "*KITCHEN*",
+        "*CONNECTION*",
+        "* INC*",
+        "* CORP*",
+        "* LTD*",
+        "* LLP*",
+        "* PLLC*",
+        "* & SON*",
+        "* AND SON*",
+        "* BROS*",
+        "* CO.*"
+      ]
+    },
+    "only_trades": true,
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "Low voltage contractors work on alarms, data, sound and controls, and the file does not say which. Employers that only register their own electricians are left out. Firms that trade under a personal name are left out as people. No website or email.",
+    "counted": 3561,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mn-plumbing-contractors",
+    "name": "Minnesota licensed plumbing contractors and pipelayers",
+    "publisher": "Minnesota Department of Labor and Industry",
+    "homepage": "https://www.dli.mn.gov/license-and-registration-lookup",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MN"
+    ],
+    "industries": {
+      "238220": {
+        "words": [
+          "plumbing contractors",
+          "plumbers"
+        ],
+        "where": {
+          "License_Subtype": [
+            "Plumbing Contractor",
+            "Restricted Plumbing Contractor"
+          ]
+        }
+      },
+      "237110": {
+        "words": [
+          "sewer and water contractors",
+          "pipelaying contractors",
+          "water and sewer contractors"
+        ],
+        "where": {
+          "License_Subtype": "Pipelaying Bond"
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://secure.doli.state.mn.us/ccld/data/MNDLILicRegCertExport_Plumbing.csv",
+    "key_column": "Lic_Number",
+    "name_column": {
+      "source": [
+        "Name",
+        "DBA_Name"
+      ],
+      "sep": " | ",
+      "pattern": "(?i)^(?:(?![^|]*(?:LLC|L\\.L\\.C|INCORPORATED|CORPORATION|COMPANY|COMPANIES|SERVICE|ELECTRIC|PLUMB|CONSTR|CONTRACT|HEATING|HOMES|HOME |BUILD|SYSTEM|MECHANICAL|GROUP|ENTERPRISE|REMODEL|ROOF|SIGNS|SOLUTION|TECHNOLOG|CARPENTRY|DESIGN|EXTERIOR|INTERIOR|PARTNERS|BROTHERS|EXCAVAT|DRYWALL|MASONRY|CONCRETE|PAINTING|WATER |REFRIGERATION|RESTORATION|RENOVATION|IMPROVEMENT|SUPPLY|INDUSTR|PROPERT|CUSTOM|SIDING|WINDOW|FLOORING|INSULATION|MAINTENANCE|COMMUNICATION|CONTROL|SECURITY|ENERGY|SOLAR|HVAC|AIR COND|COOLING|PIPING|SEWER|SEPTIC|UTILITIES|CITY OF|COUNTY|UNIVERSITY|SCHOOL|HOSPITAL|ELEVATOR|ASSOCIATES|ASSOCIATION|CONSULTING|DEVELOPMENT|HOUSING|LANDSCAP|ASPHALT|PAVING|CABINET|WOODWORK|REPAIR|NETWORK|TELECOM|CULLIGAN|COLLEGE|TRAINING|INSTITUTE|COUNCIL|PRODUCTS|MANUFACTUR|AMERICAN|MINNESOTA|MIDWEST|RESIDENTIAL|MANAGEMENT|GUTTER|LIGHTING|SPECIALT|KITCHEN|CONNECTION| INC| CORP| LTD| LLP| PLLC| & SON| AND SON| BROS| CO\\.))[^|]*\\| )?([^|]+?)(?: ?\\||$)"
+    },
+    "trade_name_column": {
+      "source": [
+        "Name",
+        "DBA_Name"
+      ],
+      "sep": " | ",
+      "pattern": "(?i)^(?=[^|]*(?:LLC|L\\.L\\.C|INCORPORATED|CORPORATION|COMPANY|COMPANIES|SERVICE|ELECTRIC|PLUMB|CONSTR|CONTRACT|HEATING|HOMES|HOME |BUILD|SYSTEM|MECHANICAL|GROUP|ENTERPRISE|REMODEL|ROOF|SIGNS|SOLUTION|TECHNOLOG|CARPENTRY|DESIGN|EXTERIOR|INTERIOR|PARTNERS|BROTHERS|EXCAVAT|DRYWALL|MASONRY|CONCRETE|PAINTING|WATER |REFRIGERATION|RESTORATION|RENOVATION|IMPROVEMENT|SUPPLY|INDUSTR|PROPERT|CUSTOM|SIDING|WINDOW|FLOORING|INSULATION|MAINTENANCE|COMMUNICATION|CONTROL|SECURITY|ENERGY|SOLAR|HVAC|AIR COND|COOLING|PIPING|SEWER|SEPTIC|UTILITIES|CITY OF|COUNTY|UNIVERSITY|SCHOOL|HOSPITAL|ELEVATOR|ASSOCIATES|ASSOCIATION|CONSULTING|DEVELOPMENT|HOUSING|LANDSCAP|ASPHALT|PAVING|CABINET|WOODWORK|REPAIR|NETWORK|TELECOM|CULLIGAN|COLLEGE|TRAINING|INSTITUTE|COUNCIL|PRODUCTS|MANUFACTUR|AMERICAN|MINNESOTA|MIDWEST|RESIDENTIAL|MANAGEMENT|GUTTER|LIGHTING|SPECIALT|KITCHEN|CONNECTION| INC| CORP| LTD| LLP| PLLC| & SON| AND SON| BROS| CO\\.))[^|]*\\| (?=.*(?:LLC|L\\.L\\.C|INCORPORATED|CORPORATION|COMPANY|COMPANIES|SERVICE|ELECTRIC|PLUMB|CONSTR|CONTRACT|HEATING|HOMES|HOME |BUILD|SYSTEM|MECHANICAL|GROUP|ENTERPRISE|REMODEL|ROOF|SIGNS|SOLUTION|TECHNOLOG|CARPENTRY|DESIGN|EXTERIOR|INTERIOR|PARTNERS|BROTHERS|EXCAVAT|DRYWALL|MASONRY|CONCRETE|PAINTING|WATER |REFRIGERATION|RESTORATION|RENOVATION|IMPROVEMENT|SUPPLY|INDUSTR|PROPERT|CUSTOM|SIDING|WINDOW|FLOORING|INSULATION|MAINTENANCE|COMMUNICATION|CONTROL|SECURITY|ENERGY|SOLAR|HVAC|AIR COND|COOLING|PIPING|SEWER|SEPTIC|UTILITIES|CITY OF|COUNTY|UNIVERSITY|SCHOOL|HOSPITAL|ELEVATOR|ASSOCIATES|ASSOCIATION|CONSULTING|DEVELOPMENT|HOUSING|LANDSCAP|ASPHALT|PAVING|CABINET|WOODWORK|REPAIR|NETWORK|TELECOM|CULLIGAN|COLLEGE|TRAINING|INSTITUTE|COUNCIL|PRODUCTS|MANUFACTUR|AMERICAN|MINNESOTA|MIDWEST|RESIDENTIAL|MANAGEMENT|GUTTER|LIGHTING|SPECIALT|KITCHEN|CONNECTION| INC| CORP| LTD| LLP| PLLC| & SON| AND SON| BROS| CO\\.))(.+)$"
+    },
+    "columns": {
+      "address.street": [
+        "Addr1",
+        "Addr2"
+      ],
+      "address.city": "City",
+      "address.region": "St",
+      "address.postal_code": {
+        "source": [
+          "Zip"
+        ],
+        "pad": 5
+      },
+      "phone": "Phone_No",
+      "license.number": "Lic_Number",
+      "license.type": "License_Subtype",
+      "license.status": "Status",
+      "license.issued": {
+        "source": [
+          "Orig_Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "Exp_Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "facts.enforcement_action": {
+        "source": [
+          "Enforcement_Action"
+        ],
+        "values": {
+          "0": "no",
+          "1": "yes"
+        }
+      }
+    },
+    "active": [
+      {
+        "column": "Status",
+        "op": "eq",
+        "value": "Issued"
+      }
+    ],
+    "active_until": {
+      "source": [
+        "Exp_Date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "companies_only": [
+      {
+        "column": "Bus_Pers",
+        "op": "eq",
+        "value": "Business"
+      }
+    ],
+    "company_words": {
+      "Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "*INCORPORATED*",
+        "*CORPORATION*",
+        "*COMPANY*",
+        "*COMPANIES*",
+        "*SERVICE*",
+        "*ELECTRIC*",
+        "*PLUMB*",
+        "*CONSTR*",
+        "*CONTRACT*",
+        "*HEATING*",
+        "*HOMES*",
+        "*HOME *",
+        "*BUILD*",
+        "*SYSTEM*",
+        "*MECHANICAL*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*REMODEL*",
+        "*ROOF*",
+        "*SIGNS*",
+        "*SOLUTION*",
+        "*TECHNOLOG*",
+        "*CARPENTRY*",
+        "*DESIGN*",
+        "*EXTERIOR*",
+        "*INTERIOR*",
+        "*PARTNERS*",
+        "*BROTHERS*",
+        "*EXCAVAT*",
+        "*DRYWALL*",
+        "*MASONRY*",
+        "*CONCRETE*",
+        "*PAINTING*",
+        "*WATER *",
+        "*REFRIGERATION*",
+        "*RESTORATION*",
+        "*RENOVATION*",
+        "*IMPROVEMENT*",
+        "*SUPPLY*",
+        "*INDUSTR*",
+        "*PROPERT*",
+        "*CUSTOM*",
+        "*SIDING*",
+        "*WINDOW*",
+        "*FLOORING*",
+        "*INSULATION*",
+        "*MAINTENANCE*",
+        "*COMMUNICATION*",
+        "*CONTROL*",
+        "*SECURITY*",
+        "*ENERGY*",
+        "*SOLAR*",
+        "*HVAC*",
+        "*AIR COND*",
+        "*COOLING*",
+        "*PIPING*",
+        "*SEWER*",
+        "*SEPTIC*",
+        "*UTILITIES*",
+        "*CITY OF*",
+        "*COUNTY*",
+        "*UNIVERSITY*",
+        "*SCHOOL*",
+        "*HOSPITAL*",
+        "*ELEVATOR*",
+        "*ASSOCIATES*",
+        "*ASSOCIATION*",
+        "*CONSULTING*",
+        "*DEVELOPMENT*",
+        "*HOUSING*",
+        "*LANDSCAP*",
+        "*ASPHALT*",
+        "*PAVING*",
+        "*CABINET*",
+        "*WOODWORK*",
+        "*REPAIR*",
+        "*NETWORK*",
+        "*TELECOM*",
+        "*CULLIGAN*",
+        "*COLLEGE*",
+        "*TRAINING*",
+        "*INSTITUTE*",
+        "*COUNCIL*",
+        "*PRODUCTS*",
+        "*MANUFACTUR*",
+        "*AMERICAN*",
+        "*MINNESOTA*",
+        "*MIDWEST*",
+        "*RESIDENTIAL*",
+        "*MANAGEMENT*",
+        "*GUTTER*",
+        "*LIGHTING*",
+        "*SPECIALT*",
+        "*KITCHEN*",
+        "*CONNECTION*",
+        "* INC*",
+        "* CORP*",
+        "* LTD*",
+        "* LLP*",
+        "* PLLC*",
+        "* & SON*",
+        "* AND SON*",
+        "* BROS*",
+        "* CO.*"
+      ],
+      "DBA_Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "*INCORPORATED*",
+        "*CORPORATION*",
+        "*COMPANY*",
+        "*COMPANIES*",
+        "*SERVICE*",
+        "*ELECTRIC*",
+        "*PLUMB*",
+        "*CONSTR*",
+        "*CONTRACT*",
+        "*HEATING*",
+        "*HOMES*",
+        "*HOME *",
+        "*BUILD*",
+        "*SYSTEM*",
+        "*MECHANICAL*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*REMODEL*",
+        "*ROOF*",
+        "*SIGNS*",
+        "*SOLUTION*",
+        "*TECHNOLOG*",
+        "*CARPENTRY*",
+        "*DESIGN*",
+        "*EXTERIOR*",
+        "*INTERIOR*",
+        "*PARTNERS*",
+        "*BROTHERS*",
+        "*EXCAVAT*",
+        "*DRYWALL*",
+        "*MASONRY*",
+        "*CONCRETE*",
+        "*PAINTING*",
+        "*WATER *",
+        "*REFRIGERATION*",
+        "*RESTORATION*",
+        "*RENOVATION*",
+        "*IMPROVEMENT*",
+        "*SUPPLY*",
+        "*INDUSTR*",
+        "*PROPERT*",
+        "*CUSTOM*",
+        "*SIDING*",
+        "*WINDOW*",
+        "*FLOORING*",
+        "*INSULATION*",
+        "*MAINTENANCE*",
+        "*COMMUNICATION*",
+        "*CONTROL*",
+        "*SECURITY*",
+        "*ENERGY*",
+        "*SOLAR*",
+        "*HVAC*",
+        "*AIR COND*",
+        "*COOLING*",
+        "*PIPING*",
+        "*SEWER*",
+        "*SEPTIC*",
+        "*UTILITIES*",
+        "*CITY OF*",
+        "*COUNTY*",
+        "*UNIVERSITY*",
+        "*SCHOOL*",
+        "*HOSPITAL*",
+        "*ELEVATOR*",
+        "*ASSOCIATES*",
+        "*ASSOCIATION*",
+        "*CONSULTING*",
+        "*DEVELOPMENT*",
+        "*HOUSING*",
+        "*LANDSCAP*",
+        "*ASPHALT*",
+        "*PAVING*",
+        "*CABINET*",
+        "*WOODWORK*",
+        "*REPAIR*",
+        "*NETWORK*",
+        "*TELECOM*",
+        "*CULLIGAN*",
+        "*COLLEGE*",
+        "*TRAINING*",
+        "*INSTITUTE*",
+        "*COUNCIL*",
+        "*PRODUCTS*",
+        "*MANUFACTUR*",
+        "*AMERICAN*",
+        "*MINNESOTA*",
+        "*MIDWEST*",
+        "*RESIDENTIAL*",
+        "*MANAGEMENT*",
+        "*GUTTER*",
+        "*LIGHTING*",
+        "*SPECIALT*",
+        "*KITCHEN*",
+        "*CONNECTION*",
+        "* INC*",
+        "* CORP*",
+        "* LTD*",
+        "* LLP*",
+        "* PLLC*",
+        "* & SON*",
+        "* AND SON*",
+        "* BROS*",
+        "* CO.*"
+      ]
+    },
+    "only_trades": true,
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "Restricted contractors may only work in towns with fewer than 5,000 people. A firm that is a plumber and a pipelayer has two rows. Employers that only register their own plumbers are left out. Firms that trade under a personal name are left out as people. No website or email.",
+    "counted": 2060,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mn-residential-contractors",
+    "name": "Minnesota licensed home builders, remodelers and roofers",
+    "publisher": "Minnesota Department of Labor and Industry",
+    "homepage": "https://www.dli.mn.gov/license-and-registration-lookup",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MN"
+    ],
+    "industries": {
+      "236115": {
+        "words": [
+          "home builders",
+          "residential contractors",
+          "residential building contractors",
+          "residential general contractors"
+        ],
+        "where": {
+          "License_Subtype": "Residential Building Contractor"
+        }
+      },
+      "236118": {
+        "words": [
+          "remodelers",
+          "remodeling contractors",
+          "home improvement contractors"
+        ],
+        "where": {
+          "License_Subtype": "Residential Remodeler Contractor"
+        }
+      },
+      "238160": {
+        "words": [
+          "roofing contractors",
+          "roofers"
+        ],
+        "where": {
+          "License_Subtype": "Residential Roofer Contractor"
+        }
+      },
+      "238990": {
+        "words": [
+          "manufactured home installers",
+          "mobile home installers"
+        ],
+        "where": {
+          "License_Subtype": "Manufactured Home Installer"
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://secure.doli.state.mn.us/ccld/data/MNDLILicRegCertExport_Residential_Contractors.csv",
+    "key_column": "Lic_Number",
+    "name_column": {
+      "source": [
+        "Name",
+        "DBA_Name"
+      ],
+      "sep": " | ",
+      "pattern": "(?i)^(?:(?![^|]*(?:LLC|L\\.L\\.C|INCORPORATED|CORPORATION|COMPANY|COMPANIES|SERVICE|ELECTRIC|PLUMB|CONSTR|CONTRACT|HEATING|HOMES|HOME |BUILD|SYSTEM|MECHANICAL|GROUP|ENTERPRISE|REMODEL|ROOF|SIGNS|SOLUTION|TECHNOLOG|CARPENTRY|DESIGN|EXTERIOR|INTERIOR|PARTNERS|BROTHERS|EXCAVAT|DRYWALL|MASONRY|CONCRETE|PAINTING|WATER |REFRIGERATION|RESTORATION|RENOVATION|IMPROVEMENT|SUPPLY|INDUSTR|PROPERT|CUSTOM|SIDING|WINDOW|FLOORING|INSULATION|MAINTENANCE|COMMUNICATION|CONTROL|SECURITY|ENERGY|SOLAR|HVAC|AIR COND|COOLING|PIPING|SEWER|SEPTIC|UTILITIES|CITY OF|COUNTY|UNIVERSITY|SCHOOL|HOSPITAL|ELEVATOR|ASSOCIATES|ASSOCIATION|CONSULTING|DEVELOPMENT|HOUSING|LANDSCAP|ASPHALT|PAVING|CABINET|WOODWORK|REPAIR|NETWORK|TELECOM|CULLIGAN|COLLEGE|TRAINING|INSTITUTE|COUNCIL|PRODUCTS|MANUFACTUR|AMERICAN|MINNESOTA|MIDWEST|RESIDENTIAL|MANAGEMENT|GUTTER|LIGHTING|SPECIALT|KITCHEN|CONNECTION| INC| CORP| LTD| LLP| PLLC| & SON| AND SON| BROS| CO\\.))[^|]*\\| )?([^|]+?)(?: ?\\||$)"
+    },
+    "trade_name_column": {
+      "source": [
+        "Name",
+        "DBA_Name"
+      ],
+      "sep": " | ",
+      "pattern": "(?i)^(?=[^|]*(?:LLC|L\\.L\\.C|INCORPORATED|CORPORATION|COMPANY|COMPANIES|SERVICE|ELECTRIC|PLUMB|CONSTR|CONTRACT|HEATING|HOMES|HOME |BUILD|SYSTEM|MECHANICAL|GROUP|ENTERPRISE|REMODEL|ROOF|SIGNS|SOLUTION|TECHNOLOG|CARPENTRY|DESIGN|EXTERIOR|INTERIOR|PARTNERS|BROTHERS|EXCAVAT|DRYWALL|MASONRY|CONCRETE|PAINTING|WATER |REFRIGERATION|RESTORATION|RENOVATION|IMPROVEMENT|SUPPLY|INDUSTR|PROPERT|CUSTOM|SIDING|WINDOW|FLOORING|INSULATION|MAINTENANCE|COMMUNICATION|CONTROL|SECURITY|ENERGY|SOLAR|HVAC|AIR COND|COOLING|PIPING|SEWER|SEPTIC|UTILITIES|CITY OF|COUNTY|UNIVERSITY|SCHOOL|HOSPITAL|ELEVATOR|ASSOCIATES|ASSOCIATION|CONSULTING|DEVELOPMENT|HOUSING|LANDSCAP|ASPHALT|PAVING|CABINET|WOODWORK|REPAIR|NETWORK|TELECOM|CULLIGAN|COLLEGE|TRAINING|INSTITUTE|COUNCIL|PRODUCTS|MANUFACTUR|AMERICAN|MINNESOTA|MIDWEST|RESIDENTIAL|MANAGEMENT|GUTTER|LIGHTING|SPECIALT|KITCHEN|CONNECTION| INC| CORP| LTD| LLP| PLLC| & SON| AND SON| BROS| CO\\.))[^|]*\\| (?=.*(?:LLC|L\\.L\\.C|INCORPORATED|CORPORATION|COMPANY|COMPANIES|SERVICE|ELECTRIC|PLUMB|CONSTR|CONTRACT|HEATING|HOMES|HOME |BUILD|SYSTEM|MECHANICAL|GROUP|ENTERPRISE|REMODEL|ROOF|SIGNS|SOLUTION|TECHNOLOG|CARPENTRY|DESIGN|EXTERIOR|INTERIOR|PARTNERS|BROTHERS|EXCAVAT|DRYWALL|MASONRY|CONCRETE|PAINTING|WATER |REFRIGERATION|RESTORATION|RENOVATION|IMPROVEMENT|SUPPLY|INDUSTR|PROPERT|CUSTOM|SIDING|WINDOW|FLOORING|INSULATION|MAINTENANCE|COMMUNICATION|CONTROL|SECURITY|ENERGY|SOLAR|HVAC|AIR COND|COOLING|PIPING|SEWER|SEPTIC|UTILITIES|CITY OF|COUNTY|UNIVERSITY|SCHOOL|HOSPITAL|ELEVATOR|ASSOCIATES|ASSOCIATION|CONSULTING|DEVELOPMENT|HOUSING|LANDSCAP|ASPHALT|PAVING|CABINET|WOODWORK|REPAIR|NETWORK|TELECOM|CULLIGAN|COLLEGE|TRAINING|INSTITUTE|COUNCIL|PRODUCTS|MANUFACTUR|AMERICAN|MINNESOTA|MIDWEST|RESIDENTIAL|MANAGEMENT|GUTTER|LIGHTING|SPECIALT|KITCHEN|CONNECTION| INC| CORP| LTD| LLP| PLLC| & SON| AND SON| BROS| CO\\.))(.+)$"
+    },
+    "columns": {
+      "address.street": [
+        "Addr1",
+        "Addr2"
+      ],
+      "address.city": "City",
+      "address.region": "St",
+      "address.postal_code": {
+        "source": [
+          "Zip"
+        ],
+        "pad": 5
+      },
+      "phone": "Phone_No",
+      "license.number": "Lic_Number",
+      "license.type": "License_Subtype",
+      "license.status": "Status",
+      "license.issued": {
+        "source": [
+          "Orig_Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "Exp_Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "facts.enforcement_action": {
+        "source": [
+          "Enforcement_Action"
+        ],
+        "values": {
+          "0": "no",
+          "1": "yes"
+        }
+      }
+    },
+    "active": [
+      {
+        "column": "Status",
+        "op": "eq",
+        "value": "Issued"
+      }
+    ],
+    "active_until": {
+      "source": [
+        "Exp_Date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "companies_only": [
+      {
+        "column": "Bus_Pers",
+        "op": "eq",
+        "value": "Business"
+      }
+    ],
+    "company_words": {
+      "Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "*INCORPORATED*",
+        "*CORPORATION*",
+        "*COMPANY*",
+        "*COMPANIES*",
+        "*SERVICE*",
+        "*ELECTRIC*",
+        "*PLUMB*",
+        "*CONSTR*",
+        "*CONTRACT*",
+        "*HEATING*",
+        "*HOMES*",
+        "*HOME *",
+        "*BUILD*",
+        "*SYSTEM*",
+        "*MECHANICAL*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*REMODEL*",
+        "*ROOF*",
+        "*SIGNS*",
+        "*SOLUTION*",
+        "*TECHNOLOG*",
+        "*CARPENTRY*",
+        "*DESIGN*",
+        "*EXTERIOR*",
+        "*INTERIOR*",
+        "*PARTNERS*",
+        "*BROTHERS*",
+        "*EXCAVAT*",
+        "*DRYWALL*",
+        "*MASONRY*",
+        "*CONCRETE*",
+        "*PAINTING*",
+        "*WATER *",
+        "*REFRIGERATION*",
+        "*RESTORATION*",
+        "*RENOVATION*",
+        "*IMPROVEMENT*",
+        "*SUPPLY*",
+        "*INDUSTR*",
+        "*PROPERT*",
+        "*CUSTOM*",
+        "*SIDING*",
+        "*WINDOW*",
+        "*FLOORING*",
+        "*INSULATION*",
+        "*MAINTENANCE*",
+        "*COMMUNICATION*",
+        "*CONTROL*",
+        "*SECURITY*",
+        "*ENERGY*",
+        "*SOLAR*",
+        "*HVAC*",
+        "*AIR COND*",
+        "*COOLING*",
+        "*PIPING*",
+        "*SEWER*",
+        "*SEPTIC*",
+        "*UTILITIES*",
+        "*CITY OF*",
+        "*COUNTY*",
+        "*UNIVERSITY*",
+        "*SCHOOL*",
+        "*HOSPITAL*",
+        "*ELEVATOR*",
+        "*ASSOCIATES*",
+        "*ASSOCIATION*",
+        "*CONSULTING*",
+        "*DEVELOPMENT*",
+        "*HOUSING*",
+        "*LANDSCAP*",
+        "*ASPHALT*",
+        "*PAVING*",
+        "*CABINET*",
+        "*WOODWORK*",
+        "*REPAIR*",
+        "*NETWORK*",
+        "*TELECOM*",
+        "*CULLIGAN*",
+        "*COLLEGE*",
+        "*TRAINING*",
+        "*INSTITUTE*",
+        "*COUNCIL*",
+        "*PRODUCTS*",
+        "*MANUFACTUR*",
+        "*AMERICAN*",
+        "*MINNESOTA*",
+        "*MIDWEST*",
+        "*RESIDENTIAL*",
+        "*MANAGEMENT*",
+        "*GUTTER*",
+        "*LIGHTING*",
+        "*SPECIALT*",
+        "*KITCHEN*",
+        "*CONNECTION*",
+        "* INC*",
+        "* CORP*",
+        "* LTD*",
+        "* LLP*",
+        "* PLLC*",
+        "* & SON*",
+        "* AND SON*",
+        "* BROS*",
+        "* CO.*"
+      ],
+      "DBA_Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "*INCORPORATED*",
+        "*CORPORATION*",
+        "*COMPANY*",
+        "*COMPANIES*",
+        "*SERVICE*",
+        "*ELECTRIC*",
+        "*PLUMB*",
+        "*CONSTR*",
+        "*CONTRACT*",
+        "*HEATING*",
+        "*HOMES*",
+        "*HOME *",
+        "*BUILD*",
+        "*SYSTEM*",
+        "*MECHANICAL*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*REMODEL*",
+        "*ROOF*",
+        "*SIGNS*",
+        "*SOLUTION*",
+        "*TECHNOLOG*",
+        "*CARPENTRY*",
+        "*DESIGN*",
+        "*EXTERIOR*",
+        "*INTERIOR*",
+        "*PARTNERS*",
+        "*BROTHERS*",
+        "*EXCAVAT*",
+        "*DRYWALL*",
+        "*MASONRY*",
+        "*CONCRETE*",
+        "*PAINTING*",
+        "*WATER *",
+        "*REFRIGERATION*",
+        "*RESTORATION*",
+        "*RENOVATION*",
+        "*IMPROVEMENT*",
+        "*SUPPLY*",
+        "*INDUSTR*",
+        "*PROPERT*",
+        "*CUSTOM*",
+        "*SIDING*",
+        "*WINDOW*",
+        "*FLOORING*",
+        "*INSULATION*",
+        "*MAINTENANCE*",
+        "*COMMUNICATION*",
+        "*CONTROL*",
+        "*SECURITY*",
+        "*ENERGY*",
+        "*SOLAR*",
+        "*HVAC*",
+        "*AIR COND*",
+        "*COOLING*",
+        "*PIPING*",
+        "*SEWER*",
+        "*SEPTIC*",
+        "*UTILITIES*",
+        "*CITY OF*",
+        "*COUNTY*",
+        "*UNIVERSITY*",
+        "*SCHOOL*",
+        "*HOSPITAL*",
+        "*ELEVATOR*",
+        "*ASSOCIATES*",
+        "*ASSOCIATION*",
+        "*CONSULTING*",
+        "*DEVELOPMENT*",
+        "*HOUSING*",
+        "*LANDSCAP*",
+        "*ASPHALT*",
+        "*PAVING*",
+        "*CABINET*",
+        "*WOODWORK*",
+        "*REPAIR*",
+        "*NETWORK*",
+        "*TELECOM*",
+        "*CULLIGAN*",
+        "*COLLEGE*",
+        "*TRAINING*",
+        "*INSTITUTE*",
+        "*COUNCIL*",
+        "*PRODUCTS*",
+        "*MANUFACTUR*",
+        "*AMERICAN*",
+        "*MINNESOTA*",
+        "*MIDWEST*",
+        "*RESIDENTIAL*",
+        "*MANAGEMENT*",
+        "*GUTTER*",
+        "*LIGHTING*",
+        "*SPECIALT*",
+        "*KITCHEN*",
+        "*CONNECTION*",
+        "* INC*",
+        "* CORP*",
+        "* LTD*",
+        "* LLP*",
+        "* PLLC*",
+        "* & SON*",
+        "* AND SON*",
+        "* BROS*",
+        "* CO.*"
+      ]
+    },
+    "only_trades": true,
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "A building contractor may also remodel and roof, so look for remodelers and roofers among the home builders too. Small contractors with a certificate of exemption are left out. Firms that trade under a personal name are left out as people. No website or email.",
+    "counted": 11419,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mn-mechanical-contractors",
+    "name": "Minnesota bonded mechanical contractors",
+    "publisher": "Minnesota Department of Labor and Industry",
+    "homepage": "https://www.dli.mn.gov/license-and-registration-lookup",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MN"
+    ],
+    "industries": {
+      "238220": {
+        "words": [
+          "HVAC contractors",
+          "mechanical contractors",
+          "heating and cooling companies",
+          "gas piping contractors",
+          "refrigeration contractors"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://secure.doli.state.mn.us/ccld/data/MNDLILicRegCertExport_Mechanical_Contractor_Bond.csv",
+    "key_column": "Lic_Number",
+    "name_column": {
+      "source": [
+        "Name",
+        "DBA_Name"
+      ],
+      "sep": " | ",
+      "pattern": "(?i)^(?:(?![^|]*(?:LLC|L\\.L\\.C|INCORPORATED|CORPORATION|COMPANY|COMPANIES|SERVICE|ELECTRIC|PLUMB|CONSTR|CONTRACT|HEATING|HOMES|HOME |BUILD|SYSTEM|MECHANICAL|GROUP|ENTERPRISE|REMODEL|ROOF|SIGNS|SOLUTION|TECHNOLOG|CARPENTRY|DESIGN|EXTERIOR|INTERIOR|PARTNERS|BROTHERS|EXCAVAT|DRYWALL|MASONRY|CONCRETE|PAINTING|WATER |REFRIGERATION|RESTORATION|RENOVATION|IMPROVEMENT|SUPPLY|INDUSTR|PROPERT|CUSTOM|SIDING|WINDOW|FLOORING|INSULATION|MAINTENANCE|COMMUNICATION|CONTROL|SECURITY|ENERGY|SOLAR|HVAC|AIR COND|COOLING|PIPING|SEWER|SEPTIC|UTILITIES|CITY OF|COUNTY|UNIVERSITY|SCHOOL|HOSPITAL|ELEVATOR|ASSOCIATES|ASSOCIATION|CONSULTING|DEVELOPMENT|HOUSING|LANDSCAP|ASPHALT|PAVING|CABINET|WOODWORK|REPAIR|NETWORK|TELECOM|CULLIGAN|COLLEGE|TRAINING|INSTITUTE|COUNCIL|PRODUCTS|MANUFACTUR|AMERICAN|MINNESOTA|MIDWEST|RESIDENTIAL|MANAGEMENT|GUTTER|LIGHTING|SPECIALT|KITCHEN|CONNECTION| INC| CORP| LTD| LLP| PLLC| & SON| AND SON| BROS| CO\\.))[^|]*\\| )?([^|]+?)(?: ?\\||$)"
+    },
+    "trade_name_column": {
+      "source": [
+        "Name",
+        "DBA_Name"
+      ],
+      "sep": " | ",
+      "pattern": "(?i)^(?=[^|]*(?:LLC|L\\.L\\.C|INCORPORATED|CORPORATION|COMPANY|COMPANIES|SERVICE|ELECTRIC|PLUMB|CONSTR|CONTRACT|HEATING|HOMES|HOME |BUILD|SYSTEM|MECHANICAL|GROUP|ENTERPRISE|REMODEL|ROOF|SIGNS|SOLUTION|TECHNOLOG|CARPENTRY|DESIGN|EXTERIOR|INTERIOR|PARTNERS|BROTHERS|EXCAVAT|DRYWALL|MASONRY|CONCRETE|PAINTING|WATER |REFRIGERATION|RESTORATION|RENOVATION|IMPROVEMENT|SUPPLY|INDUSTR|PROPERT|CUSTOM|SIDING|WINDOW|FLOORING|INSULATION|MAINTENANCE|COMMUNICATION|CONTROL|SECURITY|ENERGY|SOLAR|HVAC|AIR COND|COOLING|PIPING|SEWER|SEPTIC|UTILITIES|CITY OF|COUNTY|UNIVERSITY|SCHOOL|HOSPITAL|ELEVATOR|ASSOCIATES|ASSOCIATION|CONSULTING|DEVELOPMENT|HOUSING|LANDSCAP|ASPHALT|PAVING|CABINET|WOODWORK|REPAIR|NETWORK|TELECOM|CULLIGAN|COLLEGE|TRAINING|INSTITUTE|COUNCIL|PRODUCTS|MANUFACTUR|AMERICAN|MINNESOTA|MIDWEST|RESIDENTIAL|MANAGEMENT|GUTTER|LIGHTING|SPECIALT|KITCHEN|CONNECTION| INC| CORP| LTD| LLP| PLLC| & SON| AND SON| BROS| CO\\.))[^|]*\\| (?=.*(?:LLC|L\\.L\\.C|INCORPORATED|CORPORATION|COMPANY|COMPANIES|SERVICE|ELECTRIC|PLUMB|CONSTR|CONTRACT|HEATING|HOMES|HOME |BUILD|SYSTEM|MECHANICAL|GROUP|ENTERPRISE|REMODEL|ROOF|SIGNS|SOLUTION|TECHNOLOG|CARPENTRY|DESIGN|EXTERIOR|INTERIOR|PARTNERS|BROTHERS|EXCAVAT|DRYWALL|MASONRY|CONCRETE|PAINTING|WATER |REFRIGERATION|RESTORATION|RENOVATION|IMPROVEMENT|SUPPLY|INDUSTR|PROPERT|CUSTOM|SIDING|WINDOW|FLOORING|INSULATION|MAINTENANCE|COMMUNICATION|CONTROL|SECURITY|ENERGY|SOLAR|HVAC|AIR COND|COOLING|PIPING|SEWER|SEPTIC|UTILITIES|CITY OF|COUNTY|UNIVERSITY|SCHOOL|HOSPITAL|ELEVATOR|ASSOCIATES|ASSOCIATION|CONSULTING|DEVELOPMENT|HOUSING|LANDSCAP|ASPHALT|PAVING|CABINET|WOODWORK|REPAIR|NETWORK|TELECOM|CULLIGAN|COLLEGE|TRAINING|INSTITUTE|COUNCIL|PRODUCTS|MANUFACTUR|AMERICAN|MINNESOTA|MIDWEST|RESIDENTIAL|MANAGEMENT|GUTTER|LIGHTING|SPECIALT|KITCHEN|CONNECTION| INC| CORP| LTD| LLP| PLLC| & SON| AND SON| BROS| CO\\.))(.+)$"
+    },
+    "columns": {
+      "address.street": [
+        "Addr1",
+        "Addr2"
+      ],
+      "address.city": "City",
+      "address.region": "St",
+      "address.postal_code": {
+        "source": [
+          "Zip"
+        ],
+        "pad": 5
+      },
+      "phone": "Phone_No",
+      "license.number": "Lic_Number",
+      "license.type": "License_Subtype",
+      "license.status": "Status",
+      "license.issued": {
+        "source": [
+          "Orig_Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "Exp_Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "facts.enforcement_action": {
+        "source": [
+          "Enforcement_Action"
+        ],
+        "values": {
+          "0": "no",
+          "1": "yes"
+        }
+      }
+    },
+    "active": [
+      {
+        "column": "Status",
+        "op": "eq",
+        "value": "Issued"
+      }
+    ],
+    "active_until": {
+      "source": [
+        "Exp_Date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "companies_only": [
+      {
+        "column": "Bus_Pers",
+        "op": "eq",
+        "value": "Business"
+      }
+    ],
+    "company_words": {
+      "Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "*INCORPORATED*",
+        "*CORPORATION*",
+        "*COMPANY*",
+        "*COMPANIES*",
+        "*SERVICE*",
+        "*ELECTRIC*",
+        "*PLUMB*",
+        "*CONSTR*",
+        "*CONTRACT*",
+        "*HEATING*",
+        "*HOMES*",
+        "*HOME *",
+        "*BUILD*",
+        "*SYSTEM*",
+        "*MECHANICAL*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*REMODEL*",
+        "*ROOF*",
+        "*SIGNS*",
+        "*SOLUTION*",
+        "*TECHNOLOG*",
+        "*CARPENTRY*",
+        "*DESIGN*",
+        "*EXTERIOR*",
+        "*INTERIOR*",
+        "*PARTNERS*",
+        "*BROTHERS*",
+        "*EXCAVAT*",
+        "*DRYWALL*",
+        "*MASONRY*",
+        "*CONCRETE*",
+        "*PAINTING*",
+        "*WATER *",
+        "*REFRIGERATION*",
+        "*RESTORATION*",
+        "*RENOVATION*",
+        "*IMPROVEMENT*",
+        "*SUPPLY*",
+        "*INDUSTR*",
+        "*PROPERT*",
+        "*CUSTOM*",
+        "*SIDING*",
+        "*WINDOW*",
+        "*FLOORING*",
+        "*INSULATION*",
+        "*MAINTENANCE*",
+        "*COMMUNICATION*",
+        "*CONTROL*",
+        "*SECURITY*",
+        "*ENERGY*",
+        "*SOLAR*",
+        "*HVAC*",
+        "*AIR COND*",
+        "*COOLING*",
+        "*PIPING*",
+        "*SEWER*",
+        "*SEPTIC*",
+        "*UTILITIES*",
+        "*CITY OF*",
+        "*COUNTY*",
+        "*UNIVERSITY*",
+        "*SCHOOL*",
+        "*HOSPITAL*",
+        "*ELEVATOR*",
+        "*ASSOCIATES*",
+        "*ASSOCIATION*",
+        "*CONSULTING*",
+        "*DEVELOPMENT*",
+        "*HOUSING*",
+        "*LANDSCAP*",
+        "*ASPHALT*",
+        "*PAVING*",
+        "*CABINET*",
+        "*WOODWORK*",
+        "*REPAIR*",
+        "*NETWORK*",
+        "*TELECOM*",
+        "*CULLIGAN*",
+        "*COLLEGE*",
+        "*TRAINING*",
+        "*INSTITUTE*",
+        "*COUNCIL*",
+        "*PRODUCTS*",
+        "*MANUFACTUR*",
+        "*AMERICAN*",
+        "*MINNESOTA*",
+        "*MIDWEST*",
+        "*RESIDENTIAL*",
+        "*MANAGEMENT*",
+        "*GUTTER*",
+        "*LIGHTING*",
+        "*SPECIALT*",
+        "*KITCHEN*",
+        "*CONNECTION*",
+        "* INC*",
+        "* CORP*",
+        "* LTD*",
+        "* LLP*",
+        "* PLLC*",
+        "* & SON*",
+        "* AND SON*",
+        "* BROS*",
+        "* CO.*"
+      ],
+      "DBA_Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "*INCORPORATED*",
+        "*CORPORATION*",
+        "*COMPANY*",
+        "*COMPANIES*",
+        "*SERVICE*",
+        "*ELECTRIC*",
+        "*PLUMB*",
+        "*CONSTR*",
+        "*CONTRACT*",
+        "*HEATING*",
+        "*HOMES*",
+        "*HOME *",
+        "*BUILD*",
+        "*SYSTEM*",
+        "*MECHANICAL*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*REMODEL*",
+        "*ROOF*",
+        "*SIGNS*",
+        "*SOLUTION*",
+        "*TECHNOLOG*",
+        "*CARPENTRY*",
+        "*DESIGN*",
+        "*EXTERIOR*",
+        "*INTERIOR*",
+        "*PARTNERS*",
+        "*BROTHERS*",
+        "*EXCAVAT*",
+        "*DRYWALL*",
+        "*MASONRY*",
+        "*CONCRETE*",
+        "*PAINTING*",
+        "*WATER *",
+        "*REFRIGERATION*",
+        "*RESTORATION*",
+        "*RENOVATION*",
+        "*IMPROVEMENT*",
+        "*SUPPLY*",
+        "*INDUSTR*",
+        "*PROPERT*",
+        "*CUSTOM*",
+        "*SIDING*",
+        "*WINDOW*",
+        "*FLOORING*",
+        "*INSULATION*",
+        "*MAINTENANCE*",
+        "*COMMUNICATION*",
+        "*CONTROL*",
+        "*SECURITY*",
+        "*ENERGY*",
+        "*SOLAR*",
+        "*HVAC*",
+        "*AIR COND*",
+        "*COOLING*",
+        "*PIPING*",
+        "*SEWER*",
+        "*SEPTIC*",
+        "*UTILITIES*",
+        "*CITY OF*",
+        "*COUNTY*",
+        "*UNIVERSITY*",
+        "*SCHOOL*",
+        "*HOSPITAL*",
+        "*ELEVATOR*",
+        "*ASSOCIATES*",
+        "*ASSOCIATION*",
+        "*CONSULTING*",
+        "*DEVELOPMENT*",
+        "*HOUSING*",
+        "*LANDSCAP*",
+        "*ASPHALT*",
+        "*PAVING*",
+        "*CABINET*",
+        "*WOODWORK*",
+        "*REPAIR*",
+        "*NETWORK*",
+        "*TELECOM*",
+        "*CULLIGAN*",
+        "*COLLEGE*",
+        "*TRAINING*",
+        "*INSTITUTE*",
+        "*COUNCIL*",
+        "*PRODUCTS*",
+        "*MANUFACTUR*",
+        "*AMERICAN*",
+        "*MINNESOTA*",
+        "*MIDWEST*",
+        "*RESIDENTIAL*",
+        "*MANAGEMENT*",
+        "*GUTTER*",
+        "*LIGHTING*",
+        "*SPECIALT*",
+        "*KITCHEN*",
+        "*CONNECTION*",
+        "* INC*",
+        "* CORP*",
+        "* LTD*",
+        "* LLP*",
+        "* PLLC*",
+        "* & SON*",
+        "* AND SON*",
+        "* BROS*",
+        "* CO.*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "Minnesota has no state HVAC license. This is the bond for gas, heating, cooling and refrigeration work, and the file does not say which of these a firm does. Firms that trade under a personal name are left out as people. No website or email.",
+    "counted": 2579,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mn-high-pressure-piping-contractors",
+    "name": "Minnesota licensed high pressure piping contractors",
+    "publisher": "Minnesota Department of Labor and Industry",
+    "homepage": "https://www.dli.mn.gov/license-and-registration-lookup",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MN"
+    ],
+    "industries": {
+      "238220": {
+        "words": [
+          "high pressure piping contractors",
+          "steam pipe contractors",
+          "pipefitting contractors",
+          "industrial piping contractors"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://secure.doli.state.mn.us/ccld/data/MNDLILicRegCertExport_High_Pressure_Piping.csv",
+    "key_column": "Lic_Number",
+    "name_column": {
+      "source": [
+        "Name",
+        "DBA_Name"
+      ],
+      "sep": " | ",
+      "pattern": "(?i)^(?:(?![^|]*(?:LLC|L\\.L\\.C|INCORPORATED|CORPORATION|COMPANY|COMPANIES|SERVICE|ELECTRIC|PLUMB|CONSTR|CONTRACT|HEATING|HOMES|HOME |BUILD|SYSTEM|MECHANICAL|GROUP|ENTERPRISE|REMODEL|ROOF|SIGNS|SOLUTION|TECHNOLOG|CARPENTRY|DESIGN|EXTERIOR|INTERIOR|PARTNERS|BROTHERS|EXCAVAT|DRYWALL|MASONRY|CONCRETE|PAINTING|WATER |REFRIGERATION|RESTORATION|RENOVATION|IMPROVEMENT|SUPPLY|INDUSTR|PROPERT|CUSTOM|SIDING|WINDOW|FLOORING|INSULATION|MAINTENANCE|COMMUNICATION|CONTROL|SECURITY|ENERGY|SOLAR|HVAC|AIR COND|COOLING|PIPING|SEWER|SEPTIC|UTILITIES|CITY OF|COUNTY|UNIVERSITY|SCHOOL|HOSPITAL|ELEVATOR|ASSOCIATES|ASSOCIATION|CONSULTING|DEVELOPMENT|HOUSING|LANDSCAP|ASPHALT|PAVING|CABINET|WOODWORK|REPAIR|NETWORK|TELECOM|CULLIGAN|COLLEGE|TRAINING|INSTITUTE|COUNCIL|PRODUCTS|MANUFACTUR|AMERICAN|MINNESOTA|MIDWEST|RESIDENTIAL|MANAGEMENT|GUTTER|LIGHTING|SPECIALT|KITCHEN|CONNECTION| INC| CORP| LTD| LLP| PLLC| & SON| AND SON| BROS| CO\\.))[^|]*\\| )?([^|]+?)(?: ?\\||$)"
+    },
+    "trade_name_column": {
+      "source": [
+        "Name",
+        "DBA_Name"
+      ],
+      "sep": " | ",
+      "pattern": "(?i)^(?=[^|]*(?:LLC|L\\.L\\.C|INCORPORATED|CORPORATION|COMPANY|COMPANIES|SERVICE|ELECTRIC|PLUMB|CONSTR|CONTRACT|HEATING|HOMES|HOME |BUILD|SYSTEM|MECHANICAL|GROUP|ENTERPRISE|REMODEL|ROOF|SIGNS|SOLUTION|TECHNOLOG|CARPENTRY|DESIGN|EXTERIOR|INTERIOR|PARTNERS|BROTHERS|EXCAVAT|DRYWALL|MASONRY|CONCRETE|PAINTING|WATER |REFRIGERATION|RESTORATION|RENOVATION|IMPROVEMENT|SUPPLY|INDUSTR|PROPERT|CUSTOM|SIDING|WINDOW|FLOORING|INSULATION|MAINTENANCE|COMMUNICATION|CONTROL|SECURITY|ENERGY|SOLAR|HVAC|AIR COND|COOLING|PIPING|SEWER|SEPTIC|UTILITIES|CITY OF|COUNTY|UNIVERSITY|SCHOOL|HOSPITAL|ELEVATOR|ASSOCIATES|ASSOCIATION|CONSULTING|DEVELOPMENT|HOUSING|LANDSCAP|ASPHALT|PAVING|CABINET|WOODWORK|REPAIR|NETWORK|TELECOM|CULLIGAN|COLLEGE|TRAINING|INSTITUTE|COUNCIL|PRODUCTS|MANUFACTUR|AMERICAN|MINNESOTA|MIDWEST|RESIDENTIAL|MANAGEMENT|GUTTER|LIGHTING|SPECIALT|KITCHEN|CONNECTION| INC| CORP| LTD| LLP| PLLC| & SON| AND SON| BROS| CO\\.))[^|]*\\| (?=.*(?:LLC|L\\.L\\.C|INCORPORATED|CORPORATION|COMPANY|COMPANIES|SERVICE|ELECTRIC|PLUMB|CONSTR|CONTRACT|HEATING|HOMES|HOME |BUILD|SYSTEM|MECHANICAL|GROUP|ENTERPRISE|REMODEL|ROOF|SIGNS|SOLUTION|TECHNOLOG|CARPENTRY|DESIGN|EXTERIOR|INTERIOR|PARTNERS|BROTHERS|EXCAVAT|DRYWALL|MASONRY|CONCRETE|PAINTING|WATER |REFRIGERATION|RESTORATION|RENOVATION|IMPROVEMENT|SUPPLY|INDUSTR|PROPERT|CUSTOM|SIDING|WINDOW|FLOORING|INSULATION|MAINTENANCE|COMMUNICATION|CONTROL|SECURITY|ENERGY|SOLAR|HVAC|AIR COND|COOLING|PIPING|SEWER|SEPTIC|UTILITIES|CITY OF|COUNTY|UNIVERSITY|SCHOOL|HOSPITAL|ELEVATOR|ASSOCIATES|ASSOCIATION|CONSULTING|DEVELOPMENT|HOUSING|LANDSCAP|ASPHALT|PAVING|CABINET|WOODWORK|REPAIR|NETWORK|TELECOM|CULLIGAN|COLLEGE|TRAINING|INSTITUTE|COUNCIL|PRODUCTS|MANUFACTUR|AMERICAN|MINNESOTA|MIDWEST|RESIDENTIAL|MANAGEMENT|GUTTER|LIGHTING|SPECIALT|KITCHEN|CONNECTION| INC| CORP| LTD| LLP| PLLC| & SON| AND SON| BROS| CO\\.))(.+)$"
+    },
+    "columns": {
+      "address.street": [
+        "Addr1",
+        "Addr2"
+      ],
+      "address.city": "City",
+      "address.region": "St",
+      "address.postal_code": {
+        "source": [
+          "Zip"
+        ],
+        "pad": 5
+      },
+      "phone": "Phone_No",
+      "license.number": "Lic_Number",
+      "license.type": "License_Subtype",
+      "license.status": "Status",
+      "license.issued": {
+        "source": [
+          "Orig_Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "Exp_Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "facts.enforcement_action": {
+        "source": [
+          "Enforcement_Action"
+        ],
+        "values": {
+          "0": "no",
+          "1": "yes"
+        }
+      }
+    },
+    "active": [
+      {
+        "column": "Status",
+        "op": "eq",
+        "value": "Issued"
+      }
+    ],
+    "active_until": {
+      "source": [
+        "Exp_Date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "companies_only": [
+      {
+        "column": "Bus_Pers",
+        "op": "eq",
+        "value": "Business"
+      }
+    ],
+    "company_words": {
+      "Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "*INCORPORATED*",
+        "*CORPORATION*",
+        "*COMPANY*",
+        "*COMPANIES*",
+        "*SERVICE*",
+        "*ELECTRIC*",
+        "*PLUMB*",
+        "*CONSTR*",
+        "*CONTRACT*",
+        "*HEATING*",
+        "*HOMES*",
+        "*HOME *",
+        "*BUILD*",
+        "*SYSTEM*",
+        "*MECHANICAL*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*REMODEL*",
+        "*ROOF*",
+        "*SIGNS*",
+        "*SOLUTION*",
+        "*TECHNOLOG*",
+        "*CARPENTRY*",
+        "*DESIGN*",
+        "*EXTERIOR*",
+        "*INTERIOR*",
+        "*PARTNERS*",
+        "*BROTHERS*",
+        "*EXCAVAT*",
+        "*DRYWALL*",
+        "*MASONRY*",
+        "*CONCRETE*",
+        "*PAINTING*",
+        "*WATER *",
+        "*REFRIGERATION*",
+        "*RESTORATION*",
+        "*RENOVATION*",
+        "*IMPROVEMENT*",
+        "*SUPPLY*",
+        "*INDUSTR*",
+        "*PROPERT*",
+        "*CUSTOM*",
+        "*SIDING*",
+        "*WINDOW*",
+        "*FLOORING*",
+        "*INSULATION*",
+        "*MAINTENANCE*",
+        "*COMMUNICATION*",
+        "*CONTROL*",
+        "*SECURITY*",
+        "*ENERGY*",
+        "*SOLAR*",
+        "*HVAC*",
+        "*AIR COND*",
+        "*COOLING*",
+        "*PIPING*",
+        "*SEWER*",
+        "*SEPTIC*",
+        "*UTILITIES*",
+        "*CITY OF*",
+        "*COUNTY*",
+        "*UNIVERSITY*",
+        "*SCHOOL*",
+        "*HOSPITAL*",
+        "*ELEVATOR*",
+        "*ASSOCIATES*",
+        "*ASSOCIATION*",
+        "*CONSULTING*",
+        "*DEVELOPMENT*",
+        "*HOUSING*",
+        "*LANDSCAP*",
+        "*ASPHALT*",
+        "*PAVING*",
+        "*CABINET*",
+        "*WOODWORK*",
+        "*REPAIR*",
+        "*NETWORK*",
+        "*TELECOM*",
+        "*CULLIGAN*",
+        "*COLLEGE*",
+        "*TRAINING*",
+        "*INSTITUTE*",
+        "*COUNCIL*",
+        "*PRODUCTS*",
+        "*MANUFACTUR*",
+        "*AMERICAN*",
+        "*MINNESOTA*",
+        "*MIDWEST*",
+        "*RESIDENTIAL*",
+        "*MANAGEMENT*",
+        "*GUTTER*",
+        "*LIGHTING*",
+        "*SPECIALT*",
+        "*KITCHEN*",
+        "*CONNECTION*",
+        "* INC*",
+        "* CORP*",
+        "* LTD*",
+        "* LLP*",
+        "* PLLC*",
+        "* & SON*",
+        "* AND SON*",
+        "* BROS*",
+        "* CO.*"
+      ],
+      "DBA_Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "*INCORPORATED*",
+        "*CORPORATION*",
+        "*COMPANY*",
+        "*COMPANIES*",
+        "*SERVICE*",
+        "*ELECTRIC*",
+        "*PLUMB*",
+        "*CONSTR*",
+        "*CONTRACT*",
+        "*HEATING*",
+        "*HOMES*",
+        "*HOME *",
+        "*BUILD*",
+        "*SYSTEM*",
+        "*MECHANICAL*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*REMODEL*",
+        "*ROOF*",
+        "*SIGNS*",
+        "*SOLUTION*",
+        "*TECHNOLOG*",
+        "*CARPENTRY*",
+        "*DESIGN*",
+        "*EXTERIOR*",
+        "*INTERIOR*",
+        "*PARTNERS*",
+        "*BROTHERS*",
+        "*EXCAVAT*",
+        "*DRYWALL*",
+        "*MASONRY*",
+        "*CONCRETE*",
+        "*PAINTING*",
+        "*WATER *",
+        "*REFRIGERATION*",
+        "*RESTORATION*",
+        "*RENOVATION*",
+        "*IMPROVEMENT*",
+        "*SUPPLY*",
+        "*INDUSTR*",
+        "*PROPERT*",
+        "*CUSTOM*",
+        "*SIDING*",
+        "*WINDOW*",
+        "*FLOORING*",
+        "*INSULATION*",
+        "*MAINTENANCE*",
+        "*COMMUNICATION*",
+        "*CONTROL*",
+        "*SECURITY*",
+        "*ENERGY*",
+        "*SOLAR*",
+        "*HVAC*",
+        "*AIR COND*",
+        "*COOLING*",
+        "*PIPING*",
+        "*SEWER*",
+        "*SEPTIC*",
+        "*UTILITIES*",
+        "*CITY OF*",
+        "*COUNTY*",
+        "*UNIVERSITY*",
+        "*SCHOOL*",
+        "*HOSPITAL*",
+        "*ELEVATOR*",
+        "*ASSOCIATES*",
+        "*ASSOCIATION*",
+        "*CONSULTING*",
+        "*DEVELOPMENT*",
+        "*HOUSING*",
+        "*LANDSCAP*",
+        "*ASPHALT*",
+        "*PAVING*",
+        "*CABINET*",
+        "*WOODWORK*",
+        "*REPAIR*",
+        "*NETWORK*",
+        "*TELECOM*",
+        "*CULLIGAN*",
+        "*COLLEGE*",
+        "*TRAINING*",
+        "*INSTITUTE*",
+        "*COUNCIL*",
+        "*PRODUCTS*",
+        "*MANUFACTUR*",
+        "*AMERICAN*",
+        "*MINNESOTA*",
+        "*MIDWEST*",
+        "*RESIDENTIAL*",
+        "*MANAGEMENT*",
+        "*GUTTER*",
+        "*LIGHTING*",
+        "*SPECIALT*",
+        "*KITCHEN*",
+        "*CONNECTION*",
+        "* INC*",
+        "* CORP*",
+        "* LTD*",
+        "* LLP*",
+        "* PLLC*",
+        "* & SON*",
+        "* AND SON*",
+        "* BROS*",
+        "* CO.*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "Many are also in mn-mechanical-contractors. Firms that trade under a personal name are left out as people. No website or email.",
+    "counted": 135,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mn-elevator-contractors",
+    "name": "Minnesota licensed elevator contractors",
+    "publisher": "Minnesota Department of Labor and Industry",
+    "homepage": "https://www.dli.mn.gov/license-and-registration-lookup",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MN"
+    ],
+    "industries": {
+      "238290": {
+        "words": [
+          "elevator contractors",
+          "elevator companies",
+          "elevator repair companies",
+          "stairlift installers"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://secure.doli.state.mn.us/ccld/data/MNDLILicRegCertExport_Elevator.csv",
+    "key_column": "Lic_Number",
+    "name_column": {
+      "source": [
+        "Name",
+        "DBA_Name"
+      ],
+      "sep": " | ",
+      "pattern": "(?i)^(?:(?![^|]*(?:LLC|L\\.L\\.C|INCORPORATED|CORPORATION|COMPANY|COMPANIES|SERVICE|ELECTRIC|PLUMB|CONSTR|CONTRACT|HEATING|HOMES|HOME |BUILD|SYSTEM|MECHANICAL|GROUP|ENTERPRISE|REMODEL|ROOF|SIGNS|SOLUTION|TECHNOLOG|CARPENTRY|DESIGN|EXTERIOR|INTERIOR|PARTNERS|BROTHERS|EXCAVAT|DRYWALL|MASONRY|CONCRETE|PAINTING|WATER |REFRIGERATION|RESTORATION|RENOVATION|IMPROVEMENT|SUPPLY|INDUSTR|PROPERT|CUSTOM|SIDING|WINDOW|FLOORING|INSULATION|MAINTENANCE|COMMUNICATION|CONTROL|SECURITY|ENERGY|SOLAR|HVAC|AIR COND|COOLING|PIPING|SEWER|SEPTIC|UTILITIES|CITY OF|COUNTY|UNIVERSITY|SCHOOL|HOSPITAL|ELEVATOR|ASSOCIATES|ASSOCIATION|CONSULTING|DEVELOPMENT|HOUSING|LANDSCAP|ASPHALT|PAVING|CABINET|WOODWORK|REPAIR|NETWORK|TELECOM|CULLIGAN|COLLEGE|TRAINING|INSTITUTE|COUNCIL|PRODUCTS|MANUFACTUR|AMERICAN|MINNESOTA|MIDWEST|RESIDENTIAL|MANAGEMENT|GUTTER|LIGHTING|SPECIALT|KITCHEN|CONNECTION| INC| CORP| LTD| LLP| PLLC| & SON| AND SON| BROS| CO\\.))[^|]*\\| )?([^|]+?)(?: ?\\||$)"
+    },
+    "trade_name_column": {
+      "source": [
+        "Name",
+        "DBA_Name"
+      ],
+      "sep": " | ",
+      "pattern": "(?i)^(?=[^|]*(?:LLC|L\\.L\\.C|INCORPORATED|CORPORATION|COMPANY|COMPANIES|SERVICE|ELECTRIC|PLUMB|CONSTR|CONTRACT|HEATING|HOMES|HOME |BUILD|SYSTEM|MECHANICAL|GROUP|ENTERPRISE|REMODEL|ROOF|SIGNS|SOLUTION|TECHNOLOG|CARPENTRY|DESIGN|EXTERIOR|INTERIOR|PARTNERS|BROTHERS|EXCAVAT|DRYWALL|MASONRY|CONCRETE|PAINTING|WATER |REFRIGERATION|RESTORATION|RENOVATION|IMPROVEMENT|SUPPLY|INDUSTR|PROPERT|CUSTOM|SIDING|WINDOW|FLOORING|INSULATION|MAINTENANCE|COMMUNICATION|CONTROL|SECURITY|ENERGY|SOLAR|HVAC|AIR COND|COOLING|PIPING|SEWER|SEPTIC|UTILITIES|CITY OF|COUNTY|UNIVERSITY|SCHOOL|HOSPITAL|ELEVATOR|ASSOCIATES|ASSOCIATION|CONSULTING|DEVELOPMENT|HOUSING|LANDSCAP|ASPHALT|PAVING|CABINET|WOODWORK|REPAIR|NETWORK|TELECOM|CULLIGAN|COLLEGE|TRAINING|INSTITUTE|COUNCIL|PRODUCTS|MANUFACTUR|AMERICAN|MINNESOTA|MIDWEST|RESIDENTIAL|MANAGEMENT|GUTTER|LIGHTING|SPECIALT|KITCHEN|CONNECTION| INC| CORP| LTD| LLP| PLLC| & SON| AND SON| BROS| CO\\.))[^|]*\\| (?=.*(?:LLC|L\\.L\\.C|INCORPORATED|CORPORATION|COMPANY|COMPANIES|SERVICE|ELECTRIC|PLUMB|CONSTR|CONTRACT|HEATING|HOMES|HOME |BUILD|SYSTEM|MECHANICAL|GROUP|ENTERPRISE|REMODEL|ROOF|SIGNS|SOLUTION|TECHNOLOG|CARPENTRY|DESIGN|EXTERIOR|INTERIOR|PARTNERS|BROTHERS|EXCAVAT|DRYWALL|MASONRY|CONCRETE|PAINTING|WATER |REFRIGERATION|RESTORATION|RENOVATION|IMPROVEMENT|SUPPLY|INDUSTR|PROPERT|CUSTOM|SIDING|WINDOW|FLOORING|INSULATION|MAINTENANCE|COMMUNICATION|CONTROL|SECURITY|ENERGY|SOLAR|HVAC|AIR COND|COOLING|PIPING|SEWER|SEPTIC|UTILITIES|CITY OF|COUNTY|UNIVERSITY|SCHOOL|HOSPITAL|ELEVATOR|ASSOCIATES|ASSOCIATION|CONSULTING|DEVELOPMENT|HOUSING|LANDSCAP|ASPHALT|PAVING|CABINET|WOODWORK|REPAIR|NETWORK|TELECOM|CULLIGAN|COLLEGE|TRAINING|INSTITUTE|COUNCIL|PRODUCTS|MANUFACTUR|AMERICAN|MINNESOTA|MIDWEST|RESIDENTIAL|MANAGEMENT|GUTTER|LIGHTING|SPECIALT|KITCHEN|CONNECTION| INC| CORP| LTD| LLP| PLLC| & SON| AND SON| BROS| CO\\.))(.+)$"
+    },
+    "columns": {
+      "address.street": [
+        "Addr1",
+        "Addr2"
+      ],
+      "address.city": "City",
+      "address.region": "St",
+      "address.postal_code": {
+        "source": [
+          "Zip"
+        ],
+        "pad": 5
+      },
+      "phone": "Phone_No",
+      "license.number": "Lic_Number",
+      "license.type": "License_Subtype",
+      "license.status": "Status",
+      "license.issued": {
+        "source": [
+          "Orig_Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "Exp_Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "facts.enforcement_action": {
+        "source": [
+          "Enforcement_Action"
+        ],
+        "values": {
+          "0": "no",
+          "1": "yes"
+        }
+      }
+    },
+    "active": [
+      {
+        "column": "Status",
+        "op": "eq",
+        "value": "Issued"
+      }
+    ],
+    "active_until": {
+      "source": [
+        "Exp_Date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "companies_only": [
+      {
+        "column": "Bus_Pers",
+        "op": "eq",
+        "value": "Business"
+      }
+    ],
+    "company_words": {
+      "Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "*INCORPORATED*",
+        "*CORPORATION*",
+        "*COMPANY*",
+        "*COMPANIES*",
+        "*SERVICE*",
+        "*ELECTRIC*",
+        "*PLUMB*",
+        "*CONSTR*",
+        "*CONTRACT*",
+        "*HEATING*",
+        "*HOMES*",
+        "*HOME *",
+        "*BUILD*",
+        "*SYSTEM*",
+        "*MECHANICAL*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*REMODEL*",
+        "*ROOF*",
+        "*SIGNS*",
+        "*SOLUTION*",
+        "*TECHNOLOG*",
+        "*CARPENTRY*",
+        "*DESIGN*",
+        "*EXTERIOR*",
+        "*INTERIOR*",
+        "*PARTNERS*",
+        "*BROTHERS*",
+        "*EXCAVAT*",
+        "*DRYWALL*",
+        "*MASONRY*",
+        "*CONCRETE*",
+        "*PAINTING*",
+        "*WATER *",
+        "*REFRIGERATION*",
+        "*RESTORATION*",
+        "*RENOVATION*",
+        "*IMPROVEMENT*",
+        "*SUPPLY*",
+        "*INDUSTR*",
+        "*PROPERT*",
+        "*CUSTOM*",
+        "*SIDING*",
+        "*WINDOW*",
+        "*FLOORING*",
+        "*INSULATION*",
+        "*MAINTENANCE*",
+        "*COMMUNICATION*",
+        "*CONTROL*",
+        "*SECURITY*",
+        "*ENERGY*",
+        "*SOLAR*",
+        "*HVAC*",
+        "*AIR COND*",
+        "*COOLING*",
+        "*PIPING*",
+        "*SEWER*",
+        "*SEPTIC*",
+        "*UTILITIES*",
+        "*CITY OF*",
+        "*COUNTY*",
+        "*UNIVERSITY*",
+        "*SCHOOL*",
+        "*HOSPITAL*",
+        "*ELEVATOR*",
+        "*ASSOCIATES*",
+        "*ASSOCIATION*",
+        "*CONSULTING*",
+        "*DEVELOPMENT*",
+        "*HOUSING*",
+        "*LANDSCAP*",
+        "*ASPHALT*",
+        "*PAVING*",
+        "*CABINET*",
+        "*WOODWORK*",
+        "*REPAIR*",
+        "*NETWORK*",
+        "*TELECOM*",
+        "*CULLIGAN*",
+        "*COLLEGE*",
+        "*TRAINING*",
+        "*INSTITUTE*",
+        "*COUNCIL*",
+        "*PRODUCTS*",
+        "*MANUFACTUR*",
+        "*AMERICAN*",
+        "*MINNESOTA*",
+        "*MIDWEST*",
+        "*RESIDENTIAL*",
+        "*MANAGEMENT*",
+        "*GUTTER*",
+        "*LIGHTING*",
+        "*SPECIALT*",
+        "*KITCHEN*",
+        "*CONNECTION*",
+        "* INC*",
+        "* CORP*",
+        "* LTD*",
+        "* LLP*",
+        "* PLLC*",
+        "* & SON*",
+        "* AND SON*",
+        "* BROS*",
+        "* CO.*"
+      ],
+      "DBA_Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "*INCORPORATED*",
+        "*CORPORATION*",
+        "*COMPANY*",
+        "*COMPANIES*",
+        "*SERVICE*",
+        "*ELECTRIC*",
+        "*PLUMB*",
+        "*CONSTR*",
+        "*CONTRACT*",
+        "*HEATING*",
+        "*HOMES*",
+        "*HOME *",
+        "*BUILD*",
+        "*SYSTEM*",
+        "*MECHANICAL*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*REMODEL*",
+        "*ROOF*",
+        "*SIGNS*",
+        "*SOLUTION*",
+        "*TECHNOLOG*",
+        "*CARPENTRY*",
+        "*DESIGN*",
+        "*EXTERIOR*",
+        "*INTERIOR*",
+        "*PARTNERS*",
+        "*BROTHERS*",
+        "*EXCAVAT*",
+        "*DRYWALL*",
+        "*MASONRY*",
+        "*CONCRETE*",
+        "*PAINTING*",
+        "*WATER *",
+        "*REFRIGERATION*",
+        "*RESTORATION*",
+        "*RENOVATION*",
+        "*IMPROVEMENT*",
+        "*SUPPLY*",
+        "*INDUSTR*",
+        "*PROPERT*",
+        "*CUSTOM*",
+        "*SIDING*",
+        "*WINDOW*",
+        "*FLOORING*",
+        "*INSULATION*",
+        "*MAINTENANCE*",
+        "*COMMUNICATION*",
+        "*CONTROL*",
+        "*SECURITY*",
+        "*ENERGY*",
+        "*SOLAR*",
+        "*HVAC*",
+        "*AIR COND*",
+        "*COOLING*",
+        "*PIPING*",
+        "*SEWER*",
+        "*SEPTIC*",
+        "*UTILITIES*",
+        "*CITY OF*",
+        "*COUNTY*",
+        "*UNIVERSITY*",
+        "*SCHOOL*",
+        "*HOSPITAL*",
+        "*ELEVATOR*",
+        "*ASSOCIATES*",
+        "*ASSOCIATION*",
+        "*CONSULTING*",
+        "*DEVELOPMENT*",
+        "*HOUSING*",
+        "*LANDSCAP*",
+        "*ASPHALT*",
+        "*PAVING*",
+        "*CABINET*",
+        "*WOODWORK*",
+        "*REPAIR*",
+        "*NETWORK*",
+        "*TELECOM*",
+        "*CULLIGAN*",
+        "*COLLEGE*",
+        "*TRAINING*",
+        "*INSTITUTE*",
+        "*COUNCIL*",
+        "*PRODUCTS*",
+        "*MANUFACTUR*",
+        "*AMERICAN*",
+        "*MINNESOTA*",
+        "*MIDWEST*",
+        "*RESIDENTIAL*",
+        "*MANAGEMENT*",
+        "*GUTTER*",
+        "*LIGHTING*",
+        "*SPECIALT*",
+        "*KITCHEN*",
+        "*CONNECTION*",
+        "* INC*",
+        "* CORP*",
+        "* LTD*",
+        "* LLP*",
+        "* PLLC*",
+        "* & SON*",
+        "* AND SON*",
+        "* BROS*",
+        "* CO.*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "Limited contractors work only on lifts such as stair and platform lifts. Limited or full is in the license type. No website or email.",
+    "counted": 38,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mn-water-conditioning-contractors",
+    "name": "Minnesota licensed water conditioning contractors",
+    "publisher": "Minnesota Department of Labor and Industry",
+    "homepage": "https://www.dli.mn.gov/license-and-registration-lookup",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MN"
+    ],
+    "industries": {
+      "238220": {
+        "words": [
+          "water softener companies",
+          "water treatment companies",
+          "water conditioning contractors"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://secure.doli.state.mn.us/ccld/data/MNDLILicRegCertExport_Water_Conditioning.csv",
+    "key_column": "Lic_Number",
+    "name_column": {
+      "source": [
+        "Name",
+        "DBA_Name"
+      ],
+      "sep": " | ",
+      "pattern": "(?i)^(?:(?![^|]*(?:LLC|L\\.L\\.C|INCORPORATED|CORPORATION|COMPANY|COMPANIES|SERVICE|ELECTRIC|PLUMB|CONSTR|CONTRACT|HEATING|HOMES|HOME |BUILD|SYSTEM|MECHANICAL|GROUP|ENTERPRISE|REMODEL|ROOF|SIGNS|SOLUTION|TECHNOLOG|CARPENTRY|DESIGN|EXTERIOR|INTERIOR|PARTNERS|BROTHERS|EXCAVAT|DRYWALL|MASONRY|CONCRETE|PAINTING|WATER |REFRIGERATION|RESTORATION|RENOVATION|IMPROVEMENT|SUPPLY|INDUSTR|PROPERT|CUSTOM|SIDING|WINDOW|FLOORING|INSULATION|MAINTENANCE|COMMUNICATION|CONTROL|SECURITY|ENERGY|SOLAR|HVAC|AIR COND|COOLING|PIPING|SEWER|SEPTIC|UTILITIES|CITY OF|COUNTY|UNIVERSITY|SCHOOL|HOSPITAL|ELEVATOR|ASSOCIATES|ASSOCIATION|CONSULTING|DEVELOPMENT|HOUSING|LANDSCAP|ASPHALT|PAVING|CABINET|WOODWORK|REPAIR|NETWORK|TELECOM|CULLIGAN|COLLEGE|TRAINING|INSTITUTE|COUNCIL|PRODUCTS|MANUFACTUR|AMERICAN|MINNESOTA|MIDWEST|RESIDENTIAL|MANAGEMENT|GUTTER|LIGHTING|SPECIALT|KITCHEN|CONNECTION| INC| CORP| LTD| LLP| PLLC| & SON| AND SON| BROS| CO\\.))[^|]*\\| )?([^|]+?)(?: ?\\||$)"
+    },
+    "trade_name_column": {
+      "source": [
+        "Name",
+        "DBA_Name"
+      ],
+      "sep": " | ",
+      "pattern": "(?i)^(?=[^|]*(?:LLC|L\\.L\\.C|INCORPORATED|CORPORATION|COMPANY|COMPANIES|SERVICE|ELECTRIC|PLUMB|CONSTR|CONTRACT|HEATING|HOMES|HOME |BUILD|SYSTEM|MECHANICAL|GROUP|ENTERPRISE|REMODEL|ROOF|SIGNS|SOLUTION|TECHNOLOG|CARPENTRY|DESIGN|EXTERIOR|INTERIOR|PARTNERS|BROTHERS|EXCAVAT|DRYWALL|MASONRY|CONCRETE|PAINTING|WATER |REFRIGERATION|RESTORATION|RENOVATION|IMPROVEMENT|SUPPLY|INDUSTR|PROPERT|CUSTOM|SIDING|WINDOW|FLOORING|INSULATION|MAINTENANCE|COMMUNICATION|CONTROL|SECURITY|ENERGY|SOLAR|HVAC|AIR COND|COOLING|PIPING|SEWER|SEPTIC|UTILITIES|CITY OF|COUNTY|UNIVERSITY|SCHOOL|HOSPITAL|ELEVATOR|ASSOCIATES|ASSOCIATION|CONSULTING|DEVELOPMENT|HOUSING|LANDSCAP|ASPHALT|PAVING|CABINET|WOODWORK|REPAIR|NETWORK|TELECOM|CULLIGAN|COLLEGE|TRAINING|INSTITUTE|COUNCIL|PRODUCTS|MANUFACTUR|AMERICAN|MINNESOTA|MIDWEST|RESIDENTIAL|MANAGEMENT|GUTTER|LIGHTING|SPECIALT|KITCHEN|CONNECTION| INC| CORP| LTD| LLP| PLLC| & SON| AND SON| BROS| CO\\.))[^|]*\\| (?=.*(?:LLC|L\\.L\\.C|INCORPORATED|CORPORATION|COMPANY|COMPANIES|SERVICE|ELECTRIC|PLUMB|CONSTR|CONTRACT|HEATING|HOMES|HOME |BUILD|SYSTEM|MECHANICAL|GROUP|ENTERPRISE|REMODEL|ROOF|SIGNS|SOLUTION|TECHNOLOG|CARPENTRY|DESIGN|EXTERIOR|INTERIOR|PARTNERS|BROTHERS|EXCAVAT|DRYWALL|MASONRY|CONCRETE|PAINTING|WATER |REFRIGERATION|RESTORATION|RENOVATION|IMPROVEMENT|SUPPLY|INDUSTR|PROPERT|CUSTOM|SIDING|WINDOW|FLOORING|INSULATION|MAINTENANCE|COMMUNICATION|CONTROL|SECURITY|ENERGY|SOLAR|HVAC|AIR COND|COOLING|PIPING|SEWER|SEPTIC|UTILITIES|CITY OF|COUNTY|UNIVERSITY|SCHOOL|HOSPITAL|ELEVATOR|ASSOCIATES|ASSOCIATION|CONSULTING|DEVELOPMENT|HOUSING|LANDSCAP|ASPHALT|PAVING|CABINET|WOODWORK|REPAIR|NETWORK|TELECOM|CULLIGAN|COLLEGE|TRAINING|INSTITUTE|COUNCIL|PRODUCTS|MANUFACTUR|AMERICAN|MINNESOTA|MIDWEST|RESIDENTIAL|MANAGEMENT|GUTTER|LIGHTING|SPECIALT|KITCHEN|CONNECTION| INC| CORP| LTD| LLP| PLLC| & SON| AND SON| BROS| CO\\.))(.+)$"
+    },
+    "columns": {
+      "address.street": [
+        "Addr1",
+        "Addr2"
+      ],
+      "address.city": "City",
+      "address.region": "St",
+      "address.postal_code": {
+        "source": [
+          "Zip"
+        ],
+        "pad": 5
+      },
+      "phone": "Phone_No",
+      "license.number": "Lic_Number",
+      "license.type": "License_Subtype",
+      "license.status": "Status",
+      "license.issued": {
+        "source": [
+          "Orig_Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "Exp_Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "facts.enforcement_action": {
+        "source": [
+          "Enforcement_Action"
+        ],
+        "values": {
+          "0": "no",
+          "1": "yes"
+        }
+      }
+    },
+    "active": [
+      {
+        "column": "Status",
+        "op": "eq",
+        "value": "Issued"
+      }
+    ],
+    "active_until": {
+      "source": [
+        "Exp_Date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "companies_only": [
+      {
+        "column": "Bus_Pers",
+        "op": "eq",
+        "value": "Business"
+      }
+    ],
+    "company_words": {
+      "Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "*INCORPORATED*",
+        "*CORPORATION*",
+        "*COMPANY*",
+        "*COMPANIES*",
+        "*SERVICE*",
+        "*ELECTRIC*",
+        "*PLUMB*",
+        "*CONSTR*",
+        "*CONTRACT*",
+        "*HEATING*",
+        "*HOMES*",
+        "*HOME *",
+        "*BUILD*",
+        "*SYSTEM*",
+        "*MECHANICAL*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*REMODEL*",
+        "*ROOF*",
+        "*SIGNS*",
+        "*SOLUTION*",
+        "*TECHNOLOG*",
+        "*CARPENTRY*",
+        "*DESIGN*",
+        "*EXTERIOR*",
+        "*INTERIOR*",
+        "*PARTNERS*",
+        "*BROTHERS*",
+        "*EXCAVAT*",
+        "*DRYWALL*",
+        "*MASONRY*",
+        "*CONCRETE*",
+        "*PAINTING*",
+        "*WATER *",
+        "*REFRIGERATION*",
+        "*RESTORATION*",
+        "*RENOVATION*",
+        "*IMPROVEMENT*",
+        "*SUPPLY*",
+        "*INDUSTR*",
+        "*PROPERT*",
+        "*CUSTOM*",
+        "*SIDING*",
+        "*WINDOW*",
+        "*FLOORING*",
+        "*INSULATION*",
+        "*MAINTENANCE*",
+        "*COMMUNICATION*",
+        "*CONTROL*",
+        "*SECURITY*",
+        "*ENERGY*",
+        "*SOLAR*",
+        "*HVAC*",
+        "*AIR COND*",
+        "*COOLING*",
+        "*PIPING*",
+        "*SEWER*",
+        "*SEPTIC*",
+        "*UTILITIES*",
+        "*CITY OF*",
+        "*COUNTY*",
+        "*UNIVERSITY*",
+        "*SCHOOL*",
+        "*HOSPITAL*",
+        "*ELEVATOR*",
+        "*ASSOCIATES*",
+        "*ASSOCIATION*",
+        "*CONSULTING*",
+        "*DEVELOPMENT*",
+        "*HOUSING*",
+        "*LANDSCAP*",
+        "*ASPHALT*",
+        "*PAVING*",
+        "*CABINET*",
+        "*WOODWORK*",
+        "*REPAIR*",
+        "*NETWORK*",
+        "*TELECOM*",
+        "*CULLIGAN*",
+        "*COLLEGE*",
+        "*TRAINING*",
+        "*INSTITUTE*",
+        "*COUNCIL*",
+        "*PRODUCTS*",
+        "*MANUFACTUR*",
+        "*AMERICAN*",
+        "*MINNESOTA*",
+        "*MIDWEST*",
+        "*RESIDENTIAL*",
+        "*MANAGEMENT*",
+        "*GUTTER*",
+        "*LIGHTING*",
+        "*SPECIALT*",
+        "*KITCHEN*",
+        "*CONNECTION*",
+        "* INC*",
+        "* CORP*",
+        "* LTD*",
+        "* LLP*",
+        "* PLLC*",
+        "* & SON*",
+        "* AND SON*",
+        "* BROS*",
+        "* CO.*"
+      ],
+      "DBA_Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "*INCORPORATED*",
+        "*CORPORATION*",
+        "*COMPANY*",
+        "*COMPANIES*",
+        "*SERVICE*",
+        "*ELECTRIC*",
+        "*PLUMB*",
+        "*CONSTR*",
+        "*CONTRACT*",
+        "*HEATING*",
+        "*HOMES*",
+        "*HOME *",
+        "*BUILD*",
+        "*SYSTEM*",
+        "*MECHANICAL*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*REMODEL*",
+        "*ROOF*",
+        "*SIGNS*",
+        "*SOLUTION*",
+        "*TECHNOLOG*",
+        "*CARPENTRY*",
+        "*DESIGN*",
+        "*EXTERIOR*",
+        "*INTERIOR*",
+        "*PARTNERS*",
+        "*BROTHERS*",
+        "*EXCAVAT*",
+        "*DRYWALL*",
+        "*MASONRY*",
+        "*CONCRETE*",
+        "*PAINTING*",
+        "*WATER *",
+        "*REFRIGERATION*",
+        "*RESTORATION*",
+        "*RENOVATION*",
+        "*IMPROVEMENT*",
+        "*SUPPLY*",
+        "*INDUSTR*",
+        "*PROPERT*",
+        "*CUSTOM*",
+        "*SIDING*",
+        "*WINDOW*",
+        "*FLOORING*",
+        "*INSULATION*",
+        "*MAINTENANCE*",
+        "*COMMUNICATION*",
+        "*CONTROL*",
+        "*SECURITY*",
+        "*ENERGY*",
+        "*SOLAR*",
+        "*HVAC*",
+        "*AIR COND*",
+        "*COOLING*",
+        "*PIPING*",
+        "*SEWER*",
+        "*SEPTIC*",
+        "*UTILITIES*",
+        "*CITY OF*",
+        "*COUNTY*",
+        "*UNIVERSITY*",
+        "*SCHOOL*",
+        "*HOSPITAL*",
+        "*ELEVATOR*",
+        "*ASSOCIATES*",
+        "*ASSOCIATION*",
+        "*CONSULTING*",
+        "*DEVELOPMENT*",
+        "*HOUSING*",
+        "*LANDSCAP*",
+        "*ASPHALT*",
+        "*PAVING*",
+        "*CABINET*",
+        "*WOODWORK*",
+        "*REPAIR*",
+        "*NETWORK*",
+        "*TELECOM*",
+        "*CULLIGAN*",
+        "*COLLEGE*",
+        "*TRAINING*",
+        "*INSTITUTE*",
+        "*COUNCIL*",
+        "*PRODUCTS*",
+        "*MANUFACTUR*",
+        "*AMERICAN*",
+        "*MINNESOTA*",
+        "*MIDWEST*",
+        "*RESIDENTIAL*",
+        "*MANAGEMENT*",
+        "*GUTTER*",
+        "*LIGHTING*",
+        "*SPECIALT*",
+        "*KITCHEN*",
+        "*CONNECTION*",
+        "* INC*",
+        "* CORP*",
+        "* LTD*",
+        "* LLP*",
+        "* PLLC*",
+        "* & SON*",
+        "* AND SON*",
+        "* BROS*",
+        "* CO.*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "Plumbing contractors may do this work too and are not in this list. Firms that trade under a personal name are left out as people. No website or email.",
+    "counted": 70,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mn-manufactured-home-dealers",
+    "name": "Minnesota licensed manufactured home dealers and makers",
+    "publisher": "Minnesota Department of Labor and Industry",
+    "homepage": "https://www.dli.mn.gov/license-and-registration-lookup",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MN"
+    ],
+    "industries": {
+      "459930": {
+        "words": [
+          "manufactured home dealers",
+          "mobile home dealers"
+        ],
+        "where": {
+          "License_Subtype": [
+            "Manufactured Home Dealer",
+            "Manufactured Home Dealer Subagency",
+            "Manufactured Home Limited Dealer"
+          ]
+        }
+      },
+      "321991": {
+        "words": [
+          "manufactured home manufacturers",
+          "mobile home manufacturers"
+        ],
+        "where": {
+          "License_Subtype": "Manufactured Home Manufacturer"
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://secure.doli.state.mn.us/ccld/data/MNDLILicRegCertExport_Manufactured_Structures.csv",
+    "key_column": "Lic_Number",
+    "name_column": {
+      "source": [
+        "Name",
+        "DBA_Name"
+      ],
+      "sep": " | ",
+      "pattern": "(?i)^(?:(?![^|]*(?:LLC|L\\.L\\.C|INCORPORATED|CORPORATION|COMPANY|COMPANIES|SERVICE|ELECTRIC|PLUMB|CONSTR|CONTRACT|HEATING|HOMES|HOME |BUILD|SYSTEM|MECHANICAL|GROUP|ENTERPRISE|REMODEL|ROOF|SIGNS|SOLUTION|TECHNOLOG|CARPENTRY|DESIGN|EXTERIOR|INTERIOR|PARTNERS|BROTHERS|EXCAVAT|DRYWALL|MASONRY|CONCRETE|PAINTING|WATER |REFRIGERATION|RESTORATION|RENOVATION|IMPROVEMENT|SUPPLY|INDUSTR|PROPERT|CUSTOM|SIDING|WINDOW|FLOORING|INSULATION|MAINTENANCE|COMMUNICATION|CONTROL|SECURITY|ENERGY|SOLAR|HVAC|AIR COND|COOLING|PIPING|SEWER|SEPTIC|UTILITIES|CITY OF|COUNTY|UNIVERSITY|SCHOOL|HOSPITAL|ELEVATOR|ASSOCIATES|ASSOCIATION|CONSULTING|DEVELOPMENT|HOUSING|LANDSCAP|ASPHALT|PAVING|CABINET|WOODWORK|REPAIR|NETWORK|TELECOM|CULLIGAN|COLLEGE|TRAINING|INSTITUTE|COUNCIL|PRODUCTS|MANUFACTUR|AMERICAN|MINNESOTA|MIDWEST|RESIDENTIAL|MANAGEMENT|GUTTER|LIGHTING|SPECIALT|KITCHEN|CONNECTION| INC| CORP| LTD| LLP| PLLC| & SON| AND SON| BROS| CO\\.))[^|]*\\| )?([^|]+?)(?: ?\\||$)"
+    },
+    "trade_name_column": {
+      "source": [
+        "Name",
+        "DBA_Name"
+      ],
+      "sep": " | ",
+      "pattern": "(?i)^(?=[^|]*(?:LLC|L\\.L\\.C|INCORPORATED|CORPORATION|COMPANY|COMPANIES|SERVICE|ELECTRIC|PLUMB|CONSTR|CONTRACT|HEATING|HOMES|HOME |BUILD|SYSTEM|MECHANICAL|GROUP|ENTERPRISE|REMODEL|ROOF|SIGNS|SOLUTION|TECHNOLOG|CARPENTRY|DESIGN|EXTERIOR|INTERIOR|PARTNERS|BROTHERS|EXCAVAT|DRYWALL|MASONRY|CONCRETE|PAINTING|WATER |REFRIGERATION|RESTORATION|RENOVATION|IMPROVEMENT|SUPPLY|INDUSTR|PROPERT|CUSTOM|SIDING|WINDOW|FLOORING|INSULATION|MAINTENANCE|COMMUNICATION|CONTROL|SECURITY|ENERGY|SOLAR|HVAC|AIR COND|COOLING|PIPING|SEWER|SEPTIC|UTILITIES|CITY OF|COUNTY|UNIVERSITY|SCHOOL|HOSPITAL|ELEVATOR|ASSOCIATES|ASSOCIATION|CONSULTING|DEVELOPMENT|HOUSING|LANDSCAP|ASPHALT|PAVING|CABINET|WOODWORK|REPAIR|NETWORK|TELECOM|CULLIGAN|COLLEGE|TRAINING|INSTITUTE|COUNCIL|PRODUCTS|MANUFACTUR|AMERICAN|MINNESOTA|MIDWEST|RESIDENTIAL|MANAGEMENT|GUTTER|LIGHTING|SPECIALT|KITCHEN|CONNECTION| INC| CORP| LTD| LLP| PLLC| & SON| AND SON| BROS| CO\\.))[^|]*\\| (?=.*(?:LLC|L\\.L\\.C|INCORPORATED|CORPORATION|COMPANY|COMPANIES|SERVICE|ELECTRIC|PLUMB|CONSTR|CONTRACT|HEATING|HOMES|HOME |BUILD|SYSTEM|MECHANICAL|GROUP|ENTERPRISE|REMODEL|ROOF|SIGNS|SOLUTION|TECHNOLOG|CARPENTRY|DESIGN|EXTERIOR|INTERIOR|PARTNERS|BROTHERS|EXCAVAT|DRYWALL|MASONRY|CONCRETE|PAINTING|WATER |REFRIGERATION|RESTORATION|RENOVATION|IMPROVEMENT|SUPPLY|INDUSTR|PROPERT|CUSTOM|SIDING|WINDOW|FLOORING|INSULATION|MAINTENANCE|COMMUNICATION|CONTROL|SECURITY|ENERGY|SOLAR|HVAC|AIR COND|COOLING|PIPING|SEWER|SEPTIC|UTILITIES|CITY OF|COUNTY|UNIVERSITY|SCHOOL|HOSPITAL|ELEVATOR|ASSOCIATES|ASSOCIATION|CONSULTING|DEVELOPMENT|HOUSING|LANDSCAP|ASPHALT|PAVING|CABINET|WOODWORK|REPAIR|NETWORK|TELECOM|CULLIGAN|COLLEGE|TRAINING|INSTITUTE|COUNCIL|PRODUCTS|MANUFACTUR|AMERICAN|MINNESOTA|MIDWEST|RESIDENTIAL|MANAGEMENT|GUTTER|LIGHTING|SPECIALT|KITCHEN|CONNECTION| INC| CORP| LTD| LLP| PLLC| & SON| AND SON| BROS| CO\\.))(.+)$"
+    },
+    "columns": {
+      "address.street": [
+        "Addr1",
+        "Addr2"
+      ],
+      "address.city": "City",
+      "address.region": "St",
+      "address.postal_code": {
+        "source": [
+          "Zip"
+        ],
+        "pad": 5
+      },
+      "phone": "Phone_No",
+      "license.number": "Lic_Number",
+      "license.type": "License_Subtype",
+      "license.status": "Status",
+      "license.issued": {
+        "source": [
+          "Orig_Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "Exp_Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "facts.enforcement_action": {
+        "source": [
+          "Enforcement_Action"
+        ],
+        "values": {
+          "0": "no",
+          "1": "yes"
+        }
+      }
+    },
+    "active": [
+      {
+        "column": "Status",
+        "op": "eq",
+        "value": "Issued"
+      }
+    ],
+    "active_until": {
+      "source": [
+        "Exp_Date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "companies_only": [
+      {
+        "column": "Bus_Pers",
+        "op": "eq",
+        "value": "Business"
+      }
+    ],
+    "company_words": {
+      "Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "*INCORPORATED*",
+        "*CORPORATION*",
+        "*COMPANY*",
+        "*COMPANIES*",
+        "*SERVICE*",
+        "*ELECTRIC*",
+        "*PLUMB*",
+        "*CONSTR*",
+        "*CONTRACT*",
+        "*HEATING*",
+        "*HOMES*",
+        "*HOME *",
+        "*BUILD*",
+        "*SYSTEM*",
+        "*MECHANICAL*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*REMODEL*",
+        "*ROOF*",
+        "*SIGNS*",
+        "*SOLUTION*",
+        "*TECHNOLOG*",
+        "*CARPENTRY*",
+        "*DESIGN*",
+        "*EXTERIOR*",
+        "*INTERIOR*",
+        "*PARTNERS*",
+        "*BROTHERS*",
+        "*EXCAVAT*",
+        "*DRYWALL*",
+        "*MASONRY*",
+        "*CONCRETE*",
+        "*PAINTING*",
+        "*WATER *",
+        "*REFRIGERATION*",
+        "*RESTORATION*",
+        "*RENOVATION*",
+        "*IMPROVEMENT*",
+        "*SUPPLY*",
+        "*INDUSTR*",
+        "*PROPERT*",
+        "*CUSTOM*",
+        "*SIDING*",
+        "*WINDOW*",
+        "*FLOORING*",
+        "*INSULATION*",
+        "*MAINTENANCE*",
+        "*COMMUNICATION*",
+        "*CONTROL*",
+        "*SECURITY*",
+        "*ENERGY*",
+        "*SOLAR*",
+        "*HVAC*",
+        "*AIR COND*",
+        "*COOLING*",
+        "*PIPING*",
+        "*SEWER*",
+        "*SEPTIC*",
+        "*UTILITIES*",
+        "*CITY OF*",
+        "*COUNTY*",
+        "*UNIVERSITY*",
+        "*SCHOOL*",
+        "*HOSPITAL*",
+        "*ELEVATOR*",
+        "*ASSOCIATES*",
+        "*ASSOCIATION*",
+        "*CONSULTING*",
+        "*DEVELOPMENT*",
+        "*HOUSING*",
+        "*LANDSCAP*",
+        "*ASPHALT*",
+        "*PAVING*",
+        "*CABINET*",
+        "*WOODWORK*",
+        "*REPAIR*",
+        "*NETWORK*",
+        "*TELECOM*",
+        "*CULLIGAN*",
+        "*COLLEGE*",
+        "*TRAINING*",
+        "*INSTITUTE*",
+        "*COUNCIL*",
+        "*PRODUCTS*",
+        "*MANUFACTUR*",
+        "*AMERICAN*",
+        "*MINNESOTA*",
+        "*MIDWEST*",
+        "*RESIDENTIAL*",
+        "*MANAGEMENT*",
+        "*GUTTER*",
+        "*LIGHTING*",
+        "*SPECIALT*",
+        "*KITCHEN*",
+        "*CONNECTION*",
+        "* INC*",
+        "* CORP*",
+        "* LTD*",
+        "* LLP*",
+        "* PLLC*",
+        "* & SON*",
+        "* AND SON*",
+        "* BROS*",
+        "* CO.*"
+      ],
+      "DBA_Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "*INCORPORATED*",
+        "*CORPORATION*",
+        "*COMPANY*",
+        "*COMPANIES*",
+        "*SERVICE*",
+        "*ELECTRIC*",
+        "*PLUMB*",
+        "*CONSTR*",
+        "*CONTRACT*",
+        "*HEATING*",
+        "*HOMES*",
+        "*HOME *",
+        "*BUILD*",
+        "*SYSTEM*",
+        "*MECHANICAL*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*REMODEL*",
+        "*ROOF*",
+        "*SIGNS*",
+        "*SOLUTION*",
+        "*TECHNOLOG*",
+        "*CARPENTRY*",
+        "*DESIGN*",
+        "*EXTERIOR*",
+        "*INTERIOR*",
+        "*PARTNERS*",
+        "*BROTHERS*",
+        "*EXCAVAT*",
+        "*DRYWALL*",
+        "*MASONRY*",
+        "*CONCRETE*",
+        "*PAINTING*",
+        "*WATER *",
+        "*REFRIGERATION*",
+        "*RESTORATION*",
+        "*RENOVATION*",
+        "*IMPROVEMENT*",
+        "*SUPPLY*",
+        "*INDUSTR*",
+        "*PROPERT*",
+        "*CUSTOM*",
+        "*SIDING*",
+        "*WINDOW*",
+        "*FLOORING*",
+        "*INSULATION*",
+        "*MAINTENANCE*",
+        "*COMMUNICATION*",
+        "*CONTROL*",
+        "*SECURITY*",
+        "*ENERGY*",
+        "*SOLAR*",
+        "*HVAC*",
+        "*AIR COND*",
+        "*COOLING*",
+        "*PIPING*",
+        "*SEWER*",
+        "*SEPTIC*",
+        "*UTILITIES*",
+        "*CITY OF*",
+        "*COUNTY*",
+        "*UNIVERSITY*",
+        "*SCHOOL*",
+        "*HOSPITAL*",
+        "*ELEVATOR*",
+        "*ASSOCIATES*",
+        "*ASSOCIATION*",
+        "*CONSULTING*",
+        "*DEVELOPMENT*",
+        "*HOUSING*",
+        "*LANDSCAP*",
+        "*ASPHALT*",
+        "*PAVING*",
+        "*CABINET*",
+        "*WOODWORK*",
+        "*REPAIR*",
+        "*NETWORK*",
+        "*TELECOM*",
+        "*CULLIGAN*",
+        "*COLLEGE*",
+        "*TRAINING*",
+        "*INSTITUTE*",
+        "*COUNCIL*",
+        "*PRODUCTS*",
+        "*MANUFACTUR*",
+        "*AMERICAN*",
+        "*MINNESOTA*",
+        "*MIDWEST*",
+        "*RESIDENTIAL*",
+        "*MANAGEMENT*",
+        "*GUTTER*",
+        "*LIGHTING*",
+        "*SPECIALT*",
+        "*KITCHEN*",
+        "*CONNECTION*",
+        "* INC*",
+        "* CORP*",
+        "* LTD*",
+        "* LLP*",
+        "* PLLC*",
+        "* & SON*",
+        "* AND SON*",
+        "* BROS*",
+        "* CO.*"
+      ]
+    },
+    "only_trades": true,
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone",
+      "license"
+    ],
+    "limits": "Each sales location has its own row, so do not count rows as companies. A limited dealer sells only a few homes in its own park. The makers are mostly in other states. No website or email.",
+    "counted": 166,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "mn-construction-education-providers",
+    "name": "Minnesota continuing education sponsors for contractors",
+    "publisher": "Minnesota Department of Labor and Industry",
+    "homepage": "https://www.dli.mn.gov/license-and-registration-lookup",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "MN"
+    ],
+    "industries": {
+      "611430": {
+        "words": [
+          "contractor training providers",
+          "construction training companies",
+          "continuing education providers for contractors"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://secure.doli.state.mn.us/ccld/data/MNDLILicRegCertExport_Continuing_Education.csv",
+    "key_column": "Lic_Number",
+    "name_column": {
+      "source": [
+        "Name",
+        "DBA_Name"
+      ],
+      "sep": " | ",
+      "pattern": "(?i)^(?:(?![^|]*(?:LLC|L\\.L\\.C|INCORPORATED|CORPORATION|COMPANY|COMPANIES|SERVICE|ELECTRIC|PLUMB|CONSTR|CONTRACT|HEATING|HOMES|HOME |BUILD|SYSTEM|MECHANICAL|GROUP|ENTERPRISE|REMODEL|ROOF|SIGNS|SOLUTION|TECHNOLOG|CARPENTRY|DESIGN|EXTERIOR|INTERIOR|PARTNERS|BROTHERS|EXCAVAT|DRYWALL|MASONRY|CONCRETE|PAINTING|WATER |REFRIGERATION|RESTORATION|RENOVATION|IMPROVEMENT|SUPPLY|INDUSTR|PROPERT|CUSTOM|SIDING|WINDOW|FLOORING|INSULATION|MAINTENANCE|COMMUNICATION|CONTROL|SECURITY|ENERGY|SOLAR|HVAC|AIR COND|COOLING|PIPING|SEWER|SEPTIC|UTILITIES|CITY OF|COUNTY|UNIVERSITY|SCHOOL|HOSPITAL|ELEVATOR|ASSOCIATES|ASSOCIATION|CONSULTING|DEVELOPMENT|HOUSING|LANDSCAP|ASPHALT|PAVING|CABINET|WOODWORK|REPAIR|NETWORK|TELECOM|CULLIGAN|COLLEGE|TRAINING|INSTITUTE|COUNCIL|PRODUCTS|MANUFACTUR|AMERICAN|MINNESOTA|MIDWEST|RESIDENTIAL|MANAGEMENT|GUTTER|LIGHTING|SPECIALT|KITCHEN|CONNECTION| INC| CORP| LTD| LLP| PLLC| & SON| AND SON| BROS| CO\\.))[^|]*\\| )?([^|]+?)(?: ?\\||$)"
+    },
+    "trade_name_column": {
+      "source": [
+        "Name",
+        "DBA_Name"
+      ],
+      "sep": " | ",
+      "pattern": "(?i)^(?=[^|]*(?:LLC|L\\.L\\.C|INCORPORATED|CORPORATION|COMPANY|COMPANIES|SERVICE|ELECTRIC|PLUMB|CONSTR|CONTRACT|HEATING|HOMES|HOME |BUILD|SYSTEM|MECHANICAL|GROUP|ENTERPRISE|REMODEL|ROOF|SIGNS|SOLUTION|TECHNOLOG|CARPENTRY|DESIGN|EXTERIOR|INTERIOR|PARTNERS|BROTHERS|EXCAVAT|DRYWALL|MASONRY|CONCRETE|PAINTING|WATER |REFRIGERATION|RESTORATION|RENOVATION|IMPROVEMENT|SUPPLY|INDUSTR|PROPERT|CUSTOM|SIDING|WINDOW|FLOORING|INSULATION|MAINTENANCE|COMMUNICATION|CONTROL|SECURITY|ENERGY|SOLAR|HVAC|AIR COND|COOLING|PIPING|SEWER|SEPTIC|UTILITIES|CITY OF|COUNTY|UNIVERSITY|SCHOOL|HOSPITAL|ELEVATOR|ASSOCIATES|ASSOCIATION|CONSULTING|DEVELOPMENT|HOUSING|LANDSCAP|ASPHALT|PAVING|CABINET|WOODWORK|REPAIR|NETWORK|TELECOM|CULLIGAN|COLLEGE|TRAINING|INSTITUTE|COUNCIL|PRODUCTS|MANUFACTUR|AMERICAN|MINNESOTA|MIDWEST|RESIDENTIAL|MANAGEMENT|GUTTER|LIGHTING|SPECIALT|KITCHEN|CONNECTION| INC| CORP| LTD| LLP| PLLC| & SON| AND SON| BROS| CO\\.))[^|]*\\| (?=.*(?:LLC|L\\.L\\.C|INCORPORATED|CORPORATION|COMPANY|COMPANIES|SERVICE|ELECTRIC|PLUMB|CONSTR|CONTRACT|HEATING|HOMES|HOME |BUILD|SYSTEM|MECHANICAL|GROUP|ENTERPRISE|REMODEL|ROOF|SIGNS|SOLUTION|TECHNOLOG|CARPENTRY|DESIGN|EXTERIOR|INTERIOR|PARTNERS|BROTHERS|EXCAVAT|DRYWALL|MASONRY|CONCRETE|PAINTING|WATER |REFRIGERATION|RESTORATION|RENOVATION|IMPROVEMENT|SUPPLY|INDUSTR|PROPERT|CUSTOM|SIDING|WINDOW|FLOORING|INSULATION|MAINTENANCE|COMMUNICATION|CONTROL|SECURITY|ENERGY|SOLAR|HVAC|AIR COND|COOLING|PIPING|SEWER|SEPTIC|UTILITIES|CITY OF|COUNTY|UNIVERSITY|SCHOOL|HOSPITAL|ELEVATOR|ASSOCIATES|ASSOCIATION|CONSULTING|DEVELOPMENT|HOUSING|LANDSCAP|ASPHALT|PAVING|CABINET|WOODWORK|REPAIR|NETWORK|TELECOM|CULLIGAN|COLLEGE|TRAINING|INSTITUTE|COUNCIL|PRODUCTS|MANUFACTUR|AMERICAN|MINNESOTA|MIDWEST|RESIDENTIAL|MANAGEMENT|GUTTER|LIGHTING|SPECIALT|KITCHEN|CONNECTION| INC| CORP| LTD| LLP| PLLC| & SON| AND SON| BROS| CO\\.))(.+)$"
+    },
+    "columns": {
+      "address.street": [
+        "Addr1",
+        "Addr2"
+      ],
+      "address.city": "City",
+      "address.region": "St",
+      "address.postal_code": {
+        "source": [
+          "Zip"
+        ],
+        "pad": 5
+      },
+      "phone": "Phone_No",
+      "license.number": "Lic_Number",
+      "license.type": "License_Subtype",
+      "license.status": "Status",
+      "license.issued": {
+        "source": [
+          "Orig_Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "Exp_Date"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "facts.enforcement_action": {
+        "source": [
+          "Enforcement_Action"
+        ],
+        "values": {
+          "0": "no",
+          "1": "yes"
+        }
+      }
+    },
+    "active": [
+      {
+        "column": "Status",
+        "op": "eq",
+        "value": "Issued"
+      }
+    ],
+    "active_until": {
+      "source": [
+        "Exp_Date"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "companies_only": [
+      {
+        "column": "Bus_Pers",
+        "op": "eq",
+        "value": "Business"
+      }
+    ],
+    "company_words": {
+      "Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "*INCORPORATED*",
+        "*CORPORATION*",
+        "*COMPANY*",
+        "*COMPANIES*",
+        "*SERVICE*",
+        "*ELECTRIC*",
+        "*PLUMB*",
+        "*CONSTR*",
+        "*CONTRACT*",
+        "*HEATING*",
+        "*HOMES*",
+        "*HOME *",
+        "*BUILD*",
+        "*SYSTEM*",
+        "*MECHANICAL*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*REMODEL*",
+        "*ROOF*",
+        "*SIGNS*",
+        "*SOLUTION*",
+        "*TECHNOLOG*",
+        "*CARPENTRY*",
+        "*DESIGN*",
+        "*EXTERIOR*",
+        "*INTERIOR*",
+        "*PARTNERS*",
+        "*BROTHERS*",
+        "*EXCAVAT*",
+        "*DRYWALL*",
+        "*MASONRY*",
+        "*CONCRETE*",
+        "*PAINTING*",
+        "*WATER *",
+        "*REFRIGERATION*",
+        "*RESTORATION*",
+        "*RENOVATION*",
+        "*IMPROVEMENT*",
+        "*SUPPLY*",
+        "*INDUSTR*",
+        "*PROPERT*",
+        "*CUSTOM*",
+        "*SIDING*",
+        "*WINDOW*",
+        "*FLOORING*",
+        "*INSULATION*",
+        "*MAINTENANCE*",
+        "*COMMUNICATION*",
+        "*CONTROL*",
+        "*SECURITY*",
+        "*ENERGY*",
+        "*SOLAR*",
+        "*HVAC*",
+        "*AIR COND*",
+        "*COOLING*",
+        "*PIPING*",
+        "*SEWER*",
+        "*SEPTIC*",
+        "*UTILITIES*",
+        "*CITY OF*",
+        "*COUNTY*",
+        "*UNIVERSITY*",
+        "*SCHOOL*",
+        "*HOSPITAL*",
+        "*ELEVATOR*",
+        "*ASSOCIATES*",
+        "*ASSOCIATION*",
+        "*CONSULTING*",
+        "*DEVELOPMENT*",
+        "*HOUSING*",
+        "*LANDSCAP*",
+        "*ASPHALT*",
+        "*PAVING*",
+        "*CABINET*",
+        "*WOODWORK*",
+        "*REPAIR*",
+        "*NETWORK*",
+        "*TELECOM*",
+        "*CULLIGAN*",
+        "*COLLEGE*",
+        "*TRAINING*",
+        "*INSTITUTE*",
+        "*COUNCIL*",
+        "*PRODUCTS*",
+        "*MANUFACTUR*",
+        "*AMERICAN*",
+        "*MINNESOTA*",
+        "*MIDWEST*",
+        "*RESIDENTIAL*",
+        "*MANAGEMENT*",
+        "*GUTTER*",
+        "*LIGHTING*",
+        "*SPECIALT*",
+        "*KITCHEN*",
+        "*CONNECTION*",
+        "* INC*",
+        "* CORP*",
+        "* LTD*",
+        "* LLP*",
+        "* PLLC*",
+        "* & SON*",
+        "* AND SON*",
+        "* BROS*",
+        "* CO.*"
+      ],
+      "DBA_Name": [
+        "*LLC*",
+        "*L.L.C*",
+        "*INCORPORATED*",
+        "*CORPORATION*",
+        "*COMPANY*",
+        "*COMPANIES*",
+        "*SERVICE*",
+        "*ELECTRIC*",
+        "*PLUMB*",
+        "*CONSTR*",
+        "*CONTRACT*",
+        "*HEATING*",
+        "*HOMES*",
+        "*HOME *",
+        "*BUILD*",
+        "*SYSTEM*",
+        "*MECHANICAL*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*REMODEL*",
+        "*ROOF*",
+        "*SIGNS*",
+        "*SOLUTION*",
+        "*TECHNOLOG*",
+        "*CARPENTRY*",
+        "*DESIGN*",
+        "*EXTERIOR*",
+        "*INTERIOR*",
+        "*PARTNERS*",
+        "*BROTHERS*",
+        "*EXCAVAT*",
+        "*DRYWALL*",
+        "*MASONRY*",
+        "*CONCRETE*",
+        "*PAINTING*",
+        "*WATER *",
+        "*REFRIGERATION*",
+        "*RESTORATION*",
+        "*RENOVATION*",
+        "*IMPROVEMENT*",
+        "*SUPPLY*",
+        "*INDUSTR*",
+        "*PROPERT*",
+        "*CUSTOM*",
+        "*SIDING*",
+        "*WINDOW*",
+        "*FLOORING*",
+        "*INSULATION*",
+        "*MAINTENANCE*",
+        "*COMMUNICATION*",
+        "*CONTROL*",
+        "*SECURITY*",
+        "*ENERGY*",
+        "*SOLAR*",
+        "*HVAC*",
+        "*AIR COND*",
+        "*COOLING*",
+        "*PIPING*",
+        "*SEWER*",
+        "*SEPTIC*",
+        "*UTILITIES*",
+        "*CITY OF*",
+        "*COUNTY*",
+        "*UNIVERSITY*",
+        "*SCHOOL*",
+        "*HOSPITAL*",
+        "*ELEVATOR*",
+        "*ASSOCIATES*",
+        "*ASSOCIATION*",
+        "*CONSULTING*",
+        "*DEVELOPMENT*",
+        "*HOUSING*",
+        "*LANDSCAP*",
+        "*ASPHALT*",
+        "*PAVING*",
+        "*CABINET*",
+        "*WOODWORK*",
+        "*REPAIR*",
+        "*NETWORK*",
+        "*TELECOM*",
+        "*CULLIGAN*",
+        "*COLLEGE*",
+        "*TRAINING*",
+        "*INSTITUTE*",
+        "*COUNCIL*",
+        "*PRODUCTS*",
+        "*MANUFACTUR*",
+        "*AMERICAN*",
+        "*MINNESOTA*",
+        "*MIDWEST*",
+        "*RESIDENTIAL*",
+        "*MANAGEMENT*",
+        "*GUTTER*",
+        "*LIGHTING*",
+        "*SPECIALT*",
+        "*KITCHEN*",
+        "*CONNECTION*",
+        "* INC*",
+        "* CORP*",
+        "* LTD*",
+        "* LLP*",
+        "* PLLC*",
+        "* & SON*",
+        "* AND SON*",
+        "* BROS*",
+        "* CO.*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "Some are trade unions, suppliers and associations that teach courses. Half have no phone number. Sponsors without a company word in the name are left out, because they can be people. No website or email.",
+    "counted": 160,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "ca-state-fleet-auto-repair-shops",
+    "name": "California auto repair shops approved for state vehicles",
+    "publisher": "California Department of General Services",
+    "homepage": "https://data.ca.gov/dataset/approved-auto-repair-facilities",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "CA"
+    ],
+    "industries": {
+      "811111": {
+        "words": [
+          "auto repair shops",
+          "car repair shops",
+          "mechanics",
+          "fleet repair shops"
+        ]
+      },
+      "441340": {
+        "words": [
+          "tire shops",
+          "tire dealers"
+        ],
+        "where": {
+          "VendorName": [
+            "*TIRE*",
+            "*FIRESTONE*",
+            "*GOODYEAR*",
+            "*WHEEL WORKS*"
+          ]
+        }
+      },
+      "811191": {
+        "words": [
+          "oil change shops"
+        ],
+        "where": {
+          "VendorName": [
+            "*LUBE*",
+            "*OIL CHANGE*",
+            "*VALVOLINE*"
+          ]
+        }
+      },
+      "811121": {
+        "words": [
+          "body shops",
+          "collision repair shops"
+        ],
+        "where": {
+          "VendorName": [
+            "*BODY*",
+            "*COLLISION*"
+          ]
+        }
+      }
+    },
+    "reader": "ckan",
+    "base": "https://data.ca.gov",
+    "dataset": "a58f46f6-16c1-401e-abea-6776046b26b6",
+    "key_column": "VendorId",
+    "name_column": "VendorName",
+    "columns": {
+      "address.street": "VendorAddress1",
+      "address.city": "VendorCity",
+      "address.postal_code": {
+        "source": [
+          "VendorAddress2"
+        ],
+        "pattern": "\\b(\\d{5})(?:-\\d{4})?$"
+      },
+      "phone": "VendorPhone",
+      "facts.small_business": {
+        "source": [
+          "IsSmallBusiness"
+        ],
+        "values": {
+          "Y": "yes",
+          "N": "no"
+        }
+      },
+      "facts.disabled_veteran_owned": {
+        "source": [
+          "IsDisabledVetranOwned"
+        ],
+        "values": {
+          "Y": "yes",
+          "N": "no"
+        }
+      }
+    },
+    "active": [
+      {
+        "column": "IsActive",
+        "op": "eq",
+        "value": "Y"
+      }
+    ],
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "Only shops that the state uses for its own vehicles, not every licensed shop. Tire, oil change and body shops are found by a word in the name. A few shops are just outside California. No website or email.",
+    "counted": 1535,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "ca-prepaid-rental-listing-services",
+    "name": "California licensed prepaid rental listing services",
+    "publisher": "California Department of Real Estate",
+    "homepage": "https://dre.ca.gov/licensees/PRLS/index.html",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "CA"
+    ],
+    "industries": {
+      "531390": {
+        "words": [
+          "rental listing services",
+          "apartment finders",
+          "rental finder services"
+        ]
+      }
+    },
+    "reader": "html_cards",
+    "base": "https://dre.ca.gov/licensees/PRLS/index.html",
+    "key_column": "td:nth-of-type(1) a",
+    "name_column": "td:nth-of-type(2)",
+    "columns": {
+      "address.street": {
+        "source": [
+          "td:nth-of-type(6)"
+        ],
+        "pattern": "^(.*?),? *[A-Z]{2} \\d{5}"
+      },
+      "address.region": {
+        "source": [
+          "td:nth-of-type(6)"
+        ],
+        "pattern": "\\b([A-Z]{2}) \\d{5}"
+      },
+      "address.postal_code": {
+        "source": [
+          "td:nth-of-type(6)"
+        ],
+        "pattern": "\\b(\\d{5})(?:-\\d{4})?$"
+      },
+      "license.number": "td:nth-of-type(1) a",
+      "license.type": "td:nth-of-type(3)",
+      "license.status": "td:nth-of-type(4)",
+      "license.expires": {
+        "source": [
+          "td:nth-of-type(5)"
+        ],
+        "pattern": "^(\\d{4}-\\d{2}-\\d{2})"
+      }
+    },
+    "active": [
+      {
+        "column": "td:nth-of-type(4)",
+        "op": "starts_with",
+        "value": "LICENSED"
+      }
+    ],
+    "active_until": {
+      "source": [
+        "td:nth-of-type(5)"
+      ],
+      "pattern": "^(\\d{4}-\\d{2}-\\d{2})"
+    },
+    "companies_only": [
+      {
+        "column": "td:nth-of-type(3)",
+        "op": "eq",
+        "value": "CORPORATION"
+      }
+    ],
+    "pages": {
+      "rows": "#sortableTable tbody tr",
+      "frame": "#sortableTable"
+    },
+    "always": [
+      "name",
+      "street",
+      "license"
+    ],
+    "limits": "Only a handful of companies hold this license. Brokers and other people who hold it are left out. The city is part of the street, because the page has one address field. No phone, website or email.",
+    "counted": 4,
+    "counted_on": "2026-12-25"
+  },
+  {
+    "id": "ca-subdividers",
+    "name": "California home builders and developers with new subdivisions",
+    "publisher": "California Department of Real Estate",
+    "homepage": "https://dre.ca.gov/Developers/NewSubFilingList.html",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "CA"
+    ],
+    "industries": {
+      "236117": {
+        "words": [
+          "home builders",
+          "new home builders",
+          "housing developers",
+          "condominium developers"
+        ]
+      },
+      "237210": {
+        "words": [
+          "land developers",
+          "real estate developers",
+          "subdivision developers"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://dre.ca.gov/files/excel/2026/subdivider_list_11_26.xls",
+    "more_files": [
+      "https://dre.ca.gov/files/excel/2026/subdivider_list_10_26.xls",
+      "https://dre.ca.gov/files/excel/2026/subdivider_list_09_26.xls",
+      "https://dre.ca.gov/files/excel/2026/subdivider_list_08_26.xls",
+      "https://dre.ca.gov/files/excel/2026/subdivider_list_07_26.xls",
+      "https://dre.ca.gov/files/excel/2026/subdivider_list_06_26.xls",
+      "https://dre.ca.gov/files/excel/2026/subdivider_list_05_26.xls",
+      "https://dre.ca.gov/files/excel/2026/subdivider_list_04_26.xls",
+      "https://dre.ca.gov/files/excel/2026/subdivider_list_03_26.xls",
+      "https://dre.ca.gov/files/excel/2026/subdivider_list_02_26.xls",
+      "https://dre.ca.gov/files/excel/2026/subdivider_list_01_26.xls",
+      "https://dre.ca.gov/files/excel/2025/subdivider_list_2025.xls"
+    ],
+    "every_sheet": true,
+    "max_megabytes": 5,
+    "key_column": "Subdivider",
+    "name_column": {
+      "source": [
+        "Subdivider"
+      ],
+      "pattern": "(?i)^(.+?)(?:(?<=\\bLLC)(?!\\w)|(?<=\\bINC)(?!\\w)|(?<=\\bLP)(?!\\w)|(?<=L\\.L\\.C)|(?<=L\\.P)|(?<=\\bCORP)(?!\\w)|(?<=\\bCORPORATION)|(?=[,.]? +an? +[a-z]+ +(?:limited|corp|general|partner|llc|series|public|domestic|foreign))|$)"
+    },
+    "columns": {
+      "address.street": [
+        "Address Line 1",
+        "Address Line 2"
+      ],
+      "address.city": "City Name",
+      "address.region": "USPS State Code",
+      "address.postal_code": "Zip Code",
+      "phone": "Phone Number",
+      "services": "Subdivision Subtype Code",
+      "facts.subdivision_counties": "County Name",
+      "facts.subdivisions": "Subdivision Name",
+      "facts.filings": "@rows"
+    },
+    "repeats": true,
+    "company_words": {
+      "Subdivider": [
+        "*LLC$",
+        "*LLC.$",
+        "*LLC,$",
+        "*L.L.C.$",
+        "*L.L.C$",
+        "*INC$",
+        "*INC.$",
+        "*CORP$",
+        "*CORP.$",
+        "*CORPORATION$",
+        "*CORPORATION.$",
+        "*LP$",
+        "*LP.$",
+        "*L.P.$",
+        "*L.P$",
+        "*COMPANY$",
+        "*COMPANY.$",
+        "*PARTNERSHIP$",
+        "*PARTNERSHIP.$",
+        "* CO$",
+        "* CO.$",
+        "* CO.,$",
+        "*LTD$",
+        "*LTD.$",
+        "*HOMES$",
+        "*COMMUNITIES$",
+        "*DEVELOPMENT$",
+        "*BUILDERS$",
+        "*PARTNERS$",
+        "*GROUP$",
+        "*PROPERTIES$",
+        "*KB HOME$",
+        "*HOLDINGS$",
+        "*TRUST$",
+        "*AUTHORITY$"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "limits": "Everyone who asked the state to approve a new subdivision from January 2025 to November 2026. Many builders set up a new company for each project, so one builder can have many rows. The address and phone are what the filing gave. Filings whose developer name does not end like a company name are left out, because it can hold a person. No website or email.",
+    "counted": 764,
+    "counted_on": "2026-12-25"
+  }
+]

@@ -69,6 +69,10 @@ RegisterId = Literal[
     "cleveland",
     "los-angeles-affordable",
     "chicago-affordable",
+    "philadelphia",
+    "minneapolis",
+    "washington-dc",
+    "new-orleans-short-term-rentals",
 ]
 Role = Literal["manager", "owner"]
 Facts = dict[str, JsonValue]
@@ -202,6 +206,57 @@ REGISTERS: dict[str, _Register] = {
         {"manager": "Named as the management company."},
         "City of Chicago open data. https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html",
     ),
+    "philadelphia": _Register(
+        "Philadelphia active rental licenses",
+        "City of Philadelphia Department of Licenses and Inspections",
+        rental_registers.PHILADELPHIA_PAGE,
+        "Active residential rental licenses issued by Philadelphia L&I (~98,000 licenses), with "
+        "licensed unit counts and street addresses. One license covers one property.",
+        {
+            "manager": "Named as the legal licensee or business name on the rental license.",
+            "owner": "Named as the Office of Property Assessment (OPA) property owner.",
+        },
+        "City of Philadelphia open data (OpenDataPhilly).",
+    ),
+    "minneapolis": _Register(
+        "Minneapolis active rental licenses",
+        "City of Minneapolis Regulatory Services",
+        rental_registers.MINNEAPOLIS_LAYER,
+        "Active residential rental licenses in Minneapolis (~23,000 properties), with licensed "
+        "unit counts, license tier, and short-term rental flag.",
+        {
+            "manager": "Named as the license applicant (often the property manager or agent), "
+            "falling back to owner when blank.",
+            "owner": "Named as the property owner on the rental license.",
+        },
+        "City of Minneapolis open data. The layer states no licence.",
+    ),
+    "washington-dc": _Register(
+        "Washington DC active rental and apartment licenses",
+        "District of Columbia Department of Licensing and Consumer Protection",
+        rental_registers.WASHINGTON_DC_LAYER,
+        "Active Basic Business Licenses in Washington, DC for residential rentals and "
+        "apartments (~38,000 licenses). Unit counts are not published in this layer.",
+        {
+            "manager": "Named as the trading name on the rental license, or the licensed entity "
+            "when no trading name is listed.",
+            "owner": "Named as the licensed entity name.",
+        },
+        "DC Open Data (CC BY 4.0).",
+    ),
+    "new-orleans-short-term-rentals": _Register(
+        "New Orleans issued short-term rental permits",
+        "City of New Orleans Department of Safety and Permits",
+        f"https://{rental_registers.NEW_ORLEANS}/d/{rental_registers.NOLA_TABLE}",
+        "Issued, unexpired short-term rental permits in New Orleans (~2,400 permits). One permit "
+        "is one rental unit.",
+        {
+            "manager": "Named as the permit contact or operator (falling back to license holder "
+            "when blank).",
+            "owner": "Named as the license holder on the permit.",
+        },
+        "City of New Orleans open data.",
+    ),
 }
 _BOROUGHS = ("MANHATTAN", "BRONX", "BROOKLYN", "QUEENS", "STATEN ISLAND")
 _WHOLE = {
@@ -214,6 +269,10 @@ _WHOLE = {
     "cleveland": ("CLEVELAND", "CLEVELAND OH"),
     "los-angeles-affordable": ("LOS ANGELES", "LOS ANGELES CA", "LA"),
     "chicago-affordable": ("CHICAGO", "CHICAGO IL"),
+    "philadelphia": ("PHILADELPHIA", "PHILADELPHIA PA", "PHILLY"),
+    "minneapolis": ("MINNEAPOLIS", "MINNEAPOLIS MN"),
+    "washington-dc": ("WASHINGTON", "WASHINGTON DC", "DC", "DISTRICT OF COLUMBIA"),
+    "new-orleans-short-term-rentals": ("NEW ORLEANS", "NEW ORLEANS LA", "NOLA"),
 }
 # These registers cover one city and give no part of it by name.
 _ZIP_ONLY = {
@@ -221,6 +280,8 @@ _ZIP_ONLY = {
     "nashville-short-term-rentals": "Nashville",
     "cleveland": "Cleveland",
     "los-angeles-affordable": "Los Angeles",
+    "philadelphia": "Philadelphia",
+    "new-orleans-short-term-rentals": "New Orleans",
 }
 
 _LEGAL = frozenset(
@@ -338,9 +399,10 @@ class _Where(BaseModel, extra="forbid", str_strip_whitespace=True, frozen=True):
         description=(
             "Which register to read. florida-vacation-rentals is every licensed vacation rental "
             "in the state. florida-apartments is every licensed apartment building there. "
-            "nashville-short-term-rentals is permitted homes. new-york-city is registered "
-            "apartment buildings and rented houses. seattle and cleveland are registered rental "
-            "homes. oregon, los-angeles-affordable and chicago-affordable are affordable housing."
+            "nashville-short-term-rentals and new-orleans-short-term-rentals are permitted "
+            "short-term rentals. new-york-city, philadelphia, minneapolis, washington-dc, "
+            "seattle and cleveland are city rental registers. oregon, los-angeles-affordable "
+            "and chicago-affordable are affordable housing."
         )
     )
     place: str | None = Field(
@@ -351,7 +413,8 @@ class _Where(BaseModel, extra="forbid", str_strip_whitespace=True, frozen=True):
             "Part of the register's area. For oregon a city such as Salem or a county such as "
             "Lane County. For Florida a city or county such as Osceola County. For new-york-city "
             "a borough such as Brooklyn. For chicago-affordable a community area such as Uptown. "
-            "Leave it out for all."
+            "For minneapolis a neighborhood or community such as Northeast. For washington-dc a "
+            "ward such as Ward 2. Leave it out for all."
         ),
     )
     zip_code: str | None = Field(
@@ -361,8 +424,9 @@ class _Where(BaseModel, extra="forbid", str_strip_whitespace=True, frozen=True):
         default="manager",
         description=(
             "manager for the company that runs the property, or owner for the company that owns "
-            "it. Only oregon, new-york-city, nashville-short-term-rentals and cleveland name an "
-            "owner."
+            "it. Supported for owner in oregon, new-york-city, nashville-short-term-rentals, "
+            "cleveland, philadelphia, minneapolis, washington-dc and "
+            "new-orleans-short-term-rentals."
         ),
     )
 
@@ -696,11 +760,11 @@ class RentalManagersAdapter(SourceAdapter):
             id=self.provider_id,
             name="Rental property managers",
             description=(
-                "Companies that manage rental homes and apartments, with their buildings and "
-                "units, from public registers. Vacation rentals and apartments in Florida, "
-                "short-term rentals in Nashville, rentals in NYC, Seattle and Cleveland, and "
-                "affordable housing in Oregon, Los Angeles and Chicago. Counts cover one register "
-                "and are a floor. Also state real estate firm licences, which rental managers need."
+                "Companies that manage or own rental homes and apartments, with their buildings "
+                "and units, from thirteen public city and state lists across Florida, Nashville, "
+                "New Orleans, NYC, Seattle, Cleveland, Minneapolis, Washington DC, Oregon, Los "
+                "Angeles, Chicago and more. Counts cover one list and are a floor. Also state "
+                "real estate brokerage licences, which rental managers need."
             ),
             homepage=REGISTERS["seattle"].page,
             license=" ".join(f"{r.name}: {r.license}" for r in REGISTERS.values()),
@@ -710,9 +774,8 @@ class RentalManagersAdapter(SourceAdapter):
                     id="managers.search",
                     summary=(
                         "Which property managers or vacation rental companies manage the most "
-                        "homes, apartments or units in Florida, Nashville, NYC, Seattle, "
-                        "Cleveland, Oregon, Los Angeles or Chicago? Ranks them by units and "
-                        "properties, with a minimum and maximum."
+                        "homes, apartments or units in supported US city and state rental lists? "
+                        "Ranks them by units and properties, with a minimum and maximum."
                     ),
                     input_model=ManagerSearch,
                 ),

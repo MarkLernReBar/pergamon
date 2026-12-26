@@ -8,5 +8,9 @@
   {"provider": "rental-managers", "capability": "managers.search", "options": {"registry": "florida-apartments", "limit": 3}},
   {"provider": "rental-managers", "capability": "managers.search", "options": {"registry": "cleveland", "limit": 3}},
   {"provider": "rental-managers", "capability": "managers.search", "options": {"registry": "los-angeles-affordable", "limit": 3}},
-  {"provider": "rental-managers", "capability": "managers.search", "options": {"registry": "chicago-affordable", "limit": 3}}
+  {"provider": "rental-managers", "capability": "managers.search", "options": {"registry": "chicago-affordable", "limit": 3}},
+  {"provider": "rental-managers", "capability": "managers.search", "options": {"registry": "philadelphia", "limit": 3}},
+  {"provider": "rental-managers", "capability": "managers.search", "options": {"registry": "minneapolis", "limit": 3}},
+  {"provider": "rental-managers", "capability": "managers.search", "options": {"registry": "washington-dc", "limit": 3}},
+  {"provider": "rental-managers", "capability": "managers.search", "options": {"registry": "new-orleans-short-term-rentals", "limit": 3}}
 ]

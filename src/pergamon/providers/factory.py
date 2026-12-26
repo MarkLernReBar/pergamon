@@ -6,6 +6,7 @@ from pergamon.manifest import build_manifest_adapters
 from pergamon.providers import (
     accounts_sources,
     advertising_archive,
+    asbestos_contractors,
     audience_sources,
     audit_firms,
     b2b_intelligence,
@@ -17,6 +18,7 @@ from pergamon.providers import (
     census_languages,
     charters,
     civic_sources,
+    cms_hospital_affiliations,
     cms_owners,
     cms_quality,
     commerce_sources,
@@ -71,9 +73,11 @@ from pergamon.providers import (
     science_sources,
     sec_form_adv,
     sec_fulltext,
+    sec_revenue_screens,
     signals_sources,
     startup_directory,
     state_events,
+    state_ucc_liens,
     stays,
     store_locations,
     tax_preparers,
@@ -84,6 +88,7 @@ from pergamon.providers import (
     uk_tenders,
     us_addresses,
     us_reports,
+    uscg_vessels,
     version_docs,
     warn_notices,
     washington_bills,
@@ -290,6 +295,11 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
         food_plant_inspections,
         sec_form_adv,
         warn_notices,
+        cms_hospital_affiliations,
+        sec_revenue_screens,
+        uscg_vessels,
+        state_ucc_liens,
+        asbestos_contractors,
     ):
         adapters.extend(module.build_adapters(settings, http))
     adapters.extend(lakehouse.build_adapters(settings.lakehouse_dir))

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import gzip
 
 import httpx
@@ -171,5 +172,64 @@ async def test_sec_form_adv_rejects_unreadable_responses(
     try:
         with pytest.raises(UpstreamError):
             await call_adapter(adapter, "advisers.search", {"company_name": "Blackstone"})
+    finally:
+        await http.close()
+
+
+async def test_sec_form_adv_rejects_dtd_and_xxe_payloads(
+    settings: Settings, json_transport
+) -> None:
+    xxe_xml = (
+        b'<?xml version="1.0"?>'
+        b'<!DOCTYPE foo [<!ENTITY xxe SYSTEM "file:///etc/passwd">]>'
+        b'<IAPDFirmSECReport GenOn="2026-12-25"><Firms><Firm>'
+        b'<Info FirmCrdNb="1" BusNm="&xxe;"/></Firm></Firms></IAPDFirmSECReport>'
+    )
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, content=gzip.compress(xxe_xml))
+
+    http = HttpGateway(settings, transport=json_transport(handler), resolve_dns=False)
+    adapter = SecFormAdvAdapter(settings, http)
+    try:
+        with pytest.raises(UpstreamError):
+            await call_adapter(adapter, "advisers.search", {"company_name": "foo"})
+    finally:
+        await http.close()
+
+
+async def test_sec_form_adv_singleflight_and_cancel_shield(settings: Settings) -> None:
+    gz_payload = gzip.compress(SAMPLE_ADV_XML.encode("iso-8859-1"))
+    started = asyncio.Event()
+    release = asyncio.Event()
+    calls = 0
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        started.set()
+        await release.wait()
+        return httpx.Response(200, content=gz_payload)
+
+    http = HttpGateway(settings, transport=httpx.MockTransport(handler), resolve_dns=False)
+    adapter = SecFormAdvAdapter(settings, http)
+    try:
+        first = asyncio.create_task(
+            call_adapter(adapter, "advisers.search", {"company_name": "Blackstone"})
+        )
+        await started.wait()
+        first.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await first
+
+        # Release the shielded background fetch; second caller must reuse it without re-fetching.
+        release.set()
+        res_a, res_b = await asyncio.gather(
+            call_adapter(adapter, "advisers.search", {"company_name": "Blackstone"}),
+            call_adapter(adapter, "advisers.search", {"crd_number": "312360"}),
+        )
+        assert calls == 1
+        assert res_a.data["total_matches"] == 1
+        assert res_b.data["total_matches"] == 1
     finally:
         await http.close()

@@ -11,15 +11,21 @@ from __future__ import annotations
 
 import asyncio
 import gzip
+import io
 import re
+import sys
+import zlib
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Literal, cast
-from urllib.parse import urlsplit
-from xml.etree.ElementTree import Element, ParseError
+from xml.parsers import expat
 
-from defusedxml import ElementTree as SafeET
-from defusedxml.common import DefusedXmlException
+from defusedxml.common import (
+    DefusedXmlException,
+    DTDForbidden,
+    EntitiesForbidden,
+    ExternalReferenceForbidden,
+)
 from pydantic import BaseModel, Field, JsonValue, field_validator, model_validator
 
 from pergamon.banks import STATE_CODES, US_STATES
@@ -42,6 +48,23 @@ IAPD_FIRM_SUMMARY_BASE = "https://adviserinfo.sec.gov/firm/summary/"
 _CACHE_TTL_SECONDS = 86_400.0
 _TIMEOUT_SECONDS = 45.0
 _LOOKBACK_DAYS = 5
+_GZIP_READ_BYTES = 262_144
+
+_WANTED_TAGS = frozenset(
+    {
+        "Firms",
+        "Firm",
+        "Info",
+        "MainAddr",
+        "Rgstn",
+        "Filing",
+        "WebAddr",
+        "Item3A",
+        "Item5A",
+        "Item5F",
+        "Item7B",
+    }
+)
 
 _TERRITORIES = {
     "puerto rico": "PR",
@@ -85,33 +108,75 @@ def _normalize_state(value: str) -> str | None:
 
 
 def _clean(value: str | None) -> str | None:
-    text = " ".join((value or "").split())
+    if not value:
+        return None
+    if value.isascii():
+        text = value.strip()
+        if not text:
+            return None
+        if "  " in text or "\n" in text or "\t" in text or "\r" in text:
+            return " ".join(text.split())
+        return text
+    text = " ".join(value.split())
     return text or None
 
 
 def _parse_int(value: str | None) -> int | None:
-    text = (value or "").strip().replace(",", "")
+    if not value:
+        return None
+    text = value.strip()
     if not text:
         return None
+    if "," in text:
+        text = text.replace(",", "")
+    if text.isdigit():
+        return int(text)
     try:
         return int(float(text))
     except ValueError:
         return None
 
 
-def _pick_primary_website(elem: Element | None) -> str | None:
-    if elem is None:
-        return None
+def _is_social_host(host: str) -> bool:
+    if host in _SOCIAL_HOSTS:
+        return True
+    dot = host.find(".")
+    while dot != -1:
+        host = host[dot + 1 :]
+        if host in _SOCIAL_HOSTS:
+            return True
+        dot = host.find(".")
+    return False
+
+
+def _pick_primary_website(urls: list[str]) -> str | None:
     fallback: str | None = None
-    for node in elem.iterfind("WebAddrs/WebAddr"):
-        raw = _clean(node.text)
+    for raw_url in urls:
+        raw = _clean(raw_url)
         if not raw:
             continue
         candidate = raw if "://" in raw else f"https://{raw}"
-        host = (urlsplit(candidate).hostname or "").lower().removeprefix("www.")
-        if not host:
-            continue
-        if any(host == social or host.endswith(f".{social}") for social in _SOCIAL_HOSTS):
+        scheme_end = candidate.find("://")
+        rest = candidate[scheme_end + 3 :]
+        slash = rest.find("/")
+        if slash != -1:
+            rest = rest[:slash]
+        query = rest.find("?")
+        if query != -1:
+            rest = rest[:query]
+        frag = rest.find("#")
+        if frag != -1:
+            rest = rest[:frag]
+        at = rest.rfind("@")
+        if at != -1:
+            rest = rest[at + 1 :]
+        colon = rest.find(":")
+        if colon != -1 and not rest.startswith("["):
+            rest = rest[:colon]
+        host = rest.lower()
+        if host.startswith("www."):
+            host = host[4:]
+        if not host or _is_social_host(host):
             continue
         if fallback is None:
             fallback = candidate
@@ -207,72 +272,108 @@ class SecFormAdvSearchInput(BaseModel, extra="forbid", str_strip_whitespace=True
 
 
 def _parse_adv_xml(content: bytes, feed_url: str) -> _AdvCatalog:
-    raw = content
-    if raw[:2] == b"\x1f\x8b":
-        try:
-            raw = gzip.decompress(raw)
-        except OSError as exc:
-            raise UpstreamError("SEC Form ADV feed gzip stream could not be decompressed.") from exc
-    try:
-        root = SafeET.fromstring(raw)
-    except (ParseError, DefusedXmlException) as exc:
-        raise UpstreamError("SEC Form ADV feed did not return readable XML.") from exc
+    """Stream-parse the SEC Form ADV XML/gzip feed with C expat and strict DTD/entity guards."""
+    parser = expat.ParserCreate()
+    parser.buffer_text = True
 
-    if root.tag != "IAPDFirmSECReport":
-        raise UpstreamError(f"SEC Form ADV feed returned unexpected XML root: {root.tag}")
+    def _forbid_dtd(
+        name: str, sysid: str | None, pubid: str | None, has_internal_subset: bool
+    ) -> None:
+        raise DTDForbidden(name, sysid, pubid)
 
-    generated_on = _clean(root.attrib.get("GenOn"))
-    firms_node = root.find("Firms")
-    if firms_node is None:
-        raise UpstreamError("SEC Form ADV XML report is missing the Firms container.")
+    def _forbid_entity(
+        entity_name: str,
+        is_parameter_entity: bool,
+        value: str | None,
+        base: str | None,
+        sysid: str | None,
+        pubid: str | None,
+        notation_name: str | None,
+    ) -> None:
+        raise EntitiesForbidden(entity_name, value, base, sysid, pubid, notation_name)
 
+    def _forbid_unparsed(
+        entity_name: str,
+        base: str | None,
+        sysid: str | None,
+        pubid: str | None,
+        notation_name: str,
+    ) -> None:
+        raise EntitiesForbidden(entity_name, None, base, sysid, pubid, notation_name)
+
+    def _forbid_notation(
+        notation_name: str,
+        base: str | None,
+        sysid: str | None,
+        pubid: str | None,
+    ) -> None:
+        raise DTDForbidden(notation_name, sysid, pubid)
+
+    def _forbid_external(
+        context: str,
+        base: str | None,
+        sysid: str | None,
+        pubid: str | None,
+    ) -> int:
+        raise ExternalReferenceForbidden(context, base, sysid, pubid)
+
+    parser.StartDoctypeDeclHandler = _forbid_dtd
+    parser.EntityDeclHandler = _forbid_entity
+    parser.UnparsedEntityDeclHandler = _forbid_unparsed
+    parser.NotationDeclHandler = _forbid_notation
+    parser.ExternalEntityRefHandler = _forbid_external
+
+    generated_on: str | None = None
+    saw_root = False
+    saw_firms = False
+    has_firm = False
+    seen_info = False
+    seen_addr = False
+    seen_rgstn = False
+    seen_filing = False
+    seen_item3a = False
+    seen_item5a = False
+    seen_item5f = False
+    seen_item7b = False
+
+    crd: str | None = None
+    sec_num: str | None = None
+    bus_nm: str | None = None
+    legal_nm: str | None = None
+    city: str | None = None
+    state: str | None = None
+    country: str | None = None
+    phone: str | None = None
+    firm_type: str | None = None
+    reg_status: str | None = None
+    filing_date: str | None = None
+    legal_form: str | None = None
+    employees: int | None = None
+    aum: int | None = None
+    disc_aum: int | None = None
+    accounts: int | None = None
+    private_funds = False
+
+    urls: list[str] = []
+    webaddr_buf: list[str] = []
     records: list[_AdviserRecord] = []
-    for firm in firms_node.iterfind("Firm"):
-        info = firm.find("Info")
-        if info is None:
-            continue
-        crd = _clean(info.attrib.get("FirmCrdNb"))
-        bus_nm = _clean(info.attrib.get("BusNm"))
-        legal_nm = _clean(info.attrib.get("LegalNm"))
+
+    intern = sys.intern
+    clean = _clean
+    parse_int = _parse_int
+    wanted = _WANTED_TAGS
+    append_record = records.append
+
+    def _flush_firm() -> None:
+        nonlocal has_firm
+        if not has_firm:
+            return
+        has_firm = False
         firm_name = bus_nm or legal_nm
         if not crd or not firm_name:
-            continue
-
-        sec_num = _clean(info.attrib.get("SECNb"))
-        addr = firm.find("MainAddr")
-        city = _clean(addr.attrib.get("City")) if addr is not None else None
-        state = _clean(addr.attrib.get("State")) if addr is not None else None
-        if state:
-            state = state.upper()
-        country = _clean(addr.attrib.get("Cntry")) if addr is not None else None
-        phone = _clean(addr.attrib.get("PhNb")) if addr is not None else None
-
-        rgstn = firm.find("Rgstn")
-        firm_type = _clean(rgstn.attrib.get("FirmType")) if rgstn is not None else None
-        reg_status = _clean(rgstn.attrib.get("St")) if rgstn is not None else None
-        sec_registered = (firm_type or "").casefold() == "registered"
-
-        filing = firm.find("Filing")
-        filing_date = _clean(filing.attrib.get("Dt")) if filing is not None else None
-
-        part1a = firm.find("FormInfo/Part1A")
-        website = _pick_primary_website(part1a.find("Item1") if part1a is not None else None)
-        item3a = part1a.find("Item3A") if part1a is not None else None
-        legal_form = _clean(item3a.attrib.get("OrgFormNm")) if item3a is not None else None
-
-        item5a = part1a.find("Item5A") if part1a is not None else None
-        employees = _parse_int(item5a.attrib.get("TtlEmp")) if item5a is not None else None
-
-        item5f = part1a.find("Item5F") if part1a is not None else None
-        aum = _parse_int(item5f.attrib.get("Q5F2C")) if item5f is not None else None
-        disc_aum = _parse_int(item5f.attrib.get("Q5F2A")) if item5f is not None else None
-        accounts = _parse_int(item5f.attrib.get("Q5F2F")) if item5f is not None else None
-
-        item7b = part1a.find("Item7B") if part1a is not None else None
-        private_funds = bool(item7b is not None and item7b.attrib.get("Q7B") == "Y")
-
+            return
         blob = " ".join(part for part in (firm_name, legal_nm, crd, sec_num) if part).casefold()
-        records.append(
+        append_record(
             _AdviserRecord(
                 crd_number=crd,
                 sec_number=sec_num,
@@ -280,23 +381,140 @@ def _parse_adv_xml(content: bytes, feed_url: str) -> _AdvCatalog:
                 legal_name=legal_nm,
                 search_blob=blob,
                 city=city,
-                state=state,
-                country=country,
+                state=intern(state) if state else None,
+                country=intern(country) if country else None,
                 phone=phone,
-                registration_status=reg_status,
-                sec_registered=sec_registered,
-                firm_type=firm_type,
-                legal_form=legal_form,
+                registration_status=intern(reg_status) if reg_status else None,
+                sec_registered=(firm_type or "").casefold() == "registered",
+                firm_type=intern(firm_type) if firm_type else None,
+                legal_form=intern(legal_form) if legal_form else None,
                 aum=aum,
                 discretionary_aum=disc_aum,
                 account_count=accounts,
                 employees=employees,
                 advises_private_funds=private_funds,
-                filing_date=filing_date,
-                website=website,
+                filing_date=intern(filing_date) if filing_date else None,
+                website=_pick_primary_website(urls) if urls else None,
             )
         )
 
+    def _end_webaddr(name: str) -> None:
+        if name == "WebAddr":
+            if webaddr_buf:
+                urls.append("".join(webaddr_buf) if len(webaddr_buf) > 1 else webaddr_buf[0])
+                webaddr_buf.clear()
+            parser.CharacterDataHandler = None
+            parser.EndElementHandler = None
+
+    def _start_elem(name: str, attrs: dict[str, str]) -> None:
+        nonlocal saw_root, saw_firms, generated_on, has_firm
+        nonlocal seen_info, seen_addr, seen_rgstn, seen_filing
+        nonlocal seen_item3a, seen_item5a, seen_item5f, seen_item7b
+        nonlocal crd, sec_num, bus_nm, legal_nm, city, state, country, phone
+        nonlocal firm_type, reg_status, filing_date, legal_form
+        nonlocal employees, aum, disc_aum, accounts, private_funds
+
+        if not saw_root:
+            saw_root = True
+            if name != "IAPDFirmSECReport":
+                raise UpstreamError(f"SEC Form ADV feed returned unexpected XML root: {name}")
+            generated_on = clean(attrs.get("GenOn"))
+            return
+
+        if name not in wanted:
+            return
+
+        if name == "Firm":
+            if not saw_firms:
+                return
+            if has_firm:
+                _flush_firm()
+            has_firm = True
+            seen_info = seen_addr = seen_rgstn = seen_filing = False
+            seen_item3a = seen_item5a = seen_item5f = seen_item7b = False
+            crd = sec_num = bus_nm = legal_nm = None
+            city = state = country = phone = None
+            firm_type = reg_status = filing_date = legal_form = None
+            employees = aum = disc_aum = accounts = None
+            private_funds = False
+            urls.clear()
+            return
+
+        if name == "Firms":
+            saw_firms = True
+            return
+
+        if not has_firm:
+            return
+
+        if name == "Info" and not seen_info:
+            seen_info = True
+            crd = clean(attrs.get("FirmCrdNb"))
+            bus_nm = clean(attrs.get("BusNm"))
+            legal_nm = clean(attrs.get("LegalNm"))
+            sec_num = clean(attrs.get("SECNb"))
+        elif name == "MainAddr" and not seen_addr:
+            seen_addr = True
+            city = clean(attrs.get("City"))
+            raw_state = clean(attrs.get("State"))
+            state = raw_state.upper() if raw_state else None
+            country = clean(attrs.get("Cntry"))
+            phone = clean(attrs.get("PhNb"))
+        elif name == "Rgstn" and not seen_rgstn:
+            seen_rgstn = True
+            firm_type = clean(attrs.get("FirmType"))
+            reg_status = clean(attrs.get("St"))
+        elif name == "Filing" and not seen_filing:
+            seen_filing = True
+            filing_date = clean(attrs.get("Dt"))
+        elif name == "WebAddr":
+            webaddr_buf.clear()
+            parser.CharacterDataHandler = webaddr_buf.append
+            parser.EndElementHandler = _end_webaddr
+        elif name == "Item3A" and not seen_item3a:
+            seen_item3a = True
+            legal_form = clean(attrs.get("OrgFormNm"))
+        elif name == "Item5A" and not seen_item5a:
+            seen_item5a = True
+            employees = parse_int(attrs.get("TtlEmp"))
+        elif name == "Item5F" and not seen_item5f:
+            seen_item5f = True
+            aum = parse_int(attrs.get("Q5F2C"))
+            disc_aum = parse_int(attrs.get("Q5F2A"))
+            accounts = parse_int(attrs.get("Q5F2F"))
+        elif name == "Item7B" and not seen_item7b:
+            seen_item7b = True
+            private_funds = attrs.get("Q7B") == "Y"
+
+    parser.StartElementHandler = _start_elem
+
+    try:
+        if content[:2] == b"\x1f\x8b":
+            try:
+                with gzip.GzipFile(fileobj=io.BytesIO(content)) as gz:
+                    while True:
+                        chunk = gz.read(_GZIP_READ_BYTES)
+                        if not chunk:
+                            break
+                        parser.Parse(chunk, False)
+                    parser.Parse(b"", True)
+            except (OSError, EOFError, zlib.error) as exc:
+                raise UpstreamError(
+                    "SEC Form ADV feed gzip stream could not be decompressed."
+                ) from exc
+        else:
+            for offset in range(0, len(content), _GZIP_READ_BYTES):
+                parser.Parse(content[offset : offset + _GZIP_READ_BYTES], False)
+            parser.Parse(b"", True)
+    except (expat.ExpatError, DefusedXmlException) as exc:
+        raise UpstreamError("SEC Form ADV feed did not return readable XML.") from exc
+
+    _flush_firm()
+
+    if not saw_root:
+        raise UpstreamError("SEC Form ADV feed did not return readable XML.")
+    if not saw_firms:
+        raise UpstreamError("SEC Form ADV XML report is missing the Firms container.")
     if not records:
         raise UpstreamError("SEC Form ADV XML report contained zero readable adviser firms.")
     return _AdvCatalog(advisers=tuple(records), generated_on=generated_on, feed_url=feed_url)
@@ -312,7 +530,14 @@ class SecFormAdvAdapter(SourceAdapter):
         self.settings = settings
         self.http = http
         self._memory = Memory(ttl_seconds=_CACHE_TTL_SECONDS)
+        self._inflight: asyncio.Task[_AdvCatalog] | None = None
         super().__init__()
+
+    def _clear_inflight(self, task: asyncio.Task[_AdvCatalog]) -> None:
+        if self._inflight is task:
+            self._inflight = None
+        if not task.cancelled():
+            task.exception()
 
     def describe(self) -> ProviderDescriptor:
         return ProviderDescriptor(
@@ -341,37 +566,44 @@ class SecFormAdvAdapter(SourceAdapter):
     def primitive_capabilities(self) -> set[str]:
         return {"advisers.search"}
 
-    async def _load_catalog(self) -> _AdvCatalog:
-        async def _build() -> _AdvCatalog:
-            today = datetime.now(UTC).date()
-            last_error: UpstreamError | None = None
-            for delta in range(_LOOKBACK_DAYS):
-                day = today - timedelta(days=delta)
-                url = _FEED_URL_TEMPLATE.format(year=day.year, month=day.month, day=day.day)
-                result = await self.http.get(
-                    url,
-                    allowed_hosts=_ALLOWED_HOSTS,
-                    timeout_seconds=_TIMEOUT_SECONDS,
+    async def _build_catalog(self) -> _AdvCatalog:
+        today = datetime.now(UTC).date()
+        last_error: UpstreamError | None = None
+        for delta in range(_LOOKBACK_DAYS):
+            day = today - timedelta(days=delta)
+            url = _FEED_URL_TEMPLATE.format(year=day.year, month=day.month, day=day.day)
+            result = await self.http.get(
+                url,
+                allowed_hosts=_ALLOWED_HOSTS,
+                timeout_seconds=_TIMEOUT_SECONDS,
+            )
+            if result.status_code in {403, 404}:
+                last_error = UpstreamError(
+                    f"SEC Form ADV compilation feed unavailable for {day.isoformat()} "
+                    f"(HTTP {result.status_code}).",
+                    upstream_status=result.status_code,
                 )
-                if result.status_code in {403, 404}:
-                    last_error = UpstreamError(
-                        f"SEC Form ADV compilation feed unavailable for {day.isoformat()} "
-                        f"(HTTP {result.status_code}).",
-                        upstream_status=result.status_code,
-                    )
-                    continue
-                ensure_success(result, provider=self.provider_id)
+                continue
+            ensure_success(result, provider=self.provider_id)
 
-                def _parse(data: bytes = result.content, src: str = result.url) -> _AdvCatalog:
-                    catalog = _parse_adv_xml(data, src)
-                    free_memory()
-                    return catalog
+            def _parse(data: bytes = result.content, src: str = result.url) -> _AdvCatalog:
+                catalog = _parse_adv_xml(data, src)
+                free_memory()
+                return catalog
 
-                return await asyncio.to_thread(_parse)
+            return await asyncio.to_thread(_parse)
 
-            raise last_error or UpstreamError("No recent SEC Form ADV compilation feed was found.")
+        raise last_error or UpstreamError("No recent SEC Form ADV compilation feed was found.")
 
-        return await self._memory.remember("sec-form-adv-catalog", _build)
+    async def _load_catalog(self) -> _AdvCatalog:
+        task = self._inflight
+        if task is None or task.done():
+            task = asyncio.create_task(
+                self._memory.remember("sec-form-adv-catalog", self._build_catalog)
+            )
+            self._inflight = task
+            task.add_done_callback(self._clear_inflight)
+        return await asyncio.shield(task)
 
     async def execute(
         self, capability_id: str, options: BaseModel, *, request_id: str

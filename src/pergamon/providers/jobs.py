@@ -29,19 +29,20 @@ class GreenhouseJobOptions(GreenhouseJobsOptions):
 
 
 class LeverPostingsOptions(BaseModel):
-    site: str = Field(pattern=r"^[a-z0-9-]+$", max_length=120)
+    site: str = Field(pattern=r"^[A-Za-z0-9-]+$", max_length=120)
     limit: int = Field(default=50, ge=1, le=100)
     skip: int = Field(default=0, ge=0, le=10_000)
     team: str | None = Field(default=None, max_length=120)
 
 
 class LeverPostingOptions(BaseModel):
-    site: str = Field(pattern=r"^[a-z0-9-]+$", max_length=120)
+    site: str = Field(pattern=r"^[A-Za-z0-9-]+$", max_length=120)
     posting_id: str = Field(pattern=r"^[A-Za-z0-9-]+$", max_length=120)
 
 
 class AshbyBoardOptions(BaseModel):
-    board_name: str = Field(pattern=r"^[A-Za-z0-9_-]+$", max_length=120)
+    # Some names are a domain or two words, such as example.ai or Acme Labs.
+    board_name: str = Field(pattern=r"^[A-Za-z0-9_-][A-Za-z0-9._ -]*$", max_length=120)
 
 
 class SmartRecruitersPostingsOptions(BaseModel):
@@ -262,7 +263,7 @@ class AshbyAdapter(SourceAdapter):
             raise UpstreamError(f"Unsupported capability: {capability_id}")
         board = cast(AshbyBoardOptions, options)
         result = await self._http.get(
-            f"https://api.ashbyhq.com/posting-api/job-board/{board.board_name}",
+            f"https://api.ashbyhq.com/posting-api/job-board/{quote(board.board_name)}",
             allowed_hosts=ASHBY_HOSTS,
         )
         if result.status_code == 404:

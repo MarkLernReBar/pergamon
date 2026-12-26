@@ -37,6 +37,15 @@ from pergamon.sec_financials import (
     search_companies,
     select_older_file,
 )
+from pergamon.sec_frames import (
+    FRAME_BYTES,
+    FRAMES_ROOT,
+    RevenueRow,
+    SECRevenueScreenOptions,
+    join_same_figures,
+    one_per_company,
+    parse_frame,
+)
 
 
 class StudySearchOptions(BaseModel):
@@ -1123,6 +1132,14 @@ class SECAdapter(SourceAdapter):
                     input_model=SECRevenueOptions,
                 ),
                 CapabilityDescriptor(
+                    id="companies.by_revenue",
+                    summary=(
+                        "List public companies by annual revenue, such as those with sales over "
+                        "$2 billion, with the fiscal period and filing of each."
+                    ),
+                    input_model=SECRevenueScreenOptions,
+                ),
+                CapabilityDescriptor(
                     id="filings.search",
                     summary=(
                         "List recent SEC filings and filed forms by ticker or CIK with the primary "
@@ -1162,7 +1179,13 @@ class SECAdapter(SourceAdapter):
         )
 
     def primitive_capabilities(self) -> set[str]:
-        return {"companies.search", "companies.revenue", "financials.concept", "filings.history"}
+        return {
+            "companies.search",
+            "companies.revenue",
+            "companies.by_revenue",
+            "financials.concept",
+            "filings.history",
+        }
 
     async def execute(
         self, capability_id: str, options: BaseModel, *, request_id: str
@@ -1170,6 +1193,7 @@ class SECAdapter(SourceAdapter):
         if capability_id not in (
             "companies.get",
             "companies.revenue",
+            "companies.by_revenue",
             "filings.search",
             "companies.search",
             "financials.concept",
@@ -1181,6 +1205,8 @@ class SECAdapter(SourceAdapter):
             return await self._company_search(cast(SECCompanySearchOptions, options))
         if capability_id == "companies.revenue":
             return await self._revenue(cast(SECRevenueOptions, options))
+        if capability_id == "companies.by_revenue":
+            return await self._by_revenue(cast(SECRevenueScreenOptions, options))
         if capability_id == "financials.concept":
             return await self._concept(cast(SECConceptOptions, options))
         if capability_id == "filings.history":
@@ -1329,6 +1355,87 @@ class SECAdapter(SourceAdapter):
                     dimensions={"period_end": year["period_end"], "label": year["label"]},
                 )
                 for year in years
+            ],
+        )
+
+    async def _by_revenue(self, options: SECRevenueScreenOptions) -> AdapterResult:
+        year = options.calendar_year()
+        files: list[list[RevenueRow]] = []
+        urls: list[str] = []
+        unread = 0
+        for label in SEC_REVENUE_LABELS:
+            result = await self._http.get(
+                f"{FRAMES_ROOT}/{label}/USD/CY{year}.json",
+                allowed_hosts=("data.sec.gov",),
+                max_bytes=FRAME_BYTES,
+            )
+            if result.status_code == 404:
+                continue  # An old label has no file for a new year.
+            ensure_success(result, provider=self.provider_id)
+            rows, unusable = parse_frame(result.json(), label=label, year=year)
+            files.append(rows)
+            urls.append(result.url)
+            unread += unusable
+        if not files:
+            raise ResourceNotFound(f"The SEC has no revenue file for {year} yet")
+        tickers = await self._http.get(SEC_TICKERS_URL, allowed_hosts=("www.sec.gov",))
+        ensure_success(tickers, provider=self.provider_id)
+        urls.append(tickers.url)
+        listed: dict[str, list[str]] = {}
+        for cik, _, ticker in company_list(as_object(tickers.json(), context="SEC ticker map"))[0]:
+            listed.setdefault(cik, []).append(ticker)
+        companies = one_per_company(files)
+        for row in companies:
+            row.tickers = listed.get(row.cik, [])
+        low = options.min_revenue_usd or 0
+        high = options.max_revenue_usd
+        wanted = f"US-{options.state.upper()}" if options.state else None
+        found = [
+            row
+            for row in join_same_figures(companies)
+            if row.revenue >= low
+            and (high is None or row.revenue <= high)
+            and (row.tickers or not options.listed_only)
+            and (wanted is None or row.place == wanted)
+        ]
+        found.sort(key=lambda row: (-row.revenue, row.cik))
+        window = found[options.offset : options.offset + options.limit]
+        end = options.offset + len(window)
+        shown = [row.public() for row in window]
+        note = (
+            "Revenue as reported for the fiscal year that falls mostly in this calendar year, so "
+            "check period_end. A company that files late, reports in another currency or uses an "
+            "accounting label of its own, as many banks and insurers do, is missing. Companies "
+            "that report the same figure for the same period stand in one row."
+        )
+        if unread:
+            note += f" {unread} rows could not be read and were left out."
+        return AdapterResult(
+            data={
+                "year": year,
+                "currency": "USD",
+                "companies": cast(JsonValue, shown),
+                "count": len(shown),
+                "total": len(found),
+                "companies_with_revenue_in_files": len(companies),
+                "note": note,
+            },
+            source_urls=urls,
+            page=Page(next_cursor=str(end) if end < len(found) else None, total=len(found)),
+            attribution="U.S. Securities and Exchange Commission",
+            primitives=[
+                Observation(
+                    id=f"sec:revenue:{row.cik}:{row.period_end}",
+                    provider=self.provider_id,
+                    title=f"{row.name} revenue, year ending {row.period_end}",
+                    metric="annual_revenue",
+                    value=row.revenue,
+                    unit="USD",
+                    url=str(public["filing_url"]),
+                    identifiers={"cik": row.cik},
+                    dimensions={"period_end": row.period_end, "label": row.label},
+                )
+                for row, public in zip(window, shown, strict=True)
             ],
         )
 

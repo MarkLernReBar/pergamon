@@ -1,0 +1,9 @@
+[
+  {
+    "provider": "job-ad-tools",
+    "capability": "boards.find",
+    "options": {
+      "company": "webflow.com"
+    }
+  }
+]

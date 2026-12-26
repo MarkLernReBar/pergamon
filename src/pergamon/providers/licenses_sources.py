@@ -24,6 +24,8 @@ from pergamon.primitive_utils import primitive_id, string_value
 from pergamon.primitives import Organization
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.business_sources import _organization, _record
+from pergamon.providers.permit_contractors import CAPABILITY as CONTRACTOR_PERMITS
+from pergamon.providers.permit_contractors import PermitContractors, PermitTable
 from pergamon.providers.utils import as_list, as_object
 
 SiteKey = Literal[
@@ -592,6 +594,7 @@ class BusinessLicensesAdapter(SourceAdapter):
 
     def __init__(self, http: HttpGateway) -> None:
         self._http = http
+        self._permits = PermitTable(http)
         super().__init__()
 
     def describe(self) -> ProviderDescriptor:
@@ -626,11 +629,12 @@ class BusinessLicensesAdapter(SourceAdapter):
                     ),
                     input_model=WashingtonContractorsOptions,
                 ),
+                PermitTable.descriptor,
             ),
         )
 
     def primitive_capabilities(self) -> set[str]:
-        return {"businesses.search", "contractors.washington"}
+        return {"businesses.search", "contractors.washington", CONTRACTOR_PERMITS}
 
     async def execute(
         self, capability_id: str, options: BaseModel, *, request_id: str
@@ -639,6 +643,8 @@ class BusinessLicensesAdapter(SourceAdapter):
             return await self._search(cast(BusinessesSearchOptions, options))
         if capability_id == "contractors.washington":
             return await self._contractors(cast(WashingtonContractorsOptions, options))
+        if capability_id == CONTRACTOR_PERMITS:
+            return await self._permits.search(cast(PermitContractors, options))
         raise UpstreamError(f"Unsupported capability: {capability_id}")
 
     async def _search(self, options: BusinessesSearchOptions) -> AdapterResult:

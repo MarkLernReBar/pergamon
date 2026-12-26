@@ -722,3 +722,23 @@ def test_event_item_numbers() -> None:
         "other": "8.01",
     }
     assert set(sec_fulltext.EVENTS) == set(sec_fulltext.Event.__args__)
+
+
+async def test_events_role_searches_the_titles(settings) -> None:
+    adapter, seen = serve(settings, [hit(1)])
+    asked = {
+        "event": "executive_change",
+        "role": "security_chief",
+        "from_date": "2026-01-01",
+        "to_date": "2026-12-20",
+    }
+    result = await call_adapter(adapter, "events.search", asked)
+    assert seen[0].url.params["q"] == (
+        '"Chief Information Security Officer" OR "Chief Security Officer"'
+    )
+    assert result.data["role"] == "security_chief"
+    assert "may hold another role" in result.data["note"]
+    with pytest.raises(ValidationError, match="role goes with"):
+        await call_adapter(adapter, "events.search", {**asked, "event": "cyber_incident"})
+    with pytest.raises(ValidationError, match="at most 366 days"):
+        await call_adapter(adapter, "events.search", {**asked, "from_date": "2024-01-01"})

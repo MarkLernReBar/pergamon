@@ -6,14 +6,14 @@ and task cards by these categories.
 
 | Category | Providers | Operations | Task cards | What it covers |
 |---|---:|---:|---:|---|
-| **Business & contacts** | 40 | 89 | 42 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
-| **Licensing & compliance** | 3 | 4 | 3 | Occupational and business licenses, franchise-tax account status and local permit registers. |
-| **Finance & markets** | 27 | 62 | 33 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
+| **Business & contacts** | 44 | 97 | 50 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
+| **Licensing & compliance** | 3 | 5 | 4 | Occupational and business licenses, franchise-tax account status and local permit registers. |
+| **Finance & markets** | 27 | 63 | 34 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
 | **Government & law** | 21 | 37 | 20 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
 | **Procurement & spending** | 11 | 24 | 15 | Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use. |
 | **Jobs & careers** | 14 | 24 | 5 | Public job boards and employer vacancy pages. |
 | **Research & academia** | 22 | 39 | 11 | Scholarly papers, preprints, citations, research profiles and repositories. |
-| **Health & medicine** | 13 | 35 | 23 | Clinical trials, healthcare providers, medical practices, hospitals and their owners, drug labels, recalls and global health statistics. |
+| **Health & medicine** | 15 | 40 | 28 | Clinical trials, healthcare providers, medical practices, hospitals and their owners, drug labels, recalls and global health statistics. |
 | **Science & biotech** | 9 | 17 | 6 | Biodiversity, proteins, molecules, structures, species and consumer product composition. |
 | **Science & space** | 3 | 6 | 1 | Space launches, missions, satellites and orbital positions. |
 | **Environment & weather** | 12 | 22 | 11 | Weather, forecasts, floods, storms, earthquakes, fires, elevation, water and environmental hazards. |
@@ -23,7 +23,7 @@ and task cards by these categories.
 | **Culture & arts** | 10 | 19 | 10 | Museum artworks, music, television, historical advertising and image collections. |
 | **Books & libraries** | 5 | 9 | 1 | Library catalogues, digitised books, archives and bibliographic records. |
 | **Sports & games** | 8 | 10 | 4 | Sports standings, game statistics, fantasy leagues, chess and game data. |
-| **Technology & software** | 25 | 40 | 17 | Software packages, repositories, vulnerabilities, releases, models and AI services. |
+| **Technology & software** | 25 | 41 | 18 | Software packages, repositories, vulnerabilities, releases, models and AI services. |
 | **Web & reference** | 10 | 17 | 8 | Encyclopaedias, structured knowledge, dictionaries, free and throwaway email domains, web rankings and pageviews. |
 | **Data catalogs** | 1,595 | 3,403 | 100 | Open-data portals and catalog adapters for finding dataset metadata and, where supported, rows. |
 
@@ -35,7 +35,7 @@ Company directories, startup lists, legal-entity registries, listed contacts, no
 
 **Example question:** Find a company's public directory profile, phone and listed contacts.
 
-**Keywords:** company, business, directory, contacts, email, phone, address, registry, LEI, VAT, CNPJ, nonprofit, charity, officers, professionals, screening, carrier, broker, startup, Y Combinator, Form 990, nonprofit pay, company owners, UCC, lien, benefits broker, insurer, 401(k) recordkeeper, tax preparer, CPA firm, accountant, UK employer, importer, exporter, company register, registered agent, insolvency, business sales
+**Keywords:** company, business, directory, contacts, email, phone, address, registry, LEI, VAT, CNPJ, nonprofit, charity, officers, professionals, screening, carrier, broker, startup, Y Combinator, Form 990, nonprofit pay, company owners, UCC, lien, benefits broker, insurer, 401(k) recordkeeper, tax preparer, CPA firm, accountant, UK employer, importer, exporter, company register, registered agent, insolvency, business sales, WARN notice, layoffs
 
 **Task cards:** Verify a business · Look up a nonprofit · Find research institutions · Find breweries · Research business contacts · Check business registrations · Look up a phone prefix · Find a company's parent · List French companies by activity and department · Screen counterparties · Find companies by fleet size · Find startups by industry, size and city · …
 
@@ -49,7 +49,7 @@ Occupational and business licenses, franchise-tax account status and local permi
 
 **Keywords:** license, licence, permit, contractor, franchise tax, account status, occupational, registration, compliance
 
-**Task cards:** Find licensed businesses · Check contractor licenses · Find new business signals
+**Task cards:** Find licensed businesses · Check contractor licenses · Find new business signals · Rank Austin builders by permits
 
 **Provider examples:** `business-licenses`, `texas-comptroller-franchise-tax`, `texas-tdlr-licenses`
 
@@ -123,7 +123,7 @@ Clinical trials, healthcare providers, medical practices, hospitals and their ow
 
 **Task cards:** Find clinical trials · Find labels & recalls · Find healthcare providers · Compare hospital bed counts · Find health indicators · Find who owns a hospital or nursing home · Track hospitals and nursing homes that changed hands · Find which firms serve nursing homes · Find medical practices by specialty and number of doctors · See how many Medicare patients a doctor treats · Find the health record system of a clinic or hospital · List hospitals by health record system · …
 
-**Provider examples:** `clinicaltrials`, `cms-care-compare`, `cms-provider-metrics`, `cms-ownership`, `cms-hospitals`
+**Provider examples:** `hrsa-340b`, `clinicaltrials`, `cms-care-compare`, `cms-provider-metrics`, `cms-ownership`
 
 ### Science & biotech
 

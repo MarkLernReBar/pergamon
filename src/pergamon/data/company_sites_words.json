@@ -1,30 +1,32 @@
 {
  "numbers": {
   "units_managed": {
-   "nouns": "rental units|apartment units|apartment homes|rental homes|rental properties|vacation rentals|single[- ]family homes|units|doors|homes|apartments|rentals|properties|condos|condominiums|hoas|associations|communities",
+   "nouns": "rental units|apartment units|apartment homes|rental homes|rental properties|vacation rentals|vacation homes|single[- ]family homes|beach houses|units|doors|homes|apartments|rentals|properties|condos|condominiums|cabins|cottages|chalets|villas|townhomes|townhouses|houses|hoas|associations|communities",
    "needs": "manag|portfolio|oversee|under our care|rental|look(?:s|ing)? after|car(?:e|es|ing) for|owned and operated|own and operate|units?[- ](?:portfolio|manage)",
-   "adjectives": "managed|rental|residential|multifamily|multi-family|single-family|commercial|vacation|affordable|student|apartment|condo|condominium|townhome|homeowner|community|hoa|investment",
-   "pages": "portfolio|property management|management services",
+   "adjectives": "managed|rental|residential|multifamily|multi-family|single-family|commercial|vacation|affordable|student|apartment|condo|condominium|townhome|homeowner|community|hoa|investment|private|luxury|mountain|beach|beachfront|oceanfront|lakefront",
+   "pages": "portfolio|property management|management services|property owners?|owners?|homeowners?|owner services|vacation rental management|rental management",
    "one": "unit|door|home|apartment|rental|property|association|community",
    "bodies": "portfolio",
    "verbs": "looks? after|cares for|(?:(?<![a-z] )|(?<=\\band )|(?<=\\balso )|(?<=\\bproudly )|(?<=\\bnow )|(?<=\\bcurrently )|(?<=\\bteam )|(?<=\\bstaff )|(?<=\\bmanagers )|(?<=\\bexperts )|(?<=\\bprofessionals ))care for|look(?:ing)? after|caring for|maintains?|provid(?:es?|ing) (?:(?!(?:pest|waste|trash|water|stormwater|landscap\\w*|lawn|turf|tree|vegetation|snow|pool|pond|lake|energy|construction|project|parking|risk|health|medical|pain|disease|fleet|facility|facilities|security|data|it|software|wildlife|mold|air|floor|linen|cleaning)\\b)[\\w,&-]+ ){0,5}?management (?:services? )?(?:for|to|of)|provid(?:es?|ing) (?:(?:and|the|best|expert|full|full-service|complete|professional|personal|quality|exceptional|dedicated|attentive|local|great|hands-on|on-site|round-the-clock),? ){0,5}care (?:for|to)"
   },
   "trucks": {
-   "nouns": "tractor[- ]trailers|semi-trucks|semi-tractors|trucks|tractors|power units|vehicles|vans|semis|rigs",
+   "nouns": "tractor[- ]trailers|semi-trucks|semi-tractors|trucks|tractors|power units|vehicles|vans(?! lines?\\b)|semis|rigs",
    "fleet": "fleet of",
    "adjectives": "box|dump|service|moving|delivery|semi|tow|vacuum|pump|pumper|flatbed|reefer|refrigerated|garbage|roll-off|rolloff|front-load|rear-load|company|company-owned|day|cab|bucket|crane|concrete|mixer|tanker|tank|straight|electric|diesel|branded|wrapped|heavy-duty|heavy|light|duty|commercial|cargo|sleeper",
    "pages": "fleet|trucks|equipment",
-   "one": "truck|tractor|vehicle|van",
+   "one": "truck|tractor|vehicle|van(?! lines?\\b)",
    "size": "fleet size|size of fleet",
    "group": "fleet|trucks|vehicles|tractors",
-   "bodies": "fleet"
+   "bodies": "fleet",
+   "spaced": "yes"
   },
   "locations": {
    "nouns": "locations|offices|branches|stores|showrooms|warehouses|facilities|plants|clinics|terminals|depots|shops|dealerships|restaurants|distribution centers|service centers|recycling centers|recycling facilities|transfer stations|landfills",
    "adjectives": "retail|convenient|branch|office|store|regional|local|corporate|manufacturing|distribution|company-owned|franchise|franchised|warehouse|service|production|repair|clinic|dental|medical|neighborhood|strategic|strategically|located|physical|global|nationwide",
    "pages": "locations|location|branches|offices|stores|find us",
    "one": "location|office|branch|store|showroom|warehouse|facility|plant|clinic|terminal|shop",
-   "bodies": "dealership|practice|restaurant group|dental group|franchisee|retailer|dealer"
+   "bodies": "dealership|practice|restaurant group|dental group|franchisee|retailer|dealer",
+   "spaced": "yes"
   },
   "technicians": {
    "nouns": "technicians|techs|mechanics|electricians|plumbers|installers|field engineers",
@@ -50,13 +52,14 @@
    "pages": "locations?|facility|facilities|shop|shop tour|services|truck repair|service center",
    "verbs": "houses?|contains?|equipped with",
    "one": "bay|lift",
-   "bodies": "shop|facility|garage|service center|repair shop|location"
+   "bodies": "shop|facility|garage|service center|repair shop|location|truck repair shop|facilities",
+   "spaced": "yes"
   },
   "aircraft": {
    "group": "fleet|aircraft",
-   "nouns": "aircraft|airplanes|planes|helicopters|jets|training aircraft|cessnas|pipers|diamonds|simulators",
+   "nouns": "(?:cessna|piper|diamond|cirrus|robinson|beechcraft|tecnam|grumman|mooney) [\\w-]*\\d+s|aircraft|airplanes|planes|helicopters|jets|training aircraft|cessnas|pipers|diamonds|simulators",
    "fleet": "fleet of",
-   "adjectives": "training|trainer|single-engine|multi-engine|twin-engine|single|multi|engine|technically|advanced|glass|cockpit|complex|cessna|piper|diamond|cirrus|beechcraft|flight|rental|light|jet|turbine|charter|based",
+   "adjectives": "training|trainer|single-engine|multi-engine|twin-engine|single|multi|engine|technically|advanced|glass|cockpit|complex|cessna|piper|diamond|cirrus|beechcraft|flight|rental|light|jet|turbine|charter|based|series|full-motion",
    "pages": "fleet|aircraft|our fleet|airplanes|planes|rental|rates",
    "one": "airplane|plane|helicopter|jet|simulator",
    "size": "fleet size|size of fleet",
@@ -73,13 +76,14 @@
   "courts": {
    "nouns": "pickleball courts|tennis courts|padel courts|basketball courts|volleyball courts|courts",
    "adjectives": "indoor|outdoor|covered|lighted|lit|climate-controlled|championship|tournament|clay|hard|har-tru|cushioned|pickleball|tennis|padel|basketball|volleyball|squash|racquetball|air-conditioned|permanent|public",
-   "pages": "courts|facility|facilities|amenities|club|about the club|pickleball|locations?",
+   "pages": "courts|facility|facilities|amenities|club|about the club|pickleball|locations?|court rentals?|court reservations?|court times?",
    "verbs": "houses?|contains?|home to",
    "one": "court",
-   "bodies": "facility|club|venue|complex"
+   "bodies": "facility|club|venue|complex",
+   "spaced": "yes"
   },
   "hotels_managed": {
-   "nouns": "hotels and resorts|hotels & resorts|hotel properties|hotels|resorts|inns",
+   "nouns": "hotels and resorts|hotels & resorts|hotel properties|hotels|resorts|inns|properties",
    "adjectives": "hotel|branded|franchised|premium|premium-branded|select-service|full-service|limited-service|extended-stay|focused-service|lifestyle|boutique|luxury|upscale|independent|managed|third-party|award-winning|hospitality|resort",
    "pages": "portfolio|hotels|our hotels|properties|management|hotel management|third-party management",
    "verbs": "looks? after|maintains?",
@@ -87,13 +91,14 @@
    "bodies": "portfolio"
   },
   "guest_rooms": {
-   "nouns": "guest rooms and suites|guest rooms|guestrooms|hotel rooms|guest suites|rooms and suites|rooms & suites|rooms|suites|keys",
-   "needs": "guest|hotel|suite|resort|\\binn\\b|lodg",
+   "nouns": "guest rooms and suites|guest rooms|guestrooms|hotel rooms|guest suites|rooms and suites|rooms & suites|rooms|suites|keys(?! (?:to|for|of|steps)\\b)",
+   "needs": "guest|hotel|suite|resort|\\binn\\b|lodg|\\bkeys\\b",
    "adjectives": "guest|hotel|spacious|comfortable|modern|elegant|luxurious|luxury|beautifully|appointed|renovated|newly|historic|boutique|non-smoking|smoke-free|well-appointed|oceanfront",
    "pages": "rooms|accommodations|rooms & suites|about the hotel|fact sheet",
    "verbs": "houses?|contains?|features?|offers?",
    "one": "guest room|guestroom",
-   "bodies": "hotel|resort|inn|property"
+   "bodies": "hotel|resort|inn|property",
+   "loose_place": "yes"
   },
   "machines": {
    "nouns": "machining centers|turning centers|press brakes|injection molding machines|machines|mills|lathes|presses|robots|looms|extruders|grinders|spindles|laser cutters|lasers|welders|edms",
@@ -102,6 +107,15 @@
    "verbs": "houses?|contains?|home to|equipped with",
    "one": "machine|mill|lathe|press|robot",
    "bodies": "shop|facility|plant|machine shop|job shop"
+  },
+  "facility_size": {
+   "nouns": "square[- ]f(?:ee|oo)t|sq\\.? ?f(?:ee)?t|sqft|sf|square met(?:er|re)s?|sqm|m²",
+   "needs": "facilit|plant\\b|factor(?:y|ies)|warehous|shop\\b|building|manufactur|production|floor|headquarter|kitchen|baker|brewer|distribution|fabricat|campus|under roof|\\bbays\\b|capacity|\\bspace\\b",
+   "adjectives": "manufacturing",
+   "pages": "facility|facilities|plant tour|shop tour|our plant|locations?|manufacturing|capabilities",
+   "one": "(?!)",
+   "bodies": "facility",
+   "verbs": "houses?|occup(?:y|ies|ying)|covers?|spans?|spanning|located in|totals?|totaling|encompass(?:es|ing)?|maintains?|moved (?:in)?to (?:an? )?(?:brand[- ])?new"
   }
  },
  "common_adjectives": "of our own|own|full-time|part-time|full|part|time|active|modern|new|newer|late-model|well-maintained|maintained|clean|fully|equipped|fully-equipped|stocked|state-of-the-art|different|separate|total|highly|trained|highly-trained|skilled|certified|licensed|factory-trained|experienced|expert|professional|qualified|high-quality|large|small|local|friendly|great|amazing|in-house|leased|owned|company|total|combined|plus|other|additional|more|late model|dedicated|growing",
@@ -202,7 +216,7 @@
    "topics": [
     "aerospace_quality"
    ],
-   "pattern": "\\bISO[ -]?9001(?::20\\d\\d)?\\b"
+   "pattern": "\\bISO(?: certified)?[ -]?9001(?::20\\d\\d)?\\b"
   },
   {
    "name": "ISO 13485",
@@ -231,7 +245,7 @@
     "aerospace_quality",
     "security_compliance"
    ],
-   "pattern": "\\bCMMC\\b"
+   "pattern": "\\bCybersecurity Maturity Model Certification(?: \\(CMMC\\))?|\\bCMMC\\b"
   },
   {
    "name": "NIST 800-171",
@@ -246,14 +260,14 @@
    "topics": [
     "security_compliance"
    ],
-   "pattern": "\\bSOC[ -]?2(?: Type (?:I{1,2}|1|2))?\\b"
+   "pattern": "\\bSOC\\)?[ -]?(?:2|II)(?:SM|℠)?(?:,? Type (?:I{1,2}|1|2)\\b)?(?!\\w)"
   },
   {
    "name": "SOC 1",
    "topics": [
     "security_compliance"
    ],
-   "pattern": "\\bSOC[ -]?1(?: Type (?:I{1,2}|1|2))?\\b"
+   "pattern": "\\bSOC\\)?[ -]?1(?:SM|℠)?(?:,? Type (?:I{1,2}|1|2)\\b)?(?!\\w)"
   },
   {
    "name": "SOC 3",
@@ -295,7 +309,7 @@
    "topics": [
     "security_compliance"
    ],
-   "pattern": "\\bPCI[ -]?DSS\\b|\\bPCI(?= (?:compliant|compliance|certified|level))"
+   "pattern": "\\bPCI\\)?[ -]?DSS\\b|\\bPCI(?= (?:compliant|compliance|certified|level))|\\(PCI\\) Data Security Standards?(?: \\(DSS\\))?"
   },
   {
    "name": "GDPR",
@@ -309,12 +323,12 @@
    "topics": [
     "security_compliance"
    ],
-   "pattern": "\\bFedRAMP\\b"
+   "pattern": "\\bFedRAMP\\b(?!®? 3PAO)"
   }
  ],
  "standard_pages": {
   "food_safety": "quality(?! of| test)|food safety|certifications?|certificates?(?! of)|accreditations?",
-  "aerospace_quality": "iso|iso certifications?|quality(?! of| test)|certifications?|certificates?(?! of)|accreditations?|capabilities",
+  "aerospace_quality": "iso|iso certifications?|quality(?! of| test)|certifications?|certificates?(?! of)|accreditations?",
   "security_compliance": "security|(?<!zero )(?<!anti )trust|compliance|certifications?"
  },
  "software_pages": {
@@ -324,5 +338,10 @@
   "payment": "pay(?! equity| gap| transparency| scale| grade| stub)|payment|payments|pay online|pay rent|pay bill|customer center",
   "listings": "available rentals|available homes|rentals|vacancies|homes for rent|houses for rent|apartments for rent|availability|apply|apply now|application|rental listings|rental search|properties|vacation rentals"
  },
- "about_pages": "(?<!learn )(?<!read )(?<!more )(?<!out )(?<!all )(?<!talk )about|about us|who we are|our company|our story|history|why us|company"
+ "about_pages": "(?<!learn )(?<!read )(?<!more )(?<!out )(?<!all )(?<!talk )about|about us|who we are|our company|our story|history|why us|company",
+ "plant_pages": {
+  "food_safety": "facility|facilities|our plant|manufacturing|capabilities",
+  "aerospace_quality": "facility|facilities|capabilities"
+ },
+ "moving_pages": "long distance(?: moving| movers)?|interstate(?: moving)?|affiliations?|memberships?|van lines?"
 }

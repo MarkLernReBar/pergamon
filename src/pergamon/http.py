@@ -19,6 +19,8 @@ from urllib.parse import urljoin, urlsplit
 import httpx
 from curl_cffi.requests import AsyncSession
 from pydantic import JsonValue
+from websockets.asyncio.client import ClientConnection, connect
+from websockets.exceptions import InvalidStatus, ProxyError, WebSocketException
 
 from pergamon.config import Settings
 from pergamon.errors import (
@@ -146,6 +148,13 @@ class HostLimiter:
             yield
 
 
+class _DirectConnect(connect):
+    """A WebSocket that stays on its host. The library would follow a redirect to any other."""
+
+    def process_redirect(self, exc: Exception) -> Exception | str:
+        return exc
+
+
 class HttpGateway:
     def __init__(
         self,
@@ -251,7 +260,11 @@ class HttpGateway:
                     f"Upstream host is inside an explicit Retry-After cooldown: {host}",
                     retry_after=math.ceil(remaining),
                 )
-            response = await self._client.send(request, stream=True)
+            try:
+                response = await self._client.send(request, stream=True)
+            except BaseException:
+                await self._drop_failed_tunnels()
+                raise
             try:
                 if response.status_code in {429, 503}:
                     wait = self._retry_after_seconds(response.headers.get("retry-after", ""))
@@ -277,6 +290,21 @@ class HttpGateway:
                 )
             finally:
                 await response.aclose()
+
+    async def _drop_failed_tunnels(self) -> None:
+        """Give back the places of proxy tunnels whose TLS handshake failed.
+
+        httpcore keeps such a tunnel in its pool as busy, although no request holds it. A hundred
+        of them would fill the pool and stop every later request to any host.
+        """
+        for transport in (self._client._transport, *self._client._mounts.values()):
+            pool = getattr(transport, "_pool", None)
+            connections = getattr(pool, "_connections", [])
+            held = {id(request.connection) for request in getattr(pool, "_requests", [])}
+            for tunnel in list(connections):
+                if getattr(tunnel, "_connected", True) is False and id(tunnel) not in held:
+                    connections.remove(tunnel)
+                    await tunnel.aclose()
 
     async def _browser_request_once(
         self,
@@ -518,6 +546,48 @@ class HttpGateway:
             json_body=json_body,
             timeout_seconds=timeout_seconds,
         )
+
+    @asynccontextmanager
+    async def open_socket(
+        self, url: str, *, allowed_hosts: tuple[str, ...], timeout_seconds: float | None = None
+    ) -> AsyncIterator[ClientConnection]:
+        """Open a WebSocket for a public dashboard that has no plain HTTP reply.
+
+        The same allow-list, DNS check, host limiter and byte budget apply. Cookies that this host
+        set on an earlier plain request go along. Redirects are not followed.
+        """
+        if not url.startswith("wss://"):
+            raise UnsafeUpstreamURL("Only secure WebSocket upstream URLs are allowed")
+        ensure_allowed_url("https://" + url.removeprefix("wss://"), allowed_hosts)
+        host = urlsplit(url).hostname or ""
+        await self._check_dns(host)
+        cookies = httpx.Request("GET", "https://" + url.removeprefix("wss://"))
+        self._client.cookies.set_cookie_header(cookies)
+        sent = cookies.headers.get("cookie")
+        wait = timeout_seconds or self._settings.request_timeout_seconds
+        async with self._limiter.slot(_publisher(host)):
+            try:
+                socket_ = await _DirectConnect(
+                    url,
+                    user_agent_header=self._settings.user_agent_header,
+                    additional_headers={"Cookie": sent} if sent else None,
+                    open_timeout=wait,
+                    max_size=self._settings.max_response_bytes,
+                )
+            except InvalidStatus as exc:
+                status = exc.response.status_code
+                kind = UpstreamRejected if 400 <= status < 500 else UpstreamError
+                raise kind(f"{host} returned HTTP {status}", upstream_status=status) from exc
+            except ProxyError as exc:
+                raise _network_refused(host) from exc
+            except (OSError, TimeoutError, WebSocketException) as exc:
+                raise UpstreamError(f"Upstream request failed: {host} opened no channel") from exc
+        try:
+            yield socket_
+        except (OSError, TimeoutError, WebSocketException) as exc:
+            raise UpstreamError(f"Upstream request failed: {host} closed the channel") from exc
+        finally:
+            await socket_.close()
 
     async def post_form(
         self,

@@ -201,5 +201,8 @@ class Memory:
             if kept is not None and kept[0] > time.monotonic():
                 return cast(T, kept[1])
             value = await build()
-            self._kept[key] = (time.monotonic() + self._ttl, value)
+            now = time.monotonic()
+            # Keys can hold a day or a company, so old values must not pile up in a server.
+            self._kept = {name: held for name, held in self._kept.items() if held[0] > now}
+            self._kept[key] = (now + self._ttl, value)
             return value

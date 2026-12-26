@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import asyncio
+
 import httpx
 import pytest
 from curl_cffi.requests.exceptions import RequestException
@@ -238,3 +240,36 @@ async def test_every_sec_host_receives_the_configured_contact(settings):
     finally:
         await http.close()
     assert seen == {**dict.fromkeys(hosts[:3], "data@example.org"), "example.org": None}
+
+
+async def test_a_failed_tunnel_gives_its_place_back(
+    settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def proxy(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        await reader.readuntil(b"\r\n\r\n")
+        writer.write(b"HTTP/1.1 200 Connection established\r\n\r\nno TLS here")
+        await writer.drain()
+        writer.close()
+
+    server = await asyncio.start_server(proxy, "127.0.0.1", 0)
+    port = server.sockets[0].getsockname()[1]
+    for name in ("HTTPS_PROXY", "https_proxy"):
+        monkeypatch.setenv(name, f"http://127.0.0.1:{port}")
+    for name in ("ALL_PROXY", "all_proxy", "NO_PROXY", "no_proxy"):
+        monkeypatch.delenv(name, raising=False)
+    http = HttpGateway(settings, resolve_dns=False)
+    for _ in range(3):
+        with pytest.raises(httpx.ConnectError):
+            await http._request_once(
+                "GET",
+                "https://broken.example/",
+                params=None,
+                headers=None,
+                json_body=None,
+                form_body=None,
+                allowed_hosts=("broken.example",),
+            )
+    pools = [t._pool for t in http._client._mounts.values() if t is not None]
+    assert pools and not any(pool.connections for pool in pools)
+    await http.close()
+    server.close()

@@ -57,6 +57,53 @@
     ]
   },
   {
+    "id": "hrsa-340b",
+    "name": "340B drug discount program",
+    "category": "Health & medicine",
+    "website": "https://340bopais.hrsa.gov/reports",
+    "license": "US government work",
+    "credit": "Health Resources and Services Administration (HRSA)",
+    "setting": "PERGAMON_LAKEHOUSE_DIR",
+    "operations": [
+      {
+        "id": "entities.search",
+        "summary": "Is this hospital or clinic in the 340B drug discount program, since when, and which others in the state are?",
+        "required": [],
+        "optional": [
+          "name",
+          "state",
+          "city",
+          "zip_code",
+          "npi",
+          "medicare_number",
+          "grant_number",
+          "group",
+          "status",
+          "main_sites_only",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "state": "OH",
+          "group": "hospital",
+          "main_sites_only": true,
+          "limit": 5
+        }
+      },
+      {
+        "id": "entities.get",
+        "summary": "Read one 340B hospital or clinic with the contract pharmacies that dispense its medicines.",
+        "required": [
+          "id_340b"
+        ],
+        "optional": [],
+        "example": {
+          "id_340b": "DSH010005"
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-data-ha-or-th",
     "name": "Accounting System for Healthcare Accreditation Institute (Public Organization)",
     "category": "Data catalogs",
@@ -14948,7 +14995,7 @@
       },
       {
         "id": "claims.read",
-        "summary": "How many units, trucks, locations, technicians, employees, machines, service bays, aircraft, courts, customers, hotels or guest rooms does this company say it has, when was it founded, is it SQF, AS9100, ISO or SOC 2 certified, and does its site mention a given service, in its own words?",
+        "summary": "How many units, trucks, locations, technicians, employees, machines, service bays, aircraft, courts, customers, hotels or guest rooms does this company say it has, how large is its plant, for which van line is it an agent, when was it founded, is it SQF, AS9100, ISO or SOC 2 certified, and does its site mention a given service, in its own words?",
         "required": [
           "domain"
         ],
@@ -14969,7 +15016,7 @@
       },
       {
         "id": "software.signatures",
-        "summary": "Which property management, vacation rental, moving, waste, field service and club software can be spotted on a company website, and which cannot?",
+        "summary": "Which property management, vacation rental, hotel, moving, field service, truck repair, gym, club, pilot school and flooring software can be spotted on a company website, and which cannot?",
         "required": [],
         "optional": [
           "query",
@@ -30048,6 +30095,35 @@
     ]
   },
   {
+    "id": "faa-charter-operators",
+    "name": "FAA Charter Operators",
+    "category": "Business & contacts",
+    "website": "https://www.faa.gov/about/officeorg/headquartersoffices/avs",
+    "license": "U.S. Government public domain",
+    "credit": "Federal Aviation Administration (FAA)",
+    "operations": [
+      {
+        "id": "operators.search",
+        "summary": "Find charter, air taxi, air ambulance and small cargo airlines with an FAA Part 135 certificate by how many aircraft they operate, by model or tail number.",
+        "required": [],
+        "optional": [
+          "name",
+          "tail_number",
+          "model",
+          "min_aircraft",
+          "max_aircraft",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "min_aircraft": 20,
+          "max_aircraft": 60,
+          "limit": 5
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-fair3r-fr",
     "name": "Fair3R",
     "category": "Data catalogs",
@@ -30243,6 +30319,92 @@
           "kind": "publisher",
           "checked_on": "2026-12-12",
           "report": "verification/portals-20261212T160504886772.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "fda-inspections",
+    "name": "FDA inspections",
+    "category": "Health & medicine",
+    "website": "https://datadashboard.fda.gov/oii/cd/inspections.htm",
+    "license": "US government work",
+    "credit": "US Food and Drug Administration (FDA)",
+    "operations": [
+      {
+        "id": "sites.search",
+        "summary": "Which food, drug or device plants of a company or in a state has the FDA inspected, when was the last inspection and how did it end?",
+        "required": [],
+        "optional": [
+          "firm",
+          "fei",
+          "state",
+          "city",
+          "country",
+          "product",
+          "ended_from",
+          "ended_to",
+          "limit",
+          "offset",
+          "last_result",
+          "skip_importer_checks"
+        ],
+        "example": {
+          "state": "OH",
+          "product": "food",
+          "last_result": "official_action",
+          "limit": 3
+        }
+      },
+      {
+        "id": "inspections.search",
+        "summary": "List FDA inspections by firm, place, product and date with the result, such as official action indicated.",
+        "required": [],
+        "optional": [
+          "firm",
+          "fei",
+          "state",
+          "city",
+          "country",
+          "product",
+          "ended_from",
+          "ended_to",
+          "limit",
+          "offset",
+          "result",
+          "skip_importer_checks"
+        ],
+        "example": {
+          "state": "IL",
+          "product": "food",
+          "result": "official_action",
+          "skip_importer_checks": true,
+          "limit": 3
+        }
+      },
+      {
+        "id": "citations.search",
+        "summary": "Which rules did FDA inspectors cite at a firm, or which firms were cited for a rule or a problem such as allergens?",
+        "required": [],
+        "optional": [
+          "firm",
+          "fei",
+          "state",
+          "city",
+          "country",
+          "product",
+          "ended_from",
+          "ended_to",
+          "limit",
+          "offset",
+          "inspection_id",
+          "rule",
+          "words"
+        ],
+        "example": {
+          "state": "OH",
+          "words": "allergen",
+          "limit": 3
         }
       }
     ]
@@ -46946,6 +47108,31 @@
           "kind": "publisher",
           "checked_on": "2026-12-13",
           "report": "benchmarks/0.8/operation-trials.json"
+        }
+      },
+      {
+        "id": "contractors.permits",
+        "summary": "Rank contractors, home builders and trades by the building permits the City of Austin, Texas issued to them, with new homes and square feet, or list the permits of one contractor.",
+        "required": [],
+        "optional": [
+          "city",
+          "contractor",
+          "permit",
+          "property_class",
+          "work",
+          "issued_from",
+          "issued_to",
+          "zip_code",
+          "min_permits",
+          "max_permits",
+          "sort",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "work": "new",
+          "sort": "new_homes",
+          "limit": 5
         }
       }
     ]
@@ -65161,6 +65348,51 @@
     ]
   },
   {
+    "id": "osha-enforcement",
+    "name": "OSHA inspections and fines",
+    "category": "Business & contacts",
+    "website": "https://data.dol.gov/datasets",
+    "license": "US government work",
+    "credit": "US Department of Labor, Occupational Safety and Health Administration",
+    "setting": "PERGAMON_DOL_API_KEY",
+    "operations": [
+      {
+        "id": "inspections.search",
+        "summary": "Which companies did OSHA inspect in this state or trade, how many violations did it find and how much were the fines?",
+        "required": [],
+        "optional": [
+          "company",
+          "state",
+          "city",
+          "zip_code",
+          "naics",
+          "reason",
+          "opened_from",
+          "opened_to",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "state": "OH",
+          "naics": "238",
+          "opened_from": "2024-01-01",
+          "limit": 3
+        }
+      },
+      {
+        "id": "inspections.get",
+        "summary": "Read one OSHA inspection with every violation, the safety rule, its type and its fine.",
+        "required": [
+          "inspection_number"
+        ],
+        "optional": [],
+        "example": {
+          "inspection_number": "306953084"
+        }
+      }
+    ]
+  },
+  {
     "id": "osha-ita",
     "name": "OSHA ITA Establishment Headcounts (Local Lakehouse)",
     "category": "Business & contacts",
@@ -75627,12 +75859,12 @@
     "name": "Rental property managers",
     "category": "Business & contacts",
     "website": "https://cos-data.seattle.gov/d/j2xh-c7vt",
-    "license": "Oregon Affordable Housing Inventory: Oregon open data. The table states no licence and no guarantee against errors. New York City housing registrations: NYC Open Data Terms of Use. https://opendata.cityofnewyork.us/overview/#termsofuse Seattle Rental Property Registration: Public domain. Florida vacation rental licences: Florida public record. The state publishes the file for download and states no licence or guarantee. Florida apartment building licences: Florida public record. The state publishes the file for download and states no licence or guarantee. Nashville residential short-term rental permits: Nashville open data. The layer states no licence. Cleveland rental registrations: City of Cleveland open data. The layer states no licence. Los Angeles affordable housing projects: City of Los Angeles open data. The table states no licence. Chicago affordable rental housing developments: City of Chicago open data. https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html",
-    "credit": "Oregon Housing and Community Services; NYC Department of Housing Preservation and Development; Seattle Department of Construction and Inspections; Florida Department of Business and Professional Regulation; Florida Department of Business and Professional Regulation; Metropolitan Government of Nashville and Davidson County; City of Cleveland; Los Angeles Housing Department; City of Chicago",
+    "license": "Oregon Affordable Housing Inventory: Oregon open data. The table states no licence and no guarantee against errors. New York City housing registrations: NYC Open Data Terms of Use. https://opendata.cityofnewyork.us/overview/#termsofuse Seattle Rental Property Registration: Public domain. Florida vacation rental licences: Florida public record. The state publishes the file for download and states no licence or guarantee. Florida apartment building licences: Florida public record. The state publishes the file for download and states no licence or guarantee. Nashville residential short-term rental permits: Nashville open data. The layer states no licence. Cleveland rental registrations: City of Cleveland open data. The layer states no licence. Los Angeles affordable housing projects: City of Los Angeles open data. The table states no licence. Chicago affordable rental housing developments: City of Chicago open data. https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html HUD multifamily properties: U.S. Government public data. Minneapolis rental licences: City of Minneapolis open data. The layer states no licence. New Orleans short-term rental licences: City of New Orleans open data. The table states no licence. Bloomington rental permits: City of Bloomington open data. The table states no licence. Philadelphia rental licences: City of Philadelphia open data. https://www.phila.gov/terms-of-use/ Denver residential rental licences: City and County of Denver open data. Creative Commons Attribution 3.0.",
+    "credit": "Oregon Housing and Community Services; NYC Department of Housing Preservation and Development; Seattle Department of Construction and Inspections; Florida Department of Business and Professional Regulation; Florida Department of Business and Professional Regulation; Metropolitan Government of Nashville and Davidson County; City of Cleveland; Los Angeles Housing Department; City of Chicago; U.S. Department of Housing and Urban Development; City of Minneapolis; City of New Orleans; City of Bloomington, Indiana; City of Philadelphia, Department of Licenses and Inspections; City and County of Denver",
     "operations": [
       {
         "id": "managers.search",
-        "summary": "Which property managers or vacation rental companies manage the most homes, apartments or units in Florida, Nashville, NYC, Seattle, Cleveland, Oregon, Los Angeles or Chicago? Ranks them by units and properties, with a minimum and maximum.",
+        "summary": "Which property managers or vacation rental companies manage the most homes, apartments or units in a US state (HUD housing), Florida, NYC, Seattle, Minneapolis, New Orleans or another city register? Ranks them by units and properties, with a minimum and maximum.",
         "required": [
           "registry"
         ],
@@ -75650,10 +75882,10 @@
           "offset"
         ],
         "example": {
-          "registry": "florida-vacation-rentals",
-          "licence": "collective",
-          "min_units": 60,
-          "max_units": 500,
+          "registry": "hud-multifamily",
+          "place": "Texas",
+          "min_units": 500,
+          "max_units": 3000,
           "limit": 3
         }
       },
@@ -82183,6 +82415,26 @@
         }
       },
       {
+        "id": "companies.by_revenue",
+        "summary": "List public companies by annual revenue, such as those with sales over $2 billion, with the fiscal period and filing of each.",
+        "required": [],
+        "optional": [
+          "min_revenue_usd",
+          "max_revenue_usd",
+          "year",
+          "state",
+          "listed_only",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "min_revenue_usd": 2000000000,
+          "max_revenue_usd": 3000000000,
+          "year": 2025,
+          "limit": 5
+        }
+      },
+      {
         "id": "filings.search",
         "summary": "List recent SEC filings and filed forms by ticker or CIK with the primary document URL; newest first, offset paging over the recent submissions block only.",
         "required": [
@@ -82410,6 +82662,7 @@
           "event"
         ],
         "optional": [
+          "role",
           "company",
           "cik",
           "state",
@@ -82463,6 +82716,49 @@
     "license": "U.S. Government public disclosure data; verify registration status and disclosures on IAPD",
     "credit": "U.S. Securities and Exchange Commission (SEC) / FINRA IAPD",
     "operations": [
+      {
+        "id": "advisers.search",
+        "summary": "Which investment advisers, wealth managers and private equity or hedge fund managers manage a given range of assets in a state? With assets under management, employees, clients, phone and website.",
+        "required": [],
+        "optional": [
+          "registry",
+          "name",
+          "state",
+          "city",
+          "status",
+          "min_assets",
+          "max_assets",
+          "min_employees",
+          "max_employees",
+          "min_fund_share",
+          "fund_type",
+          "sort",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "state": "OH",
+          "min_assets": 500000000,
+          "max_assets": 5000000000,
+          "min_fund_share": 90,
+          "limit": 5
+        }
+      },
+      {
+        "id": "advisers.funds",
+        "summary": "How much does this private equity, venture or hedge fund firm manage, and which funds does it run? With the type, gross assets and number of owners of each private fund.",
+        "required": [],
+        "optional": [
+          "crd_number",
+          "name",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "crd_number": "285154",
+          "limit": 5
+        }
+      },
       {
         "id": "firms.search",
         "summary": "Search investment adviser and broker-dealer firms by name.",
@@ -84701,6 +84997,50 @@
     ]
   },
   {
+    "id": "layoff-notices",
+    "name": "State layoff notices (WARN)",
+    "category": "Business & contacts",
+    "website": "https://www.dol.gov/agencies/eta/layoffs/warn",
+    "license": "Public records of each state. The state's own terms apply.",
+    "credit": "The labor or workforce agency of the state in each row",
+    "operations": [
+      {
+        "id": "notices.search",
+        "summary": "Which companies filed layoff or plant closing notices (WARN) in a state, how many workers and when?",
+        "required": [],
+        "optional": [
+          "states",
+          "company",
+          "place",
+          "industry",
+          "action",
+          "min_workers",
+          "notice_from",
+          "notice_to",
+          "effective_from",
+          "effective_to",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "states": [
+            "TX",
+            "Virginia"
+          ],
+          "min_workers": 100,
+          "limit": 5
+        }
+      },
+      {
+        "id": "states.list",
+        "summary": "Which states' layoff notices can be read, what each list gives and why the other states are missing?",
+        "required": [],
+        "optional": [],
+        "example": {}
+      }
+    ]
+  },
+  {
     "id": "portal-stateofalaska-data-socrata-com",
     "name": "State of Alaska Financial Reporting",
     "category": "Data catalogs",
@@ -85844,10 +86184,10 @@
       {
         "id": "tools.mentioned",
         "summary": "Which SIEM, EHR, ERP, accounting or property management system does this company mention in its own job ads?",
-        "required": [
-          "account"
-        ],
+        "required": [],
         "optional": [
+          "company",
+          "account",
           "board",
           "categories",
           "products",
@@ -85859,6 +86199,17 @@
           "board": "greenhouse",
           "account": "stripe",
           "mentions": 1
+        }
+      },
+      {
+        "id": "boards.find",
+        "summary": "Which job board or applicant tracking system does this company use, and what is its address?",
+        "required": [
+          "company"
+        ],
+        "optional": [],
+        "example": {
+          "company": "webflow.com"
         }
       },
       {
@@ -91140,6 +91491,42 @@
           "program": "H80",
           "state": "OH",
           "limit": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "electric-utilities",
+    "name": "US Electric Utilities",
+    "category": "Business & contacts",
+    "website": "https://zenodo.org/records/4127028",
+    "license": "U.S. Government public domain",
+    "credit": "U.S. Energy Information Administration, form EIA-861. Archived by Catalyst Cooperative (PUDL) on Zenodo",
+    "operations": [
+      {
+        "id": "utilities.search",
+        "summary": "Find electric utilities by size, state, county or ownership. Gives customers, revenue, megawatt-hours sold, peak megawatts and counties served.",
+        "required": [],
+        "optional": [
+          "name",
+          "state",
+          "county",
+          "ownership",
+          "min_customers",
+          "max_customers",
+          "min_revenue_usd",
+          "max_revenue_usd",
+          "min_peak_megawatts",
+          "max_peak_megawatts",
+          "sort",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "state": "TX",
+          "ownership": "Cooperative",
+          "min_customers": 50000,
+          "limit": 5
         }
       }
     ]

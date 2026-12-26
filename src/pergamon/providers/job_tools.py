@@ -5,8 +5,9 @@ list, the sentence that names each product and a reading of how it is named. A l
 "Splunk, Sentinel or similar" does not show which one is in use, so it is marked as an option.
 
 Greenhouse, Lever, Ashby, Workable and Pinpoint give the text of every ad at once. SmartRecruiters,
-Workday and BambooHR need one request per ad, so only the ads most likely to name software are
-opened. The Breezy list has titles and no ad text, and the answer says so.
+Workday, BambooHR, Paylocity, ADP, Oracle and UKG need one request per ad, so only the ads most
+likely to name software are opened. The Breezy list has titles and no ad text, and the answer says
+so.
 """
 
 from __future__ import annotations
@@ -23,9 +24,9 @@ from html import unescape
 from importlib import resources
 from time import monotonic
 from typing import Any, Literal, cast
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
-from pydantic import BaseModel, Field, JsonValue, ValidationError
+from pydantic import BaseModel, Field, JsonValue, ValidationError, model_validator
 
 from pergamon import mappers_jobs
 from pergamon.config import Settings
@@ -41,6 +42,15 @@ from pergamon.http import HttpGateway, HttpResult
 from pergamon.primitive_utils import parse_datetime, string_value
 from pergamon.primitives import JobPosting, Observation, Primitive
 from pergamon.providers.base import SourceAdapter
+from pergamon.providers.hosted_boards import (
+    HOSTED,
+    HostedBoard,
+    OracleBoard,
+    UkgBoard,
+    hosted_address,
+)
+from pergamon.providers.job_boards import Board as SiteBoard
+from pergamon.providers.job_boards import FoundBoards, board_row, find_boards, site_name
 from pergamon.providers.jobs import (
     AshbyAdapter,
     GreenhouseAdapter,
@@ -61,6 +71,10 @@ Board = Literal[
     "breezy",
     "pinpoint",
     "bamboohr",
+    "paylocity",
+    "adp",
+    "oracle",
+    "ukg",
 ]
 Category = Literal[
     "siem",
@@ -99,7 +113,7 @@ _FILE = "job_tools_patterns.json"
 _LIST_URL = f"https://github.com/MarkLernReBar/pergamon/blob/main/src/pergamon/data/{_FILE}"
 _LICENSE = "Public job-board data. The ads belong to the employer and its content terms apply."
 # These need one request per ad. The time limit keeps a first call under 15 seconds.
-_ONE_BY_ONE = ("smartrecruiters", "workday", "bamboohr")
+_ONE_BY_ONE = ("smartrecruiters", "workday", "bamboohr", *HOSTED)
 _SECONDS = 11.0
 _LISTING_PAGES = 5
 _LEVER_PAGES = 10
@@ -122,7 +136,18 @@ _RANK = {kind: rank for rank, kind in enumerate(HOW_NAMED)}
 
 
 class ToolsMentioned(BaseModel, extra="forbid", str_strip_whitespace=True):
-    account: str = Field(
+    company: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=200,
+        description=(
+            "The company's website, such as example.com. Its job board is then found from its "
+            "careers page. A company name also works when a board carries it, but a website is "
+            "safer. Leave account and board out."
+        ),
+    )
+    account: str | None = Field(
+        default=None,
         min_length=1,
         max_length=400,
         description=(
@@ -157,12 +182,31 @@ class ToolsMentioned(BaseModel, extra="forbid", str_strip_whitespace=True):
         ge=1,
         le=100,
         description=(
-            "The most ads to open on SmartRecruiters, Workday and BambooHR, which need one "
-            "request per ad. The other boards are read whole."
+            "The most ads to open on SmartRecruiters, Workday, BambooHR, Paylocity, ADP, "
+            "Oracle and UKG, which need one request per ad. The other boards are read whole."
         ),
     )
     skip_ads: int = Field(
-        default=0, ge=0, le=2_000, description="Ads to pass over on those three boards."
+        default=0, ge=0, le=2_000, description="Ads to pass over on those boards."
+    )
+
+    @model_validator(mode="after")
+    def _one_employer(self) -> ToolsMentioned:
+        if (self.company is None) == (self.account is None):
+            raise ValueError("Give company, or account with its board")
+        if self.company and self.board:
+            raise ValueError("board goes with account. Leave it out with company")
+        return self
+
+
+class BoardsFind(BaseModel, extra="forbid", str_strip_whitespace=True):
+    company: str = Field(
+        min_length=2,
+        max_length=200,
+        description=(
+            "The company's website, such as example.com. Its careers page is opened for the link "
+            "to the board. A company name is looked up on Greenhouse, Ashby and Lever."
+        ),
     )
 
 
@@ -362,10 +406,17 @@ _PATH_WORDS = frozenset(
     "v0 v1 v3 api boards embed postings posting-api job-board companies company widget accounts "
     "oneclick-ui job_app".split()
 )
+# Boards that are asked for a name. Workable soon limits such calls, so it is left out.
+_BOARD_HOMES = {
+    "greenhouse": "job-boards.greenhouse.io",
+    "ashby": "jobs.ashbyhq.com",
+    "lever": "jobs.lever.co",
+}
 _SHARED_HOSTS = frozenset("jobs app www api apply help support".split())
 _ADDRESSES = (
     "Give the address of a board on Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Workday, "
-    "Breezy, Pinpoint or BambooHR, or give board and account."
+    "Breezy, Pinpoint, BambooHR, Paylocity, ADP, Oracle or UKG, or give board and account. To "
+    "start from the company's website, use company."
 )
 
 
@@ -376,9 +427,11 @@ def _read_address(address: str) -> tuple[str, str]:
     except ValueError as exc:
         raise InvalidOptions(f"{address} is not a web address. {_ADDRESSES}") from exc
     host = (url.hostname or "").removeprefix("www.")
-    path = [part for part in url.path.split("/") if part]
+    path = [unquote(part) for part in url.path.split("/") if part]
     if ".eu." in host:
         raise InvalidOptions(f"{host} is a separate European service that no reader covers yet.")
+    if hosted := hosted_address(host, path, parse_qs(url.query)):
+        return hosted
     if host.endswith((".myworkdayjobs.com", ".myworkdaysite.com")):
         if path[:2] == ["wday", "cxs"]:
             path = path[3:]
@@ -404,20 +457,29 @@ def _read_address(address: str) -> tuple[str, str]:
 
 def _board_and_account(options: ToolsMentioned) -> tuple[str, str]:
     board: str = options.board or ""
-    account = options.account.strip("/ ")
+    account = (options.account or "").strip("/ ")
     if board in ("", "workday") and _WORKDAY.fullmatch(account.casefold()):
         board = "workday"
         account = account.replace(".myworkdayjobs.com", "")
+    elif board in ("", "oracle") and OracleBoard.account.fullmatch(account):
+        board = "oracle"
+    elif board in ("", "ukg") and UkgBoard.account.fullmatch(account):
+        board = "ukg"
     elif "://" in account or "." in account or "/" in account:
         found, account = _read_address(account)
         if board and board != found:
             raise InvalidOptions(f"That is a {found} address, not {board}. Leave board out.")
-        board = found
+        return found, _as_board_writes(found, account)
     elif not board:
         raise InvalidOptions(f"{account} alone does not say which job board to read. {_ADDRESSES}")
-    if board not in ("ashby", "smartrecruiters", "workday"):
-        account = account.casefold()
-    return board, account
+    # A typed Lever name is mostly right in small letters. An address keeps its own.
+    return board, account.casefold() if board == "lever" else _as_board_writes(board, account)
+
+
+def _as_board_writes(board: str, account: str) -> str:
+    """Only some boards tell capitals from small letters."""
+    keeps = ("ashby", "lever", "smartrecruiters", "workday", *HOSTED)
+    return account if board in keeps else account.casefold()
 
 
 # Ads as sentences
@@ -1288,6 +1350,9 @@ class JobToolsAdapter(SourceAdapter):
             BambooHRAdapter(http),
         )
         self._readers: dict[str, SourceAdapter] = {each.provider_id: each for each in readers}
+        self._hosted: dict[str, HostedBoard] = {name: kind(http) for name, kind in HOSTED.items()}
+        self._http = http
+        self._refused: dict[str, tuple[float, str]] = {}
         super().__init__()
 
     def describe(self) -> ProviderDescriptor:
@@ -1311,6 +1376,14 @@ class JobToolsAdapter(SourceAdapter):
                     input_model=ToolsMentioned,
                 ),
                 CapabilityDescriptor(
+                    id="boards.find",
+                    summary=(
+                        "Which job board or applicant tracking system does this company use, and "
+                        "what is its address?"
+                    ),
+                    input_model=BoardsFind,
+                ),
+                CapabilityDescriptor(
                     id="tools.list",
                     summary=(
                         "Which systems, such as SIEM, EHR and ERP products, can be recognised in "
@@ -1322,14 +1395,159 @@ class JobToolsAdapter(SourceAdapter):
         )
 
     def primitive_capabilities(self) -> set[str]:
-        return {"tools.mentioned", "tools.list"}
+        return {"tools.mentioned", "boards.find", "tools.list"}
 
     async def execute(
         self, capability_id: str, options: BaseModel, *, request_id: str
     ) -> AdapterResult:
         if capability_id == "tools.list":
             return self._list(cast(ToolsList, options))
+        if capability_id == "boards.find":
+            return await self._boards(cast(BoardsFind, options))
         return await self._mentioned(cast(ToolsMentioned, options))
+
+    # Finding the board
+
+    async def _find(self, company: str) -> tuple[FoundBoards, str]:
+        """The boards of a company and one sentence on how sure that is."""
+        site = site_name(company)
+        if site is None:
+            return await self._by_name(company, None)
+        self._refused = {
+            url: known for url, known in self._refused.items() if monotonic() - known[0] < 3_600
+        }
+        found = await find_boards(self._http, site, _read_address, self._refused)
+        if found.boards or found.others:
+            return found, found.note()
+        label = site.removeprefix("www.").split(".")[0]
+        named, how = await self._by_name(label, site.removeprefix("www."))
+        found.boards, found.unsure = named.boards, named.unsure
+        if found.trouble and not (found.pages or found.boards or found.unsure):
+            raise UpstreamError(
+                f"{found.note_on_site()} This says nothing about its job board. If you know the "
+                "address of the board, give it as account."
+            )
+        return found, f"{found.note_on_site()} {how}".strip()
+
+    async def _by_name(self, name: str, site: str | None) -> tuple[FoundBoards, str]:
+        """Boards whose account is the company's name.
+
+        Another company can have the same name. With a website, only a board whose ads name that
+        website counts. Without one, the board must be the only one of that name.
+        """
+        plain = _ENDINGS.sub(" ", re.sub(r"[^a-z0-9]+", " ", name.casefold()))
+        words = plain.split() or re.findall(r"[a-z0-9]+", name.casefold())
+        accounts = list(dict.fromkeys(("".join(words), "-".join(words))))
+        if not words or len(accounts[0]) < 2:
+            raise InvalidOptions(f"{name} has no name to look for. Give the company's website.")
+
+        silent: list[str] = []
+
+        async def one(board: str, account: str) -> tuple[SiteBoard, bool] | None:
+            calls: dict[str, tuple[str, dict[str, Any]]] = {
+                "greenhouse": ("jobs.list", {"board_token": account, "include_content": True}),
+                "ashby": ("board.get", {"board_name": account}),
+                "lever": ("postings.list", {"site": account, "limit": 20}),
+            }
+            capability, request = calls[board]
+            try:
+                jobs, _ = await self._jobs(board, capability, **request)
+            except InvalidOptions:
+                return None  # no account of this board can have such a name
+            except PergamonError as exc:
+                if not _gone(exc) and board.title() not in silent:
+                    silent.append(board.title())
+                return None
+            if not jobs:
+                return None
+            address = f"https://{_BOARD_HOMES[board]}/{account}"
+            same = SiteBoard(board, account, address, address)
+            if site is None:
+                return same, True
+            named = re.compile(rf"(?<![\w-])(?:www\.|\w+\.)?{re.escape(site)}\b", re.I)
+            text = json.dumps([job.attributes for job in jobs])
+            return same, bool(named.search(text))
+
+        tried = await asyncio.gather(
+            *(one(board, account) for account in accounts for board in _BOARD_HOMES)
+        )
+        found = FoundBoards(site or name)
+        found.boards = [each[0] for each in tried if each and each[1]]
+        if site:
+            if found.boards:
+                return found, f"A board named {accounts[0]} has ads that name {site}."
+            found.unsure = [each[0] for each in tried if each]
+            named = " and ".join(f"{b.board} ({b.account})" for b in found.unsure)
+            return found, (
+                f"A board of that name is on {named}, but its ads do not name {site}. It may "
+                "belong to another company. "
+                "Check the company and then give board and account."
+                if named
+                else f"{' and '.join(silent)} did not answer, so a board there is possible."
+                if silent
+                else ""
+            )
+        if not found.boards and silent:
+            raise UpstreamError(
+                f"{' and '.join(silent)} did not answer, so it is not known whether {name} has a "
+                "board there. Give the company's website or try again later."
+            )
+        if not found.boards:
+            return found, (
+                f"No board on Greenhouse, Ashby or Lever is called {accounts[0]}. Most "
+                "companies use another system, so give the company's website."
+            )
+        return found, (
+            f"The board was picked by the name {accounts[0]} alone. Another company can have that "
+            "name, so check the company in the ads or give the website."
+        )
+
+    async def _boards(self, options: BoardsFind) -> AdapterResult:
+        found, how = await self._find(options.company)
+        others: list[dict[str, JsonValue]] = [
+            {"system": name, "address": link} for name, link in found.others.items()
+        ]
+        rows = [board_row(board) for board in found.boards]
+        return AdapterResult(
+            data={
+                "company": options.company,
+                "boards": cast(JsonValue, rows),
+                "count": len(rows),
+                "possible_boards": cast(JsonValue, [board_row(board) for board in found.unsure]),
+                "other_systems": cast(JsonValue, others),
+                "careers_page": found.careers,
+                "pages_read": cast(JsonValue, found.pages),
+                "note": how,
+            },
+            source_urls=found.pages or [board.address for board in found.boards],
+            primitives=[
+                Observation(
+                    id=f"{self.provider_id}:board:{board.board}:{board.account}",
+                    provider=self.provider_id,
+                    title=f"{found.domain} uses {board.board} for its job ads",
+                    metric="job_board",
+                    value=board.board,
+                    url=board.address,
+                    attributes=board_row(board),
+                )
+                for board in found.boards
+            ],
+        )
+
+    async def _employer(self, options: ToolsMentioned) -> tuple[str, str, FoundBoards | None, str]:
+        if options.company is None:
+            return *_board_and_account(options), None, ""
+        found, how = await self._find(options.company)
+        if not found.boards:
+            raise ResourceNotFound(f"No job board to read was found for {options.company}. {how}")
+        if site_name(options.company) is None and len(found.boards) > 1:
+            named = ", ".join(f"{b.board} {b.account}" for b in found.boards)
+            raise InvalidOptions(
+                f"More than one board is called {options.company}: {named}. They may belong to "
+                "different companies. Give the company's website, or board and account."
+            )
+        first = found.boards[0]
+        return first.board, _as_board_writes(first.board, first.account), found, how
 
     # Calls to the installed readers
 
@@ -1348,6 +1566,9 @@ class JobToolsAdapter(SourceAdapter):
     async def _jobs(
         self, board: str, capability: str, **options: Any
     ) -> tuple[list[JobPosting], AdapterResult]:
+        if board in self._hosted:
+            reader = self._hosted[board]
+            return await (reader.job if capability == "jobs.get" else reader.jobs)(**options)
         result = await self._call(board, capability, **options)
         rows = _MAPPERS[board](board, capability, result.data, {})
         return cast("list[JobPosting]", rows), result
@@ -1357,6 +1578,8 @@ class JobToolsAdapter(SourceAdapter):
         try:
             if board == "workday":
                 return await self._read_workday(account, options, started)
+            if board in self._hosted:
+                return await self._read_hosted(board, account, options, started)
             if board in _ONE_BY_ONE:
                 return await self._read_listed(board, account, options, started)
             if board == "lever":
@@ -1465,6 +1688,54 @@ class JobToolsAdapter(SourceAdapter):
         ]
         return await self._open(board, calls, options, read, started)
 
+    async def _read_hosted(
+        self, board: str, account: str, options: ToolsMentioned, started: float
+    ) -> _Read:
+        reader = self._hosted[board]
+        read = _Read()
+        rows: dict[str, JobPosting] = {}
+        found: Counter[str] = Counter()
+        for page in range(_LISTING_PAGES):
+            jobs, result = await self._jobs(
+                board, "jobs.list", account=account, offset=page * reader.page_size
+            )
+            read.urls += result.source_urls
+            read.total = (result.page.total if result.page else None) or read.total
+            rows |= {str(job.attributes["id"]): job for job in jobs}
+            if len(jobs) < reader.page_size or len(rows) >= (read.total or len(rows)):
+                break
+            if reader.searches:  # A search finds the ads worth opening on the later pages.
+                break
+        read.total = max(read.total or 0, len(rows))
+        if reader.searches and len(rows) < read.total:
+            searched, skipped = _search_words(options)
+            tried = await asyncio.gather(
+                *(self._jobs(board, "jobs.list", account=account, words=word) for word in searched),
+                return_exceptions=True,
+            )
+            answered = set()
+            for word, reply in zip(searched, tried, strict=True):
+                if isinstance(reply, PergamonError):
+                    read.notes.append(f"{reader.name} did not answer the search for {word}.")
+                    continue
+                if isinstance(reply, BaseException):
+                    raise reply
+                answered.add(searched[word])
+                for job in reply[0]:
+                    number = str(job.attributes["id"])
+                    rows.setdefault(number, job)
+                    found[number] += 1
+            read.unsearched = {*skipped.values(), *searched.values()} - answered
+            read.notes.append(
+                f"Ads were picked by searching {reader.name} for {', '.join(searched)}."
+            )
+        elif len(rows) < read.total:
+            read.notes.append(f"The board listed {len(rows)} of its {read.total} ads.")
+        likely = _likely_titles(options)
+        order = sorted(rows, key=lambda n: (-found[n], not likely.search(rows[n].title)))
+        calls = [(rows[n], "jobs.get", {"account": account, "number": n}) for n in order]
+        return await self._open(board, calls, options, read, started)
+
     async def _read_workday(self, account: str, options: ToolsMentioned, started: float) -> _Read:
         """Workday searches ad text, so the ads that fit each product name are opened first."""
         named = _WORKDAY.fullmatch(account) or _WORKDAY.fullmatch(account.casefold())
@@ -1551,6 +1822,9 @@ class JobToolsAdapter(SourceAdapter):
                 opened.attributes.get("company") or opened.attributes.get("hiringOrganization")
             )
             opened.posted_at = opened.posted_at or job.posted_at
+            opened.locations = opened.locations or job.locations
+            if department := job.attributes.get("department"):
+                opened.attributes.setdefault("department", department)
             read.ads.append(_make_ad(board, opened))
         await asyncio.gather(*tasks, return_exceptions=True)
         done = options.skip_ads + last
@@ -1583,8 +1857,8 @@ class JobToolsAdapter(SourceAdapter):
     # Answers
 
     async def _mentioned(self, options: ToolsMentioned) -> AdapterResult:
-        board, account = _board_and_account(options)
         wanted = _pick_products(options.products)
+        board, account, site, how = await self._employer(options)
         read = await self._read(board, account, options)
         names = _employer_names(read.ads, account)
         keys = {_company_key(name) for name in names}
@@ -1673,6 +1947,11 @@ class JobToolsAdapter(SourceAdapter):
                 {k: v for k, v in HOW_NAMED.items() if k in {r["how_named"] for r in rows}},
             ),
         }
+        if site:
+            data["board_found_on"] = site.boards[0].page
+            data["board_address"] = site.boards[0].address
+            if len(site.boards) > 1:
+                data["other_boards"] = cast(JsonValue, [board_row(b) for b in site.boards[1:]])
         if wanted:
             missing = wanted - groups.keys() - unsure.keys()
             unsearched = set() if with_text == read.total else missing & read.unsearched
@@ -1684,7 +1963,9 @@ class JobToolsAdapter(SourceAdapter):
         if others:
             data["other_products_named"] = cast(JsonValue, [n for n, _ in others.most_common(30)])
         data["note"] = " ".join(
-            [*_reading_notes(read, with_text, bool(rows), list(unsure)), *read.notes]
+            filter(
+                None, [how, *_reading_notes(read, with_text, bool(rows), list(unsure)), *read.notes]
+            )
         )
         page = None
         if read.next_skip is not None:

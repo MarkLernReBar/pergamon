@@ -15,6 +15,7 @@ from pergamon.sales_facts import fact_routes, matching_gaps
         ("medical groups in Texas that use athenahealth", "health-record-systems:groups.search"),
         ("clinics that switched to Epic last year", "health-record-systems:groups.search"),
         ("does the clinic name Epic in its job ads", "job-ad-tools:tools.mentioned"),
+        ("Is this hospital in the 340B program?", "hrsa-340b:entities.search"),
         ("community health centers in Ohio by size", "hrsa-health-centers:organizations.search"),
         ("Which grants does this health center hold now?", "hrsa-health-centers:grants.search"),
         ("languages spoken in Harris County, Texas", "census-languages:areas.search"),
@@ -32,7 +33,6 @@ def test_the_right_source_comes_first(question: str, route: str) -> None:
 @pytest.mark.parametrize(
     ("question", "gap"),
     [
-        ("Is this hospital in the 340B program?", "drug_discounts"),
         ("Which hospitals are these surgeons affiliated with?", "hospital_affiliations"),
         ("cardiologists who see patients at a hospital in Dallas", "hospital_affiliations"),
         ("Was this hospital fined over sign language interpreters?", "civil_rights_actions"),

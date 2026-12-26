@@ -43,7 +43,9 @@
         "company register",
         "registered agent",
         "insolvency",
-        "business sales"
+        "business sales",
+        "WARN notice",
+        "layoffs"
       ],
       "example_question": "Find a company's public directory profile, phone and listed contacts.",
       "providers": [
@@ -71,6 +73,7 @@
         "foursquare-places",
         "ip-company",
         "osha-ita",
+        "osha-enforcement",
         "overture-places",
         "fmcsa-fleets",
         "yc-companies",
@@ -81,12 +84,15 @@
         "uk-company-lists",
         "state-company-registers",
         "faa-aircraft",
+        "faa-charter-operators",
+        "electric-utilities",
         "france-bodacc",
         "company-site",
         "rental-managers",
         "hotel-operators",
         "employer-registers",
-        "industry-directories"
+        "industry-directories",
+        "layoff-notices"
       ]
     },
     {
@@ -393,7 +399,9 @@
         "cms-care-compare",
         "cms-open-payments",
         "health-record-systems",
-        "hrsa-health-centers"
+        "hrsa-health-centers",
+        "hrsa-340b",
+        "fda-inspections"
       ]
     },
     {

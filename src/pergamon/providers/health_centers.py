@@ -604,8 +604,8 @@ class HealthCentersAdapter(SourceAdapter):
             "fte is full-time equivalents and not a head count. hidden lists numbers that HRSA "
             "withholds: counts from 1 to 15 or numbers the organization marked as confidential. "
             "Only organizations with their main office in the asked state or city are here, so use "
-            "sites.search for every clinic in a place. This source does not show 340B "
-            "participation."
+            "sites.search for every clinic in a place. 340B participation is "
+            "in hrsa-340b."
         )
         if no_report:
             note += f" {no_report} organizations without a yearly report could not be tested."

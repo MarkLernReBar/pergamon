@@ -1,0 +1,16 @@
+[
+  {
+    "provider": "layoff-notices",
+    "capability": "notices.search",
+    "options": {
+      "states": ["TX", "Virginia"],
+      "min_workers": 100,
+      "limit": 5
+    }
+  },
+  {
+    "provider": "layoff-notices",
+    "capability": "states.list",
+    "options": {}
+  }
+]

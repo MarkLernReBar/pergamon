@@ -62,6 +62,22 @@ AUTH_CASES = {
         "env": "PERGAMON_SAM_API_KEY",
         "options": {"name": "Leidos"},
     },
+    ("osha-enforcement", "inspections.search"): {
+        "env": "PERGAMON_DOL_API_KEY",
+        "options": {"state": "OH", "naics": "238", "opened_from": "2024-01-01", "limit": 3},
+    },
+    ("osha-enforcement", "inspections.get"): {
+        "env": "PERGAMON_DOL_API_KEY",
+        "options": {"inspection_number": "306953084"},
+    },
+    ("hrsa-340b", "entities.search"): {
+        "env": "PERGAMON_LAKEHOUSE_DIR",
+        "options": {"state": "OH", "group": "hospital", "main_sites_only": True, "limit": 5},
+    },
+    ("hrsa-340b", "entities.get"): {
+        "env": "PERGAMON_LAKEHOUSE_DIR",
+        "options": {"id_340b": "DSH010005"},
+    },
     ("courtlistener", "opinions.search"): {
         "env": "PERGAMON_COURTLISTENER_TOKEN",
         "options": {"query": "privacy"},
@@ -669,6 +685,10 @@ def declared_cases() -> list[Case]:
         Case("sec", "companies.get", {"identifier": "AAPL"}),
         Case("sec", "companies.revenue", {"identifier": "TGT", "years": 2}),
         Case("sec", "companies.search", {"query": "Apple", "limit": 5}),
+        Case("sec", "companies.by_revenue", {
+            "min_revenue_usd": 2_000_000_000, "max_revenue_usd": 3_000_000_000,
+            "year": 2025, "limit": 5,
+        }),
         Case("sec", "financials.concept", {
             "cik": "320193", "taxonomy": "us-gaap", "concept": "AccountsPayableCurrent",
             "unit": "USD", "form": "10-K", "limit": 5,

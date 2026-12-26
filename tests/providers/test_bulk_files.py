@@ -149,3 +149,5 @@ async def test_memory_expires() -> None:
         return calls
 
     assert [await memory.remember("a", build) for _ in range(2)] == [1, 2]
+    await memory.remember("b", build)
+    assert list(memory._kept) == ["b"]

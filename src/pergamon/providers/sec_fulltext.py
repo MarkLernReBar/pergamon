@@ -49,6 +49,7 @@ SEARCH_PAGES = 3
 # Enough for a busy week of 8-K filings. A longer window is read in part and says so.
 EVENT_PAGES = 25
 PAGES_AT_ONCE = 4
+MAX_ROLE_DAYS = 366
 MAX_EVENT_DAYS = 31
 EARLIEST = date(2001, 1, 1)
 # Form 8-K moved to the current item numbers on this day.
@@ -286,12 +287,51 @@ class FilingSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
         return (" OR " if self.match == "any_words" else " ").join(quoted)
 
 
+Role = Literal[
+    "chief_executive",
+    "finance_chief",
+    "treasurer",
+    "accounting_chief",
+    "security_chief",
+    "technology_chief",
+    "operations_chief",
+    "people_chief",
+    "legal_chief",
+    "revenue_or_marketing_chief",
+]
+# Titles as 8-K filings write them.
+ROLES: dict[str, tuple[str, ...]] = {
+    "chief_executive": ("Chief Executive Officer",),
+    "finance_chief": ("Chief Financial Officer",),
+    "treasurer": ("Treasurer",),
+    "accounting_chief": ("Chief Accounting Officer", "Corporate Controller"),
+    "security_chief": ("Chief Information Security Officer", "Chief Security Officer"),
+    "technology_chief": ("Chief Information Officer", "Chief Technology Officer"),
+    "operations_chief": ("Chief Operating Officer",),
+    "people_chief": ("Chief Human Resources Officer", "Chief People Officer"),
+    "legal_chief": ("General Counsel", "Chief Legal Officer"),
+    "revenue_or_marketing_chief": (
+        "Chief Revenue Officer",
+        "Chief Commercial Officer",
+        "Chief Marketing Officer",
+    ),
+}
+
+
 class EventSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
     event: Event = Field(
         description=(
             "What the company reported. executive_change covers officers and directors joining or "
             "leaving, and their pay."
         )
+    )
+    role: Role | None = Field(
+        default=None,
+        description=(
+            "With executive_change, keep filings whose text names this title, such as "
+            "security_chief. Allows up to 366 days, and the default is the last 30. The title can "
+            "belong to someone else in the filing."
+        ),
     )
     company: str | None = Field(
         default=None,
@@ -340,8 +380,12 @@ class EventSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
         start, end = self.window()
         if start > end:
             raise ValueError("from_date is after to_date")
-        if not self.cik and (end - start).days >= MAX_EVENT_DAYS:
-            raise ValueError(f"Search at most {MAX_EVENT_DAYS} days at a time, or give a cik")
+        if self.role and self.event != "executive_change":
+            raise ValueError("role goes with event executive_change")
+        # Few filings name one title, so a longer range fits in one call.
+        most = MAX_ROLE_DAYS if self.role else MAX_EVENT_DAYS
+        if not self.cik and (end - start).days >= most:
+            raise ValueError(f"Search at most {most} days at a time, or give a cik")
         if self.company and not _name_words(self.company):
             raise ValueError("company needs at least one word of the name")
         return self
@@ -349,7 +393,7 @@ class EventSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
     def window(self) -> tuple[date, date]:
         end = self.to_date or _today()
         # One company files few reports, so a year of them fits in one call.
-        days = timedelta(days=365 if self.cik else 6)
+        days = timedelta(days=365 if self.cik else 30 if self.role else 6)
         return self.from_date or max(end - days, EARLIEST_EVENT), end
 
 
@@ -894,7 +938,7 @@ class SecFullTextAdapter(SourceAdapter):
         code, title, _ = EVENTS[options.event]
         first, last = options.window()
         params: dict[str, str | int] = {
-            "q": "",
+            "q": " OR ".join(f'"{title}"' for title in ROLES[options.role]) if options.role else "",
             "forms": "8-K",
             "startdt": first.isoformat(),
             "enddt": last.isoformat(),
@@ -922,6 +966,7 @@ class SecFullTextAdapter(SourceAdapter):
             replies,
             {
                 "event": options.event,
+                "role": options.role,
                 "item": code,
                 "item_title": title,
                 "total": total,
@@ -960,6 +1005,12 @@ class SecFullTextAdapter(SourceAdapter):
         notes = []
         if shown:
             notes.append(f"{caution} Open the filing to see what happened.")
+            if options.role:
+                notes.append(
+                    f"The text names {' or '.join(ROLES[options.role])}. The person who joined or "
+                    "left may hold another role, such as a director. A security chief is often no "
+                    "executive officer by SEC rules, and then no 8-K is filed."
+                )
             if any(doc.form.endswith("/A") for docs in shown for doc in docs):
                 notes.append(
                     "Forms ending in /A amend an earlier report, so the event may not be recent. "

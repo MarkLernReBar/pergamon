@@ -151,8 +151,8 @@
         ],
         "results": [
           "business-licenses/businesses.search",
-          "business-licenses/contractors.washington",
-          "connecticut-registry/businesses.get"
+          "business-licenses/contractors.permits",
+          "business-licenses/contractors.washington"
         ],
         "rank": 1,
         "correct": true
@@ -226,9 +226,9 @@
           "regulations/documents.search"
         ],
         "results": [
-          "federalregister/agencies.list",
-          "federalregister/documents.get",
-          "federalregister/documents.search"
+          "fda-inspections/citations.search",
+          "osha-enforcement/inspections.get",
+          "federalregister/agencies.list"
         ],
         "rank": null,
         "correct": false
@@ -240,8 +240,7 @@
         ],
         "results": [
           "contracts-finder/notices.search",
-          "contracts-finder/notices.buyer_contacts",
-          "sam-opportunities/notices.get"
+          "contracts-finder/notices.buyer_contacts"
         ],
         "rank": 1,
         "correct": true
@@ -371,7 +370,7 @@
         "results": [
           "portal-data-wa-gov/datasets.search",
           "business-licenses/contractors.washington",
-          "wa-bills/bills.get"
+          "open-data-finder/datasets.find"
         ],
         "rank": 1,
         "correct": true
@@ -408,8 +407,7 @@
         ],
         "results": [
           "artic/artworks.search",
-          "artic/artworks.get",
-          "rental-managers/licences.search"
+          "artic/artworks.get"
         ],
         "rank": 1,
         "correct": true
@@ -472,7 +470,8 @@
           "tvmaze/shows.search"
         ],
         "results": [
-          "tvmaze/shows.search"
+          "tvmaze/shows.search",
+          "citybikes/networks.search"
         ],
         "rank": 1,
         "correct": true
@@ -1437,7 +1436,7 @@
         "results": [
           "mbta/vehicles.by_route",
           "tfl/lines.status",
-          "employer-registers/public_works.search"
+          "company-site/claims.read"
         ],
         "rank": 1,
         "correct": true
@@ -1497,8 +1496,8 @@
         ],
         "results": [
           "adsb-lol/aircraft.nearby",
-          "rental-managers/managers.search",
-          "business-licenses/businesses.search"
+          "business-licenses/businesses.search",
+          "business-licenses/contractors.permits"
         ],
         "rank": 1,
         "correct": true
@@ -1596,8 +1595,8 @@
         ],
         "results": [
           "tfl/lines.status",
-          "employer-registers/public_works.search",
-          "openverse/images.search"
+          "company-site/claims.read",
+          "employer-registers/public_works.search"
         ],
         "rank": 1,
         "correct": true
@@ -1948,7 +1947,7 @@
         "results": [
           "nws/alerts.active",
           "rental-managers/licences.search",
-          "state-company-registers/companies.search"
+          "rental-managers/managers.search"
         ],
         "rank": 1,
         "correct": true
@@ -2145,8 +2144,8 @@
         ],
         "results": [
           "finland-prh/companies.search",
-          "brreg-enhetsregisteret/companies.search",
-          "state-company-registers/companies.get"
+          "state-company-registers/companies.get",
+          "brreg-enhetsregisteret/companies.search"
         ],
         "rank": 1,
         "correct": true
@@ -2834,7 +2833,7 @@
         "results": [
           "sec/filings.search",
           "sec/filings.history",
-          "sec/financials.concept"
+          "sec/companies.by_revenue"
         ],
         "rank": 1,
         "correct": true
@@ -2946,8 +2945,8 @@
         ],
         "results": [
           "openfda/drug.labels.search",
-          "openfda/drug.ndc.search",
-          "dailymed/labels.search"
+          "dailymed/labels.search",
+          "openfda/drug.ndc.search"
         ],
         "rank": 1,
         "correct": true

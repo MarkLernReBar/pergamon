@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import io
 import zipfile
 
@@ -199,5 +200,108 @@ async def test_osha_rejects_unreadable_or_html_block_response(
     try:
         with pytest.raises(UpstreamError):
             await call_adapter(adapter, "inspections.search", {"company_name": "Tyson"})
+    finally:
+        await http.close()
+
+
+async def test_osha_multi_chunk_range_stitching_and_mixed_case(
+    settings: Settings, json_transport, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import pergamon.providers.osha_violations as osha_mod
+
+    # Include CRLF, quoted commas, mixed case, and non-ASCII to exercise boundary stitching.
+    insp_csv = "\r\n".join(
+        [
+            (
+                "\ufeffACTIVITY_NR,ESTAB_NAME,SITE_CITY,SITE_STATE,NAICS_CODE,"
+                "INSP_TYPE,OPEN_DATE,CLOSE_CASE_DATE"
+            ),
+            (
+                '347719056,"TYSON FOODS, INC.",DAKOTA CITY,NE,311611,C,'
+                "2024-08-27 00:00:00+00:00,2024-12-12 00:00:00+00:00"
+            ),
+            (
+                '347651887,"Café Straße Bistro",FREMONT,CA,722511,A,'
+                "2024-07-29 00:00:00+00:00,NaT"
+            ),
+            (
+                "347800001,Tyson Poultry Plant,SPRINGDALE,AR,311615,H,"
+                "2025-02-14 00:00:00+00:00,2025-03-01 00:00:00+00:00"
+            ),
+        ]
+    )
+    insp_zip = _make_zip("2026-12-26_chunk_6.csv", insp_csv)
+    viol_zip = _make_zip("2026-12-25_chunk_14.csv", VIOLATION_CSV)
+
+    # Force multiple small byte-range chunks that cut straight through rows and quoted fields.
+    monkeypatch.setattr(osha_mod, "_RANGE_CHUNK_BYTES", 110)
+
+    seen_ranges: list[str] = []
+    base = _range_handler(insp_zip, viol_zip)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if r := request.headers.get("range"):
+            seen_ranges.append(r)
+        return base(request)
+
+    http = HttpGateway(settings, transport=json_transport(handler), resolve_dns=False)
+    adapter = OshaViolationsAdapter(settings, http)
+    try:
+        res = await call_adapter(adapter, "inspections.search", {"company_name": "tyson"})
+        assert len(seen_ranges) >= 10
+        assert res.data["inspections_indexed"] == 3
+        assert res.data["violations_indexed"] == 4
+        assert res.data["total_matches"] == 2
+        rows = res.data["inspections"]
+        assert isinstance(rows, list)
+        assert rows[0]["establishment_name"] == "TYSON FOODS, INC."
+        assert rows[0]["violation_count"] == 2
+        assert rows[0]["total_current_penalty"] == 17630.0
+        assert rows[1]["establishment_name"] == "Tyson Poultry Plant"
+
+        # Non-ASCII casefold match must work alongside ASCII uppercase fast-path rows.
+        res_cafe = await call_adapter(adapter, "inspections.search", {"company_name": "STRASSE"})
+        assert res_cafe.data["total_matches"] == 1
+        assert res_cafe.data["inspections"][0]["activity_nr"] == "347651887"
+    finally:
+        await http.close()
+
+
+async def test_osha_singleflight_and_cancel_shield(settings: Settings) -> None:
+    insp_zip = _make_zip("2026-12-26_chunk_6.csv", INSPECTION_CSV)
+    viol_zip = _make_zip("2026-12-25_chunk_14.csv", VIOLATION_CSV)
+    base = _range_handler(insp_zip, viol_zip)
+    started = asyncio.Event()
+    release = asyncio.Event()
+    probe_calls = 0
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal probe_calls
+        if request.headers.get("range") == "bytes=0-0":
+            probe_calls += 1
+            started.set()
+            await release.wait()
+        return base(request)
+
+    http = HttpGateway(settings, transport=httpx.MockTransport(handler), resolve_dns=False)
+    adapter = OshaViolationsAdapter(settings, http)
+    try:
+        first = asyncio.create_task(
+            call_adapter(adapter, "inspections.search", {"company_name": "Tyson"})
+        )
+        await started.wait()
+        first.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await first
+
+        release.set()
+        res_a, res_b = await asyncio.gather(
+            call_adapter(adapter, "inspections.search", {"company_name": "Tyson"}),
+            call_adapter(adapter, "inspections.search", {"company_name": "Tesla"}),
+        )
+        # Exactly one probe per ZIP (2 total) across all callers.
+        assert probe_calls == 2
+        assert res_a.data["total_matches"] == 2
+        assert res_b.data["total_matches"] == 1
     finally:
         await http.close()

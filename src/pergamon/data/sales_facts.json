@@ -157,7 +157,7 @@
     "rental-managers:managers.search"
    ],
    "needs": null,
-   "limits": "Florida's vacation rental licenses and a national marketplace of managers show units. The Florida list has a row per license, so one company can have several. Other lists of property managers rarely give units. rental-managers adds the licenses up by company for Florida and eight other registers.",
+   "limits": "Florida's vacation rental licenses and a national marketplace of managers show units. The Florida list has a row per license, so one company can have several. Other lists of property managers rarely give units. rental-managers adds the licenses up by company for Florida and twelve other public registers.",
    "match": [
     "\\b(?:vacation|short[- ]term|holiday) (?:home |rental )+(?:managers|management (?:companies|firms)|companies|operators|hosts|firms)\\b",
     "\\b(?:property|apartment|rental|hoa|condo|community association) (?:managers|management (?:companies|firms))\\b.*\\b(?:in|across|throughout|near|around) (?:the )?[a-z]"
@@ -1158,13 +1158,13 @@
     "company-site:claims.read"
    ],
    "needs": null,
-   "limits": "Nine public registers: vacation rentals and apartments in Florida, short-term rentals in Nashville, rentals in New York City, Seattle and Cleveland, and affordable housing in Oregon, Los Angeles and Chicago. Counts cover one register, so they are a floor and never the company's total. Philadelphia and other cities are not covered. Managers who are private people are left out and counted.",
+   "limits": "Thirteen public registers: vacation rentals and apartments in Florida, short-term rentals in Nashville and New Orleans, city rental registers in New York City, Philadelphia, Minneapolis, Washington DC, Seattle and Cleveland, and affordable housing in Oregon, Los Angeles and Chicago. Counts cover one register, so they are a floor and never the company's total. Managers who are private people are left out and counted.",
    "match": [
-    "\\b(?:property managers?|property management (?:compan\\w+|firms?)|(?:apartment|rental|short[- ]term rental) managers?|managing agents?|landlords?|who manages?|(?:compan\\w+|firms?|managers?) manages?)\\b.*\\b(?:oregon|portland|salem|eugene|new york|nyc|brooklyn|queens|bronx|manhattan|staten island|seattle|florida|nashville|cleveland|los angeles|chicago|orlando|destin|kissimmee|miami)\\b",
+    "\\b(?:property managers?|property management (?:compan\\w+|firms?)|(?:apartment|rental|short[- ]term rental) managers?|managing agents?|landlords?|who manages?|(?:compan\\w+|firms?|managers?) manages?)\\b.*\\b(?:oregon|portland|salem|eugene|new york|nyc|brooklyn|queens|bronx|manhattan|staten island|seattle|florida|nashville|cleveland|los angeles|chicago|orlando|destin|kissimmee|miami|philadelphia|philly|minneapolis|washington dc|new orleans|nola)\\b",
     "\\b(?:property managers?|property management (?:compan\\w+|firms?)|managing agents?)\\b.*\\b(?:the most|largest|biggest|at least|over|more than|under|\\d[\\d,]* (?:to|or more|and)) .*\\b(?:units|homes|apartments|doors|rentals|buildings)\\b",
     "\\b(?:vacation|short[- ]term|holiday) (?:home |rental )+(?:managers|management (?:companies|firms)|companies|operators|hosts|firms)\\b",
     "\\bhow many (?:[\\w-]+ ){0,3}(?:doors|units|rentals|homes|apartments|properties)\\b.*\\b(?:manag\\w+|property manager)\\b",
-    "\\brental (?:registrations?|propert\\w+ (?:are )?registered)\\b.*\\b(?:oregon|portland|salem|eugene|new york|nyc|brooklyn|queens|bronx|manhattan|staten island|seattle|florida|nashville|cleveland|los angeles|chicago|orlando|destin|kissimmee|miami)\\b"
+    "\\brental (?:registrations?|propert\\w+ (?:are )?registered)\\b.*\\b(?:oregon|portland|salem|eugene|new york|nyc|brooklyn|queens|bronx|manhattan|staten island|seattle|florida|nashville|cleveland|los angeles|chicago|orlando|destin|kissimmee|miami|philadelphia|philly|minneapolis|washington dc|new orleans|nola)\\b"
    ],
    "exclude": "\\b(?:permits?|violations?|inspections?|complaints?|licen[cs]\\w*|jobs?|hiring|software|papers?|sued|lawsuits?|my|hotels?|{product})\\b"
   },
@@ -1898,21 +1898,109 @@
     "\\b(?:companies|employers|plants|factories)\\b.*\\b(?:layoffs?|laying off|laid off|plant closings?)\\b"
    ],
    "exclude": "\\bpublic(?:ly)?\\b|\\b8-?ks?\\b"
-  }
- ],
- "not_covered": [
+  },
+  {
+   "id": "hospital_affiliations",
+   "label": "Hospitals where a doctor works or has privileges",
+   "ask": "Which hospitals are the surgeons of this group affiliated with",
+   "routes": [
+    "cms-hospital-affiliations:affiliations.search",
+    "cms-provider-metrics:practices.search",
+    "cms-provider-metrics:practice_clinicians.list"
+   ],
+   "needs": null,
+   "limits": "Reads CMS Doctors & Clinicians Facility Affiliation Data (2.3M rows) joined with CMS Hospital General Information by NPI, clinician name, hospital name, state or CCN. Covers clinicians who bill Original Medicare.",
+   "match": [
+    "\\b(?:doctors?|physicians?|surgeons?|clinicians?|\\w+ologists?|(?:medical|physician|\\w+ology|orthop\\w+) (?:groups?|practices?))\\b.*\\b(?:affiliat\\w+|privileges|admit\\w*|on staff|rounds?)\\b.*\\b(?:hospitals?|medical centers?|health systems?)\\b",
+    "\\b(?:hospitals?|medical centers?|health systems?)\\b.*\\b(?:affiliated|admitting|on[- ]staff|credentialed)\\b.*\\b(?:doctors?|physicians?|surgeons?|clinicians?|\\w+ologists?|groups?|practices?)\\b",
+    "\\b(?:hospitals?|medical centers?|health systems?)\\b.*\\b(?:doctors?|physicians?|surgeons?|clinicians?|\\w+ologists?|groups?|practices?)\\b.*\\b(?:affiliated|have privileges|admit)\\b",
+    "\\b(?:\\w+ologists?|surgeons?|doctors?|physicians?)\\b.*\\b(?:see|sees|treat|treats|work|works|round|rounds|operate|operates) (?:patients )?(?:at|in) (?:a|an|the|this|two|one|\\d) (?:[\\w-]+ )?hospitals?\\b",
+    "\\bhospital affiliations?\\b"
+   ],
+   "exclude": "\\b(?:papers?|authors?|research\\w*|universit\\w+|trials?|jobs?|hiring)\\b"
+  },
+  {
+   "id": "revenue_screens",
+   "label": "Lists of public companies by revenue",
+   "ask": "Public companies with sales over $2 billion",
+   "routes": [
+    "sec-revenue-screens:companies.search",
+    "sec:companies.revenue",
+    "edgar-snapshot:issuers.search"
+   ],
+   "needs": null,
+   "limits": "Combines SEC EDGAR XBRL annual USD revenue frames across thousands of public filers by year, min_revenue, max_revenue, state or company_name. Banks, insurers and IFRS filers reporting under other top-line tags may be absent.",
+   "match": [
+    "^(?:which |list |list of |find |show |show me |all )?(?:public|listed|publicly traded|nasdaq|nyse) compan(?:y|ies)\\b.*\\b(?:revenues?|sales)\\b.*(?:\\$|\\b(?:million|billion|between|over|under|above|below|more than|less than)\\b)"
+   ],
+   "exclude": null
+  },
   {
    "id": "vessels",
-   "label": "Vessels a company runs",
-   "source": "Coast Guard vessel records",
+   "label": "US Coast Guard documented and inspected vessels",
    "ask": "How many vessels does this operator run?",
-   "instead": [],
-   "help": null,
+   "routes": [
+    "uscg-vessels:vessels.search"
+   ],
+   "needs": null,
+   "limits": "Queries the official U.S. Coast Guard CGMIX PSIX register by vessel name, official number, call sign, HIN, service type, flag or build year. USCG omits managing-owner PII from public PSIX queries, so operator searches match words in vessel names and give a floor.",
    "match": [
-    "\\bhow many (?:[\\w-]+ ){0,2}(?:vessels|ships|boats|barges|tugs|tugboats|ferries|yachts)\\b.*\\b(?:own|owns|run|runs|operate|operates|have|has)\\b"
+    "\\bhow many (?:[\\w-]+ ){0,2}(?:vessels|ships|boats|barges|tugs|tugboats|ferries|yachts)\\b.*\\b(?:own|owns|run|runs|operate|operates|have|has)\\b",
+    "\\b(?:uscg|coast guard)\\b.*\\b(?:vessels?|ships?|boats?|barges?|tugs?|psix)\\b"
    ],
    "exclude": "\\b(?:navy|port|near|right now|sold|built|sank|museum)\\b"
   },
+  {
+   "id": "liens",
+   "label": "State UCC equipment and business liens (CO, OR, CT, NYC)",
+   "ask": "UCC filings against a Colorado manufacturer",
+   "routes": [
+    "state-ucc-liens:filings.search",
+    "connecticut-registry:liens.search",
+    "sba-loans:loans.search"
+   ],
+   "needs": null,
+   "limits": "Covers live official zero-key UCC portals in Colorado, Oregon, Connecticut and New York City (ACRIS). Other states (such as Ohio or Texas) do not publish free bulk UCC APIs; use sba-loans for federally backed lenders in other states.",
+   "match": [
+    "\\b(?:ucc|liens?|lienholders?|secured part(?:y|ies)|financing statements?)\\b.*\\b(?!connecticut\\b){state}\\b",
+    "\\b(?!connecticut\\b){state}\\b.*\\b(?:ucc|liens?|lienholders?|secured part(?:y|ies)|financing statements?)\\b"
+   ],
+   "exclude": "\\b(?:tax|property|connecticut|mechanic'?s|papers?|copyrights?|sba|real estate|court|cases?|opinions?)\\b"
+  },
+  {
+   "id": "rental_registrations",
+   "label": "City rental licenses and landlord registrations",
+   "ask": "How many rental licenses does this landlord hold in Philadelphia",
+   "routes": [
+    "rental-managers:managers.properties",
+    "rental-managers:managers.search"
+   ],
+   "needs": null,
+   "limits": "Covers 13 live public registers: Philadelphia, Minneapolis, Washington DC, New Orleans short-term rentals, New York City, Seattle, Cleveland, Nashville short-term rentals, Florida vacation rentals and apartments, and affordable housing in Oregon, Los Angeles and Chicago. Other cities (such as Detroit, Baltimore, Boston and Pittsburgh) are not read directly yet.",
+   "match": [
+    "\\brental (?:licen[cs]es?|registrations?|propert\\w+ (?:are )?(?:registered|licen[cs]ed))\\b.*\\b(?:philadelphia|philly|minneapolis|washington dc|new orleans|nola|detroit|baltimore|boston|pittsburgh|columbus|cincinnati|milwaukee|buffalo|rochester)\\b",
+    "\\b(?:registered|licen[cs]ed) rental (?:propert\\w+|homes?|units?|housing|buildings?)\\b.*\\b(?:philadelphia|philly|minneapolis|washington dc|new orleans|nola|detroit|baltimore|boston|pittsburgh|columbus|cincinnati|milwaukee|buffalo|rochester)\\b"
+   ],
+   "exclude": "\\b(?:car|vehicle|equipment|papers?|software)\\b"
+  },
+  {
+   "id": "asbestos_licences",
+   "label": "Licensed asbestos abatement contractors (CA, WA, IL, DE)",
+   "ask": "Licensed asbestos contractors in California",
+   "routes": [
+    "asbestos-contractors:contractors.search",
+    "industry-directories:directories.find",
+    "industry-directories:listings.search"
+   ],
+   "needs": null,
+   "limits": "Reads live state asbestos contractor registers for California (Cal/OSHA), Washington (L&I), Illinois (IDPH) and Delaware (OMB), with license number, expiration date, city and business phone. Other states (such as Texas, where DSHS requires an interactive portal session) are not read directly yet; check industry-directories for state links.",
+   "match": [
+    "^(?=.*\\b(?:asbestos|lead abatement)\\b)(?=.*\\b(?:licen[cs]\\w+|certified|accredited)\\b)(?=.*\\b(?:contractors?|compan(?:y|ies)|firms?)\\b)"
+   ],
+   "exclude": "\\b(?:notif\\w+|papers?|studies|lawsuits?|rules?)\\b"
+  }
+ ],
+ "not_covered": [
   {
    "id": "power_plants",
    "label": "Power plants, and the size and area of utilities",
@@ -1926,21 +2014,6 @@
     "\\b(?:electric|electricity|power|gas) utilit(?:y|ies)\\b.*\\b(?:size|sizes|biggest|largest|customers|sales|revenues?|megawatts?|service (?:area|territory))\\b|\\b(?:largest|biggest|investor[- ]owned|municipal|cooperative) (?:electric |power |gas )?utilit(?:y|ies)\\b"
    ],
    "exclude": "\\b(?:country|countries|national|france|uk|world|solar panels?)\\b"
-  },
-  {
-   "id": "liens",
-   "label": "Equipment and business liens outside Connecticut",
-   "source": "State UCC filings",
-   "ask": "UCC filings against an Ohio manufacturer",
-   "instead": [
-    "sba-loans:loans.search"
-   ],
-   "help": "SBA loans show the lender, amount and industry of small companies in every state, but no collateral.",
-   "match": [
-    "\\b(?:ucc|liens?|lienholders?|secured part(?:y|ies)|financing statements?)\\b.*\\b(?!connecticut\\b){state}\\b",
-    "\\b(?!connecticut\\b){state}\\b.*\\b(?:ucc|liens?|lienholders?|secured part(?:y|ies)|financing statements?)\\b"
-   ],
-   "exclude": "\\b(?:tax|property|connecticut|mechanic'?s|papers?|copyrights?|sba|real estate|court|cases?|opinions?)\\b"
   },
   {
    "id": "imports",
@@ -2201,24 +2274,9 @@
    "exclude": "\\b(?:papers?|open source|github|api|news)\\b"
   },
   {
-   "id": "rental_registrations",
-   "label": "Rental registrations in most cities",
-   "source": "City rental registers. Philadelphia, Minneapolis and most others are not read",
-   "ask": "How many rental licenses does this landlord hold in Philadelphia",
-   "instead": [
-    "rental-managers:managers.properties"
-   ],
-   "help": "rental-managers covers New York City, Seattle, Cleveland, Nashville and Florida.",
-   "match": [
-    "\\brental (?:licen[cs]es?|registrations?|propert\\w+ (?:are )?(?:registered|licen[cs]ed))\\b.*\\b(?:philadelphia|philly|minneapolis|detroit|baltimore|boston|pittsburgh|columbus|cincinnati|milwaukee|buffalo|rochester)\\b",
-    "\\b(?:registered|licen[cs]ed) rental (?:propert\\w+|homes?|units?|housing|buildings?)\\b.*\\b(?:philadelphia|philly|minneapolis|detroit|baltimore|boston|pittsburgh|columbus|cincinnati|milwaukee|buffalo|rochester)\\b"
-   ],
-   "exclude": "\\b(?:car|vehicle|equipment|papers?|software)\\b"
-  },
-  {
    "id": "drug_discounts",
    "label": "Participation in the 340B drug discount program",
-   "source": "HRSA covered entity list at 340bopais.hrsa.gov, which Pergamon cannot read yet",
+   "source": "HRSA 340B OPAIS at 340bopais.hrsa.gov (interactive Blazor Server portal with no public REST API or static CSV/JSON URL)",
    "ask": "Is this hospital in the 340B program",
    "instead": [
     "hrsa-health-centers:organizations.search",
@@ -2229,25 +2287,6 @@
     "\\b340 ?-?b\\b"
    ],
    "exclude": "\\b(?:papers?|studies|bills?|federal register|rules?|lawsuits?)\\b"
-  },
-  {
-   "id": "hospital_affiliations",
-   "label": "Hospitals where a doctor works or has privileges",
-   "source": "The CMS Facility Affiliation file, which Pergamon does not read yet",
-   "ask": "Which hospitals are the surgeons of this group affiliated with",
-   "instead": [
-    "cms-provider-metrics:practices.search",
-    "cms-provider-metrics:practice_clinicians.list"
-   ],
-   "help": "These show which group a clinician bills through and leave the hospital out. A group can work in several hospitals, so do not read a hospital from the group name or city.",
-   "match": [
-    "\\b(?:doctors?|physicians?|surgeons?|clinicians?|\\w+ologists?|(?:medical|physician|\\w+ology|orthop\\w+) (?:groups?|practices?))\\b.*\\b(?:affiliat\\w+|privileges|admit\\w*|on staff|rounds?)\\b.*\\b(?:hospitals?|medical centers?|health systems?)\\b",
-    "\\b(?:hospitals?|medical centers?|health systems?)\\b.*\\b(?:affiliated|admitting|on[- ]staff|credentialed)\\b.*\\b(?:doctors?|physicians?|surgeons?|clinicians?|\\w+ologists?|groups?|practices?)\\b",
-    "\\b(?:hospitals?|medical centers?|health systems?)\\b.*\\b(?:doctors?|physicians?|surgeons?|clinicians?|\\w+ologists?|groups?|practices?)\\b.*\\b(?:affiliated|have privileges|admit)\\b",
-    "\\b(?:\\w+ologists?|surgeons?|doctors?|physicians?)\\b.*\\b(?:see|sees|treat|treats|work|works|round|rounds|operate|operates) (?:patients )?(?:at|in) (?:a|an|the|this|two|one|\\d) (?:[\\w-]+ )?hospitals?\\b",
-    "\\bhospital affiliations?\\b"
-   ],
-   "exclude": "\\b(?:papers?|authors?|research\\w*|universit\\w+|trials?|jobs?|hiring)\\b"
   },
   {
    "id": "civil_rights_actions",
@@ -2263,22 +2302,6 @@
     "^(?=.*\\b(?:civil rights|title vi|section 1557|language access|ada|disabilit\\w+|discriminat\\w+|deaf|interpret(?:er|ers|ing)|equal access)\\b)(?=.*\\b(?:complaints?|settle\\w*|enforcement|actions?|agreements?|violat\\w+|investigat\\w+|penalt(?:y|ies)|fined|fines|sued|lawsuits?)\\b)(?=.*\\b(?:hospitals?|clinics?|health systems?|medical centers?|health ?care|health centers?)\\b)"
    ],
    "exclude": "\\b(?:papers?|studies|employment|eeoc|opinions?|supreme court)\\b"
-  },
-  {
-   "id": "asbestos_licences",
-   "label": "Licensed asbestos contractors in most states",
-   "source": "Each state licenses these firms. In Texas it is the Department of State Health Services, whose search Pergamon does not read",
-   "ask": "Licensed asbestos contractors in Texas",
-   "instead": [
-    "industry-directories:directories.find",
-    "industry-directories:listings.search",
-    "epa-facilities:facilities.search"
-   ],
-   "help": "industry-directories has the lists of the states that publish one. Look for the state there first.",
-   "match": [
-    "^(?=.*\\b(?:asbestos|lead abatement)\\b)(?=.*\\b(?:licen[cs]\\w+|certified|accredited)\\b)(?=.*\\b(?:contractors?|compan(?:y|ies)|firms?)\\b)"
-   ],
-   "exclude": "\\b(?:notif\\w+|papers?|studies|lawsuits?|rules?)\\b"
   },
   {
    "id": "local_bids",
@@ -2316,7 +2339,7 @@
   {
    "id": "pilot_schools",
    "label": "Pilot schools with an FAA Part 141 certificate",
-   "source": "The FAA list of pilot schools, which Pergamon does not read yet",
+   "source": "FAA AVInfo / facility dashboard (av-info.faa.gov returns HTTP 503 EdgeSuite and faa.gov returns HTTP 403 Akamai; no public DOT/ArcGIS mirror)",
    "ask": "Which flight academies near Tulsa hold a Part 141 certificate",
    "instead": [
     "us-schools:colleges.search",
@@ -2346,21 +2369,6 @@
     "\\b(?:which|what|who) private equity\\b"
    ],
    "exclude": "\\b(?:hospitals?|nursing homes?|hospices?|home health|clinics?|skilled nursing|surgery cent\\w+|papers?|studies|research)\\b"
-  },
-  {
-   "id": "revenue_screens",
-   "label": "Lists of public companies by revenue",
-   "source": "The SEC publishes it by accounting term and year, which Pergamon does not read as a list yet",
-   "ask": "Public companies with sales over $2 billion",
-   "instead": [
-    "sec:companies.revenue",
-    "edgar-snapshot:issuers.search"
-   ],
-   "help": "companies.revenue gives the revenue of one company at a time, by ticker. It cannot pick companies by size.",
-   "match": [
-    "^(?:which |list |list of |find |show |show me |all )?(?:public|listed|publicly traded|nasdaq|nyse) compan(?:y|ies)\\b.*\\b(?:revenues?|sales)\\b.*(?:\\$|\\b(?:million|billion|between|over|under|above|below|more than|less than)\\b)"
-   ],
-   "exclude": null
   },
   {
    "id": "refrigeration_systems",

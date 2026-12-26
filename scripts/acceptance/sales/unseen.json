@@ -32,7 +32,7 @@
  {"question": "who invested in this startup's series B", "not_covered": "investors"},
  {"question": "how much did this software company raise last year", "routes": ["sec-form-d:offerings.search"]},
  {"question": "when does this retailer's store lease expire", "not_covered": "leases"},
- {"question": "Ohio UCC filings against this manufacturer", "not_covered": "liens"},
+ {"question": "Colorado UCC filings against this manufacturer", "routes": ["state-ucc-liens:filings.search", "connecticut-registry:liens.search"]},
  {"question": "equipment lender for this machine shop in Hartford", "routes": ["connecticut-registry:liens.search"]},
  {"question": "woodworking firms that borrowed for new machines", "routes": ["sba-loans:loans.search", "connecticut-registry:liens.search"]},
  {"question": "what did this importer bring in by container last month", "not_covered": "imports"},

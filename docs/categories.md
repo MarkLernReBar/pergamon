@@ -6,14 +6,14 @@ and task cards by these categories.
 
 | Category | Providers | Operations | Task cards | What it covers |
 |---|---:|---:|---:|---|
-| **Business & contacts** | 40 | 89 | 42 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
-| **Licensing & compliance** | 5 | 6 | 5 | Occupational and business licenses, franchise-tax account status and local permit registers. |
-| **Finance & markets** | 28 | 63 | 34 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
+| **Business & contacts** | 42 | 91 | 44 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
+| **Licensing & compliance** | 6 | 7 | 6 | Occupational and business licenses, franchise-tax account status and local permit registers. |
+| **Finance & markets** | 29 | 64 | 35 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
 | **Government & law** | 22 | 38 | 21 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
 | **Procurement & spending** | 11 | 24 | 15 | Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use. |
 | **Jobs & careers** | 14 | 24 | 5 | Public job boards and employer vacancy pages. |
 | **Research & academia** | 22 | 39 | 11 | Scholarly papers, preprints, citations, research profiles and repositories. |
-| **Health & medicine** | 13 | 35 | 23 | Clinical trials, healthcare providers, medical practices, hospitals and their owners, drug labels, recalls and global health statistics. |
+| **Health & medicine** | 14 | 36 | 24 | Clinical trials, healthcare providers, medical practices, hospitals and their owners, drug labels, recalls and global health statistics. |
 | **Science & biotech** | 9 | 17 | 6 | Biodiversity, proteins, molecules, structures, species and consumer product composition. |
 | **Science & space** | 3 | 6 | 1 | Space launches, missions, satellites and orbital positions. |
 | **Environment & weather** | 12 | 22 | 11 | Weather, forecasts, floods, storms, earthquakes, fires, elevation, water and environmental hazards. |
@@ -49,9 +49,9 @@ Occupational and business licenses, franchise-tax account status and local permi
 
 **Keywords:** license, licence, permit, contractor, franchise tax, account status, occupational, registration, compliance
 
-**Task cards:** Find licensed businesses · Check contractor licenses · Find new business signals · Check OSHA workplace inspections and fines · Find USDA inspected meat and food plants
+**Task cards:** Find licensed businesses · Check contractor licenses · Find new business signals · Check OSHA workplace inspections and fines · Find USDA inspected meat and food plants · Find state-licensed asbestos abatement contractors
 
-**Provider examples:** `business-licenses`, `osha-violations`, `texas-comptroller-franchise-tax`, `texas-tdlr-licenses`, `food-plant-inspections`
+**Provider examples:** `business-licenses`, `osha-violations`, `asbestos-contractors`, `texas-comptroller-franchise-tax`, `texas-tdlr-licenses`
 
 ### Finance & markets
 
@@ -123,7 +123,7 @@ Clinical trials, healthcare providers, medical practices, hospitals and their ow
 
 **Task cards:** Find clinical trials · Find labels & recalls · Find healthcare providers · Compare hospital bed counts · Find health indicators · Find who owns a hospital or nursing home · Track hospitals and nursing homes that changed hands · Find which firms serve nursing homes · Find medical practices by specialty and number of doctors · See how many Medicare patients a doctor treats · Find the health record system of a clinic or hospital · List hospitals by health record system · …
 
-**Provider examples:** `clinicaltrials`, `cms-care-compare`, `cms-provider-metrics`, `cms-ownership`, `cms-hospitals`
+**Provider examples:** `clinicaltrials`, `cms-care-compare`, `cms-provider-metrics`, `cms-ownership`, `cms-hospital-affiliations`
 
 ### Science & biotech
 

@@ -896,6 +896,19 @@ def declared_cases() -> list[Case]:
         Case("food-plant-inspections", "establishments.search", {"state": "NE", "limit": 2}),
         Case("sec-form-adv", "advisers.search", {"company_name": "Blackstone", "limit": 2}),
         Case("warn-notices", "layoffs.search", {"state": "TX", "limit": 2}),
+        Case(
+            "cms-hospital-affiliations",
+            "affiliations.search",
+            {"facility_ccn": "360180", "limit": 2},
+        ),
+        Case(
+            "sec-revenue-screens",
+            "companies.search",
+            {"min_revenue": 2_000_000_000, "year": 2024, "limit": 2},
+        ),
+        Case("uscg-vessels", "vessels.search", {"vessel_name": "HORNBLOWER", "limit": 2}),
+        Case("state-ucc-liens", "filings.search", {"state": "CO", "secured_party": "Kubota", "limit": 2}),
+        Case("asbestos-contractors", "contractors.search", {"state": "CA", "limit": 2}),
     ]
 
 

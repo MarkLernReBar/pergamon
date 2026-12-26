@@ -13868,6 +13868,36 @@
     ]
   },
   {
+    "id": "cms-hospital-affiliations",
+    "name": "CMS Hospital & Clinician Affiliations",
+    "category": "Health & medicine",
+    "website": "https://data.cms.gov/provider-data/dataset/27ea-46a8",
+    "license": "U.S. Government public domain (CMS Provider Data Catalog)",
+    "credit": "Centers for Medicare & Medicaid Services (CMS)",
+    "operations": [
+      {
+        "id": "affiliations.search",
+        "summary": "Look up hospital and facility affiliations by clinician NPI, clinician name, hospital name, state, or CMS Certification Number (CCN).",
+        "required": [],
+        "optional": [
+          "npi",
+          "last_name",
+          "first_name",
+          "facility_ccn",
+          "hospital_name",
+          "state",
+          "facility_type",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "facility_ccn": "360180",
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
     "id": "cms-hospitals",
     "name": "CMS Hospital Provider Cost Report",
     "category": "Health & medicine",
@@ -75656,12 +75686,12 @@
     "name": "Rental property managers",
     "category": "Business & contacts",
     "website": "https://cos-data.seattle.gov/d/j2xh-c7vt",
-    "license": "Oregon Affordable Housing Inventory: Oregon open data. The table states no licence and no guarantee against errors. New York City housing registrations: NYC Open Data Terms of Use. https://opendata.cityofnewyork.us/overview/#termsofuse Seattle Rental Property Registration: Public domain. Florida vacation rental licences: Florida public record. The state publishes the file for download and states no licence or guarantee. Florida apartment building licences: Florida public record. The state publishes the file for download and states no licence or guarantee. Nashville residential short-term rental permits: Nashville open data. The layer states no licence. Cleveland rental registrations: City of Cleveland open data. The layer states no licence. Los Angeles affordable housing projects: City of Los Angeles open data. The table states no licence. Chicago affordable rental housing developments: City of Chicago open data. https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html",
-    "credit": "Oregon Housing and Community Services; NYC Department of Housing Preservation and Development; Seattle Department of Construction and Inspections; Florida Department of Business and Professional Regulation; Florida Department of Business and Professional Regulation; Metropolitan Government of Nashville and Davidson County; City of Cleveland; Los Angeles Housing Department; City of Chicago",
+    "license": "Oregon Affordable Housing Inventory: Oregon open data. The table states no licence and no guarantee against errors. New York City housing registrations: NYC Open Data Terms of Use. https://opendata.cityofnewyork.us/overview/#termsofuse Seattle Rental Property Registration: Public domain. Florida vacation rental licences: Florida public record. The state publishes the file for download and states no licence or guarantee. Florida apartment building licences: Florida public record. The state publishes the file for download and states no licence or guarantee. Nashville residential short-term rental permits: Nashville open data. The layer states no licence. Cleveland rental registrations: City of Cleveland open data. The layer states no licence. Los Angeles affordable housing projects: City of Los Angeles open data. The table states no licence. Chicago affordable rental housing developments: City of Chicago open data. https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html Philadelphia active rental licenses: City of Philadelphia open data (OpenDataPhilly). Minneapolis active rental licenses: City of Minneapolis open data. The layer states no licence. Washington DC active rental and apartment licenses: DC Open Data (CC BY 4.0). New Orleans issued short-term rental permits: City of New Orleans open data.",
+    "credit": "Oregon Housing and Community Services; NYC Department of Housing Preservation and Development; Seattle Department of Construction and Inspections; Florida Department of Business and Professional Regulation; Florida Department of Business and Professional Regulation; Metropolitan Government of Nashville and Davidson County; City of Cleveland; Los Angeles Housing Department; City of Chicago; City of Philadelphia Department of Licenses and Inspections; City of Minneapolis Regulatory Services; District of Columbia Department of Licensing and Consumer Protection; City of New Orleans Department of Safety and Permits",
     "operations": [
       {
         "id": "managers.search",
-        "summary": "Which property managers or vacation rental companies manage the most homes, apartments or units in Florida, Nashville, NYC, Seattle, Cleveland, Oregon, Los Angeles or Chicago? Ranks them by units and properties, with a minimum and maximum.",
+        "summary": "Which property managers or vacation rental companies manage the most homes, apartments or units in supported US city and state rental lists? Ranks them by units and properties, with a minimum and maximum.",
         "required": [
           "registry"
         ],
@@ -82567,6 +82597,36 @@
     ]
   },
   {
+    "id": "sec-revenue-screens",
+    "name": "SEC Public Company Revenue Screens",
+    "category": "Finance & markets",
+    "website": "https://xbrl.sec.gov/",
+    "license": "U.S. Government public records; SEC fair-access terms apply",
+    "credit": "U.S. Securities and Exchange Commission (SEC EDGAR)",
+    "operations": [
+      {
+        "id": "companies.search",
+        "summary": "List and rank US public companies by annual revenue (min_revenue, max_revenue, year, state, or company_name) from SEC XBRL Frames.",
+        "required": [],
+        "optional": [
+          "min_revenue",
+          "max_revenue",
+          "year",
+          "company_name",
+          "state",
+          "sort",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "min_revenue": 2000000000,
+          "year": 2024,
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-sedif-opendatasoft-com",
     "name": "SEDIF Open Data",
     "category": "Data catalogs",
@@ -84760,6 +84820,34 @@
     ]
   },
   {
+    "id": "asbestos-contractors",
+    "name": "State Licensed Asbestos Contractors (CA, WA, IL, DE)",
+    "category": "Licensing & compliance",
+    "website": "https://www.dir.ca.gov/databases/doshacru/acrulist.asp",
+    "license": "Public state licensing records (CA, WA, IL, DE).",
+    "credit": "Cal/OSHA; Washington Dept. of Labor & Industries; Illinois Dept. of Public Health; Delaware Office of Management and Budget",
+    "operations": [
+      {
+        "id": "contractors.search",
+        "summary": "List and search licensed asbestos abatement contractors by state (CA, WA, IL, DE), company name, city, or license number.",
+        "required": [],
+        "optional": [
+          "state",
+          "company_name",
+          "city",
+          "license_number",
+          "active_only",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "state": "CA",
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-stateofalaska-data-socrata-com",
     "name": "State of Alaska Financial Reporting",
     "category": "Data catalogs",
@@ -84968,6 +85056,37 @@
           "kind": "publisher",
           "checked_on": "2026-12-12",
           "report": "verification/portals-20261212T160504886772.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "state-ucc-liens",
+    "name": "State UCC Lien Filings (CO, OR, CT, NYC)",
+    "category": "Business & contacts",
+    "website": "https://data.colorado.gov/d/wffy-3uut",
+    "license": "Public records of the Colorado, Oregon, and Connecticut Secretaries of State and the New York City Department of Finance.",
+    "credit": "Colorado Secretary of State; Oregon Secretary of State; Connecticut Secretary of the State; NYC Department of Finance (ACRIS)",
+    "operations": [
+      {
+        "id": "filings.search",
+        "summary": "Search UCC lien filings by debtor, secured party (lender), state (CO, OR, CT, NY), city, filing number, or date range.",
+        "required": [],
+        "optional": [
+          "state",
+          "debtor",
+          "secured_party",
+          "city",
+          "file_number",
+          "filed_from",
+          "filed_to",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "state": "CO",
+          "secured_party": "Kubota",
+          "limit": 2
         }
       }
     ]
@@ -91829,6 +91948,37 @@
           "kind": "publisher",
           "checked_on": "2026-12-12",
           "report": "verification/portals-20261212T160504886772.jsonl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "uscg-vessels",
+    "name": "USCG PSIX Vessel Directory",
+    "category": "Business & contacts",
+    "website": "https://cgmix.uscg.mil/PSIX/PSIXSearch.aspx",
+    "license": "U.S. Government public domain (U.S. Coast Guard CGMIX / PSIX)",
+    "credit": "U.S. Coast Guard (CGMIX PSIX)",
+    "operations": [
+      {
+        "id": "vessels.search",
+        "summary": "Search USCG documented and inspected vessels by name, official number, call sign, hull ID, service type, flag, or build year.",
+        "required": [],
+        "optional": [
+          "vessel_name",
+          "official_number",
+          "call_sign",
+          "hin",
+          "service",
+          "flag",
+          "build_year",
+          "active_only",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "vessel_name": "HORNBLOWER",
+          "limit": 2
         }
       }
     ]

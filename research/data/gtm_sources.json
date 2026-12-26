@@ -1779,49 +1779,6 @@
       ]
     },
     {
-      "id": "coast-guard-vessels",
-      "name": "US documented vessels",
-      "tier": 3,
-      "value": {
-        "company": 2,
-        "contact": 0,
-        "market": 1
-      },
-      "effort": 2,
-      "integration": "new",
-      "access": "bulk_file",
-      "category": "Places & travel",
-      "why": "Commercial vessels and their managing owner.",
-      "limits": "Access changed over the years. Confirm a current free file.",
-      "license": "US government work",
-      "evidence": "unverified",
-      "evidence_url": "https://www.fisheries.noaa.gov/",
-      "facts": [],
-      "closes": [
-        "vessels"
-      ],
-      "joins": [
-        "address"
-      ],
-      "people": "none",
-      "operations": [
-        {
-          "capability": "vessels.search",
-          "kind": "product",
-          "fields": {
-            "name": "VESSEL NAME"
-          },
-          "identifiers": {
-            "vessel_number": "OFFICIAL NUMBER"
-          },
-          "attributes": {
-            "owner_name": "MANAGING OWNER",
-            "service": "SERVICE"
-          }
-        }
-      ]
-    },
-    {
       "id": "ttb-alcohol-permits",
       "name": "US alcohol producers and wholesalers",
       "tier": 3,

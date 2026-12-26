@@ -100,7 +100,8 @@
         ],
         "results": [
           "uk-findthatcharity/organizations.get",
-          "uk-findthatcharity/organizations.search"
+          "uk-findthatcharity/organizations.search",
+          "opencharities/organizations.search"
         ],
         "rank": 1,
         "correct": true
@@ -371,7 +372,7 @@
         "results": [
           "portal-data-wa-gov/datasets.search",
           "business-licenses/contractors.washington",
-          "wa-bills/bills.get"
+          "open-data-finder/datasets.find"
         ],
         "rank": 1,
         "correct": true
@@ -1497,8 +1498,8 @@
         ],
         "results": [
           "adsb-lol/aircraft.nearby",
-          "rental-managers/managers.search",
-          "business-licenses/businesses.search"
+          "business-licenses/businesses.search",
+          "business-licenses/contractors.washington"
         ],
         "rank": 1,
         "correct": true
@@ -2906,9 +2907,7 @@
           "worldbank-procurement/notices.search"
         ],
         "results": [
-          "worldbank-procurement/notices.search",
-          "worldbank/countries.list",
-          "worldbank/indicators.list"
+          "worldbank-procurement/notices.search"
         ],
         "rank": 1,
         "correct": true

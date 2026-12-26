@@ -17,6 +17,7 @@ from pergamon.config import Settings
 from pergamon.errors import PergamonError, ResourceNotFound
 from pergamon.http import HttpGateway
 from pergamon.providers.factory import build_adapters
+from pergamon.providers.lakehouse import FoursquarePlacesAdapter, OverturePlacesAdapter
 from pergamon.providers.portals import PortalAdapter
 
 BLOCK_PAGE = (
@@ -117,6 +118,9 @@ async def test_a_foreign_reply_is_never_an_empty_answer(settings: Settings, repl
     platforms = set()
     try:
         for adapter in build_adapters(settings, http):
+            if isinstance(adapter, (OverturePlacesAdapter, FoursquarePlacesAdapter)):
+                # DuckDB httpfs reads remote Parquet directly without going through HttpGateway.
+                continue
             if isinstance(adapter, PortalAdapter):
                 # All portals of one platform share their code, so one of each is enough.
                 pub = adapter.publisher

@@ -1,35 +1,73 @@
 from __future__ import annotations
 
+import json
 import re
 from datetime import datetime
 from email.utils import parsedate_to_datetime
-from typing import cast
+from typing import Annotated, Self, cast
 from urllib.parse import urlsplit
 from xml.etree.ElementTree import Element, ParseError
 
 from defusedxml import ElementTree as SafeElementTree
 from defusedxml.common import DefusedXmlException
-from pydantic import BaseModel, Field, JsonValue
+from pydantic import BaseModel, Field, JsonValue, model_validator
 
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import InvalidOptions, ResourceNotFound, UpstreamError
-from pergamon.http import HttpGateway, ensure_allowed_url, ensure_success
-from pergamon.primitive_utils import as_dict, parse_datetime
+from pergamon.http import HttpGateway, HttpResult, ensure_allowed_url, ensure_success
+from pergamon.primitive_utils import as_dict, parse_datetime, stable_id
 from pergamon.primitive_utils import as_list as optional_list
-from pergamon.primitives import Dataset, Distribution, Document, Entity, Place
+from pergamon.primitives import Dataset, Distribution, Document, Entity, Place, Primitive
 from pergamon.providers.base import EmptyOptions, SourceAdapter
-from pergamon.providers.utils import as_list, as_object, named_rows
+from pergamon.providers.utils import as_list, as_object, named_rows, optional_int
+
+ArcGISField = Annotated[str, Field(pattern=r"^[A-Za-z_][A-Za-z0-9_.]{0,127}$")]
 
 
 class ArcGISQueryOptions(BaseModel):
     service_url: str = Field(min_length=12, max_length=500)
     layer_id: int = Field(default=0, ge=0, le=100)
-    where: str = Field(default="1=1", min_length=1, max_length=2_000)
+    where: str = Field(
+        default="1=1",
+        min_length=1,
+        max_length=2_000,
+        description="A condition on field names, such as UNITS > 100 AND CITY = 'RENO'.",
+    )
     out_fields: str = Field(default="*", min_length=1, max_length=2_000)
+    group_by: list[ArcGISField] | None = Field(
+        default=None,
+        min_length=1,
+        max_length=5,
+        description=(
+            'Count features by the values of these fields, such as ["OWNER"], largest count '
+            "first. The answer then has groups with these fields and row_count."
+        ),
+    )
+    sum_fields: list[ArcGISField] = Field(
+        default_factory=list,
+        max_length=3,
+        description="With group_by, number fields to add up. Each comes back as sum_FIELD.",
+    )
+    order_by: str | None = Field(
+        default=None,
+        pattern=r"^[A-Za-z_][A-Za-z0-9_.]{0,127}( (ASC|DESC|asc|desc))?$",
+        description="One field, with DESC for the largest first. With group_by also row_count.",
+    )
+    include_total: bool = Field(
+        default=False, description="Count every matching feature with one more request."
+    )
     limit: int = Field(default=100, ge=1, le=2_000)
     offset: int = Field(default=0, ge=0, le=1_000_000)
     return_geometry: bool = False
+
+    @model_validator(mode="after")
+    def check_group(self) -> Self:
+        if self.sum_fields and not self.group_by:
+            raise ValueError("sum_fields needs group_by")
+        if self.group_by and (self.return_geometry or self.out_fields != "*"):
+            raise ValueError("With group_by, leave out out_fields and return_geometry")
+        return self
 
 
 class ArcGISSearchOptions(BaseModel):
@@ -93,7 +131,10 @@ class ArcGISAdapter(SourceAdapter):
             capabilities=(
                 CapabilityDescriptor(
                     id="layers.query",
-                    summary="Query a public ArcGIS FeatureServer or MapServer layer.",
+                    summary=(
+                        "Query a public ArcGIS FeatureServer or MapServer layer, or count its "
+                        "features by the values of a field, such as parcels by owner."
+                    ),
                     input_model=ArcGISQueryOptions,
                 ),
                 CapabilityDescriptor(
@@ -130,27 +171,35 @@ class ArcGISAdapter(SourceAdapter):
         else:
             url = f"{options.service_url.rstrip('/')}/{options.layer_id}/query"
         ensure_allowed_url(url, ("*.arcgis.com",))
-        result = await self._http.get(
-            url,
-            allowed_hosts=("*.arcgis.com",),
-            params={
-                "where": options.where,
-                "outFields": options.out_fields,
-                "resultRecordCount": options.limit,
-                "resultOffset": options.offset,
-                "returnGeometry": str(options.return_geometry).lower(),
-                "f": "geojson",
-            },
-        )
-        ensure_success(result, provider=self.provider_id)
-        payload = as_object(result.json(), context="ArcGIS query")
+        if options.group_by:
+            return await self._groups(url, options)
+        params: dict[str, str | int | float | bool | None] = {
+            "where": options.where,
+            "outFields": options.out_fields,
+            "resultRecordCount": options.limit,
+            "resultOffset": options.offset,
+            "returnGeometry": str(options.return_geometry).lower(),
+            "f": "geojson",
+        }
+        if options.order_by:
+            params["orderByFields"] = options.order_by
+        result, payload = await self._layer(url, params)
         features = as_list(payload.get("features"), context="ArcGIS features")
+        total: int | None = None
+        if options.include_total:
+            _, counted = await self._layer(
+                url, {"where": options.where, "returnCountOnly": "true", "f": "json"}
+            )
+            total = optional_int(counted.get("count"))
+            if total is None:
+                raise UpstreamError("The ArcGIS layer sent no count of its features")
         primitives = [self._feature_primitive(feature) for feature in features]
         return AdapterResult(
             data={
                 "type": "FeatureCollection",
                 "features": features,
                 "count": len(features),
+                **({} if total is None else {"total": total}),
             },
             source_urls=[result.url],
             primitives=primitives,
@@ -158,7 +207,112 @@ class ArcGISAdapter(SourceAdapter):
                 next_cursor=str(options.offset + options.limit)
                 if len(features) == options.limit
                 else None,
-                total=None,
+                total=total,
+            ),
+            attribution="ArcGIS publisher",
+        )
+
+    async def _layer(
+        self, url: str, params: dict[str, str | int | float | bool | None]
+    ) -> tuple[HttpResult, dict[str, JsonValue]]:
+        """ArcGIS reports a bad field or a private layer inside a normal reply."""
+        result = await self._http.get(url, allowed_hosts=("*.arcgis.com",), params=params)
+        ensure_success(result, provider=self.provider_id)
+        payload = as_object(result.json(), context="ArcGIS query")
+        if isinstance(error := payload.get("error"), dict):
+            details = [str(part) for part in optional_list(error.get("details")) or [] if part]
+            reason = " ".join([str(error.get("message") or "no reason given"), *details])
+            raise UpstreamError(f"The ArcGIS layer refused the query: {reason[:400]}")
+        return result, payload
+
+    async def _groups(self, url: str, options: ArcGISQueryOptions) -> AdapterResult:
+        names = list(dict.fromkeys(options.group_by or []))
+        # The layer needs a column to count, and the grouped one is always there. A count skips
+        # blank cells, so count the object ID, which every layer names on its own page.
+        layer_url = url.removesuffix("/query")
+        _, layer = await self._layer(layer_url, {"f": "json"})
+        fields = [as_dict(raw) or {} for raw in as_list(layer.get("fields"), context="ArcGIS")]
+        held = {str(field.get("name")).casefold(): str(field.get("name")) for field in fields}
+        key = layer.get("objectIdField") or next(
+            (f.get("name") for f in fields if f.get("type") == "esriFieldTypeOID"), None
+        )
+        if not isinstance(key, str):
+            raise UpstreamError("The ArcGIS layer names no object ID, so it cannot be counted")
+        sums = list(dict.fromkeys(options.sum_fields))
+        if unknown := [name for name in [*names, *sums] if name.casefold() not in held]:
+            raise InvalidOptions(
+                f"No such field in this layer: {', '.join(unknown)}",
+                details={"fields": list(sorted(held.values())[:200])},
+            )
+        names, sums = ([held[name.casefold()] for name in part] for part in (names, sums))
+        statistics = [
+            {
+                "statisticType": "count",
+                "onStatisticField": key,
+                "outStatisticFieldName": "row_count",
+            }
+        ] + [
+            {
+                "statisticType": "sum",
+                "onStatisticField": name,
+                "outStatisticFieldName": f"sum_{name}",
+            }
+            for name in sums
+        ]
+        result, payload = await self._layer(
+            url,
+            {
+                "where": options.where,
+                "groupByFieldsForStatistics": ",".join(names),
+                "outStatistics": json.dumps(statistics, separators=(",", ":")),
+                "orderByFields": options.order_by or "row_count DESC",
+                "resultRecordCount": options.limit,
+                "resultOffset": options.offset,
+                "f": "json",
+            },
+        )
+        groups: list[JsonValue] = []
+        primitives: list[Primitive] = []
+        for raw in as_list(payload.get("features"), context="ArcGIS groups"):
+            attributes = as_dict((as_dict(raw) or {}).get("attributes")) or {}
+            row = {name.casefold(): value for name, value in attributes.items()}
+            count = row.get("row_count")
+            if not isinstance(count, int) or any(name.casefold() not in row for name in names):
+                raise UpstreamError("The ArcGIS layer sent a group without its fields or its count")
+            group: dict[str, JsonValue] = {name: row[name.casefold()] for name in names}
+            group["row_count"] = count
+            for name in sums:
+                group[f"sum_{name}"] = row.get(f"sum_{name}".casefold())
+            groups.append(group)
+            label = ", ".join(str(group[n]) for n in names if group[n] not in (None, "", " "))
+            primitives.append(
+                Entity(
+                    id=stable_id("arcgis", [url, group]),
+                    provider="arcgis",
+                    title=(title := f"{label[:150] or 'blank'}: {count} features"),
+                    name=title,
+                    entity_type="arcgis_group",
+                    url=layer_url,
+                    attributes=group,
+                )
+            )
+        full = len(groups) >= options.limit
+        # Some layers send every group and ignore the limit.
+        groups, primitives = groups[: options.limit], primitives[: options.limit]
+        return AdapterResult(
+            data={
+                "layer": layer.get("name"),
+                "group_by": list(names),
+                "groups": groups,
+                "count": len(groups),
+                "note": (
+                    "Each group is a set of features. row_count is the number of features in it."
+                ),
+            },
+            source_urls=[result.url],
+            primitives=primitives,
+            page=Page(
+                next_cursor=str(options.offset + options.limit) if full else None, total=None
             ),
             attribution="ArcGIS publisher",
         )
@@ -447,17 +601,12 @@ class FeedAdapter(SourceAdapter):
         if kind not in ("rss", "RDF", "feed") or (kind != "feed" and not channel):
             raise UpstreamError(f"The answer is not an RSS or Atom feed: {feed}")
         entries: list[dict[str, JsonValue]] = []
-        rss_items = [
-            element
-            for element in root.iter()
-            if element.tag.rsplit("}", 1)[-1] == "item"
-        ]
+        rss_items = [element for element in root.iter() if element.tag.rsplit("}", 1)[-1] == "item"]
         if rss_items:
             for item in rss_items:
                 entries.append(
                     {
-                        "id": self._child_text(item, "guid")
-                        or self._child_text(item, "link"),
+                        "id": self._child_text(item, "guid") or self._child_text(item, "link"),
                         "title": self._child_text(item, "title") or "Untitled",
                         "url": self._child_text(item, "link"),
                         "summary": self._child_text(item, "description"),

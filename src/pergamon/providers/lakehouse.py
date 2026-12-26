@@ -894,6 +894,11 @@ class OshaItaAdapter(SourceAdapter):
                 "count": len(out),
                 "verification_tier": "statutory",
                 "establishments": out,
+                "note": (
+                    "Each row is one site, with the yearly average of its employees. Only larger "
+                    "sites and some industries must file. This file holds injuries and no OSHA "
+                    "inspections, violations or fines."
+                ),
             },
             source_urls=[source_uri],
             upstream_status=200,

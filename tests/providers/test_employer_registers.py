@@ -224,6 +224,22 @@ async def test_industry_words_become_codes(settings: Settings) -> None:
         await _call(settings, _files(), PLANS, industry="qqqq zzzz")
 
 
+async def test_a_wider_code_on_a_filing_is_named(settings: Settings) -> None:
+    rows = [
+        *LARGE,
+        _plan("SAMPLE CABINET WORKS LLC", 90, naics="337000"),
+        _plan("SAMPLE KITCHEN STORE LLC", 95, naics="444190"),
+    ]
+    # Makers of cabinets have no code of their own on the form. Shops that sell them do.
+    makers = await _call(settings, _files(rows), PLANS, industry="cabinet makers", state="OH")
+    assert _names(makers) == ["SAMPLE CABINET WORKS LLC"]
+    assert makers.data["employers"][0]["naics_match"] == "wider code"
+    assert "1 of these 1 employers file a wider code (337000" in makers.data["note"]
+    exact = await _call(settings, _files(rows), PLANS, naics="444190")
+    assert exact.data["employers"][0]["naics_match"] == "asked code"
+    assert "wider code" not in exact.data["note"]
+
+
 async def test_a_year_without_files(settings: Settings) -> None:
     with pytest.raises(InvalidOptions, match="Try 2025"):
         await _call(settings, _files(), PLANS, plan_year=2031)

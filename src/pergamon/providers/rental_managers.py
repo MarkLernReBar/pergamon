@@ -1,8 +1,9 @@
-"""Which companies manage rental homes, from three public registers that name the manager.
+"""Which companies manage rental homes, from public registers that name the manager.
 
 Oregon lists affordable housing with its management company. New York City lists the managing agent
-of every registered building. Seattle lists the property contact of every registered rental. Each
-count covers one register only, so it is a floor and never the size of a company.
+of every registered building. Seattle lists the property contact of every registered rental. The
+readers of six more registers are in ``rental_registers``. Each count covers one register only, so
+it is a floor and never the size of a company.
 
 The New York contacts hold no unit counts and the portal joins no tables without a key. So the
 publisher adds up the units of each registration, and the two answers are matched here.
@@ -32,11 +33,23 @@ from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, Provid
 from pergamon.errors import InvalidOptions, UpstreamError
 from pergamon.http import HttpGateway, HttpResult, ensure_success
 from pergamon.primitives import Organization, Place, Primitive
+from pergamon.providers import florida_lodging, rental_licences, rental_registers
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.cms_owners import _words
+from pergamon.providers.rental_licences import Licence, LicenceSearch
+from pergamon.providers.rental_registers import (
+    BUILDING,
+    Area,
+    Holding,
+    Row,
+    most_common,
+    read_holdings,
+)
 
 OREGON, NEW_YORK, SEATTLE = "data.oregon.gov", "data.cityofnewyork.us", "cos-data.seattle.gov"
-HOSTS = (OREGON, NEW_YORK, SEATTLE)
+HOSTS = tuple(
+    dict.fromkeys((OREGON, NEW_YORK, SEATTLE, *rental_registers.HOSTS, *rental_licences.HOSTS))
+)
 _HOUSING = "p9yn-ftai"
 _REGISTRATIONS, _CONTACTS, _BUILDINGS = "tesw-yqqr", "feu5-w2e2", "kj4p-ruqc"
 _RENTALS = "j2xh-c7vt"
@@ -46,9 +59,18 @@ _KEPT_SECONDS = 6 * 3_600
 _KEPT_TABLES = 6
 _MOST_CANDIDATES = 25
 
-RegisterId = Literal["oregon", "new-york-city", "seattle"]
+RegisterId = Literal[
+    "oregon",
+    "new-york-city",
+    "seattle",
+    "florida-vacation-rentals",
+    "florida-apartments",
+    "nashville-short-term-rentals",
+    "cleveland",
+    "los-angeles-affordable",
+    "chicago-affordable",
+]
 Role = Literal["manager", "owner"]
-Row = dict[str, str]
 Facts = dict[str, JsonValue]
 
 
@@ -105,12 +127,100 @@ REGISTERS: dict[str, _Register] = {
         },
         "Public domain.",
     ),
+    "florida-vacation-rentals": _Register(
+        "Florida vacation rental licences",
+        florida_lodging.PUBLISHER,
+        florida_lodging.PAGE,
+        "Every licensed vacation rental in Florida, both condominiums and houses. Only current "
+        "licences count. A licence counts its units once, and properties are the addresses on it. "
+        "A collective licence covers homes at different addresses that an agent runs, so its units "
+        "are the best sign of homes managed for others. A group licence covers units in one "
+        "building or complex. A resort or an owners' association also holds one. Homes outside "
+        "Florida are missing.",
+        {
+            "manager": "Named as the licence holder. This is the rental manager on a collective "
+            "licence. On other licences it can be the owner or the resort itself."
+        },
+        florida_lodging.LICENSE,
+    ),
+    "florida-apartments": _Register(
+        "Florida apartment building licences",
+        florida_lodging.PUBLISHER,
+        florida_lodging.PAGE,
+        "Licensed apartment buildings in Florida with five or more units. Only current licences "
+        "count. Condominiums that owners rent out one by one are not in it.",
+        {
+            "manager": "Named as the licence holder. This is often a company set up for one "
+            "building and sometimes the management company, so a manager can be missing. A name "
+            "is also matched against the trading name and the mailing address."
+        },
+        florida_lodging.LICENSE,
+    ),
+    "nashville-short-term-rentals": _Register(
+        "Nashville residential short-term rental permits",
+        "Metropolitan Government of Nashville and Davidson County",
+        rental_registers.NASHVILLE_LAYER,
+        "Permits that are issued and have not run out. One permit is one home, so units are "
+        "permits. Hotels and homes outside the county are missing.",
+        {
+            "manager": "Named as the contact on the permit. It can be the manager, one of its "
+            "employees or the owner. Permits with the name of an employee are left out as people, "
+            "so a manager can run many more.",
+            "owner": "Named as the owner of the permit.",
+        },
+        "Nashville open data. The layer states no licence.",
+    ),
+    "cleveland": _Register(
+        "Cleveland rental registrations",
+        "City of Cleveland",
+        rental_registers.CLEVELAND_LAYER,
+        "Rental homes that the City of Cleveland marks as registered this year. One address counts "
+        "once. Few registrations name a manager, so most managed homes are missing for role "
+        "manager.",
+        {
+            "manager": "Named as the property management company, or as the local agent in charge "
+            "when no manager is named.",
+            "owner": "Named as the owner. This is often a company set up for a few homes.",
+        },
+        "City of Cleveland open data. The layer states no licence.",
+    ),
+    "los-angeles-affordable": _Register(
+        "Los Angeles affordable housing projects",
+        "Los Angeles Housing Department",
+        f"https://{rental_registers.LOS_ANGELES}/d/{rental_registers.LA_TABLE}",
+        "Affordable housing that the City of Los Angeles helped to pay for since 2003. Only "
+        "projects in service count. Market-rate buildings are not in it.",
+        {"manager": "Named as the management company."},
+        "City of Los Angeles open data. The table states no licence.",
+    ),
+    "chicago-affordable": _Register(
+        "Chicago affordable rental housing developments",
+        "City of Chicago",
+        f"https://{rental_registers.CHICAGO}/d/{rental_registers.CHICAGO_TABLE}",
+        "Rental housing that the City of Chicago supports. Market-rate buildings are not in it. "
+        "The city updates the list rarely, so check publisher_updated.",
+        {"manager": "Named as the management company."},
+        "City of Chicago open data. https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html",
+    ),
 }
 _BOROUGHS = ("MANHATTAN", "BRONX", "BROOKLYN", "QUEENS", "STATEN ISLAND")
 _WHOLE = {
     "oregon": ("OREGON", "OR"),
     "new-york-city": ("NEW YORK", "NEW YORK CITY", "NYC", "NY"),
     "seattle": ("SEATTLE", "SEATTLE WA"),
+    "florida-vacation-rentals": ("FLORIDA", "FL"),
+    "florida-apartments": ("FLORIDA", "FL"),
+    "nashville-short-term-rentals": ("NASHVILLE", "NASHVILLE TN", "DAVIDSON COUNTY"),
+    "cleveland": ("CLEVELAND", "CLEVELAND OH"),
+    "los-angeles-affordable": ("LOS ANGELES", "LOS ANGELES CA", "LA"),
+    "chicago-affordable": ("CHICAGO", "CHICAGO IL"),
+}
+# These registers cover one city and give no part of it by name.
+_ZIP_ONLY = {
+    "seattle": "Seattle",
+    "nashville-short-term-rentals": "Nashville",
+    "cleveland": "Cleveland",
+    "los-angeles-affordable": "Los Angeles",
 }
 
 _LEGAL = frozenset(
@@ -226,8 +336,11 @@ _MISSING_NOTE = "units_missing_for counts properties without a published unit co
 class _Where(BaseModel, extra="forbid", str_strip_whitespace=True, frozen=True):
     registry: RegisterId = Field(
         description=(
-            "oregon is affordable housing in the state. new-york-city is registered apartment "
-            "buildings and rented houses. seattle is registered rental homes."
+            "Which register to read. florida-vacation-rentals is every licensed vacation rental "
+            "in the state. florida-apartments is every licensed apartment building there. "
+            "nashville-short-term-rentals is permitted homes. new-york-city is registered "
+            "apartment buildings and rented houses. seattle and cleveland are registered rental "
+            "homes. oregon, los-angeles-affordable and chicago-affordable are affordable housing."
         )
     )
     place: str | None = Field(
@@ -236,7 +349,9 @@ class _Where(BaseModel, extra="forbid", str_strip_whitespace=True, frozen=True):
         max_length=60,
         description=(
             "Part of the register's area. For oregon a city such as Salem or a county such as "
-            "Lane County. For new-york-city a borough such as Brooklyn. Leave it out for all."
+            "Lane County. For Florida a city or county such as Osceola County. For new-york-city "
+            "a borough such as Brooklyn. For chicago-affordable a community area such as Uptown. "
+            "Leave it out for all."
         ),
     )
     zip_code: str | None = Field(
@@ -246,16 +361,30 @@ class _Where(BaseModel, extra="forbid", str_strip_whitespace=True, frozen=True):
         default="manager",
         description=(
             "manager for the company that runs the property, or owner for the company that owns "
-            "it. seattle has no owner."
+            "it. Only oregon, new-york-city, nashville-short-term-rentals and cleveland name an "
+            "owner."
+        ),
+    )
+
+    licence: Literal["collective", "group", "single"] | None = Field(
+        default=None,
+        description=(
+            "Only for florida-vacation-rentals. collective keeps the licences of rental managers, "
+            "which cover homes at different addresses, and leaves out resorts and owners."
         ),
     )
 
     @model_validator(mode="after")
     def _fits_register(self) -> _Where:
+        if self.licence and self.registry != "florida-vacation-rentals":
+            raise ValueError("licence works with registry florida-vacation-rentals only")
         if self.role not in REGISTERS[self.registry].roles:
-            raise ValueError("The Seattle register names no owner. Use role manager")
-        if self.area and self.registry == "seattle":
-            raise ValueError("The Seattle register covers Seattle only. Use zip_code instead")
+            raise ValueError(
+                f"The {self.registry.partition('-')[0].title()} register names no owner. "
+                "Use role manager"
+            )
+        if self.area and (city := _ZIP_ONLY.get(self.registry)):
+            raise ValueError(f"The {city} register covers {city} only. Use zip_code instead")
         if self.area and self.registry == "new-york-city" and self.area not in _BOROUGHS:
             raise ValueError("Use Manhattan, Bronx, Brooklyn, Queens or Staten Island")
         return self
@@ -349,6 +478,10 @@ class _Read:
     people: set[str] = field(default_factory=set)
     left_out: dict[str, list[_Count]] = field(default_factory=lambda: defaultdict(list))
     rows: dict[str, list[Row]] = field(default_factory=dict)
+    listed: dict[str, Holding] = field(default_factory=dict)
+    # Other names of the same companies, such as a trading name, and what each one is.
+    others: dict[str, set[str]] = field(default_factory=lambda: defaultdict(set))
+    means: dict[str, str] = field(default_factory=dict)
     urls: list[str] = field(default_factory=list)
     updated: dict[str, JsonValue] = field(default_factory=dict)
 
@@ -386,6 +519,32 @@ class _Manager:
             **({"more_spellings": len(self.names) - 10} if len(self.names) > 10 else {}),
         }
 
+    def more(self, read: _Read) -> Facts:
+        """What a register with one row per licence also tells about a company."""
+        held = [read.listed[ref] for ref in self.refs if ref in read.listed]
+        if not held:
+            return {}
+        kinds: dict[str, int] = defaultdict(int)
+        for holding in held:
+            if holding.kind:
+                kinds[f"{holding.kind}_licences"] += holding.units or 0
+        firms = [
+            other.name
+            for holding in held
+            for other in holding.others
+            if other.means != BUILDING
+            and _key(other.name) != self.key
+            and _kind(other.name) == "company"
+        ]
+        return _filled(
+            {
+                "also_named": most_common(firms, 5, _key),
+                "units_by_licence": cast(JsonValue, dict(sorted(kinds.items()))) or None,
+                "offices": most_common(holding.office for holding in held),
+                "phones": most_common(holding.phone for holding in held),
+            }
+        )
+
 
 @lru_cache(maxsize=1)
 def _given_names() -> frozenset[str]:
@@ -397,7 +556,7 @@ def _clean(text: str) -> str:
     return " ".join(_PHONE.sub("", text).split())
 
 
-@lru_cache(maxsize=60_000)
+@lru_cache(maxsize=250_000)
 def _kind(name: str, *, person_field: bool = False) -> str:
     """company, person, unclear or none. ``person_field`` is for a column mostly of people."""
     words = _words(name)
@@ -465,6 +624,7 @@ def _name_words(name: str) -> list[str]:
     return " ".join(words).replace("NEW YORK", "NY").split()
 
 
+@lru_cache(maxsize=250_000)
 def _key(name: str) -> str:
     """R.E.M. Residential, REM RESIDENTIAL LLC and RemResidential read the same."""
     return "".join(_name_words(name))
@@ -537,8 +697,10 @@ class RentalManagersAdapter(SourceAdapter):
             name="Rental property managers",
             description=(
                 "Companies that manage rental homes and apartments, with their buildings and "
-                "units, from public registers of NYC, Seattle and affordable housing in OR. "
-                "Counts cover one register and are a floor."
+                "units, from public registers. Vacation rentals and apartments in Florida, "
+                "short-term rentals in Nashville, rentals in NYC, Seattle and Cleveland, and "
+                "affordable housing in Oregon, Los Angeles and Chicago. Counts cover one register "
+                "and are a floor. Also state real estate firm licences, which rental managers need."
             ),
             homepage=REGISTERS["seattle"].page,
             license=" ".join(f"{r.name}: {r.license}" for r in REGISTERS.values()),
@@ -547,25 +709,36 @@ class RentalManagersAdapter(SourceAdapter):
                 CapabilityDescriptor(
                     id="managers.search",
                     summary=(
-                        "Which companies manage the most rental homes or apartments in NYC, "
-                        "Seattle or OR? Ranks property managers by units and properties, with a "
-                        "minimum and maximum."
+                        "Which property managers or vacation rental companies manage the most "
+                        "homes, apartments or units in Florida, Nashville, NYC, Seattle, "
+                        "Cleveland, Oregon, Los Angeles or Chicago? Ranks them by units and "
+                        "properties, with a minimum and maximum."
                     ),
                     input_model=ManagerSearch,
                 ),
                 CapabilityDescriptor(
                     id="managers.properties",
                     summary=(
-                        "How many units does this property manager run in one of the three "
-                        "registers, and which buildings are they?"
+                        "How many units, doors or vacation rental homes does this property "
+                        "manager run in one public register, and which buildings are they?"
                     ),
                     input_model=ManagerProperties,
+                ),
+                CapabilityDescriptor(
+                    id="licences.search",
+                    summary=(
+                        "Does this property management company hold the state real estate licence "
+                        "that renting for others takes? Looks up firm licences by name or city in "
+                        "Virginia, Florida, Colorado, New York, Texas, Illinois, Delaware and "
+                        "Connecticut."
+                    ),
+                    input_model=LicenceSearch,
                 ),
             ),
         )
 
     def primitive_capabilities(self) -> set[str]:
-        return {"managers.search", "managers.properties"}
+        return {"managers.search", "managers.properties", "licences.search"}
 
     async def execute(
         self, capability_id: str, options: BaseModel, *, request_id: str
@@ -574,6 +747,8 @@ class RentalManagersAdapter(SourceAdapter):
             return await self._search(options)
         if capability_id == "managers.properties" and isinstance(options, ManagerProperties):
             return await self._properties(options)
+        if capability_id == "licences.search" and isinstance(options, LicenceSearch):
+            return await self._licences(options)
         raise UpstreamError(f"Unsupported capability: {capability_id}")
 
     # ------------------------------------------------------------ the two answers
@@ -600,7 +775,7 @@ class RentalManagersAdapter(SourceAdapter):
         found.sort(key=lambda m: (-m.count[first], -m.count[second], m.names[0][0]))
         shown = found[options.offset : options.offset + options.limit]
         managers = [
-            {"rank": rank, **manager.facts()}
+            {"rank": rank, **manager.facts(), **manager.more(read)}
             for rank, manager in enumerate(shown, options.offset + 1)
         ]
         return self._result(
@@ -617,6 +792,60 @@ class RentalManagersAdapter(SourceAdapter):
             len(found),
         )
 
+    async def _licences(self, options: LicenceSearch) -> AdapterResult:
+        register = rental_licences.REGISTERS[options.state]
+        found = await rental_licences.read_licences(options, self._http, self.provider_id)
+        asked = _key(options.name) if options.name else ""
+        firms = [row for row in found.licences if _kind(row.name) != "person"]
+
+        def same(row: Licence) -> bool:
+            return bool(asked) and asked in (_key(row.name), _key(row.also))
+
+        today = _today().isoformat()
+        current = rental_licences.is_current
+        firms.sort(
+            key=lambda row: (not same(row), not current(row, today), row.name.upper(), row.number)
+        )
+        shown = firms[options.offset : options.offset + options.limit]
+        end = options.offset + len(shown)
+        rows: list[Facts] = []
+        for row in shown:
+            facts = _filled(cast(Facts, row._asdict()))
+            if asked:
+                match = "same name" if same(row) else "name holds these words"
+                facts = {"match": match, **facts}
+            rows.append({**facts, "current": current(row, today)})
+        return AdapterResult(
+            data={
+                "state": options.state,
+                "licence_that_covers_it": register.licence,
+                "law": register.law,
+                "publisher": register.publisher,
+                "licences": cast(JsonValue, rows),
+                "licences_found": len(firms),
+                "private_names_left_out": len(found.licences) - len(firms),
+                "publisher_updated": found.updated,
+                "notes": rental_licences.notes(options, len(firms)),
+            },
+            source_urls=[*found.urls, register.page],
+            page=Page(total=len(firms), next_cursor=str(end) if end < len(firms) else None),
+            primitives=[
+                Organization(
+                    id=f"{self.provider_id}:licence:{options.state}:{row.number}",
+                    provider=self.provider_id,
+                    title=row.name,
+                    name=row.name,
+                    industry="Real estate",
+                    url=row.record_url,
+                    summary=f"{row.kind}, {row.status}, {register.publisher}.",
+                    attributes=facts,
+                )
+                for row, facts in zip(shown, rows, strict=True)
+            ],
+            license="Public record of the state.",
+            attribution=register.publisher,
+        )
+
     async def _properties(self, options: ManagerProperties) -> AdapterResult:
         read = await self._read(options)
         asked, key = set(_name_words(options.manager)), _key(options.manager)
@@ -629,6 +858,10 @@ class RentalManagersAdapter(SourceAdapter):
                 or (len(key) > 4 and listed.startswith(key))
             )
 
+        # A trading name is asked for more often than the company behind it.
+        for name, refs in read.others.items():
+            if matches(name) or _key(name) == key:
+                read.companies[name] |= refs
         read.companies = {name: refs for name, refs in read.companies.items() if matches(name)} | {
             # Every spelling of a name that fits, also one whose words are split elsewhere.
             name: refs
@@ -650,7 +883,9 @@ class RentalManagersAdapter(SourceAdapter):
             {
                 "match": "same name" if manager.key == key else "name holds these words",
                 "properties_listed_below": manager in chosen,
+                **self._named_as(read, manager),
                 **manager.facts(),
+                **manager.more(read),
             }
             for manager in found[:_MOST_CANDIDATES]
         ]
@@ -684,6 +919,11 @@ class RentalManagersAdapter(SourceAdapter):
             ],
             total.properties,
         )
+
+    @staticmethod
+    def _named_as(read: _Read, manager: _Manager) -> Facts:
+        means = {read.means[name] for name, _ in manager.names if name in read.means}
+        return {"name_is": " or ".join(sorted(means))} if means else {}
 
     # ------------------------------------------------------------ reading the registers
 
@@ -732,7 +972,57 @@ class RentalManagersAdapter(SourceAdapter):
             return await self._read_oregon(options)
         if options.registry == "seattle":
             return await self._read_seattle(options)
-        return await self._read_new_york(options)
+        if options.registry == "new-york-city":
+            return await self._read_new_york(options)
+        return await self._read_listed(options)
+
+    async def _read_listed(self, options: _Where) -> _Read:
+        """A register with one row per licence, project or registration."""
+        read = _Read()
+
+        async def table(host: str, name: str, columns: Sequence[str]) -> list[Row]:
+            rows = await self._table(
+                host, name, {column: column for column in columns}, "order by :id", read, keep=True
+            )
+            return [dict(zip(columns, row, strict=True)) for row in rows]
+
+        area = Area(options.area, options.zip_code, options.place)
+        found = await read_holdings(options.registry, options.role, area, self._http, table)
+        read.urls += found.urls
+        read.updated |= found.updated
+        named: dict[str, dict[str, str]] = {}
+        for holding in found.held:
+            if options.licence and holding.kind != options.licence:
+                continue
+            count = _Count(
+                holding.properties, holding.units or 0, holding.properties if holding.units else 0
+            )
+            if holding.lapsed:
+                read.left_out[holding.lapsed].append(count)
+                continue
+            read.counts[holding.ref] = count
+            read.listed[holding.ref] = holding
+            names = {}
+            for name, person_field in holding.names:
+                name = _in_care(_clean(name), options.role)
+                names[name] = _kind(name, person_field=person_field)
+            # An agent who holds a licence in person often trades under a company name.
+            others = [(_in_care(_clean(name), "manager"), means) for name, means in holding.others]
+            # A licence for many homes has the trading name of a business, however it sounds.
+            sure = ("company", "unclear") if holding.kind == "collective" else ("company",)
+            firms = [(name, means) for name, means in others if _kind(name) in sure]
+            if "company" not in names.values():
+                # The office and phone are those of a person.
+                holding.office = holding.phone = ""
+                if holding.kind in ("collective", "group"):
+                    names |= {name: "company" for name, _ in firms[:1]}
+            for name, means in firms:
+                if name not in names:
+                    read.others[name].add(holding.ref)
+                    read.means[name] = means
+            named[holding.ref] = names
+        read.share(named)
+        return read
 
     async def _read_oregon(self, options: _Where) -> _Read:
         read = _Read()
@@ -927,11 +1217,25 @@ class RentalManagersAdapter(SourceAdapter):
             before += size
         if not window:
             return []
-        rows = (
-            self._oregon_rows(read, window, managers)
-            if options.registry == "oregon"
-            else await self._new_york_rows(options, read, window, managers)
-        )
+        if options.registry == "oregon":
+            rows = self._oregon_rows(read, window, managers)
+        elif options.registry == "new-york-city":
+            rows = await self._new_york_rows(options, read, window, managers)
+        else:
+            rows = [
+                {
+                    "manager": managers[ref],
+                    # A small rental is often named after its owner.
+                    **{
+                        name: value
+                        for name, value in row.items()
+                        if name not in ("listed_as", "property_name")
+                        or _kind(str(value)) == "company"
+                    },
+                }
+                for ref in window
+                for row in read.listed[ref].rows()
+            ]
         return rows[options.offset - skipped : wanted - skipped]
 
     @staticmethod

@@ -20,7 +20,7 @@ from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from importlib.resources import files
-from typing import Any, Literal, cast
+from typing import Annotated, Any, Literal, cast
 from urllib.parse import parse_qs, quote, unquote, urljoin, urlsplit
 
 import httpx
@@ -190,6 +190,12 @@ Topic = Literal[
     "food_safety",
     "aerospace_quality",
     "security_compliance",
+    "service_bays",
+    "aircraft",
+    "courts",
+    "customers_served",
+    "hotels_managed",
+    "guest_rooms",
 ]
 _TOPICS: tuple[Topic, ...] = Topic.__args__  # type: ignore[attr-defined]
 
@@ -250,10 +256,27 @@ class SoftwareInput(SiteInput):
 class ClaimsInput(SiteInput):
     topics: list[Topic] = Field(
         default_factory=list,
-        max_length=10,
-        description="Facts to look for. Leave out for all ten. Fewer topics find better pages.",
+        max_length=16,
+        description="Facts to look for. Leave out for all of them. Fewer topics find better pages.",
+    )
+    look_for: list[Annotated[str, Field(min_length=3, max_length=60)]] = Field(
+        default_factory=list,
+        max_length=6,
+        description=(
+            "Words to find on the site, for a service, product or industry the topics do not "
+            "cover, such as vendor managed inventory or grease trap. Returns the sentences and "
+            "headings that hold them, and links to a site of that name. Without topics, only "
+            "these words are looked for."
+        ),
     )
     limit: int = Field(default=40, ge=1, le=100, description="The most sentences to return.")
+
+    @field_validator("look_for")
+    @classmethod
+    def _letters(cls, value: list[str]) -> list[str]:
+        if any(len(re.findall(r"[^\W_]", words)) < 3 for words in value):
+            raise ValueError("Use words with at least three letters or digits")
+        return value
 
 
 class SignaturesInput(BaseModel, extra="forbid", str_strip_whitespace=True):
@@ -1392,6 +1415,13 @@ _BY_OTHERS = re.compile(
     r"|third|residents|users|landlords|independent)\b",
     re.IGNORECASE,
 )
+# Hotels near a venue, and hotels a cleaner or a builder works for, are not hotels it manages.
+_OTHER_HOTELS = re.compile(
+    r"\b(?:near|nearby|nearest|within|surrounding|walking distance|clean(?:s|ed|ing)?|serv(?:es?|ed"
+    r"|ic(?:es?|ed|ing))|suppl(?:y|ies|ied)|renovat\w+|built|build|furnish\w*|insur\w+|design\w*"
+    r"|paint\w*|install\w*|book(?:s|ed|ing)?)\b",
+    re.IGNORECASE,
+)
 _LETS = re.compile(r"\brentals?\b|\bproperty manage|\bfor rent\b|\bapartments\b", re.IGNORECASE)
 _END = r"(?=\s*(?:$|[.,;:!)]|(?:and|to|that|who|with|in|across|is|are|at|plus|serving|strong)\b))"
 # A fleet of 45, and a fleet that has grown to 45.
@@ -2227,6 +2257,38 @@ class _Claims:
             return "stated", None
         return "mentions", _AT_ONCE if self._own.search(before) else _UNCLEAR
 
+    def _serves(self, text: str, start: int, end: int, topic: Topic) -> tuple[str, str | None]:
+        """Whether the company says it serves this many customers, homes or pools now."""
+        before, after = text[:start], text[end:]
+        if re.match(r"\W*(?:if|whether)\b", text, re.IGNORECASE) or text.rstrip().endswith("?"):
+            return "mentions", "The sentence is a question or a condition."
+        if _NO.search(before[-40:]):
+            return "mentions", "The sentence says no or not."
+        if _PLANNED.search(before):
+            return "planned", "The sentence is about a plan."
+        done = r"\b(?:served|cleaned|helped|serviced|treated|trained|taught|installed|built)\b"
+        if re.search(done, before, re.IGNORECASE) or re.match(
+            r"[^.;]{0,40}\b(?:since|over the years|to date|in the past)\b", after, re.IGNORECASE
+        ):
+            return "past", "The sentence is about an earlier time or a total over time."
+        if re.search(r"\b(?:happy|satisfied)\b", text[start:end], re.IGNORECASE):
+            return "mentions", "A count of happy customers is often a total over all years."
+        since = next((before[o.end() :] for o in reversed([*self._own.finditer(before)])), None)
+        short = len(text.split()) <= 8 and not since
+        if short or (
+            since is not None
+            and len(since) <= 110
+            and (_OWN_VERBS[topic].search(since) or _DIRECT.fullmatch(since))
+        ):
+            return "stated", None
+        serving = re.fullmatch(
+            r"\W*(?:proudly |now |currently )*"
+            r"(?:serving|servicing|trusted by|cleaning|caring for)\W*",
+            before,
+            re.IGNORECASE,
+        )
+        return ("stated", None) if serving else ("mentions", _UNCLEAR)
+
     def _numbers(self, page: _Page, said: _Said) -> None:
         text = said.text
         for topic in _TOPICS:
@@ -2278,7 +2340,10 @@ class _Claims:
             start, amount = found.start("high"), (amount[1], amount[1], "exact")
         if grown:
             start = found.start("low")
-        status = self._whose(text, start, found.end(), topic)
+        whose = self._serves if topic == "customers_served" else self._whose
+        status = whose(text, start, found.end(), topic)
+        if topic == "hotels_managed" and status[0] == "stated" and _OTHER_HOTELS.search(text):
+            status = "mentions", _NOT_OURS
         bare = status[0] == "stated" and not self._own.search(text)
         most = re.fullmatch(r"up to|under|fewer than|less than", found["word"] or "", re.IGNORECASE)
         if bare and (most or (amount[2] == "range" and not _LABELLED.fullmatch(said.quote))):
@@ -2643,6 +2708,63 @@ def _not_read(visit: _Visit) -> str:
     return f"Some pages that may hold the answer were not read because {', '.join(causes)}."
 
 
+_MOST_SENTENCES = 6
+_SERVICE_PAGES = (
+    "services?|what we do|solutions|capabilities|programs?|products|industries|equipment|fleet"
+)
+
+
+def _word_pattern(words: str) -> str:
+    """The words side by side, with any mark between them, in singular or plural."""
+    parts = []
+    for word in re.findall(r"[^\W_]+", words.casefold()):
+        if found := re.fullmatch(r"(\w{3,})(?:y|ies)", word):
+            parts.append(rf"{found[1]}(?:y|ies)")
+            continue
+        stem = re.sub(r"(?<=[^\Ws]{3})s$", "", word)
+        parts.append(rf"{re.escape(stem)}(?:s|es)?" if len(stem) > 2 else re.escape(word))
+    return r"[\W_]{0,3}".join(parts)
+
+
+def _sentences_with(visit: _Visit, asked: list[str]) -> dict[str, list[dict[str, JsonValue]]]:
+    """Each sentence, heading or link of the pages that holds the asked words, best first."""
+    out: dict[str, list[dict[str, JsonValue]]] = {}
+    for words in asked:
+        test = re.compile(rf"(?<!\w)(?:{_word_pattern(words)})(?!\w)", re.IGNORECASE)
+        rows: dict[str, dict[str, JsonValue]] = {}
+        for page in visit.pages:
+            for said in page.said:
+                if (hit := test.search(said.quote)) and said.quote.casefold() not in rows:
+                    start = max(0, hit.start() - 300)
+                    rows[said.quote.casefold()] = {
+                        "looked_for": words,
+                        "quote": said.quote[start : hit.end() + 300],
+                        "quote_is_cut": start > 0 or hit.end() + 300 < len(said.quote),
+                        "found_in": said.where,
+                        "page_url": page.url,
+                        "read_at": visit.read_at,
+                    }
+            # A link to myfbo.com names a product that no sentence of the page does.
+            joined = "".join(re.findall(r"[^\W_]+", words.casefold()))
+            for link in page.links:
+                host = _host_of(link.url)
+                if joined in re.sub(r"[-.]", "", host) and not host.endswith(visit.domain):
+                    rows.setdefault(
+                        f"link to {host}",
+                        {
+                            "looked_for": words,
+                            "quote": f"{link.text or 'A link'} leads to {link.url}"[:600],
+                            "quote_is_cut": False,
+                            "found_in": "link address",
+                            "page_url": page.url,
+                            "read_at": visit.read_at,
+                        },
+                    )
+        # A whole sentence says more than a menu label.
+        out[words] = sorted(rows.values(), key=lambda row: len(str(row["quote"]).split()) < 6)
+    return out
+
+
 class CompanySitesAdapter(SourceAdapter):
     provider_id = "company-site"
 
@@ -2676,9 +2798,11 @@ class CompanySitesAdapter(SourceAdapter):
                 CapabilityDescriptor(
                     id="claims.read",
                     summary=(
-                        "How many units, trucks, locations, technicians, employees or machines "
-                        "does this company say it has, when was it founded and is it SQF, "
-                        "AS9100, ISO or SOC 2 certified, in its own words?"
+                        "How many units, trucks, locations, technicians, employees, machines, "
+                        "service bays, aircraft, courts, customers, hotels or guest rooms does "
+                        "this company say it has, when was it founded, is it SQF, AS9100, ISO or "
+                        "SOC 2 certified, and does "
+                        "its site mention a given service, in its own words?"
                     ),
                     input_model=ClaimsInput,
                 ),
@@ -2800,7 +2924,8 @@ class CompanySitesAdapter(SourceAdapter):
                     "products": None,
                     "notes": [
                         f"{options.product} cannot be recognised from a website. {why} "
-                        "The site was not visited."
+                        "The site was not visited. claims.read with look_for set to the product "
+                        "name finds sentences and links that name it."
                     ],
                 },
                 source_urls=[self.descriptor.homepage],
@@ -2894,25 +3019,31 @@ class CompanySitesAdapter(SourceAdapter):
         return self._result(visit, data, primitives)
 
     async def _claims(self, options: ClaimsInput) -> AdapterResult:
-        topics = [t for t in _TOPICS if t in options.topics or not options.topics]
+        every = not options.topics and not options.look_for
+        topics = [t for t in _TOPICS if t in options.topics or every]
         pages = {k: v["pages"] for k, v in _WORDS["numbers"].items()} | _WORDS["standard_pages"]
         score = 5 if len(topics) <= 3 else 3
         groups: dict[str, tuple[int, str]] = {
             topic: (score, pages[topic]) for topic in topics if topic in pages
         }
+        if options.look_for:
+            asked = "|".join(_word_pattern(words) for words in options.look_for)
+            groups["look_for"] = (8, asked)
+            groups["services"] = (4, _SERVICE_PAGES)
         groups["about"] = (4, _WORDS["about_pages"])
         visit = await self._visit(options.domain, groups, options.max_pages, True)
         root = options.domain.removeprefix("www.")
         claims = _Claims(visit, root, topics)
         rows = await asyncio.to_thread(claims.run)
         shown = claims.best(options.limit)
+        words_found = _sentences_with(visit, options.look_for)
         stated = {row["topic"] for row in rows if row["status"] != "mentions"}
         # Rows are sorted best first, so the last one set is the best of its topic.
         best = {r["topic"]: str(r["status"]) for r in reversed(rows)}
         silent = "not_read" if visit.reason else "not_stated_on_pages_read"
         status = (
             "found"
-            if stated
+            if stated or any(words_found.values())
             else visit.status
             if visit.reason
             else "partly_read"
@@ -2926,6 +3057,12 @@ class CompanySitesAdapter(SourceAdapter):
             notes.append("A row marked mentions is not a statement of the company about itself.")
         if any(row["found_in"] == "animated counter" for row in rows):
             notes.append("An animated counter shows its number only after a script has run.")
+        if options.look_for:
+            notes.append(
+                "sentences hold the words you asked for. A page can name a service it does not "
+                "offer or a client that does, so read the sentence. No sentence does not prove "
+                "that the company lacks it, because other words may say it."
+            )
         if claims.left_out:
             notes.append(f"{claims.left_out} more mentions of the same standards are left out.")
         if len(rows) > options.limit:
@@ -2937,6 +3074,19 @@ class CompanySitesAdapter(SourceAdapter):
             "topics": {t: best.get(t, silent) for t in topics},
             "claims": [*shown] if rows or not visit.reason else None,
             "claims_total": len(rows),
+            **(
+                {
+                    "look_for": {
+                        words: len(found) if found else silent.replace("stated", "found")
+                        for words, found in words_found.items()
+                    },
+                    "sentences": [
+                        row for found in words_found.values() for row in found[:_MOST_SENTENCES]
+                    ],
+                }
+                if options.look_for
+                else {}
+            ),
             **self._pages(visit),
             "notes": [*notes],
         }
@@ -2954,6 +3104,18 @@ class CompanySitesAdapter(SourceAdapter):
             )
             for number, row in enumerate(shown, 1)
             if row["status"] != "mentions"
+        ]
+        primitives += [
+            self._observation(
+                visit,
+                f"look_for:{_same_words(words)}:{number}",
+                f"{visit.domain}: {row['quote']}"[:300],
+                words,
+                str(row["page_url"]),
+                {"quote": row["quote"], "found_in": row["found_in"]},
+            )
+            for words, found in words_found.items()
+            for number, row in enumerate(found[:_MOST_SENTENCES], 1)
         ]
         return self._result(visit, data, primitives)
 

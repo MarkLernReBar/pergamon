@@ -40,7 +40,10 @@ class Filter(BaseModel, extra="forbid"):
         min_length=1,
         max_length=120,
         pattern=r"^[^\x00-\x1f`]+$",
-        description="Column ID exactly as datasets.describe returns it.",
+        description=(
+            "Column ID exactly as datasets.describe returns it. On Socrata portals # stands for "
+            "the number in columns such as contact_1_name and contact_2_name."
+        ),
     )
     op: Op = Field(
         default="eq",
@@ -94,6 +97,60 @@ def _values(item: Filter) -> list[Scalar]:
     return [] if item.value is None else [item.value]
 
 
+# ------------------------------------------------------- Rows counted by their values
+
+COUNT = "row_count"
+
+
+class Grouping(BaseModel, frozen=True):
+    """Count rows by the values of some columns, and add up others."""
+
+    columns: tuple[str, ...]
+    sums: tuple[str, ...] = ()
+    min_count: int = 1
+    order_by: str = COUNT
+    descending: bool = True
+
+    @property
+    def totals(self) -> dict[str, str]:
+        """The column to add up, by the name it gets in the answer."""
+        return {f"sum_{name}": name for name in self.sums}
+
+    @model_validator(mode="after")
+    def check_order(self) -> Grouping:
+        held = [*self.columns, COUNT, *self.totals]
+        if self.order_by not in held:
+            raise ValueError(f"With group_by, order_by is one of {', '.join(held)}")
+        return self
+
+
+def number_forms(pattern: str, columns: Iterable[str]) -> set[str]:
+    """The numbers that a pattern such as contact_#_name takes in these columns."""
+    before, _, after = pattern.partition("#")
+    wanted = re.compile(rf"{re.escape(before)}(\d+){re.escape(after)}")
+    return {match[1] for name in columns if (match := wanted.fullmatch(name))}
+
+
+def _amount(value: object) -> float:
+    number = _number(value)
+    return number if number is not None and math.isfinite(number) else 0.0
+
+
+def merge_groups(
+    rows: Iterable[Mapping[str, JsonValue]], by: Grouping
+) -> list[dict[str, JsonValue]]:
+    """Add up groups that were counted apart. Rows without a count stand for themselves."""
+    held: dict[str, dict[str, JsonValue]] = {}
+    for row in rows:
+        values = {name: row.get(name) for name in by.columns}
+        group = held.setdefault(json.dumps(values, sort_keys=True), {**values, COUNT: 0})
+        count = _amount(row.get(COUNT, 1))
+        group[COUNT] = int(_amount(group[COUNT]) + count)
+        for total, name in by.totals.items():
+            group[total] = _amount(group.get(total)) + _amount(row.get(total, row.get(name)))
+    return [group for group in held.values() if _amount(group[COUNT]) >= by.min_count]
+
+
 # ---------------------------------------------------------------- Socrata (SoQL)
 
 
@@ -142,6 +199,21 @@ def soql_order(column: str, descending: bool, numeric: bool) -> str:
     return f"{_soql_column(column)}{cast} {'DESC' if descending else 'ASC'} NULL LAST"
 
 
+def soql_group(by: Grouping) -> dict[str, str | int]:
+    """The parameters that count rows by value. A blank cell is a group of its own."""
+    columns = soql_select(by.columns)
+    parts = [columns, f"count(*) as {COUNT}"]
+    parts += [f"sum({_soql_column(name)}::number) as {total}" for total, name in by.totals.items()]
+    out: dict[str, str | int] = {
+        "$select": ",".join(parts),
+        "$group": columns,
+        "$order": f"{soql_order(by.order_by, by.descending, False)},{columns}",
+    }
+    if by.min_count > 1:
+        out["$having"] = f"{COUNT} >= {by.min_count}"
+    return out
+
+
 # Version 3 holds the connection open while it works, and large tables take a while.
 SODA3_TIMEOUT_SECONDS = 50.0
 
@@ -153,7 +225,13 @@ def soda3_body(params: Mapping[str, str | int]) -> dict[str, JsonValue]:
     the older address even when a token is sent.
     """
     query = f"SELECT {params.get('$select', '*')}"
-    for name, clause in (("$where", "WHERE"), ("$order", "ORDER BY"), ("$limit", "LIMIT")):
+    for name, clause in (
+        ("$where", "WHERE"),
+        ("$group", "GROUP BY"),
+        ("$having", "HAVING"),
+        ("$order", "ORDER BY"),
+        ("$limit", "LIMIT"),
+    ):
         if params.get(name):
             query += f" {clause} {params[name]}"
     if params.get("$offset"):
@@ -208,6 +286,16 @@ def odsql_select(columns: Iterable[str]) -> str:
 
 def odsql_order(column: str, descending: bool) -> str:
     return f"{_ods_column(column)} {'desc' if descending else 'asc'}"
+
+
+def odsql_group(by: Grouping) -> dict[str, str]:
+    parts = [f"count(*) as {COUNT}"]
+    parts += [f"sum({_ods_column(name)}) as {total}" for total, name in by.totals.items()]
+    return {
+        "select": ",".join(parts),
+        "group_by": odsql_select(by.columns),
+        "order_by": odsql_order(by.order_by, by.descending),
+    }
 
 
 # ------------------------------------------------- Rows already read, no query API
@@ -343,6 +431,28 @@ def ckan_sql(
     if order_by:
         direction = "DESC" if descending else "ASC"
         sql += f" ORDER BY {_pg_identifier(order_by)} {direction} NULLS LAST"
+    return f"{sql} LIMIT {limit} OFFSET {offset}"
+
+
+def ckan_group_sql(
+    resource_id: str, filters: Iterable[Filter], by: Grouping, *, limit: int, offset: int
+) -> str:
+    if not re.fullmatch(r"[a-zA-Z0-9_-]{1,150}", resource_id):
+        raise InvalidOptions("The publisher returned an invalid resource ID")
+    columns = ",".join(_pg_identifier(name) for name in by.columns)
+    parts = [columns, f"count(*) AS {COUNT}"]
+    parts += [
+        f"sum({_pg_identifier(name)}::numeric) AS {_pg_identifier(total)}"
+        for total, name in by.totals.items()
+    ]
+    sql = f"SELECT {','.join(parts)} FROM {_pg_identifier(resource_id)}"
+    if where := ckan_where(filters):
+        sql += f" WHERE {where}"
+    sql += f" GROUP BY {columns}"
+    if by.min_count > 1:
+        sql += f" HAVING count(*) >= {by.min_count}"
+    direction = "DESC" if by.descending else "ASC"
+    sql += f" ORDER BY {_pg_identifier(by.order_by)} {direction} NULLS LAST,{columns}"
     return f"{sql} LIMIT {limit} OFFSET {offset}"
 
 

@@ -54,7 +54,7 @@ async def test_categories_api_exposes_counts_categories_and_keywords(settings) -
     rows = response.json()
     assert len(rows) == 20
     health = next(row for row in rows if row["name"] == "Health & medicine")
-    assert health["provider_count"] == 11
+    assert health["provider_count"] == 13
     assert "clinicaltrials" in health["sample_providers"]
     assert health["keywords"]
     assert sum(row["provider_count"] for row in rows) == len(providers.json()["providers"])
@@ -67,6 +67,8 @@ async def test_categories_api_exposes_counts_categories_and_keywords(settings) -
         "cms-provider-metrics",
         "dailymed",
         "fda-device-registrations",
+        "health-record-systems",
+        "hrsa-health-centers",
         "npi",
         "openfda",
         "who-gho",

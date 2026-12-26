@@ -5,7 +5,7 @@ import hashlib
 import json
 from datetime import UTC, datetime
 
-from pydantic import ValidationError
+from pydantic import JsonValue, ValidationError
 
 from pergamon.cache import CacheStore
 from pergamon.config import Settings
@@ -20,11 +20,18 @@ from pergamon.contracts import (
     ProviderExecuteRequest,
     SourceProvenance,
 )
-from pergamon.errors import InvalidOptions, PergamonError
+from pergamon.errors import (
+    InvalidOptions,
+    NetworkRefused,
+    PergamonError,
+    UpstreamError,
+    UpstreamRateLimited,
+)
 from pergamon.http import HttpGateway
 from pergamon.primitive_mappers import build_primitive_mappers
 from pergamon.primitive_utils import PrimitiveMapperRegistry
 from pergamon.registry import ProviderRegistry
+from pergamon.sales_facts import other_routes
 from pergamon.singleflight import SingleFlight
 
 
@@ -75,11 +82,15 @@ class Gateway:
                     response.provenance.cache_hit = True
                     return response
 
-        result: AdapterResult = await adapter.execute(
-            request.capability,
-            options,
-            request_id=request_id,
-        )
+        try:
+            result: AdapterResult = await adapter.execute(
+                request.capability,
+                options,
+                request_id=request_id,
+            )
+        except UpstreamError as exc:
+            self._name_other_sources(exc, request)
+            raise
         primitives = result.primitives
         # An adapter-owned empty page is authoritative, even if its envelope has metadata.
         if not primitives and request.capability not in adapter.primitive_capabilities():
@@ -116,6 +127,16 @@ class Gateway:
                 result_ttl,
             )
         return response
+
+    @staticmethod
+    def _name_other_sources(error: UpstreamError, request: ExecuteRequest) -> None:
+        """A closed door is no answer. Name the publishers that hold the same company fact."""
+        shut = isinstance(error, NetworkRefused | UpstreamRateLimited)
+        if not shut and error.upstream_status not in (401, 403):
+            return
+        others = other_routes(f"{request.provider}:{request.capability}")
+        if others and (error.details is None or isinstance(error.details, dict)):
+            error.details = {**(error.details or {}), "other_sources": list[JsonValue](others)}
 
     async def execute_coalesced(
         self, request: ExecuteRequest, *, request_id: str

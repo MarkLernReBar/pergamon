@@ -12,6 +12,7 @@ from pergamon.contracts import (
     CapabilityDescriptor,
     CapabilityMatch,
     ExecuteRequest,
+    NotCoveredMatch,
     ProviderDetail,
     ProviderSummary,
 )
@@ -33,7 +34,7 @@ from pergamon.ranking import (
     normalize,
     query_terms,
 )
-from pergamon.sales_facts import fact_routes
+from pergamon.sales_facts import fact_routes, matching_gaps
 from pergamon.taxonomy import category_for
 
 # An exact identifier or display-name hit outranks any lexical score.
@@ -43,6 +44,17 @@ _DIRECT_MATCH_SCORE = float("inf")
 def _key(text: str) -> str:
     """Separator-insensitive key: ``hacker news`` and ``hackernews`` agree."""
     return normalize(text).replace(" ", "")
+
+
+# Sources of one narrow subject, and the words of which a question must hold at least one.
+_NEEDED_WORDS = {
+    "wa-bills": frozenset(("wa", "washington", "wsl")),
+    "spaceflightnews": frozenset(
+        "space spaceflight spaceflightnews spacecraft spacex rocket rockets nasa esa launch "
+        "launches orbit orbital satellite satellites astronaut astronauts moon lunar mars iss "
+        "starship snapi aerospace flight".split()
+    ),
+}
 
 
 class ProviderRegistry:
@@ -199,14 +211,46 @@ class ProviderRegistry:
             for provider, capability in self.rank_capabilities(query, limit=limit)
         ]
 
+    def not_covered(self, query: str) -> list[NotCoveredMatch]:
+        """Say which fact of the question no source holds. Naming a tool or site skips this."""
+        if (
+            self.domain_sources(query) is not None
+            or self._direct_capability_keys(query)
+            or requested_alternative(query)
+            or alternative_name(query)
+        ):
+            return []
+        return [
+            NotCoveredMatch(
+                fact=gap.label,
+                source=gap.source,
+                instead=[key for key in gap.instead if key in self._capability_keys],
+                help=gap.help,
+            )
+            for gap in matching_gaps(query)
+        ]
+
+    def _ready(self, key: str) -> bool:
+        if key not in self._capability_keys:
+            return False
+        try:
+            self.get(self._capability_keys[key][0]).check_configuration()
+        except ProviderNotConfigured:
+            return False
+        return True
+
     def rank_capabilities(
         self, query: str, *, limit: int, facts: bool = True
     ) -> list[tuple[str, str]]:
         """Rank identifiers without serializing every candidate's option schema.
 
-        Pass ``facts=False`` for wording alone, without the company fact map.
+        Pass ``facts=False`` for wording alone, without the company fact map. When no source holds
+        the fact, only the tools that give something near it are returned.
         """
-        known = fact_routes(query) if facts else []
+        if facts and (gaps := self.not_covered(query)):
+            near = dict.fromkeys(key for gap in gaps for key in gap.instead)
+            return [self._capability_keys[key] for key in near][:limit]
+        known = fact_routes(query, self._ready) if facts else []
         if not _key(query):
             return list(self._capability_keys.values())[:limit]
 
@@ -267,10 +311,13 @@ class ProviderRegistry:
         if alternative_name(query):
             return []
         words = set(normalize(query).split())
-        ranked = (self._capability_index if operations else self._providers_index).rank(query)
-        # Shared legislative terms cannot establish Washington as the jurisdiction.
-        if words.isdisjoint({"wa", "washington", "wsl"}):
-            ranked = [(k, s) for k, s in ranked if k.partition(":")[0] != "wa-bills"]
+        # Shared legislative terms cannot establish Washington as the jurisdiction, and a blog or
+        # a news story is about space only if the question says so.
+        without = frozenset(
+            provider for provider, needed in _NEEDED_WORDS.items() if words.isdisjoint(needed)
+        )
+        index = self._capability_index if operations else self._providers_index
+        ranked = index.rank(query, without=without)
         if not {"open", "data"} <= words and not words.intersection(
             {
                 "catalog",

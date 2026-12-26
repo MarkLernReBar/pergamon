@@ -23,12 +23,17 @@ The labels, the questions and the search map were written by the same author, so
 is likely higher than an outside set would give. `reworded.json` asks for the same facts in other
 words. It was written before the map, by the same author, and is not an independent test.
 
-## Results on December 25, 2026
+`unseen.json` holds 60 more phrasings, written after the map was tuned and scored once before
+anything was changed. A row with `not_covered` passes only if the search says that no source holds
+the fact. The first score was 54 of 60. The misses were then fixed, so the set now guards against
+losses and no longer measures new wording. A further 30 phrasings, scored once after that, found 24.
+
+## Results on December 26, 2026
 
 | Measure | Result |
 | --- | --- |
-| Coverage | 126 full, 49 partial, 25 gaps |
-| Finding | 166 of 175. On the first set of 161, before the fact map it was 84, with the same sources |
+| Coverage | 127 full, 50 partial, 23 gaps |
+| Finding | 169 of 177. On the first set of 161, before the fact map it was 84, with the same sources |
 | Finding, reworded | 179 of 179. The first 48 found 27 before the map |
 | Live, December 23 | 115 to 119 of 145 example calls, over several runs. The set now has more calls and has not been run in full since |
 

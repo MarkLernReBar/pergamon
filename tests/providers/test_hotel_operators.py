@@ -343,3 +343,30 @@ async def test_a_country_without_hotels_says_so(adapter) -> None:
     data = (await call_adapter(adapter, "operators.search", {"country": "ZZ"})).data
     assert data["operators"] == []
     assert "ZZ" in " ".join(data["notes"])
+
+
+async def test_a_maximum_says_that_it_works_on_a_floor(adapter, publisher) -> None:
+    more = [*MARRIOTT, hotel(11, "z@maplehotelgroup.com")]
+    for run in RUNS:
+        publisher.files[run, "marriott_hotels"] = file(more)
+    result = await call_adapter(adapter, "operators.search", {"min_hotels": 2, "max_hotels": 4})
+    domains = {row["operator_domain"] for row in result.data["operators"]}
+    # Two domains of one company name have five hotels together.
+    assert "maplehotels.com" not in domains and "oakmgmt.com" in domains
+    assert all(row["count_is"] == "a floor" for row in result.data["operators"])
+    notes = " ".join(result.data["notes"])
+    assert "works on a floor" in notes and "maplehotels.com" in notes
+    assert "topics hotels_managed" in notes
+
+
+async def test_a_state_is_where_the_hotels_stand(adapter) -> None:
+    result = await call_adapter(adapter, "operators.search", {"state": "OH", "min_hotels": 1})
+    assert any("not say where the company has its office" in n for n in result.data["notes"])
+
+
+async def test_a_hotel_asked_as_an_operator_is_sent_to_the_hotel_search(adapter) -> None:
+    result = await call_adapter(adapter, "operators.hotels", {"operator": "Courtyard Springfield"})
+    assert not result.data["operators"]
+    assert "hotels.search" in result.data["notes"][0]
+    result = await call_adapter(adapter, "operators.hotels", {"operator": "Globex Lodging"})
+    assert "reads as a hotel" not in " ".join(result.data["notes"])

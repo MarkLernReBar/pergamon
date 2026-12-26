@@ -9,7 +9,7 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
-from pergamon.errors import UpstreamError
+from pergamon.errors import NetworkRefused, UpstreamError
 from pergamon.http import HttpGateway
 from pergamon.providers import sales_sources
 from pergamon.providers.b2b_intelligence import (
@@ -576,3 +576,34 @@ async def test_finder_tells_a_changed_catalog_from_one_with_no_match(settings) -
     (found,) = partial.data["datasets"]
     assert found["columns"] == [{"id": "ward", "type": None}]
     assert "1 tables could not be read" in partial.data["note"]
+
+
+async def test_finder_asks_the_named_portal_when_the_shared_catalog_is_shut(settings) -> None:
+    asked = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        asked.append(request.url.host)
+        if request.url.host == "api.us.socrata.com":
+            raise httpx.ProxyError("403 Forbidden", request=request)
+        columns = ["contact_1_name"]
+        resource = {"id": "ydr8-5enu", "name": "Permits", "columns_field_name": columns}
+        table = {"metadata": {"domain": request.url.host}, "resource": resource}
+        return httpx.Response(200, json={"results": [table], "resultSetSize": 1})
+
+    async def find(**options):
+        search = FindDatasets(**options)
+        return await _run(settings, OpenDataFinder, handler, "datasets.find", search)
+
+    result = await find(query="building permits Chicago")
+    (found,) = result.data["datasets"]
+    assert found["provider"] == "portal-data-cityofchicago-org"
+    assert asked == ["api.us.socrata.com", "data.cityofchicago.org"]
+    assert "Other places were not searched" in result.data["note"]
+
+    # A column no table has is told apart from a table that does not exist.
+    lacking = await find(query="building permits Chicago", column="contractor")
+    assert lacking.data["datasets"] == [] and lacking.data["without_column"] == 1
+    assert "have no column named contractor" in lacking.data["note"]
+
+    with pytest.raises(NetworkRefused, match="Name a city, county or state"):
+        await find(query="building permits")

@@ -236,6 +236,8 @@ def build_mcp_server(
         description=(
             "Find tools by a plain question, task, publisher domain or URL. Ask for the fact "
             "itself, such as 'how many trucks does a company have'. The best source is first. "
+            "A kind=not_covered result means that no source holds the fact. Tell the user, and use "
+            "the tools after it only for what help says. "
             "A kind=workflow result includes "
             "a plan and guide. Use capabilities_only for operations. Returns input schemas, "
             "local setup requirements and dated sample outcomes when available."
@@ -258,6 +260,7 @@ def build_mcp_server(
         bounded = max(1, min(limit, 100))
         return DiscoveryResponse(
             providers=registry.search(query, limit=bounded),
+            not_covered=registry.not_covered(query),
             capabilities=registry.search_capabilities(query, limit=bounded),
             catalog=catalog.search(query=query or None, limit=bounded).entries,
         ).model_dump(mode="json")

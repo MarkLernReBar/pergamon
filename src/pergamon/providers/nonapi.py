@@ -8,10 +8,12 @@ primitives with the raw evidence attached.
 
 from __future__ import annotations
 
+import json
 import re
 from datetime import UTC, datetime
 from html import unescape
-from typing import Literal, cast
+from importlib.resources import files
+from typing import Any, Literal, cast
 from urllib.parse import urljoin
 
 from pydantic import BaseModel, Field, JsonValue, model_validator
@@ -59,11 +61,71 @@ def _skipped(count: int, what: str) -> dict[str, JsonValue]:
 # ------------------------------------------------------------------ TDLR licenses
 
 
+# The license types on TDLR's own search form, by name.
+_TEXAS: dict[str, Any] = json.loads(
+    files("pergamon.data").joinpath("texas_license_types.json").read_text("utf-8")
+)
+_TEXAS_TYPES: dict[str, str] = _TEXAS["license_types"]
+_TEXAS_TABLE = (
+    "portal-data-texas-gov:records.query with dataset_id 7358-krk7 reads the "
+    "state's own table of these licenses"
+)
+_TEXAS_OTHERS = (
+    "TDLR does not license every trade. Asbestos and lead firms are with the Texas Department of "
+    "State Health Services, plumbers with the State Board of Plumbing Examiners and pest control "
+    "with the Department of Agriculture. Texas has no state license for general contractors or "
+    "roofers."
+)
+
+
+def _texas_moved(code: str) -> None:
+    """TDLR moved some types to other systems. This form still offers them and finds none."""
+    page = cast(dict[str, str], _TEXAS["elsewhere"]).get(code)
+    if page is None:
+        return
+    name = next((each for each, known in _TEXAS_TYPES.items() if known == code), code)
+    raise InvalidOptions(
+        f"TDLR keeps {name} in another system, at {page}, and this list has none of them."
+        + (f" {_TEXAS_TABLE}." if code in _TEXAS["in_open_table"] else "")
+    )
+
+
+def _texas_type(trade: str) -> tuple[str, str]:
+    """The one license type that the words name, or an error with the choices."""
+    words = [word.rstrip("s") for word in re.findall(r"[a-z]+", trade.casefold())]
+    aliases = {"hvac": ["air", "conditioning", "contractor"], "towing": ["tow", "truck"]}
+    words = [part for word in words for part in aliases.get(word, [word])]
+    found = {
+        name: code
+        for name, code in _TEXAS_TYPES.items()
+        if words and all(re.search(rf"\b{word}", name.casefold()) for word in words)
+    }
+    exact = {n: c for n, c in found.items() if n.casefold() == trade.casefold()}
+    found = exact or found
+    if len(set(found.values())) != 1:
+        raise InvalidOptions(
+            f"{len(found)} TDLR license types fit {trade}. Choose one"
+            if found
+            else f"No TDLR license type fits {trade}. {_TEXAS_OTHERS}",
+            details={"license_types": list(found or _TEXAS_TYPES)},
+        )
+    return next(iter(found.items()))
+
+
 class TDLRLicenseOptions(BaseModel, extra="forbid"):
+    trade: str | None = Field(
+        default=None,
+        min_length=3,
+        max_length=60,
+        description=(
+            "Trade in words, such as electricians, air conditioning contractors, elevator "
+            "contractors, tow truck operators, barber shops or cosmetology salons."
+        ),
+    )
     license_type: str | None = Field(
         default=None,
         pattern=r"^[A-Z0-9_-]{1,40}$",
-        description="TDLR license type code, e.g. AIRREF.",
+        description="TDLR license type code, e.g. AIRREF. Use trade when you do not know it.",
     )
     name: str | None = Field(default=None, min_length=2, max_length=60)
     license_number: str | None = Field(default=None, pattern=r"^[A-Za-z0-9-]{1,20}$")
@@ -74,8 +136,11 @@ class TDLRLicenseOptions(BaseModel, extra="forbid"):
 
     @model_validator(mode="after")
     def require_filter(self) -> TDLRLicenseOptions:
+        if self.trade and self.license_type:
+            raise ValueError("Give trade or license_type, not both")
         if not any(
             (
+                self.trade,
                 self.license_type,
                 self.name,
                 self.license_number,
@@ -85,7 +150,7 @@ class TDLRLicenseOptions(BaseModel, extra="forbid"):
             )
         ):
             raise ValueError(
-                "Provide at least one filter: license_type, name, license_number, "
+                "Provide at least one filter: trade, license_type, name, license_number, "
                 "city, county or zip_code"
             )
         return self
@@ -115,7 +180,11 @@ class TexasTDLRAdapter(SourceAdapter):
             capabilities=(
                 CapabilityDescriptor(
                     id="licenses.search",
-                    summary="Search active TDLR licenses returned by the public HTML search form.",
+                    summary=(
+                        "Which electricians, air conditioning or elevator contractors, tow truck "
+                        "operators and salons in this Texas city have an active license, and "
+                        "what is their phone?"
+                    ),
                     input_model=TDLRLicenseOptions,
                 ),
             ),
@@ -148,7 +217,9 @@ class TexasTDLRAdapter(SourceAdapter):
                 }
             )
         text = _visible_text(html)
-        total_match = re.search(r"([\d,]+)\s+Records?\s+Found", text, re.I)
+        total_match = re.search(r"([\d,]+)\s+Records?\s+Found", text, re.I) or re.search(
+            r"([\d,]+)\s+Records?\s+Retrieved", text, re.I
+        )
         total = int(total_match.group(1).replace(",", "")) if total_match else None
         # The count sits above each license type, so a page with no match may not have one.
         states_none = total == 0 or "License Data Search Results" in text
@@ -162,8 +233,11 @@ class TexasTDLRAdapter(SourceAdapter):
         if capability_id != "licenses.search":
             raise UpstreamError(f"Unsupported capability: {capability_id}")
         opts = cast(TDLRLicenseOptions, options)
+        kind = _texas_type(opts.trade) if opts.trade else None
+        code = kind[1] if kind else opts.license_type or ""
+        _texas_moved(code)
         form = {
-            "tdlr_status": opts.license_type or "",
+            "tdlr_status": code,
             "pht_lic": opts.license_number or "",
             "pht_expdt": "",
             "pht_oth_name": opts.name or "",
@@ -208,7 +282,17 @@ class TexasTDLRAdapter(SourceAdapter):
                 "licenses": cast(JsonValue, limited),
                 "count": len(limited),
                 "total": total,
+                **({"license_type": kind[0]} if kind else {}),
                 **_skipped(skipped, "licenses"),
+                **({} if limited else {"no_match": _TEXAS_OTHERS}),
+                **(
+                    {
+                        "note": f"TDLR shows the first {len(rows)} licenses. Add a city, county, "
+                        f"ZIP or name, or read them all: {_TEXAS_TABLE}."
+                    }
+                    if total and total > len(rows)
+                    else {}
+                ),
             },
             source_urls=[result.url],
             page=Page(next_cursor=None, total=total),
@@ -833,8 +917,7 @@ class NoaaStormEventsAdapter(SourceAdapter):
             homepage="https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/",
             license="U.S. Government public data; event reports are preliminary and revisable",
             attribution=(
-                "NOAA National Centers for Environmental Information (NCEI), "
-                "Storm Events Database"
+                "NOAA National Centers for Environmental Information (NCEI), Storm Events Database"
             ),
             capabilities=(
                 CapabilityDescriptor(

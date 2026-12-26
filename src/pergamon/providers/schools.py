@@ -64,6 +64,10 @@ TUITION = "college-university/ipeds/academic-year-tuition/{year}/"
 RATIO = "college-university/ipeds/student-faculty-ratio/{year}/"
 FALL = "college-university/ipeds/fall-enrollment/{year}/{level_of_study}/race/sex/"
 COLLEGE_FINANCE = "college-university/ipeds/finance/{year}/"
+PROGRAMS = "college-university/ipeds/completions-cip-6/{year}/"
+# The last year with English learners. The column is blank in every newer file so far.
+_LEARNERS_YEAR = 2021
+_LEARNERS = "english_language_learners"
 
 _CCD = "US Department of Education Common Core of Data"
 _CRDC = "US Department of Education Civil Rights Data Collection"
@@ -75,6 +79,23 @@ _FIELDS: dict[str, Any] = json.loads(
     files("pergamon.data").joinpath("schools_fields.json").read_text("utf-8")
 )
 _LABELS: dict[str, dict[str, JsonValue]] = _FIELDS["labels"]
+# Titles of the 2020 Classification of Instructional Programs, by code.
+_PROGRAM_TITLES: dict[str, str] = json.loads(
+    files("pergamon.data").joinpath("schools_programs.json").read_text("utf-8")
+)["titles"]
+_MOST_PROGRAMS = 100
+# Everyday words for a program, and words of its title.
+_PROGRAM_WORDS = {
+    "hvac": "heating air conditioning",
+    "cdl": "truck driver",
+    "emt": "emergency medical technician",
+    "cna": "nursing assistant",
+    "lpn": "practical nurse",
+    "rn": "registered nurse",
+    "flying": "pilot",
+    "beauty": "cosmetology",
+    "cooking": "culinary",
+}
 
 _FIPS = {
     code: int(number)
@@ -186,6 +207,7 @@ _MONEY = {
 }
 DistrictOrder = Literal[
     "students",
+    "english_learners",
     "child_poverty",
     "spending_per_student",
     "total_spending",
@@ -565,6 +587,10 @@ class DistrictSearch(_Place):
         "figure and are left out.",
         100,
     )
+    min_english_learners: int | None = _bound(
+        "At least this many students who learn English. Their newest year is older than that of "
+        "the other figures, and each row names it."
+    )
     sort_by: DistrictOrder = Field(
         default="students",
         description=(
@@ -580,7 +606,11 @@ class DistrictSearch(_Place):
 
     @property
     def by_money(self) -> bool:
-        return self.sort_by not in ("students", "child_poverty")
+        return self.sort_by in _MONEY or self.sort_by == "spending_per_student"
+
+    @property
+    def by_learners(self) -> bool:
+        return self.min_english_learners is not None or self.sort_by == "english_learners"
 
     @model_validator(mode="after")
     def check(self) -> DistrictSearch:
@@ -655,6 +685,15 @@ class CollegeSearch(_Place):
     name: str | None = _name_field("Words in the college name, or a short name such as UCLA.")
     college_id: str | None = Field(
         default=None, pattern=r"^\d{6}$", description="The 6-digit IPEDS unit ID."
+    )
+    program: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=100,
+        description=(
+            "What the college teaches, such as pilot, welding or registered nursing, or a 6-digit "
+            "CIP code such as 490102. Colleges with the most graduates in it come first."
+        ),
     )
     control: Literal["public", "nonprofit", "for_profit"] | None = Field(
         default=None, description="Who runs the college."
@@ -751,7 +790,8 @@ class SchoolsAdapter(SourceAdapter):
                     id="districts.search",
                     summary=(
                         "Which school districts in this state, county or city have the most "
-                        "students or poor children, or spend the most on buses, food, technology "
+                        "students, English learners or poor children, or spend the most on buses, "
+                        "food, technology "
                         "or construction, and what is their phone and address?"
                     ),
                     input_model=DistrictSearch,
@@ -778,8 +818,8 @@ class SchoolsAdapter(SourceAdapter):
                     id="colleges.search",
                     summary=(
                         "Which colleges, universities and trade schools are in this state or "
-                        "city, who is the president, and what are their phone, website, "
-                        "enrollment, tuition and budget?"
+                        "city or teach this program, who is the president, and what are their "
+                        "phone, website, enrollment, tuition and budget?"
                     ),
                     input_model=CollegeSearch,
                 ),
@@ -949,13 +989,19 @@ class SchoolsAdapter(SourceAdapter):
             options.min_child_poverty_percent is not None or options.sort_by == "child_poverty"
         )
         poverty_read = self._newest(call, POVERTY, scope)
-        table, poverty, money = await asyncio.gather(
+        table, poverty, money, learners = await asyncio.gather(
             self._main(self._newest(call, DISTRICTS, scope)),
             self._main(poverty_read)
             if need_poverty
             else self._extra(call, "child poverty", poverty_read),
             self._main(self._newest(call, FINANCE, scope)) if options.by_money else _nothing(),
+            self._main(self._newest(call, DISTRICTS, scope, _LEARNERS_YEAR))
+            if options.by_learners
+            else _nothing(),
         )
+        if learners and any(_number(row.get(_LEARNERS)) is not None for row in table.rows):
+            learners = table
+        taught = _by(learners.rows if learners else [], "leaid")
         poor = {_text(row, "leaid").zfill(7): row for row in (poverty.rows if poverty else [])}
         costs = _by(money.rows if money else [], "leaid")
         rows, ranks = await asyncio.to_thread(
@@ -966,6 +1012,9 @@ class SchoolsAdapter(SourceAdapter):
 
         def poverty_of(row: Row) -> float | None:
             return _poverty_percent(poor.get(_text(row, "leaid")))
+
+        def learners_of(row: Row) -> float | None:
+            return _number(taught.get(_text(row, "leaid"), {}).get(_LEARNERS))
 
         def fits(row: Row) -> bool:
             return (
@@ -982,6 +1031,8 @@ class SchoolsAdapter(SourceAdapter):
                 return _number(row.get("enrollment"))
             if options.sort_by == "child_poverty":
                 return poverty_of(row)
+            if options.sort_by == "english_learners":
+                return learners_of(row)
             cost = costs.get(_text(row, "leaid"), {})
             if options.sort_by == "spending_per_student":
                 return _per_student(cost)
@@ -998,6 +1049,10 @@ class SchoolsAdapter(SourceAdapter):
         if options.min_child_poverty_percent is not None:
             blank = sum(poverty_of(row) is None for row in rows)
             call.notes.append(f"{blank:,} districts without a poverty estimate were left out. ")
+        if options.min_english_learners is not None:
+            blank = sum(learners_of(row) is None for row in kept)
+            call.notes.append(f"{blank:,} districts without a count of them were left out. ")
+            kept = [r for r in kept if _between(learners_of(r), options.min_english_learners, None)]
         kept = _sorted(kept, order, ranks, "lea_name")
         found = []
         for row in kept[options.offset : options.offset + options.limit]:
@@ -1005,6 +1060,8 @@ class SchoolsAdapter(SourceAdapter):
             facts = _district(row, table.year)
             if poverty and key in poor:
                 facts["child_poverty"] = _poverty(poor[key], poverty.year)
+            if learners:
+                facts |= _learners(taught.get(key, {}), learners.year)
             if money and (paid := _ranked_money(costs.get(key, {}), money.year)):
                 facts["finance"] = paid
             found.append(facts)
@@ -1028,17 +1085,23 @@ class SchoolsAdapter(SourceAdapter):
                     f"{options.sort_by} and come last. Some states do not report every category. "
                 )
             elif blank:
-                notes.append(f"{blank:,} of {len(kept):,} have no poverty estimate and come last. ")
+                what = "count" if options.sort_by == "english_learners" else "poverty estimate"
+                notes.append(f"{blank:,} of {len(kept):,} have no {what} and come last. ")
         if money and kept:
             notes.append(
                 f"Money is from {_school_year(money.year)}, the newest year here. A category under "
                 "zero_or_not_reported can be a true zero or one that the state does not report. "
             )
+        if learners and kept:
+            notes.append(
+                f"English learners are from {_school_year(learners.year)}, the newest year with a "
+                "count. "
+            )
         if any(_is_new_york_city(facts) for facts in found):
             notes.append(_NYC_NOTE)
         notes += [
             f"Students and staff are from {_school_year(table.year)}. ",
-            "Call districts.get for spending, debt and trends. ",
+            "Call districts.get for English learners, spending, debt and trends. ",
             _PUBLIC_NOTE,
         ]
         files = [_CCD, *([_SAIPE] if poverty else [])]
@@ -1098,6 +1161,10 @@ class SchoolsAdapter(SourceAdapter):
                 f"This district was last listed in {_school_year(year)}. It closed, merged or got "
                 "a new ID. "
             )
+        for when, one in known:
+            if _number(one.get(_LEARNERS)) is not None:
+                facts |= _learners(one, when)
+                break
         facts["trend"] = [_trend(one, when) for when, one in known]
         first, last = (_number(one.get("enrollment")) for one in (known[-1][1], known[0][1]))
         if len(known) > 1 and first and last is not None:
@@ -1298,6 +1365,23 @@ class SchoolsAdapter(SourceAdapter):
         rows, ranks = await asyncio.to_thread(
             _pick, rows, options, call.notes, ["inst_name", "inst_alias"], frozenset()
         )
+        notes = call.notes
+        graduates: dict[str, Facts] = {}
+        if options.program:
+            programs = _programs(options.program)
+            asked: dict[str, str | int] = {
+                "cipcode_6digit": ",".join(programs),
+                "race": 99,
+                "sex": 99,
+            }
+            awards = await self._main(self._newest(call, PROGRAMS, {**scope, **asked}))
+            graduates = _graduates(awards)
+            rows = [row for row in rows if _text(row, "unitid") in graduates]
+            notes.append(
+                f"program_graduates counts the degrees and certificates of "
+                f"{_school_year(awards.year)}. Many schools outside federal student aid are "
+                "missing here, such as private flight and driving schools. "
+            )
         lengths = _LENGTHS[options.length] if options.length else None
 
         def fits(row: Row) -> bool:
@@ -1314,7 +1398,6 @@ class SchoolsAdapter(SourceAdapter):
         kept = [row for row in rows if fits(row)]
         if not (options.include_closed or options.college_id):
             kept = _open(kept, "currently_active_ipeds", (0,), "colleges", options, call)
-        notes = call.notes
         if options.min_tuition is not None or options.max_tuition is not None:
             prices = await self._main(
                 self._newest(call, TUITION, {**scope, "level_of_study": 1, "tuition_type": 3})
@@ -1333,16 +1416,25 @@ class SchoolsAdapter(SourceAdapter):
                     price.get(_text(row, "unitid")), options.min_tuition, options.max_tuition
                 )
             ]
-        kept = _sorted(kept, lambda row: _code(row, "inst_size"), ranks, "inst_name")
+
+        def size(row: Row) -> float | None:
+            if options.program:
+                return _number(graduates[_text(row, "unitid")]["total"])
+            return _code(row, "inst_size")
+
+        kept = _sorted(kept, size, ranks, "inst_name")
         shown = kept[options.offset : options.offset + options.limit]
         found = [_college(row, table.year) for row in shown]
+        for facts in found if options.program else []:
+            facts["program_graduates"] = graduates[str(facts["college_id"])]
         if found:
             await self._numbers(call, found)
         else:
             notes.append("No college fits. Drop a filter or check the spelling. ")
         notes += [
             f"The directory is from {_school_year(table.year)}, and other figures carry their own "
-            "year. The largest size class comes first. ",
+            f"year. The {'most graduates' if options.program else 'largest size class'} come"
+            f"{'' if options.program else 's'} first. ",
             "The chief administrator can have changed since. ",
         ]
         return self._list("colleges", found, len(kept), options, call, call.credit(_IPEDS))
@@ -1388,6 +1480,57 @@ class SchoolsAdapter(SourceAdapter):
                     "school_year": _school_year(budget.year),
                     **_facts(budgets[key], _FIELDS["college_finance"]),
                 }
+
+
+def _programs(asked: str) -> list[str]:
+    """Codes of the programs whose title holds every word that was asked for."""
+    code = asked.replace(".", "").strip()
+    if code.isdigit():
+        if len(code) == 6 and code in _PROGRAM_TITLES:
+            return [code]
+        raise InvalidOptions(f"{asked} is no 6-digit CIP code of 2020. Use words, such as welding")
+    words = re.findall(r"[a-z]+", asked.casefold())
+    words = " ".join(_PROGRAM_WORDS.get(word, word) for word in words).split()
+    skipped = {"and", "of", "the", "in", "for", "program", "programs", "school", "schools"}
+    # Nursing, nurse and nurses share a stem.
+    stems = [re.sub(r"(?:ing|ers|er|es|s|e)$", "", w) or w for w in words if w not in skipped]
+    endings = r"(?:ing|ers?|es?|s|ed|ists?|or|ors)?\b"
+    found = [
+        code
+        for code, title in _PROGRAM_TITLES.items()
+        if stems and all(re.search(rf"\b{stem}{endings}", title.casefold()) for stem in stems)
+    ]
+    if not found or len(found) > _MOST_PROGRAMS:
+        some = [f"{code} {_PROGRAM_TITLES[code]}" for code in found[:25]]
+        raise InvalidOptions(
+            f"{len(found)} programs fit {asked}. Add a word, or give one 6-digit CIP code"
+            if found
+            else f"No program title holds {asked}. Use another word or a 6-digit CIP code",
+            details={"programs": [*some]},
+        )
+    return found
+
+
+def _graduates(table: _Table) -> dict[str, Facts]:
+    """Awards of each college, over every level and over first and second majors."""
+    held: dict[str, dict[str, float]] = {}
+    for row in table.rows:
+        code = _text(row, "cipcode_6digit").zfill(6)
+        if code not in _PROGRAM_TITLES or "awards_6digit" not in row:
+            raise UpstreamError("The source changed its file of programs")
+        one = held.setdefault(_text(row, "unitid"), {})
+        one[code] = one.get(code, 0) + (_number(row["awards_6digit"]) or 0)
+    return {
+        unit: {
+            "school_year": _school_year(table.year),
+            "total": int(sum(counts.values())),
+            "programs": [
+                {"cip_code": code, "title": _PROGRAM_TITLES[code], "graduates": int(number)}
+                for code, number in sorted(counts.items(), key=lambda item: -item[1])
+            ],
+        }
+        for unit, counts in held.items()
+    }
 
 
 async def _nothing() -> None:
@@ -1570,6 +1713,22 @@ def _district(row: Row, year: int) -> Facts:
                 "record_url": _link(DISTRICTS.format(year=year), {"leaid": _text(row, "leaid")}),
             }
         )
+    )
+
+
+def _learners(row: Row, year: int) -> Facts:
+    """Students who learn English, with their own year and their share of that year."""
+    learners, students = _number(row.get(_LEARNERS)), _number(row.get("enrollment"))
+    if learners is None:
+        return {}
+    return _filled(
+        {
+            _LEARNERS: learners,
+            "english_language_learners_year": _school_year(year),
+            "english_language_learners_percent": (
+                round(100 * learners / students, 1) if students else None
+            ),
+        }
     )
 
 

@@ -799,7 +799,7 @@ _SOURCE_FACTS = {
         "specialty_code", "business_type",
     ),
     "cms-hospitals": (
-        "beds", "bed_measure", "beds_total", "beds_hospital", "beds_adults_peds",
+        "beds", "bed_measure", "beds_total", "beds_hospital", "beds_adults_peds", "bed_note",
         "fiscal_year_begin", "fiscal_year_end", "report_year", "facility_type", "county",
     ),
     "fdic-banks": (

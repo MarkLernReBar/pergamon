@@ -1944,11 +1944,25 @@
   "kind": "lookup",
   "question": "Which electronic health record system does this practice use?",
   "fact": "software",
-  "answer": "gap",
-  "routes": [],
-  "call": null,
-  "expect": [],
-  "note": "CMS publishes certified product use by clinician. Not connected yet."
+  "answer": "partial",
+  "routes": [
+   "health-record-systems:organizations.search",
+   "health-record-systems:clinicians.lookup",
+   "health-record-systems:groups.search",
+   "cms-provider-metrics:practices.search"
+  ],
+  "call": {
+   "provider": "health-record-systems",
+   "capability": "organizations.search",
+   "options": {
+    "query": "OrthoCarolina",
+    "limit": 3
+   }
+  },
+  "expect": [
+   "organizations.0.record_system"
+  ],
+  "note": "Practices that did not report to Medicare, and that no developer lists by name, are missing."
  },
  {
   "id": "s081",
@@ -4694,10 +4708,20 @@
   "kind": "lookup",
   "question": "How many rooms does this hotel have?",
   "fact": "rooms",
-  "answer": "gap",
-  "routes": [],
-  "call": null,
-  "expect": [],
-  "note": "Texas publishes hotel receipts with room counts. Not mapped yet."
+  "answer": "partial",
+  "routes": [
+   "hotel-operators:hotels.search"
+  ],
+  "call": {
+   "provider": "hotel-operators",
+   "capability": "hotels.search",
+   "options": {
+    "name": "Courtyard Tucson Airport"
+   }
+  },
+  "expect": [
+   "hotels.0.rooms"
+  ],
+  "note": "Marriott hotels, and every hotel in Florida."
  }
 ]

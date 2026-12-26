@@ -44,6 +44,57 @@
    "size": "team size|staff size|company size|headcount|workforce",
    "group": "staff|team|workforce|crew|employees|headcount"
   },
+  "service_bays": {
+   "nouns": "service bays|repair bays|bays|lifts|work bays",
+   "adjectives": "service|repair|truck|drive-through|drive-thru|pull-through|heavy-duty|heavy|duty|indoor|heated|large|oversized|mechanical|mechanic|wash|tire|alignment|shop|work|maintenance|diesel|semi|trailer|enclosed|covered|vehicle|hydraulic",
+   "pages": "locations?|facility|facilities|shop|shop tour|services|truck repair|service center",
+   "verbs": "houses?|contains?|equipped with",
+   "one": "bay|lift",
+   "bodies": "shop|facility|garage|service center|repair shop|location"
+  },
+  "aircraft": {
+   "group": "fleet|aircraft",
+   "nouns": "aircraft|airplanes|planes|helicopters|jets|training aircraft|cessnas|pipers|diamonds|simulators",
+   "fleet": "fleet of",
+   "adjectives": "training|trainer|single-engine|multi-engine|twin-engine|single|multi|engine|technically|advanced|glass|cockpit|complex|cessna|piper|diamond|cirrus|beechcraft|flight|rental|light|jet|turbine|charter|based",
+   "pages": "fleet|aircraft|our fleet|airplanes|planes|rental|rates",
+   "one": "airplane|plane|helicopter|jet|simulator",
+   "size": "fleet size|size of fleet",
+   "bodies": "fleet|flight school|school"
+  },
+  "customers_served": {
+   "nouns": "customers|clients|accounts|pools|swimming pools|households|families|homeowners|homes|businesses|residents|subscribers|members|patients|students",
+   "needs": "serv|clean|maintain|servic|customers|clients|accounts|trust|care|enrolled|route|member|student|patient",
+   "adjectives": "residential|commercial|weekly|recurring|monthly|happy|satisfied|loyal|repeat|valued|business|industrial|municipal|swimming|pool|service|route|local|homeowner|household",
+   "pages": "services|pool service|commercial|residential|service areas?|clients|customers",
+   "verbs": "serves?|serving|services?|servicing|maintains?|maintaining|cleans?|cleaning|treats?|supports?|teach(?:es)?|trains?|cares? for|looks? after|trusted by|protects?",
+   "one": "customer|client|account|pool|household|home|business|member"
+  },
+  "courts": {
+   "nouns": "pickleball courts|tennis courts|padel courts|basketball courts|volleyball courts|courts",
+   "adjectives": "indoor|outdoor|covered|lighted|lit|climate-controlled|championship|tournament|clay|hard|har-tru|cushioned|pickleball|tennis|padel|basketball|volleyball|squash|racquetball|air-conditioned|permanent|public",
+   "pages": "courts|facility|facilities|amenities|club|about the club|pickleball|locations?",
+   "verbs": "houses?|contains?|home to",
+   "one": "court",
+   "bodies": "facility|club|venue|complex"
+  },
+  "hotels_managed": {
+   "nouns": "hotels and resorts|hotels & resorts|hotel properties|hotels|resorts|inns",
+   "adjectives": "hotel|branded|franchised|premium|premium-branded|select-service|full-service|limited-service|extended-stay|focused-service|lifestyle|boutique|luxury|upscale|independent|managed|third-party|award-winning|hospitality|resort",
+   "pages": "portfolio|hotels|our hotels|properties|management|hotel management|third-party management",
+   "verbs": "looks? after|maintains?",
+   "one": "hotel|resort",
+   "bodies": "portfolio"
+  },
+  "guest_rooms": {
+   "nouns": "guest rooms and suites|guest rooms|guestrooms|hotel rooms|guest suites|rooms and suites|rooms & suites|rooms|suites|keys",
+   "needs": "guest|hotel|suite|resort|\\binn\\b|lodg",
+   "adjectives": "guest|hotel|spacious|comfortable|modern|elegant|luxurious|luxury|beautifully|appointed|renovated|newly|historic|boutique|non-smoking|smoke-free|well-appointed|oceanfront",
+   "pages": "rooms|accommodations|rooms & suites|about the hotel|fact sheet",
+   "verbs": "houses?|contains?|features?|offers?",
+   "one": "guest room|guestroom",
+   "bodies": "hotel|resort|inn|property"
+  },
   "machines": {
    "nouns": "machining centers|turning centers|press brakes|injection molding machines|machines|mills|lathes|presses|robots|looms|extruders|grinders|spindles|laser cutters|lasers|welders|edms",
    "adjectives": "cnc|manual|vertical|horizontal|swiss|swiss-type|turning|milling|grinding|injection|molding|stamping|punch|laser|robotic|welding|wire|sinker|edm|multi-axis|cutting|sewing|knitting|turret|boring|machine|tools|tool",

@@ -36,6 +36,7 @@ YEARS = {
     schools.RATIO: "2009&ndash;2024",
     schools.FALL: "1986&ndash;2024",
     schools.COLLEGE_FINANCE: "1979, 1983&ndash;2023",
+    schools.PROGRAMS: "1983&ndash;2023",
 }
 
 
@@ -206,6 +207,28 @@ def tables() -> dict[str, list[Row]]:
             district("3900004", "Old Springfield", 800),
         ],
         schools.DISTRICTS.format(year=2022): [district("3900001", "Springfield City", 5200)],
+        schools.DISTRICTS.format(year=2021): [
+            district("3900001", "Springfield City", 5000, english_language_learners=600),
+            district("3900002", "North Clark Local", 900, english_language_learners=20),
+        ],
+        schools.PROGRAMS.format(year=2023): [
+            {
+                "unitid": unit,
+                "fips": 39,
+                "cipcode_6digit": code,
+                "award_level": level,
+                "race": 99,
+                "sex": 99,
+                "awards_6digit": awards,
+            }
+            for unit, code, level, awards in (
+                (100001, 480508, 4, 5),
+                (100001, 480508, 31, 2),
+                (100001, 150614, 4, 1),
+                (100002, 480508, 4, 30),
+                (100001, 490102, 7, 9),
+            )
+        ],
         schools.FINANCE.format(year=2020): [
             finance("3900001"),
             finance("3900002", exp_current_student_transport=950_000, exp_total=2_000_000),
@@ -312,7 +335,8 @@ class Site:
         rows = self.tables.get(path, [])
         for name, value in request.url.params.items():
             if name != "page":
-                wanted = value.split(",") if name in ("unitid", "fips") else [value]
+                listed = ("unitid", "fips", "cipcode_6digit")
+                wanted = value.split(",") if name in listed else [value]
                 rows = [row for row in rows if str(row.get(name)) in wanted]
         return self.reply(rows, int(request.url.params.get("page", 1)))
 
@@ -743,7 +767,7 @@ async def test_a_word_far_from_every_name_is_not_repaired(settings: Settings) ->
 
 
 async def test_one_district(settings: Settings) -> None:
-    result = await ask(settings, DISTRICT, district_id="3900001", trend_years=4)
+    result = await ask(settings, DISTRICT, district_id="3900001", trend_years=3)
     facts = result.data["district"]
     assert [(t["school_year"], t["students"]) for t in facts["trend"]] == [
         ("2024-25", 5000),
@@ -1310,3 +1334,64 @@ async def test_a_file_that_is_no_longer_listed_is_an_error(
     monkeypatch.delitem(YEARS, schools.DISTRICTS)
     with pytest.raises(UpstreamError, match="no longer lists"):
         await ask(settings, "districts.get", district_id="3900001")
+
+
+# Programs and English learners
+
+
+async def test_colleges_that_teach_a_program(settings: Settings) -> None:
+    result = await ask(settings, COLLEGES, program="Welding", state="OH")
+    assert names(result) == ["Clark Beauty School", "Springfield State University"]
+    held = result.data["colleges"][1]["program_graduates"]
+    assert (held["school_year"], held["total"]) == ("2023-24", 8)
+    assert held["programs"][0] == {
+        "cip_code": "480508",
+        "title": "Welding Technology/Welder",
+        "graduates": 7,
+    }
+    assert "The most graduates come first" in result.data["note"]
+    one = await ask(settings, COLLEGES, program="49.0102", state="OH")
+    assert names(one) == ["Springfield State University"]
+
+
+@pytest.mark.parametrize("program", ["zzqqy", "49", "990000", "the school"])
+async def test_an_unknown_program_is_an_error(settings: Settings, program: str) -> None:
+    with pytest.raises(InvalidOptions):
+        await ask(settings, COLLEGES, program=program)
+
+
+def test_program_words_fit_titles() -> None:
+    assert "010606" not in schools._programs("nursing")
+    assert "513801" in schools._programs("nurses")
+    assert schools._programs("HVAC") and schools._programs("truck driving")
+    assert "490102" in schools._programs("pilots")
+
+
+async def test_a_changed_program_file_is_an_error(settings: Settings) -> None:
+    site = Site()
+    for row in site.tables[schools.PROGRAMS.format(year=2023)]:
+        del row["awards_6digit"]
+    with pytest.raises(UpstreamError, match="file of programs"):
+        await ask(settings, COLLEGES, site, program="welding")
+
+
+async def test_english_learners_carry_their_own_year(settings: Settings) -> None:
+    result = await ask(settings, DISTRICTS, state="OH", sort_by="english_learners")
+    first = result.data["districts"][0]
+    assert first["english_language_learners"] == 600
+    assert first["english_language_learners_year"] == "2021-22"
+    assert first["english_language_learners_percent"] == 12.0
+    assert "2 of 4 have no count" in result.data["note"]
+    result = await ask(settings, DISTRICTS, state="OH", min_english_learners=100)
+    assert names(result) == ["Springfield City"]
+    assert "2 districts without a count of them were left out" in result.data["note"]
+    one = await ask(settings, "districts.get", district_id="3900001")
+    assert one.data["district"]["english_language_learners"] == 600
+
+
+async def test_a_newer_count_of_english_learners_wins(settings: Settings) -> None:
+    site = Site()
+    site.tables[schools.DISTRICTS.format(year=2024)][0]["english_language_learners"] = 700
+    result = await ask(settings, DISTRICTS, site, state="OH", min_english_learners=1)
+    assert names(result) == ["Springfield City"]
+    assert result.data["districts"][0]["english_language_learners_year"] == "2024-25"

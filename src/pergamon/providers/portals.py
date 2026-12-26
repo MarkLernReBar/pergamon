@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 from collections.abc import Mapping
 from datetime import UTC, datetime
@@ -24,16 +25,23 @@ from pergamon.primitive_utils import as_list, stable_id, string_value
 from pergamon.primitives import Dataset, Distribution, Entity, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.table_query import (
+    COUNT,
     SODA3_TIMEOUT_SECONDS,
     Filter,
+    Grouping,
     ckan_exact,
+    ckan_group_sql,
     ckan_sql,
+    merge_groups,
+    number_forms,
     numeric_columns,
+    odsql_group,
     odsql_order,
     odsql_select,
     odsql_where,
     row_matches,
     soda3_body,
+    soql_group,
     soql_order,
     soql_select,
     soql_where,
@@ -68,6 +76,23 @@ class RowQuery(BaseModel, extra="forbid"):
     select: list[str] | None = Field(
         default=None, min_length=1, max_length=60, description="Column IDs to return. Default: all."
     )
+    group_by: list[str] | None = Field(
+        default=None,
+        min_length=1,
+        max_length=5,
+        description=(
+            'Count rows by the values of these columns, such as ["contractor"], largest count '
+            "first. Each record then has these columns and row_count."
+        ),
+    )
+    sum_columns: list[str] = Field(
+        default_factory=list,
+        max_length=3,
+        description="With group_by, number columns to add up. Each comes back as sum_COLUMN.",
+    )
+    min_count: int = Field(
+        default=1, ge=1, le=1_000_000, description="With group_by, the fewest rows in a group."
+    )
     order_by: str | None = Field(default=None, min_length=1, max_length=120)
     descending: bool = False
     include_total: bool = Field(
@@ -76,6 +101,35 @@ class RowQuery(BaseModel, extra="forbid"):
     )
     limit: int = Field(default=5, ge=1, le=100)
     offset: int = Field(default=0, ge=0, le=1_000_000)
+
+    @model_validator(mode="after")
+    def check_group(self) -> RowQuery:
+        if self.group_by is None:
+            if self.sum_columns or self.min_count > 1:
+                raise ValueError("sum_columns and min_count need group_by")
+        elif self.select:
+            raise ValueError("With group_by, leave out select. The grouped columns are returned")
+        else:
+            _ = self.grouping  # Checks order_by.
+        return self
+
+    @property
+    def grouping(self) -> Grouping | None:
+        if self.group_by is None:
+            return None
+        return Grouping(
+            columns=tuple(dict.fromkeys(self.group_by)),
+            sums=tuple(dict.fromkeys(self.sum_columns)),
+            min_count=self.min_count,
+            order_by=self.order_by or COUNT,
+            descending=self.descending or self.order_by is None,
+        )
+
+    @property
+    def patterns(self) -> list[str]:
+        """Columns with # in place of a number."""
+        names = [f.column for f in self.filters] + (self.group_by or []) + self.sum_columns
+        return sorted({name for name in names if "#" in name})
 
 
 class Publisher(BaseModel, frozen=True, extra="forbid"):
@@ -132,6 +186,9 @@ def _link(value: JsonValue) -> str | None:
 JsonDict = dict[str, JsonValue]
 _SCAN_PAGE = 10_000
 _SCAN_LIMIT = 50_000
+_MOST_GROUPS = 50_000
+_MOST_ODS_GROUPS = 20_000
+_MOST_NUMBERS = 20
 
 
 def _short(value: JsonValue) -> str | None:
@@ -157,6 +214,28 @@ def _total(payload: JsonValue) -> int | None:
     rows = require_list(payload)
     value = as_object(rows[0]).get("total") if rows else None
     return int(value) if isinstance(value, str) and value.isdigit() else optional_int(value)
+
+
+def _whole(value: JsonValue) -> int:
+    number = _plain_number(value)
+    if number is None or number < 0:
+        raise UpstreamError("The portal sent a group with a count that is no number")
+    return int(number)
+
+
+def _plain_number(value: JsonValue) -> int | float | None:
+    try:
+        number = float(value) if isinstance(value, (int, float, str)) else None
+    except ValueError:
+        return None
+    if number is None or not math.isfinite(number):
+        return None
+    return int(number) if number == int(number) else number
+
+
+def _group_label(row: JsonDict, by: Grouping) -> str:
+    values = ", ".join(str(row[name]) for name in by.columns if row.get(name) not in (None, ""))
+    return f"{values or 'blank'}: {row[COUNT]} rows"
 
 
 def _reason(response: HttpResult) -> str | None:
@@ -217,7 +296,10 @@ class PortalAdapter(SourceAdapter):
                     ),
                     CapabilityDescriptor(
                         id="records.query",
-                        summary="Filter, sort and count public rows by dataset ID.",
+                        summary=(
+                            "Filter, sort and count public rows by dataset ID, or count them by "
+                            "the values of a column, such as permits by contractor."
+                        ),
                         input_model=RowQuery,
                     ),
                 )
@@ -443,8 +525,210 @@ class PortalAdapter(SourceAdapter):
             upstream_status=response.status_code,
         )
 
+    async def _ckan_table(self, opts: RowQuery) -> str:
+        """The table to read in a CKAN dataset."""
+        _, _, tables = await self._tables(opts.dataset_id)
+        keys = [str(t["id"]) for t in tables]
+        if not keys:
+            raise UpstreamError("Dataset has no datastore resource")
+        if opts.resource_id and opts.resource_id not in keys:
+            raise InvalidOptions(
+                "That resource has no queryable rows in this dataset",
+                details={"resource_ids": list(keys)},
+            )
+        return opts.resource_id or keys[0]
+
+    async def _numbers(self, opts: RowQuery) -> list[str]:
+        """The numbers that # stands for in this table."""
+        response = await self._read(f"{self.publisher.base}/api/views/{opts.dataset_id}.json")
+        view = as_object(response.json(), context="The dataset page")
+        columns = [
+            name
+            for raw in require_list(view.get("columns"), context="the dataset's columns")
+            if (name := string_value(as_object(raw).get("fieldName")))
+        ]
+        held = [number_forms(pattern, columns) for pattern in opts.patterns]
+        numbers = sorted(set.intersection(*held), key=int)
+        if not numbers:
+            raise InvalidOptions(
+                f"No number fits # in every one of {', '.join(opts.patterns)}",
+                details={"columns": list(sorted(columns)[:200])},
+            )
+        return numbers[:_MOST_NUMBERS]
+
+    async def _soql_where(self, opts: RowQuery) -> str:
+        """The conditions. Those with # must fit together for at least one number."""
+        plain = [f for f in opts.filters if "#" not in f.column]
+        numbered = [f for f in opts.filters if "#" in f.column]
+        if not numbered:
+            return soql_where(plain)
+        choices = [
+            soql_where(
+                f.model_copy(update={"column": f.column.replace("#", number)}) for f in numbered
+            )
+            for number in await self._numbers(opts)
+        ]
+        either = " OR ".join(f"({one})" for one in choices)
+        return " AND ".join(filter(None, (soql_where(plain), f"({either})")))
+
+    async def _groups(self, opts: RowQuery, by: Grouping) -> AdapterResult:
+        """Count rows by value at the publisher, or here when it cannot."""
+        pub = self.publisher
+        key = opts.dataset_id
+        urls: list[str] = []
+        data: JsonDict = {"dataset_id": key, "group_by": list(by.columns)}
+        notes = ["Each record is a group of rows. row_count is the number of rows in it."]
+        # One group more than asked shows whether another page exists.
+        window: list[JsonDict]
+        ready = False
+        if pub.platform == "socrata":
+            url = f"{pub.base}/resource/{key}.json"
+            if opts.patterns:
+                found: list[JsonDict] = []
+                numbers = await self._numbers(opts)
+                for number in numbers:
+                    names = {p: p.replace("#", number) for p in opts.patterns}
+                    one = by.model_copy(
+                        update={
+                            "columns": tuple(names.get(c, c) for c in by.columns),
+                            "sums": tuple(names.get(c, c) for c in by.sums),
+                            "min_count": 1,
+                            "order_by": COUNT,
+                            "descending": True,
+                        }
+                    )
+                    params = soql_group(one) | {"$limit": _MOST_GROUPS}
+                    filters = [
+                        f.model_copy(update={"column": names.get(f.column, f.column)})
+                        for f in opts.filters
+                    ]
+                    if filters:
+                        params["$where"] = soql_where(filters)
+                    if opts.search:
+                        params["$q"] = opts.search
+                    response = await self._read(url, params)
+                    urls.append(response.url)
+                    rows = require_list(response.json())
+                    if len(rows) >= _MOST_GROUPS:
+                        raise InvalidOptions(
+                            f"This makes more than {_MOST_GROUPS:,} groups. Add a filter"
+                        )
+                    for raw in rows:
+                        row = as_object(raw)
+                        renamed: JsonDict = {COUNT: row.get(COUNT)}
+                        for name, column in zip(by.columns, one.columns, strict=True):
+                            renamed[name] = row.get(column)
+                        for name, column in zip(by.sums, one.sums, strict=True):
+                            renamed[f"sum_{name}"] = row.get(f"sum_{column}")
+                        # An unused column is blank in most rows and says nothing.
+                        if any(renamed[n] is not None for n in by.columns if "#" in n):
+                            found.append(renamed)
+                window = merge_groups(found, by)
+                notes.append(
+                    f"# stands for the numbers {numbers[0]} to {numbers[-1]}. A row that names one "
+                    "value in two of these columns counts twice."
+                )
+            else:
+                params = soql_group(by) | {"$limit": opts.limit + 1, "$offset": opts.offset}
+                if opts.filters:
+                    params["$where"] = soql_where(opts.filters)
+                if opts.search:
+                    params["$q"] = opts.search
+                response = await self._read(url, params)
+                urls.append(response.url)
+                window = [as_object(row) for row in require_list(response.json())]
+                ready = True
+        elif pub.platform == "opendatasoft":
+            url = f"{pub.base}/api/explore/v2.1/catalog/datasets/{key}/records"
+            asked: dict[str, str | int] = {**odsql_group(by), "limit": _MOST_ODS_GROUPS}
+            if where := odsql_where(opts.filters, opts.search):
+                asked["where"] = where
+            response = await self._read(url, asked)
+            urls.append(response.url)
+            rows = require_list(as_object(response.json()).get("results"))
+            if len(rows) >= _MOST_ODS_GROUPS:
+                notes.append(f"Only the first {_MOST_ODS_GROUPS:,} groups were read.")
+            window = [as_object(row) for row in rows]
+            window = [row for row in window if (optional_int(row.get(COUNT)) or 0) >= by.min_count]
+            window = window[opts.offset :]
+            ready = True
+        elif pub.platform == "ckan":
+            if opts.search:
+                raise InvalidOptions("On CKAN portals, group_by takes filters and no search")
+            resource_id = await self._ckan_table(opts)
+            data["resource_id"] = resource_id
+            sql = ckan_group_sql(
+                resource_id, opts.filters, by, limit=opts.limit + 1, offset=opts.offset
+            )
+            try:
+                response, result = await self._ckan("datastore_search_sql", {"sql": sql})
+                window = [as_object(row) for row in require_list(result.get("records"))]
+                ready = True
+            except UpstreamError as exc:
+                if isinstance(exc, UpstreamRateLimited):
+                    raise
+                # Many CKAN portals turn SQL off.
+                every = opts.model_copy(
+                    update={
+                        "limit": _SCAN_LIMIT,
+                        "offset": 0,
+                        "order_by": None,
+                        "select": [*by.columns, *by.sums],
+                        "group_by": None,
+                    }
+                )
+                response, result, scan = await self._scan(resource_id, every)
+                data["scan"] = scan
+                read = [as_object(row) for row in require_list(result.get("records"))]
+                window = merge_groups(read, by)
+            urls.append(response.url)
+        else:
+            raise UpstreamError("No record reader for this publisher")
+        if any(COUNT not in row for row in window):
+            raise UpstreamError(
+                f"{pub.id} sent groups without a count, so this is not evidence that no row fits"
+            )
+        if not ready:
+            data["groups"] = len(window)
+            window = sort_rows(window, by.order_by, by.descending)[opts.offset :]
+        more = len(window) > opts.limit
+        records: list[JsonValue] = []
+        for row in window[: opts.limit]:
+            # Socrata leaves a blank cell out and sends numbers as text.
+            whole: JsonDict = {name: row.get(name) for name in by.columns}
+            whole[COUNT] = _whole(row.get(COUNT))
+            for name in by.totals:
+                whole[name] = _plain_number(row.get(name))
+            records.append(whole)
+        data |= {"records": records, "count": len(records), "note": " ".join(notes)}
+        end = opts.offset + len(records)
+        return AdapterResult(
+            data=data,
+            primitives=[
+                Entity(
+                    id=stable_id(pub.id, [key, list(by.columns), row]),
+                    provider=pub.id,
+                    name=(label := _group_label(as_object(row), by))[:180],
+                    title=label[:180],
+                    entity_type="dataset_group",
+                    url=urls[0],
+                    identifiers={"dataset_id": key},
+                    attributes={"columns": row},
+                )
+                for row in records
+            ],
+            source_urls=urls,
+            page=Page(total=None, next_cursor=str(end) if more else None),
+        )
+
     async def _rows(self, opts: RowQuery) -> AdapterResult:
         pub = self.publisher
+        if opts.patterns and pub.platform != "socrata":
+            raise InvalidOptions("# in a column name works on Socrata portals only")
+        if by := opts.grouping:
+            if opts.resource_id and pub.platform != "ckan":
+                raise InvalidOptions("resource_id applies to CKAN portals only")
+            return await self._groups(opts, by)
         key = opts.dataset_id
         total: int | None = None
         resource_id: str | None = None
@@ -457,7 +741,7 @@ class PortalAdapter(SourceAdapter):
             url = f"{pub.base}/resource/{key}.json"
             matching: dict[str, str | int] = {}
             if opts.filters:
-                matching["$where"] = soql_where(opts.filters)
+                matching["$where"] = await self._soql_where(opts)
             if opts.search:
                 matching["$q"] = opts.search
             params = {"$limit": opts.limit, "$offset": opts.offset, **matching}
@@ -489,16 +773,7 @@ class PortalAdapter(SourceAdapter):
             total = optional_int(envelope.get("total_count"))
             payload = envelope.get("results")
         elif pub.platform == "ckan":
-            _, _, tables = await self._tables(key)
-            keys = [str(t["id"]) for t in tables]
-            if not keys:
-                raise UpstreamError("Dataset has no datastore resource")
-            if opts.resource_id and opts.resource_id not in keys:
-                raise InvalidOptions(
-                    "That resource has no queryable rows in this dataset",
-                    details={"resource_ids": list(keys)},
-                )
-            resource_id = opts.resource_id or keys[0]
+            resource_id = await self._ckan_table(opts)
             exact = ckan_exact(opts.filters)
             if exact is None:
                 if opts.search:

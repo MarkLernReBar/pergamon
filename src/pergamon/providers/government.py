@@ -1,16 +1,17 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import date
-from typing import Literal, Self, cast
+import re
+from datetime import date, timedelta
+from typing import Annotated, Literal, Self, cast
 from urllib.parse import quote
 
 from pydantic import BaseModel, Field, JsonValue, field_validator, model_validator
 
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
-from pergamon.errors import ProviderNotConfigured, ResourceNotFound, UpstreamError
-from pergamon.http import HttpGateway, ensure_success
+from pergamon.errors import InvalidOptions, ProviderNotConfigured, ResourceNotFound, UpstreamError
+from pergamon.http import HttpGateway, HttpResult, ensure_success
 from pergamon.primitives import Observation
 from pergamon.providers.base import EmptyOptions, SourceAdapter
 from pergamon.providers.utils import as_list, as_object, optional_int
@@ -138,15 +139,90 @@ class OpenFDALabelsOptions(BaseModel):
 
 class OpenFDARecallsOptions(BaseModel):
     category: Literal["drug", "food", "device"]
-    search: str | None = Field(default=None, max_length=1_000)
+    company: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=200,
+        description="Words in the name of the company that recalls. All of them must fit.",
+    )
+    product: str | None = Field(
+        default=None, min_length=2, max_length=200, description="Words in the product description."
+    )
+    reason: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=200,
+        description="Words in the reason, such as salmonella.",
+    )
+    state: str | None = Field(
+        default=None, pattern=r"^[A-Za-z]{2}$", description="State of the company, such as WI."
+    )
+    city: str | None = Field(default=None, min_length=2, max_length=100)
+    recall_class: Literal["I", "II", "III"] | None = Field(
+        default=None, description="I is the most serious."
+    )
+    reported_from: date | None = Field(
+        default=None, description="Only recalls that FDA published on or after this date."
+    )
+    reported_to: date | None = None
+    search: str | None = Field(
+        default=None,
+        max_length=1_000,
+        description="A condition in openFDA's own query language, added to the other options.",
+    )
     limit: int = Field(default=10, ge=1, le=100)
     skip: int = Field(default=0, ge=0, le=25_000)
+
+    @field_validator("company", "product", "reason", "city")
+    @classmethod
+    def has_a_word(cls, value: str | None) -> str | None:
+        # Without a word the filter would vanish and every recall would come back.
+        if value is not None and not re.search(r"[^\W_]", value):
+            raise ValueError("give at least one word or number")
+        return value
+
+    @property
+    def narrowed(self) -> bool:
+        return self.condition != self.search
+
+    @property
+    def condition(self) -> str | None:
+        parts = []
+        for field, text in (
+            ("recalling_firm", self.company),
+            ("product_description", self.product),
+            ("reason_for_recall", self.reason),
+            ("city", self.city),
+        ):
+            # The words stand apart, so Tyson Foods also finds Tyson Fresh Foods.
+            words = re.findall(r"[^\W_]+", text or "")
+            parts += [f'{field}:"{word}"' for word in words]
+        if self.state:
+            parts.append(f'state:"{self.state.upper()}"')
+        if self.recall_class:
+            parts.append(f'classification.exact:"Class {self.recall_class}"')
+        if self.reported_from or self.reported_to:
+            first = self.reported_from or date(2004, 1, 1)
+            last = self.reported_to or date.today()
+            parts.append(f"report_date:[{first:%Y%m%d} TO {last:%Y%m%d}]")
+        if self.search:
+            parts.append(f"({self.search})" if parts else self.search)
+        return " AND ".join(parts) or None
 
 
 class OpenFDAEndpointOptions(BaseModel):
     search: str = Field(min_length=1, max_length=1_000)
     limit: int = Field(default=10, ge=1, le=100)
     skip: int = Field(default=0, ge=0, le=25_000)
+
+
+def _no_matches(result: HttpResult) -> bool:
+    """openFDA answers a search without a match with HTTP 404 and this body."""
+    try:
+        error = as_object(as_object(result.json()).get("error"))
+    except UpstreamError:
+        return False
+    return error.get("code") == "NOT_FOUND" and "No matches" in str(error.get("message"))
 
 
 class OpenFDAAdapter(SourceAdapter):
@@ -176,7 +252,10 @@ class OpenFDAAdapter(SourceAdapter):
                 ),
                 CapabilityDescriptor(
                     id="recalls.search",
-                    summary="Search food, drug, or device enforcement reports.",
+                    summary=(
+                        "Which food, drug or device companies in this state had a recall? Search "
+                        "FDA recalls by company, product, reason, state, class and date."
+                    ),
                     input_model=OpenFDARecallsOptions,
                 ),
                 CapabilityDescriptor(
@@ -205,12 +284,25 @@ class OpenFDAAdapter(SourceAdapter):
             )
         if capability_id == "recalls.search":
             recalls = cast(OpenFDARecallsOptions, options)
-            return await self._query(
+            result = await self._query(
                 f"https://api.fda.gov/{recalls.category}/enforcement.json",
-                search=recalls.search,
+                search=recalls.condition,
                 limit=recalls.limit,
                 skip=recalls.skip,
+                # Relevance says nothing in a filtered list, so the newest come first.
+                sort="report_date:desc" if recalls.narrowed else None,
             )
+            data = as_object(result.data)
+            note = (
+                "One recall can have many rows, one for each product. A recalling firm is matched "
+                "by name, and the rows do not say if it makes, sells or serves the product."
+            )
+            if recalls.category == "food":
+                note += (
+                    " Recalls of meat, poultry and egg products are run by USDA and are not here."
+                )
+            data["note"] = note
+            return result
         if capability_id == "drug.ndc.search":
             ndc = cast(OpenFDAEndpointOptions, options)
             return await self._query(
@@ -236,6 +328,7 @@ class OpenFDAAdapter(SourceAdapter):
         search: str | None,
         limit: int,
         skip: int,
+        sort: str | None = None,
     ) -> AdapterResult:
         params: dict[str, str | int | float | bool | None] = {
             "limit": limit,
@@ -243,9 +336,18 @@ class OpenFDAAdapter(SourceAdapter):
         }
         if search:
             params["search"] = search
+        if sort:
+            params["sort"] = sort
         if self._settings.openfda_api_key:
             params["api_key"] = self._settings.openfda_api_key
         result = await self._http.get(url, allowed_hosts=("api.fda.gov",), params=params)
+        if result.status_code == 404 and _no_matches(result):
+            return AdapterResult(
+                data={"results": [], "count": 0, "total": 0},
+                source_urls=[result.source_url("api_key")],
+                page=Page(next_cursor=None, total=0),
+                attribution="U.S. Food and Drug Administration / openFDA",
+            )
         ensure_success(result, provider=self.provider_id)
         payload = as_object(result.json(), context="openFDA response")
         results = as_list(payload.get("results"), context="openFDA results")
@@ -253,7 +355,12 @@ class OpenFDAAdapter(SourceAdapter):
         meta_results = as_object(meta.get("results"), context="openFDA result metadata")
         total = optional_int(meta_results.get("total"))
         return AdapterResult(
-            data={"results": results, "count": len(results), "total": total},
+            data={
+                "results": results,
+                "count": len(results),
+                "total": total,
+                "last_updated": meta.get("last_updated"),
+            },
             source_urls=[result.source_url("api_key")],
             page=Page(
                 next_cursor=(
@@ -399,15 +506,73 @@ class USAspendingSearchOptions(BaseModel):
     # Each entry is matched as a phrase by USAspending; separate entries are ORed
     # by token, so several names in one request are not a name-level search.
     recipient_search_text: list[str] | None = Field(default=None, min_length=1, max_length=10)
-    locations: list[RecipientLocation] | None = Field(default=None, min_length=1, max_length=5)
+    locations: list[RecipientLocation] | None = Field(
+        default=None, min_length=1, max_length=5, description="Where the recipient is."
+    )
+    performed_in: list[RecipientLocation] | None = Field(
+        default=None,
+        min_length=1,
+        max_length=5,
+        description='Where the work is done, such as [{"state": "TX"}].',
+    )
+    naics_codes: list[Annotated[str, Field(pattern=r"^\d{2}(\d{2}|\d{4})?$")]] | None = Field(
+        default=None,
+        min_length=1,
+        max_length=20,
+        description=(
+            "Industry codes of the work with 2, 4 or 6 digits, such as 561720 for janitorial "
+            "services. A contract with any of them fits."
+        ),
+    )
+    psc_codes: list[Annotated[str, Field(pattern=r"^[A-Za-z0-9]{4}$")]] | None = Field(
+        default=None,
+        min_length=1,
+        max_length=20,
+        description="Product or service codes with 4 characters, such as S201.",
+    )
+    assistance_listings: list[Annotated[str, Field(pattern=r"^\d{2}\.\w{3}$")]] | None = Field(
+        default=None,
+        min_length=1,
+        max_length=20,
+        description=(
+            "Numbers of grant programs, such as 93.224 for health centers. Set award_type_codes to "
+            '["02", "03", "04", "05"] with it.'
+        ),
+    )
     limit: int = Field(default=20, ge=1, le=100)
     page: int = Field(default=1, ge=1, le=1_000)
-    start_date: date | None = None
-    end_date: date | None = None
+    start_date: date | None = Field(
+        default=None,
+        description="Awards with any payment or change on or after this date, old ones included.",
+    )
+    end_date: date | None = Field(
+        default=None, description="Awards with any payment or change on or before this date."
+    )
+    new_awards_only: bool = Field(
+        default=False,
+        description=(
+            "Only awards first made between start_date and end_date. start_date is 90 days ago "
+            "when left out."
+        ),
+    )
+    ends_from: date | None = Field(
+        default=None,
+        description=(
+            "Only awards whose end date is on or after this date, soonest first. Use it with "
+            "ends_to for contracts that run out soon. It is today when only ends_to is set."
+        ),
+    )
+    ends_to: date | None = Field(
+        default=None, description="Only awards whose end date is on or before this date."
+    )
+    include_total: bool = Field(
+        default=False, description="Count every matching award with one more request."
+    )
     award_type_codes: list[str] = Field(
         default_factory=lambda: ["A", "B", "C", "D"],
         min_length=1,
         max_length=30,
+        description="A to D are contracts, 02 to 05 are grants and 07 to 08 are loans.",
     )
     sort: Literal["Award Amount", "Award ID", "Start Date", "End Date"] = "Award Amount"
     order: Literal["asc", "desc"] = "desc"
@@ -424,13 +589,77 @@ class USAspendingSearchOptions(BaseModel):
 
     @model_validator(mode="after")
     def _one_search_criterion(self) -> Self:
-        if not self.query and not self.recipient_search_text:
-            raise ValueError("Provide a keyword query or recipient_search_text")
+        if not (
+            self.query
+            or self.recipient_search_text
+            or self.naics_codes
+            or self.psc_codes
+            or self.assistance_listings
+            or self.locations
+            or self.performed_in
+        ):
+            raise ValueError(
+                "Provide a keyword query, recipient_search_text, naics_codes, psc_codes, "
+                "assistance_listings or a place"
+            )
+        if self.ends_to and self.ends_to < (self.ends_from or date.today()):
+            raise ValueError("ends_to is before ends_from, which is today when left out")
+        if self.start_date and self.end_date and self.start_date > self.end_date:
+            raise ValueError("start_date is after end_date")
         return self
+
+    @property
+    def by_end(self) -> bool:
+        return bool(self.ends_from or self.ends_to)
 
 
 class USAspendingAwardOptions(BaseModel):
     award_id: str = Field(min_length=3, max_length=200)
+
+
+_ACTIVE_DAYS = 5 * 365
+_MAX_END_PAGES = 30
+_AWARD_FIELDS = (
+    "Award ID",
+    "Recipient Name",
+    "Recipient UEI",
+    "Award Amount",
+    "Description",
+    "Awarding Agency",
+    "Awarding Sub Agency",
+    "Start Date",
+    "End Date",
+    "Base Obligation Date",
+    "NAICS",
+    "PSC",
+    "Assistance Listings",
+    "Primary Place of Performance",
+    "Recipient Location",
+    # Needed before an award detail can be followed by its own id.
+    "generated_internal_id",
+)
+
+
+def _award_row(raw: JsonValue) -> JsonValue:
+    """Give the places as one line, and link to the public page of the award."""
+    row = dict(as_object(raw, context="USAspending award"))
+    for name in ("Primary Place of Performance", "Recipient Location"):
+        place = row.get(name)
+        if isinstance(place, dict):
+            parts = [place.get(key) for key in ("address_line1", "address_line2", "city_name")]
+            region = " ".join(str(place[key]) for key in ("state_code", "zip5") if place.get(key))
+            country = place.get("country_name")
+            parts += [region, None if country == "UNITED STATES" else country]
+            row[name] = ", ".join(str(part) for part in parts if part) or None
+    # The name of the grant program. A program that was renamed is listed once, by its last name.
+    programs = row.pop("Assistance Listings", None)
+    if isinstance(programs, list) and programs:
+        listed = [as_object(one) for one in programs]
+        named = {str(one.get("cfda_number")): one.get("cfda_program_title") for one in listed}
+        row["Assistance Listings"] = [{"number": k, "program": v} for k, v in named.items()]
+    if award := row.get("generated_internal_id"):
+        row["award_url"] = f"https://www.usaspending.gov/award/{award}"
+    return row
 
 
 class USAspendingAdapter(SourceAdapter):
@@ -452,8 +681,9 @@ class USAspendingAdapter(SourceAdapter):
                 CapabilityDescriptor(
                     id="awards.search",
                     summary=(
-                        "Search federal awards by keyword or recipient text, with optional "
-                        "recipient location and date filters."
+                        "Which companies won new federal contracts in this industry and state, and "
+                        "which contracts run out soon? Search awards by keyword, recipient, NAICS "
+                        "code, place, award date and end date."
                     ),
                     input_model=USAspendingSearchOptions,
                 ),
@@ -474,43 +704,54 @@ class USAspendingAdapter(SourceAdapter):
             return await self._get(cast(USAspendingAwardOptions, options))
         raise UpstreamError(f"Unsupported capability: {capability_id}")
 
-    async def _search(self, options: USAspendingSearchOptions) -> AdapterResult:
-        award_type_codes: list[JsonValue] = list(options.award_type_codes)
-        filters: dict[str, JsonValue] = {
-            "award_type_codes": award_type_codes,
-        }
+    @staticmethod
+    def _filters(options: USAspendingSearchOptions) -> dict[str, JsonValue]:
+        filters: dict[str, JsonValue] = {"award_type_codes": list(options.award_type_codes)}
         if options.query:
             filters["keywords"] = [options.query]
         if options.recipient_search_text:
             filters["recipient_search_text"] = list(options.recipient_search_text)
-        if options.locations:
-            filters["recipient_locations"] = [
-                location.model_dump(mode="json", exclude_none=True)
-                for location in options.locations
-            ]
-        if options.start_date or options.end_date:
-            filters["time_period"] = [
-                {
-                    "start_date": (options.start_date or date(2000, 1, 1)).isoformat(),
-                    "end_date": (options.end_date or date.today()).isoformat(),
-                }
-            ]
+        for name, places in (
+            ("recipient_locations", options.locations),
+            ("place_of_performance_locations", options.performed_in),
+        ):
+            if places:
+                filters[name] = [
+                    place.model_dump(mode="json", exclude_none=True) for place in places
+                ]
+        if options.naics_codes:
+            filters["naics_codes"] = {"require": list(options.naics_codes)}
+        if options.psc_codes:
+            filters["psc_codes"] = [code.upper() for code in options.psc_codes]
+        if options.assistance_listings:
+            filters["program_numbers"] = list(options.assistance_listings)
+        first, last = options.start_date, options.end_date
+        today = date.today()
+        if options.new_awards_only:
+            first = first or (last or today) - timedelta(days=90)
+        elif options.by_end:
+            # Every award that runs now had a payment or a change since then, with few exceptions.
+            first = first or today - timedelta(days=_ACTIVE_DAYS)
+        if first or last:
+            period: dict[str, JsonValue] = {
+                "start_date": (first or date(2007, 10, 1)).isoformat(),
+                "end_date": (last or today).isoformat(),
+            }
+            if options.new_awards_only:
+                period["date_type"] = "new_awards_only"
+            filters["time_period"] = [period]
+        return filters
+
+    async def _page(
+        self, filters: dict[str, JsonValue], *, page: int, limit: int, sort: str, order: str
+    ) -> tuple[HttpResult, list[JsonValue], bool]:
         body: dict[str, JsonValue] = {
             "filters": filters,
-            "fields": [
-                "Award ID",
-                "Recipient Name",
-                "Award Amount",
-                "Awarding Agency",
-                "Start Date",
-                "End Date",
-                # Needed before an award detail can be followed by its own id.
-                "generated_internal_id",
-            ],
-            "page": options.page,
-            "limit": options.limit,
-            "sort": options.sort,
-            "order": options.order,
+            "fields": list(_AWARD_FIELDS),
+            "page": page,
+            "limit": limit,
+            "sort": sort,
+            "order": order,
         }
         result = await self._http.post_json(
             "https://api.usaspending.gov/api/v2/search/spending_by_award/",
@@ -519,16 +760,103 @@ class USAspendingAdapter(SourceAdapter):
         )
         ensure_success(result, provider=self.provider_id)
         payload = as_object(result.json(), context="USAspending response")
-        results = as_list(payload.get("results"), context="USAspending awards")
-        page_metadata = as_object(payload.get("page_metadata"), context="USAspending page")
-        total = optional_int(page_metadata.get("total"))
-        has_next = page_metadata.get("hasNext")
+        rows = as_list(payload.get("results"), context="USAspending awards")
+        metadata = as_object(payload.get("page_metadata"), context="USAspending page")
+        return result, rows, metadata.get("hasNext") is True
+
+    async def _count(self, filters: dict[str, JsonValue]) -> int:
+        """The publisher counts by kind of award. Kinds that were not asked are zero."""
+        result = await self._http.post_json(
+            "https://api.usaspending.gov/api/v2/search/spending_by_award_count/",
+            allowed_hosts=("api.usaspending.gov",),
+            json_body={"filters": filters},
+        )
+        ensure_success(result, provider=self.provider_id)
+        payload = as_object(result.json(), context="USAspending count")
+        counts = as_object(payload.get("results"), context="USAspending counts")
+        numbers = [optional_int(value) for value in counts.values()]
+        if not numbers or None in numbers:
+            raise UpstreamError("USAspending sent no readable count of the awards")
+        return sum(number for number in numbers if number is not None)
+
+    async def _search(self, options: USAspendingSearchOptions) -> AdapterResult:
+        filters = self._filters(options)
+        if options.by_end:
+            return await self._ending(options, filters)
+        result, results, more = await self._page(
+            filters, page=options.page, limit=options.limit, sort=options.sort, order=options.order
+        )
+        total = await self._count(filters) if options.include_total else None
+        data: dict[str, JsonValue] = {
+            "awards": [_award_row(row) for row in results],
+            "count": len(results),
+            "total": total,
+        }
+        if options.new_awards_only:
+            data["note"] = (
+                "These awards were first made in the dates asked. The Department of Defense "
+                "publishes its awards 90 days late, so its newest ones are missing."
+            )
         return AdapterResult(
-            data={"awards": results, "count": len(results), "total": total},
+            data=data,
             source_urls=[result.url],
+            page=Page(next_cursor=str(options.page + 1) if more else None, total=total),
+            attribution="USAspending.gov / U.S. Department of the Treasury",
+        )
+
+    async def _ending(
+        self, options: USAspendingSearchOptions, filters: dict[str, JsonValue]
+    ) -> AdapterResult:
+        """The publisher cannot filter by end date, so read from the last end date backwards."""
+        first = (options.ends_from or date.today()).isoformat()
+        last = options.ends_to.isoformat() if options.ends_to else "9999-12-31"
+        fits: list[JsonValue] = []
+        undated = read = 0
+        page, more, url = 1, True, ""
+        while more:
+            if page > _MAX_END_PAGES:
+                raise InvalidOptions(
+                    f"More than {read:,} of these awards end after {first}, which is too many to "
+                    "read. Add a NAICS code, a place or a later start_date"
+                )
+            result, rows, more = await self._page(
+                filters, page=page, limit=100, sort="End Date", order="desc"
+            )
+            url = result.url
+            read += len(rows)
+            days = [str(as_object(row).get("End Date") or "") for row in rows]
+            undated += days.count("")
+            fits += [row for row, day in zip(rows, days, strict=True) if first <= day <= last]
+            if any(day and day < first for day in days):
+                break
+            page += 1
+        fits.sort(key=lambda row: str(as_object(row).get("End Date")))
+        start = (options.page - 1) * options.limit
+        shown = [_award_row(row) for row in fits[start : start + options.limit]]
+        until = f" to {options.ends_to}" if options.ends_to else ""
+        note = (
+            f"Awards that end from {first}{until}, soonest first. The end date is the one on file "
+            "today. An agency can add an option year, or replace the contract early."
+        )
+        if undated:
+            note += f" {undated} awards without an end date are left out."
+        if {"02", "03", "04", "05"} & set(options.award_type_codes):
+            note += (
+                " For grants this date can lag months behind an extension, so a grant that runs "
+                "today can be missing. For health center and other HRSA grants use "
+                "hrsa-health-centers grants.search."
+            )
+        if not options.start_date:
+            note += (
+                " An award without a payment or a change in the last five years is missing. Set "
+                "start_date for older ones."
+            )
+        return AdapterResult(
+            data={"awards": shown, "count": len(shown), "total": len(fits), "note": note},
+            source_urls=[url],
             page=Page(
-                next_cursor=str(options.page + 1) if has_next is True else None,
-                total=total,
+                next_cursor=str(options.page + 1) if start + options.limit < len(fits) else None,
+                total=len(fits),
             ),
             attribution="USAspending.gov / U.S. Department of the Treasury",
         )

@@ -181,7 +181,9 @@ async def test_without_a_token_the_monthly_table_answers(settings) -> None:
         "AND `hm_flag` = 'false' AND dba_name like '%VAN%' "
         "AND (legal_name like '%O''BRIEN%' OR dba_name like '%O''BRIEN%') "
         "AND (legal_name like '%50_%' OR dba_name like '%50_%') "
-        "ORDER BY dot_number LIMIT 1 OFFSET 4"
+        # A company with exactly this name comes first.
+        "ORDER BY case(dba_name='O''BRIEN 50%' OR legal_name='O''BRIEN 50%',0,true,1),"
+        "dot_number LIMIT 1 OFFSET 4"
     )
     (carrier,) = result.data["carriers"]
     assert carrier == {
@@ -239,10 +241,10 @@ async def test_movers_are_joined_to_the_authority_register(settings) -> None:
         "AS a ON @a.usdot_number=dot_number"
     )
     assert page == (
-        f"SELECT dot_number {join} ORDER BY `nbr_power_unit`::number DESC NULL LAST,"
-        "dot_number::number LIMIT 2 OFFSET 0"
+        f"SELECT dot_number {join} ORDER BY case({sales_sources._DOUBTFUL},1,true,0),"
+        "`nbr_power_unit`::number DESC NULL LAST,dot_number::number LIMIT 2 OFFSET 0"
     )
-    assert count == f"SELECT count(*) as total {join}"
+    assert count.startswith("SELECT count(*) as total,") and count.endswith(join)
     assert rows == "SELECT * WHERE dot_number in('900005','900001') LIMIT 100"
     (granted,) = portal.queries(AUTHORITY)
     assert granted == "SELECT * WHERE usdot_number in('900005','900001') LIMIT 5000"
@@ -733,10 +735,70 @@ async def test_a_state_search_joins_the_register_directly(settings) -> None:
         f"SELECT dot_number {where} GROUP BY dot_number "
         "ORDER BY dot_number::number LIMIT 5 OFFSET 0"
     )
-    assert count == f"SELECT count(distinct dot_number) as total {where}"
+    # A company with two dockets is counted once, so its trucks are added once.
+    assert f"{where} GROUP BY dot_number," in count
+    assert "|> SELECT count(*) as total," in count
     portal = Portal({MONTHLY: [MOVER], AUTHORITY: [HELD]}, total="1")
     await _call(settings, portal, {**options, "sort_by_trucks": True})
-    assert "GROUP BY dot_number,nbr_power_unit ORDER BY `nbr" in portal.queries(MONTHLY)[0]
+    assert "nbr_power_unit,driver_total,mcs150_date ORDER BY case(" in portal.queries(MONTHLY)[0]
+
+
+async def test_movers_are_found_by_authority_or_by_name(settings) -> None:
+    local = MOVER | {"dot_number": "900008", "carrier_operation": "C"}
+    other = MOVER | {"dot_number": "900009", "legal_name": "EXAMPLE FREIGHT", "dba_name": None}
+    portal = Portal(
+        {MONTHLY: [MOVER, local, other], AUTHORITY: [HELD, HELD | {"usdot_number": "900009"}]}
+    )
+    result = await _call(settings, portal, {"state": "TX", "movers": True})
+    page = portal.queries(MONTHLY)[0]
+    assert " LEFT OUTER JOIN (SELECT usdot_number FROM @b7hi-urve WHERE op_auth_type=" in page
+    assert (
+        "(@a.usdot_number is not null OR (carrier_operation in('B','C') AND "
+        "(legal_name like '%MOVING%' OR dba_name like '%MOVING%'"
+    ) in page
+    found = [(c["mover_evidence"], c["name_says_mover"]) for c in result.data["carriers"]]
+    assert found == [
+        ("federal household goods authority", True),
+        ("name only, works in-state", True),
+        ("federal household goods authority", False),
+    ]
+    assert "found by their name" in result.data["note"]
+    for bad in ({}, {"state": "TX", "authority": "property"}, {"state": "TX", "cargo": "coal"}):
+        with pytest.raises(ValidationError):
+            CarrierSearch(movers=True, **bad)
+
+
+async def test_totals_add_up_a_trade_name(settings) -> None:
+    sums = {"total": "9", "names": "8", "trucks": "70", "doubtful": "1", "old": "3"}
+    counted: list[str] = []
+
+    class Summed(Portal):
+        def __call__(self, request: httpx.Request) -> httpx.Response:
+            if " as total" in (query := request.url.params["$query"]):
+                counted.append(query)
+                return httpx.Response(200, json=[sums | {"phrase": "5", "phrase_trucks": "60"}])
+            return super().__call__(request)
+
+    options = {"name": "Example Van Lines", "include_total": True, "sort_by_trucks": True}
+    result = await _call(settings, Summed({MONTHLY: [MOVER]}), options)
+    assert "sum(case((legal_name like '%EXAMPLE VAN LINES%'" in counted[0]
+    data = result.data
+    assert (data["total"], data["trucks_total"], data["separate_legal_names"]) == (9, 70, 8)
+    assert (data["companies_with_the_whole_name"], data["their_trucks"]) == (5, 60)
+    assert data["doubtful_counts_left_out"] == 1
+    assert "5 companies carry the whole name, with 60 trucks together" in data["note"]
+    assert "3 of all matches last filed" in data["note"]
+
+
+def test_any_of_several_name_words_fits() -> None:
+    search = CarrierSearch(any_name=["septic", "o'neal drain"])
+    assert (
+        "(legal_name like '%SEPTIC%' OR dba_name like '%SEPTIC%' OR legal_name like '%O''NEAL"
+    ) in search.build_monthly_where()
+    assert "contains(upper(`legal_name`),'O''NEAL DRAIN')" in search.build_soql_where()
+    where, bound = search.build_duckdb_where()
+    assert where.count("?") == len(bound)
+    assert bound[-4:] == ["septic", "septic", "o'neal drain", "o'neal drain"]
 
 
 @pytest.mark.parametrize("status", [401, 403])

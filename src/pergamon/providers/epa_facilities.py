@@ -1390,7 +1390,8 @@ class EpaFacilitiesAdapter(SourceAdapter):
         facts = [_echo_row(row) for _, row in shown]
         if options.name:
             for (_, row), plant in zip(shown, facts, strict=True):
-                plant["matched_name"] = self._matched(options.name, row)
+                plant["matched_name"] = matched = self._matched(options.name, row)
+                plant["name_is_current"] = matched == plant["name"] if matched else None
         more = len(kept) > options.limit or read < last
         end = shown[-1][0] + 1 if len(kept) >= options.limit else read
         whole = read == last and options.offset == 0
@@ -1416,7 +1417,8 @@ class EpaFacilitiesAdapter(SourceAdapter):
             notes.append(
                 "A site fits when the name is part of any name on its permits, a street or an "
                 "older owner included. matched_name shows it, or null for a name that ECHO keeps "
-                "to itself. A shorter name finds more."
+                "to itself. name_is_current is false when only another name fits, and then the "
+                "site can belong to someone else today. A shorter name finds more."
             )
         if not facts and options.offset >= listed > 0:
             notes.append(f"offset {options.offset} is past the last match.")

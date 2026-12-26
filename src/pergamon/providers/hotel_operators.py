@@ -7,6 +7,9 @@ and are counted apart. So every count here is a floor.
 
 A crawl often stops early and is fine a week later, so the best of the last eight runs is read.
 Only the domain of an email is kept.
+
+One hotel can also be looked up by name. That search reads the lists of the other chains too, and
+Florida's lodging licences, which give the rooms of every hotel. See ``hotel_search``.
 """
 
 from __future__ import annotations
@@ -33,6 +36,18 @@ from pergamon.http import HttpGateway, HttpResult, ensure_success
 from pergamon.primitives import Observation, Organization, Place, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.bulk_files import Memory, free_memory
+from pergamon.providers.florida_lodging import HOST as _FLORIDA_HOST
+from pergamon.providers.florida_lodging import HOTELS, read_florida_lodging
+from pergamon.providers.florida_lodging import PUBLISHER as _FLORIDA_PUBLISHER
+from pergamon.providers.hotel_search import (
+    ROOM_REGISTERS,
+    HotelSearch,
+    Listing,
+    find,
+    florida_listing,
+    phone_digits,
+    words,
+)
 from pergamon.providers.store_locations import _choose
 
 _LIST_HOST = "data.alltheplaces.xyz"
@@ -71,6 +86,8 @@ _SILENT = {
     "Omni": "omni_hotels",
     "OYO": "oyo",
 }
+
+_CRAWLERS: dict[str, str] = {**dict(_CHAINS.items()), **_SILENT}
 
 # A misspelled ending, such as gmail.con, is webmail too.
 _WEBMAIL_NAMES = frozenset(
@@ -140,6 +157,23 @@ _MATCH_NOTE = (
     "it against the company's own website."
 )
 
+_TOTAL_NOTE = (
+    "The company's own website often states the total. Read it with company-site:claims.read and "
+    "topics hotels_managed."
+)
+_STATE_NOTE = (
+    "state is where the hotels stand. It does not say where the company has its office, which no "
+    "source here gives."
+)
+_MOST_NOTE = (
+    "max_hotels works on a floor. An operator that passes can run many more hotels than the "
+    "maximum, so check each one before you call it small or mid-sized."
+)
+_FIND_NOTE = (
+    "hotels.search finds one hotel by name, city, phone or address, with its brand and, where "
+    "published, its rooms and operator."
+)
+
 Kind = Literal["operator", "webmail", "brand", "none"]
 
 
@@ -202,7 +236,13 @@ class OperatorSearch(_Where):
         ),
     )
     max_hotels: int | None = Field(
-        default=None, ge=1, le=10_000, description="Most hotels the operator may show."
+        default=None,
+        ge=1,
+        le=10_000,
+        description=(
+            "Most hotels the operator may show here. The count is a floor, so the company can "
+            "run more. Domains with the same company name are added up first."
+        ),
     )
     limit: int = Field(default=20, ge=1, le=200, description="How many operators to return.")
     offset: int = Field(default=0, ge=0, le=10_000, description="How many operators to skip.")
@@ -254,7 +294,7 @@ class ChainCoverage(BaseModel, extra="forbid", str_strip_whitespace=True):
 @dataclass(frozen=True, slots=True)
 class _Hotel:
     id: str
-    chain: Chain
+    chain: str
     name: str
     brand: str
     rooms: int | None
@@ -275,7 +315,7 @@ class _Hotel:
 class _Crawl:
     """The file one chain was read from. Without a run there was none to read."""
 
-    chain: Chain
+    chain: str
     run: str = ""
     read_at: str | None = None
     whole: bool = False
@@ -283,7 +323,7 @@ class _Crawl:
 
     @property
     def url(self) -> str:
-        return _file_url(self.run, _CHAINS[self.chain])
+        return _file_url(self.run, _CRAWLERS[self.chain])
 
 
 @dataclass(frozen=True, slots=True)
@@ -331,7 +371,7 @@ def _rooms(value: Any) -> int | None:
     return int(text) if text.isascii() and text.isdigit() and int(text) else None
 
 
-def _hotel(feature: dict[str, Any], chain: Chain) -> _Hotel:
+def _hotel(feature: dict[str, Any], chain: str) -> _Hotel:
     tags = feature["properties"]
     point = (feature.get("geometry") or {}).get("coordinates") or [None, None]
     known = all(isinstance(number, int | float) for number in point[:2])
@@ -343,7 +383,7 @@ def _hotel(feature: dict[str, Any], chain: Chain) -> _Hotel:
         name=name,
         brand=_text(tags.get("brand")) or "not stated",
         rooms=_rooms(tags.get("capacity:rooms")),
-        street=_text(tags.get("addr:street_address")),
+        street=_text(tags.get("addr:street_address")) or _text(tags.get("addr:full")),
         city=_text(tags.get("addr:city")),
         state=_text(tags.get("addr:state")) or "not stated",
         zip=_text(tags.get("addr:postcode")),
@@ -374,7 +414,7 @@ def _features(content: bytes, *, cut: bool = False) -> Iterable[dict[str, Any]]:
         yield feature
 
 
-def _read_chain(content: bytes, chain: Chain, run: str, whole: bool) -> tuple[list[_Hotel], _Crawl]:
+def _read_chain(content: bytes, chain: str, run: str, whole: bool) -> tuple[list[_Hotel], _Crawl]:
     hotels = {}
     for feature in _features(content, cut=not whole):
         hotel = _hotel(feature, chain)
@@ -484,6 +524,21 @@ def _group(hotels: Iterable[_Hotel]) -> dict[str, list[_Hotel]]:
     return found
 
 
+def _same_names(groups: dict[str, list[_Hotel]]) -> dict[str, list[str]]:
+    """Domains such as example.com and examplehotels.com that read as one company name."""
+    names: defaultdict[str, list[str]] = defaultdict(list)
+    for domain in groups:
+        name = _core(_compact(domain.split(".")[0]))
+        if len(name) > 2:
+            names[name].append(domain)
+    return {
+        domain: [other for other in sorted(held) if other != domain]
+        for held in names.values()
+        if len(held) > 1
+        for domain in held
+    }
+
+
 def _in_place(hotels: Iterable[_Hotel], asked: _Where) -> list[_Hotel]:
     state = asked.state.casefold() if asked.state else None
     return [
@@ -496,7 +551,7 @@ def _in_place(hotels: Iterable[_Hotel], asked: _Where) -> list[_Hotel]:
 
 class HotelOperatorsAdapter(SourceAdapter):
     provider_id = "hotel-operators"
-    discovery_hosts = _HOSTS
+    discovery_hosts = (*_HOSTS, _FLORIDA_HOST)
 
     def __init__(self, http: HttpGateway) -> None:
         super().__init__()
@@ -510,7 +565,9 @@ class HotelOperatorsAdapter(SourceAdapter):
             description=(
                 "Hotel management companies and the branded hotels they run, read from the domain "
                 "of the contact email that Marriott, IHG and Sonesta publish for each hotel. "
-                "Counts are floors. Other large chains publish no hotel email."
+                "Counts are floors. Other large chains publish no hotel email. Finds one hotel by "
+                "name with its brand, and its rooms for Marriott hotels and for every hotel in "
+                "Florida."
             ),
             homepage="https://www.alltheplaces.xyz/",
             license=_LICENSE,
@@ -533,6 +590,15 @@ class HotelOperatorsAdapter(SourceAdapter):
                     input_model=OperatorHotels,
                 ),
                 CapabilityDescriptor(
+                    id="hotels.search",
+                    summary=(
+                        "How many rooms does this hotel have, which brand is it, and who owns or "
+                        "operates it? Finds hotels by name, city, state, phone, owner or number "
+                        "of rooms."
+                    ),
+                    input_model=HotelSearch,
+                ),
+                CapabilityDescriptor(
                     id="chains.coverage",
                     summary=(
                         "Which hotel chains publish a contact email that shows who operates each "
@@ -544,7 +610,7 @@ class HotelOperatorsAdapter(SourceAdapter):
         )
 
     def primitive_capabilities(self) -> set[str]:
-        return {"operators.search", "operators.hotels", "chains.coverage"}
+        return {"operators.search", "operators.hotels", "hotels.search", "chains.coverage"}
 
     async def execute(
         self, capability_id: str, options: BaseModel, *, request_id: str
@@ -553,6 +619,8 @@ class HotelOperatorsAdapter(SourceAdapter):
             return self._search(await self._hotels(), options)
         if isinstance(options, OperatorHotels):
             return self._list(await self._hotels(), options)
+        if isinstance(options, HotelSearch):
+            return await self._find(options)
         if isinstance(options, ChainCoverage):
             return await self._coverage(await self._hotels(), options)
         raise KeyError(capability_id)
@@ -595,9 +663,9 @@ class HotelOperatorsAdapter(SourceAdapter):
         size = int(total.rpartition("/")[2]) if re.search(r"/\d+$", total) else len(result.content)
         return size, result.content.rstrip().endswith(b"]}")
 
-    async def _chain(self, chain: Chain, runs: Sequence[str]) -> tuple[list[_Hotel], _Crawl]:
+    async def _chain(self, chain: str, runs: Sequence[str]) -> tuple[list[_Hotel], _Crawl]:
         """The newest whole file. One that is far smaller than usual was cut short."""
-        crawler = _CHAINS[chain]
+        crawler = _CRAWLERS[chain]
         found = await asyncio.gather(*(self._size(run, crawler) for run in runs))
         sizes = [size if whole else 0 for size, whole in found]
         at = _choose(sizes)
@@ -743,14 +811,44 @@ class HotelOperatorsAdapter(SourceAdapter):
                 raise InvalidOptions(f"No hotel here has the brand {asked.brand}. Brands: {known}")
             fits = [hotel for hotel in fits if hotel.brand in wanted]
         most = asked.max_hotels or len(here)
+        same_name = _same_names(everywhere)
+        larger: list[str] = []
         rows: list[dict[str, JsonValue]] = []
         for domain, hotels in _group(fits).items():
             total = len(everywhere[domain])
-            if asked.min_hotels <= total <= most:
-                rows.append({**_operator(domain, hotels), "hotels_in_country": total})
+            others = {other: len(everywhere[other]) for other in same_name.get(domain, [])}
+            if not asked.min_hotels <= total <= most:
+                continue
+            if total + sum(others.values()) > most:
+                larger.append(domain)
+                continue
+            rows.append(
+                {
+                    **_operator(domain, hotels),
+                    "hotels_in_country": total,
+                    "count_is": "a floor",
+                    **({"same_name_domains": cast(JsonValue, others)} if others else {}),
+                }
+            )
         rows.sort(key=lambda row: (-cast(int, row["hotels"]), str(row["operator_domain"])))
         shown = rows[asked.offset : asked.offset + asked.limit]
-        notes = [_FLOOR_NOTE, _DOMAIN_NOTE, _SILENT_NOTE, _ROOMS_NOTE]
+        notes = [
+            _FLOOR_NOTE,
+            self._seen(here),
+            _DOMAIN_NOTE,
+            _SILENT_NOTE,
+            _ROOMS_NOTE,
+            _TOTAL_NOTE,
+        ]
+        if asked.max_hotels:
+            notes.insert(0, _MOST_NOTE)
+        if larger:
+            notes.append(
+                f"Left out, as another domain with the same company name takes them over "
+                f"max_hotels: {', '.join(sorted(larger))}."
+            )
+        if asked.state:
+            notes.append(_STATE_NOTE)
         if asked.state or asked.chain or asked.brand:
             notes.append(
                 "hotels, rooms, brands and states cover the hotels that fit. hotels_in_country "
@@ -796,13 +894,28 @@ class HotelOperatorsAdapter(SourceAdapter):
             for hotel in sorted(hotels, key=lambda h: (h.state, h.city or "", h.name, h.id))
         ]
         shown = listed[asked.offset : asked.offset + asked.limit]
-        notes = [_FLOOR_NOTE, _DOMAIN_NOTE, _SILENT_NOTE, _ROOMS_NOTE]
+        here = [hotel for hotel in data.hotels if hotel.country == asked.country]
+        notes = [
+            _FLOOR_NOTE,
+            self._seen(here),
+            _DOMAIN_NOTE,
+            _SILENT_NOTE,
+            _ROOMS_NOTE,
+            _TOTAL_NOTE,
+        ]
         if not matches:
             notes.insert(
                 0,
                 "No hotel email uses a domain that fits. That does not show that the company runs "
-                "no hotels. Its domain may be an abbreviation, so try its web address.",
+                "no hotels. Its domain may be an abbreviation, so try its web address. Independent "
+                f"hotels are not in this list. {_FIND_NOTE}",
             )
+            if self._is_hotel(asked.operator, here):
+                notes.insert(
+                    0,
+                    f"{asked.operator} reads as a hotel or a brand, not as an operator. Call "
+                    "hotels.search with it as name.",
+                )
         elif not _DOMAIN.fullmatch(asked.operator):
             notes.insert(0, _MATCH_NOTE)
         if matches and not kept:
@@ -832,6 +945,163 @@ class HotelOperatorsAdapter(SourceAdapter):
             notes,
             [*(self._organization(row, data) for row in operators), *places],
             Page(total=len(listed), next_cursor=str(end) if shown and end < len(listed) else None),
+        )
+
+    @staticmethod
+    def _seen(hotels: Sequence[_Hotel]) -> str:
+        shown = sum(hotel.kind == "operator" for hotel in hotels)
+        return (
+            f"The three chains list {len(hotels):,} hotels in this country and {shown:,} of them "
+            "show an operator's domain. Hotels of all other chains and independent hotels are not "
+            "counted."
+        )
+
+    @staticmethod
+    def _is_hotel(asked: str, hotels: Sequence[_Hotel]) -> bool:
+        wanted = words(asked)
+        brands = {hotel.brand for hotel in hotels} | set(_CRAWLERS)
+        return bool(wanted) and (
+            any(name and name <= wanted for name in map(words, brands))
+            or any(wanted <= words(f"{h.name} {h.brand} {h.city}") for h in hotels)
+        )
+
+    async def _quiet(self) -> _Data:
+        """The chains that publish no email. Their lists still give name, brand and address."""
+
+        async def build() -> _Data:
+            runs = await self._runs()
+            hotels: list[_Hotel] = []
+            crawls = []
+            for chain in _SILENT:
+                try:
+                    read, crawl = await self._chain(chain, runs)
+                except UpstreamError:
+                    read, crawl = [], _Crawl(chain)
+                hotels += (hotel for hotel in read if hotel.country == "US")
+                crawls.append(crawl)
+            free_memory()
+            return _Data(tuple(hotels), tuple(crawls))
+
+        return await self._memory.remember("quiet", build)
+
+    async def _find(self, asked: HotelSearch) -> AdapterResult:
+        data = await self._hotels()
+        # The other chains give no rooms and no owner, so only a licence can add those.
+        licensed = asked.state is None or asked.state in ROOM_REGISTERS
+        quiet = None
+        if licensed or not (asked.min_rooms or asked.max_rooms or asked.owner):
+            quiet = await self._quiet()
+        parts = [part for part in (data, quiet) if part]
+        listings = []
+        for part in parts:
+            urls = {crawl.chain: (crawl.url, crawl.run[:10]) for crawl in part.crawls if crawl.run}
+            listings += [
+                Listing(
+                    source=f"{hotel.chain} hotel list read by {_PROVIDER}",
+                    source_url=urls[hotel.chain][0],
+                    as_of=urls[hotel.chain][1],
+                    name=hotel.name,
+                    street=hotel.street or "",
+                    city=hotel.city or "",
+                    state=hotel.state,
+                    zip=hotel.zip or "",
+                    phone=phone_digits(hotel.phone or ""),
+                    rooms=hotel.rooms,
+                    brand=hotel.brand if hotel.brand != "not stated" else "",
+                    chain=hotel.chain,
+                    operator_domain=hotel.domain if hotel.kind == "operator" else "",
+                    website=hotel.website or "",
+                )
+                for hotel in part.hotels
+                if hotel.country == "US"
+            ]
+        notes = []
+        if licensed:
+            register = await read_florida_lodging(self._http)
+            listings += [
+                florida_listing(lodging, register.updated)
+                for lodging in register.licenses
+                if lodging.rank in HOTELS
+            ]
+        found, without = find(listings, asked)
+        shown = found[asked.offset : asked.offset + asked.limit]
+        rooms_note = (
+            "Rooms come from Marriott's own list and, in Florida, from the state lodging licence "
+            "of every hotel and motel."
+        )
+        if asked.state and not licensed:
+            rooms_note = (
+                "No public register read here gives the rooms or owner of every hotel in "
+                f"{asked.state}. Only Marriott publishes rooms there. Rooms and owners of "
+                "independent hotels are not covered, and neither are independent hotels themselves."
+            )
+        elif not asked.state:
+            rooms_note += (
+                " Independent hotels outside Florida are not in any list read here, so their "
+                "rooms and owners are not covered."
+            )
+        if not found:
+            notes.append(
+                "No hotel fits. That does not show that the hotel does not exist. Try fewer words "
+                "of the name with its city. For a hotel outside the lists, read its own website "
+                "with company-site:claims.read."
+            )
+        notes.append(rooms_note)
+        if without:
+            notes.append(
+                f"{without} hotels in this area fit but publish no room count, so min_rooms or "
+                "max_rooms leaves them out."
+            )
+        if quiet is None:
+            notes.append(
+                "Only Marriott, IHG and Sonesta were read, as the other chains give neither rooms "
+                "nor an owner."
+            )
+        notes += [
+            "operator_domain is the company part of the hotel's contact email. It can be the "
+            "manager, the owner, a parent company or the hotel's own site. No chain names the "
+            "operator itself.",
+            "licence_holder is the company on the Florida lodging licence. It is the owner or the "
+            "operator, and often a company set up for one hotel.",
+        ]
+        missing = [crawl.chain for part in parts for crawl in part.crawls if not crawl.run]
+        if missing:
+            notes.append(f"No recent list could be read for {', '.join(missing)}.")
+        end = asked.offset + len(shown)
+        used = {str(source["url"]) for one in shown for source in cast(Any, one["sources"])}
+        everything = [crawl.url for part in parts for crawl in part.crawls if crawl.run]
+        return AdapterResult(
+            data={
+                "hotels": cast("list[JsonValue]", shown),
+                "hotels_found": len(found),
+                "hotels_without_rooms_left_out": without,
+                "states_with_rooms_of_every_hotel": list(ROOM_REGISTERS),
+                "notes": cast("list[JsonValue]", notes),
+            },
+            source_urls=sorted(used) or [*everything, _HISTORY],
+            page=Page(total=len(found), next_cursor=str(end) if end < len(found) else None),
+            primitives=[self._found(one) for one in shown],
+            license=f"{_LICENSE} Florida lodging licences are a Florida public record.",
+            attribution=f"All the Places; {_FLORIDA_PUBLISHER}",
+            cache_ttl_seconds=_TTL_SECONDS,
+        )
+
+    def _found(self, one: dict[str, JsonValue]) -> Place:
+        source = cast(Any, one["sources"])[0]
+        parts = (one["street"], one["city"], one["state"], one["zip"])
+        address = ", ".join(str(part) for part in parts if part)
+        return Place(
+            id=f"{self.provider_id}:hotel:{one['licence_number'] or address}",
+            provider=self.provider_id,
+            title=str(one["name"]),
+            name=str(one["name"]),
+            address=address,
+            place_type=str(one["kind"]),
+            url=str(one["website"] or source["url"]),
+            updated_at=datetime.fromisoformat(f"{source['as_of']}T00:00:00+00:00")
+            if source["as_of"]
+            else None,
+            attributes=one,
         )
 
     def _place(self, hotel: _Hotel, run: str) -> Place:

@@ -551,6 +551,7 @@ async def test_names_are_searched_as_whole_words(epa: Epa) -> None:
     result = await _call(epa, SEARCH, name="Acme Plant 2")
     assert epa.params("get_facilities")[0]["p_fntype"] == "CONTAINS"
     assert result.data["facilities"][0]["matched_name"] == "ACME PLANT 2"
+    assert result.data["facilities"][0]["name_is_current"] is False
     assert result.data["total"] == 1
     assert any("part of any name" in note for note in result.data["notes"])
 

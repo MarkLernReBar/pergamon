@@ -171,7 +171,8 @@
         "sba-loans",
         "census-business-dynamics",
         "ncua-credit-unions",
-        "pcaob-form-ap"
+        "pcaob-form-ap",
+        "census-languages"
       ]
     },
     {
@@ -390,7 +391,9 @@
         "cms-provider-metrics",
         "fda-device-registrations",
         "cms-care-compare",
-        "cms-open-payments"
+        "cms-open-payments",
+        "health-record-systems",
+        "hrsa-health-centers"
       ]
     },
     {

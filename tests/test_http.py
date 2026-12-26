@@ -2,8 +2,14 @@ from __future__ import annotations
 
 import httpx
 import pytest
+from curl_cffi.requests.exceptions import RequestException
 
-from pergamon.errors import UnsafeUpstreamURL, UpstreamError, UpstreamResponseTooLarge
+from pergamon.errors import (
+    NetworkRefused,
+    UnsafeUpstreamURL,
+    UpstreamError,
+    UpstreamResponseTooLarge,
+)
 from pergamon.http import HttpGateway, ensure_allowed_url
 
 
@@ -53,6 +59,63 @@ async def test_http_surfaces_network_failure_as_upstream_error(settings) -> None
     http = HttpGateway(settings, transport=httpx.MockTransport(handler), resolve_dns=False)
     with pytest.raises(UpstreamError):
         await http.get("https://api.crossref.org/works", allowed_hosts=("api.crossref.org",))
+    await http.close()
+
+
+async def test_a_proxy_that_refuses_a_host_is_named_and_not_retried(settings) -> None:
+    sent = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        sent.append(request.url.host)
+        raise httpx.ProxyError("403 Forbidden", request=request)
+
+    http = HttpGateway(settings, transport=httpx.MockTransport(handler), resolve_dns=False)
+    with pytest.raises(NetworkRefused, match=r"api\.crossref\.org") as caught:
+        await http.get("https://api.crossref.org/works", allowed_hosts=("api.crossref.org",))
+    assert sent == ["api.crossref.org"]
+    assert caught.value.code == "network_refused" and not caught.value.retryable
+    assert caught.value.details == {"host": "api.crossref.org", "publisher_reached": False}
+    assert "says nothing about the record" in caught.value.message
+    await http.close()
+
+
+async def test_a_proxy_that_is_down_for_a_moment_is_asked_again(settings) -> None:
+    sent = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        sent.append(1)
+        if len(sent) == 1:
+            raise httpx.ProxyError("502 Bad Gateway", request=request)
+        return httpx.Response(200, json={})
+
+    http = HttpGateway(settings, transport=httpx.MockTransport(handler), resolve_dns=False)
+    await http.get("https://api.crossref.org/works", allowed_hosts=("api.crossref.org",))
+    assert len(sent) == 2
+    await http.close()
+
+
+async def test_a_browser_request_tells_a_proxy_fault_from_a_refusal(settings) -> None:
+    class Browser:
+        def __init__(self, status: int) -> None:
+            self.status, self.calls = status, 0
+
+        async def request(self, *_: object, **__: object) -> None:
+            self.calls += 1
+            raise RequestException(f"curl: (56) CONNECT tunnel failed, response {self.status}")
+
+        async def close(self) -> None:
+            return None
+
+    http = HttpGateway(settings, resolve_dns=False)
+    for status, refused in ((403, True), (502, False)):
+        browser = Browser(status)
+        http._browser = browser  # type: ignore[assignment]
+        with pytest.raises(UpstreamError) as caught:
+            await http.get(
+                "https://api.crossref.org/", allowed_hosts=("api.crossref.org",), browser=True
+            )
+        assert isinstance(caught.value, NetworkRefused) is refused
+        assert (browser.calls == 1) is refused
     await http.close()
 
 

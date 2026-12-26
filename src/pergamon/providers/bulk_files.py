@@ -13,7 +13,7 @@ import ctypes
 import re
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from typing import Any, TypeVar, cast
@@ -63,6 +63,28 @@ def _version(result: HttpResult) -> str | None:
     return result.header("etag") or result.header("last-modified")
 
 
+def _same_copy(first: HttpResult, later: HttpResult, mirror_seconds: float) -> bool:
+    """Whether two replies carry one file, also when two servers of the publisher sent them."""
+    if _version(first) == _version(later):
+        return True
+    a, b = _modified(first), _modified(later)
+    sizes = [
+        found and found[3]
+        for found in (
+            _CONTENT_RANGE.fullmatch(reply.header("content-range") or "")
+            for reply in (first, later)
+        )
+    ]
+    return bool(
+        mirror_seconds > 0
+        and a
+        and b
+        and sizes[0]
+        and sizes[0] == sizes[1]
+        and abs((a - b).total_seconds()) <= mirror_seconds
+    )
+
+
 def free_memory() -> None:
     """Python on Linux keeps freed blocks. Unpacking leaves hundreds of MB, so hand them back."""
     try:
@@ -81,15 +103,19 @@ async def read_pieces(
     max_bytes: int,
     whole: bool = False,
     timeout_seconds: float = 120.0,
+    mirror_seconds: float = 0.0,
 ) -> AsyncIterator[FilePiece]:
     """Yield a file from the first byte on. Stop iterating to leave the rest unread.
 
     Set ``whole`` for a publisher that ignores ranges and always sends the entire file. Its reply
     may then reach ``max_bytes``. Otherwise the usual response limit applies to each piece.
+
+    Set ``mirror_seconds`` for a publisher with several servers that each stamp their own copy.
+    Pieces of the same total size may then differ by that much in their last-modified time.
     """
     size = min(PIECE_BYTES, settings.max_response_bytes)
     start = 0
-    version: str | None = None
+    first: HttpResult | None = None
     while True:
         result = await http.get(
             url,
@@ -100,9 +126,9 @@ async def read_pieces(
             max_bytes=max_bytes if whole else None,
         )
         ensure_success(result, provider=provider)
-        if start == 0:
-            version = _version(result)
-        elif _version(result) != version:
+        if first is None:
+            first = replace(result, content=b"")
+        elif not _same_copy(first, result, mirror_seconds):
             raise UpstreamError(f"{provider} replaced its file during the read. Try again.")
         if result.status_code == 206:
             found = _CONTENT_RANGE.fullmatch(result.header("content-range") or "")
@@ -135,6 +161,7 @@ async def read_file(
     max_bytes: int,
     whole: bool = False,
     timeout_seconds: float = 120.0,
+    mirror_seconds: float = 0.0,
 ) -> BulkFile:
     """Read one whole file. Parse it in a thread, then keep the result with ``remember``."""
     pieces = [
@@ -148,6 +175,7 @@ async def read_file(
             max_bytes=max_bytes,
             whole=whole,
             timeout_seconds=timeout_seconds,
+            mirror_seconds=mirror_seconds,
         )
     ]
     return BulkFile(

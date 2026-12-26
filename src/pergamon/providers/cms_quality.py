@@ -48,6 +48,7 @@ from pergamon.providers.cms_owners import (
     _Where,
     _words,
 )
+from pergamon.providers.health_records import practice_system, resolve_system
 from pergamon.providers.utils import as_list, as_object, optional_int
 
 HOST = "data.cms.gov"
@@ -393,6 +394,31 @@ class PracticeSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
     )
     min_in_specialty: int | None = Field(
         default=None, ge=1, le=100_000, description="Fewest clinicians in the asked specialty."
+    )
+    min_locations: int | None = Field(
+        default=None,
+        ge=1,
+        le=10_000,
+        description=(
+            "Fewest places where the practice works. A place is a city with its ZIP code, so two "
+            "offices in one ZIP code count as one. Read location_count in the result."
+        ),
+    )
+    record_system: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=80,
+        description=(
+            "Electronic health record system the practice reported, such as Epic, athenahealth, "
+            "eClinicalWorks, NextGen or ModMed. Practices that did not report one are left out."
+        ),
+    )
+    include_payments: bool = Field(
+        default=False,
+        description=(
+            "Add what Original Medicare paid for the clinicians of each practice in the year, as "
+            "a low and a high figure. Works for one large practice or several small ones."
+        ),
     )
     main_specialty_only: bool = Field(
         default=True,
@@ -921,7 +947,8 @@ def _facility(row: Row, kind: FacilityType) -> _Facility:
         facts[label] = [value for column in columns if (value := _known(row, column))]
     sizes = [_number(row, column) for column in spec["beds"]]
     size_names = [_SIZE_WORDS.get(kind, "beds"), "certified_beds"]
-    name = _known(row, keys["name"]) or row[keys["ccn"]]
+    # Some rows of clinics have no name, so say it. A bare number reads as a name.
+    name = _known(row, keys["name"]) or f"Name not published (CCN {row[keys['ccn']].strip()})"
     city, state = _known(row, keys["city"]) or "", _known(row, keys["state"]) or ""
     county = _known(row, keys["county_state"]), _known(row, keys["county"])
     chain = str(facts.get("chain") or "")
@@ -1305,6 +1332,14 @@ def _person_fit(asked: _PersonName, terms: Sequence[_Term]) -> Callable[[Row], i
     return fit
 
 
+_MAX_PAID_PEOPLE = 1_500
+_PAYMENT_NOTE = (
+    "medicare_payments adds up what Original Medicare paid for the clinicians of the practice in "
+    "one year. No source publishes a total by practice. low_usd counts the people who bill for no "
+    "other group. high_usd adds everything paid for people who also bill for other groups. Drugs, "
+    "imaging and surgery center fees billed under a company number, Medicare Advantage, Medicaid "
+    "and private insurance are missing, so this is not the revenue of the practice."
+)
 _MEDICARE_ONLY = (
     "Counts cover Original Medicare only. Medicare Advantage, Medicaid and private insurance are "
     "left out, so real totals are higher."
@@ -1361,8 +1396,9 @@ class CmsQualityAdapter(SourceAdapter):
                 CapabilityDescriptor(
                     id="practices.search",
                     summary=(
-                        "List medical group practices in a state or city by specialty and number "
-                        "of doctors, such as orthopedic groups in Ohio with over 20 doctors."
+                        "List medical group practices in a state or city by specialty, number of "
+                        "doctors and health record system (EHR), such as orthopedic groups in Ohio "
+                        "with over 20 doctors. Can add yearly Medicare payments."
                     ),
                     input_model=PracticeSearch,
                 ),
@@ -1635,6 +1671,18 @@ class CmsQualityAdapter(SourceAdapter):
             "years ago, so 0 staff can mean not reported. A false in_compliance_at_last_survey is "
             "common and is not a rating. The list has no star ratings, fines or websites."
         )
+        if kind == "community_health_center":
+            note += (
+                " Each row is one site and not one organization, and the list does not say which "
+                "sites belong together. For organizations with all their sites, patients, doctors "
+                "and grants use hrsa-health-centers organizations.search."
+            )
+        if kind == "hospital":
+            note += (
+                " For beds available to patients in a named year use cms-hospitals "
+                "hospitals.search. The two can differ widely, because a hospital can be certified "
+                "for many more beds than it runs."
+            )
         if _FIELDS["facilities"][kind]["staff"]:
             note += " Staff counts are full-time equivalents, not people."
         if options.ownership:
@@ -1976,6 +2024,20 @@ class CmsQualityAdapter(SourceAdapter):
         if options.main_specialty_only and mixed:
             dropped = {pair[1].pac_id + pair[1].state for pair in mixed}
             fits = [pair for pair in fits if pair[1].pac_id + pair[1].state not in dropped]
+        sites = await self._if_there(
+            self._enrollment_file("Address", ("CITY_NAME", "STATE_CD", "ZIP_CD"))
+        )
+        if options.min_locations:
+            if sites is None:
+                raise UpstreamError(
+                    "CMS did not return its file of practice locations, so min_locations cannot be "
+                    "checked. Leave it out or try later."
+                )
+            fits = [pair for pair in fits if len(_places(pair[1], sites)) >= options.min_locations]
+        system = resolve_system(options.record_system) if options.record_system else None
+        if system:
+            tested = len(fits)
+            fits, unknown = await asyncio.to_thread(_with_system, fits, system)
         fits.sort(
             key=lambda pair: (
                 pair[0],
@@ -1994,9 +2056,7 @@ class CmsQualityAdapter(SourceAdapter):
             self._by_ids(_ENROLLED, ("ENRLMT_ID", "NPI", "MULTIPLE_NPI_FLAG"), "ENRLMT_ID", ids),
             self._everywhere(chosen),
         )
-        sites = await self._if_there(
-            self._enrollment_file("Address", ("CITY_NAME", "STATE_CD", "ZIP_CD"))
-        )
+        payments = await self._payments(chosen) if options.include_payments else {}
         more = await self._if_there(self._enrollment_file("Additional NPIs", ("NPI",)))
         npis: dict[str, list[Row]] = {}
         for row in enrolled:
@@ -2004,6 +2064,11 @@ class CmsQualityAdapter(SourceAdapter):
         rows = [
             _practice_row(practice, names, npis, sites, more, reaches[practice.pac_id])
             | ({"clinicians_in_city": len(here.intersection(practice.people))} if city else {})
+            | (
+                {"medicare_payments": payments[practice.enrollments]}
+                if practice.enrollments in payments
+                else {}
+            )
             for practice in chosen
         ]
         note = (
@@ -2015,6 +2080,23 @@ class CmsQualityAdapter(SourceAdapter):
             "main_specialty looks at doctors first when they are at least 10% of the practice. "
             "CMS gives no phone or street here. Look up a group_npi in the NPI registry for them."
         )
+        if any(as_object(row)["record_system"] for row in rows):
+            note += (
+                " record_system is what one reporting group named, when that group holds at least "
+                "a third of the practice. It is for the year shown there."
+            )
+        if any(as_object(row)["record_system"] is None for row in rows):
+            note += (
+                " A record_system of null means that the public file does not show it. Try "
+                "health-record-systems organizations.search with the name."
+            )
+        if system:
+            note += (
+                f" Of {tested:,} practices that fit otherwise, {unknown:,} have no known record "
+                "system and are left out."
+            )
+        if payments:
+            note += f" {_PAYMENT_NOTE}"
         if city:
             note += (
                 " clinicians_in_city counts people whose own address in the yearly billing file "
@@ -2023,7 +2105,10 @@ class CmsQualityAdapter(SourceAdapter):
         if rows and sites is None:
             note += " CMS did not return its file of practice locations."
         elif any(as_object(row)["location_count"] for row in rows):
-            note += f" locations shows up to {_MAX_LOCATIONS} places."
+            note += (
+                f" location_count counts cities with their ZIP codes, so two offices in one ZIP "
+                f"code are one place. locations shows up to {_MAX_LOCATIONS} of them."
+            )
         if rows and more is None:
             note += " CMS did not return its file of other NPIs."
         unclear = sum(n for p in chosen for name, n in p.by_specialty() if name not in _SPECIALTIES)
@@ -2072,6 +2157,7 @@ class CmsQualityAdapter(SourceAdapter):
                         "physicians",
                         "clinicians_all_states",
                         "in_asked_specialty",
+                        "record_system",
                     )
                 },
             )
@@ -2085,9 +2171,47 @@ class CmsQualityAdapter(SourceAdapter):
             options.offset,
             released,
             note,
-            [_GROUPS, _ENROLLED, *([_VOLUME] if city else [])],
+            [_GROUPS, _ENROLLED, *([_VOLUME] if city or payments else [])],
             **extra,
         )
+
+    async def _payments(self, practices: Sequence[_Practice]) -> dict[tuple[str, ...], Json]:
+        """What Medicare paid for the clinicians of each practice, split by where they bill."""
+        everyone = sorted({npi for practice in practices for npi in practice.people})
+        if len(everyone) > _MAX_PAID_PEOPLE:
+            raise InvalidOptions(
+                f"include_payments reads {_MAX_PAID_PEOPLE:,} clinicians at most, and these "
+                f"practices have {len(everyone):,}. Set a smaller limit or max_clinicians"
+            )
+        ids = [str(npi) for npi in everyone]
+        paid_column = _SORTS["paid"]
+        yearly, billing, released = await asyncio.gather(
+            self._volume(ids, ("Rndrng_NPI", paid_column)),
+            self._by_ids(_GROUPS, ("Group PAC ID", "Individual NPI"), "Individual NPI", ids),
+            self._released(_VOLUME),
+        )
+        paid = {int(row["Rndrng_NPI"]): _number(row, paid_column) for row in yearly}
+        groups: dict[int, set[str]] = {}
+        for row in billing:
+            groups.setdefault(int(row["Individual NPI"]), set()).add(row["Group PAC ID"].zfill(10))
+        out: dict[tuple[str, ...], Json] = {}
+        for practice in practices:
+            known = {
+                npi: float(amount)
+                for npi in practice.people
+                if isinstance(amount := paid.get(npi), (int, float))
+            }
+            alone = {npi for npi in known if len(groups.get(npi, ())) <= 1}
+            low, high = sum(known[npi] for npi in alone), sum(known.values())
+            out[practice.enrollments] = {
+                "year": released["period"],
+                "low_usd": round(low, 2),
+                "high_usd": round(high, 2),
+                "clinicians_who_bill_only_here": len(alone),
+                "clinicians_who_also_bill_elsewhere": len(known) - len(alone),
+                "clinicians_without_a_figure": practice.clinicians - len(known),
+            }
+        return out
 
     async def _people_in(
         self, city: str, state: str | None, asked: Sequence[_Specialty]
@@ -2458,6 +2582,29 @@ def _practice_fits(
     )
 
 
+def _with_system(
+    fits: list[tuple[int, _Practice]], system: str
+) -> tuple[list[tuple[int, _Practice]], int]:
+    """The practices with this record system, and how many have no known one."""
+    kept, unknown = [], 0
+    for pair in fits:
+        found = practice_system(pair[1].people)
+        unknown += found is None
+        if found and system in found.systems:
+            kept.append(pair)
+    return kept, unknown
+
+
+def _places(practice: _Practice, locations: _Rows | None) -> list[str]:
+    return sorted(
+        {
+            f"{town}, {state} {code[:5]}"
+            for one in practice.enrollments
+            for town, state, code in (locations or {}).get(one, ())
+        }
+    )
+
+
 def _practice_row(
     practice: _Practice,
     asked: frozenset[str],
@@ -2469,14 +2616,9 @@ def _practice_row(
     enrolled = [row for one in practice.enrollments for row in npis.get(one, [])]
     main = {row["NPI"] for row in enrolled if row["NPI"].strip()}
     others = {row[0] for one in practice.enrollments for row in (more_npis or {}).get(one, ())}
-    sites = sorted(
-        {
-            f"{town}, {state} {code[:5]}"
-            for one in practice.enrollments
-            for town, state, code in (locations or {}).get(one, ())
-        }
-    )
+    sites = _places(practice, locations)
     ranked = practice.by_specialty()
+    system = practice_system(practice.people)
     doctors = [(name, n) for name, n in ranked if name in _PHYSICIAN_NAMES]
     return {
         "name": practice.name,
@@ -2496,6 +2638,7 @@ def _practice_row(
         "group_npis": [*sorted(main)],
         "other_npis": None if more_npis is None else [*sorted(others - main)],
         "has_other_npis": any(row["MULTIPLE_NPI_FLAG"] == "Y" for row in enrolled),
+        "record_system": system.data() if system else None,
         "enrollment_ids": list(practice.enrollments),
         "medicare_renewal_due": list(practice.due),
         "url": _GROUPS.record("Group PAC ID", practice.pac_id),

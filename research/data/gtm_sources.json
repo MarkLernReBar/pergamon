@@ -495,7 +495,9 @@
     "contacts",
     "inspections"
    ],
-   "closes": [],
+   "closes": [
+    "food_plant_inspections"
+   ],
    "joins": [
     "phone",
     "address"
@@ -541,7 +543,9 @@
    "evidence": "documented",
    "evidence_url": "https://www.dataportal.dol.gov/pdf/dol-api-user-guide.pdf",
    "facts": [],
-   "closes": [],
+   "closes": [
+    "osha_violations"
+   ],
    "new_fact": "Wage and safety violations",
    "joins": [
     "naics_code",
@@ -1069,7 +1073,9 @@
    "facts": [
     "inspections"
    ],
-   "closes": [],
+   "closes": [
+    "food_plant_inspections"
+   ],
    "joins": [
     "fei_number"
    ],
@@ -1089,51 +1095,6 @@
      },
      "attributes": {
       "classification": "Classification"
-     }
-    }
-   ]
-  },
-  {
-   "id": "hrsa-health-centers",
-   "name": "HRSA health centers and 340B sites",
-   "tier": 2,
-   "value": {
-    "company": 3,
-    "contact": 2,
-    "market": 1
-   },
-   "effort": 2,
-   "integration": "new",
-   "access": "bulk_file",
-   "category": "Health & medicine",
-   "why": "Federally funded clinics with phone and website, and sites in the drug discount program.",
-   "limits": "Not built. On December 25, 2026 the robots.txt of data.hrsa.gov disallowed every path for named AI agents. Ask HRSA for permission first.",
-   "license": "US government work",
-   "evidence": "unverified",
-   "evidence_url": "https://data.hrsa.gov/data/download",
-   "facts": [
-    "medical_practices"
-   ],
-   "closes": [],
-   "joins": [
-    "address",
-    "npi"
-   ],
-   "people": "business",
-   "operations": [
-    {
-     "capability": "sites.search",
-     "kind": "organization",
-     "fields": {
-      "name": "Site Name",
-      "headquarters": "Site Address",
-      "website": "Site Web Address"
-     },
-     "identifiers": {
-      "bhcmis_id": "BHCMIS Organization Identification Number"
-     },
-     "attributes": {
-      "phone": "Site Telephone Number"
      }
     }
    ]
@@ -3333,7 +3294,9 @@
    "facts": [
     "city_vendors"
    ],
-   "closes": [],
+   "closes": [
+    "local_bids"
+   ],
    "new_fact": "Open state and local bids",
    "joins": [
     "address"

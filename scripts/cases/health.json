@@ -1,0 +1,11 @@
+[
+  {"provider": "health-record-systems", "capability": "organizations.search", "options": {"query": "OrthoCarolina", "limit": 2}},
+  {"provider": "health-record-systems", "capability": "hospitals.search", "options": {"query": "Cleveland Clinic", "limit": 2}},
+  {"provider": "health-record-systems", "capability": "groups.search", "options": {"system": "eClinicalWorks", "state": "OH", "limit": 2}},
+  {"provider": "health-record-systems", "capability": "clinicians.lookup", "options": {"npis": ["1003434473"]}},
+  {"provider": "hrsa-health-centers", "capability": "organizations.search", "options": {"state": "MA", "limit": 2}},
+  {"provider": "hrsa-health-centers", "capability": "sites.search", "options": {"city": "Detroit", "state": "MI", "limit": 2}},
+  {"provider": "hrsa-health-centers", "capability": "grants.search", "options": {"program": "H80", "state": "OH", "limit": 2}},
+  {"provider": "census-languages", "capability": "areas.search", "options": {"kind": "county", "query": "Harris County", "state": "TX"}},
+  {"provider": "census-languages", "capability": "states.languages", "options": {"language": "Haitian", "limit": 2}}
+]

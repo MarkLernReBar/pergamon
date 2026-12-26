@@ -46,6 +46,7 @@ from pergamon.primitives import Organization, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.benefit_providers import (
     _COMPANY_WORDS,
+    _OWN_CODES,
     _PLAN_TYPES,
     _SHORT_WORDS,
     _codes_of,
@@ -217,8 +218,10 @@ _PLANS_COUNT = "active participants in the employer's largest benefit plan"
 _PLANS_NOTE = (
     "count is what the employer reported on its Form 5500 or 5500-SF. It counts people who still "
     "work there and are covered by the employer's largest plan, on the last day of that plan year. "
-    "It is a floor and not the total staff. People who are not eligible, or who did not join a "
-    "health plan, are not in it. One plan can also cover sister companies. Plans that several "
+    "It covers all US sites together, so the city and state only place the company's address, and "
+    "no single plant has a count. It is a floor and not the total staff. People who are not "
+    "eligible, or who did not join a health plan, are not in it. One plan can also cover sister "
+    "companies. Plans that several "
     "employers share are left out, which drops most union plans and staff leased from another "
     "firm. count_is says so when the filer looks like a union, fund or association, which can "
     "report its members, or like a staffing or payroll firm, which can report the staff of its "
@@ -974,6 +977,21 @@ class EmployerRegistersAdapter(SourceAdapter):
         employers = [_plan_facts(row, year) for row in rows]
         for facts, match in zip(employers, matches, strict=False):
             facts["name_match"] = match
+        if codes:
+            wide = Counter[str]()
+            for facts in employers:
+                code = str(facts["naics_code"] or "")
+                own = code.startswith((*codes, *_same_codes(codes)))
+                facts["naics_match"] = "asked code" if own else "wider code"
+                if not own:
+                    wide[f"{code} {facts['industry'] or ''}".strip()] += 1
+            if wide:
+                groups = "; ".join(name for name, _ in wide.most_common(3))
+                notes.append(
+                    f"{wide.total()} of these {len(employers)} employers file a wider code "
+                    f"({groups}), which the form uses for several trades. They have "
+                    "naics_match=wider code. Check what each one does before you call it a match."
+                )
         if not named and (options.min_people or options.max_people):
             notes.append(_PLACE_NOTE)
         return self._result(
@@ -1297,11 +1315,20 @@ def _industry(options: _Sized) -> tuple[str, ...]:
             # The form has a shorter list of codes. A plumbing part maker is only in its wide group
             # of metal products there, and that group would bring in every other metal shop.
             listed = tuple(c for c in codes if any(own.startswith(c) for own in _industry_names()))
-            return listed or codes
+            if codes[0] in listed:
+                return listed
+            # The codes come best first. Without the best one, a shop that sells cabinets would
+            # stand in for the makers of cabinets, so the wide group of the best code is used.
+            return tuple(c for c in codes if c[:3] == codes[0][:3])
         return codes
     raise InvalidOptions(
         f"{options.industry} is not a known kind of business. Set naics to a code instead"
     )
+
+
+def _same_codes(codes: tuple[str, ...]) -> tuple[str, ...]:
+    """The form's own number for an industry that NAICS numbers otherwise."""
+    return tuple(own for start, own in _OWN_CODES.items() if any(c[:5] == start for c in codes))
 
 
 def _read_as(options: _Sized, codes: tuple[str, ...]) -> list[str]:

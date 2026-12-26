@@ -36,6 +36,10 @@ ALLOWED = {
     "job-ad-tools:tools.list": {*REPLIES},
     "company-site:software.signatures": {*REPLIES},
     "industry-directories:directories.find": {*REPLIES},
+    # These read files that ship with Pergamon and contact nobody.
+    "health-record-systems:groups.search": {*REPLIES},
+    "health-record-systems:hospitals.search": {*REPLIES},
+    "health-record-systems:clinicians.lookup": {*REPLIES},
     # These answer refused, with null in place of a list, and say why.
     "company-site:claims.read": {"block page"},
     "company-site:site.software": {"block page"},

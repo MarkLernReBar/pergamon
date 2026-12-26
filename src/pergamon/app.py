@@ -30,6 +30,7 @@ from pergamon.contracts import (
     ErrorResponse,
     ExecuteRequest,
     ExecuteResponse,
+    NotCoveredMatch,
     ProviderDetail,
     ProviderExecuteRequest,
     ProviderListResponse,
@@ -229,17 +230,24 @@ def create_app(
 
     @app.get(
         "/v1/capabilities/search",
-        response_model=list[CapabilityMatch],
+        response_model=list[NotCoveredMatch | CapabilityMatch],
         tags=["providers"],
     )
-    async def search_capabilities(q: str = "", limit: int = 20) -> list[CapabilityMatch]:
-        return registry.search_capabilities(q, limit=max(1, min(limit, 100)))
+    async def search_capabilities(
+        q: str = "", limit: int = 20
+    ) -> list[NotCoveredMatch | CapabilityMatch]:
+        """Tools for a plain question. A kind=not_covered row says that no source holds the fact."""
+        return [
+            *registry.not_covered(q),
+            *registry.search_capabilities(q, limit=max(1, min(limit, 100))),
+        ]
 
     @app.get("/v1/search", response_model=DiscoveryResponse, tags=["catalog"])
     async def discover(q: str = "", limit: int = 20) -> DiscoveryResponse:
         bounded = max(1, min(limit, 100))
         return DiscoveryResponse(
             providers=registry.search(q, limit=bounded),
+            not_covered=registry.not_covered(q),
             capabilities=registry.search_capabilities(q, limit=bounded),
             catalog=catalog.search(query=q or None, limit=bounded).entries,
         )

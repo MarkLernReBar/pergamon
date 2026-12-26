@@ -14,6 +14,7 @@ from pergamon.config import Settings
 from pergamon.errors import InvalidOptions, UpstreamError
 from pergamon.http import HttpGateway
 from pergamon.providers import cms_quality as module
+from pergamon.providers.health_records import PracticeSystem
 
 Row = dict[str, str]
 FACILITIES = "facilities.search"
@@ -907,6 +908,17 @@ async def test_missing_location_file_is_named(ask, cms) -> None:
     result = await ask(PRACTICES, state="OH")
     assert result.data["practices"][0]["locations"] is None
     assert "did not return its file of practice locations" in result.data["note"]
+    with pytest.raises(UpstreamError, match="min_locations cannot be checked"):
+        await ask(PRACTICES, state="OH", min_locations=2)
+
+
+async def test_practices_by_number_of_places(ask) -> None:
+    every = (await ask(PRACTICES, state="OH")).data["practices"]
+    most = max(row["location_count"] for row in every)
+    found = (await ask(PRACTICES, state="OH", min_locations=most)).data
+    assert found["practices"] and found["total"] < len(every)
+    assert {row["location_count"] for row in found["practices"]} == {most}
+    assert "two offices in one ZIP code are one place" in found["note"]
 
 
 async def test_practice_filters(ask, cms) -> None:
@@ -980,6 +992,53 @@ async def test_broad_practice_words_need_a_state(ask, cms, monkeypatch) -> None:
     monkeypatch.setattr(module, "_MAX_NAME_ROWS", 2)
     with pytest.raises(InvalidOptions, match="too many. Add a state"):
         await ask(PRACTICES, query="Buckeye")
+
+
+async def test_practices_by_record_system(ask, monkeypatch) -> None:
+    def system(people: list[int], size: int | None = None) -> PracticeSystem | None:
+        named = {1000000000: "Epic", 2000000000: "athenahealth"}.get(min(people))
+        return PracticeSystem((named,), 3, 3, 40, 2024) if named else None
+
+    monkeypatch.setattr(module, "practice_system", system)
+    every = await ask(PRACTICES, state="OH")
+    found = {row["name"]: row["record_system"] for row in every.data["practices"]}
+    assert found[BONES]["record_systems"] == ["Epic"]
+    assert found[BONES]["year"] == 2024
+    assert found["Solo Bones Llc"] is None
+    assert "the public file does not show it" in every.data["note"]
+    epic = await ask(PRACTICES, state="OH", record_system="epic")
+    assert names(epic, "practices") == [BONES]
+    assert "Of 3 practices that fit otherwise, 1 have no known record system" in epic.data["note"]
+    with pytest.raises(InvalidOptions, match="No record system here"):
+        await ask(PRACTICES, state="OH", record_system="Nosuchsystem")
+
+
+async def test_practice_payments_have_a_low_and_a_high_figure(ask, cms, monkeypatch) -> None:
+    # One of the three paid surgeons also bills for another practice.
+    other = member("9345000009", "O9", "Other Group", "OH", "1000000001", ORTHO)
+    other["Group Reassignments and Physician Assistants"] = "1"
+    cms.tables[module._GROUPS.uuid] = [*GROUPS, other]
+    result = await ask(PRACTICES, pac_id="345000001", state="OH", include_payments=True)
+    assert result.data["practices"][0]["medicare_payments"] == {
+        "year": "2024",
+        "low_usd": 2469.0,
+        "high_usd": 3703.5,
+        "clinicians_who_bill_only_here": 2,
+        "clinicians_who_also_bill_elsewhere": 1,
+        "clinicians_without_a_figure": 2,
+    }
+    assert "not the revenue of the practice" in result.data["note"]
+    monkeypatch.setattr(module, "_MAX_PAID_PEOPLE", 2)
+    with pytest.raises(InvalidOptions, match="Set a smaller limit"):
+        await ask(PRACTICES, pac_id="345000001", state="OH", include_payments=True)
+
+
+async def test_a_clinic_without_a_name_says_so(ask, cms) -> None:
+    kind = "community_health_center"
+    cms.tables[module._OTHERS.uuid] = [facility(kind, "361801", "Not Available")]
+    result = await ask(FACILITIES, facility_type=kind, state="OH")
+    assert names(result) == ["Name not published (CCN 361801)"]
+    assert "one site and not one organization" in result.data["note"]
 
 
 # practice_clinicians.list

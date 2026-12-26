@@ -424,3 +424,127 @@ async def test_a_dataset_search_with_a_count_and_no_rows_is_an_error(settings) -
                 await call
         else:
             assert (await call).data["datasets"] == []
+
+
+# ------------------------------------------------------- Rows counted by their values
+
+
+async def test_socrata_counts_rows_by_value(settings) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        params = request.url.params
+        assert params["$select"] == (
+            "`contractor`,count(*) as row_count,sum(`cost`::number) as sum_cost"
+        )
+        assert params["$group"] == "`contractor`"
+        assert params["$having"] == "row_count >= 2"
+        assert params["$order"] == "`row_count` DESC NULL LAST,`contractor`"
+        assert params["$where"] == "`state` = 'OH'"
+        rows = [{"contractor": "ACME", "row_count": "9", "sum_cost": "12.50"}, {"row_count": "2"}]
+        return httpx.Response(200, json=rows)
+
+    query = RowQuery(
+        dataset_id="abcd-1234",
+        filters=[_filter("state", "eq", "OH")],
+        group_by=["contractor"],
+        sum_columns=["cost"],
+        min_count=2,
+        limit=2,
+    )
+    result = await _run(settings, "socrata", handler, "records.query", query)
+    assert result.data["records"] == [
+        {"contractor": "ACME", "row_count": 9, "sum_cost": 12.5},
+        {"contractor": None, "row_count": 2, "sum_cost": None},
+    ]
+    assert result.page and result.page.next_cursor is None
+    assert result.primitives[0].title == "ACME: 9 rows"
+
+    def ungrouped(_: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json=[{"contractor": "ACME"}])
+
+    with pytest.raises(UpstreamError, match="without a count"):
+        await _run(settings, "socrata", ungrouped, "records.query", query)
+
+
+async def test_socrata_reads_numbered_columns_together(settings) -> None:
+    columns = ["contact_1_name", "contact_1_type", "contact_2_name", "contact_2_type", "other_3"]
+    asked: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        params = request.url.params
+        if "/api/views/" in request.url.path:
+            return httpx.Response(200, json={"columns": [{"fieldName": c} for c in columns]})
+        asked.append(params["$where"])
+        if "$group" not in params:
+            return httpx.Response(200, json=[{"permit": "7"}])
+        name = params["$group"].strip("`")
+        rows = {
+            "contact_1_name": [{"contact_1_name": "ACME", "row_count": "3"}, {"row_count": "50"}],
+            "contact_2_name": [{"contact_2_name": "ACME", "row_count": "4"}],
+        }
+        return httpx.Response(200, json=rows[name])
+
+    filters = [_filter("contact_#_type", "eq", "BUILDER"), _filter("year", "eq", 2026)]
+    query = RowQuery(dataset_id="abcd-1234", filters=filters, group_by=["contact_#_name"])
+    result = await _run(settings, "socrata", handler, "records.query", query)
+    assert result.data["records"] == [{"contact_#_name": "ACME", "row_count": 7}]
+    assert result.data["groups"] == 1
+    assert "`contact_1_type` = 'BUILDER'" in asked[0] and "`contact_2_type`" in asked[1]
+
+    asked.clear()
+    query = RowQuery(dataset_id="abcd-1234", filters=filters)
+    result = await _run(settings, "socrata", handler, "records.query", query)
+    assert result.data["records"] == [{"permit": "7"}]
+    assert asked[0].endswith("((`contact_1_type` = 'BUILDER') OR (`contact_2_type` = 'BUILDER'))")
+    query = RowQuery(dataset_id="abcd-1234", filters=[_filter("agent_#", "eq", "A")])
+    with pytest.raises(InvalidOptions, match="No number fits"):
+        await _run(settings, "socrata", handler, "records.query", query)
+    with pytest.raises(InvalidOptions, match="Socrata portals only"):
+        await _run(settings, "opendatasoft", handler, "records.query", query)
+
+
+async def test_opendatasoft_counts_rows_by_value(settings) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        params = request.url.params
+        assert params["select"] == "count(*) as row_count"
+        assert params["group_by"] == "`ville`"
+        assert params["order_by"] == "`row_count` desc"
+        rows = [
+            {"ville": name, "row_count": n} for name, n in (("Paris", 9), ("Lyon", 5), ("X", 1))
+        ]
+        return httpx.Response(200, json={"results": rows})
+
+    query = RowQuery(dataset_id="licences", group_by=["ville"], min_count=2, limit=1)
+    result = await _run(settings, "opendatasoft", handler, "records.query", query)
+    assert result.data["records"] == [{"ville": "Paris", "row_count": 9}]
+    assert result.page and result.page.next_cursor == "1"
+
+
+@pytest.mark.parametrize("status", [200, 400])
+async def test_ckan_counts_rows_by_value_with_and_without_sql(settings, status) -> None:
+    portal = _ckan(status, size=12)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if status == 200 and request.url.path.endswith("_sql"):
+            assert request.url.params["sql"] == (
+                'SELECT "City",count(*) AS row_count,sum("cost"::numeric) AS "sum_cost" FROM "r1" '
+                'GROUP BY "City" ORDER BY "row_count" DESC NULLS LAST,"City" LIMIT 6 OFFSET 0'
+            )
+            rows = [{"City": "Reno", "row_count": 12, "sum_cost": "66"}]
+            return httpx.Response(200, json={"success": True, "result": {"records": rows}})
+        return portal(request)
+
+    query = RowQuery(dataset_id="permits", group_by=["City"], sum_columns=["cost"])
+    result = await _run(settings, "ckan", handler, "records.query", query)
+    assert result.data["records"] == [{"City": "Reno", "row_count": 12, "sum_cost": 66}]
+    assert ("scan" in result.data) is (status == 400)
+
+
+def test_group_options_are_checked() -> None:
+    for bad in (
+        {"sum_columns": ["cost"]},
+        {"min_count": 2},
+        {"group_by": ["city"], "select": ["city"]},
+        {"group_by": ["city"], "order_by": "cost"},
+    ):
+        with pytest.raises(ValidationError):
+            RowQuery(dataset_id="permits", **bad)

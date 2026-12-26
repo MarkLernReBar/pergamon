@@ -5,6 +5,7 @@ import gzip
 import json
 import sys
 from pathlib import Path
+from urllib.parse import parse_qs
 
 import httpx
 import pytest
@@ -97,6 +98,48 @@ async def test_nonapi_sources_fail_honestly_and_reject_empty_filters() -> None:
     )
     await http.close()
     assert result.data["count"] == 0 and result.data["total"] == 0 and result.primitives == []
+    # An empty answer names who licenses the trades that are not here.
+    assert "Department of State Health Services" in result.data["no_match"]
+
+
+async def test_tdlr_takes_a_trade_in_words() -> None:
+    seen: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(parse_qs(request.content.decode())["tdlr_status"][0])
+        return httpx.Response(200, text="License Data Search Results. 0 Records Found")
+
+    http = HttpGateway(
+        Settings.model_construct(), transport=httpx.MockTransport(handler), resolve_dns=False
+    )
+    adapter = TexasTDLRAdapter(http)
+    for trade in ("electricians", "hvac", "Elevator Contractors", "towing"):
+        await adapter.execute(
+            "licenses.search", TDLRLicenseOptions(trade=trade), request_id="test"
+        )
+    assert seen == ["ELCTRC", "AIRREF", "ELECTR", "TOWOPR"]
+    # Mold firms are in another system, and an empty list would say that there are none.
+    for trade in ("asbestos", "mold", "mold remediation company", "auctioneers"):
+        with pytest.raises(InvalidOptions):
+            await adapter.execute(
+                "licenses.search", TDLRLicenseOptions(trade=trade), request_id="test"
+            )
+    with pytest.raises(InvalidOptions, match="7358-krk7"):
+        await adapter.execute(
+            "licenses.search", TDLRLicenseOptions(license_type="AUCTNR"), request_id="test"
+        )
+    await http.close()
+
+
+def test_tdlr_reads_the_total_above_the_first_page() -> None:
+    row = (
+        '<tr><td><a href="SearchResultDetail.asp?1=X">EC - 1</a></td><td>01/01/2027</td>'
+        "<td>ACME ELECTRIC</td><td>WACO TX</td><td>76701</td><td>MCLENNAN</td><td></td></tr>"
+    )
+    text = f"License Data Search Results. 108 records retrieved, 1 to 25 of 108{row}"
+    assert TexasTDLRAdapter._rows(text)[1] == 108
+    text = f"19,058 records found, 10000 records retrieved, 1 to 25 of 10000{row}"
+    assert TexasTDLRAdapter._rows(text)[1] == 19058
 
 
 async def test_comptroller_413_returns_actionable_refinement_error() -> None:

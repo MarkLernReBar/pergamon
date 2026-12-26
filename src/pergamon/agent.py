@@ -122,10 +122,15 @@ class AgentReply(BaseModel, extra="forbid"):
 def search_tasks(
     registry: ProviderRegistry, query: str, limit: int, *, capabilities_only: bool = False
 ) -> list[JsonValue]:
-    """Keep provider hits in their original shape. Distinguish plans from capabilities."""
+    """Keep provider hits in their original shape. Distinguish plans from capabilities.
+
+    A fact that no source holds comes first as ``kind="not_covered"``, then the tools near it.
+    """
     limit = max(1, min(limit, 100))
     hits: list[JsonValue] = []
-    if not capabilities_only and 0 < len(query.strip()) <= 300:
+    if gaps := registry.not_covered(query):
+        hits.extend(gap.model_dump(mode="json", exclude_none=True) for gap in gaps)
+    elif not capabilities_only and 0 < len(query.strip()) <= 300:
         plan = build_plan(registry, PlanRequest(task=query), enable_ask=False)
         if plan.workflow or plan.objective:
             hits.append(
@@ -137,10 +142,10 @@ def search_tasks(
             )
             if plan.objective:
                 return hits
-    if len(hits) < limit:
+    left = limit if gaps else limit - len(hits)
+    if left > 0:
         hits.extend(
-            hit.model_dump(mode="json")
-            for hit in registry.search_capabilities(query, limit=limit - len(hits))
+            hit.model_dump(mode="json") for hit in registry.search_capabilities(query, limit=left)
         )
     return hits
 

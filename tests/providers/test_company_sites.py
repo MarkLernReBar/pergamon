@@ -2179,3 +2179,87 @@ async def test_a_page_near_the_top_goes_first(settings: Settings) -> None:
     topics = ["aerospace_quality"]
     _, web = await ask(settings, page("", nav=nav), CLAIMS, topics=topics)
     assert web.asked[1:] == ["acme.example/iso", "acme.example/services/molding/quality"]
+
+
+# --- bays, aircraft, courts, customers and words asked for
+
+
+@pytest.mark.parametrize(
+    ("topic", "text", "expected"),
+    [
+        (
+            "service_bays",
+            "Our shop has 12 service bays and 3 lifts.",
+            [("stated", 12), ("stated", 3)],
+        ),
+        ("service_bays", "24 drive-through bays", [("stated", 24)]),
+        ("aircraft", "We operate a fleet of 25 aircraft.", [("stated", 25)]),
+        ("aircraft", "We have 12 planes, 2 simulators", [("stated", 12), ("stated", 2)]),
+        ("courts", "The club features 14 indoor pickleball courts.", [("stated", 14)]),
+        ("customers_served", "We maintain more than 3,400 swimming pools.", [("stated", 3400)]),
+        ("customers_served", "Trusted by 500 homeowners", [("stated", 500)]),
+        ("customers_served", "Acme cleans 900 pools a week", [("stated", 900)]),
+        # A total over the years is not the number of customers today.
+        ("customers_served", "We have served over 10,000 customers.", [("past", 10000)]),
+        ("customers_served", "10,000+ happy customers", [("mentions", 10000)]),
+        ("customers_served", "We plan to serve 5,000 customers by next year.", [("planned", 5000)]),
+        ("customers_served", "Do you have more than 300 customers?", [("mentions", 300)]),
+        ("customers_served", "We do not serve 300 customers.", [("mentions", 300)]),
+        ("customers_served", "Homes with 2 pools cost more.", []),
+        ("hotels_managed", "Acme manages more than 1,100 hotels.", [("stated", 1100)]),
+        ("hotels_managed", "A portfolio of 60 hotels and 8,000 rooms", [("stated", 60)]),
+        ("hotels_managed", "We manage a 34-hotel portfolio.", [("stated", 34)]),
+        # These hotels belong to others.
+        ("hotels_managed", "We provide linens to 300 hotels.", [("mentions", 300)]),
+        ("hotels_managed", "We clean 40 hotels.", [("mentions", 40)]),
+        ("hotels_managed", "There are 12 hotels near our office.", [("mentions", 12)]),
+        ("guest_rooms", "Our hotel has 121 guest rooms and suites.", [("stated", 121)]),
+        ("guest_rooms", "Book 2 rooms at our hotel.", [("mentions", 2)]),
+        ("guest_rooms", "The house has 3 rooms.", []),
+    ],
+)
+async def test_more_counts(
+    settings: Settings, topic: str, text: str, expected: list[tuple[str, int]]
+) -> None:
+    rows = await claims(settings, f"<p>{text}</p>", topic)
+    assert [(r["status"], r["low"]) for r in rows] == expected
+
+
+async def test_words_asked_for_are_quoted_with_their_page(settings: Settings) -> None:
+    site = {
+        "/": page(
+            "<p>Acme sells fasteners in Ohio.</p>",
+            nav="<a href='/news'>News</a><a href='/vending'>Vendor-Managed Inventory</a>",
+        ),
+        "/vending": page(
+            "<h2>Vendor Managed Inventory</h2>"
+            "<p>We run vendor-managed inventories for 40 plants in the region.</p>"
+        ),
+    }
+    asked = ["vendor managed inventory", "kitting"]
+    data, web = await ask(settings, site, CLAIMS, look_for=asked, max_pages=2)
+    # The page named like the asked words is read before others, and no topic is looked for.
+    assert "acme.example/vending" in web.asked and data["topics"] == {}
+    assert data["status"] == "found" and data["look_for"]["kitting"] == "not_found_on_pages_read"
+    first = data["sentences"][0]
+    assert first["quote"].startswith("We run vendor-managed inventories")
+    assert first["page_url"] == "https://acme.example/vending"
+    assert any("does not prove" in note for note in data["notes"])
+
+    data, _ = await ask(
+        settings, page("<p>Acme sells fasteners.</p>"), CLAIMS, look_for=["kitting"]
+    )
+    assert data["status"] == "no_statement_found" and data["sentences"] == []
+
+
+async def test_a_link_to_a_named_product_counts(settings: Settings) -> None:
+    body = "<p>Fly with us.</p><a href='https://go.sample-ware.example/b/7'>Book a plane</a>"
+    data, _ = await ask(settings, page(body), CLAIMS, look_for=["Sample Ware"])
+    (row,) = data["sentences"]
+    assert row["found_in"] == "link address"
+    assert row["quote"] == "Book a plane leads to https://go.sample-ware.example/b/7"
+
+
+async def test_words_asked_for_need_letters(settings: Settings) -> None:
+    with pytest.raises(ValidationError, match="three letters"):
+        await ask(settings, page(""), CLAIMS, look_for=["a & -"])

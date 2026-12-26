@@ -40,7 +40,7 @@
         "results": [
           "propublica-nonprofits/organizations.search",
           "propublica-nonprofits/organizations.get",
-          "nonprofit-filings/organizations.get"
+          "nonprofit-filings/organizations.search"
         ],
         "rank": 1,
         "correct": true
@@ -100,8 +100,7 @@
         ],
         "results": [
           "uk-findthatcharity/organizations.get",
-          "uk-findthatcharity/organizations.search",
-          "opencharities/organizations.search"
+          "uk-findthatcharity/organizations.search"
         ],
         "rank": 1,
         "correct": true
@@ -164,7 +163,8 @@
           "cnac/prefixes.get"
         ],
         "results": [
-          "cnac/prefixes.get"
+          "cnac/prefixes.get",
+          "rental-managers/licences.search"
         ],
         "rank": 1,
         "correct": true
@@ -408,7 +408,8 @@
         ],
         "results": [
           "artic/artworks.search",
-          "artic/artworks.get"
+          "artic/artworks.get",
+          "rental-managers/licences.search"
         ],
         "rank": 1,
         "correct": true
@@ -471,8 +472,7 @@
           "tvmaze/shows.search"
         ],
         "results": [
-          "tvmaze/shows.search",
-          "epa-plants/plants.chemicals"
+          "tvmaze/shows.search"
         ],
         "rank": 1,
         "correct": true
@@ -808,8 +808,7 @@
           "coinpaprika/crypto.global"
         ],
         "results": [
-          "coinpaprika/crypto.global",
-          "coingecko/crypto.price"
+          "coinpaprika/crypto.global"
         ],
         "rank": 1,
         "correct": true
@@ -1036,7 +1035,9 @@
           "openstates/bills.search"
         ],
         "results": [
-          "openstates/bills.search"
+          "openstates/bills.search",
+          "ireland-oireachtas/legislation.list",
+          "cms-provider-metrics/practice_clinicians.list"
         ],
         "rank": 1,
         "correct": true
@@ -1049,7 +1050,7 @@
         "results": [
           "courtlistener/opinions.search",
           "us-reports/cases.get",
-          "us-reports/cases.search"
+          "company-site/claims.read"
         ],
         "rank": 1,
         "correct": true
@@ -1308,7 +1309,7 @@
         "results": [
           "devto/articles.search",
           "devto/articles.get",
-          "spaceflightnews/blogs.search"
+          "lemmy/posts.search"
         ],
         "rank": 1,
         "correct": true
@@ -1496,8 +1497,8 @@
         ],
         "results": [
           "adsb-lol/aircraft.nearby",
-          "business-licenses/businesses.search",
-          "business-licenses/contractors.washington"
+          "rental-managers/managers.search",
+          "business-licenses/businesses.search"
         ],
         "rank": 1,
         "correct": true
@@ -1772,8 +1773,8 @@
         ],
         "results": [
           "gdelt/news.search",
-          "spaceflightnews/articles.search",
-          "crossref/articles.search"
+          "crossref/articles.search",
+          "devto/articles.search"
         ],
         "rank": 1,
         "correct": true
@@ -1946,7 +1947,7 @@
         ],
         "results": [
           "nws/alerts.active",
-          "nps/alerts.list",
+          "rental-managers/licences.search",
           "state-company-registers/companies.search"
         ],
         "rank": 1,
@@ -2056,8 +2057,8 @@
         ],
         "results": [
           "zippopotam/postal.lookup",
-          "zippopotam/city.postal_codes",
-          "census-business-counts/establishments.count"
+          "census-languages/areas.search",
+          "census-languages/states.languages"
         ],
         "rank": 1,
         "correct": true
@@ -2144,8 +2145,8 @@
         ],
         "results": [
           "finland-prh/companies.search",
-          "state-company-registers/companies.get",
-          "brreg-enhetsregisteret/companies.search"
+          "brreg-enhetsregisteret/companies.search",
+          "state-company-registers/companies.get"
         ],
         "rank": 1,
         "correct": true
@@ -2426,7 +2427,8 @@
         ],
         "results": [
           "openlibrary/works.get",
-          "openlibrary/books.search"
+          "openlibrary/books.search",
+          "ckan/packages.search"
         ],
         "rank": 2,
         "correct": true
@@ -2644,7 +2646,7 @@
         "results": [
           "gdelt/news.search",
           "gdelt/news.volume",
-          "spaceflightnews/articles.search"
+          "crossref/articles.search"
         ],
         "rank": 1,
         "correct": true
@@ -2806,8 +2808,8 @@
   },
   "specialist": {
     "supported": 30,
-    "top1": 24,
-    "top3": 28,
+    "top1": 25,
+    "top3": 29,
     "unsupported": 0,
     "abstained": 0,
     "questions": [
@@ -2980,12 +2982,12 @@
           "propublica-nonprofits/organizations.search"
         ],
         "results": [
-          "nonprofit-filings/organizations.get",
-          "sec/companies.revenue",
-          "sec-form-d/offerings.search"
+          "propublica-nonprofits/organizations.search",
+          "nonprofit-filings/organizations.search",
+          "propublica-nonprofits/organizations.get"
         ],
-        "rank": null,
-        "correct": false
+        "rank": 1,
+        "correct": true
       },
       {
         "query": "Find the French business register entry for Dassault Systèmes.",

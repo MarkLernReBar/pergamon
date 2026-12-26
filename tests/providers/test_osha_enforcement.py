@@ -44,7 +44,15 @@ VIOLATIONS = [
 ]
 
 
-def reader(settings, *, visits=None, violations=None, status=200, seen=None):
+def step(citation: str, event: str, day: str, fine: str | None, **more) -> dict:
+    return {
+        "activity_nr": 700000001, "citation_id": citation, "pen_fta": "P", "hist_event": event,
+        "hist_date": f"{day}T00:00:00", "hist_penalty": fine, "hist_abate_date": None,
+        "hist_vtype": "S", **more,
+    }  # fmt: skip
+
+
+def reader(settings, *, visits=None, violations=None, history=(), status=200, seen=None):
     def handler(request: httpx.Request) -> httpx.Response:
         assert request.url.host == "apiprod.dol.gov"
         assert request.url.params["X-API-KEY"] == KEY
@@ -52,11 +60,13 @@ def reader(settings, *, visits=None, violations=None, status=200, seen=None):
             seen.append((request.url.path, dict(request.url.params)))
         if status != 200:
             return httpx.Response(status)
-        given, usual = (
-            (visits, [VISIT]) if "/inspection/" in request.url.path else (violations, VIOLATIONS)
-        )
+        given, usual = {
+            "inspection": (visits, [VISIT]),
+            "violation": (violations, VIOLATIONS),
+            "violation_event": (history, []),
+        }[request.url.path.split("/")[-2]]
         rows = usual if given is None else given
-        return httpx.Response(200, json={"data": rows}) if rows else httpx.Response(204)
+        return httpx.Response(200, json={"data": list(rows)}) if rows else httpx.Response(204)
 
     keyed = settings.model_copy(update={"dol_api_key": KEY})
     gateway = HttpGateway(keyed, transport=httpx.MockTransport(handler), resolve_dns=False)
@@ -88,13 +98,70 @@ async def test_search_adds_up_the_fines_of_each_inspection(settings) -> None:
     assert {"field": "naics_code", "operator": "like", "value": "238%"} in where
     assert {"field": "open_date", "operator": "gt", "value": "2025-12-31"} in where
     assert {"field": "open_date", "operator": "lt", "value": "2027-01-01"} in where
-    assert [f["value"] for f in where[0]["or"]] == ["%ACME%", "%Acme%", "%acme%"]
+    assert [f["value"] for f in where[:2]] == ["%ACME%", "%ROOFING%"]
     assert json.loads(seen[1][1]["filter_object"])["value"] == ["700000001"]
 
 
-async def test_the_key_stays_out_of_the_answer(settings) -> None:
-    result = await call_adapter(reader(settings), "inspections.search", {"state": "OH"})
+async def test_a_visit_without_violation_rows_is_unknown_and_not_clean(settings) -> None:
+    adapter = reader(settings, violations=[])
+    result = await call_adapter(adapter, "inspections.search", {"state": "OH"})
+    row = result.data["inspections"][0]
+    assert row["violations_known"] is False
+    assert (row["violations"], row["fines_usd"], row["first_fines_usd"]) == (None, None, None)
+    assert "never means a clean record" in result.data["incomplete"]
+    assert "not known" in result.primitives[0].summary
+    one = await call_adapter(adapter, "inspections.get", {"inspection_number": "700000001"})
+    assert one.data["inspection"]["violations_known"] is False
+
+
+async def test_the_history_fills_in_what_the_violation_table_lacks(settings) -> None:
+    history = [
+        step("01001", "I", "2026-06-01", "2000"),
+        step("01001", "Z", "2026-04-01", "5000"),
+        step("01001", "Q", "2026-09-01", "5000", hist_vtype=None),
+        step("01002", "Z", "2026-04-01", "700"),
+        step("01002", "C", "2026-04-20", "700"),
+        step("01002", "Z", "2026-07-01", "90", pen_fta="F"),
+        step("01003", "Z", "2026-04-01", "4200"),
+        step("01003", "I", "2026-06-01", None),
+    ]
+    result = await call_adapter(
+        reader(settings, violations=[], history=history),
+        "inspections.get",
+        {"inspection_number": "700000001"},
+    )
+    first, second, third = result.data["violations"]
+    assert (first["type"], first["issued"]) == ("serious", "2026-04-01")
+    assert (first["first_fine_usd"], first["fine_usd"]) == (5000, 2000)
+    assert (first["last_event"], first["last_event_on"]) == ("national_office_change", "2026-09-01")
+    assert (second["fine_usd"], second["contested"]) == (700, "2026-04-20")
+    assert (third["fine_usd"], third["maybe_withdrawn"]) == (0, True)
+    assert result.data["inspection"]["fines_usd"] == 2700
+
+
+async def test_a_search_too_long_for_the_publisher_stops_before_the_network(settings) -> None:
+    seen: list = []
+    with pytest.raises(InvalidOptions, match="fewer words"):
+        await call_adapter(
+            reader(settings, seen=seen), "inspections.search", {"company": "a b " * 24 + "c"}
+        )
+    assert seen == []
+
+
+async def test_a_deleted_violation_does_not_come_back_through_its_history(settings) -> None:
+    history = [step("01001", "Z", "2026-04-01", "9000"), step("01003", "Z", "2026-04-01", "9000")]
+    result = await call_adapter(
+        reader(settings, history=history), "inspections.search", {"state": "OH"}
+    )
+    row = result.data["inspections"][0]
+    assert (row["violations"], row["fines_usd"]) == (2, 4500.5)
+
+
+async def test_the_key_stays_out_of_the_answer_and_the_log(settings, caplog) -> None:
+    with caplog.at_level("INFO"):
+        result = await call_adapter(reader(settings), "inspections.search", {"state": "OH"})
     assert KEY not in result.model_dump_json()
+    assert KEY not in caplog.text
 
 
 async def test_one_inspection_lists_each_violation(settings) -> None:

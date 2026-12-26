@@ -1,7 +1,10 @@
 """OSHA inspections, violations and fines from the open data API of the US Labor Department.
 
-The API needs a free key. It is written from the published API guide and field list. It states no
-total, so a full page means that more rows may follow.
+The API needs a free key. It states no total, so a full page means that more rows may follow.
+
+The copy behind the API has large holes. In December 2026 inspections nearly stopped after
+November 2024 and many earlier ones were missing. The violation table stopped in June 2016, and the
+history table goes on after it. So no violation row means "not known" here and never "none".
 """
 
 from __future__ import annotations
@@ -11,6 +14,7 @@ import re
 from collections import defaultdict
 from datetime import UTC, date, datetime, timedelta
 from typing import Literal, cast
+from urllib.parse import urlencode
 
 from pydantic import BaseModel, Field, JsonValue, model_validator
 
@@ -31,8 +35,17 @@ from pergamon.providers.utils import as_list, as_object
 HOST = "apiprod.dol.gov"
 _API = f"https://{HOST}/v4/get/OSHA/{{table}}/json"
 _PORTAL = "https://data.dol.gov/datasets"
+_BY_HAND = "https://www.osha.gov/ords/imis/establishment.html"
+_GAPS = (
+    "The Labor Department's free copy is incomplete. When checked in December 2026, few "
+    "inspections after November 2024 were in it and many older ones were missing. An empty answer, "
+    "or violations_known false, never means a clean record. Search the company by hand at "
+    f"{_BY_HAND}"
+)
 _RECORD = "https://www.osha.gov/ords/imis/establishment.inspection_detail?id="
 _MOST_VIOLATIONS = 5_000
+# The API answers 403 to a longer address, as if the key were wrong.
+_LONGEST_QUERY = 1_950
 
 Json = dict[str, JsonValue]
 Reason = Literal[
@@ -74,6 +87,26 @@ _KINDS = {
     "R": "repeat",
     "U": "unclassified",
 }
+_EVENTS = {
+    "Z": "issued",
+    "P": "more_time_to_fix_asked",
+    "I": "informal_settlement",
+    "A": "amended",
+    "W": "employer_withdrew_contest",
+    "D": "government_dismissed",
+    "L": "state_settlement",
+    "Y": "state_decision",
+    "F": "formal_settlement",
+    "J": "judge_decision",
+    "R": "review_commission",
+    "1": "state_lower_court",
+    "2": "appeals_court",
+    "3": "supreme_court",
+    "C": "contested",
+    "B": "fine_reduced_for_fixing",
+    "O": "judge_order",
+    "Q": "national_office_change",
+}
 _INSPECTION_FIELDS = (
     "activity_nr estab_name site_address site_city site_state site_zip owner_type safety_hlth "
     "naics_code sic_code insp_type insp_scope nr_in_estab open_date close_case_date"
@@ -81,6 +114,9 @@ _INSPECTION_FIELDS = (
 _VIOLATION_FIELDS = (
     "activity_nr citation_id delete_flag standard viol_type issuance_date abate_date "
     "current_penalty initial_penalty contest_date final_order_date nr_instances nr_exposed"
+).split()
+_EVENT_FIELDS = (
+    "activity_nr citation_id pen_fta hist_event hist_date hist_penalty hist_abate_date hist_vtype"
 ).split()
 
 
@@ -134,29 +170,17 @@ def _is(field: str, value: str) -> Json:
     return {"field": field, "operator": "eq", "value": value}
 
 
-def _any_case(field: str, value: str, pattern: str | None = None) -> Json:
-    """Old rows are in capitals and new ones are not. The guide does not say if case counts."""
-    forms = dict.fromkeys((value.upper(), value.title(), value.lower(), value))
-    return {
-        "or": [
-            {
-                "field": field,
-                "operator": "like" if pattern else "eq",
-                "value": pattern.format(form) if pattern else form,
-            }
-            for form in forms
-        ]
-    }
-
-
 def _filters(options: InspectionSearch) -> Json:
     parts: list[JsonValue] = []
     for word in _words(options.company or ""):
-        parts.append(_any_case("estab_name", word, "%{}%"))
+        # Case counts, and the names are in capitals.
+        parts.append({"field": "estab_name", "operator": "like", "value": f"%{word.upper()}%"})
     if options.state:
         parts.append(_is("site_state", options.state.upper()))
     if options.city:
-        parts.append(_any_case("site_city", options.city))
+        # Some old rows write Chicago and not CHICAGO.
+        forms = (options.city.upper(), options.city.title())
+        parts.append({"or": [_is("site_city", form) for form in forms]})
     if options.zip_code:
         parts.append(_is("site_zip", options.zip_code))
     if options.naics:
@@ -217,6 +241,7 @@ def _violation(row: Json) -> Json:
         "fix_by": _day(row.get("abate_date")),
         "fine_usd": _number(row.get("current_penalty")),
         "first_fine_usd": _number(row.get("initial_penalty")),
+        "maybe_withdrawn": False,
         "contested": _day(row.get("contest_date")),
         "final": _day(row.get("final_order_date")),
         "instances": row.get("nr_instances"),
@@ -224,11 +249,50 @@ def _violation(row: Json) -> Json:
     }
 
 
-def _inspection(row: Json, violations: list[Json]) -> Json:
+def _from_history(events: list[Json]) -> Json:
+    """One violation as its history tells it. The events run from the oldest to the newest.
+
+    A row for a late repair (F) has its own fine. A row without a type is a note by the office. The
+    newest other row states what counts now, and a blank fine there means that the fine is gone.
+    """
+    steps = [e for e in events if e.get("pen_fta") != "F" and _text(e.get("hist_vtype"))] or events
+    issued = next((e for e in steps if e.get("hist_event") == "Z"), None)
+    contested = next((e for e in events if e.get("hist_event") == "C"), None)
+    now = _number(steps[-1].get("hist_penalty"))
+    dropped = now is None and any(_number(e.get("hist_penalty")) for e in steps)
+    return {
+        "citation": _text(steps[-1].get("citation_id")),
+        "type": _KINDS.get(str(steps[-1].get("hist_vtype") or "")),
+        "standard": None,
+        "rule": None,
+        "issued": _day(issued.get("hist_date")) if issued else None,
+        "fix_by": _day(steps[-1].get("hist_abate_date")),
+        "fine_usd": 0.0 if dropped else now,
+        "first_fine_usd": _number(issued.get("hist_penalty")) if issued else None,
+        "maybe_withdrawn": dropped,
+        "contested": _day(contested.get("hist_date")) if contested else None,
+        "final": None,
+        "instances": None,
+        "people_exposed": None,
+    }
+
+
+def _last_event(events: list[Json]) -> Json:
+    last = events[-1]
+    code = str(last.get("hist_event") or "")
+    return {"last_event": _EVENTS.get(code), "last_event_on": _day(last.get("hist_date"))}
+
+
+def _total(violations: list[Json] | None, field: str) -> float | None:
+    """The sum of the fines. A violation without a fine adds nothing."""
+    return None if violations is None else sum(cast(float, v[field] or 0) for v in violations)
+
+
+def _inspection(row: Json, violations: list[Json] | None) -> Json:
     number, name = _text(row.get("activity_nr")), _text(row.get("estab_name"))
     if not number or not name:
         raise UpstreamError("An OSHA inspection has no number or name")
-    kinds = [str(v["type"]) for v in violations if v["type"]]
+    kinds = [str(v["type"]) for v in violations or [] if v["type"]]
     return {
         "inspection_number": number,
         "company": name,
@@ -244,10 +308,11 @@ def _inspection(row: Json, violations: list[Json]) -> Json:
         "reason": _REASONS.get(str(row.get("insp_type") or "")),
         "scope": _SCOPES.get(str(row.get("insp_scope") or "")),
         "subject": {"S": "safety", "H": "health"}.get(str(row.get("safety_hlth") or "")),
-        "violations": len(violations),
+        "violations_known": violations is not None,
+        "violations": len(violations) if violations is not None else None,
         "violations_by_type": {kind: kinds.count(kind) for kind in sorted(set(kinds))},
-        "fines_usd": sum(cast(float, v["fine_usd"] or 0) for v in violations),
-        "first_fines_usd": sum(cast(float, v["first_fine_usd"] or 0) for v in violations),
+        "fines_usd": _total(violations, "fine_usd"),
+        "first_fines_usd": _total(violations, "first_fine_usd"),
         "record_url": f"{_RECORD}{number}.015",
     }
 
@@ -260,7 +325,11 @@ def _event(row: Json) -> Event:
         provider="osha-enforcement",
         title=name,
         name=name,
-        summary=f"{row['violations']} violations, ${row['fines_usd']:,.0f} in fines",
+        summary=(
+            f"{row['violations']} violations, ${row['fines_usd']:,.0f} in fines"
+            if row["violations_known"]
+            else "The free copy holds no violation rows for it, so the result is not known"
+        ),
         url=str(row["record_url"]),
         start_at=datetime.fromisoformat(str(opened)).replace(tzinfo=UTC) if opened else None,
         location=", ".join(str(row[k]) for k in ("street", "city", "state") if row[k]) or None,
@@ -287,7 +356,8 @@ class OshaEnforcementAdapter(SourceAdapter):
             name="OSHA inspections and fines",
             description=(
                 "Workplace safety inspections by federal and state OSHA offices, with each "
-                "violation and fine, by company, trade, place and date. Needs a free key."
+                "violation and fine, by company, trade, place and date. Incomplete, most of all "
+                "after 2024. Needs a free key."
             ),
             homepage=_PORTAL,
             license="US government work",
@@ -326,18 +396,23 @@ class OshaEnforcementAdapter(SourceAdapter):
     async def _read(
         self, table: str, fields: list[str], where: Json, limit: int, offset: int, sort_by: str
     ) -> list[Json]:
+        params: dict[str, str | int] = {
+            "limit": limit,
+            "offset": offset,
+            "fields": ",".join(fields),
+            "sort": "desc",
+            "sort_by": sort_by,
+            "filter_object": json.dumps(where, separators=(",", ":")),
+            # The API reads the key only here. This address never leaves this method.
+            "X-API-KEY": self._configured_key(),
+        }
+        if len(urlencode(params)) > _LONGEST_QUERY:
+            raise InvalidOptions(
+                "This search is too long for the Labor Department. Use fewer words"
+            )
         response = await self._http.get(
             _API.format(table=table),
-            params={
-                "limit": limit,
-                "offset": offset,
-                "fields": ",".join(fields),
-                "sort": "desc",
-                "sort_by": sort_by,
-                "filter_object": json.dumps(where, separators=(",", ":")),
-                # The API reads the key only here. This address never leaves this method.
-                "X-API-KEY": self._configured_key(),
-            },
+            params=params,
             allowed_hosts=(HOST,),
             timeout_seconds=60,
         )
@@ -359,16 +434,15 @@ class OshaEnforcementAdapter(SourceAdapter):
             raise UpstreamError("The Labor Department changed its OSHA table")
         return rows
 
-    async def _violations(self, numbers: list[str]) -> dict[str, list[Json]]:
-        if not numbers:
-            return {}
+    async def _rows_of(self, table: str, numbers: list[str], sort_by: str) -> dict[str, list[Json]]:
+        """The rows of one table for these inspections."""
         rows = await self._read(
-            "violation",
-            _VIOLATION_FIELDS,
+            table,
+            _EVENT_FIELDS if table == "violation_event" else _VIOLATION_FIELDS,
             {"field": "activity_nr", "operator": "in", "value": cast(JsonValue, numbers)},
             _MOST_VIOLATIONS,
             0,
-            "issuance_date",
+            sort_by,
         )
         if len(rows) >= _MOST_VIOLATIONS:
             raise InvalidOptions("These inspections have too many violations. Use a lower limit")
@@ -377,10 +451,33 @@ class OshaEnforcementAdapter(SourceAdapter):
             number = str(row["activity_nr"])
             if number not in numbers:
                 raise UpstreamError("The Labor Department did not apply the filters")
-            if not row.get("delete_flag"):
-                found[number].append(_violation(row))
-        for one in found.values():
-            one.sort(key=lambda v: str(v["citation"]))
+            found[number].append(row)
+        return found
+
+    async def _violations(self, numbers: list[str]) -> dict[str, list[Json]]:
+        """Violations by inspection. An inspection without a row in either table is left out."""
+        if not numbers:
+            return {}
+        told = await self._rows_of("violation", numbers, "issuance_date")
+        history = await self._rows_of("violation_event", numbers, "hist_date")
+        found: dict[str, list[Json]] = {}
+        for number in told.keys() | history.keys():
+            events: dict[str, list[Json]] = defaultdict(list)
+            for event in sorted(history.get(number, []), key=lambda e: str(e.get("hist_date"))):
+                events[str(event.get("citation_id"))].append(event)
+            rows = told.get(number, [])
+            deleted = {str(row.get("citation_id")) for row in rows if row.get("delete_flag")}
+            by_citation = {
+                str(row.get("citation_id")): _violation(row)
+                for row in rows
+                if not row.get("delete_flag")
+            }
+            for citation, steps in events.items():
+                if citation in deleted:
+                    continue
+                by_citation.setdefault(citation, _from_history(steps))
+                by_citation[citation] |= _last_event(steps)
+            found[number] = [by_citation[citation] for citation in sorted(by_citation)]
         return found
 
     async def execute(
@@ -409,7 +506,7 @@ class OshaEnforcementAdapter(SourceAdapter):
                 raise UpstreamError("The Labor Department did not apply the filters")
         numbers = [str(row["activity_nr"]) for row in rows]
         violations = await self._violations(numbers)
-        found = [_inspection(row, violations.get(str(row["activity_nr"]), [])) for row in rows]
+        found = [_inspection(row, violations.get(str(row["activity_nr"]))) for row in rows]
         items: list[Primitive] = [_event(row) for row in found]
         more = len(rows) >= options.limit
         return AdapterResult(
@@ -417,10 +514,13 @@ class OshaEnforcementAdapter(SourceAdapter):
                 "inspections": cast(JsonValue, found),
                 "count": len(found),
                 "more_may_follow": more,
+                "incomplete": _GAPS,
                 "note": "fines_usd is what is due now and first_fines_usd is what OSHA first "
-                "asked, before any appeal or settlement. OSHA can issue violations up to six "
-                "months after a visit, so a new inspection without violations is not a clean one. "
-                "A company name is a candidate, so check the address. The API gives no total.",
+                "asked, before any appeal or settlement. violations_known false means that the "
+                "copy holds no violation for the inspection, because there was none or because "
+                "it is missing. A violation with maybe_withdrawn lost its fine later, and OSHA may "
+                "have deleted it. A company name is a candidate, so check the address. The API "
+                "gives no total.",
             },
             source_urls=[_PORTAL],
             primitives=items,
@@ -436,12 +536,13 @@ class OshaEnforcementAdapter(SourceAdapter):
             raise ResourceNotFound(f"OSHA has no inspection {number}")
         if len(rows) > 1 or str(rows[0]["activity_nr"]) != number:
             raise UpstreamError("The Labor Department did not apply the filters")
-        violations = (await self._violations([number])).get(number, [])
+        violations = (await self._violations([number])).get(number)
         found = _inspection(rows[0], violations)
         return AdapterResult(
             data={
                 "inspection": found,
-                "violations": cast(JsonValue, violations),
+                "violations": cast(JsonValue, violations or []),
+                "incomplete": _GAPS,
                 "note": "fine_usd is what is due now. A date in contested means that the company "
                 "appealed. Deleted violations are left out.",
             },

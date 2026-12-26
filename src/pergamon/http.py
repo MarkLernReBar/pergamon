@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import ipaddress
 import json
+import logging
 import math
 import random
 import re
@@ -163,6 +164,8 @@ class HttpGateway:
         transport: httpx.AsyncBaseTransport | None = None,
         resolve_dns: bool = True,
     ) -> None:
+        # httpx logs whole addresses, and some sources take their key only in the address.
+        logging.getLogger("httpx").setLevel(logging.WARNING)
         self._settings = settings
         self._resolve_dns = resolve_dns
         self._transport = transport

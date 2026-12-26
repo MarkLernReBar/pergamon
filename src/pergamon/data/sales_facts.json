@@ -20,7 +20,7 @@
     "osha-ita:establishments.search"
    ],
    "needs": "PERGAMON_DOL_API_KEY",
-   "limits": "Federal and state OSHA inspections with each violation and fine, by company name, trade, place and date. OSHA can issue violations up to six months after a visit. Needs a free Labor Department key. osha-ita gives injuries, not fines.",
+   "limits": "Federal and state OSHA inspections with violations and fines, by company name, trade, place and date. The free copy is incomplete: few inspections after November 2024 are in it and many older ones are missing, so no result is never proof of a clean record. Needs a free Labor Department key. osha-ita gives injuries, not fines.",
    "match": [
     "\\bosha\\b.*\\b(?:violat\\w+|inspect\\w+|citations?|cited|fine[sd]?|penalt\\w+)\\b",
     "\\b(?:violat\\w+|inspect\\w+|citations?|cited|fine[sd]?|penalt\\w+)\\b.*\\bosha\\b"

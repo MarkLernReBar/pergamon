@@ -108,6 +108,15 @@ def test_revenue_skips_quarters_and_labels_a_company_stopped_using() -> None:
     ]
 
 
+def test_sales_with_excise_taxes_are_not_the_revenue() -> None:
+    from pergamon.providers.government import annual_revenue
+
+    taxed = "RevenueFromContractWithCustomerIncludingAssessedTax"
+    year = ("2025-01-01", "2025-12-31")
+    facts = [("Revenues", _fact(100, *year)), (taxed, _fact(120, *year))]
+    assert [annual_revenue(some)[0]["revenue"] for some in (facts, facts[1:])] == [100, 120]
+
+
 async def test_form_d_says_when_only_outside_funds_use_the_name(settings) -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         if request.url.host != "efts.sec.gov":

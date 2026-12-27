@@ -1,10 +1,13 @@
-"""USDA FSIS inspected meat/poultry/egg plants and openFDA food enforcement actions.
+"""Meat, poultry and egg plants that USDA inspects, with FDA food recalls as candidates.
 
-Reads the official USDA Food Safety and Inspection Service (FSIS) Meat, Poultry, and Egg
-Product Inspection (MPI) Directory CSV (zero API key, ~7,200+ federally inspected facilities)
-and optionally cross-checks the zero-key openFDA Food Enforcement API for recall notices.
+The Food Safety and Inspection Service (FSIS) publishes the directory of its plants as one CSV
+file. It says where USDA inspects and never how an inspection went. ``fda-inspections`` has the
+visits of the FDA and their results.
 
-Personal email fields are never requested or returned.
+A recall comes from the reader of ``openfda:recalls.search``. The FDA names the recalling firm and
+no plant, so a recall is only a candidate for a plant with a similar name.
+
+E-mail addresses are never returned.
 """
 
 from __future__ import annotations
@@ -15,30 +18,30 @@ import io
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import cast
+from typing import Any, cast
 
 from pydantic import BaseModel, Field, JsonValue, field_validator, model_validator
 
 from pergamon.banks import STATE_CODES, US_STATES
+from pergamon.company_names import CANDIDATE_NOTE, WantedName, name_words
 from pergamon.config import Settings
-from pergamon.contracts import AdapterResult, CapabilityDescriptor, ProviderDescriptor
+from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import UpstreamError
 from pergamon.http import HttpGateway, ensure_success
 from pergamon.primitives import Observation, Organization, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.bulk_files import Memory
-from pergamon.providers.utils import as_list, as_object
+from pergamon.providers.government import OpenFDAAdapter, OpenFDARecallsOptions
 
 FSIS_HOST = "www.fsis.usda.gov"
 OPENFDA_HOST = "api.fda.gov"
-_ALLOWED_HOSTS = (FSIS_HOST, OPENFDA_HOST)
 
 FSIS_MPI_CSV_URL = (
     "https://www.fsis.usda.gov/sites/default/files/media_file/documents/"
     "MPI_Directory_by_Establishment_Name.csv"
 )
-OPENFDA_FOOD_ENFORCEMENT_URL = "https://api.fda.gov/food/enforcement.json"
-
+_MOST_RECALLS = 100
+_CANDIDATES_SHOWN = 3
 _CACHE_TTL_SECONDS = 86_400.0
 _TIMEOUT_SECONDS = 30.0
 
@@ -126,8 +129,9 @@ class FoodPlantSearchInput(BaseModel, extra="forbid", str_strip_whitespace=True)
     include_recalls: bool = Field(
         default=True,
         description=(
-            "When company_name is provided, also query openFDA Food Enforcement for matching "
-            "FDA food recall notices."
+            "With company_name, also look up FDA food recalls of firms with this name, in every "
+            "state. USDA runs the recalls of meat, poultry and egg products, and those are not "
+            "read here."
         ),
     )
     limit: int = Field(
@@ -136,6 +140,7 @@ class FoodPlantSearchInput(BaseModel, extra="forbid", str_strip_whitespace=True)
         le=50,
         description="Maximum matching establishments to return (1 to 50).",
     )
+    offset: int = Field(default=0, ge=0, le=20_000, description="Plants to skip, for paging.")
 
     @field_validator("state")
     @classmethod
@@ -151,6 +156,8 @@ class FoodPlantSearchInput(BaseModel, extra="forbid", str_strip_whitespace=True)
     def _require_filter(self) -> FoodPlantSearchInput:
         if not self.company_name and not self.state:
             raise ValueError("Provide at least one of company_name or state.")
+        if self.company_name and not name_words(self.company_name):
+            raise ValueError("company_name needs a letter or a digit")
         return self
 
 
@@ -196,29 +203,76 @@ def _parse_fsis_csv(content: bytes) -> tuple[_FsisPlant, ...]:
     return tuple(plants)
 
 
-def _fda_query_escape(value: str) -> str:
-    return re.sub(r'["\\]', " ", value).strip()
+def _recall(row: dict[str, Any], source_url: str) -> dict[str, JsonValue]:
+    return {
+        "recall_number": _clean(row.get("recall_number")),
+        "company": _clean(row.get("recalling_firm")),
+        "city": _clean(row.get("city")),
+        "state": (_clean(row.get("state")) or "").upper()[:2] or None,
+        "classification": _clean(row.get("classification")),
+        "status": _clean(row.get("status")),
+        "report_date": _iso_date(_clean(row.get("report_date"))),
+        "recall_reason": _clean(row.get("reason_for_recall")),
+        "product_description": _clean(row.get("product_description")),
+        "source_url": source_url,
+    }
+
+
+def _candidates(
+    plant: _FsisPlant, recalls: list[dict[str, JsonValue]]
+) -> list[dict[str, JsonValue]]:
+    """Recalls of firms whose name is the plant's or starts with it, the newest first.
+
+    A firm that only shares a word with the plant is another company more often than not.
+    """
+    wanted = [WantedName(name) for name in (plant.company, *plant.dbas) if name_words(name)]
+    found: list[dict[str, JsonValue]] = []
+    for recall in recalls:
+        firm = str(recall["company"])
+        ranks = [rank for one in wanted if (rank := one.rank(firm)) is not None and rank < 3]
+        if not ranks:
+            continue
+        same_state = recall["state"] == plant.state
+        same_city = same_state and str(recall["city"]).casefold() == str(plant.city).casefold()
+        found.append(
+            {
+                "recall_number": recall["recall_number"],
+                "company": firm,
+                "name_match": WantedName(plant.company).match(firm) or "trade_name",
+                "firm_place": "same city"
+                if same_city
+                else "same state"
+                if same_state
+                else "another state",
+                "report_date": recall["report_date"],
+                "recall_reason": recall["recall_reason"],
+            }
+        )
+    return found
 
 
 class FoodPlantInspectionsAdapter(SourceAdapter):
-    """Search USDA FSIS federally inspected plants and openFDA food enforcement recalls."""
+    """Search the plants that USDA FSIS inspects."""
 
     provider_id = "food-plant-inspections"
-    discovery_hosts = _ALLOWED_HOSTS
+    discovery_hosts = (FSIS_HOST, OPENFDA_HOST)
 
     def __init__(self, settings: Settings, http: HttpGateway) -> None:
         self.settings = settings
         self.http = http
+        self._fda = OpenFDAAdapter(settings, http)
         self._memory = Memory(ttl_seconds=_CACHE_TTL_SECONDS)
         super().__init__()
 
     def describe(self) -> ProviderDescriptor:
         return ProviderDescriptor(
             id=self.provider_id,
-            name="USDA FSIS & FDA Food Plant Inspections",
+            name="USDA inspected meat, poultry and egg plants",
             description=(
-                "Search federally inspected US meat, poultry, and egg establishments from the "
-                "USDA FSIS MPI Directory alongside openFDA food enforcement recall records."
+                "The USDA FSIS directory of US meat, poultry and egg plants under federal "
+                "inspection, with address, phone, activities and size. It lists the plants and "
+                "gives no inspection results. fda-inspections has FDA inspections of other food, "
+                "drug and device sites and their results."
             ),
             homepage=(
                 "https://www.fsis.usda.gov/inspection/establishments/"
@@ -231,8 +285,9 @@ class FoodPlantInspectionsAdapter(SourceAdapter):
                     id="establishments.search",
                     input_model=FoodPlantSearchInput,
                     summary=(
-                        "Search USDA FSIS federally inspected meat, poultry, and egg plants by "
-                        "establishment name, state, or activity, with openFDA food recalls."
+                        "Which meat, poultry and egg plants does USDA inspect? Search the FSIS "
+                        "directory by company, state or activity. Adds FDA food recalls of firms "
+                        "with a similar name as candidates."
                     ),
                 ),
             ),
@@ -245,7 +300,7 @@ class FoodPlantInspectionsAdapter(SourceAdapter):
         async def _build() -> tuple[_FsisPlant, ...]:
             result = await self.http.get(
                 FSIS_MPI_CSV_URL,
-                allowed_hosts=_ALLOWED_HOSTS,
+                allowed_hosts=(FSIS_HOST,),
                 timeout_seconds=_TIMEOUT_SECONDS,
             )
             ensure_success(result, provider=self.provider_id)
@@ -254,50 +309,20 @@ class FoodPlantInspectionsAdapter(SourceAdapter):
         return await self._memory.remember("fsis-mpi-directory", _build)
 
     async def _fetch_fda_recalls(
-        self, company_name: str, state: str | None, limit: int
-    ) -> tuple[list[dict[str, JsonValue]], str | None]:
-        safe_name = _fda_query_escape(company_name)
-        terms = [f'recalling_firm:"{safe_name}"']
-        if state:
-            terms.append(f'state:"{state}"')
-        params: dict[str, str | int] = {
-            "search": " AND ".join(terms),
-            "limit": min(limit, 25),
-        }
-        result = await self.http.get(
-            OPENFDA_FOOD_ENFORCEMENT_URL,
-            params=params,
-            allowed_hosts=_ALLOWED_HOSTS,
-            timeout_seconds=_TIMEOUT_SECONDS,
-        )
-        if result.status_code == 404:
-            return [], None
-        ensure_success(result, provider=self.provider_id)
-        payload = as_object(result.json())
-        raw_results = as_list(payload.get("results"))
-        if "results" not in payload and "meta" not in payload:
-            raise UpstreamError("openFDA food enforcement returned an unreadable payload.")
-        recalls: list[dict[str, JsonValue]] = []
-        for raw in raw_results:
-            row = as_object(raw)
-            firm = _clean(row.get("recalling_firm"))
-            if not firm:
-                continue
-            recalls.append(
-                {
-                    "recall_number": _clean(row.get("recall_number")),
-                    "company": firm,
-                    "city": _clean(row.get("city")),
-                    "state": (_clean(row.get("state")) or "").upper()[:2] or None,
-                    "classification": _clean(row.get("classification")),
-                    "status": _clean(row.get("status")),
-                    "report_date": _iso_date(_clean(row.get("report_date"))),
-                    "recall_reason": _clean(row.get("reason_for_recall")),
-                    "product_description": _clean(row.get("product_description")),
-                    "source_url": result.url,
-                }
-            )
-        return recalls, result.url
+        self, company_name: str
+    ) -> tuple[list[dict[str, JsonValue]], int | None, list[str]]:
+        """The newest FDA food recalls of firms with these words, and how many there are.
+
+        The state of a plant is no filter, because the FDA often gives the head office.
+        """
+        options = OpenFDARecallsOptions(category="food", company=company_name, limit=_MOST_RECALLS)
+        result = await self._fda.execute("recalls.search", options, request_id="recalls")
+        rows = cast(list[dict[str, Any]], cast(dict[str, Any], result.data)["results"])
+        recalls = [_recall(row, result.source_urls[0]) for row in rows]
+        if any(not recall["company"] for recall in recalls):
+            raise UpstreamError("openFDA sent a recall without its firm")
+        total = result.page.total if result.page else None
+        return recalls, total, result.source_urls
 
     async def execute(
         self, capability_id: str, options: BaseModel, *, request_id: str
@@ -308,20 +333,38 @@ class FoodPlantInspectionsAdapter(SourceAdapter):
             raise UpstreamError("Expected establishments.search with FoodPlantSearchInput.")
 
         plants = await self._load_plants()
-        recalls: list[dict[str, JsonValue]] = []
         source_urls = [FSIS_MPI_CSV_URL]
-        recall_warning: str | None = None
-
+        # None means that nobody looked, which is not the same as none found.
+        recalls: list[dict[str, JsonValue]] | None = None
+        recall_total: int | None = None
+        notes = [
+            "The directory lists meat, poultry and egg plants under federal inspection. A plant "
+            "under state inspection, or one that makes other food, is not in it. It gives no "
+            "inspection results."
+        ]
         if options.company_name and options.include_recalls:
             try:
-                recalls, fda_url = await self._fetch_fda_recalls(
-                    options.company_name, options.state, options.limit
+                recalls, recall_total, urls = await self._fetch_fda_recalls(options.company_name)
+                source_urls += urls
+                notes.append(
+                    "recalls are the FDA food recalls of every firm with these words in its name, "
+                    "in any state. recall_candidates ties them to a plant by name only, so check "
+                    "the firm and place before you say that a plant had a recall. USDA runs the "
+                    "recalls of meat, poultry and egg products, and those are not here."
                 )
-                if fda_url:
-                    source_urls.append(fda_url)
+                if recall_total is not None and recall_total > len(recalls):
+                    notes.append(
+                        f"The newest {len(recalls)} of {recall_total:,} recall rows are compared. "
+                        "Use openfda recalls.search for the rest."
+                    )
             except UpstreamError as exc:
-                recall_warning = f"openFDA food enforcement check unavailable: {exc.message}"
+                notes.append(
+                    f"The FDA recalls could not be read, so they are unknown. {exc.message}"
+                )
+        else:
+            notes.append("Recalls were not looked up. They need company_name.")
 
+        wanted = WantedName(options.company_name) if options.company_name else None
         needle = options.company_name.casefold() if options.company_name else None
         act_needle = options.activity.casefold() if options.activity else None
 
@@ -329,49 +372,43 @@ class FoodPlantInspectionsAdapter(SourceAdapter):
         for plant in plants:
             if options.state and plant.state != options.state:
                 continue
-            if needle and needle not in plant.search_blob:
+            if (
+                wanted
+                and needle
+                and needle not in plant.search_blob
+                and not wanted.match(plant.company, *plant.dbas)
+            ):
                 continue
             if act_needle and not any(act_needle in a.casefold() for a in plant.activities):
                 continue
             matched.append(plant)
-
-        total_matches = len(matched)
-        selected = matched[: options.limit]
-
-        # Map latest FDA recall reason by state (and global fallback) for matching firms.
-        recall_by_state: dict[str, str] = {}
-        fallback_reason: str | None = None
-        for rec in recalls:
-            reason = rec.get("recall_reason")
-            if isinstance(reason, str) and reason:
-                if fallback_reason is None:
-                    fallback_reason = reason
-                rec_st = rec.get("state")
-                if isinstance(rec_st, str) and rec_st and rec_st not in recall_by_state:
-                    recall_by_state[rec_st] = reason
+        if wanted:
+            notes.append(CANDIDATE_NOTE)
 
         records: list[dict[str, JsonValue]] = []
         primitives: list[Primitive] = []
-        for plant in selected:
-            reason = (
-                recall_by_state.get(plant.state or "")
-                or (fallback_reason if options.company_name else None)
-            )
+        for plant in matched[options.offset : options.offset + options.limit]:
+            candidates = None if recalls is None else _candidates(plant, recalls)
             hq = ", ".join(part for part in (plant.city, plant.state, plant.zip_code) if part)
             records.append(
                 {
                     "establishment_number": plant.establishment_number,
                     "company": plant.company,
+                    **({"name_match": wanted.label(plant.company, *plant.dbas)} if wanted else {}),
                     "dbas": list(plant.dbas),
                     "street": plant.street,
                     "city": plant.city,
                     "state": plant.state,
                     "zip": plant.zip_code,
+                    "county": plant.county,
                     "phone": plant.phone,
                     "activities": list(plant.activities),
                     "grant_date": plant.grant_date,
                     "size": plant.size,
-                    "recall_reason": reason,
+                    "recall_candidate_count": None if candidates is None else len(candidates),
+                    "recall_candidates": cast(
+                        JsonValue, None if candidates is None else candidates[:_CANDIDATES_SHOWN]
+                    ),
                     "source_url": FSIS_MPI_CSV_URL,
                 }
             )
@@ -394,66 +431,55 @@ class FoodPlantInspectionsAdapter(SourceAdapter):
                         "size": plant.size,
                         "phone": plant.phone,
                         "dbas": list(plant.dbas),
-                        "recall_reason": reason,
                     },
                 )
             )
 
-        for idx, rec in enumerate(recalls[: options.limit]):
-            rec_num = str(rec.get("recall_number") or idx)
-            firm = str(rec.get("company") or "Unknown firm")
-            rep_date = rec.get("report_date")
-            observed: datetime | None = None
-            if isinstance(rep_date, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", rep_date):
-                try:
-                    observed = datetime.strptime(rep_date, "%Y-%m-%d").replace(tzinfo=UTC)
-                except ValueError:
-                    observed = None
-            primitives.append(
-                Observation(
-                    provider=self.provider_id,
-                    id=f"{self.provider_id}:fda-recall:{rec_num}",
-                    title=f"{firm} — FDA food recall {rec_num}",
-                    metric="fda_food_enforcement",
-                    value=rec.get("classification") or rec.get("status") or "Recall",
-                    observed_at=observed,
-                    url=str(rec.get("source_url") or OPENFDA_FOOD_ENFORCEMENT_URL),
-                    identifiers={"fda_recall_number": rec_num},
-                    labels=["statutory", "openfda", "food_recall"],
-                    dimensions={
-                        "company": firm,
-                        "city": rec.get("city"),
-                        "state": rec.get("state"),
-                        "status": rec.get("status"),
-                        "classification": rec.get("classification"),
-                        "recall_reason": rec.get("recall_reason"),
-                    },
-                )
-            )
-
-        notes = [
-            "USDA FSIS covers federally inspected meat, poultry, and egg establishments. "
-            "FDA food enforcement covers food recalls and does not list routine FDA facility "
-            "inspections without a recall."
-        ]
-        if recall_warning:
-            notes.append(recall_warning)
-
+        shown = (recalls or [])[: options.limit]
+        primitives += [self._observation(recall) for recall in shown]
+        end = options.offset + len(records)
         return AdapterResult(
             primitives=primitives,
             data={
                 "query": options.company_name,
                 "state": options.state,
                 "activity": options.activity,
-                "total_matches": total_matches,
+                "total_matches": len(matched),
                 "returned_count": len(records),
-                "recall_count": len(recalls),
+                "recall_count": None if recalls is None else recall_total,
                 "note": " ".join(notes),
                 "establishments": cast(JsonValue, records),
-                "recalls": cast(JsonValue, recalls),
+                "recalls": cast(JsonValue, None if recalls is None else shown),
             },
             source_urls=source_urls,
+            page=Page(
+                total=len(matched),
+                next_cursor=str(end) if records and end < len(matched) else None,
+            ),
             upstream_status=200,
+        )
+
+    def _observation(self, recall: dict[str, JsonValue]) -> Observation:
+        day = str(recall["report_date"] or "")
+        try:
+            observed = datetime.strptime(day, "%Y-%m-%d").replace(tzinfo=UTC)
+        except ValueError:
+            observed = None
+        number, firm = str(recall["recall_number"]), str(recall["company"])
+        return Observation(
+            provider=self.provider_id,
+            id=f"{self.provider_id}:fda-recall:{number}",
+            title=f"{firm} — FDA food recall {number}",
+            metric="fda_food_enforcement",
+            value=recall["classification"] or recall["status"] or "Recall",
+            observed_at=observed,
+            url=str(recall["source_url"]),
+            identifiers={"fda_recall_number": number},
+            labels=["statutory", "openfda", "food_recall"],
+            dimensions={
+                key: recall[key]
+                for key in ("company", "city", "state", "status", "classification", "recall_reason")
+            },
         )
 
 

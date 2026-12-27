@@ -1,72 +1,51 @@
-"""Public companies by annual revenue, from the SEC's frames files.
+"""Annual revenue of every company that reports to the SEC, from its frames files.
 
-A frames file holds one accounting label for one calendar year and every company that reported it.
-The SEC places a fiscal year in the calendar year that holds most of it, so each row keeps its own
-period. A file leaves out figures for segments. It does hold parents beside their subsidiaries, and
-those can report one and the same figure.
+A frames file holds one accounting label for one calendar year, with the last filed figure of each
+company. The SEC places a fiscal year in the calendar year that holds most of it, so each row keeps
+its own period. A file leaves out figures for segments. It does hold parents beside their
+subsidiaries, and those can report one and the same figure.
 """
 
 from __future__ import annotations
 
 import re
 from collections import defaultdict
-from dataclasses import dataclass, field
-from datetime import UTC, date, datetime
-
-from pydantic import BaseModel, Field, JsonValue, model_validator
+from collections.abc import Mapping
+from dataclasses import dataclass, replace
+from datetime import date
 
 from pergamon.errors import UpstreamError
 
 FRAMES_ROOT = "https://data.sec.gov/api/xbrl/frames/us-gaap"
-FRAME_BYTES = 30_000_000
+# Sales with excise and other taxes that the company passes on, as brewers report them first.
+_WITH_TAXES = "RevenueFromContractWithCustomerIncludingAssessedTax"
+REVENUE_LABELS = (
+    "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "Revenues",
+    _WITH_TAXES,
+    "SalesRevenueNet",
+)
+# Two labels can end one fiscal year on days that differ a little.
+_SAME_END_DAYS = 10
+# Small companies can report the same round figure by chance.
+_ONE_BUSINESS_FROM = 1_000_000
 
 
-class SECRevenueScreenOptions(BaseModel, extra="forbid"):
-    min_revenue_usd: int | None = Field(
-        default=None, ge=0, description="Lowest annual revenue in US dollars, such as 2000000000."
-    )
-    max_revenue_usd: int | None = Field(
-        default=None, ge=0, description="Highest annual revenue in US dollars."
-    )
-    year: int | None = Field(
-        default=None,
-        ge=2009,
-        le=2100,
-        description=(
-            "Calendar year that holds most of the fiscal year. Default is last year, or the year "
-            "before it until July, when most annual reports are in."
-        ),
-    )
-    state: str | None = Field(
-        default=None,
-        pattern=r"^[A-Za-z]{2}$",
-        description="Two letters of the US state in the company's SEC record, such as OH.",
-    )
-    listed_only: bool = Field(
-        default=True,
-        description=(
-            "Keep companies with a ticker. False adds subsidiaries and other firms that report to "
-            "the SEC without listed shares."
-        ),
-    )
-    limit: int = Field(default=20, ge=1, le=200)
-    offset: int = Field(default=0, ge=0, le=20_000)
+def revenue_rank(label: str, value: float) -> tuple[bool, float]:
+    """Which of several figures for one year is the revenue of the company. The highest one is.
 
-    @model_validator(mode="after")
-    def _range(self) -> SECRevenueScreenOptions:
-        low, high = self.min_revenue_usd, self.max_revenue_usd
-        if low is None and high is None:
-            raise ValueError("Give min_revenue_usd, max_revenue_usd or both")
-        if low is not None and high is not None and low > high:
-            raise ValueError("min_revenue_usd is above max_revenue_usd")
-        return self
-
-    def calendar_year(self) -> int:
-        today = datetime.now(UTC).date()
-        return self.year or today.year - (1 if today.month >= 7 else 2)
+    Sales under contracts can be a part of the total, which is then larger. Sales with taxes are
+    larger too, but count only when there is nothing else.
+    """
+    return label != _WITH_TAXES, value
 
 
-@dataclass(slots=True)
+def full_year(start: str, end: str) -> bool:
+    """Whether the days make a fiscal year of 52 or 53 weeks or twelve months."""
+    return 350 <= (date.fromisoformat(end) - date.fromisoformat(start)).days <= 380
+
+
+@dataclass(frozen=True, slots=True)
 class RevenueRow:
     cik: str
     name: str
@@ -76,32 +55,50 @@ class RevenueRow:
     period_end: str
     label: str
     accession: str
-    tickers: list[str] = field(default_factory=list)
-    same_figure: list[str] = field(default_factory=list)
+    tickers: tuple[str, ...] = ()
+    listed_as: tuple[str, ...] = ()
+    other_figures: tuple[tuple[str, int | float], ...] = ()
+    same_figure: tuple[str, ...] = ()
 
-    def public(self) -> dict[str, JsonValue]:
-        folder = self.accession.replace("-", "")
-        row: dict[str, JsonValue] = {
-            "company": self.name,
-            "cik": self.cik,
-            "tickers": list(self.tickers),
-            "revenue_usd": self.revenue,
-            "period_start": self.period_start,
-            "period_end": self.period_end,
-            "place": self.place,
-            "label": self.label,
-            "filing_url": (
-                f"https://www.sec.gov/Archives/edgar/data/{int(self.cik)}/{folder}/"
-                f"{self.accession}-index.htm"
-            ),
-        }
-        if self.same_figure:
-            row["same_figure_reported_by"] = list(self.same_figure)
-        return row
+    @property
+    def state(self) -> str | None:
+        found = re.fullmatch(r"US-([A-Z]{2})", self.place or "")
+        return found[1] if found else None
+
+    @property
+    def filing_url(self) -> str:
+        return (
+            f"https://www.sec.gov/Archives/edgar/data/{int(self.cik)}/"
+            f"{self.accession.replace('-', '')}/{self.accession}-index.htm"
+        )
+
+    @property
+    def business(self) -> tuple[object, ...]:
+        """The same for a parent and the subsidiary that files with it."""
+        joined = self.revenue >= _ONE_BUSINESS_FROM
+        return (self.revenue, self.period_end) if joined else (self.cik,)
 
 
-def parse_frame(payload: object, *, label: str, year: int) -> tuple[list[RevenueRow], int]:
-    """Rows of one file, and how many could not be read. A foreign reply is an error."""
+@dataclass(frozen=True, slots=True)
+class Frame:
+    label: str
+    rows: tuple[RevenueRow, ...]
+    part_year: Mapping[str, str]
+    unread: int
+
+
+@dataclass(frozen=True, slots=True)
+class RevenueYear:
+    """One row per company, the largest first and the listed one of a business before the rest."""
+
+    rows: tuple[RevenueRow, ...]
+    labels: tuple[str, ...]
+    part_year: Mapping[str, str]
+    unread: int
+
+
+def parse_frame(payload: object, *, label: str, year: int) -> Frame:
+    """Read one file. A foreign reply is an error, and rows that cannot be read are counted."""
     reply = payload if isinstance(payload, dict) else {}
     lines = reply.get("data")
     if (
@@ -115,13 +112,14 @@ def parse_frame(payload: object, *, label: str, year: int) -> tuple[list[Revenue
             "that no company reported revenue"
         )
     rows: list[RevenueRow] = []
+    part_year: dict[str, str] = {}
     unread = 0
     for line in lines:
         fact = line if isinstance(line, dict) else {}
         cik, value, name = fact.get("cik"), fact.get("val"), fact.get("entityName")
-        start, end, accession = fact.get("start"), fact.get("end"), fact.get("accn")
+        start, end, accession = str(fact.get("start")), str(fact.get("end")), str(fact.get("accn"))
         try:
-            days = (date.fromisoformat(str(end)) - date.fromisoformat(str(start))).days
+            whole = full_year(start, end)
         except ValueError:
             unread += 1
             continue
@@ -130,55 +128,80 @@ def parse_frame(payload: object, *, label: str, year: int) -> tuple[list[Revenue
             or isinstance(value, bool)
             or not isinstance(value, int | float)
             or not isinstance(name, str)
-            or not re.fullmatch(r"\d{10}-\d{2}-\d{6}", str(accession))
+            or not re.fullmatch(r"\d{10}-\d{2}-\d{6}", accession)
         ):
             unread += 1
             continue
-        if not 350 <= days <= 380:
-            continue  # A new company, or one that moved its year end, reported a part of a year.
+        number = str(cik).zfill(10)
+        if not whole:
+            part_year[number] = name  # A new company, or one that moved its year end.
+            continue
         place = fact.get("loc")
         rows.append(
             RevenueRow(
-                cik=str(cik).zfill(10),
-                name=name,
+                cik=number,
+                name=" ".join(name.split()),
                 place=place if isinstance(place, str) and place else None,
                 revenue=value,
-                period_start=str(start),
-                period_end=str(end),
+                period_start=start,
+                period_end=end,
                 label=label,
-                accession=str(accession),
+                accession=accession,
             )
         )
     if unread > len(rows):
         raise UpstreamError(f"Most rows of the SEC file for {label} in {year} cannot be read")
-    return rows, unread
+    return Frame(label, tuple(rows), part_year, unread)
 
 
-def one_per_company(files: list[list[RevenueRow]]) -> list[RevenueRow]:
-    """A company can report part of its revenue under one label and the total under another."""
-    best: dict[str, RevenueRow] = {}
-    for row in (row for rows in files for row in rows):
-        held = best.get(row.cik)
-        if held is None or row.revenue > held.revenue:
-            best[row.cik] = row
-    return list(best.values())
+def _company(rows: list[RevenueRow]) -> RevenueRow:
+    """The revenue of the latest fiscal year, with what the other labels say of that year."""
+    latest = date.fromisoformat(max(row.period_end for row in rows))
+    rows = [
+        row for row in rows if (latest - date.fromisoformat(row.period_end)).days <= _SAME_END_DAYS
+    ]
+    best = max(rows, key=lambda row: revenue_rank(row.label, row.revenue))
+    others = tuple((row.label, row.revenue) for row in rows if row.revenue != best.revenue)
+    return replace(best, other_figures=others)
 
 
-def join_same_figures(rows: list[RevenueRow]) -> list[RevenueRow]:
-    """Keep one of the companies that report the same revenue for the same period.
-
-    They are one business: a parent and the subsidiary that files with it. The listed one stays,
-    then the one with the lowest CIK. A revenue of zero says nothing.
-    """
-    groups: dict[tuple[int | float, str], list[RevenueRow]] = defaultdict(list)
-    for row in rows:
-        groups[(row.revenue, row.period_end)].append(row)
-    kept: list[RevenueRow] = []
-    for (revenue, _), group in groups.items():
-        if len(group) == 1 or revenue == 0:
-            kept += group
-            continue
-        first, *others = sorted(group, key=lambda row: (not row.tickers, row.cik))
-        first.same_figure = [f"{row.name} (CIK {row.cik})" for row in others]
-        kept.append(first)
-    return kept
+def join_frames(frames: list[Frame], listed: Mapping[str, list[tuple[str, str]]]) -> RevenueYear:
+    """Join the files to companies. ``listed`` holds the name and ticker of each by its CIK."""
+    held: dict[str, list[RevenueRow]] = defaultdict(list)
+    for frame in frames:
+        for row in frame.rows:
+            held[row.cik].append(row)
+    companies = []
+    for cik, rows in held.items():
+        shares = listed.get(cik, [])
+        companies.append(
+            replace(
+                _company(rows),
+                tickers=tuple(ticker for _, ticker in shares),
+                listed_as=tuple(dict.fromkeys(title for title, _ in shares)),
+            )
+        )
+    companies.sort(key=lambda row: (-row.revenue, not row.tickers, row.cik))
+    businesses: dict[tuple[object, ...], list[RevenueRow]] = defaultdict(list)
+    for row in companies:
+        businesses[row.business].append(row)
+    named = [
+        replace(
+            row,
+            same_figure=tuple(
+                f"{one.name} (CIK {one.cik})"
+                for one in businesses[row.business]
+                if one.cik != row.cik
+            ),
+        )
+        for row in companies
+    ]
+    part_year = {
+        cik: name for frame in frames for cik, name in frame.part_year.items() if cik not in held
+    }
+    return RevenueYear(
+        rows=tuple(named),
+        labels=tuple(frame.label for frame in frames),
+        part_year=part_year,
+        unread=sum(frame.unread for frame in frames),
+    )

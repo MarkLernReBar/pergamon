@@ -15,6 +15,11 @@ FIRST = {
         "Which listed companies have annual revenue above $1 billion",
         "NYSE companies with $200 million to $900 million in annual sales",
         "List publicly traded firms with revenue under $100 million in Ohio",
+        "Largest public companies in Texas by annual revenue",
+    ],
+    "sec-form-adv:advisers.search": [
+        "Private equity firms in Ohio with $1 billion under management",
+        "How much money does this buyout firm manage",
     ],
     "sec:companies.revenue": [
         "What were Target's net sales last year",
@@ -76,9 +81,17 @@ FIRST = {
         "Licensed tree service companies in New Jersey",
         "Vacation rental managers in Maine",
     ],
-    "business-licenses:trade_licenses.search": [
+    "business-licenses:pest_control_licenses.search": [
         "Which exterminators in Miami, Florida have a license that expires soon",
+        "Licensed termite companies in Texas",
+    ],
+    "asbestos-contractors:contractors.search": [
         "Licensed asbestos contractors in Virginia",
+        "Asbestos abatement companies in Seattle whose license expires this spring",
+    ],
+    "rental-managers:managers.properties": [
+        "How many rental licenses does this landlord hold in Philadelphia",
+        "Rental registrations of this landlord in Washington DC",
     ],
     "nonprofit-filings:grants.search": [
         "Which foundations gave grants to this museum",

@@ -20,12 +20,21 @@ from pergamon.errors import (
 EDGAR_HOSTS = frozenset({"www.sec.gov", "data.sec.gov", "efts.sec.gov"})
 # The three hosts share one limit, so one pause covers all of them.
 EDGAR = "sec.gov"
+# The adviser site and its report and search hosts are run apart from EDGAR and pause apart from it.
+ADVISERS = "adviserinfo.sec.gov"
 # A blocked address may ask again once it has kept below the limit for ten minutes.
 BLOCK_SECONDS = 600
 
 
 def is_sec_host(host: str) -> bool:
     return host == EDGAR or host.endswith(f".{EDGAR}")
+
+
+def publisher(host: str) -> str | None:
+    """The group of SEC hosts that this host shares its limit and its pause with."""
+    if host in EDGAR_HOSTS:
+        return EDGAR
+    return ADVISERS if host == ADVISERS or host.endswith(f".{ADVISERS}") else None
 
 
 def user_agent(settings: Settings) -> str:

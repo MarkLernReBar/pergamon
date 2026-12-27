@@ -3402,7 +3402,7 @@
   },
   {
     "id": "state-asbestos-licenses",
-    "name": "Licensed asbestos contractors in California and Virginia",
+    "name": "Licensed asbestos contractors in six states",
     "industries": {
       "562910": [
         "asbestos contractors",
@@ -3413,14 +3413,18 @@
     "kind": "government",
     "places": [
       "US-CA",
-      "US-VA"
+      "US-DE",
+      "US-FL",
+      "US-IL",
+      "US-VA",
+      "US-WA"
     ],
-    "provider": "business-licenses",
-    "capability": "trade_licenses.search",
+    "provider": "asbestos-contractors",
+    "capability": "contractors.search",
     "options": {
-      "trade": "asbestos",
       "state": "{state}",
-      "city": "{city}"
+      "city": "{city}",
+      "active_only": true
     },
     "has": [
       "name",

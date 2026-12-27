@@ -57,6 +57,15 @@ _NEEDED_WORDS = {
 }
 
 
+_DATA_WORDS = frozenset(
+    "catalog catalogs dataset datasets portal portals socrata ckan dataverse opendatasoft".split()
+)
+
+
+def _asks_for_open_data(words: set[str]) -> bool:
+    return {"open", "data"} <= words or not words.isdisjoint(_DATA_WORDS)
+
+
 class ProviderRegistry:
     def __init__(self, adapters: Iterable[SourceAdapter]) -> None:
         self._adapters: dict[str, SourceAdapter] = {}
@@ -240,11 +249,12 @@ class ProviderRegistry:
         return True
 
     def rank_capabilities(
-        self, query: str, *, limit: int, facts: bool = True
+        self, query: str, *, limit: int, facts: bool = True, share: float = 0
     ) -> list[tuple[str, str]]:
         """Rank identifiers without serializing every candidate's option schema.
 
-        Pass ``facts=False`` for wording alone, without the company fact map. When no source holds
+        Pass ``facts=False`` for wording alone, without the company fact map, and ``share`` to leave
+        out sources that score less than that part of the best score. When no source holds
         the fact, only the tools that give something near it are returned.
         """
         if facts and (gaps := self.not_covered(query)):
@@ -285,6 +295,10 @@ class ProviderRegistry:
             return -score, capability.endswith(".get"), key
 
         ordered.sort(key=priority)
+        # Open data questions are scored by position, so a score there tells no distance.
+        if share and ordered and not _asks_for_open_data(words):
+            lowest = -priority(ordered[0])[0] * share
+            ordered = [row for row in ordered if -priority(row)[0] >= lowest]
         ranked = [key for _, key in ordered]
         # An exact identifier wins. Otherwise a known company fact goes to the source that holds it.
         if not direct and not requested_alternative(query) and not alternative_name(query):
@@ -318,20 +332,7 @@ class ProviderRegistry:
         )
         index = self._capability_index if operations else self._providers_index
         ranked = index.rank(query, without=without)
-        if not {"open", "data"} <= words and not words.intersection(
-            {
-                "catalog",
-                "catalogs",
-                "dataset",
-                "datasets",
-                "portal",
-                "portals",
-                "socrata",
-                "ckan",
-                "dataverse",
-                "opendatasoft",
-            }
-        ):
+        if not _asks_for_open_data(words):
             return ranked
         # The indexes have different document frequencies. Interleave by position,
         # so hundreds of same-schema hits can't crowd out specialized sources.

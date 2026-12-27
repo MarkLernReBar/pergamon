@@ -6,7 +6,6 @@ from pergamon.manifest import build_manifest_adapters
 from pergamon.providers import (
     accounts_sources,
     advertising_archive,
-    adviser_filings,
     asbestos_contractors,
     audience_sources,
     audit_firms,
@@ -60,14 +59,12 @@ from pergamon.providers import (
     job_tools,
     knowledge_sources,
     lakehouse,
-    layoff_notices,
     licenses_sources,
     listed_homes,
     lobbying,
     markets_sources,
     news_sources,
     nonprofit_list,
-    osha_enforcement,
     osha_violations,
     private_deals,
     public_bodies,
@@ -296,7 +293,6 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
         us_addresses,
         federal_grants,
         job_tools,
-        layoff_notices,
         private_deals,
         lobbying,
         company_sites,
@@ -305,7 +301,6 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
         employer_registers,
         industry_directories,
         fda_inspections,
-        osha_enforcement,
         drug_discounts,
         osha_violations,
         food_plant_inspections,
@@ -332,7 +327,7 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
     adapters.extend(knowledge_sources.build_adapters(http))
     adapters.extend(charter_operators.build_adapters(settings, http))
     adapters.extend(electric_utilities.build_adapters(settings, http))
-    adapters.extend(adviser_filings.extend(build_manifest_adapters(http), settings, http))
+    adapters.extend(build_manifest_adapters(http))
     adapters.extend(
         PortalAdapter(
             http,

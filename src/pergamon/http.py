@@ -54,8 +54,8 @@ _PUBLISHER_INTERVALS = {
 
 
 def _publisher(host: str) -> str:
-    if host in sec_access.EDGAR_HOSTS:
-        return sec_access.EDGAR
+    if publisher := sec_access.publisher(host):
+        return publisher
     if host.endswith((".wikipedia.org", ".wikidata.org")):
         return _WIKIMEDIA
     return host
@@ -247,7 +247,7 @@ class HttpGateway:
         params: Mapping[str, str | int | float | bool | None] | None,
         headers: Mapping[str, str] | None,
         json_body: JsonValue | None,
-        form_body: Mapping[str, str] | None,
+        form_body: Mapping[str, str] | str | None,
         allowed_hosts: tuple[str, ...],
         timeout_seconds: float | None = None,
         max_bytes: int | None = None,
@@ -275,14 +275,15 @@ class HttpGateway:
             params=params,
             headers=request_headers,
             json=json_body if form_body is None else None,
-            data=form_body,
+            data=None if isinstance(form_body, str) else form_body,
+            content=form_body if isinstance(form_body, str) else None,
         )
         if timeout_seconds is not None:
             request.extensions["timeout"] = httpx.Timeout(timeout_seconds).as_dict()
         async with self._limiter.slot(publisher):
             # Another caller may have received a cooldown while we waited for this slot.
             remaining = self._cooldown_remaining(publisher)
-            if remaining and publisher == sec_access.EDGAR:
+            if remaining and sec_access.is_sec_host(host):
                 raise sec_access.rate_blocked(remaining)
             if remaining:
                 raise UpstreamRateLimited(
@@ -310,7 +311,7 @@ class HttpGateway:
                         raise UpstreamResponseTooLarge("Upstream response exceeds the size limit")
                     chunks.append(chunk)
                 content = b"".join(chunks)
-                if publisher == sec_access.EDGAR and sec_access.is_rate_block(
+                if sec_access.is_sec_host(host) and sec_access.is_rate_block(
                     response.status_code, content
                 ):
                     self._record_cooldown(publisher, sec_access.BLOCK_SECONDS)
@@ -370,7 +371,7 @@ class HttpGateway:
             self._browser = AsyncSession(impersonate="safari")
         async with self._limiter.slot(publisher):
             remaining = self._cooldown_remaining(publisher)
-            if remaining and publisher == sec_access.EDGAR:
+            if remaining and sec_access.is_sec_host(host):
                 raise sec_access.rate_blocked(remaining)
             if remaining:
                 raise UpstreamRateLimited(
@@ -424,7 +425,7 @@ class HttpGateway:
         params: Mapping[str, str | int | float | bool | None] | None = None,
         headers: Mapping[str, str] | None = None,
         json_body: JsonValue | None = None,
-        form_body: Mapping[str, str] | None = None,
+        form_body: Mapping[str, str] | str | None = None,
         max_redirects: int = 3,
         timeout_seconds: float | None = None,
         browser: bool = False,
@@ -643,6 +644,25 @@ class HttpGateway:
             params=params,
             headers=headers,
             form_body=form,
+            timeout_seconds=timeout_seconds,
+        )
+
+    async def post_text(
+        self,
+        url: str,
+        *,
+        allowed_hosts: tuple[str, ...],
+        text: str,
+        headers: Mapping[str, str],
+        timeout_seconds: float | None = None,
+    ) -> HttpResult:
+        """Send a body that is no form and no JSON, such as a SOAP request."""
+        return await self.request(
+            "POST",
+            url,
+            allowed_hosts=allowed_hosts,
+            headers=headers,
+            form_body=text,
             timeout_seconds=timeout_seconds,
         )
 

@@ -62,9 +62,11 @@ async def test_missouri_asbestos_and_chicago_wrecking_normalize_without_emails(
         }
     ]
     requested_selects: list[str] = []
+    orders: list[str] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
         requested_selects.append(request.url.params.get("$select", ""))
+        orders.append(request.url.params.get("$order", ""))
         if "data.mo.gov" in str(request.url):
             return httpx.Response(200, json=mo_rows)
         if "ydr8-5enu" in str(request.url):
@@ -84,6 +86,8 @@ async def test_missouri_asbestos_and_chicago_wrecking_normalize_without_emails(
         assert "@" not in str(mo.data)
         assert "contact_person" not in requested_selects[0]
         assert "telephone" not in requested_selects[0]
+        # A row without a date would otherwise stand before the newest one.
+        assert orders[0] == "demo_start_date DESC NULL LAST"
 
         chi = await call_adapter(adapter, "permits.search", {"jurisdiction": "chicago", "limit": 5})
         crec = chi.data["permits"][0]

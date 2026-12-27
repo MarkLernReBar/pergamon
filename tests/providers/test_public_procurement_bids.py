@@ -54,9 +54,11 @@ async def test_nyc_and_la_solicitations_strip_emails_and_personal_contacts(
         }
     ]
     selects: list[str] = []
+    orders: list[str] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
         selects.append(request.url.params.get("$select", ""))
+        orders.append(request.url.params.get("$order", ""))
         if "data.cityofnewyork.us" in str(request.url):
             return httpx.Response(200, json=nyc_rows)
         if "data.lacity.org" in str(request.url):
@@ -77,6 +79,7 @@ async def test_nyc_and_la_solicitations_strip_emails_and_personal_contacts(
         assert "@" not in str(nyc.data)
         assert "email" not in selects[0]
         assert "contact_name" not in selects[0]
+        assert orders[0].endswith(" DESC NULL LAST")
         assert nyc.primitives[0].kind == "document"
 
         la = await call_adapter(adapter, "bids.search", {"state": "CA", "limit": 5})

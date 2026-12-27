@@ -6,10 +6,10 @@ and task cards by these categories.
 
 | Category | Providers | Operations | Task cards | What it covers |
 |---|---:|---:|---:|---|
-| **Business & contacts** | 48 | 104 | 56 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
-| **Licensing & compliance** | 7 | 10 | 9 | Occupational and business licenses, franchise-tax account status and local permit registers. |
-| **Finance & markets** | 29 | 65 | 36 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
-| **Government & law** | 22 | 38 | 21 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
+| **Business & contacts** | 48 | 102 | 55 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
+| **Licensing & compliance** | 6 | 9 | 8 | Occupational and business licenses, franchise-tax account status and local permit registers. |
+| **Finance & markets** | 29 | 65 | 35 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
+| **Government & law** | 21 | 37 | 20 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
 | **Procurement & spending** | 12 | 25 | 16 | Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use. |
 | **Jobs & careers** | 14 | 24 | 5 | Public job boards and employer vacancy pages. |
 | **Research & academia** | 22 | 39 | 11 | Scholarly papers, preprints, citations, research profiles and repositories. |
@@ -49,9 +49,9 @@ Occupational and business licenses, franchise-tax account status and local permi
 
 **Keywords:** license, licence, permit, contractor, franchise tax, account status, occupational, registration, compliance
 
-**Task cards:** Find licensed businesses · Check contractor licenses · Find new business signals · Rank contractors by building or demolition permits · Find licensed asbestos removal and pest control companies · Check OSHA workplace inspections and fines · Find USDA inspected meat and food plants · Find state-licensed asbestos abatement contractors · Search asbestos demolition notices and city wrecking permits
+**Task cards:** Find licensed businesses · Check contractor licenses · Find new business signals · Rank contractors by building or demolition permits · Find licensed pest control and termite companies · Find meat, poultry and egg plants that USDA inspects · Find state-licensed asbestos abatement contractors · Search asbestos demolition notices and city wrecking permits
 
-**Provider examples:** `business-licenses`, `osha-violations`, `asbestos-contractors`, `texas-comptroller-franchise-tax`, `texas-tdlr-licenses`
+**Provider examples:** `business-licenses`, `asbestos-contractors`, `texas-comptroller-franchise-tax`, `texas-tdlr-licenses`, `city-demolition-permits`
 
 ### Finance & markets
 

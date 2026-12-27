@@ -1,6 +1,6 @@
 [
-  {"provider": "iapd", "capability": "advisers.search", "options": {"state": "OH", "min_assets": 500000000, "max_assets": 5000000000, "min_fund_share": 90, "limit": 5}},
-  {"provider": "iapd", "capability": "advisers.funds", "options": {"crd_number": "285154", "limit": 5}},
+  {"provider": "sec-form-adv", "capability": "advisers.search", "options": {"state": "OH", "min_aum": 500000000, "max_aum": 5000000000, "min_fund_share": 90, "limit": 5}},
+  {"provider": "sec-form-adv", "capability": "advisers.funds", "options": {"crd_number": "285154", "limit": 5}},
   {"provider": "faa-charter-operators", "capability": "operators.search", "options": {"min_aircraft": 20, "max_aircraft": 60, "limit": 5}},
   {"provider": "business-licenses", "capability": "contractors.permits", "options": {"work": "new", "sort": "new_homes", "limit": 5}},
   {"provider": "electric-utilities", "capability": "utilities.search", "options": {"state": "TX", "ownership": "Cooperative", "min_customers": 50000, "limit": 5}},

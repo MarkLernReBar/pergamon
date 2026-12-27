@@ -13927,10 +13927,11 @@
     "operations": [
       {
         "id": "affiliations.search",
-        "summary": "Look up hospital and facility affiliations by clinician NPI, clinician name, hospital name, state, or CMS Certification Number (CCN).",
+        "summary": "Which hospitals is this doctor affiliated with, and which doctors work at this hospital? Search by NPI, clinician name, hospital name, state or Medicare number (CCN).",
         "required": [],
         "optional": [
           "npi",
+          "npis",
           "last_name",
           "first_name",
           "facility_ccn",
@@ -15292,7 +15293,7 @@
       },
       {
         "id": "liens.search",
-        "summary": "Who lent to this Connecticut company, which companies does this lender have a UCC lien on, and when does the lien lapse? Covers equipment loans and tax liens.",
+        "summary": "Who lent to this Connecticut company, which companies does this lender have a UCC lien on, and when does the lien lapse? Filters by industry, kind of lender, lien type and lapse date.",
         "required": [],
         "optional": [
           "debtor",
@@ -47265,26 +47266,23 @@
         }
       },
       {
-        "id": "trade_licenses.search",
-        "summary": "Search state lists of licensed asbestos contractors and licensed pest control or termite firms, with license number, status, expiration date, city and county.",
-        "required": [
-          "trade"
-        ],
+        "id": "pest_control_licenses.search",
+        "summary": "Search the state lists of licensed pest control and termite firms in California, Florida, New York and Texas, with license number, status, expiration date, city and county.",
+        "required": [],
         "optional": [
           "state",
-          "company",
+          "company_name",
           "license_number",
           "city",
           "county",
-          "work",
-          "status",
+          "active_only",
           "issued_from",
           "expires_to",
           "limit",
-          "offset"
+          "offset",
+          "work"
         ],
         "example": {
-          "trade": "pest_control",
           "state": "FL",
           "city": "Tampa",
           "limit": 3
@@ -65535,48 +65533,22 @@
   },
   {
     "id": "osha-violations",
-    "name": "OSHA Inspections & Violations (DOL Open Data)",
-    "category": "Licensing & compliance",
-    "website": "https://data.dol.gov/",
-    "discovery_hosts": [
-      "data.dol.gov"
-    ],
-    "license": "U.S. Government public-domain open data (DOL / OSHA).",
-    "credit": "U.S. Department of Labor — Occupational Safety and Health Administration",
-    "operations": [
-      {
-        "id": "inspections.search",
-        "summary": "Search recent U.S. OSHA workplace inspections, violation counts, and penalties by establishment or employer name and state.",
-        "required": [],
-        "optional": [
-          "company_name",
-          "state",
-          "min_penalty",
-          "violations_only",
-          "limit"
-        ],
-        "example": {
-          "company_name": "Tyson",
-          "limit": 2
-        }
-      }
-    ]
-  },
-  {
-    "id": "osha-enforcement",
     "name": "OSHA inspections and fines",
     "category": "Business & contacts",
     "website": "https://data.dol.gov/datasets",
+    "discovery_hosts": [
+      "data.dol.gov",
+      "apiprod.dol.gov"
+    ],
     "license": "US government work",
     "credit": "US Department of Labor, Occupational Safety and Health Administration",
-    "setting": "PERGAMON_DOL_API_KEY",
     "operations": [
       {
         "id": "inspections.search",
         "summary": "Which companies did OSHA inspect in this state or trade, how many violations did it find and how much were the fines?",
         "required": [],
         "optional": [
-          "company",
+          "company_name",
           "state",
           "city",
           "zip_code",
@@ -65584,25 +65556,26 @@
           "reason",
           "opened_from",
           "opened_to",
+          "min_penalty",
+          "violations_only",
+          "sort",
           "limit",
           "offset"
         ],
         "example": {
-          "state": "OH",
-          "naics": "238",
-          "opened_from": "2024-01-01",
-          "limit": 3
+          "company_name": "Tyson",
+          "limit": 2
         }
       },
       {
         "id": "inspections.get",
         "summary": "Read one OSHA inspection with every violation, the safety rule, its type and its fine.",
         "required": [
-          "inspection_number"
+          "activity_nr"
         ],
         "optional": [],
         "example": {
-          "inspection_number": "306953084"
+          "activity_nr": "345932495"
         }
       }
     ]
@@ -76074,12 +76047,12 @@
     "name": "Rental property managers",
     "category": "Business & contacts",
     "website": "https://cos-data.seattle.gov/d/j2xh-c7vt",
-    "license": "Oregon Affordable Housing Inventory: Oregon open data. The table states no licence and no guarantee against errors. New York City housing registrations: NYC Open Data Terms of Use. https://opendata.cityofnewyork.us/overview/#termsofuse Seattle Rental Property Registration: Public domain. Florida vacation rental licences: Florida public record. The state publishes the file for download and states no licence or guarantee. Florida apartment building licences: Florida public record. The state publishes the file for download and states no licence or guarantee. Nashville residential short-term rental permits: Nashville open data. The layer states no licence. Cleveland rental registrations: City of Cleveland open data. The layer states no licence. Los Angeles affordable housing projects: City of Los Angeles open data. The table states no licence. Chicago affordable rental housing developments: City of Chicago open data. https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html HUD multifamily properties: U.S. Government public data. Minneapolis rental licences: City of Minneapolis open data. The layer states no licence. New Orleans short-term rental licences: City of New Orleans open data. The table states no licence. Bloomington rental permits: City of Bloomington open data. The table states no licence. Philadelphia rental licences: City of Philadelphia open data. https://www.phila.gov/terms-of-use/ Denver residential rental licences: City and County of Denver open data. Creative Commons Attribution 3.0. Washington DC active rental and apartment licenses: DC Open Data (CC BY 4.0).",
-    "credit": "Oregon Housing and Community Services; NYC Department of Housing Preservation and Development; Seattle Department of Construction and Inspections; Florida Department of Business and Professional Regulation; Florida Department of Business and Professional Regulation; Metropolitan Government of Nashville and Davidson County; City of Cleveland; Los Angeles Housing Department; City of Chicago; U.S. Department of Housing and Urban Development; City of Minneapolis; City of New Orleans; City of Bloomington, Indiana; City of Philadelphia, Department of Licenses and Inspections; City and County of Denver; District of Columbia Department of Licensing and Consumer Protection",
+    "license": "Oregon Affordable Housing Inventory: Oregon open data. The table states no licence and no guarantee against errors. New York City housing registrations: NYC Open Data Terms of Use. https://opendata.cityofnewyork.us/overview/#termsofuse Seattle Rental Property Registration: Public domain. Florida vacation rental licences: Florida public record. The state publishes the file for download and states no licence or guarantee. Florida apartment building licences: Florida public record. The state publishes the file for download and states no licence or guarantee. Nashville residential short-term rental permits: Nashville open data. The layer states no licence. Cleveland rental registrations: City of Cleveland open data. The layer states no licence. Los Angeles affordable housing projects: City of Los Angeles open data. The table states no licence. Chicago affordable rental housing developments: City of Chicago open data. https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html HUD multifamily properties: U.S. Government public data. Minneapolis rental licences: City of Minneapolis open data. The layer states no licence. New Orleans short-term rental licences: City of New Orleans open data. The table states no licence. Bloomington rental permits: City of Bloomington open data. The table states no licence. Philadelphia rental licences: City of Philadelphia open data. https://www.phila.gov/terms-of-use/ Washington DC rental licences: DC Open Data. Creative Commons Attribution 4.0. Denver residential rental licences: City and County of Denver open data. Creative Commons Attribution 3.0.",
+    "credit": "Oregon Housing and Community Services; NYC Department of Housing Preservation and Development; Seattle Department of Construction and Inspections; Florida Department of Business and Professional Regulation; Florida Department of Business and Professional Regulation; Metropolitan Government of Nashville and Davidson County; City of Cleveland; Los Angeles Housing Department; City of Chicago; U.S. Department of Housing and Urban Development; City of Minneapolis; City of New Orleans; City of Bloomington, Indiana; City of Philadelphia, Department of Licenses and Inspections; District of Columbia Department of Licensing and Consumer Protection; City and County of Denver",
     "operations": [
       {
         "id": "managers.search",
-        "summary": "Which property managers or vacation rental companies manage the most homes, apartments or units in a US state (HUD housing), Florida, NYC, Seattle, Minneapolis, Washington DC, New Orleans or another city register? Ranks them by units and properties, with a minimum and maximum.",
+        "summary": "Which property managers or vacation rental companies manage the most homes, apartments or units in a US state (HUD housing), Florida, NYC, Seattle, Minneapolis, New Orleans, Washington DC or another city register? Ranks them by units and properties, with a minimum and maximum.",
         "required": [
           "registry"
         ],
@@ -82630,26 +82603,6 @@
         }
       },
       {
-        "id": "companies.by_revenue",
-        "summary": "List public companies by annual revenue, such as those with sales over $2 billion, with the fiscal period and filing of each.",
-        "required": [],
-        "optional": [
-          "min_revenue_usd",
-          "max_revenue_usd",
-          "year",
-          "state",
-          "listed_only",
-          "limit",
-          "offset"
-        ],
-        "example": {
-          "min_revenue_usd": 2000000000,
-          "max_revenue_usd": 3000000000,
-          "year": 2025,
-          "limit": 5
-        }
-      },
-      {
         "id": "filings.search",
         "summary": "List recent SEC filings and filed forms by ticker or CIK with the primary document URL; newest first, offset paging over the recent submissions block only.",
         "required": [
@@ -82903,24 +82856,51 @@
     "discovery_hosts": [
       "reports.adviserinfo.sec.gov"
     ],
-    "license": "U.S. Government public disclosure data (SEC / FINRA IAPD Form ADV).",
-    "credit": "U.S. Securities and Exchange Commission — Form ADV / IAPD",
+    "license": "Public disclosure data of the SEC and the states (Form ADV).",
+    "credit": "U.S. Securities and Exchange Commission, Investment Adviser Public Disclosure",
     "operations": [
       {
         "id": "advisers.search",
-        "summary": "Search SEC Form ADV investment advisers by adviser name, CRD number, state, adviser type, or minimum assets under management (AUM).",
+        "summary": "Which investment advisers, wealth managers and private equity or hedge fund managers manage a given range of assets in a state? Search SEC Form ADV by name, CRD number, state, city, adviser type, fund type, employees or assets under management (AUM).",
         "required": [],
         "optional": [
           "company_name",
           "crd_number",
           "state",
+          "city",
           "firm_type",
           "min_aum",
-          "limit"
+          "max_aum",
+          "min_employees",
+          "max_employees",
+          "min_fund_share",
+          "fund_type",
+          "registry",
+          "sort",
+          "limit",
+          "offset"
         ],
         "example": {
-          "company_name": "Blackstone",
-          "limit": 2
+          "state": "OH",
+          "min_aum": 500000000,
+          "max_aum": 5000000000,
+          "min_fund_share": 90,
+          "limit": 5
+        }
+      },
+      {
+        "id": "advisers.funds",
+        "summary": "How much does this private equity, venture or hedge fund firm manage, and which funds does it run? With the type, gross assets and number of owners of each private fund.",
+        "required": [],
+        "optional": [
+          "crd_number",
+          "company_name",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "crd_number": "285154",
+          "limit": 5
         }
       }
     ]
@@ -82962,49 +82942,6 @@
     "license": "U.S. Government public disclosure data; verify registration status and disclosures on IAPD",
     "credit": "U.S. Securities and Exchange Commission (SEC) / FINRA IAPD",
     "operations": [
-      {
-        "id": "advisers.search",
-        "summary": "Which investment advisers, wealth managers and private equity or hedge fund managers manage a given range of assets in a state? With assets under management, employees, clients, phone and website.",
-        "required": [],
-        "optional": [
-          "registry",
-          "name",
-          "state",
-          "city",
-          "status",
-          "min_assets",
-          "max_assets",
-          "min_employees",
-          "max_employees",
-          "min_fund_share",
-          "fund_type",
-          "sort",
-          "limit",
-          "offset"
-        ],
-        "example": {
-          "state": "OH",
-          "min_assets": 500000000,
-          "max_assets": 5000000000,
-          "min_fund_share": 90,
-          "limit": 5
-        }
-      },
-      {
-        "id": "advisers.funds",
-        "summary": "How much does this private equity, venture or hedge fund firm manage, and which funds does it run? With the type, gross assets and number of owners of each private fund.",
-        "required": [],
-        "optional": [
-          "crd_number",
-          "name",
-          "limit",
-          "offset"
-        ],
-        "example": {
-          "crd_number": "285154",
-          "limit": 5
-        }
-      },
       {
         "id": "firms.search",
         "summary": "Search investment adviser and broker-dealer firms by name.",
@@ -83056,10 +82993,11 @@
     "website": "https://xbrl.sec.gov/",
     "license": "U.S. Government public records; SEC fair-access terms apply",
     "credit": "U.S. Securities and Exchange Commission (SEC EDGAR)",
+    "setting": "PERGAMON_CONTACT_EMAIL",
     "operations": [
       {
         "id": "companies.search",
-        "summary": "List and rank US public companies by annual revenue (min_revenue, max_revenue, year, state, or company_name) from SEC XBRL Frames.",
+        "summary": "List public companies by annual revenue, such as those with sales over $2 billion in a state, with the fiscal period and filing of each.",
         "required": [],
         "optional": [
           "min_revenue",
@@ -83067,14 +83005,16 @@
           "year",
           "company_name",
           "state",
+          "listed_only",
           "sort",
           "limit",
           "offset"
         ],
         "example": {
           "min_revenue": 2000000000,
-          "year": 2024,
-          "limit": 2
+          "max_revenue": 3000000000,
+          "year": 2025,
+          "limit": 5
         }
       }
     ]
@@ -85273,7 +85213,7 @@
     ]
   },
   {
-    "id": "layoff-notices",
+    "id": "warn-notices",
     "name": "State layoff notices (WARN)",
     "category": "Business & contacts",
     "website": "https://www.dol.gov/agencies/eta/layoffs/warn",
@@ -85281,16 +85221,17 @@
     "credit": "The labor or workforce agency of the state in each row",
     "operations": [
       {
-        "id": "notices.search",
+        "id": "layoffs.search",
         "summary": "Which companies filed layoff or plant closing notices (WARN) in a state, how many workers and when?",
         "required": [],
         "optional": [
+          "state",
           "states",
-          "company",
+          "company_name",
           "place",
           "industry",
           "action",
-          "min_workers",
+          "min_employees",
           "notice_from",
           "notice_to",
           "effective_from",
@@ -85303,7 +85244,7 @@
             "TX",
             "Virginia"
           ],
-          "min_workers": 100,
+          "min_employees": 100,
           "limit": 5
         }
       },
@@ -85318,27 +85259,30 @@
   },
   {
     "id": "asbestos-contractors",
-    "name": "State Licensed Asbestos Contractors (CA, WA, IL, DE)",
+    "name": "State licensed asbestos contractors",
     "category": "Licensing & compliance",
-    "website": "https://www.dir.ca.gov/databases/doshacru/acrulist.asp",
-    "license": "Public state licensing records (CA, WA, IL, DE).",
-    "credit": "Cal/OSHA; Washington Dept. of Labor & Industries; Illinois Dept. of Public Health; Delaware Office of Management and Budget",
+    "website": "https://www.dir.ca.gov/databases/doshacru/acruList.asp",
+    "license": "Public state licensing records. Each state sets its own terms.",
+    "credit": "California Department of Industrial Relations (Cal/OSHA); Delaware Division of Facilities Management; Florida Department of Business and Professional Regulation; Illinois Department of Public Health; Virginia Department of Professional and Occupational Regulation; Washington State Department of Labor and Industries",
     "operations": [
       {
         "id": "contractors.search",
-        "summary": "List and search licensed asbestos abatement contractors by state (CA, WA, IL, DE), company name, city, or license number.",
+        "summary": "Which companies are licensed to remove asbestos? Search the lists of California, Delaware, Florida, Illinois, Virginia and Washington by company, city, license number or expiration date.",
         "required": [],
         "optional": [
           "state",
           "company_name",
-          "city",
           "license_number",
+          "city",
+          "county",
           "active_only",
+          "issued_from",
+          "expires_to",
           "limit",
           "offset"
         ],
         "example": {
-          "state": "CA",
+          "active_only": true,
           "limit": 2
         }
       }
@@ -85553,72 +85497,6 @@
           "kind": "publisher",
           "checked_on": "2026-12-12",
           "report": "verification/portals-20261212T160504886772.jsonl"
-        }
-      }
-    ]
-  },
-  {
-    "id": "state-ucc-liens",
-    "name": "State UCC Lien Filings (CO, OR, CT, NYC)",
-    "category": "Business & contacts",
-    "website": "https://data.colorado.gov/d/wffy-3uut",
-    "license": "Public records of the Colorado, Oregon, and Connecticut Secretaries of State and the New York City Department of Finance.",
-    "credit": "Colorado Secretary of State; Oregon Secretary of State; Connecticut Secretary of the State; NYC Department of Finance (ACRIS)",
-    "operations": [
-      {
-        "id": "filings.search",
-        "summary": "Search UCC lien filings by debtor, secured party (lender), state (CO, OR, CT, NY), city, filing number, or date range.",
-        "required": [],
-        "optional": [
-          "state",
-          "debtor",
-          "secured_party",
-          "city",
-          "file_number",
-          "filed_from",
-          "filed_to",
-          "limit",
-          "offset"
-        ],
-        "example": {
-          "state": "CO",
-          "secured_party": "Kubota",
-          "limit": 2
-        }
-      }
-    ]
-  },
-  {
-    "id": "warn-notices",
-    "name": "State WARN Act Layoff Notices",
-    "category": "Government & law",
-    "website": "https://data.texas.gov/dataset/Worker-Adjustment-and-Retraining-Notification-WARN/8w53-c4f6",
-    "discovery_hosts": [
-      "data.texas.gov",
-      "edd.ca.gov",
-      "www.in.gov",
-      "labor.maryland.gov",
-      "virginiaworks.gov",
-      "www.virginiaworks.gov",
-      "dwd.wisconsin.gov",
-      "workforce.iowa.gov"
-    ],
-    "license": "U.S. State Government public-domain open data (state labor agencies).",
-    "credit": "State Workforce & Labor Agencies (TX, CA, IN, MD, VA, WI, IA)",
-    "operations": [
-      {
-        "id": "layoffs.search",
-        "summary": "Search state WARN Act layoff and plant closure notices by employer name and state across TX, CA, IN, MD, VA, WI, and IA.",
-        "required": [],
-        "optional": [
-          "company_name",
-          "state",
-          "min_employees",
-          "limit"
-        ],
-        "example": {
-          "state": "TX",
-          "limit": 2
         }
       }
     ]
@@ -90318,6 +90196,37 @@
     ]
   },
   {
+    "id": "state-ucc-liens",
+    "name": "UCC Liens in Colorado, Oregon, Connecticut and New York City",
+    "category": "Business & contacts",
+    "website": "https://data.colorado.gov/d/wffy-3uut",
+    "license": "Public records of the Colorado, Oregon, and Connecticut Secretaries of State and the New York City Department of Finance.",
+    "credit": "Colorado Secretary of State; Oregon Secretary of State; Connecticut Secretary of the State; New York City Department of Finance, ACRIS",
+    "operations": [
+      {
+        "id": "filings.search",
+        "summary": "Which lenders and tax offices have a UCC or tax lien on this company, and which companies borrowed from this lender? Covers Colorado, Oregon, Connecticut and New York City.",
+        "required": [],
+        "optional": [
+          "state",
+          "debtor",
+          "secured_party",
+          "city",
+          "file_number",
+          "filed_from",
+          "filed_to",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "state": "CO",
+          "secured_party": "Kubota",
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-dataverse-ucla-edu",
     "name": "UCLA Dataverse",
     "category": "Data catalogs",
@@ -91806,6 +91715,37 @@
     ]
   },
   {
+    "id": "uscg-vessels",
+    "name": "US Coast Guard Vessels (USCG PSIX)",
+    "category": "Business & contacts",
+    "website": "https://cgmix.uscg.mil/PSIX/PSIXSearch.aspx",
+    "license": "U.S. Government public domain (U.S. Coast Guard CGMIX / PSIX)",
+    "credit": "U.S. Coast Guard, Port State Information Exchange",
+    "operations": [
+      {
+        "id": "vessels.search",
+        "summary": "Which vessels carry this name, and are they active? Finds ships, tugs, barges, ferries and fishing boats by name, number, call sign, service, flag or build year.",
+        "required": [],
+        "optional": [
+          "vessel_name",
+          "official_number",
+          "call_sign",
+          "hin",
+          "service",
+          "flag",
+          "build_year",
+          "active_only",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "vessel_name": "HORNBLOWER",
+          "limit": 2
+        }
+      }
+    ]
+  },
+  {
     "id": "hrsa-health-centers",
     "name": "US community health centers (HRSA)",
     "category": "Health & medicine",
@@ -92611,39 +92551,8 @@
     ]
   },
   {
-    "id": "uscg-vessels",
-    "name": "USCG PSIX Vessel Directory",
-    "category": "Business & contacts",
-    "website": "https://cgmix.uscg.mil/PSIX/PSIXSearch.aspx",
-    "license": "U.S. Government public domain (U.S. Coast Guard CGMIX / PSIX)",
-    "credit": "U.S. Coast Guard (CGMIX PSIX)",
-    "operations": [
-      {
-        "id": "vessels.search",
-        "summary": "Search USCG documented and inspected vessels by name, official number, call sign, hull ID, service type, flag, or build year.",
-        "required": [],
-        "optional": [
-          "vessel_name",
-          "official_number",
-          "call_sign",
-          "hin",
-          "service",
-          "flag",
-          "build_year",
-          "active_only",
-          "limit",
-          "offset"
-        ],
-        "example": {
-          "vessel_name": "HORNBLOWER",
-          "limit": 2
-        }
-      }
-    ]
-  },
-  {
     "id": "food-plant-inspections",
-    "name": "USDA FSIS & FDA Food Plant Inspections",
+    "name": "USDA inspected meat, poultry and egg plants",
     "category": "Licensing & compliance",
     "website": "https://www.fsis.usda.gov/inspection/establishments/meat-poultry-and-egg-product-inspection-directory",
     "discovery_hosts": [
@@ -92655,14 +92564,15 @@
     "operations": [
       {
         "id": "establishments.search",
-        "summary": "Search USDA FSIS federally inspected meat, poultry, and egg plants by establishment name, state, or activity, with openFDA food recalls.",
+        "summary": "Which meat, poultry and egg plants does USDA inspect? Search the FSIS directory by company, state or activity. Adds FDA food recalls of firms with a similar name as candidates.",
         "required": [],
         "optional": [
           "company_name",
           "state",
           "activity",
           "include_recalls",
-          "limit"
+          "limit",
+          "offset"
         ],
         "example": {
           "state": "NE",

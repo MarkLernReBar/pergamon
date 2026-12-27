@@ -635,7 +635,7 @@ class PublicProcurementBidsAdapter(SourceAdapter):
         where = _build_where(spec, options, today)
         params: dict[str, str | int] = {
             "$select": ",".join(spec.select_columns),
-            "$order": f"{spec.order_column} DESC",
+            "$order": f"{spec.order_column} DESC NULL LAST",
             "$limit": per_feed_limit,
         }
         if options.jurisdiction:

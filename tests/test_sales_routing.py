@@ -50,7 +50,7 @@ def test_every_example_reaches_its_own_fact(registry) -> None:
 
 def test_phrasings_written_after_the_map(registry) -> None:
     rows = json.loads((SALES / "unseen.json").read_text(encoding="utf-8"))
-    assert len(rows) == 60
+    assert len(rows) == 61
     missed = []
     for row in rows:
         gaps = [gap.id for gap in matching_gaps(row["question"])]
@@ -94,6 +94,7 @@ def test_the_first_result_fits(registry, question: str, first: str) -> None:
 @pytest.mark.parametrize(
     ("question", "gap"),
     [
+        ("Which Ohio companies have UCC liens", "liens_elsewhere"),
         ("List of property managers that use Buildium", "software_customers"),
         ("Annual revenue of a private cabinet shop", "private_revenue"),
         ("How many pools does this pool service clean", "customers_served"),

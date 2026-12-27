@@ -1,8 +1,8 @@
 """Which companies manage rental homes, from public registers that name the manager.
 
 Oregon lists affordable housing with its management company. New York City lists the managing agent
-of every registered building. Seattle lists the property contact of every registered rental. Twelve
-more registers are read in ``rental_registers``. Each count covers one register only, so it is a
+of every registered building. Seattle lists the property contact of every registered rental. The
+other registers are read in ``rental_registers``. Each count covers one register only, so it is a
 floor and never the size of a company.
 
 The New York contacts hold no unit counts and the portal joins no tables without a key. So the
@@ -35,10 +35,12 @@ from pergamon.http import HttpGateway, HttpResult, ensure_success
 from pergamon.primitives import Organization, Place, Primitive
 from pergamon.providers import florida_lodging, rental_licences, rental_registers
 from pergamon.providers.base import SourceAdapter
+from pergamon.providers.bulk_files import Memory
 from pergamon.providers.cms_owners import _words
 from pergamon.providers.rental_licences import Licence, LicenceSearch
 from pergamon.providers.rental_registers import (
     BUILDING,
+    TAX_ROLL,
     Area,
     Holding,
     Row,
@@ -74,8 +76,8 @@ RegisterId = Literal[
     "new-orleans-short-term-rentals",
     "bloomington-indiana",
     "philadelphia",
-    "denver",
     "washington-dc",
+    "denver",
 ]
 Role = Literal["manager", "owner"]
 Facts = dict[str, JsonValue]
@@ -224,7 +226,8 @@ REGISTERS: dict[str, _Register] = {
         "Minneapolis rental licences",
         "City of Minneapolis",
         rental_registers.MINNEAPOLIS_LAYER,
-        "Every rental licence that is active in Minneapolis, with its licensed units.",
+        "Every rental licence that is active in Minneapolis, with its licensed units and its tier, "
+        "by which the city sets how often it inspects.",
         {
             "manager": "The register names the person who answers for the property. The company is "
             "read from the domain of that person's email, so a manager is often shown as a "
@@ -244,7 +247,8 @@ REGISTERS: dict[str, _Register] = {
             "manager": "The register names the licensed operator, who is a person. The company is "
             "read from the domain of that person's email, so a manager is often shown as a "
             "domain. Operators with a private email are left out as people, and so are domains "
-            "with fewer than 3 licences."
+            "with fewer than 3 licences.",
+            "owner": "Named as the holder of the licence.",
         },
         "City of New Orleans open data. The table states no licence.",
     ),
@@ -264,13 +268,34 @@ REGISTERS: dict[str, _Register] = {
         "City of Philadelphia, Department of Licenses and Inspections",
         rental_registers.PHILADELPHIA_PAGE,
         "Active rental licences for homes in Philadelphia. Hotels, dormitories and care homes are "
-        "left out. The city publishes no manager. owner_is_its_own_agent says whether the owner "
-        "answers for the property itself.",
+        "left out. owner_is_its_own_agent says whether the owner is its own managing agent. "
+        "owner_on_tax_roll is the owner in the tax records, which can be older.",
         {
+            "manager": "The licence names the owner and not the manager. So this is the agent that "
+            "a few owners wrote behind their own name, or else the owner where it told the city "
+            "that it is its own managing agent. The other owners have an agent whom the city does "
+            "not publish, so most managers for others are missing.",
             "owner": "The company that holds the licence, mostly the owner. This is often a "
-            "company set up for one building, so one landlord can be spread over many names."
+            "company set up for one building, so one landlord can be spread over many names.",
         },
         "City of Philadelphia open data. https://www.phila.gov/terms-of-use/",
+    ),
+    "washington-dc": _Register(
+        "Washington DC rental licences",
+        "District of Columbia Department of Licensing and Consumer Protection",
+        rental_registers.WASHINGTON_LAYER,
+        "Active licences for apartment buildings, rented houses and short-term rentals in "
+        "Washington, DC. The city publishes no units here, so sort and filter by properties. One "
+        "licence is one property.",
+        {
+            "manager": "The licence names no manager as such. Shown is the company in whose care "
+            "the licence of a private owner is, or else the agent of the licence holder. Both are "
+            "mostly the property manager. Known filing services are left out, but an agent can "
+            "still be a law firm or another company that only takes in letters.",
+            "owner": "Named as the company that holds the licence. This is often a company set up "
+            "for one building. Private owners are left out.",
+        },
+        "DC Open Data. Creative Commons Attribution 4.0.",
     ),
     "denver": _Register(
         "Denver residential rental licences",
@@ -284,20 +309,11 @@ REGISTERS: dict[str, _Register] = {
         },
         "City and County of Denver open data. Creative Commons Attribution 3.0.",
     ),
-    "washington-dc": _Register(
-        "Washington DC active rental and apartment licenses",
-        "District of Columbia Department of Licensing and Consumer Protection",
-        rental_registers.WASHINGTON_DC_LAYER,
-        "Active Basic Business Licenses in Washington, DC for residential rentals and "
-        "apartments (~38,000 licenses). Unit counts are not published in this layer.",
-        {
-            "manager": "Named as the trading name on the rental license, or the licensed entity "
-            "when no trading name is listed.",
-            "owner": "Named as the licensed entity name.",
-        },
-        "DC Open Data (CC BY 4.0).",
-    ),
 }
+# The names in a row of a register. Only those of companies are shown.
+_NAME_FIELDS = frozenset(
+    "listed_as property_name owner owner_on_tax_roll agent registered_agent trading_name".split()
+)
 _BOROUGHS = ("MANHATTAN", "BRONX", "BROOKLYN", "QUEENS", "STATEN ISLAND")
 _WHOLE = {
     "oregon": ("OREGON", "OR"),
@@ -314,12 +330,11 @@ _WHOLE = {
     "new-orleans-short-term-rentals": ("NEW ORLEANS", "NEW ORLEANS LA", "NOLA"),
     "bloomington-indiana": ("BLOOMINGTON", "BLOOMINGTON IN", "BLOOMINGTON INDIANA"),
     "philadelphia": ("PHILADELPHIA", "PHILADELPHIA PA", "PHILLY"),
-    "denver": ("DENVER", "DENVER CO"),
     "washington-dc": ("WASHINGTON", "WASHINGTON DC", "DC", "DISTRICT OF COLUMBIA"),
+    "denver": ("DENVER", "DENVER CO"),
 }
-# The registers of these cities give no ZIP code either.
+# The registers of these cities give neither a ZIP code nor a part of the city.
 _NO_PART = {
-    "minneapolis": "Minneapolis",
     "new-orleans-short-term-rentals": "New Orleans",
     "bloomington-indiana": "Bloomington",
 }
@@ -452,8 +467,8 @@ class _Where(BaseModel, extra="forbid", str_strip_whitespace=True, frozen=True):
             "apartment buildings and rented houses. seattle and cleveland are registered rental "
             "homes. oregon, los-angeles-affordable and chicago-affordable are affordable housing. "
             "hud-multifamily is every property in the United States that HUD insures or helps to "
-            "pay for. minneapolis, bloomington-indiana, philadelphia, denver and washington-dc "
-            "are licensed rental homes. new-orleans-short-term-rentals is licensed vacation homes."
+            "pay for. minneapolis, bloomington-indiana, philadelphia, washington-dc and denver are "
+            "licensed rental homes. new-orleans-short-term-rentals is licensed vacation homes."
         )
     )
     place: str | None = Field(
@@ -465,7 +480,8 @@ class _Where(BaseModel, extra="forbid", str_strip_whitespace=True, frozen=True):
             "Lane County. For Florida a city or county such as Osceola County. For new-york-city "
             "a borough such as Brooklyn. For chicago-affordable a community area such as Uptown. "
             "For hud-multifamily a state such as Texas, or a city with its state, such as Dallas "
-            "TX. For washington-dc a ward such as Ward 2. Leave it out for all."
+            "TX. For minneapolis a neighborhood or community such as Northeast. For "
+            "washington-dc a ward such as Ward 2. Leave it out for all."
         ),
     )
     zip_code: str | None = Field(
@@ -475,9 +491,11 @@ class _Where(BaseModel, extra="forbid", str_strip_whitespace=True, frozen=True):
         default="manager",
         description=(
             "manager for the company that runs the property, or owner for the company that owns "
-            "it. oregon, new-york-city, nashville-short-term-rentals, cleveland, minneapolis, "
-            "bloomington-indiana and washington-dc name both. philadelphia and denver name an "
-            "owner only. The others name a manager only."
+            "it. oregon, new-york-city, nashville-short-term-rentals, "
+            "new-orleans-short-term-rentals, cleveland, minneapolis, washington-dc and "
+            "bloomington-indiana name both. philadelphia names the owner, and a manager only "
+            "where it is the owner or its agent. denver names an owner only. The others name a "
+            "manager only."
         ),
     )
 
@@ -503,6 +521,8 @@ class _Where(BaseModel, extra="forbid", str_strip_whitespace=True, frozen=True):
             raise ValueError(
                 f"The {city} register gives no part of {city}. Leave out place and zip_code"
             )
+        if self.zip_code and self.registry == "minneapolis":
+            raise ValueError("The Minneapolis register gives no ZIP code. Use place instead")
         if self.area and (city := _ZIP_ONLY.get(self.registry)):
             raise ValueError(f"The {city} register covers {city} only. Use zip_code instead")
         if self.area and self.registry == "new-york-city" and self.area not in _BOROUGHS:
@@ -652,7 +672,7 @@ class _Manager:
             other.name
             for holding in held
             for other in holding.others
-            if other.means != BUILDING
+            if other.means not in (BUILDING, TAX_ROLL)
             and _key(other.name) != self.key
             and _kind(other.name) == "company"
         ]
@@ -809,6 +829,7 @@ class RentalManagersAdapter(SourceAdapter):
     def __init__(self, http: HttpGateway) -> None:
         self._http = http
         self._kept: OrderedDict[str, tuple[float, HttpResult]] = OrderedDict()
+        self._memory = Memory(_KEPT_SECONDS)
         super().__init__()
 
     def describe(self) -> ProviderDescriptor:
@@ -817,11 +838,11 @@ class RentalManagersAdapter(SourceAdapter):
             name="Rental property managers",
             description=(
                 "Companies that manage rental homes and apartments, with their buildings and "
-                "units, from sixteen public registers. HUD multifamily housing in every state, "
-                "vacation rentals and apartments in Florida, short-term rentals in Nashville and "
-                "New Orleans, and rentals in NYC, Seattle, Cleveland, Minneapolis, Washington DC, "
-                "Denver and other places. Counts cover one register "
-                "and are a floor. Also state real estate firm licences, which rental managers need."
+                "units, from public registers. HUD multifamily housing in every state, vacation "
+                "rentals and apartments in Florida, short-term rentals in Nashville and New "
+                "Orleans, and rentals in NYC, Seattle, Cleveland, Minneapolis, Washington DC, "
+                "Denver and other places. Counts cover one register and are a floor. Also state "
+                "real estate firm licences, which rental managers need."
             ),
             homepage=REGISTERS["seattle"].page,
             license=" ".join(f"{r.name}: {r.license}" for r in REGISTERS.values()),
@@ -832,9 +853,8 @@ class RentalManagersAdapter(SourceAdapter):
                     summary=(
                         "Which property managers or vacation rental companies manage the most "
                         "homes, apartments or units in a US state (HUD housing), Florida, NYC, "
-                        "Seattle, Minneapolis, Washington DC, New Orleans or another city "
-                        "register? "
-                        "Ranks them by units and properties, with a minimum and maximum."
+                        "Seattle, Minneapolis, New Orleans, Washington DC or another city "
+                        "register? Ranks them by units and properties, with a minimum and maximum."
                     ),
                     input_model=ManagerSearch,
                 ),
@@ -983,6 +1003,8 @@ class RentalManagersAdapter(SourceAdapter):
         # A trading name is asked for more often than the company behind it.
         for name, refs in read.others.items():
             if matches(name) or _key(name) == key:
+                if name in read.companies:
+                    read.means[name] = f"name on the licence or {read.means[name]}"
                 read.companies[name] |= refs
         read.companies = {name: refs for name, refs in read.companies.items() if matches(name)} | {
             # Every spelling of a name that fits, also one whose words are split elsewhere.
@@ -1109,7 +1131,9 @@ class RentalManagersAdapter(SourceAdapter):
             return [dict(zip(columns, row, strict=True)) for row in rows]
 
         area = Area(options.area, options.zip_code, options.place)
-        found = await read_holdings(options.registry, options.role, area, self._http, table)
+        found = await read_holdings(
+            options.registry, options.role, area, self._http, table, self._memory
+        )
         read.urls += found.urls
         read.updated |= found.updated
         named: dict[str, dict[str, str]] = {}
@@ -1347,12 +1371,11 @@ class RentalManagersAdapter(SourceAdapter):
             rows = [
                 {
                     "manager": managers[ref],
-                    # A small rental is often named after its owner.
+                    # A small rental is often named after its owner, who can be a person.
                     **{
                         name: value
                         for name, value in row.items()
-                        if name not in ("listed_as", "property_name")
-                        or _kind(str(value)) == "company"
+                        if name not in _NAME_FIELDS or _kind(str(value)) == "company"
                     },
                 }
                 for ref in window
@@ -1502,6 +1525,8 @@ class RentalManagersAdapter(SourceAdapter):
             "private_person": "The register names a private person here.",
             "unclear_name": "The name does not show whether it is a person or a company.",
             "no_name": "The register names nobody here, or gives only a word such as Manager.",
+            "agent_not_published": "The owner has another managing agent, whom the city does not "
+            "publish.",
             "not_active": "The register no longer lists this licence as active.",
             "care_home_or_hospital": "A nursing home, assisted living home or hospital.",
             "registration_ran_out": "The registration is no longer valid, so the name may be old.",
@@ -1525,9 +1550,8 @@ class RentalManagersAdapter(SourceAdapter):
             industry="Property management" if options.role == "manager" else "Rental housing",
             url=register.page,
             summary=(
-                f"{register.roles[options.role].split('.')[0]} of "
                 f"{manager.count.properties} properties in the {register.name}. "
-                "This count is a floor."
+                f"{register.roles[options.role].split('.')[0]}. This count is a floor."
             ),
             attributes=facts,
         )

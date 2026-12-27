@@ -37,13 +37,12 @@ from pergamon.errors import (
     UpstreamRateLimited,
     UpstreamRejected,
 )
-from pergamon.http import HttpGateway, ensure_success
+from pergamon.http import HttpGateway, HttpResult, ensure_success
 from pergamon.primitives import Filing, Organization, Person, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.utils import as_list, as_object
 
 HOST = "data.ct.gov"
-ALLOWED_HOSTS = (HOST,)
 _TIMEOUT_SECONDS = 45.0
 _CACHE_SECONDS = 21_600
 _MAX_ROWS = 50_000
@@ -833,7 +832,7 @@ def _lapse_label(status: str, lapse: str | None, filings: Iterable[JsonValue], t
     return "This lien is past its lapse date." if lapse < today else ""
 
 
-def _lien(rows: Sequence[Row], today: str) -> Facts:
+def lien_facts(rows: Sequence[Row], today: str) -> Facts:
     """One lien from its rows. The table repeats a filing for every debtor and secured party."""
     first = rows[0]
     code = _text(first, "tx_lien_descript")
@@ -896,6 +895,20 @@ class _Reply:
         return len(self.rows) > _MAX_ROWS
 
 
+@dataclass(frozen=True, slots=True)
+class FoundLiens:
+    """One page of liens, each with all its rows, and what is known about the whole search."""
+
+    liens: list[list[Row]]
+    kinds: Counter[str]
+    companies: int
+    reply: _Reply
+
+    @property
+    def total(self) -> int | None:
+        return None if self.reply.cut else self.kinds.total()
+
+
 def _unread(what: str) -> UpstreamError:
     return UpstreamError(
         f"The Connecticut registry sent {what}, so this is not evidence that nothing fits"
@@ -916,6 +929,38 @@ _LIEN_NOTE = (
     "release is filed, so read lapse_label. An amendment can also end a lien, and the table does "
     "not say so. Match debtors on the address too."
 )
+
+
+async def read_portal(
+    http: HttpGateway, host: str, table: str, soql: str, *, token: str | None, provider: str
+) -> HttpResult:
+    """Run one query on a Socrata portal. A refusal names its reason and the free token."""
+    result = await http.get(
+        f"https://{host}/resource/{table}.json",
+        params={"$query": soql},
+        headers={"X-App-Token": token} if token else None,
+        allowed_hosts=(host,),
+        timeout_seconds=_TIMEOUT_SECONDS,
+    )
+    try:
+        ensure_success(result, provider=provider)
+    except UpstreamRateLimited as exc:
+        if token:
+            raise
+        wait = exc.headers.get("Retry-After")
+        raise UpstreamRateLimited(
+            f"{host} is limiting anonymous requests. Wait, or set a free Socrata app token in "
+            "PERGAMON_SOCRATA_APP_TOKEN",
+            retry_after=int(wait) if wait else None,
+            upstream_status=429,
+            details={"free_token_help": "https://dev.socrata.com/docs/app-tokens"},
+        ) from exc
+    except UpstreamRejected as exc:
+        reason = " ".join(result.text.split())[:300]
+        raise UpstreamRejected(
+            f"{exc.message}: {reason}", upstream_status=exc.upstream_status
+        ) from exc
+    return result
 
 
 class ConnecticutRegistryAdapter(SourceAdapter):
@@ -970,8 +1015,8 @@ class ConnecticutRegistryAdapter(SourceAdapter):
                     id="liens.search",
                     summary=(
                         "Who lent to this Connecticut company, which companies does this lender "
-                        "have a UCC lien on, and when does the lien lapse? Covers equipment loans "
-                        "and tax liens."
+                        "have a UCC lien on, and when does the lien lapse? Filters by industry, "
+                        "kind of lender, lien type and lapse date."
                     ),
                     input_model=LienSearch,
                 ),
@@ -980,33 +1025,10 @@ class ConnecticutRegistryAdapter(SourceAdapter):
 
     async def _query(self, table: str, soql: str, *holds: str) -> _Reply:
         """Run one query. The columns in ``holds`` have a value in every row that can match."""
-        result = await self._http.get(
-            f"https://{HOST}/resource/{table}.json",
-            params={"$query": soql},
-            headers={"X-App-Token": self._token} if self._token else None,
-            allowed_hosts=ALLOWED_HOSTS,
-            timeout_seconds=_TIMEOUT_SECONDS,
+        result = await read_portal(
+            self._http, HOST, table, soql, token=self._token, provider=self.provider_id
         )
-        try:
-            ensure_success(result, provider=self.provider_id)
-        except UpstreamRateLimited as exc:
-            if self._token:
-                raise
-            wait = exc.headers.get("Retry-After")
-            raise UpstreamRateLimited(
-                f"{HOST} is limiting anonymous requests. Wait, or set a free Socrata app token in "
-                "PERGAMON_SOCRATA_APP_TOKEN",
-                retry_after=int(wait) if wait else None,
-                upstream_status=429,
-                details={"free_token_help": "https://dev.socrata.com/docs/app-tokens"},
-            ) from exc
-        except UpstreamRejected as exc:
-            reason = " ".join(result.text.split())[:300]
-            raise UpstreamRejected(
-                f"{exc.message}: {reason}", upstream_status=exc.upstream_status
-            ) from exc
-        reply = await asyncio.to_thread(result.json)
-        rows: list[Row] = [as_object(row) for row in as_list(reply)]
+        rows: list[Row] = [as_object(row) for row in as_list(await asyncio.to_thread(result.json))]
         if any(not _text(row, column) for row in rows for column in holds):
             raise _unread(f"rows without {' or '.join(holds)}")
         try:
@@ -1463,7 +1485,8 @@ class ConnecticutRegistryAdapter(SourceAdapter):
         plain = (_text(row, "name").upper().replace(",", "").replace(".", "") for row in reply.rows)
         return sorted({name.strip() for name in plain} - {""})
 
-    async def _liens(self, options: LienSearch) -> AdapterResult:
+    async def find_liens(self, options: LienSearch) -> FoundLiens:
+        """The liens that fit, the nearest debtor name first and then the newest."""
         typed = {"debtor": options.debtor, "sec_party": options.secured_party}
         sides = {side: _side(side, name) for side, name in typed.items() if name}
         # A search can match only a later filing, so the date of the first one is added to each row.
@@ -1534,24 +1557,33 @@ class ConnecticutRegistryAdapter(SourceAdapter):
             await self._of(LIENS, "id_lien_flng_nbr", page, "dt_accept,id_ucc_flng_nbr"),
             "id_lien_flng_nbr",
         )
-        today = datetime.now(UTC).date().isoformat()
-        found = [_lien(rows[lien], today) for lien in page if lien in rows]
-        if page and not found:
+        if page and not rows:
             raise _unread("no details for the liens it found")
-        types = Counter(_LIEN_TYPES.get(code, code) for code in map(types_of.__getitem__, matches))
+        return FoundLiens(
+            [rows[lien] for lien in page if lien in rows],
+            Counter(_LIEN_TYPES.get(code, code) for code in map(types_of.__getitem__, matches)),
+            len(companies),
+            reply,
+        )
+
+    async def _liens(self, options: LienSearch) -> AdapterResult:
+        search = await self.find_liens(options)
+        reply = search.reply
+        today = datetime.now(UTC).date().isoformat()
+        found = [lien_facts(rows, today) for rows in search.liens]
         note = _cut_note("rows") if reply.cut else ""
-        if options.debtor and matches:
+        if options.debtor and search.kinds:
             note += "Liens on the nearest debtor name come first, and the newest among equals. "
         if options.debtor_type == "business" and not options.lien_number:
             note += "Liens on private persons are left out. Set debtor_type to any to add them. "
-        if not matches:
+        if not search.kinds:
             note = (
                 "No lien fits this search. That does not prove the company has no debt. Try fewer "
                 "words, drop a filter or set debtor_type to any. "
             ) + note
-        if companies:
+        if search.companies:
             note += (
-                f"industry covers {len(companies)} active companies that report "
+                f"industry covers {search.companies} active companies that report "
                 f"{options.industry} to the state, matched on the whole name. A company that gives "
                 "no industry is missed. "
             )
@@ -1560,12 +1592,14 @@ class ConnecticutRegistryAdapter(SourceAdapter):
                 "lender_type is read from the lender's name, so check it. A funder that files "
                 "through an agent shows as agent. "
             )
-        extra: Facts = {} if reply.cut else {"liens_by_type": dict(types.most_common())}
+        extra: Facts = (
+            {} if reply.cut else {"liens_by_type": dict(search.kinds.most_common())}
+        )
         return self._list(
             "liens",
             found,
             [self._filing(facts) for facts in found],
-            None if reply.cut else len(matches),
+            search.total,
             options,
             reply,
             note + _LIEN_NOTE,

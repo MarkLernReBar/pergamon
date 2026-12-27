@@ -14,10 +14,12 @@ import csv
 import io
 import json
 import re
+from collections import Counter
 from collections.abc import Awaitable, Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from functools import partial
+from time import monotonic
 from typing import Any
 from urllib.parse import urlencode, urljoin, urlsplit
 
@@ -38,7 +40,7 @@ from pypdf.generic import (
 from pergamon.errors import UpstreamError
 from pergamon.http import HttpGateway, HttpResult, ensure_success
 
-PROVIDER = "layoff-notices"
+PROVIDER = "warn-notices"
 _PAGES = 12  # The most pages of one list that is split over many.
 _MONTHS = re.compile(r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b", re.IGNORECASE)
 _MONTH = {m: n for n, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split(), 1)}
@@ -91,6 +93,7 @@ class Listing:
     urls: list[str]
     unread: int = 0  # Rows with no company name or no date that can be read.
     note: str | None = None
+    undated: list[Notice] = field(default_factory=list)  # The unread rows that name a company.
 
 
 # Values
@@ -160,10 +163,10 @@ def _action(text: str) -> str | None:
 
 
 def build(state: str, raw: Mapping[str, str], url: str) -> Notice | None:
-    """One notice from the texts of a row, or nothing when it names no company or no day."""
+    """One notice from the texts of a row, or nothing when it names no company."""
     raw = {name: "" if _BLANK.fullmatch(text) else text for name, text in raw.items()}
     named = raw.get("company", "")
-    company = re.sub(r"^update \d+ ?[-\u2013] ?|-? ?\(?revised\b.*$", "", named, flags=re.I)
+    company = re.sub(r"^update \d+ ?[-\u2013] ?|[- ]*\(?revised\b.*$", "", named, flags=re.I)
     if not re.search(r"\w", company):
         return None
     effective = days(f"{raw.get('effective', '')} {raw.get('until', '')}")
@@ -193,7 +196,7 @@ def build(state: str, raw: Mapping[str, str], url: str) -> Notice | None:
         list_url=url,
         detail=raw.get("detail") or None,
     )
-    return notice if notice.dated() else None
+    return notice
 
 
 # Rows from tables, files and pages
@@ -219,14 +222,22 @@ def by_columns(
     columns: Mapping[str, str],
     links: Sequence[str | None] = (),
 ) -> list[Row]:
-    """Rows under the first line that has every column. ``columns`` maps a field to a heading."""
+    """Rows under the first line that has every column. ``columns`` maps a field to a heading.
+
+    A heading that changes from file to file is given in each form, with | between them.
+    """
     lines = list(rows)
-    wanted = {name: _header(heading) for name, heading in columns.items()}
+    wanted = {name: [*map(_header, forms.split("|"))] for name, forms in columns.items()}
     for number, line in enumerate(lines):
         headings = [_header(cell) for cell in line]
-        if not set(wanted.values()) <= set(headings):
+        places = {
+            name: headings.index(form)
+            for name, forms in wanted.items()
+            for form in forms
+            if form in headings
+        }
+        if places.keys() != wanted.keys():
             continue
-        places = {name: headings.index(heading) for name, heading in wanted.items()}
         found = []
         for place, cells in enumerate(lines[number + 1 :], number + 1):
             if [_header(cell) for cell in cells] == headings or not any(cells):
@@ -265,8 +276,15 @@ def html_rows(state: str, page: HttpResult, columns: Mapping[str, str]) -> list[
     return found
 
 
+_WIDEST = 100
+
+
 def sheet_rows(
-    state: str, content: bytes, columns: Mapping[str, str], sheets: str = "."
+    state: str,
+    content: bytes,
+    columns: Mapping[str, str],
+    sheets: str = ".",
+    read: Callable[[object], str] = clean,
 ) -> list[Row]:
     try:
         book = load_workbook(io.BytesIO(content), read_only=True, data_only=True)
@@ -277,7 +295,9 @@ def sheet_rows(
     if not named:
         raise _changed(state, "The workbook has no sheet with notices")
     for sheet in named:
-        lines = [[clean(cell) for cell in line] for line in sheet.iter_rows(values_only=True)]
+        # One state's sheet has 16,000 empty columns.
+        cells = sheet.iter_rows(max_col=_WIDEST, values_only=True)
+        lines = [[read(cell) for cell in line] for line in cells]
         found += by_columns(state, lines, columns)
     return found
 
@@ -377,20 +397,19 @@ async def fetch(http: HttpGateway, url: str, *, large: bool = False, **options: 
 def _listing(
     state: str, pages: Iterable[tuple[str, list[Row]]], note: str | None = None
 ) -> Listing:
-    notices: list[Notice] = []
-    urls: list[str] = []
-    unread = 0
+    found = Listing([], [], note=note)
     for url, rows in pages:
-        urls.append(url)
+        found.urls.append(url)
         for row in rows:
             built = build(state, row, url)
-            if built:
-                notices.append(built)
+            if built and built.dated():
+                found.notices.append(built)
             elif row.get("company"):
-                unread += 1
-    if unread > len(notices):
-        raise _changed(state, f"{unread} of its rows have no date that can be read")
-    return Listing(notices, urls, unread, note)
+                found.unread += 1
+                found.undated += [built] if built else []
+    if found.unread > len(found.notices):
+        raise _changed(state, f"{found.unread} of its rows have no date that can be read")
+    return found
 
 
 def _whole_page(state: str, url: str, columns: Mapping[str, str]) -> Read:
@@ -404,25 +423,31 @@ def _whole_page(state: str, url: str, columns: Mapping[str, str]) -> Read:
 
 
 def _by_year(
-    state: str, address: Callable[[int], str], parse: Callable[[HttpResult], list[Row]]
+    state: str, address: Callable[[int], str], parse: Callable[[HttpResult, int], list[Row]]
 ) -> Read:
-    """One page or file for each year."""
+    """One page or file for each year, from the newest to the oldest one that exists."""
 
     async def read(http: HttpGateway, start: date, end: date) -> Listing:
         pages: list[tuple[str, list[Row]]] = []
-        missing = []
+        notes = []
+        seen: set[frozenset[tuple[str, str]]] = set()
         for year in range(end.year, start.year - 1, -1):
             try:
                 result = await fetch(http, address(year), large=True)
             except UpstreamError as exc:
-                # The list of a new year appears with its first notice.
                 if exc.upstream_status != 404 or (year == start.year and not pages):
                     raise
-                missing.append(str(year))
+                if pages:
+                    notes.append(f"{state} has no list for years before {year + 1}.")
+                    break
+                # The list of a new year appears with its first notice.
+                notes.append(f"{state} had no list for {year}.")
                 continue
-            pages.append((result.url, parse(result)))
-        note = f"{state} had no list for {', '.join(missing)}." if missing else None
-        return _listing(state, pages, note)
+            rows = parse(result, year)
+            # The file of a year can repeat all rows of the year before.
+            pages.append((result.url, [r for r in rows if frozenset(r.items()) not in seen]))
+            seen.update(frozenset(row.items()) for row in rows)
+        return _listing(state, pages, " ".join(notes) or None)
 
     return read
 
@@ -436,7 +461,12 @@ def _this_year() -> int:
 _CA = "https://edd.ca.gov/siteassets/files/jobs_and_training/warn/warn_report1.xlsx"
 
 
+def _gaps(cell: object) -> str:
+    return clean(re.sub(r" {2,}", " | ", cell) if isinstance(cell, str) else cell)
+
+
 async def _california(http: HttpGateway, start: date, end: date) -> Listing:
+    """An address has two spaces between the street and the city."""
     result = await fetch(http, _CA, large=True)
     rows = sheet_rows(
         "California",
@@ -453,8 +483,12 @@ async def _california(http: HttpGateway, start: date, end: date) -> Listing:
             "industry": "Related Industry",
         },
         r"^Detailed WARN",
+        _gaps,
     )
     for row in rows:
+        city = re.search(r"\| ([^|\d]+?),? CA\b(?: \d{5}[\d-]*)?$", row["address"])
+        row |= {name: clean(text.replace("|", " ")) for name, text in row.items()}
+        row["city"] = city[1] if city else ""
         row["industry"] = re.sub(r"^[\d-]+ ", "", row["industry"])
     found = _listing("CA", [(_CA, rows)])
     first = min((n.received_date for n in found.notices if n.received_date), default=None)
@@ -476,6 +510,55 @@ _TX_COLUMNS = {
     "received": "WFDD_RECEIVED_DATE",
     "city": "CITY_NAME",
 }
+
+
+_TX_DATA = "https://data.texas.gov/resource/8w53-c4f6.json"
+_TX_FIRST = date(2020, 1, 1)
+
+
+async def _texas(http: HttpGateway, start: date, end: date) -> Listing:
+    """The files of the commission are ahead of its open data table, which goes back to 2019."""
+    read = _by_year("TX", _TX.format, lambda r, _: sheet_rows("Texas", r.content, _TX_COLUMNS))
+    if end < _TX_FIRST:
+        return await _texas_table(http, start, end)
+    try:
+        found = await read(http, max(start, _TX_FIRST), end)
+    except UpstreamError:
+        found = await _texas_table(http, start, end)
+        found.note = "The Texas files did not open, so the state's open data table was read."
+        return found
+    if start < _TX_FIRST:
+        older = await _texas_table(http, start, date(2019, 12, 31))
+        found.notices += older.notices
+        found.urls += older.urls
+    return found
+
+
+async def _texas_table(http: HttpGateway, start: date, end: date) -> Listing:
+    result = await fetch(
+        http,
+        _TX_DATA,
+        large=True,
+        params={
+            "$where": f"notice_date between '{start}T00:00:00' and '{end}T23:59:59'",
+            "$order": "notice_date DESC",
+            "$limit": 10_000,
+        },
+    )
+    body = result.json()
+    if not isinstance(body, list) or not all(
+        isinstance(row, dict) and "job_site_name" in row for row in body
+    ):
+        raise _changed("TX", "Its open data table has no rows of the known kind")
+    rows = [
+        {
+            field: clean(row.get(name.casefold())).partition("T00:")[0]
+            for field, name in _TX_COLUMNS.items()
+        }
+        for row in body
+        if isinstance(row, dict)
+    ]
+    return _listing("TX", [(_TX_DATA, rows)])
 
 
 async def _linked_file(http: HttpGateway, state: str, page_url: str, pattern: str) -> HttpResult:
@@ -605,6 +688,7 @@ def _csv(result: HttpResult) -> list[list[str]]:
 # Florida, Oregon and Washington split their lists over pages.
 
 
+_FL_SECONDS = 15.0
 _FL = "https://reactwarn.floridajobs.org/WarnList/Records?year={}&page={}"
 _FL_COLUMNS = {
     "company": "Company Name",
@@ -633,7 +717,11 @@ def _florida_rows(page: HttpResult) -> list[Row]:
 
 
 async def _florida(http: HttpGateway, start: date, end: date) -> Listing:
-    """The site takes 15 seconds for a page, so the pages are asked for side by side."""
+    """The site takes 15 seconds for a page, so the pages are asked for side by side.
+
+    Older years are left out by name when the newer ones took too long.
+    """
+    begun = monotonic()
     gate = asyncio.Semaphore(3)
 
     async def one(year: int, number: int) -> tuple[HttpResult, list[Row]]:
@@ -652,8 +740,17 @@ async def _florida(http: HttpGateway, start: date, end: date) -> Listing:
             return [first]
         return [first, *await asyncio.gather(*(one(year, n) for n in range(2, last + 1)))]
 
-    years = await asyncio.gather(*(whole(year) for year in range(end.year, start.year - 1, -1)))
-    return _listing("FL", [(page.url, rows) for year in years for page, rows in year])
+    pages: list[tuple[str, list[Row]]] = []
+    note = None
+    for year in range(end.year, start.year - 1, -1):
+        if pages and monotonic() - begun > _FL_SECONDS:
+            note = (
+                f"Florida's site is slow, so its notices before {year + 1} were not read. "
+                "Search Florida for those years alone."
+            )
+            break
+        pages += [(page.url, rows) for page, rows in await whole(year)]
+    return _listing("FL", pages, note)
 
 
 async def _oregon(http: HttpGateway, start: date, end: date) -> Listing:
@@ -1065,25 +1162,6 @@ def new_jersey_rows(content: bytes, year: int) -> list[Row]:
     return rows
 
 
-def _pdf_by_year(state: str, address: str, rows: Callable[[bytes, int], list[Row]]) -> Read:
-    async def read(http: HttpGateway, start: date, end: date) -> Listing:
-        pages: list[tuple[str, list[Row]]] = []
-        missing = []
-        for year in range(end.year, start.year - 1, -1):
-            try:
-                file = await fetch(http, address.format(year), large=True)
-            except UpstreamError as exc:
-                if exc.upstream_status != 404 or (year == start.year and not pages):
-                    raise
-                missing.append(str(year))
-                continue
-            pages.append((file.url, rows(file.content, year)))
-        note = f"{state} had no list for {', '.join(missing)}." if missing else None
-        return _listing(state, pages, note)
-
-    return read
-
-
 _SC = "https://scworks.org/employer/employer-programs/risk-closing/layoff-notification-reports"
 _SC_REST = re.compile(
     r"^(?P<county>.*?) ?(?P<notice>\d+/\d+/\d{2,4}) (?P<effective>.*?) (?P<workers>[\d,]+) "
@@ -1196,7 +1274,7 @@ async def _louisiana(http: HttpGateway, start: date, end: date) -> Listing:
     first = date(2026, 1, 1)
     if end < first:
         raise UpstreamError("Only the notices of Louisiana from 2026 on can be read")
-    read = _by_year("LA", _LA_FILE.format, lambda file: louisiana_rows(file.content))
+    read = _by_year("LA", _LA_FILE.format, lambda file, _: louisiana_rows(file.content))
     found = await read(http, max(start, first), end)
     if start < first:
         found.note = "The older Louisiana files cannot be read, so its notices start in 2026."
@@ -1293,9 +1371,26 @@ async def _north_dakota(http: HttpGateway, start: date, end: date) -> Listing:
 
 
 _IA = "https://workforce.iowa.gov/employers/resources/warn/notices"
+_IA_FIRST = "https://workforce.iowa.gov/media/1190/download?inline"
+_IA_COLUMNS = {
+    "company": "Company",
+    "address": "Street Address|Address|Address Line 1",
+    "workers": "Number of Employees Affected|Emp #",
+    "city": "City",
+    "county": "County",
+    "action": "Notice Type",
+    "notice": "Notice Date",
+    "effective": "Layoff Date",
+    "industry": "Industry",
+}
 
 
 async def _iowa(http: HttpGateway, start: date, end: date) -> Listing:
+    """The state keeps two logs up to date. The event log drops a notice when it is amended.
+
+    The first log keeps those notices, with a sheet for each year since 2022. The event log corrects
+    numbers and names. So it counts, and the first log adds only notices that it lacks.
+    """
     page = await fetch(http, _IA, large=True)
     anchor = next(
         (
@@ -1308,25 +1403,31 @@ async def _iowa(http: HttpGateway, start: date, end: date) -> Listing:
     if anchor is None:
         raise _changed("IA", "The page links to no event log")
     file = await fetch(http, urljoin(page.url, str(anchor["href"])), large=True)
-    rows = sheet_rows(
-        "IA",
-        file.content,
-        {
-            "company": "Company",
-            "address": "Street Address",
-            "city": "City",
-            "county": "County",
-            "action": "Notice Type",
-            "workers": "Number of Employees Affected",
-            "notice": "Notice Date",
-            "effective": "Layoff Date",
-            "industry": "Industry",
-        },
-    )
-    for row in rows:
+    rows = sheet_rows("IA", file.content, _IA_COLUMNS)
+    pages = [(file.url, rows)]
+    note = None
+    try:
+        first = await fetch(http, _IA_FIRST, large=True)
+        added = sheet_rows("IA", first.content, _IA_COLUMNS, r"^20\d\d$")
+        listed = Counter(map(_same_event, rows))
+        pages.append((first.url, []))
+        for row in added:
+            if listed[_same_event(row)]:
+                listed[_same_event(row)] -= 1
+            else:
+                pages[1][1].append(row)
+    except UpstreamError:
+        note = "Iowa's log of first notices did not open, so notices amended later can be missing."
+    for row in (row for _, each in pages for row in each):
         if row["action"].startswith("Amendment"):
             row["action"] = f"Update: {row['action']}"
-    return _listing("IA", [(file.url, rows)])
+    return _listing("IA", pages, note)
+
+
+def _same_event(row: Row) -> tuple[object, ...]:
+    """Names and numbers differ between the two logs, so the place and the days tell."""
+    amended = row["action"].startswith("Amendment")
+    return row["city"].casefold(), day(row["notice"]), day(row["effective"]), amended
 
 
 _OH = "https://dam.assets.ohio.gov/raw/upload/jfs.ohio.gov/warn/WARN%20{0}/{0}-warn-notice.csv"
@@ -1412,17 +1513,31 @@ _CODES = {
         "OC": "Update: other change",
         "RN": "Update: notice withdrawn",
     },
-    "IN": {"CL": "Closure", "LO": "Layoff"},
+    "IN": {
+        "CL": "Closure",
+        "LO": "Layoff",
+        "L/O": "Layoff",
+        "LO/CL": "Layoff and closure",
+        "LO and CL": "Layoff and closure",
+        "CL -Relocating": "Closure (relocating)",
+        "PENDING CL": "Pending closure",
+        "CL (Holiday)": "Closure (Holiday)",
+    },
+    "MD": {},
     "DC": {"1": "Layoff", "2": "Permanent closure"},
 }
 
 
-def _coded(state: str, columns: Mapping[str, str]) -> Callable[[HttpResult], list[Row]]:
-    def parse(page: HttpResult) -> list[Row]:
+def _coded(state: str, columns: Mapping[str, str]) -> Callable[[HttpResult, int], list[Row]]:
+    codes = _CODES[state]
+
+    def parse(page: HttpResult, _: int) -> list[Row]:
         rows = html_rows(state, page, columns)
         for row in rows:
-            codes = _CODES.get(state, {})
-            row["action"] = codes.get(row.get("action", ""), row.get("action", ""))
+            said = row.get("action", "")
+            meant = [codes.get(code, code) for code in said.split(", ")]
+            # One update can change two things.
+            row["action"] = ", ".join([meant[0], *(m.removeprefix("Update: ") for m in meant[1:])])
             if state == "WI":  # "196 (0)" is the number now and the change since the last notice.
                 row["workers"] = re.sub(r" ?\([+-]?[\d,]+\)$", "", row["workers"])
         return rows
@@ -1488,6 +1603,7 @@ async def _virginia(http: HttpGateway, start: date, end: date) -> Listing:
         names[clean(cell.get_text(" "))] = clean(BeautifulSoup(name, "html.parser").get_text(" "))
     for row in rows:
         row["company"] = names.get(row["company"]) or row["company"]
+        row["city"] = re.sub(r", ?VA$", "", row["city"])
     return _listing("VA", [(page.url, rows)])
 
 
@@ -1507,6 +1623,29 @@ _LINKED = (
 )
 
 
+_MD_CITY = re.compile(
+    r".*(?:,|\b(?:road|rd|street|avenue|ave|drive|dr|boulevard|blvd|lane|ln|way|parkway|pkwy"
+    r"|court|ct|circle|place|plaza|pike|highway|hwy|terrace|run"
+    r"|(?:suite|ste|building|unit|room) \S+)\.?) ?"
+    r"(?:(?-i:N|S|E|W|NE|NW|SE|SW)\b\.? )?([a-z][a-z' .-]+), ?md\b",
+    re.I,
+)
+
+
+def _maryland(columns: Mapping[str, str]) -> Callable[[HttpResult, int], list[Row]]:
+    """The city stands in the address, after the last word for a street or a suite."""
+    parse = _coded("MD", columns)
+
+    def read(page: HttpResult, year: int) -> list[Row]:
+        rows = parse(page, year)
+        for row in rows:
+            city = _MD_CITY.match(row["address"])
+            row["city"] = city[1] if city else ""
+        return rows
+
+    return read
+
+
 async def _indiana(http: HttpGateway, start: date, end: date) -> Listing:
     page = await fetch(http, _IN, large=True)
     columns = {
@@ -1518,7 +1657,11 @@ async def _indiana(http: HttpGateway, start: date, end: date) -> Listing:
         "industry": "Description of Work/Industry",
         "action": "Notice Type",
     }
-    return _listing("IN", [(page.url, _coded("IN", columns)(page))])
+    rows = _coded("IN", columns)(page, end.year)
+    for row in rows:
+        if row["notice"] == "N/A":  # Only the letter tells more, and the name can hold its day.
+            row["received"] = row["company"]
+    return _listing("IN", [(page.url, rows)])
 
 
 def _state_list() -> tuple[State, ...]:
@@ -1650,15 +1793,22 @@ def _state_list() -> tuple[State, ...]:
             _ALL,
             "One file a month, so notices of the current month are missing.",
         ),
-        State("IN", "Indiana", _IN, _indiana, _ALL),
+        State(
+            "IN",
+            "Indiana",
+            _IN,
+            _indiana,
+            _ALL,
+            "Read from 2008 on. Some revised notices have no date or only the day of revision.",
+        ),
         State(
             "IA",
             "Iowa",
             _IA,
             _iowa,
             _ALL,
-            "Read from October 2021 on. An amendment of a notice stands beside it as a row of its "
-            "own.",
+            "Read from 2022 on, with a few older. An amendment of a notice stands beside it as a "
+            "row of its own.",
         ),
         State(
             "LA",
@@ -1675,7 +1825,7 @@ def _state_list() -> tuple[State, ...]:
             _by_year(
                 "MD",
                 lambda year: _MD.format("" if year >= _this_year() else year),
-                _coded("MD", maryland),
+                _maryland(maryland),
             ),
             _ALL,
         ),
@@ -1691,7 +1841,7 @@ def _state_list() -> tuple[State, ...]:
             "NJ",
             "New Jersey",
             "https://www.nj.gov/labor/business-services/layoffs-and-closing/file-warn-notice/",
-            _pdf_by_year("NJ", _NJ, new_jersey_rows),
+            _by_year("NJ", _NJ.format, lambda r, year: new_jersey_rows(r.content, year)),
             "company, city, workers, layoff date and the month of the notice",
             "A PDF table. The state gives the month of a notice and no day.",
         ),
@@ -1722,7 +1872,7 @@ def _state_list() -> tuple[State, ...]:
             "OH",
             "Ohio",
             _OH.format(_this_year()),
-            _by_year("OH", _OH.format, ohio_rows),
+            _by_year("OH", _OH.format, lambda file, _: ohio_rows(file)),
             "company, city, county, workers, layoff date and the day the state received it",
             "Read from 2026 on. The state posts no such file for older years.",
         ),
@@ -1763,8 +1913,9 @@ def _state_list() -> tuple[State, ...]:
             "TX",
             "Texas",
             "https://www.twc.texas.gov/data-reports/warn-notice",
-            _by_year("TX", _TX.format, lambda r: sheet_rows("Texas", r.content, _TX_COLUMNS)),
+            _texas,
             _ALL,
+            "Read from 2019 on.",
         ),
         State(
             "UT",

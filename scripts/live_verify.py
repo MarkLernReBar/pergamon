@@ -62,14 +62,6 @@ AUTH_CASES = {
         "env": "PERGAMON_SAM_API_KEY",
         "options": {"name": "Leidos"},
     },
-    ("osha-enforcement", "inspections.search"): {
-        "env": "PERGAMON_DOL_API_KEY",
-        "options": {"state": "OH", "naics": "238", "opened_from": "2024-01-01", "limit": 3},
-    },
-    ("osha-enforcement", "inspections.get"): {
-        "env": "PERGAMON_DOL_API_KEY",
-        "options": {"inspection_number": "306953084"},
-    },
     ("hrsa-340b", "entities.search"): {
         "env": "PERGAMON_LAKEHOUSE_DIR",
         "options": {"state": "OH", "group": "hospital", "main_sites_only": True, "limit": 5},
@@ -688,10 +680,6 @@ def declared_cases() -> list[Case]:
         Case("sec", "companies.get", {"identifier": "AAPL"}),
         Case("sec", "companies.revenue", {"identifier": "TGT", "years": 2}),
         Case("sec", "companies.search", {"query": "Apple", "limit": 5}),
-        Case("sec", "companies.by_revenue", {
-            "min_revenue_usd": 2_000_000_000, "max_revenue_usd": 3_000_000_000,
-            "year": 2025, "limit": 5,
-        }),
         Case("sec", "financials.concept", {
             "cik": "320193", "taxonomy": "us-gaap", "concept": "AccountsPayableCurrent",
             "unit": "USD", "form": "10-K", "limit": 5,
@@ -917,9 +905,8 @@ def declared_cases() -> list[Case]:
             },
         ),
         Case("osha-violations", "inspections.search", {"company_name": "Tyson", "limit": 2}),
+        Case("osha-violations", "inspections.get", {"activity_nr": "345932495"}),
         Case("food-plant-inspections", "establishments.search", {"state": "NE", "limit": 2}),
-        Case("sec-form-adv", "advisers.search", {"company_name": "Blackstone", "limit": 2}),
-        Case("warn-notices", "layoffs.search", {"state": "TX", "limit": 2}),
         Case(
             "cms-hospital-affiliations",
             "affiliations.search",
@@ -928,11 +915,14 @@ def declared_cases() -> list[Case]:
         Case(
             "sec-revenue-screens",
             "companies.search",
-            {"min_revenue": 2_000_000_000, "year": 2024, "limit": 2},
+            {
+                "min_revenue": 2_000_000_000, "max_revenue": 3_000_000_000, "year": 2025,
+                "limit": 5,
+            },
         ),
         Case("uscg-vessels", "vessels.search", {"vessel_name": "HORNBLOWER", "limit": 2}),
         Case("state-ucc-liens", "filings.search", {"state": "CO", "secured_party": "Kubota", "limit": 2}),
-        Case("asbestos-contractors", "contractors.search", {"state": "CA", "limit": 2}),
+        Case("asbestos-contractors", "contractors.search", {"active_only": True, "limit": 2}),
         Case(
             "us-power-plants",
             "plants.search",

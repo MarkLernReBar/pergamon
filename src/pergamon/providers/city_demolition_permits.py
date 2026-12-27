@@ -873,7 +873,7 @@ class CityDemolitionPermitsAdapter(SourceAdapter):
         where = _build_where(spec, options)
         params: dict[str, str | int] = {
             "$select": ",".join(spec.select_columns),
-            "$order": f"{spec.date_column} DESC",
+            "$order": f"{spec.date_column} DESC NULL LAST",
             "$limit": per_feed_limit,
         }
         if options.jurisdiction:

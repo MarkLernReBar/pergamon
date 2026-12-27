@@ -535,10 +535,14 @@ _NOTED_SOURCES = frozenset({
     "connecticut-registry", "sba-loans",
     "domain-registration",
     "nonprofit-filings", "cms-provider-metrics",
-    "yc-companies", "email-domain-lists", "layoff-notices", "private-deals",
-    "fda-inspections", "osha-enforcement", "hrsa-340b", "electric-utilities",
+    "yc-companies", "email-domain-lists", "warn-notices", "private-deals",
+    "fda-inspections", "osha-violations", "hrsa-340b", "electric-utilities",
     "faa-charter-operators",
+    "asbestos-contractors", "cms-hospital-affiliations", "food-plant-inspections",
+    "rental-managers", "sec-form-adv", "sec-revenue-screens", "state-ucc-liens", "uscg-vessels",
 })
+
+_NOTED_CALLS = frozenset({"pest_control_licenses.search"})
 
 # Promote only named, decision-relevant fields. Keep arbitrary upstream attributes out.
 _SOURCE_FACTS = {
@@ -763,10 +767,40 @@ _SOURCE_FACTS = {
         "product", "vendor", "category", "how_named", "sentence", "job_title", "posted", "link",
         "company", "ads", "jobs",
     ),
-    "layoff-notices": (
-        "company", "state", "address", "city", "county", "workers", "workers_as_written",
-        "notice_date", "received_date", "notice_month", "effective_date", "effective_until",
-        "action", "reason", "industry", "is_update", "notice_link", "check", "gives",
+    "sec-form-adv": (
+        "crd_number", "aum", "discretionary_aum", "account_count", "employees",
+        "registration_status", "firm_type", "advises_private_funds", "filing_date", "phone",
+    ),
+    "sec-revenue-screens": (
+        "revenue_usd", "year", "period_start", "period_end", "xbrl_tag", "same_figure_reported_by",
+    ),
+    "state-ucc-liens": (
+        "filing_number", "filing_type", "status", "filed_date", "filed_label", "lapse_date",
+        "terminated", "lapse_label", "debtors", "debtor_label", "debtor_address",
+        "secured_parties", "assigned_by", "collateral", "name_match",
+    ),
+    "uscg-vessels": (
+        "official_number", "call_sign", "hin", "service_type", "service_status", "flag",
+        "build_year", "name_match",
+    ),
+    "cms-hospital-affiliations": (
+        "facility_type", "facility_ccn", "hospital_name", "hospital_city", "hospital_state",
+        "hospital_type", "ownership", "overall_rating",
+    ),
+    "asbestos-contractors": (
+        "license_number", "license_type", "status", "expiration_date", "city", "phone",
+        "licensing_state", "agency",
+    ),
+    "food-plant-inspections": ("activities", "size", "grant_date", "phone", "dbas"),
+    "rental-managers": (
+        "properties_in_register", "units_in_register", "units_missing_for", "manager", "units",
+        "rooms",
+    ),
+    "warn-notices": (
+        "company", "state", "address", "city", "county", "employees_affected",
+        "employees_as_written", "notice_date", "received_date", "notice_month", "effective_date",
+        "effective_until", "effective_as_written", "layoff_type", "reason", "industry",
+        "is_update", "source_url", "check", "gives",
     ),
     "private-deals": (
         "company", "amount", "round", "led_by", "buyer", "bought", "seller", "announced",
@@ -781,9 +815,10 @@ _SOURCE_FACTS = {
         "inspections_with_citations", "ended", "result", "areas", "products", "details",
         "citations_posted", "rule", "problem", "program", "firm", "street", "zip",
     ),
-    "osha-enforcement": (
-        "opened", "closed", "reason", "scope", "subject", "violations", "violations_by_type",
-        "fines_usd", "first_fines_usd", "employees_at_site", "naics", "owner", "company",
+    "osha-violations": (
+        "open_date", "close_date", "case_status", "reason", "scope", "subject",
+        "violations_known", "violation_count", "violations_by_type", "total_current_penalty",
+        "total_initial_penalty", "employees_at_site", "naics_code", "owner", "establishment_name",
     ),
     "hrsa-340b": (
         "status", "site", "group", "kind", "started", "ended", "end_reason", "street", "zip",
@@ -1300,7 +1335,7 @@ class Research:
                     limits = response.data.get("notes")
                     if call.provider == "us-reports":
                         incomplete = response.data.get("metadata_available") is False
-                elif call.provider in _NOTED_SOURCES:
+                elif call.provider in _NOTED_SOURCES or call.capability in _NOTED_CALLS:
                     limits = response.data.get("note")
                 elif call.provider == "census-boundaries":
                     limits = response.data.get("caveats")

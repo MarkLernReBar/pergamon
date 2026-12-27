@@ -73,7 +73,7 @@
         "foursquare-places",
         "ip-company",
         "osha-ita",
-        "osha-enforcement",
+        "osha-violations",
         "overture-places",
         "fmcsa-fleets",
         "yc-companies",
@@ -86,7 +86,6 @@
         "faa-aircraft",
         "faa-charter-operators",
         "electric-utilities",
-        "us-power-plants",
         "france-bodacc",
         "company-site",
         "rental-managers",
@@ -94,9 +93,10 @@
         "employer-registers",
         "industry-directories",
         "private-deals",
-        "layoff-notices",
+        "warn-notices",
         "state-ucc-liens",
-        "uscg-vessels"
+        "uscg-vessels",
+        "us-power-plants"
       ]
     },
     {
@@ -117,11 +117,10 @@
       "example_question": "Check whether a contractor or business holds an active license in Texas or a supported city.",
       "providers": [
         "business-licenses",
+        "asbestos-contractors",
+        "food-plant-inspections",
         "texas-tdlr-licenses",
         "texas-comptroller-franchise-tax",
-        "osha-violations",
-        "food-plant-inspections",
-        "asbestos-contractors",
         "city-demolition-permits"
       ]
     },
@@ -243,8 +242,7 @@
         "census-government-units",
         "dotgov-domains",
         "us-schools",
-        "us-lobbying",
-        "warn-notices"
+        "us-lobbying"
       ]
     },
     {
@@ -412,9 +410,9 @@
         "cms-open-payments",
         "health-record-systems",
         "hrsa-health-centers",
-        "cms-hospital-affiliations",
         "hrsa-340b",
-        "fda-inspections"
+        "fda-inspections",
+        "cms-hospital-affiliations"
       ]
     },
     {

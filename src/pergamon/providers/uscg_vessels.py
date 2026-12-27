@@ -1,82 +1,91 @@
-"""U.S. Coast Guard vessel register search via CGMIX Port State Information Exchange (PSIX).
+"""US Coast Guard vessel records, from the web service of its Port State Information Exchange.
 
-Queries the official U.S. Coast Guard Maritime Information Exchange (CGMIX) public PSIX
-search at ``https://cgmix.uscg.mil/PSIX/PSIXSearch.aspx`` with zero API keys.
-
-Returns vessel name, service status (Active, Inactive, Scrapped), USCG Official Number / VIN,
-call sign, Hull Identification Number (HIN), service type (such as Towing Vessel, Freight
-Barge, Tank Barge, Passenger (Inspected)), flag country, and build year.
-
-USCG omits managing-owner PII from public PSIX queries for privacy; searching by a company
-name matches fleet vessels carrying that name (for example, 'KIRBY', 'HORNBLOWER', 'MORAN').
-Personal email fields are never requested or returned.
+The Coast Guard offers PSIX as a search page and as a web service for programs. This reader calls
+the service. It answers with every vessel that fits at once, where the page shows ten at a time.
+The register names no owner and no operator.
 """
 
 from __future__ import annotations
 
 import asyncio
 import html
-import math
 import re
-from dataclasses import dataclass
-from html.parser import HTMLParser
-from typing import cast
+from collections import Counter
+from xml.sax.saxutils import escape
 
-from pydantic import BaseModel, Field, JsonValue, model_validator
+from defusedxml import DefusedXmlException
+from defusedxml import ElementTree as SafeElementTree
+from pydantic import BaseModel, Field, JsonValue, field_validator, model_validator
 
+from pergamon.company_names import ENDINGS, WantedName, name_words
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
-from pergamon.errors import InvalidOptions, UpstreamError
+from pergamon.errors import InvalidOptions, UpstreamError, UpstreamResponseTooLarge
 from pergamon.http import HttpGateway, ensure_success
-from pergamon.primitives import Entity, Primitive
+from pergamon.primitives import Entity
 from pergamon.providers.base import SourceAdapter
 
 HOST = "cgmix.uscg.mil"
 _ALLOWED_HOSTS = (HOST,)
-PSIX_SEARCH_URL = f"https://{HOST}/PSIX/PSIXSearch.aspx"
-_TIMEOUT_SECONDS = 30.0
-_MAX_PAGES = 5
-_EXPECTED_HEADERS = (
-    "Vessel Name",
-    "Service Status",
-    "VIN",
-    "Call Sign",
-    "HIN",
-    "Service",
-    "Flag",
-    "Build Year",
+_NAMESPACE = f"https://{HOST}"
+_OPERATION = "getVesselSummaryXMLString"
+SERVICE_URL = f"https://{HOST}/XML/PSIXData.asmx"
+SEARCH_URL = f"https://{HOST}/PSIX/PSIXSearch.aspx"
+_TIMEOUT_SECONDS = 60.0
+_CACHE_SECONDS = 86_400  # The Coast Guard publishes a new snapshot each week.
+
+# The kinds of service that the register uses.
+_SERVICES = (
+    "Commercial Fishing Vessel",
+    "Fish Processing Vessel",
+    "Fishing Tender",
+    "Freight Barge",
+    "Freight Ship",
+    "In-service \u2013 Inspected",
+    "Industrial Vessel",
+    "Mobile Offshore Drilling Unit",
+    "Not in vessel service",
+    "Offshore Supply Vessel",
+    "Oil Recovery",
+    "Passenger (Inspected)",
+    "Passenger (Uninspected)",
+    "Passenger Barge  (Inspected)",
+    "Passenger Barge  (Uninspected)",
+    "Public Freight",
+    "Public Tankship/Barge",
+    "Public Vessel, Unclassified",
+    "Recreational",
+    "Research Vessel",
+    "School Ship",
+    "Tank Barge",
+    "Tank Ship",
+    "Towing Vessel",
+    "Unclassified",
+    "Unknown",
+)
+_FIELDS = {
+    "VesselId": "vessel_id",
+    "VesselName": "vessel_name",
+    "StatusLookupName": "service_status",
+    "OutOfServiceDate": "out_of_service_since",
+    "Identification": "official_number",
+    "VesselCallSign": "call_sign",
+    "HIN": "hin",
+    "ManufacturerHullNumber": "builder_hull_number",
+    "ServiceType": "service_type",
+    "CountryLookupName": "flag",
+    "ConstructionCompletedYear": "build_year",
+}
+_COUNTRIES = {"US": "UNITED STATES", "USA": "UNITED STATES", "UK": "UNITED KINGDOM"}
+
+_NOTE = (
+    "The register names no owner and no operator. A vessel whose name holds a company's name is a "
+    "candidate and no proof that the company owns it. Vessels under other names are missing, so "
+    "this is no count of a fleet. Several vessels can share a name, so tell them apart by number. "
+    "The Coast Guard updates the register weekly."
 )
 
-
-@dataclass(frozen=True, slots=True)
-class _FormState:
-    viewstate: str
-    viewstate_generator: str
-    event_validation: str
-    flags: dict[str, str]
-    services: dict[str, str]
-
-
-@dataclass(frozen=True, slots=True)
-class _VesselRow:
-    vessel_name: str
-    service_status: str | None
-    official_number: str | None
-    call_sign: str | None
-    hin: str | None
-    service_type: str | None
-    flag: str | None
-    build_year: int | None
-
-
-@dataclass(frozen=True, slots=True)
-class _ParsedPage:
-    rows: tuple[_VesselRow, ...]
-    next_page_token: str | None
-    has_more_pages: bool
-    viewstate: str
-    viewstate_generator: str
-    event_validation: str
+Vessel = dict[str, JsonValue]
 
 
 class VesselSearchInput(BaseModel, extra="forbid", str_strip_whitespace=True):
@@ -85,66 +94,58 @@ class VesselSearchInput(BaseModel, extra="forbid", str_strip_whitespace=True):
         min_length=2,
         max_length=100,
         description=(
-            "Vessel name or fleet operator keyword (for example, 'HORNBLOWER', 'KIRBY', "
-            "or 'MORAN')."
+            "Words in the name of the vessel. For a company, use the word it puts on its vessels, "
+            "such as MORAN or KIRBY."
         ),
     )
     official_number: str | None = Field(
         default=None,
         min_length=3,
         max_length=30,
-        description="USCG Official Number, IMO number, or Vessel Identification Number (VIN).",
+        description=(
+            "Official number, state number or IMO number. Without an exact match, longer numbers "
+            "that hold it are listed."
+        ),
     )
     call_sign: str | None = Field(
-        default=None,
-        min_length=2,
-        max_length=20,
-        description="Vessel radio call sign (for example, 'WDJ6184').",
+        default=None, min_length=2, max_length=20, description="Radio call sign, such as WDJ6184."
     )
     hin: str | None = Field(
         default=None,
         min_length=4,
         max_length=30,
-        description="Hull Identification Number (HIN).",
+        description="Hull Identification Number, or the hull number of the builder.",
     )
     service: str | None = Field(
         default=None,
         min_length=3,
         max_length=60,
         description=(
-            "Optional USCG vessel service type (for example, 'Towing Vessel', 'Freight Barge', "
-            "'Tank Barge', 'Passenger (Inspected)', 'Commercial Fishing Vessel', or "
-            "'Offshore Supply Vessel')."
+            "Kind of service or a word of it, such as Towing Vessel, Barge, Passenger or "
+            "Commercial Fishing Vessel."
         ),
     )
     flag: str | None = Field(
         default=None,
         min_length=2,
         max_length=60,
-        description="Optional flag country name (for example, 'UNITED STATES').",
+        description="Country of the flag, such as United States.",
     )
     build_year: int | None = Field(
-        default=None,
-        ge=1850,
-        le=2030,
-        description="Optional four-digit vessel construction completion year.",
+        default=None, ge=1800, le=2100, description="Year in which the vessel was completed."
     )
     active_only: bool = Field(
-        default=False,
-        description="When true, keep only vessels whose Service Status is Active.",
+        default=False, description="Keep only vessels that the register marks as Active."
     )
-    limit: int = Field(
-        default=20,
-        ge=1,
-        le=50,
-        description="Maximum vessels to return (fetches up to 5 PSIX result pages).",
-    )
-    offset: int = Field(
-        default=0,
-        ge=0,
-        le=40,
-        description="Vessels to skip for paging within fetched PSIX pages.",
-    )
+    limit: int = Field(default=20, ge=1, le=100, description="Vessels to return.")
+    offset: int = Field(default=0, ge=0, le=10_000, description="Vessels to skip, for paging.")
+
+    @field_validator("vessel_name")
+    @classmethod
+    def _some_letters(cls, value: str | None) -> str | None:
+        if value is not None and not name_words(value):
+            raise ValueError("Use at least one letter or number of the name")
+        return value
 
     @model_validator(mode="after")
     def _require_query(self) -> VesselSearchInput:
@@ -157,195 +158,60 @@ class VesselSearchInput(BaseModel, extra="forbid", str_strip_whitespace=True):
         return self
 
 
-def _clean_cell(raw: str) -> str | None:
-    text = html.unescape(raw).replace("\xa0", " ")
-    text = " ".join(text.split())
-    return text or None
+def _plain(text: str) -> str:
+    return " ".join(re.sub(r"[^\w]+", " ", text.casefold()).split())
 
 
-def _extract_hidden(document: str, field_id: str) -> str:
-    esc = re.escape(field_id)
-    pattern = rf'id="{esc}"[^>]*value="([^"]*)"|value="([^"]*)"[^>]*id="{esc}"'
-    match = re.search(pattern, document, re.I)
-    if not match:
-        return ""
-    return html.unescape(match.group(1) or match.group(2) or "")
+def _services(asked: str | None) -> list[str]:
+    """The register's own names for a kind of service. Barge stands for every kind of barge."""
+    if not asked:
+        return []
+    words = _plain(asked)
+    same = [name for name in _SERVICES if _plain(name) == words]
+    found = same or [name for name in _SERVICES if f" {words}" in f" {_plain(name)}"]
+    if not found:
+        names = ", ".join(" ".join(name.split()) for name in _SERVICES)
+        raise InvalidOptions(f"The register has no service {asked!r}. It uses: {names}")
+    return found
 
 
-def _parse_select_options(document: str, select_name: str) -> dict[str, str]:
-    match = re.search(
-        rf'<select[^>]*name="{re.escape(select_name)}"[^>]*>(.*?)</select>',
-        document,
-        re.S | re.I,
-    )
-    if not match:
-        return {}
-    options: dict[str, str] = {}
-    for value, label in re.findall(
-        r'<option[^>]*value="([^"]*)"[^>]*>([^<]*)</option>',
-        match.group(1),
-        re.I,
-    ):
-        cleaned = _clean_cell(label)
-        if cleaned:
-            options[cleaned.casefold()] = html.unescape(value)
-    return options
+def _search_word(name: str) -> str:
+    """The longest word, because the service finds letters and not words."""
+    words: list[str] = re.findall(r"[^\W_]+", name.upper())
+    return max([word for word in words if word not in ENDINGS] or words, key=len)
 
 
-def _parse_form_state(document: str) -> _FormState:
-    viewstate = _extract_hidden(document, "__VIEWSTATE")
-    event_validation = _extract_hidden(document, "__EVENTVALIDATION")
-    viewstate_generator = _extract_hidden(document, "__VIEWSTATEGENERATOR")
-    if not viewstate or "TextBoxVesselName" not in document:
-        raise UpstreamError("USCG PSIX did not return the expected vessel search form")
-    return _FormState(
-        viewstate=viewstate,
-        viewstate_generator=viewstate_generator,
-        event_validation=event_validation,
-        flags=_parse_select_options(document, "DropDownListFlag"),
-        services=_parse_select_options(document, "DropDownListService"),
-    )
-
-
-def _match_dropdown(
-    options: dict[str, str], query: str, *, field_name: str
-) -> str:
-    folded = " ".join(query.casefold().split())
-    if folded in options:
-        return options[folded]
-    # Try normalized prefix/substring match (e.g. "US" -> "UNITED STATES").
-    aliases = {"us": "united states", "usa": "united states", "u.s.": "united states"}
-    aliased = aliases.get(folded, folded)
-    if aliased in options:
-        return options[aliased]
-    matches = [val for label, val in options.items() if aliased in label]
-    if len(matches) == 1:
-        return matches[0]
-    if matches:
-        # Prefer starts-with match
-        starts = [val for label, val in options.items() if label.startswith(aliased)]
-        if starts:
-            return starts[0]
-        return matches[0]
-    raise InvalidOptions(f"Unknown USCG PSIX {field_name}: {query!r}")
-
-
-class _GridParser(HTMLParser):
-    """Parse rows and pagination links from the ASP.NET GridViewPSIX table."""
-
-    def __init__(self) -> None:
-        super().__init__(convert_charrefs=True)
-        self.in_grid = False
-        self.table_depth = 0
-        self.in_row = False
-        self.in_cell = False
-        self.current_cell: list[str] = []
-        self.current_row: list[str] = []
-        self.rows: list[list[str]] = []
-        self.pager_tokens: list[str] = []
-
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        attr_map = dict(attrs)
-        if tag == "table":
-            if self.in_grid:
-                self.table_depth += 1
-            elif (attr_map.get("id") or "").lower() == "gridviewpsix":
-                self.in_grid = True
-                self.table_depth = 1
-        elif self.in_grid and self.table_depth == 1 and tag == "tr":
-            self.in_row = True
-            self.current_row = []
-        elif self.in_grid and self.table_depth == 1 and self.in_row and tag in ("td", "th"):
-            self.in_cell = True
-            self.current_cell = []
-        elif self.in_grid and tag == "a":
-            href = attr_map.get("href") or ""
-            m = re.search(r"__doPostBack\('GridViewPSIX','(Page\$[^']+)'\)", href)
-            if m:
-                self.pager_tokens.append(m.group(1))
-
-    def handle_endtag(self, tag: str) -> None:
-        if not self.in_grid:
-            return
-        if tag == "table":
-            self.table_depth -= 1
-            if self.table_depth == 0:
-                self.in_grid = False
-        elif self.table_depth == 1 and tag in ("td", "th") and self.in_cell:
-            self.current_row.append("".join(self.current_cell))
-            self.in_cell = False
-        elif self.table_depth == 1 and tag == "tr" and self.in_row:
-            if self.current_row:
-                self.rows.append(self.current_row)
-            self.in_row = False
-
-    def handle_data(self, data: str) -> None:
-        if self.in_cell:
-            self.current_cell.append(data)
-
-
-def _parse_results_page(document: str, *, current_page: int) -> _ParsedPage:
-    if "TextBoxVesselName" not in document and "GridViewPSIX" not in document:
-        raise UpstreamError("USCG PSIX did not return a recognizable vessel search response")
-
-    parser = _GridParser()
-    parser.feed(document)
-
-    viewstate = _extract_hidden(document, "__VIEWSTATE")
-    event_validation = _extract_hidden(document, "__EVENTVALIDATION")
-    viewstate_generator = _extract_hidden(document, "__VIEWSTATEGENERATOR")
-
-    if not parser.rows:
-        # Legitimate zero-match response from PSIX still renders the search form.
-        return _ParsedPage(
-            rows=(),
-            next_page_token=None,
-            has_more_pages=False,
-            viewstate=viewstate,
-            viewstate_generator=viewstate_generator,
-            event_validation=event_validation,
+def _vessels(document: str) -> list[Vessel]:
+    """The rows of one reply. The service sends its XML as text inside another XML document."""
+    try:
+        reply = SafeElementTree.fromstring(document.encode())
+        inner = reply.find(f".//{{{_NAMESPACE}}}{_OPERATION}Result")
+        table = (
+            SafeElementTree.fromstring((inner.text or "").encode()) if inner is not None else None
         )
-
-    header = tuple(_clean_cell(cell) or "" for cell in parser.rows[0])
-    if len(header) < len(_EXPECTED_HEADERS) or header[:3] != _EXPECTED_HEADERS[:3]:
-        raise UpstreamError("USCG PSIX returned an unexpected results table layout")
-
-    vessels: list[_VesselRow] = []
-    for raw_row in parser.rows[1:]:
-        if len(raw_row) < len(_EXPECTED_HEADERS):
-            continue
-        cells = [_clean_cell(cell) for cell in raw_row[: len(_EXPECTED_HEADERS)]]
-        name = cells[0]
-        if not name:
-            continue
-        build_year: int | None = None
-        if cells[7] and cells[7].isdigit():
-            build_year = int(cells[7])
-        vessels.append(
-            _VesselRow(
-                vessel_name=name,
-                service_status=cells[1],
-                official_number=cells[2],
-                call_sign=cells[3],
-                hin=cells[4],
-                service_type=cells[5],
-                flag=cells[6],
-                build_year=build_year,
-            )
-        )
-
-    next_target = f"Page${current_page + 1}"
-    next_token = next_target if next_target in parser.pager_tokens else None
-    if next_token is None and "Page$Next" in parser.pager_tokens:
-        next_token = "Page$Next"
-    return _ParsedPage(
-        rows=tuple(vessels),
-        next_page_token=next_token,
-        has_more_pages=next_token is not None,
-        viewstate=viewstate,
-        viewstate_generator=viewstate_generator,
-        event_validation=event_validation,
-    )
+    except (SafeElementTree.ParseError, DefusedXmlException) as exc:
+        raise UpstreamError("The Coast Guard service sent XML that cannot be read") from exc
+    if table is None or table.tag != "NewDataSet":
+        raise UpstreamError("The Coast Guard service sent no list of vessels")
+    out: list[Vessel] = []
+    for row in table:
+        vessel: Vessel = {}
+        for column, name in _FIELDS.items():
+            text = " ".join((row.findtext(column) or "").replace("*", " ").split())
+            if text and text != "N/A":
+                vessel[name] = text
+        if row.tag != "VesselSummary" or "vessel_id" not in vessel:
+            raise UpstreamError("The Coast Guard service sent a row without a vessel")
+        vessel.setdefault("vessel_name", "Not named")
+        year, since = str(vessel.get("build_year") or ""), vessel.get("out_of_service_since")
+        if year.isdecimal() and int(year):
+            vessel["build_year"] = int(year)
+        else:
+            vessel.pop("build_year", None)
+        if isinstance(since, str):
+            vessel["out_of_service_since"] = since[:10]
+        out.append(vessel)
+    return out
 
 
 class UscgVesselsAdapter(SourceAdapter):
@@ -358,21 +224,21 @@ class UscgVesselsAdapter(SourceAdapter):
     def describe(self) -> ProviderDescriptor:
         return ProviderDescriptor(
             id=self.provider_id,
-            name="USCG PSIX Vessel Directory",
+            name="US Coast Guard Vessels (USCG PSIX)",
             description=(
-                "Search the U.S. Coast Guard Maritime Information Exchange (CGMIX) Port State "
-                "Information Exchange (PSIX) vessel database by vessel or fleet name, official "
-                "number, call sign, hull ID, service type, flag country, or build year."
+                "Documented and inspected vessels by official number, call sign, hull number, "
+                "service, flag or build year, with their status. The owner is never shown."
             ),
-            homepage=PSIX_SEARCH_URL,
+            homepage=SEARCH_URL,
             license="U.S. Government public domain (U.S. Coast Guard CGMIX / PSIX)",
-            attribution="U.S. Coast Guard (CGMIX PSIX)",
+            attribution="U.S. Coast Guard, Port State Information Exchange",
             capabilities=(
                 CapabilityDescriptor(
                     id="vessels.search",
                     summary=(
-                        "Search USCG documented and inspected vessels by name, official number, "
-                        "call sign, hull ID, service type, flag, or build year."
+                        "Which vessels carry this name, and are they active? Finds ships, tugs, "
+                        "barges, ferries and fishing boats by name, number, call sign, service, "
+                        "flag or build year."
                     ),
                     input_model=VesselSearchInput,
                 ),
@@ -389,169 +255,157 @@ class UscgVesselsAdapter(SourceAdapter):
             return await self._search(options)
         raise UpstreamError(f"Unsupported capability: {capability_id}")
 
-    async def _search(self, options: VesselSearchInput) -> AdapterResult:
-        get_result = await self._http.get(
-            PSIX_SEARCH_URL,
-            allowed_hosts=_ALLOWED_HOSTS,
-            timeout_seconds=_TIMEOUT_SECONDS,
-        )
-        ensure_success(get_result, provider=self.provider_id)
-        form_state = await asyncio.to_thread(_parse_form_state, get_result.text)
-
-        flag_value = (
-            _match_dropdown(form_state.flags, options.flag, field_name="flag")
-            if options.flag
-            else "ALL"
-        )
-        service_value = (
-            _match_dropdown(form_state.services, options.service, field_name="service")
-            if options.service
-            else "ALL"
-        )
-
-        form: dict[str, str] = {
-            "__VIEWSTATE": form_state.viewstate,
-            "__VIEWSTATEGENERATOR": form_state.viewstate_generator,
-            "__EVENTVALIDATION": form_state.event_validation,
-            "TextBoxVesselName": options.vessel_name or "",
-            "TextBoxVesselNumber": options.official_number or "",
-            "TextBoxVesselHIN": options.hin or "",
-            "TextBoxVesselCallSign": options.call_sign or "",
-            "TextBoxVesselYear": str(options.build_year) if options.build_year else "",
-            "DropDownListFlag": flag_value,
-            "DropDownListService": service_value,
-            "ButtonSearch": "Search",
+    async def _ask(self, options: VesselSearchInput, flag: str, service: str) -> list[Vessel]:
+        asked = {
+            "VesselID": "",
+            "VesselName": _search_word(options.vessel_name) if options.vessel_name else "",
+            "CallSign": options.call_sign or "",
+            "VIN": options.official_number or "",
+            "HIN": options.hin or "",
+            "Flag": flag,
+            "Service": service,
+            "BuildYear": str(options.build_year or ""),
         }
-
-        post_result = await self._http.post_form(
-            PSIX_SEARCH_URL,
-            allowed_hosts=_ALLOWED_HOSTS,
-            form=form,
-            timeout_seconds=_TIMEOUT_SECONDS,
+        fields = "".join(f"<{name}>{escape(value)}</{name}>" for name, value in asked.items())
+        body = (
+            '<?xml version="1.0" encoding="utf-8"?>'
+            '<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body>'
+            f'<{_OPERATION} xmlns="{_NAMESPACE}">{fields}</{_OPERATION}>'
+            "</soap:Body></soap:Envelope>"
         )
-        ensure_success(post_result, provider=self.provider_id)
-
-        parsed = await asyncio.to_thread(_parse_results_page, post_result.text, current_page=1)
-        all_rows: list[_VesselRow] = list(parsed.rows)
-        pages_fetched = 1
-        needed = options.offset + options.limit
-        extra_pages = 2 if options.active_only else 0
-        max_pages = min(_MAX_PAGES, max(1, math.ceil(needed / 10)) + extra_pages)
-
-        while (
-            parsed.next_page_token
-            and pages_fetched < max_pages
-            and (
-                len(
-                    [
-                        r
-                        for r in all_rows
-                        if not options.active_only or r.service_status == "Active"
-                    ]
-                )
-                < needed
-            )
-            and parsed.viewstate
-        ):
-            pages_fetched += 1
-            next_form = {
-                "__EVENTTARGET": "GridViewPSIX",
-                "__EVENTARGUMENT": parsed.next_page_token,
-                "__VIEWSTATE": parsed.viewstate,
-                "__VIEWSTATEGENERATOR": parsed.viewstate_generator,
-                "__EVENTVALIDATION": parsed.event_validation,
-                "TextBoxVesselName": options.vessel_name or "",
-                "TextBoxVesselNumber": options.official_number or "",
-                "TextBoxVesselHIN": options.hin or "",
-                "TextBoxVesselCallSign": options.call_sign or "",
-                "TextBoxVesselYear": str(options.build_year) if options.build_year else "",
-                "DropDownListFlag": flag_value,
-                "DropDownListService": service_value,
-            }
-            next_res = await self._http.post_form(
-                PSIX_SEARCH_URL,
+        try:
+            result = await self._http.post_text(
+                SERVICE_URL,
                 allowed_hosts=_ALLOWED_HOSTS,
-                form=next_form,
+                text=body,
+                headers={
+                    "Content-Type": "text/xml; charset=utf-8",
+                    "SOAPAction": f'"{_NAMESPACE}/{_OPERATION}"',
+                },
                 timeout_seconds=_TIMEOUT_SECONDS,
             )
-            ensure_success(next_res, provider=self.provider_id)
-            parsed = await asyncio.to_thread(
-                _parse_results_page, next_res.text, current_page=pages_fetched
-            )
-            if not parsed.rows:
-                break
-            all_rows.extend(parsed.rows)
+        except UpstreamResponseTooLarge as exc:
+            raise InvalidOptions(
+                "Too many vessels fit this search. Add a word of the name, a service, a flag or a "
+                "build year"
+            ) from exc
+        ensure_success(result, provider=self.provider_id)
+        return await asyncio.to_thread(_vessels, result.text)
 
-        filtered = [
+    async def _country(self, asked: str) -> str:
+        """The register's name of a flag. An unknown one would read as a fleet of no vessels."""
+        result = await self._http.get(
+            SEARCH_URL, allowed_hosts=_ALLOWED_HOSTS, timeout_seconds=_TIMEOUT_SECONDS
+        )
+        ensure_success(result, provider=self.provider_id)
+        menu = re.search(r'(?s)<select[^>]*name="DropDownListFlag".*?</select>', result.text)
+        names = re.findall(r"<option[^>]*>([^<]+)</option>", menu[0]) if menu else []
+        if len(names) < 2:
+            raise UpstreamError("The Coast Guard search page lists no flags")
+        flags: list[str] = [html.unescape(name).strip() for name in names[1:]]
+        found = [flag for flag in flags if flag.casefold() == asked.casefold()]
+        found = found or [flag for flag in flags if _plain(asked) in _plain(flag)]
+        if len(found) != 1:
+            near = f" Choose one of: {', '.join(found[:20])}" if found else ""
+            raise InvalidOptions(f"The register has no flag {asked!r}.{near}")
+        return found[0]
+
+    async def _search(self, options: VesselSearchInput) -> AdapterResult:
+        services = _services(options.service)
+        flag = _COUNTRIES.get((options.flag or "").upper(), (options.flag or "").upper())
+        # One kind of service is asked for. Several are, unless the name already narrows it.
+        named = bool(options.vessel_name or options.official_number)
+        kinds = services if len(services) == 1 or (services and not named) else [""]
+        rows = [row for kind in kinds for row in await self._ask(options, flag, kind)]
+        if not rows and flag and (known := await self._country(flag)) != flag:
+            rows = [row for kind in kinds for row in await self._ask(options, known, kind)]
+        wanted = {_plain(name) for name in services}
+        fits = [
             row
-            for row in all_rows
-            if not options.active_only or (row.service_status or "").casefold() == "active"
+            for row in rows
+            if (not wanted or _plain(str(row.get("service_type") or "")) in wanted)
+            and (not options.active_only or row.get("service_status") == "Active")
         ]
-        window = filtered[options.offset : options.offset + options.limit]
-        end = options.offset + len(window)
-
-        vessels_out: list[dict[str, JsonValue]] = []
-        primitives: list[Primitive] = []
-        for idx, row in enumerate(window, options.offset + 1):
-            record: dict[str, JsonValue] = {
-                "vessel_name": row.vessel_name,
-                "service_status": row.service_status,
-                "official_number": row.official_number,
-                "call_sign": row.call_sign,
-                "hin": row.hin,
-                "service_type": row.service_type,
-                "flag": row.flag,
-                "build_year": row.build_year,
-            }
-            cleaned: dict[str, JsonValue] = {k: v for k, v in record.items() if v is not None}
-            vessels_out.append(cleaned)
-            identifiers: dict[str, str] = {}
-            if row.official_number:
-                identifiers["uscg_vin"] = row.official_number
-            if row.call_sign:
-                identifiers["call_sign"] = row.call_sign
-            if row.hin:
-                identifiers["hin"] = row.hin
-            slug = row.vessel_name.lower().replace(" ", "_")
-            primitives.append(
-                Entity(
-                    id=f"{self.provider_id}:vessel:{row.official_number or idx}:{slug}",
-                    provider=self.provider_id,
-                    title=row.vessel_name,
-                    name=row.vessel_name,
-                    entity_type="vessel",
-                    url=PSIX_SEARCH_URL,
-                    summary=(
-                        f"{row.vessel_name} ({row.service_type or 'Vessel'}, "
-                        f"{row.service_status or 'Unknown status'}, flag {row.flag or 'Unknown'})."
-                    ),
-                    identifiers=identifiers,
-                    attributes=cleaned,
+        notes = [_NOTE]
+        if options.official_number:
+            asked = options.official_number.upper()
+            same = [row for row in fits if str(row.get("official_number")).upper() == asked]
+            if same:
+                fits = same
+            elif fits:
+                notes.insert(0, "No vessel has exactly this number. These have a longer one.")
+        ranks = {str(row["vessel_id"]): 0 for row in fits}
+        if options.vessel_name:
+            name = WantedName(options.vessel_name)
+            letters_only = 0
+            for row in fits:
+                rank = name.rank(str(row["vessel_name"]))
+                if rank is None:
+                    letters_only += 1
+                    del ranks[str(row["vessel_id"])]
+                    continue
+                ranks[str(row["vessel_id"])] = rank
+                row["name_match"] = name.label(str(row["vessel_name"]))
+            fits = [row for row in fits if str(row["vessel_id"]) in ranks]
+            if letters_only:
+                notes.append(
+                    "Vessels left out because their names share only letters or one word: "
+                    f"{letters_only:,}."
                 )
+            if not fits and len(name.words) > 1:
+                notes.insert(0, "No vessel holds all these words. Try only the most telling one.")
+        fits.sort(
+            key=lambda row: (
+                ranks[str(row["vessel_id"])],
+                row.get("service_status") != "Active",
+                str(row["vessel_name"]),
+                int(str(row["vessel_id"])),
             )
-
-        has_more = parsed.has_more_pages or end < len(filtered)
+        )
+        if not fits:
+            notes.insert(0, "No vessel in the register fits this search.")
+        window = fits[options.offset : options.offset + options.limit]
+        end = options.offset + len(window)
+        kinds_found = Counter(str(row.get("service_type") or "Not given") for row in fits)
+        statuses = Counter(str(row.get("service_status") or "Not given") for row in fits)
         return AdapterResult(
             data={
-                "vessels": cast(JsonValue, vessels_out),
-                "count": len(vessels_out),
-                "pages_fetched": pages_fetched,
-                "has_more_pages": has_more,
-                "note": (
-                    "Reads the official U.S. Coast Guard CGMIX PSIX register. USCG omits "
-                    "managing-owner names from public PSIX queries for privacy; operator "
-                    "searches match words in vessel names (such as Kirby or Hornblower) and "
-                    "represent a floor, not a legal ownership count."
-                ),
+                "vessels": [*window],
+                "count": len(window),
+                "total": len(fits),
+                "vessels_by_status": dict(statuses.most_common()),
+                "vessels_by_service": dict(kinds_found.most_common()),
+                "note": " ".join(notes),
             },
-            source_urls=[PSIX_SEARCH_URL],
+            source_urls=[SEARCH_URL],
             page=Page(
-                next_cursor=str(end) if has_more else None,
-                total=None if parsed.has_more_pages else len(filtered),
+                next_cursor=str(end) if window and end < len(fits) else None, total=len(fits)
             ),
-            primitives=primitives,
+            primitives=[self._entity(row) for row in window],
             license="U.S. Government public domain (U.S. Coast Guard CGMIX / PSIX)",
-            attribution="U.S. Coast Guard (CGMIX PSIX)",
+            attribution="U.S. Coast Guard, Port State Information Exchange",
+            cache_ttl_seconds=_CACHE_SECONDS,
+        )
+
+    def _entity(self, vessel: Vessel) -> Entity:
+        name = str(vessel["vessel_name"])
+        facts = (
+            str(vessel.get("service_type") or "Service not given"),
+            f"status {vessel.get('service_status') or 'not given'}",
+            f"flag {vessel.get('flag') or 'not given'}",
+        )
+        ids = {"uscg_vessel_id": "vessel_id", "uscg_vin": "official_number"}
+        ids |= {"call_sign": "call_sign", "hin": "hin"}
+        return Entity(
+            id=f"{self.provider_id}:vessel:{vessel['vessel_id']}",
+            provider=self.provider_id,
+            title=name,
+            name=name,
+            entity_type="vessel",
+            url=SEARCH_URL,
+            summary=f"{', '.join(facts)}. The register names no owner.",
+            identifiers={key: str(vessel[field]) for key, field in ids.items() if field in vessel},
+            attributes=vessel,
         )
 
 

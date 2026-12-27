@@ -30,7 +30,8 @@ only if the event to look for is unclear. Otherwise pick a route and preview it.
 | School districts by size and spending | `us-schools:districts.search` |
 | Colleges with their president and phone | `us-schools:colleges.search` |
 | New companies in New York, Oregon, Colorado, Texas, Iowa and Pennsylvania | `state-company-registers:companies.search` |
-| Licensed asbestos removal and pest control firms, with the day a license runs out | `business-licenses:trade_licenses.search` |
+| Licensed pest control firms, with the day a license runs out | `business-licenses:pest_control_licenses.search` |
+| Licensed asbestos removal contractors, with the day a license runs out | `asbestos-contractors:contractors.search` |
 | Nonprofits that received grants, by place and purpose | `nonprofit-filings:grants.search` |
 | Medical device makers and contract manufacturers by state | `fda-device-registrations:establishments.search` |
 | Companies with a newly cleared medical device | `fda-device-registrations:clearances.search` |

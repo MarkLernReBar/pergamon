@@ -1,4 +1,4 @@
-"""Plain health and language questions reach the source that holds the fact, or a named gap."""
+"""Plain health and language questions reach the source that holds the fact."""
 
 from __future__ import annotations
 
@@ -24,6 +24,10 @@ from pergamon.sales_facts import fact_routes, matching_gaps
         ("How many beds does this hospital have?", "cms-hospitals:hospitals.search"),
         ("What does Medicare pay this practice?", "cms-provider-metrics:practices.search"),
         (
+            "Was this hospital fined over sign language interpreters?",
+            "cms-hospitals:access_agreements.search",
+        ),
+        (
             "Which hospitals are these surgeons affiliated with?",
             "cms-hospital-affiliations:affiliations.search",
         ),
@@ -32,24 +36,14 @@ from pergamon.sales_facts import fact_routes, matching_gaps
             "cms-hospital-affiliations:affiliations.search",
         ),
         (
-            "Was this hospital fined over sign language interpreters?",
-            "cms-hospitals:access_agreements.search",
+            "Which hospitals does this doctor work at?",
+            "cms-hospital-affiliations:affiliations.search",
         ),
     ],
 )
 def test_the_right_source_comes_first(question: str, route: str) -> None:
     assert fact_routes(question)[:1] == [route]
     assert not matching_gaps(question)
-
-
-@pytest.mark.parametrize(
-    ("question", "gap"),
-    [
-        ("Which linen supplier does this hospital use?", "private_vendors"),
-    ],
-)
-def test_a_missing_source_is_named(question: str, gap: str) -> None:
-    assert [one.id for one in matching_gaps(question)] == [gap]
 
 
 @pytest.mark.parametrize(

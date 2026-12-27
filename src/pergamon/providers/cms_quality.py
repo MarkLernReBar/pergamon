@@ -2624,7 +2624,8 @@ class CmsQualityAdapter(SourceAdapter):
             f"across every practice the person bills for. {_MEDICARE_ONLY} They are empty when "
             "the person had 10 or fewer such patients. The city is the person's own registry "
             "address, not always this practice. practice_count is the number of practices the "
-            "person bills for, in all states."
+            "person bills for, in all states. For the hospitals where they work, give these NPIs "
+            "as npis to cms-hospital-affiliations affiliations.search."
         )
         if not rows:
             where_text = " in this state" if options.state else ""
@@ -2870,8 +2871,9 @@ _SETTING_NOTE = (
     "or when most people work elsewhere than the visits say. yearly_checkups_per_office_visit is "
     "near zero in most specialty clinics. A clinician who works for two groups counts in both, so "
     "a small group can look like the other one. visits is not a list of the hospitals where they "
-    "work. It is null where nobody bills enough visits, as in clinics that bill under their own "
-    "name."
+    "work. For that, take the NPIs from practice_clinicians.list and give them to "
+    "cms-hospital-affiliations affiliations.search. visits is null where nobody bills enough "
+    "visits, as in clinics that bill under their own name."
 )
 
 

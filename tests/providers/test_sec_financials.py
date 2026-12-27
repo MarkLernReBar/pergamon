@@ -159,7 +159,6 @@ def routes(requests: list[httpx.Request] | None = None) -> Handler:
 def test_primitive_capabilities_list_only_the_new_operations(settings) -> None:
     adapter, _ = make_adapter(settings, routes())
     assert adapter.primitive_capabilities() == {
-        "companies.by_revenue",
         "companies.revenue",
         "companies.search",
         "financials.concept",

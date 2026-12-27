@@ -227,7 +227,7 @@
         ],
         "results": [
           "fda-inspections/citations.search",
-          "osha-enforcement/inspections.get",
+          "osha-violations/inspections.get",
           "federalregister/agencies.list"
         ],
         "rank": null,
@@ -820,8 +820,7 @@
         ],
         "results": [
           "coingecko/crypto.price",
-          "open-prices/prices.search",
-          "coinpaprika/crypto.global"
+          "sec-revenue-screens/companies.search"
         ],
         "rank": 1,
         "correct": true
@@ -1944,8 +1943,8 @@
         ],
         "results": [
           "nws/alerts.active",
-          "state-company-registers/companies.search",
-          "rental-managers/licences.search"
+          "nps/alerts.list",
+          "asbestos-contractors/contractors.search"
         ],
         "rank": 1,
         "correct": true
@@ -2142,8 +2141,8 @@
         ],
         "results": [
           "finland-prh/companies.search",
-          "state-company-registers/companies.get",
-          "gleif/lei-records.search"
+          "gleif/lei-records.search",
+          "state-company-registers/companies.get"
         ],
         "rank": 1,
         "correct": true
@@ -2424,7 +2423,8 @@
         ],
         "results": [
           "openlibrary/works.get",
-          "openlibrary/books.search"
+          "openlibrary/books.search",
+          "ckan/packages.search"
         ],
         "rank": 2,
         "correct": true
@@ -2830,7 +2830,7 @@
         "results": [
           "sec/filings.search",
           "sec/filings.history",
-          "sec/companies.by_revenue"
+          "sec/financials.concept"
         ],
         "rank": 1,
         "correct": true

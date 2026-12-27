@@ -268,7 +268,7 @@ async def test_build_adapters_exposes_shared_capability(settings) -> None:
         "businesses.search",
         "contractors.washington",
         "contractors.permits",
-        "trade_licenses.search",
+        "pest_control_licenses.search",
     ]
     assert adapter.primitive_capabilities() == set(capability_ids)
     assert adapter.capability("businesses.search").input_model.model_validate(

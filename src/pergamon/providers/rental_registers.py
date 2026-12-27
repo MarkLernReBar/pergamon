@@ -5,7 +5,8 @@ short-term rentals and names a contact. Cleveland registers rentals with an opti
 Los Angeles and Chicago list affordable housing with its management company. HUD does the same for
 every property in the country that it insures or helps to pay for. Minneapolis and New Orleans name
 an employee of the manager, so the domain of the contact email shows the company. Bloomington in
-Indiana names an agent. Philadelphia and Denver name the owner only.
+Indiana and Washington DC name an agent. Philadelphia names the owner, who says whether it manages
+the home itself. Denver names the owner only.
 
 ``rental_managers`` sorts the names into companies and people and adds the counts up.
 """
@@ -13,13 +14,16 @@ Indiana names an agent. Philadelphia and Denver name the owner only.
 from __future__ import annotations
 
 import asyncio
+import csv
+import io
 import re
 from collections import Counter, defaultdict
 from collections.abc import Awaitable, Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from functools import partial
-from typing import Any, NamedTuple, cast
+from sys import intern
+from typing import Any, NamedTuple
 
 from pydantic import JsonValue
 
@@ -27,13 +31,14 @@ from pergamon.banks import US_STATES
 from pergamon.errors import InvalidOptions, UpstreamError
 from pergamon.http import HttpGateway, ensure_success
 from pergamon.providers import florida_lodging
+from pergamon.providers.bulk_files import Memory
 from pergamon.providers.florida_lodging import LodgingLicense, read_florida_lodging
 
 LOS_ANGELES, CHICAGO = "data.lacity.org", "data.cityofchicago.org"
 CLEVELAND, NASHVILLE = "services3.arcgis.com", "services2.arcgis.com"
 ESRI, DENVER, PHILADELPHIA = "services.arcgis.com", "services1.arcgis.com", "phl.carto.com"
 NEW_ORLEANS, BLOOMINGTON = "data.nola.gov", "data.bloomington.in.gov"
-WASHINGTON_DC = "maps2.dcgis.dc.gov"
+WASHINGTON = "maps2.dcgis.dc.gov"
 HOSTS = (
     LOS_ANGELES,
     CHICAGO,
@@ -44,7 +49,7 @@ HOSTS = (
     PHILADELPHIA,
     NEW_ORLEANS,
     BLOOMINGTON,
-    WASHINGTON_DC,
+    WASHINGTON,
     florida_lodging.HOST,
 )
 NEW_ORLEANS_TABLE, BLOOMINGTON_TABLE = "ufdg-ajws", "9q6j-a8rc"
@@ -58,7 +63,7 @@ DENVER_LAYER = (
     f"https://{DENVER}/zdB7qR0BtYrg0Xpl/arcgis/rest/services/"
     "ODC_residential_rental_property_active_licenses/FeatureServer/52"
 )
-WASHINGTON_DC_LAYER = f"https://{WASHINGTON_DC}/dcgis/rest/services/FEEDS/DCRA/FeatureServer/0"
+WASHINGTON_LAYER = f"https://{WASHINGTON}/dcgis/rest/services/FEEDS/DCRA/FeatureServer/0"
 PHILADELPHIA_SQL = f"https://{PHILADELPHIA}/api/v2/sql"
 PHILADELPHIA_PAGE = (
     "https://opendataphilly.org/datasets/licenses-and-inspections-business-licenses/"
@@ -142,7 +147,8 @@ def _one_row(facts: Mapping[str, JsonValue]) -> list[Facts]:
 
 def _whole(text: object) -> int | None:
     """A count, or nothing when it is empty or zero. Anything else is a changed column."""
-    plain = str(text if text is not None else "").strip().removesuffix(".0")
+    plain = str(text if text is not None else "").strip()
+    plain = re.sub(r"\.0+$", "", plain)
     if not plain:
         return None
     if not re.fullmatch(r"-?\d+", plain):
@@ -167,6 +173,7 @@ _NO_COMPANY = re.compile(
 TRADING = "trading name on the licence"
 MAILING = "name on the mailing address"
 BUILDING = "property name on the licence"
+TAX_ROLL = "owner on the city's tax roll"
 
 
 def _florida_names(lodging: LodgingLicense) -> tuple[tuple[Named, ...], tuple[Other, ...]]:
@@ -270,9 +277,12 @@ async def _florida(ranks: frozenset[str], area: Area, http: HttpGateway) -> Hold
 
 
 async def _layer(
-    http: HttpGateway, layer: str, where: str, fields: Sequence[str], key: str
+    http: HttpGateway, layer: str, where: str, fields: Sequence[str], key: str, at_once: int = 1
 ) -> tuple[list[dict[str, Any]], str, str | None]:
-    """Every row of one layer, its address and the day it was last changed."""
+    """Every row of one layer, its address and the day it was last changed.
+
+    ``at_once`` pages are asked together, for a server that sends small ones.
+    """
     host = layer.split("/")[2]
 
     async def get(url: str, params: dict[str, str | int]) -> dict[str, Any]:
@@ -291,8 +301,8 @@ async def _layer(
     columns = {entry.get("name") for entry in about.get("fields") or []}
     if missing := set(fields) - columns:
         raise UpstreamError(f"The publisher's register no longer has {', '.join(sorted(missing))}")
-    rows: list[dict[str, Any]] = []
-    for _ in range(_MOST_PAGES):
+
+    async def page(offset: int) -> tuple[list[dict[str, Any]], bool]:
         body = await get(
             f"{layer}/query",
             {
@@ -303,7 +313,7 @@ async def _layer(
                 "orderByFields": key,
                 "resultRecordCount": _PAGE,
                 "maxRecordCountFactor": 5,
-                "resultOffset": len(rows),
+                "resultOffset": offset,
             },
         )
         features = body.get("features")
@@ -311,22 +321,28 @@ async def _layer(
             isinstance(row, dict) and isinstance(row.get("attributes"), dict) for row in features
         ):
             raise UpstreamError("The publisher's map service did not send the expected rows")
-        rows += [row["attributes"] for row in features]
-        if not body.get("exceededTransferLimit") or not features:
-            break
-    else:
-        raise UpstreamError("The publisher's register is larger than this source can read")
+        found = [row["attributes"] for row in features]
+        return found, bool(body.get("exceededTransferLimit")) and bool(found)
+
+    rows, more = await page(0)
+    size, asked = len(rows), 1
+    while more:
+        if asked > _MOST_PAGES:
+            raise UpstreamError("The publisher's register is larger than this source can read")
+        starts = [len(rows) + size * number for number in range(at_once)]
+        asked += at_once
+        for found, more in await asyncio.gather(*map(page, starts)):
+            rows += found
+            if not more:
+                break
+            if at_once > 1 and len(found) != size:
+                raise UpstreamError("The publisher's map service left out rows")
     if not rows:
         raise UpstreamError("The publisher sent an empty register where rows are always listed")
     return rows, layer, _date(stamp)
 
 
 def _date(stamp: object) -> str | None:
-    if isinstance(stamp, str):
-        text = stamp.strip()
-        if re.match(r"^\d{4}-\d{2}-\d{2}", text):
-            return text[:10]
-        return None
     if not isinstance(stamp, int | float) or not stamp:
         return None
     return datetime.fromtimestamp(stamp / 1000, UTC).date().isoformat()
@@ -334,6 +350,11 @@ def _date(stamp: object) -> str | None:
 
 def _said(row: Mapping[str, Any], column: str) -> str:
     return " ".join(str(row.get(column) or "").split())
+
+
+def _capitals(name: str) -> str:
+    """A name in the form of ``Area.place``."""
+    return " ".join(re.findall(r"[^\W_]+", name.upper()))
 
 
 def _once(name: str) -> str:
@@ -723,7 +744,7 @@ def _firm(contact: _Contact, firms: Mapping[str, _Firm]) -> tuple[Named, str]:
 _MINNEAPOLIS_FIELDS = (
     "rentalID licenseNumber tier status issueDate expirationDate address ownerName applicantName "
     "applicantCity applicantState applicantPhone applicantEmail licensedUnits neighborhoodDesc "
-    "shortTermRental"
+    "communityDesc shortTermRental"
 ).split()
 
 
@@ -743,19 +764,27 @@ async def _minneapolis(role: str, area: Area, http: HttpGateway) -> Holdings:
     firms = _firms(contacts)
     held: dict[str, Holding] = {}
     for row, contact in zip(rows, contacts, strict=True):
+        parts = (_said(row, "neighborhoodDesc"), _said(row, "communityDesc"))
+        if area.place and area.place not in map(_capitals, parts):
+            continue
         number = _said(row, "licenseNumber") or _said(row, "rentalID")
         units = _whole(row["licensedUnits"])
-        name, phone = Named(_said(row, "ownerName")), ""
-        if role != "owner":
-            name, phone = _firm(contact, firms)
+        manager, phone = _firm(contact, firms)
+        name = manager
+        if role == "owner":
+            name, phone = Named(_said(row, "ownerName")), ""
         facts: Facts = {
             # A person is not repeated here, only the company.
             "listed_as": name.name if name.company or role == "owner" else None,
+            "owner": _said(row, "ownerName") if role != "owner" else None,
+            "managed_by": manager.name if role == "owner" and manager.company else None,
             "address": _said(row, "address"),
             "city": "Minneapolis",
-            "neighborhood": _said(row, "neighborhoodDesc"),
+            "neighborhood": parts[0],
+            "community": parts[1],
             "units": units,
             "property_type": "Short-term rental" if _said(row, "shortTermRental") == "Yes" else "",
+            "tier": _said(row, "tier"),
             "registered_on": _said(row, "issueDate")[:10],
             "registered_until": _said(row, "expirationDate")[:10],
             "registration_id": number,
@@ -773,13 +802,17 @@ async def _minneapolis(role: str, area: Area, http: HttpGateway) -> Holdings:
             phone=phone,
             lapsed="" if _said(row, "status") == "Active" else "not_active",
         )
+    if area.place and not held:
+        raise area.missing(
+            "a Minneapolis neighborhood such as Uptown or a community such as Northeast"
+        )
     return Holdings(list(held.values()), [url], {"Active_Rental_Licenses": updated})
 
 
-async def _new_orleans(area: Area, table: Table) -> Holdings:
+async def _new_orleans(role: str, table: Table) -> Holdings:
     columns = (
         "license_number address license_type expiration_date issue_date bedroom_limit "
-        "operator_name operator_email operator_phone"
+        "operator_name operator_email operator_phone license_holder_name link"
     ).split()
     # The city also lists the licences of the operators themselves, which name no home.
     rows = [
@@ -796,11 +829,20 @@ async def _new_orleans(area: Area, table: Table) -> Holdings:
     ]
     firms = _firms(contacts)
     today = datetime.now(UTC).date().isoformat()
-    held = []
-    for row, contact in zip(rows, contacts, strict=True):
-        name, phone = _firm(contact, firms)
+    held: dict[str, Holding] = {}
+    # A licence that is being renewed stands twice under one number. The later term is kept.
+    for row, contact in sorted(
+        zip(rows, contacts, strict=True), key=lambda pair: pair[0]["expiration_date"]
+    ):
+        manager, phone = _firm(contact, firms)
+        name, holder = manager, " ".join(row["license_holder_name"].split())
+        if role == "owner":
+            name, phone = Named(holder), ""
+        link = re.search(r"https://onestopapp\.nola\.gov/[^\s)]+", row["link"])
         facts: Facts = {
-            "listed_as": name.name if name.company else None,
+            "listed_as": name.name if name.company or role == "owner" else None,
+            "owner": holder if role != "owner" else None,
+            "managed_by": manager.name if role == "owner" and manager.company else None,
             "address": row["address"],
             "city": "New Orleans",
             "units": 1,
@@ -809,18 +851,17 @@ async def _new_orleans(area: Area, table: Table) -> Holdings:
             "registered_on": row["issue_date"][:10],
             "registered_until": row["expiration_date"][:10],
             "registration_id": row["license_number"],
+            "record_url": link[0] if link else None,
         }
-        held.append(
-            Holding(
-                ref=row["license_number"],
-                names=(name,),
-                units=1,
-                rows=partial(_one_row, facts),
-                phone=phone,
-                lapsed="" if row["expiration_date"][:10] >= today else "registration_ran_out",
-            )
+        held[row["license_number"]] = Holding(
+            ref=row["license_number"],
+            names=(name,),
+            units=1,
+            rows=partial(_one_row, facts),
+            phone=phone,
+            lapsed="" if row["expiration_date"][:10] >= today else "registration_ran_out",
         )
-    return Holdings(held)
+    return Holdings(list(held.values()))
 
 
 # ---------------------------------------------------------------- names in a column of their own
@@ -894,95 +935,295 @@ async def _bloomington(role: str, area: Area, table: Table) -> Holdings:
 
 
 _PHILADELPHIA_COLUMNS = (
-    "cartodb_id address zip licensenum numberofunits legalname initialissuedate expirationdate "
-    "ownerismanagingagentinphilly opa_account_num"
+    "address zip licensenum numberofunits legalname business_name opa_owner initialissuedate "
+    "expirationdate ownerismanagingagentinphilly opa_account_num"
 ).split()
-_PHILADELPHIA_ROWS = 15_000
+_PHILADELPHIA_COUNTS = ["zip", "licences", "units"]
 _PHILADELPHIA_WHERE = (
     "licensetype = 'Rental' and licensestatus = 'Active' "
     "and rentalcategory like '%Residential Dwellings%'"
 )
+_PHILADELPHIA_PEOPLE = f"{_PHILADELPHIA_WHERE} and legalentitytype is distinct from 'Company'"
+# A few owners write their agent behind their own name, as in ELM OWNER LLC (AGT: ACME REALTY).
+_AGENT_MARK = r"\((c/o|agt|agent|mgr)\M"
+_AGENT = re.compile(r"(?i)\((?:(?:c/o|agt|agent|mgr)\b[\s:.,]*)+([^()]*)")
 
 
-async def _philadelphia(area: Area, http: HttpGateway) -> Holdings:
-    urls: list[str] = []
+class _Rented(NamedTuple):
+    """One licence in Philadelphia. ``holder`` is empty for a private person."""
 
-    async def ask(query: str) -> list[dict[str, Any]]:
+    address: str
+    zip_code: str
+    number: str
+    units: int | None
+    holder: str
+    trading: str
+    agent: str
+    tax_owner: str
+    since: str
+    until: str
+    own_agent: bool | None
+    account: str
+
+
+class _Philadelphia(NamedTuple):
+    companies: list[_Rented]
+    # The licences of private people that name an agent, and the number of all by ZIP code.
+    agents: list[_Rented]
+    people: list[tuple[str, int, int]]
+    url: str
+
+
+def _philadelphia_table(content: bytes, columns: Sequence[str]) -> list[Row]:
+    rows = csv.reader(io.StringIO(content.decode("utf-8-sig", "replace"), newline=""))
+    if next(rows, None) != list(columns):
+        raise UpstreamError("Philadelphia did not send the expected rental licences")
+    found = [*rows]
+    if any(len(row) != len(columns) for row in found):
+        raise UpstreamError("Philadelphia did not send its rental licences to the end")
+    return [dict(zip(columns, row, strict=True)) for row in found]
+
+
+def _philadelphia_licence(row: Row) -> _Rented:
+    trading, agent = _said(row, "business_name"), _AGENT.search(row["business_name"])
+    holder = intern(_said(row, "legalname"))
+    return _Rented(
+        address=_said(row, "address"),
+        zip_code=intern(row["zip"][:5]),
+        number=row["licensenum"],
+        units=_whole(row["numberofunits"]),
+        holder=holder,
+        trading="" if "(" in trading or trading == holder else trading,
+        agent=intern(" ".join(agent[1].split())) if agent else "",
+        tax_owner=intern(_said(row, "opa_owner")),
+        since=row["initialissuedate"][:10],
+        until=row["expirationdate"][:10],
+        own_agent={"Yes": True, "No": False}.get(row["ownerismanagingagentinphilly"]),
+        account=row["opa_account_num"],
+    )
+
+
+async def _read_philadelphia(http: HttpGateway) -> _Philadelphia:
+    async def ask(query: str, columns: Sequence[str]) -> tuple[list[Row], str]:
         result = await http.get(
             PHILADELPHIA_SQL,
             allowed_hosts=(PHILADELPHIA,),
-            params={"q": query},
+            params={"format": "csv", "q": query},
             timeout_seconds=_TIMEOUT_SECONDS,
         )
         ensure_success(result, provider="rental-managers")
-        body = result.json()
-        rows = body.get("rows") if isinstance(body, dict) else None
-        if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
-            raise UpstreamError("Philadelphia did not send the expected rows")
-        urls.append(result.url)
-        return cast(list[dict[str, Any]], rows)
+        rows = await asyncio.to_thread(_philadelphia_table, result.content, columns)
+        return rows, result.url
 
-    where = _PHILADELPHIA_WHERE
-    if area.zip_code:
-        where += f" and zip like '{area.zip_code}%'"
-    # People are only counted, so their names and addresses are never asked for.
-    others = await ask(
-        "select count(*) as licences, sum(numberofunits) as units, count(numberofunits) as counted "
-        f"from business_licenses where {where} and legalentitytype is distinct from 'Company'"
+    names = ", ".join(_PHILADELPHIA_COLUMNS)
+    companies, url = await ask(
+        f"select {names} from business_licenses where {_PHILADELPHIA_WHERE} "
+        "and legalentitytype = 'Company' order by cartodb_id",
+        _PHILADELPHIA_COLUMNS,
     )
-    if len(others) != 1 or "licences" not in others[0]:
-        raise UpstreamError("Philadelphia did not send the expected count")
+    if not companies:
+        raise UpstreamError("Philadelphia sent no company licences where some are always listed")
+    # The names of private people are never asked for, only the agent that one of them wrote down.
+    hidden = {
+        "legalname": "'' as legalname",
+        "opa_owner": "'' as opa_owner",
+        "business_name": ("substr(business_name, position('(' in business_name)) as business_name"),
+    }
+    chosen = ", ".join(hidden.get(name, name) for name in _PHILADELPHIA_COLUMNS)
+    agents, _ = await ask(
+        f"select {chosen} from business_licenses where {_PHILADELPHIA_PEOPLE} "
+        f"and business_name ~* '^[^(]*{_AGENT_MARK}' order by cartodb_id",
+        _PHILADELPHIA_COLUMNS,
+    )
+    people, _ = await ask(
+        "select substr(zip, 1, 5) as zip, count(*) as licences, sum(numberofunits) as units "
+        f"from business_licenses where {_PHILADELPHIA_PEOPLE} group by 1 order by 1",
+        _PHILADELPHIA_COUNTS,
+    )
+    return _Philadelphia(
+        [_philadelphia_licence(row) for row in companies],
+        [_philadelphia_licence(row) for row in agents],
+        [(r["zip"], _whole(r["licences"]) or 0, _whole(r["units"]) or 0) for r in people],
+        url,
+    )
+
+
+async def _philadelphia(role: str, area: Area, http: HttpGateway, memory: Memory) -> Holdings:
+    read = await memory.remember("philadelphia", lambda: _read_philadelphia(http))
+    owner = role == "owner"
+
+    def here(zip_code: str) -> bool:
+        return not area.zip_code or zip_code == area.zip_code
+
+    agents = [] if owner else [one for one in read.agents if here(one.zip_code)]
+    people = [(count, units) for zip_code, count, units in read.people if here(zip_code)]
     held = [
         Holding(
             ref="private people",
             names=(Named(""),),
-            units=_whole(others[0]["units"]),
+            units=sum(units for _, units in people) - sum(one.units or 0 for one in agents),
             rows=lambda: [],
-            properties=int(others[0]["licences"]),
+            properties=sum(count for count, _ in people) - len(agents),
             lapsed="private_person",
         )
     ]
-    last = 0
-    for _ in range(_MOST_PAGES):
-        rows = await ask(
-            f"select {', '.join(_PHILADELPHIA_COLUMNS)} from business_licenses where {where} "
-            f"and legalentitytype = 'Company' and cartodb_id > {last} "
-            f"order by cartodb_id limit {_PHILADELPHIA_ROWS}"
-        )
-        if any(set(_PHILADELPHIA_COLUMNS) - set(row) for row in rows):
-            raise UpstreamError("Philadelphia's licences no longer have the expected columns")
-        for row in rows:
-            units = _whole(row["numberofunits"])
-            facts: Facts = {
-                "listed_as": _said(row, "legalname"),
-                "address": _said(row, "address"),
-                "city": "Philadelphia",
-                "zip_code": _said(row, "zip")[:5],
-                "units": units,
-                "owner_is_its_own_agent": {"Yes": True, "No": False}.get(
-                    _said(row, "ownerismanagingagentinphilly")
-                ),
-                "registered_on": _said(row, "initialissuedate")[:10],
-                "registered_until": _said(row, "expirationdate")[:10],
-                "registration_id": _said(row, "licensenum"),
-                "tax_account": _said(row, "opa_account_num"),
-            }
-            held.append(
-                Holding(
-                    ref=_said(row, "licensenum"),
-                    names=(Named(_said(row, "legalname")),),
-                    units=units,
-                    rows=partial(_one_row, facts),
-                )
+    for one in (*(one for one in read.companies if here(one.zip_code)), *agents):
+        name = one.holder if owner or not one.agent and one.own_agent else one.agent
+        facts: Facts = {
+            "listed_as": name,
+            "owner": one.holder if name != one.holder else None,
+            "trading_name": one.trading,
+            "owner_on_tax_roll": one.tax_owner,
+            "agent": one.agent if owner else None,
+            "address": one.address,
+            "city": "Philadelphia",
+            "zip_code": one.zip_code,
+            "units": one.units,
+            "owner_is_its_own_agent": one.own_agent,
+            "registered_on": one.since,
+            "registered_until": one.until,
+            "registration_id": one.number,
+            "tax_account": one.account,
+        }
+        others = (Other(one.trading, TRADING), Other(one.tax_owner, TAX_ROLL))
+        held.append(
+            Holding(
+                ref=one.number,
+                names=(Named(name),),
+                units=one.units,
+                rows=partial(_one_row, facts),
+                others=tuple(other for other in others if other.name) if owner else (),
+                lapsed="" if name else "agent_not_published",
             )
-        if len(rows) < _PHILADELPHIA_ROWS:
-            break
-        last = int(rows[-1]["cartodb_id"])
-    else:
-        raise UpstreamError("Philadelphia's register is larger than this source can read")
-    if len(held) == 1 and not area.zip_code:
-        raise UpstreamError("Philadelphia sent no company licences where some are always listed")
-    return Holdings(held, [PHILADELPHIA_PAGE, *urls[:2]], {})
+        )
+    return Holdings(held, [PHILADELPHIA_PAGE, read.url], {})
+
+
+# ---------------------------------------------------------------- Washington DC
+
+_WASHINGTON_FIELDS = (
+    "CUSTOMERNUMBER BUSINESSACTIVITY ENTITYNAME ENTITYTRADENAME ENTITYTYPE AGENTENTITY "
+    "PREMISEADDRESS WARD INITIALISSUEDATE LICENSEENDDATE DATAREFRESHEDON"
+).split()
+_WASHINGTON_WHERE = (
+    "LICENSESTATUS = 'Active' AND (BUSINESSACTIVITY = 'Apartment' OR "
+    "BUSINESSACTIVITY LIKE '%Rental%') AND BUSINESSACTIVITY <> 'Auto Rental'"
+)
+# Companies that only take in letters or file the forms for an owner.
+_FILING_SERVICE = re.compile(
+    r"(?i)\b(?:registered|resident|statutory|authori[sz]ed) (?:dc |d\.c\. )?agents?"
+    r"|\bagents? (?:services?|group|solutions?)|\bagents,? inc|\bc\.? ?t\.? corp"
+    r"|corpora\w*ion (?:system|service|trust)|\bcsc\b|cogency|rent ?jiffy|\bbbl\b"
+    r"|corporate (?:creations|business systems|services?)|business filings|incorp services"
+    r"|incorporat(?:ing|ion)|capitol (?:corporate )?services|legalzoom|legalinc|paracorp|vcorp"
+    r"|\blegal\b|\blaw\b|attorneys?|accounting|\bcpas?\b|\btax\b"
+)
+
+
+class _Licensed(NamedTuple):
+    """One licence in Washington DC."""
+
+    number: str
+    kind: str
+    holder: str
+    trading: str
+    private: bool
+    agent: str
+    address: str
+    zip_code: str
+    ward: str
+    since: str | None
+    until: str | None
+
+
+def _washington_licence(row: Mapping[str, Any]) -> _Licensed:
+    street, *rest = [part.strip() for part in _said(row, "PREMISEADDRESS").split(",")]
+    ward = _said(row, "WARD")
+    # A second name behind a semicolon is a contact person.
+    agent = re.sub(r"(?i)^c/o\b\s*", "", _said(row, "AGENTENTITY").partition(";")[0])
+    trading = _said(row, "ENTITYTRADENAME")
+    return _Licensed(
+        number=_said(row, "CUSTOMERNUMBER"),
+        kind=intern(_said(row, "BUSINESSACTIVITY")),
+        holder=intern(
+            re.sub(r"(?i)^c/o\b\s*", "", _said(row, "ENTITYNAME").partition(";")[0]).strip()
+        ),
+        trading="" if trading.upper() in ("N/A", "NA", "NONE") else trading,
+        private=_said(row, "ENTITYTYPE") == "Sole Proprietorship",
+        agent=intern(agent.strip()),
+        address=street,
+        zip_code=next((intern(part) for part in rest if re.fullmatch(r"\d{5}", part)), ""),
+        ward=intern(f"Ward {ward}" if ward.isdigit() else ward),
+        since=_date(row.get("INITIALISSUEDATE")),
+        until=_date(row.get("LICENSEENDDATE")),
+    )
+
+
+def _washington_manager(one: _Licensed) -> str:
+    """The company that runs the home for its owner, as far as the licence shows it.
+
+    The licence of a private owner carries the company in whose care it is. Other licences name an
+    agent, who is mostly the property manager and else a filing service.
+    """
+    from pergamon.providers.rental_managers import _kind  # it imports this module
+
+    holder = one.holder or one.trading
+    number = one.address.partition(" ")[0]
+    # Some owners write the address of the home as its company name.
+    named_like_home = bool(number) and number in re.findall(r"\w+", holder)
+    if (
+        one.private
+        and not named_like_home
+        and not _FILING_SERVICE.search(holder)
+        and _kind(holder) == "company"
+    ):
+        return holder
+    return "" if _FILING_SERVICE.search(one.agent) else one.agent
+
+
+async def _washington(role: str, area: Area, http: HttpGateway, memory: Memory) -> Holdings:
+    async def build() -> tuple[list[_Licensed], str | None]:
+        rows, _, _ = await _layer(
+            http, WASHINGTON_LAYER, _WASHINGTON_WHERE, _WASHINGTON_FIELDS, "OBJECTID", at_once=4
+        )
+        return [_washington_licence(row) for row in rows], _date(rows[0]["DATAREFRESHEDON"])
+
+    licences, updated = await memory.remember("washington-dc", build)
+    held = []
+    for one in licences:
+        if area.zip_code and one.zip_code != area.zip_code:
+            continue
+        if area.place and one.ward.upper() != area.place:
+            continue
+        name = (one.holder or one.trading) if role == "owner" else _washington_manager(one)
+        facts: Facts = {
+            "listed_as": name,
+            "owner": one.holder if role != "owner" and not one.private else None,
+            "trading_name": one.trading if one.trading != name else None,
+            "registered_agent": one.agent,
+            "address": one.address,
+            "city": "Washington",
+            "zip_code": one.zip_code,
+            "ward": one.ward,
+            "property_type": one.kind,
+            "registered_on": one.since,
+            "registered_until": one.until,
+            "registration_id": one.number,
+        }
+        trades = role == "owner" and one.trading and one.trading != name
+        held.append(
+            Holding(
+                ref=one.number,
+                names=(Named(name),),
+                units=None,
+                rows=partial(_one_row, facts),
+                others=(Other(one.trading, TRADING),) if trades else (),
+                lapsed="private_person" if role == "owner" and one.private else "",
+            )
+        )
+    if area.place and not held:
+        raise area.missing("a ward such as Ward 2, or a zip_code")
+    return Holdings(held, [WASHINGTON_LAYER], {"DCRA_Basic_Business_Licenses": updated})
 
 
 _DENVER_FIELDS = "LICENSE_NUM LICENSE_STATUS ENTITY_NAME ADDRESS ZIP EXPIRATION_DATE".split()
@@ -1014,76 +1255,8 @@ async def _denver(area: Area, http: HttpGateway) -> Holdings:
     return Holdings(list(held.values()), [url], {"Residential_Rental_Property": updated})
 
 
-_DC_FIELDS = (
-    "CUSTOMERNUMBER BUSINESSACTIVITY ENTITYNAME ENTITYTRADENAME AGENTENTITY "
-    "PREMISEADDRESS WARD INITIALISSUEDATE LICENSEENDDATE"
-).split()
-
-
-def _dc_rows(row: Mapping[str, Any], primary: str, zip5: str) -> list[Facts]:
-    addr = _said(row, "PREMISEADDRESS")
-    street = addr.split(",")[0].strip() if addr else ""
-    return [
-        _filled(
-            {
-                "listed_as": primary,
-                "address": street,
-                "city": "Washington",
-                "zip_code": zip5 or None,
-                "neighborhood": _said(row, "WARD"),
-                "property_type": _said(row, "BUSINESSACTIVITY"),
-                "registered_agent": _said(row, "AGENTENTITY") or None,
-                "registered_on": _date(row.get("INITIALISSUEDATE")),
-                "registered_until": _date(row.get("LICENSEENDDATE")),
-                "registration_id": _said(row, "CUSTOMERNUMBER"),
-            }
-        )
-    ]
-
-
-async def _washington_dc(role: str, area: Area, http: HttpGateway) -> Holdings:
-    where = (
-        "LICENSESTATUS='Active' AND "
-        "(BUSINESSACTIVITY LIKE '%Rental%' OR BUSINESSACTIVITY='Apartment')"
-    )
-    rows, url, updated = await _layer(http, WASHINGTON_DC_LAYER, where, _DC_FIELDS, "OBJECTID")
-    held: list[Holding] = []
-    for idx, row in enumerate(rows):
-        ward = _said(row, "WARD")
-        addr = _said(row, "PREMISEADDRESS")
-        zip_match = re.search(r"\b(20\d{3})\b", addr)
-        zip5 = zip_match.group(1) if zip_match else ""
-        if area.zip_code and zip5 != area.zip_code:
-            continue
-        if area.place and ward.upper() != area.place:
-            continue
-        entity = _said(row, "ENTITYNAME")
-        trade = _said(row, "ENTITYTRADENAME")
-        if role == "owner":
-            primary = entity or trade
-            others: tuple[Other, ...] = (
-                (Other(trade, TRADING),) if trade and trade != primary else ()
-            )
-        else:
-            primary = trade or entity
-            others = (Other(entity, "licensed entity"),) if entity and entity != primary else ()
-        cust_num = _said(row, "CUSTOMERNUMBER")
-        held.append(
-            Holding(
-                ref=cust_num or f"dc-{idx}",
-                names=(Named(primary),),
-                units=None,
-                rows=partial(_dc_rows, row, primary, zip5),
-                others=others,
-            )
-        )
-    if area.place and not held:
-        raise area.missing("a DC ward such as Ward 2, or a zip_code")
-    return Holdings(held, [url], {"DCRA_Basic_Business_Licenses": updated})
-
-
 async def read_holdings(
-    registry: str, role: str, area: Area, http: HttpGateway, table: Table
+    registry: str, role: str, area: Area, http: HttpGateway, table: Table, memory: Memory
 ) -> Holdings:
     if registry == "florida-vacation-rentals":
         return await _florida(florida_lodging.VACATION_RENTALS, area, http)
@@ -1102,15 +1275,15 @@ async def read_holdings(
     if registry == "minneapolis":
         return await _minneapolis(role, area, http)
     if registry == "new-orleans-short-term-rentals":
-        return await _new_orleans(area, table)
+        return await _new_orleans(role, table)
     if registry == "bloomington-indiana":
         return await _bloomington(role, area, table)
     if registry == "philadelphia":
-        return await _philadelphia(area, http)
+        return await _philadelphia(role, area, http, memory)
+    if registry == "washington-dc":
+        return await _washington(role, area, http, memory)
     if registry == "denver":
         return await _denver(area, http)
-    if registry == "washington-dc":
-        return await _washington_dc(role, area, http)
     raise KeyError(registry)
 
 

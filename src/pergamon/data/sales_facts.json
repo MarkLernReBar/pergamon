@@ -16,30 +16,28 @@
    "ask": "Has this plant had an OSHA violation",
    "routes": [
     "osha-violations:inspections.search",
-    "osha-enforcement:inspections.search",
-    "osha-enforcement:inspections.get",
+    "osha-violations:inspections.get",
     "osha-ita:establishments.search"
    ],
    "needs": null,
-   "limits": "Federal and state OSHA inspections with violations and fines, by company name, trade, place and date. osha-violations reads DOL's daily bulk enforcement CSV chunks with no key (~200k+ recent inspections and ~300k+ violations). osha-enforcement queries the DOL API with PERGAMON_DOL_API_KEY. Older archives and some recent inspections can be missing, so no result is never proof of a clean record. osha-ita gives injuries, not fines.",
+   "limits": "Federal and state OSHA inspections since 2016 with violations and fines, by company name, trade, place and date, from the Labor Department's daily files. The first search of a day takes about 40 seconds. Half of all inspections have no violation on file, which can mean an open case, so no result is never proof of a clean record. Inspections before 2016 need a free Labor Department key, and that copy is incomplete. osha-ita gives injuries, not fines.",
    "match": [
-    "\\bosha\\b.*\\b(?:violat\\w+|inspect\\w+|citations?|cited|fine[sd]?|penalt\\w+)\\b",
-    "\\b(?:violat\\w+|inspect\\w+|citations?|cited|fine[sd]?|penalt\\w+)\\b.*\\bosha\\b"
+    "\\bosha\\b.*\\b(?:violat\\w+|inspect\\w+|citations?|cited?|fine[sd]?|penalt\\w+)\\b",
+    "\\b(?:violat\\w+|inspect\\w+|citations?|cited?|fine[sd]?|penalt\\w+)\\b.*\\bosha\\b"
    ],
    "exclude": "\\b(?:papers?|studies|federal register|rules?|regulations?|epa)\\b"
   },
   {
    "id": "fda_inspections",
    "label": "FDA inspections of food, drug and device plants, their results and citations",
-   "ask": "When did the FDA last inspect this food plant and how did it end",
+   "ask": "What did the FDA find at this food plant on its last inspection",
    "routes": [
     "fda-inspections:sites.search",
     "fda-inspections:inspections.search",
-    "fda-inspections:citations.search",
-    "food-plant-inspections:establishments.search"
+    "fda-inspections:citations.search"
    ],
    "needs": null,
-   "limits": "FDA inspections since fiscal year 2009 with a final result. Inspections that a state did for the FDA are left out, and new ones appear months after the visit. USDA inspects meat, poultry and egg plants. A missing plant is not proof of no inspection.",
+   "limits": "FDA inspections since fiscal year 2009 with a final result. Inspections that a state did for the FDA are left out, and new ones appear months after the visit. USDA inspects meat, poultry and egg plants, which food-plant-inspections lists. A missing plant is not proof of no inspection.",
    "match": [
     "\\b(?:fda|food and drug administration)\\b.*\\b(?:inspect\\w*|warning letters?|form 483|483s?)\\b.*\\b(?:plants?|facilit\\w+|food|manufacturers?|compan\\w+|processors?)\\b",
     "\\b(?:plants?|facilit\\w+|food|manufacturers?|compan\\w+|processors?)\\b.*\\b(?:fda|food and drug administration)\\b.*\\b(?:inspect\\w*|warning letters?|form 483|483s?)\\b",
@@ -134,7 +132,7 @@
   {
    "id": "austin_permits",
    "label": "Builders and trades by building and demolition permits in seven places",
-   "ask": "Which contractors pulled the most demolition permits in Chicago this year",
+   "ask": "Contractors with the most demolition permits in Chicago",
    "routes": [
     "business-licenses:contractors.permits",
     "open-data-finder:datasets.find"
@@ -164,20 +162,35 @@
    "exclude": "\\b(?:liquor|alcohol|national parks?)\\b"
   },
   {
-   "id": "trade_licenses",
-   "label": "Licensed asbestos removal and pest control companies, with expiry",
+   "id": "pest_control_licences",
+   "label": "Licensed pest control and termite companies, with expiry",
    "ask": "Which termite firms in Texas have a license that expires this spring",
    "routes": [
-    "business-licenses:trade_licenses.search",
-    "asbestos-contractors:contractors.search",
+    "business-licenses:pest_control_licenses.search",
     "industry-directories:listings.search"
    ],
    "needs": null,
-   "limits": "Asbestos removal in California, Delaware, Florida, Illinois, Virginia and Washington. Pest control in California, Florida, New York and Texas. Gives the license number, status and, except for California pest control, the day it runs out. Texas gives a county and no address or phone. New York shows its asbestos contractors only behind a sign-in. No email.",
+   "limits": "State license lists of California, Florida, New York and Texas. Gives the license number, status, kind of work and, except for California, the day a license runs out. Texas gives a county and no address or phone. No email.",
    "match": [
     "^(?=.*\\b(?:pest control|pest management|exterminat\\w+|termite|fumigat\\w+)\\b)(?=.*\\b(?:licen[cs]\\w*|certified|registered|expir\\w+)\\b)(?=.*\\b(?:california|florida|new york|texas)\\b)",
-    "^(?=.*\\b(?:pest control|pest management|exterminat\\w+|termite|fumigat\\w+)\\b)(?=.*\\b(?:licen[cs]\\w*|certified|registered|expir\\w+)\\b)(?!.*\\b{state}\\b)",
-    "^(?=.*\\b(?:asbestos|abatement)\\b)(?=.*\\b(?:licen[cs]\\w*|certified|registered|accredited|expir\\w+)\\b)(?=.*\\b(?:california|delaware|florida|illinois|(?<!west )virginia|washington(?! d\\.?c)|seattle|chicago|los angeles|miami)\\b)"
+    "^(?=.*\\b(?:pest control|pest management|exterminat\\w+|termite|fumigat\\w+)\\b)(?=.*\\b(?:licen[cs]\\w*|certified|registered|expir\\w+)\\b)(?!.*\\b{state}\\b)"
+   ],
+   "exclude": "\\b(?:notif\\w+|permits?|jobs?|hiring|papers?|studies|lawsuits?|rules?)\\b"
+  },
+  {
+   "id": "asbestos_licences",
+   "label": "Licensed asbestos removal contractors, with expiry",
+   "ask": "Licensed asbestos contractors in California",
+   "routes": [
+    "asbestos-contractors:contractors.search",
+    "industry-directories:listings.search",
+    "industry-directories:directories.find"
+   ],
+   "needs": null,
+   "limits": "State license lists of California, Delaware, Florida, Illinois, Virginia and Washington, with license number, status, the day it runs out, city and mostly a phone. Delaware also lists firms that only inspect or test, and Florida mixes consultants and contractors. A state that is not read is named in the answer. No email.",
+   "match": [
+    "^(?=.*\\b(?:asbestos|abatement)\\b)(?=.*\\b(?:licen[cs]\\w*|certified|registered|accredited|expir\\w+)\\b)(?=.*\\b(?:california|delaware|florida|illinois|(?<!west )virginia|washington(?! d\\.?c)|seattle|chicago|los angeles|miami)\\b)",
+    "^(?=.*\\basbestos\\b)(?=.*\\b(?:licen[cs]\\w*|certified|registered|accredited|expir\\w+)\\b)(?!.*\\b{state}\\b)"
    ],
    "exclude": "\\b(?:notif\\w+|permits?|jobs?|hiring|papers?|studies|lawsuits?|rules?|lead abatement)\\b"
   },
@@ -202,7 +215,7 @@
     "^(?:(?:find|list|show|get|give|name)(?: me)?(?: (?:all|every|some|the))? |all |every |i need |looking for )?(?:a list of )?(?!(?:how|what|which|who|whose|when|where|is|are|does|do|did|has|have|can|new|newly|top|big\\w*|large\\w*|small\\w*|public|private|open|other|our|my|these|those|local)\\b)(?:[\\w'&/-]+ ){1,5}{traders} (?:located |based |operating )?(?:in|near|around|across|throughout) (?:the )?[a-z]",
     "^(?!(?:how|what|who|when|where|is|are|does|do|has|have|new|newly)\\b).*\\b(?:contractors|companies|firms|installers|electricians|plumbers|roofers|haulers|dealers|operators|applicators|providers) (?:that are |who are |which are )?(?:licen[cs]ed|registered|certified) (?:in|by) "
    ],
-   "exclude": "\\b(?:washington|chicago|texas tdlr|tdlr|austin|calgary|los angeles|hotels?|property managers?|trucks?|fleet|usdot|dot number|fedramp|sbir|sba|federal|8\\(?a\\)?|hubzone|nonprofits?|charit\\w+|members? of (?:congress|parliament)|board members?|bid\\w*|tenders?|hiring|jobs?|software|permits?|inspections?|violations?|insurer|revenue|funding|raised|employees|headcount|public compan\\w+|startups?|openly|papers?|npm|packages?|sanction\\w*|uk|importers?|exporters?|lobby\\w*|clinicians?|auditors?|fda|device|plants?|epa|irs|tax|broker[- ]dealers?|advis[eo]rs?|patents?|doctors?|physicians?|named?|called|securities|trade[- ]?marks?|websites?|new(?! (?:york|jersey|mexico|hampshire|orleans|haven|england|bedford|castle|rochelle))|newly|recent\\w*|phones?|near me|hotel\\w*|vacation rental|rental (?:propert\\w+|homes?|units?|housing|buildings?)|short[- ]term rental|naics|airlines?|schools?|hospital\\w*|medical|dental|clinics?|health|nursing|fintech|crypto\\w*|agency jobs|weather|news|{product}|finance[ds]?|layoffs?|acquired|demolition permits?|england|london|france|french|canada|europe\\w*|germany|india|japan|china|museums?|ratings?|reviews?|breweries|(?:property|apartment|rental|hoa|condo) management|credit unions?|biotech\\w*|data brokers?|insurance|carriers?|liens?|ucc|secured part(?:y|ies)|lenders?)\\b"
+   "exclude": "\\b(?:washington|chicago|texas tdlr|tdlr|austin|calgary|los angeles|hotels?|property managers?|trucks?|fleet|usdot|dot number|fedramp|sbir|sba|federal|8\\(?a\\)?|hubzone|nonprofits?|charit\\w+|members? of (?:congress|parliament)|board members?|bid\\w*|tenders?|hiring|jobs?|software|permits?|inspections?|violations?|insurer|revenue|funding|raised|employees|headcount|public compan\\w+|sales (?:above|over|under|below|between)|startups?|openly|papers?|npm|packages?|sanction\\w*|uk|importers?|exporters?|lobby\\w*|clinicians?|auditors?|fda|device|plants?|epa|irs|tax|broker[- ]dealers?|advis[eo]rs?|patents?|doctors?|physicians?|named?|called|securities|trade[- ]?marks?|websites?|new(?! (?:york|jersey|mexico|hampshire|orleans|haven|england|bedford|castle|rochelle))|newly|recent\\w*|phones?|near me|hotel\\w*|vacation rental|rental (?:propert\\w+|homes?|units?|housing|buildings?)|short[- ]term rental|naics|airlines?|schools?|hospital\\w*|medical|dental|clinics?|health|nursing|fintech|crypto\\w*|agency jobs|weather|news|{product}|finance[ds]?|layoffs?|acquired|demolition permits?|england|london|france|french|canada|europe\\w*|germany|india|japan|china|museums?|ratings?|reviews?|breweries|(?:property|apartment|rental|hoa|condo) management|credit unions?|biotech\\w*|data brokers?|insurance|carriers?|liens?|ucc|secured part(?:y|ies)|lenders?)\\b"
   },
   {
    "id": "property_manager_lists",
@@ -214,12 +227,28 @@
     "rental-managers:managers.search"
    ],
    "needs": null,
-   "limits": "Florida's vacation rental licenses and a national marketplace of managers show units. The Florida list has a row per license, so one company can have several. Other lists of property managers rarely give units. rental-managers adds the licenses up by company for Florida and 15 other registers, including HUD housing in every state and Washington DC.",
+   "limits": "Florida's vacation rental licenses and a national marketplace of managers show units. The Florida list has a row per license, so one company can have several. Other lists of property managers rarely give units. rental-managers adds the licenses up by company for Florida and 15 other registers, one of them HUD housing in every state.",
    "match": [
     "\\b(?:vacation|short[- ]term|holiday) (?:home |rental )+(?:managers|management (?:companies|firms)|companies|operators|hosts|firms)\\b",
     "\\b(?:property|apartment|rental|hoa|condo|community association) (?:managers|management (?:companies|firms))\\b.*\\b(?:in|across|throughout|near|around) (?:the )?[a-z]"
    ],
-   "exclude": "^(?=.*\\d)(?=.*\\b(?:oregon|portland|salem|eugene|new york|nyc|brooklyn|queens|bronx|manhattan|staten island|seattle|florida|nashville|cleveland|los angeles|chicago|orlando|destin|kissimmee|miami|philadelphia|philly|minneapolis|new orleans|denver|bloomington|washington dc)\\b)|\\b(?:hud|section 8|minneapolis|philadelphia|new orleans|oregon|portland|salem|eugene|new york|nyc|brooklyn|queens|bronx|manhattan|staten island|seattle|{product}|use|uses|using|software|system|hiring|jobs?|permits?|violations?|lawsuits?|sued|revenue|funding|raised|hotels?|my|papers?|does this|is this|who manages)\\b"
+   "exclude": "^(?=.*\\d)(?=.*\\b(?:oregon|portland|salem|eugene|new york|nyc|brooklyn|queens|bronx|manhattan|staten island|seattle|florida|nashville|cleveland|los angeles|chicago|orlando|destin|kissimmee|miami|philadelphia|philly|minneapolis|washington,? d\\.?c|new orleans|nola|denver|bloomington)\\b)|\\b(?:hud|section 8|minneapolis|philadelphia|new orleans|washington,? d\\.?c|oregon|portland|salem|eugene|new york|nyc|brooklyn|queens|bronx|manhattan|staten island|seattle|{product}|use|uses|using|software|system|hiring|jobs?|permits?|violations?|lawsuits?|sued|revenue|funding|raised|hotels?|my|papers?|does this|is this|who manages)\\b"
+  },
+  {
+   "id": "rental_registrations",
+   "label": "City rental licenses and landlord registrations",
+   "ask": "How many rental licenses does this landlord hold in Philadelphia",
+   "routes": [
+    "rental-managers:managers.properties",
+    "rental-managers:managers.search"
+   ],
+   "needs": null,
+   "limits": "Registers of New York City, Seattle, Cleveland, Minneapolis, Philadelphia, Washington DC, Denver and Bloomington (Indiana), short-term rentals in Nashville and New Orleans, vacation rentals and apartments in Florida, HUD housing in every state, and affordable housing in Oregon, Los Angeles and Chicago. Set role to owner for a landlord. Landlords who are private people are left out and counted.",
+   "match": [
+    "\\brental (?:licen[cs]es?|registrations?|propert\\w+ (?:are )?(?:registered|licen[cs]ed))\\b.*\\b(?:oregon|portland|salem|eugene|new york|nyc|brooklyn|queens|bronx|manhattan|staten island|seattle|florida|nashville|cleveland|los angeles|chicago|orlando|destin|kissimmee|miami|philadelphia|philly|minneapolis|washington,? d\\.?c|new orleans|nola|denver|bloomington)\\b",
+    "\\b(?:registered|licen[cs]ed) rental (?:propert\\w+|homes?|units?|housing|buildings?)\\b.*\\b(?:oregon|portland|salem|eugene|new york|nyc|brooklyn|queens|bronx|manhattan|staten island|seattle|florida|nashville|cleveland|los angeles|chicago|orlando|destin|kissimmee|miami|philadelphia|philly|minneapolis|washington,? d\\.?c|new orleans|nola|denver|bloomington)\\b"
+   ],
+   "exclude": "\\b(?:who manages|car|vehicle|equipment|papers?|software)\\b"
   },
   {
    "id": "licenses",
@@ -424,17 +453,17 @@
    "label": "Investment advisers and fund managers by assets",
    "ask": "How much money does this buyout firm manage",
    "routes": [
-    "iapd:advisers.search",
     "sec-form-adv:advisers.search",
-    "iapd:advisers.funds",
+    "sec-form-adv:advisers.funds",
     "sec-form-d:offerings.search"
    ],
    "needs": null,
-   "limits": "Every adviser registered with the SEC or a state files its assets on Form ADV once a year. iapd covers SEC and state advisers and adds up private funds via advisers.funds; sec-form-adv streams the daily SEC Form ADV compilation including Exempt Reporting Advisers with regulatory AUM, accounts and employees.",
+   "limits": "Every adviser registered with the SEC or a state files its assets on Form ADV once a year. The figure is regulatory assets, which are above net assets. Smaller private equity and venture firms report no total, so advisers.funds adds up their funds. fund_type opens up to sixty reports a call. With PERGAMON_LAKEHOUSE_DIR set, each report is read once a year and a whole list then takes one call.",
    "match": [
     "\\b(?:private equity|hedge fund|venture capital|buyout|investment|wealth|registered investment) (?:advis[eo]rs?|managers?|firms?)\\b.*\\b(?:assets|aum|manag(?:e|es|ing)|under management)\\b",
     "\\bassets under management\\b|\\baum\\b",
-    "\\b(?:private equity|hedge fund|venture capital|buyout|wealth management|registered investment|investment) (?:advis[eo]rs?|managers?|firms?)\\b.*\\b(?:in|with|between|over|above|under|million|billion|states?)\\b",
+    "\\bfunds?\\b.*\\b(?:private equity|hedge fund|venture capital|buyout) (?:firms?|managers?)\\b.*\\b(?:runs?|manages?)\\b",
+    "\\b(?:private equity|hedge fund|venture capital|buyout|wealth|wealth management|registered investment|investment) (?:advis[eo]rs?|managers?|firms?)\\b.*\\b(?:in|with|between|over|above|under|million|billion|states?)\\b",
     "\\bform adv\\b"
    ],
    "exclude": "\\b(?:property|papers?|studies|mutual funds?|etfs?)\\b"
@@ -445,15 +474,14 @@
    "ask": "Public companies with sales over $2 billion",
    "routes": [
     "sec-revenue-screens:companies.search",
-    "sec:companies.by_revenue",
-    "sec:companies.revenue",
-    "edgar-snapshot:issuers.search"
+    "sec:companies.revenue"
    ],
-   "needs": null,
-   "limits": "US-listed companies that report annual revenue in US dollars under standard XBRL tags for one fiscal year. sec-revenue-screens requires no configuration; sec:companies.by_revenue adds subsidiary consolidation when PERGAMON_CONTACT_EMAIL is set. Many banks, insurers and foreign IFRS filers are missing. Private companies are not in it.",
+   "needs": "PERGAMON_CONTACT_EMAIL",
+   "limits": "US-listed companies that report in US dollars under the usual accounting labels, for one fiscal year, by revenue, state or name. Many banks, insurers and foreign companies are missing. Private companies are not in it.",
    "match": [
     "^(?!(?:how|what|why|when|does|do|did|is|are|has|have)\\b)(?=.*\\b(?:public|publicly (?:traded|listed|held)|listed|nasdaq|nyse|stock[- ]market|s&p 500)\\b)(?=.*\\b(?:compan(?:y|ies)|firms?|manufacturers?|retailers?|businesses|makers?|issuers?)\\b).*\\b(?:revenues?|sales|turnover)\\b.*(?:\\$|\\b(?:million|billion|between|over|under|above|below|more than|less than|at least)\\b)",
-    "^(?!(?:how|what|why|when|does|do|did|is|are|has|have)\\b)(?=.*\\b(?:public|publicly (?:traded|listed|held)|listed|nasdaq|nyse|stock[- ]market|s&p 500)\\b)(?=.*\\b(?:compan(?:y|ies)|firms?|manufacturers?|retailers?|businesses|makers?|issuers?)\\b).*(?:\\$|\\b(?:million|billion|between|over|under|above|below|more than|less than|at least)\\b).*\\b(?:revenues?|sales|turnover)\\b"
+    "^(?!(?:how|what|why|when|does|do|did|is|are|has|have)\\b)(?=.*\\b(?:public|publicly (?:traded|listed|held)|listed|nasdaq|nyse|stock[- ]market|s&p 500)\\b)(?=.*\\b(?:compan(?:y|ies)|firms?|manufacturers?|retailers?|businesses|makers?|issuers?)\\b).*(?:\\$|\\b(?:million|billion|between|over|under|above|below|more than|less than|at least)\\b).*\\b(?:revenues?|sales|turnover)\\b",
+    "\\b(?:public|publicly (?:traded|listed|held)|listed|nasdaq|nyse) (?:companies|firms|manufacturers|retailers|businesses|makers|issuers)\\b.*\\b(?:by|with the (?:most|highest))\\b.*\\b(?:revenues?|sales|turnover)\\b"
    ],
    "exclude": "\\b(?:private(?:ly)?|nonprofits?|uk|british|london)\\b"
   },
@@ -587,13 +615,12 @@
    "label": "Layoffs and site closings reported to states",
    "ask": "Which companies in Texas filed WARN notices",
    "routes": [
-    "layoff-notices:notices.search",
     "warn-notices:layoffs.search",
-    "layoff-notices:states.list",
+    "warn-notices:states.list",
     "sec-fulltext:events.search"
    ],
    "needs": null,
-   "limits": "Notices that employers sent to 35 states and Washington DC under the WARN Act via layoff-notices (plus direct state feeds for TX, CA, IN, MD, VA, WI and IA via warn-notices), mostly for firms with 100 or more workers. Gives company, site, workers, notice date and layoff date where the state does. A notice is a plan and can change.",
+   "limits": "Notices that employers sent to 35 states and Washington DC under the WARN Act, mostly for firms with 100 or more workers. Gives company, site, workers, notice date and layoff date where the state does. Massachusetts, Minnesota, Colorado, Tennessee, Missouri and 10 other states cannot be read, and every answer names the states it lacks. A search of all states takes about 45 seconds. A notice is a plan and can change.",
    "match": [
     "\\bwarn (?:act |layoff )?(?:notices?|filings?|letters?)\\b",
     "\\b(?:companies|employers|plants|factories)\\b.*\\b(?:layoffs?|laying off|laid off|plant closings?)\\b"
@@ -1440,16 +1467,13 @@
     "company-site:claims.read"
    ],
    "needs": null,
-   "limits": "Sixteen public registers. HUD multifamily housing in every state, with its management company and units. Vacation rentals and apartments in Florida, short-term rentals in Nashville and New Orleans, rentals in New York City, Seattle, Cleveland, Minneapolis, Washington DC and Bloomington (Indiana), and affordable housing in Oregon, Los Angeles and Chicago. Philadelphia and Denver name the owner only. Counts cover one register, so they are a floor and never the company's total. Managers who are private people are left out and counted.",
+   "limits": "Sixteen public registers. HUD multifamily housing in every state, with its management company and units. Vacation rentals and apartments in Florida, short-term rentals in Nashville and New Orleans, rentals in New York City, Seattle, Cleveland, Minneapolis, Philadelphia, Washington DC and Bloomington (Indiana), and affordable housing in Oregon, Los Angeles and Chicago. Denver names the owner only. Philadelphia mostly says that an owner has an agent and not who, and Washington DC gives no units. Counts cover one register, so they are a floor and never the company's total. Managers who are private people are left out and counted.",
    "match": [
-    "\\b(?:property managers?|property management (?:compan\\w+|firms?)|(?:apartment|rental|short[- ]term rental) managers?|managing agents?|landlords?|who manages?|(?:compan\\w+|firms?|managers?) manages?)\\b.*\\b(?:oregon|portland|salem|eugene|new york|nyc|brooklyn|queens|bronx|manhattan|staten island|seattle|florida|nashville|cleveland|los angeles|chicago|orlando|destin|kissimmee|miami|philadelphia|philly|minneapolis|new orleans|denver|bloomington|washington dc)\\b",
+    "\\b(?:property managers?|property management (?:compan\\w+|firms?)|(?:apartment|rental|short[- ]term rental) managers?|managing agents?|landlords?|who manages?|(?:compan\\w+|firms?|managers?) manages?)\\b.*\\b(?:oregon|portland|salem|eugene|new york|nyc|brooklyn|queens|bronx|manhattan|staten island|seattle|florida|nashville|cleveland|los angeles|chicago|orlando|destin|kissimmee|miami|philadelphia|philly|minneapolis|washington,? d\\.?c|new orleans|nola|denver|bloomington)\\b",
     "\\b(?:property managers?|property management (?:compan\\w+|firms?)|managing agents?)\\b.*\\b(?:the most|largest|biggest|at least|over|more than|under|\\d[\\d,]* (?:to|or more|and)) .*\\b(?:units|homes|apartments|doors|rentals|buildings)\\b",
     "\\b(?:vacation|short[- ]term|holiday) (?:home |rental )+(?:managers|management (?:companies|firms)|companies|operators|hosts|firms)\\b",
     "\\bhow many (?:[\\w-]+ ){0,3}(?:doors|units|rentals|homes|apartments|properties)\\b.*\\b(?:manag\\w+|property manager)\\b",
-    "\\brental (?:registrations?|propert\\w+ (?:are )?registered)\\b.*\\b(?:oregon|portland|salem|eugene|new york|nyc|brooklyn|queens|bronx|manhattan|staten island|seattle|florida|nashville|cleveland|los angeles|chicago|orlando|destin|kissimmee|miami|philadelphia|philly|minneapolis|new orleans|denver|bloomington|washington dc)\\b",
-    "\\b(?:hud|section 8|affordable|subsidi[sz]ed|multifamily)\\b.*\\b(?:property managers?|management (?:agents?|compan\\w+)|manag\\w+)\\b",
-    "\\brental licen[cs]es?\\b.*\\b(?:philadelphia|philly|minneapolis|new orleans|denver|bloomington|washington dc)\\b",
-    "\\b(?:registered|licen[cs]ed) rental (?:propert\\w+|homes?|units?|housing|buildings?)\\b.*\\b(?:oregon|portland|salem|eugene|new york|nyc|brooklyn|queens|bronx|manhattan|staten island|seattle|florida|nashville|cleveland|los angeles|chicago|orlando|destin|kissimmee|miami|philadelphia|philly|minneapolis|new orleans|denver|bloomington|washington dc)\\b"
+    "\\b(?:hud|section 8|affordable|subsidi[sz]ed|multifamily)\\b.*\\b(?:property managers?|management (?:agents?|compan\\w+)|manag\\w+)\\b"
    ],
    "exclude": "\\b(?:permits?|violations?|inspections?|complaints?|licen[cs]\\w*(?! (?:does|do|hold|holds|in|for)\\b)|jobs?|hiring|software|papers?|sued|lawsuits?|my|hotels?|{product})\\b"
   },
@@ -1498,7 +1522,7 @@
    "match": [
     "\\b(?:dental|dentists?|chiropract\\w+|physical therap\\w+|medical (?:groups?|practices?)|home health|optometr\\w+|clinics?|physicians?|doctors?|veterinar\\w+|dermatolog\\w+)\\b"
    ],
-   "exclude": "\\b(?:trials?|papers?|studies|research|revenue|own|patients?|pay|software|vendors?|hiring|drugs?|labels?|beds?|treatment|disease|licen[cs]\\w*|abstracts?|\\d+ (?:or more |\\+ )?(?:physicians|doctors|clinicians|providers|locations|offices)|{product}|how many (?:physicians|doctors|clinicians|providers)|interpret\\w+|use[sd]?)\\b"
+   "exclude": "\\b(?:trials?|papers?|studies|research|revenue|own|patients?|pay|software|vendors?|hiring|(?:which|what) hospitals?|affiliat\\w+|drugs?|labels?|beds?|treatment|disease|licen[cs]\\w*|abstracts?|\\d+ (?:or more |\\+ )?(?:physicians|doctors|clinicians|providers|locations|offices)|{product}|how many (?:physicians|doctors|clinicians|providers)|interpret\\w+|use[sd]?)\\b"
   },
   {
    "id": "hospital_beds",
@@ -1801,7 +1825,7 @@
     "openfda:recalls.search"
    ],
    "needs": null,
-   "limits": "FDA recalls by company, state, kind of food (food_type, such as bakery), product and reason, newest first. The kind goes by words, and each row says if the company's name or only the product held one. Meat, poultry and egg products are with USDA, whose site refuses programs, so they are not here.",
+   "limits": "FDA recalls by company, state, kind of food (food_type, such as bakery), product and reason, newest first. The kind goes by words, and each row says if the company's name or only the product held one. Meat, poultry and egg products are with USDA, so they are not here.",
    "match": [
     "^(?=.*\\brecall(?:s|ed)?\\b)(?=.*\\b(?:foods?|drugs?|devices?|medicines?|cosmetics?|listeria|salmonella|allergens?)\\b)(?=.*\\b(?:compan(?:y|ies)|makers?|manufacturers?|firms?|producers?|processors?|plants?|who|brands?|baker(?:y|ies)|dair(?:y|ies)|creamer(?:y|ies)|importers?)\\b)",
     "\\brecall(?:s|ed)?\\b.*(?-i:\\b[A-Z][\\w'-]+ (?:Foods?|Farms?|Bakery|Bakeries|Dairy|Creamer(?:y|ies)|Pharma\\w*|Medical)\\b)|(?-i:\\b[A-Z][\\w'-]+ (?:Foods?|Farms?|Bakery|Bakeries|Dairy|Creamer(?:y|ies)|Pharma\\w*|Medical)\\b).*\\brecall(?:s|ed)?\\b"
@@ -2022,7 +2046,7 @@
   {
    "id": "company_standing",
    "label": "Whether a company is active and when it was formed",
-   "ask": "Is this LLC still in good standing",
+   "ask": "Does this LLC still have good standing with the state",
    "routes": [
     "state-company-registers:companies.search",
     "state-company-registers:companies.get"
@@ -2076,12 +2100,15 @@
    "label": "Lenders and liens on Connecticut companies",
    "ask": "Which Danbury companies have equipment financed by Kubota",
    "routes": [
-    "connecticut-registry:liens.search"
+    "connecticut-registry:liens.search",
+    "state-ucc-liens:filings.search"
    ],
    "needs": null,
-   "limits": "Connecticut only. Names the lender, the debtor, the lien type and the lapse date, including tax liens. lender_type and industry list, say, equipment loans of machine shops. It never gives the loan amount or describes the equipment.",
+   "limits": "Connecticut only. Names the lender, the debtor, the lien type and the lapse date, including tax liens. state-ucc-liens reads the same register with three others, without these filters. lender_type and industry list, say, equipment loans of machine shops. It never gives the loan amount or describes the equipment.",
    "match": [
-    "\\b(?:ucc|liens?|lienholders?|secured part(?:y|ies)|financing statements?|equipment (?:loans?|financ\\w+|lenders?))\\b",
+    "\\b(?:ucc|liens?|lienholders?|secured part(?:y|ies)|financing statements?)\\b.*\\b(?:connecticut|hartford|stamford|new haven|bridgeport|waterbury|norwalk|danbury)\\b",
+    "\\b(?:connecticut|hartford|stamford|new haven|bridgeport|waterbury|norwalk|danbury)\\b.*\\b(?:ucc|liens?|lienholders?|secured part(?:y|ies)|financing statements?)\\b",
+    "\\bequipment (?:loans?|financ\\w+|lenders?)\\b",
     "\\b(?:compan(?:y|ies)|equipment|trucks?|tractors?|machines?)\\b.*\\bfinanced by\\b",
     "\\blenders?\\b.*\\b(?:connecticut|hartford|stamford|new haven|bridgeport|waterbury|norwalk|danbury)\\b",
     "\\b(?:connecticut|hartford|stamford|new haven|bridgeport|waterbury|norwalk|danbury)\\b.*\\blenders?\\b"
@@ -2217,20 +2244,20 @@
   },
   {
    "id": "food_plant_inspections",
-   "label": "USDA meat, poultry and egg plants and FDA food recalls",
+   "label": "Meat, poultry and egg plants that USDA inspects",
    "ask": "Which meat plants in Nebraska does USDA inspect",
    "routes": [
     "food-plant-inspections:establishments.search",
-    "fda-inspections:sites.search",
-    "openfda:recalls.search",
-    "epa-facilities:facilities.search"
+    "epa-facilities:facilities.search",
+    "employer-registers:headcounts.search"
    ],
    "needs": null,
-   "limits": "Covers every US meat, poultry and egg plant in the USDA FSIS inspection directory, plus FDA food recalls from openFDA. Routine FDA inspections without a recall are not listed.",
+   "limits": "The USDA FSIS directory of plants under federal inspection, with address, phone, activities and size. It gives no inspection results. Its site refuses some networks, and the call then fails. EPA lists plants with an environmental permit instead. FDA recalls come along as candidates by name. Other food plants are with the FDA.",
    "match": [
-    "\\b(?:usda|fsis)\\b.*\\b(?:inspect\\w*|plants?|facilit\\w+|meat|poultry|egg|establishments?|processors?)\\b",
-    "\\b(?:meat|poultry|egg|slaughter\\w*)\\b.*\\b(?:plants?|facilit\\w+|processors?)\\b.*\\b(?:usda|fsis|inspect\\w*)\\b",
-    "\\b(?:plants?|facilit\\w+|food|manufacturers?|compan\\w+|processors?)\\b.*\\binspect\\w* by (?:the )?(?:usda|fsis)\\b"
+    "\\b(?:usda|fsis)\\b.*\\b(?:inspect\\w*|warning letters?|form 483|483s?)\\b.*\\b(?:plants?|facilit\\w+|food|manufacturers?|compan\\w+|processors?)\\b",
+    "\\b(?:plants?|facilit\\w+|food|manufacturers?|compan\\w+|processors?)\\b.*\\b(?:usda|fsis)\\b.*\\b(?:inspect\\w*|warning letters?|form 483|483s?)\\b",
+    "\\b(?:plants?|facilit\\w+|food|manufacturers?|compan\\w+|processors?)\\b.*\\binspect\\w* by (?:the )?(?:usda|fsis)\\b",
+    "\\b(?:usda|fsis)\\b.*\\b(?:establishment numbers?|plant (?:list|directory)|meat|poultry)\\b.*\\b(?:plants?|processors?|establishments?)\\b"
    ],
    "exclude": "\\b(?:papers?|studies|federal register|rules?|regulations?|clinical trials?|restaurants?)\\b"
   },
@@ -2244,19 +2271,38 @@
     "cms-provider-metrics:practice_clinicians.list"
    ],
    "needs": null,
-   "limits": "Reads CMS Doctors & Clinicians Facility Affiliation Data (2.3M rows) joined with CMS Hospital General Information by NPI, clinician name, hospital name, state or CCN. Covers clinicians who bill Original Medicare.",
+   "limits": "Hospitals where a clinician treated Medicare patients. It does not prove privileges or employment, and a clinician without a row can still work at a hospital. For a group, take its clinicians from practice_clinicians.list and pass all their NPIs as npis. practices.search shows the group and not the hospital. data.cms.gov refuses some networks, and the call then ends with an error.",
    "match": [
     "\\b(?:doctors?|physicians?|surgeons?|clinicians?|\\w+ologists?|(?:medical|physician|\\w+ology|orthop\\w+) (?:groups?|practices?))\\b.*\\b(?:affiliat\\w+|privileges|admit\\w*|on staff|rounds?)\\b.*\\b(?:hospitals?|medical centers?|health systems?)\\b",
     "\\b(?:hospitals?|medical centers?|health systems?)\\b.*\\b(?:affiliated|admitting|on[- ]staff|credentialed)\\b.*\\b(?:doctors?|physicians?|surgeons?|clinicians?|\\w+ologists?|groups?|practices?)\\b",
     "\\b(?:hospitals?|medical centers?|health systems?)\\b.*\\b(?:doctors?|physicians?|surgeons?|clinicians?|\\w+ologists?|groups?|practices?)\\b.*\\b(?:affiliated|have privileges|admit)\\b",
     "\\b(?:\\w+ologists?|surgeons?|doctors?|physicians?)\\b.*\\b(?:see|sees|treat|treats|work|works|round|rounds|operate|operates) (?:patients )?(?:at|in) (?:a|an|the|this|two|one|\\d) (?:[\\w-]+ )?hospitals?\\b",
+    "\\b(?:which|what) hospitals? (?:do|does)\\b.*\\b(?:doctors?|physicians?|surgeons?|clinicians?|dr|\\w+ologists?)\\b.*\\b(?:work|practi[cs]e|operate|see patients|round)\\b",
+    "\\b(?:doctors|physicians|surgeons|clinicians|\\w+ologists) (?:who |that )?(?:work|practi[cs]e|operate)(?:s|ing)? (?:at|in) .*\\bhospital\\b",
     "\\bhospital affiliations?\\b"
    ],
    "exclude": "\\b(?:papers?|authors?|research\\w*|universit\\w+|trials?|jobs?|hiring)\\b"
   },
   {
+   "id": "vessels",
+   "label": "Vessels in the US Coast Guard register",
+   "ask": "How many vessels does this operator run?",
+   "routes": [
+    "uscg-vessels:vessels.search"
+   ],
+   "needs": null,
+   "limits": "The register names no owner and no operator. A search finds vessels whose names hold a company's name. Each one is a candidate and no proof, and vessels under other names are missing. So it gives no fleet size. It shows the number, service, flag, build year and status of a vessel.",
+   "match": [
+    "\\bhow many (?:[\\w-]+ ){0,2}(?:vessels|ships|boats|barges|tugs|tugboats|ferries|yachts)\\b.*\\b(?:own|owns|run|runs|operate|operates|have|has)\\b",
+    "\\b(?:which|what) (?:[\\w-]+ ){0,2}(?:vessels|ships|boats|barges|tugs|tugboats|towboats|ferries|yachts)\\b.*\\b(?:own|run|operate|have)\\b",
+    "\\b(?:vessels?|ships?|boats?|barges?|tugs?|tugboats?|towboats?|ferry|ferries|yachts?)\\b.*\\b(?:official number|call sign|hull (?:number|identification)|still active|in service)\\b",
+    "\\b(?:uscg|coast guard)\\b.*\\b(?:vessels?|ships?|boats?|barges?|tugs?|psix)\\b"
+   ],
+   "exclude": "\\b(?:navy|port|near|right now|sold|built|sank|museum)\\b"
+  },
+  {
    "id": "liens",
-   "label": "State UCC equipment and business liens (CO, OR, CT, NYC)",
+   "label": "Lenders and liens on companies in Colorado, Oregon, Connecticut and New York City",
    "ask": "UCC filings against a Colorado manufacturer",
    "routes": [
     "state-ucc-liens:filings.search",
@@ -2264,60 +2310,15 @@
     "sba-loans:loans.search"
    ],
    "needs": null,
-   "limits": "Covers live official zero-key UCC portals in Colorado, Oregon, Connecticut and New York City (ACRIS). Other states (such as Ohio or Texas) do not publish free bulk UCC APIs; use sba-loans for federally backed lenders in other states.",
+   "limits": "Four registers only. Pergamon reads none for other states, and sba-loans shows some of the lenders there. Oregon lists debtor names for the last month only. New York City holds mostly liens on fixtures, co-ops and federal taxes. Colorado can describe the collateral. No register gives the loan amount. A company without a lien here can still owe money.",
    "match": [
     "\\b(?:ucc|liens?|lienholders?|secured part(?:y|ies)|financing statements?)\\b.*\\b(?!connecticut\\b){state}\\b",
-    "\\b(?!connecticut\\b){state}\\b.*\\b(?:ucc|liens?|lienholders?|secured part(?:y|ies)|financing statements?)\\b"
+    "\\b(?!connecticut\\b){state}\\b.*\\b(?:ucc|liens?|lienholders?|secured part(?:y|ies)|financing statements?)\\b",
+    "\\b(?:ucc|lienholders?|secured part(?:y|ies)|financing statements?)\\b",
+    "\\bliens?\\b.*\\b(?:compan(?:y|ies)|business(?:es)?|firms?|manufacturers?|contractors?|equipment|lenders?)\\b",
+    "\\b(?:compan(?:y|ies)|business(?:es)?|firms?|manufacturers?|contractors?|equipment|lenders?)\\b.*\\bliens?\\b"
    ],
-   "exclude": "\\b(?:tax|property|connecticut|mechanic'?s|papers?|copyrights?|sba|real estate|court|cases?|opinions?)\\b"
-  },
-  {
-   "id": "vessels",
-   "label": "US Coast Guard documented and inspected vessels",
-   "ask": "How many vessels does this operator run?",
-   "routes": [
-    "uscg-vessels:vessels.search"
-   ],
-   "needs": null,
-   "limits": "Queries the official U.S. Coast Guard CGMIX PSIX register by vessel name, official number, call sign, HIN, service type, flag or build year. USCG omits managing-owner PII from public PSIX queries, so operator searches match words in vessel names and give a floor.",
-   "match": [
-    "\\bhow many (?:[\\w-]+ ){0,2}(?:vessels|ships|boats|barges|tugs|tugboats|ferries|yachts)\\b.*\\b(?:own|owns|run|runs|operate|operates|have|has)\\b",
-    "\\b(?:uscg|coast guard)\\b.*\\b(?:vessels?|ships?|boats?|barges?|tugs?|psix)\\b"
-   ],
-   "exclude": "\\b(?:navy|port|near|right now|sold|built|sank|museum)\\b"
-  },
-  {
-   "id": "asbestos_licences",
-   "label": "Licensed asbestos abatement contractors (CA, WA, IL, DE)",
-   "ask": "Licensed asbestos contractors in California",
-   "routes": [
-    "asbestos-contractors:contractors.search",
-    "business-licenses:trade_licenses.search",
-    "industry-directories:directories.find",
-    "industry-directories:listings.search"
-   ],
-   "needs": null,
-   "limits": "Reads live state asbestos contractor registers for California (Cal/OSHA), Washington (L&I), Illinois (IDPH) and Delaware (OMB), with license number, expiration date, city and business phone. Other states (such as Texas, where DSHS requires an interactive portal session) are not read directly yet; check industry-directories for state links.",
-   "match": [
-    "^(?=.*\\b(?:asbestos|lead abatement)\\b)(?=.*\\b(?:licen[cs]\\w+|certified|accredited)\\b)(?=.*\\b(?:contractors?|compan(?:y|ies)|firms?)\\b)"
-   ],
-   "exclude": "\\b(?:notif\\w+|papers?|studies|lawsuits?|rules?)\\b"
-  },
-  {
-   "id": "rental_registrations",
-   "label": "City rental licenses and landlord registrations",
-   "ask": "How many rental licenses does this landlord hold in Philadelphia",
-   "routes": [
-    "rental-managers:managers.properties",
-    "rental-managers:managers.search"
-   ],
-   "needs": null,
-   "limits": "Covers 16 live public registers: HUD multifamily housing nationwide, Philadelphia, Minneapolis, Washington DC, Denver, Bloomington (Indiana), New Orleans short-term rentals, New York City, Seattle, Cleveland, Nashville short-term rentals, Florida vacation rentals and apartments, and affordable housing in Oregon, Los Angeles and Chicago. Other cities (such as Detroit, Baltimore, Boston and Pittsburgh) are not read directly yet.",
-   "match": [
-    "\\brental (?:licen[cs]es?|registrations?|propert\\w+ (?:are )?(?:registered|licen[cs]ed))\\b.*\\b(?:philadelphia|philly|minneapolis|washington dc|new orleans|nola|detroit|baltimore|boston|pittsburgh|columbus|cincinnati|milwaukee|buffalo|rochester)\\b",
-    "\\b(?:registered|licen[cs]ed) rental (?:propert\\w+|homes?|units?|housing|buildings?)\\b.*\\b(?:philadelphia|philly|minneapolis|washington dc|new orleans|nola|detroit|baltimore|boston|pittsburgh|columbus|cincinnati|milwaukee|buffalo|rochester)\\b"
-   ],
-   "exclude": "\\b(?:car|vehicle|equipment|papers?|software)\\b"
+   "exclude": "\\b(?:tax (?:lien )?(?:sales?|deeds?|certificates?|auctions?)|property|connecticut|hartford|stamford|new haven|bridgeport|waterbury|norwalk|danbury|mechanic'?s|papers?|copyrights?|sba|real estate|court|cases?|opinions?)\\b"
   },
   {
    "id": "power_plants",
@@ -2374,6 +2375,53 @@
   }
  ],
  "not_covered": [
+  {
+   "id": "rental_registrations_elsewhere",
+   "label": "Rental registrations in most cities",
+   "source": "City rental registers. Most are not published as a list that Pergamon reads",
+   "ask": "How many rental licenses does this landlord hold in Baltimore",
+   "instead": [
+    "rental-managers:managers.properties"
+   ],
+   "help": "rental-managers covers New York City, Seattle, Cleveland, Minneapolis, Philadelphia, Washington DC, Denver, New Orleans, Nashville, Bloomington and Florida.",
+   "match": [
+    "\\brental (?:licen[cs]es?|registrations?|propert\\w+ (?:are )?(?:registered|licen[cs]ed))\\b.*\\b(?:detroit|baltimore|boston|pittsburgh|columbus|cincinnati|milwaukee|buffalo|rochester)\\b",
+    "\\b(?:registered|licen[cs]ed) rental (?:propert\\w+|homes?|units?|housing|buildings?)\\b.*\\b(?:detroit|baltimore|boston|pittsburgh|columbus|cincinnati|milwaukee|buffalo|rochester)\\b"
+   ],
+   "exclude": "\\b(?:car|vehicle|equipment|papers?|software)\\b"
+  },
+  {
+   "id": "asbestos_licences_elsewhere",
+   "label": "Licensed asbestos contractors in the states without an open list",
+   "source": "Each state licenses these firms. New York shows its list only behind a sign-in. The Texas license search asks for a CAPTCHA. Many other states post a PDF or nothing",
+   "ask": "Licensed asbestos contractors in Texas",
+   "instead": [
+    "industry-directories:directories.find",
+    "industry-directories:listings.search",
+    "asbestos-contractors:contractors.search",
+    "epa-facilities:facilities.search"
+   ],
+   "help": "industry-directories has the lists of some more states, so look for the state there. asbestos-contractors covers California, Delaware, Florida, Illinois, Virginia and Washington.",
+   "match": [
+    "^(?=.*\\b(?:asbestos|lead abatement)\\b)(?=.*\\b(?:licen[cs]\\w+|certified|accredited)\\b)(?=.*\\b(?:contractors?|compan(?:y|ies)|firms?)\\b)(?=.*\\b{state}\\b)"
+   ],
+   "exclude": "\\b(?:notif\\w+|papers?|studies|lawsuits?|rules?|california|delaware|florida|illinois|(?<!west )virginia|washington(?! d\\.?c)|seattle|chicago|los angeles|miami)\\b"
+  },
+  {
+   "id": "liens_elsewhere",
+   "label": "Equipment and business liens in most states",
+   "source": "State UCC filings. Most states sell them or show them one search at a time",
+   "ask": "UCC filings against an Ohio manufacturer",
+   "instead": [
+    "sba-loans:loans.search"
+   ],
+   "help": "SBA loans show the lender, amount and industry of small companies in every state, but no collateral. state-ucc-liens covers Colorado, Oregon, Connecticut and New York City.",
+   "match": [
+    "\\b(?:ucc|liens?|lienholders?|secured part(?:y|ies)|financing statements?)\\b.*\\b{state}\\b",
+    "\\b{state}\\b.*\\b(?:ucc|liens?|lienholders?|secured part(?:y|ies)|financing statements?)\\b"
+   ],
+   "exclude": "\\b(?:tax (?:lien )?(?:sales?|deeds?|certificates?|auctions?)|property|connecticut|colorado|oregon|new york|denver|portland|hartford|stamford|new haven|bridgeport|waterbury|norwalk|danbury|mechanic'?s|papers?|copyrights?|sba|real estate|court|cases?|opinions?)\\b"
+  },
   {
    "id": "imports",
    "label": "Import shipments by company into the US",
@@ -2579,9 +2627,10 @@
    "ask": "What cranes and excavators does this contractor own",
    "instead": [
     "company-site:claims.read",
+    "state-ucc-liens:filings.search",
     "connecticut-registry:liens.search"
    ],
-   "help": "A company may list its machines on its website, which the topic machines or look_for finds. In Connecticut a lien names the lender, such as a crane maker's finance arm.",
+   "help": "A company may list its machines on its website, which the topic machines or look_for finds. A lien names the lender, such as a crane maker's finance arm, and in Colorado it can describe the machines. state-ucc-liens covers Colorado, Oregon, Connecticut and New York City.",
    "match": [
     "\\b(?:which|what) (?:[\\w-]+ ){0,3}(?:cranes|excavators|bulldozers|loaders|forklifts|backhoes|heavy equipment|mri machines|ct scanners|imaging machines|scanners)\\b.*\\b(?:does|do)\\b.*\\b(?:own|have|run|operate|use)\\b"
    ],
@@ -2656,6 +2705,21 @@
     "\\b(?:supermarkets?|grocer\\w*|stores?|warehouses?)\\b.*\\b(?:refrigerat\\w+ (?:systems?|equipment)|refrigerants?|ammonia)\\b"
    ],
    "exclude": "\\b(?:supermarkets?|grocery stores?|repair|contractors?|papers?|studies|price|water|hiring|jobs?|make|does this)\\b"
+  },
+  {
+   "id": "gas_utilities",
+   "label": "Gas utilities by size or territory",
+   "source": "EIA, whose site refuses Pergamon",
+   "ask": "Which gas utility serves this county?",
+   "instead": [
+    "electric-utilities:utilities.search"
+   ],
+   "help": "Pergamon reads electric utilities and electric power plants, not gas utilities.",
+   "match": [
+    "\\b(?:which|what) gas utility (?:serves|covers|supplies)\\b",
+    "\\bgas utilit(?:y|ies)\\b.*\\b(?:size|sizes|biggest|largest|customers|sales|revenues?|service (?:area|territory))\\b|\\b(?:largest|biggest) gas utilit(?:y|ies)\\b"
+   ],
+   "exclude": "\\b(?:country|countries|national|france|uk|world|solar panels?)\\b"
   }
  ]
 }

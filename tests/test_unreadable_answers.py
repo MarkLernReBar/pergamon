@@ -37,7 +37,7 @@ ALLOWED = {
     "job-ad-tools:tools.list": {*REPLIES},
     "company-site:software.signatures": {*REPLIES},
     "industry-directories:directories.find": {*REPLIES},
-    "layoff-notices:states.list": {*REPLIES},
+    "warn-notices:states.list": {*REPLIES},
     # These read files that ship with Pergamon and contact nobody.
     "health-record-systems:groups.search": {*REPLIES},
     "health-record-systems:hospitals.search": {*REPLIES},

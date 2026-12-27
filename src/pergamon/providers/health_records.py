@@ -635,16 +635,23 @@ class HealthRecordsAdapter(SourceAdapter):
         several = len(options.npis) > 1
         together = practice_system(options.npis) if several else None
         earlier = earlier_system(options.npis) if several and together is None else None
+        not_found = [npi for npi in options.npis if npi not in set(found)]
+        note = f"{_NOT_CURRENT} {_MISSING}"
+        if not_found:
+            note += (
+                " For those not found, cms-hospital-affiliations affiliations.search shows the "
+                "hospitals where they work, and hospitals.search the systems of those hospitals."
+            )
         return self._local(
             {
                 "clinicians": rows,
                 "asked": len(options.npis),
                 "found": len(found),
-                "not_found": [npi for npi in options.npis if npi not in set(found)],
+                "not_found": [*not_found],
                 "practice": together.data() if together else None,
                 "practice_the_year_before": earlier.data() if earlier else None,
                 "practice_note": _practice_note(options.npis, together, earlier),
-                "note": f"{_NOT_CURRENT} {_MISSING}",
+                "note": note,
                 "files_read": kept.read,
             },
             [f"{_ONC_FILES}/{year.year}" for year in kept.years],

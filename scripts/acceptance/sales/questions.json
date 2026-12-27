@@ -763,7 +763,7 @@
   "routes": [],
   "call": null,
   "expect": [],
-  "note": "Equipment liens are in state UCC filings. Only Connecticut is connected, and it names the lender, not the machine."
+  "note": "Liens show some financed machines. state-ucc-liens covers four places, and only Colorado describes the machine."
  },
  {
   "id": "s031",
@@ -2432,22 +2432,24 @@
   "kind": "lookup",
   "question": "How large is this investment adviser?",
   "fact": "assets managed",
-  "answer": "partial",
+  "answer": "full",
   "routes": [
-   "iapd:firms.search"
+   "sec-form-adv:advisers.search",
+   "sec-form-adv:advisers.funds"
   ],
   "call": {
-   "provider": "iapd",
-   "capability": "firms.search",
+   "provider": "sec-form-adv",
+   "capability": "advisers.search",
    "options": {
-    "query": "Edelman",
+    "company_name": "Edelman",
     "limit": 3
    }
   },
   "expect": [
-   "count"
+   "total_matches",
+   "advisers.0.aum"
   ],
-  "note": "Finds the firm. Assets are in its Form ADV."
+  "note": "Assets, employees and clients from Form ADV. Exempt advisers file no total."
  },
  {
   "id": "s102",
@@ -4309,11 +4311,25 @@
   "kind": "lookup",
   "question": "How many vessels does this operator run?",
   "fact": "vessels",
-  "answer": "gap",
-  "routes": [],
-  "call": null,
-  "expect": [],
-  "note": "Coast Guard vessel records are not connected yet."
+  "answer": "partial",
+  "routes": [
+   "uscg-vessels:vessels.search"
+  ],
+  "call": {
+   "provider": "uscg-vessels",
+   "capability": "vessels.search",
+   "options": {
+    "vessel_name": "Moran",
+    "service": "Towing Vessel",
+    "active_only": true,
+    "limit": 5
+   }
+  },
+  "expect": [
+   "total",
+   "vessels.0.official_number"
+  ],
+  "note": "Finds vessels that carry the company's name. The register names no owner, so this is no fleet size."
  },
  {
   "id": "s184",

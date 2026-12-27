@@ -1,267 +1,171 @@
-"""Screen US public companies by annual revenue using SEC EDGAR XBRL Frames.
+"""Public companies by annual revenue, from the SEC's frames files.
 
-Reads the official U.S. Securities and Exchange Commission (SEC) XBRL Frames API on
-``data.sec.gov`` with zero API keys:
-
-- ``/api/xbrl/frames/us-gaap/RevenueFromContractWithCustomerExcludingAssessedTax/USD/CY{year}.json``
-- ``/api/xbrl/frames/us-gaap/Revenues/USD/CY{year}.json``
-- ``/api/xbrl/frames/us-gaap/SalesRevenueNet/USD/CY{year}.json`` (optional historical tag)
-- ``https://www.sec.gov/files/company_tickers.json`` (CIK to ticker lookup)
-
-Each frame is ~350–500 KB of JSON covering thousands of public filers for a single calendar
-year. Frames are parsed in a worker thread into compact frozen tuples and cached for 24 hours
-so screening queries stay fast and use minimal memory.
+One question needs four files of about 500 KB and the SEC's list of tickers. ``sec_frames`` joins
+them to one row per company, which stays in memory for a day.
 """
 
 from __future__ import annotations
 
 import asyncio
 import re
-from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Literal, cast
 
 from pydantic import BaseModel, Field, JsonValue, field_validator, model_validator
 
 from pergamon.banks import STATE_CODES, US_STATES
+from pergamon.company_names import MATCHES, fitting
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
-from pergamon.errors import UpstreamError
+from pergamon.errors import ResourceNotFound, UpstreamError
 from pergamon.http import HttpGateway, ensure_success
 from pergamon.primitives import Organization, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.bulk_files import Memory
-from pergamon.providers.utils import as_list, as_object
-
-SEC_DATA_HOST = "data.sec.gov"
-SEC_WWW_HOST = "www.sec.gov"
-_ALLOWED_HOSTS = (SEC_DATA_HOST, SEC_WWW_HOST)
-_FRAMES_BASE = f"https://{SEC_DATA_HOST}/api/xbrl/frames/us-gaap"
-_TICKERS_URL = f"https://{SEC_WWW_HOST}/files/company_tickers.json"
-_HOMEPAGE = "https://xbrl.sec.gov/"
-
-_PRIMARY_TAGS: tuple[str, ...] = (
-    "RevenueFromContractWithCustomerExcludingAssessedTax",
-    "Revenues",
+from pergamon.providers.utils import as_object
+from pergamon.sec_access import require_contact
+from pergamon.sec_financials import SEC_TICKERS_URL, company_list
+from pergamon.sec_frames import (
+    FRAMES_ROOT,
+    REVENUE_LABELS,
+    Frame,
+    RevenueRow,
+    RevenueYear,
+    join_frames,
+    parse_frame,
 )
-_FALLBACK_TAGS: tuple[str, ...] = ("SalesRevenueNet",)
-_CACHE_TTL_SECONDS = 86_400.0
-_TIMEOUT_SECONDS = 30.0
-_DEFAULT_YEAR = 2024
-_MIN_YEAR = 2018
-_MAX_YEAR = 2026
 
-SortOrder = Literal["revenue_desc", "revenue_asc", "name"]
-
-
-def _normalize_state(value: str) -> str | None:
-    cleaned = " ".join(re.findall(r"[a-z]+", value.casefold()))
-    code = US_STATES.get(cleaned) or cleaned.replace(" ", "").upper()
-    return code if code in STATE_CODES else None
+_HOSTS = ("data.sec.gov", "www.sec.gov")
+_FRAME_BYTES = 30_000_000
+_NOTE = (
+    "Revenue as last filed for the fiscal year that falls mostly in this calendar year, so check "
+    "period_end. It is the largest figure under the usual accounting labels, and other_figures "
+    "holds what the company reported under the others. A company that files late, reports in "
+    "another currency or under international rules, or uses a label of its own, as many banks and "
+    "insurers do, is missing. That does not mean it has no revenue."
+)
 
 
-def _clean(value: object) -> str | None:
-    text = " ".join(str(value or "").split())
-    return text or None
-
-
-@dataclass(frozen=True, slots=True)
-class _RevenueRow:
-    cik: str
-    entity_name: str
-    search_blob: str
-    ticker: str | None
-    revenue_usd: int
-    period_start: str | None
-    period_end: str | None
-    location: str | None
-    state: str | None
-    accession: str | None
-    xbrl_tag: str
-
-
-@dataclass(frozen=True, slots=True)
-class _YearSnapshot:
-    year: int
-    rows: tuple[_RevenueRow, ...]
-    source_urls: tuple[str, ...]
-    tags_loaded: tuple[str, ...]
+def latest_full_year() -> int:
+    """Last year, or the year before it until July, when most annual reports are in."""
+    today = datetime.now(UTC).date()
+    return today.year - (1 if today.month >= 7 else 2)
 
 
 class RevenueScreenInput(BaseModel, extra="forbid", str_strip_whitespace=True):
     min_revenue: int | None = Field(
         default=None,
         ge=0,
-        le=10_000_000_000_000,
-        description="Minimum annual revenue in US dollars (for example, 2000000000 for $2B).",
+        le=10**13,
+        description="Lowest annual revenue in US dollars, such as 2000000000 for $2 billion.",
     )
     max_revenue: int | None = Field(
-        default=None,
-        ge=0,
-        le=10_000_000_000_000,
-        description="Maximum annual revenue in US dollars.",
+        default=None, ge=0, le=10**13, description="Highest annual revenue in US dollars."
     )
-    year: int = Field(
-        default=_DEFAULT_YEAR,
-        ge=_MIN_YEAR,
-        le=_MAX_YEAR,
-        description="Calendar year frame to screen (default 2024; 2018 to 2026).",
+    year: int | None = Field(
+        default=None,
+        ge=2009,
+        le=2100,
+        description=(
+            "Calendar year that holds most of the fiscal year. Default is last year, or the year "
+            "before it until July, when most annual reports are in."
+        ),
     )
     company_name: str | None = Field(
         default=None,
         min_length=1,
         max_length=120,
-        description="Optional company name or stock ticker substring filter.",
+        description="Words of the company's name, its ticker or its CIK.",
     )
     state: str | None = Field(
         default=None,
         min_length=2,
         max_length=40,
-        description="Optional US state code or full name matching the filer's SEC location.",
+        description="US state in the company's SEC record, as a code or name, such as OH.",
     )
-    sort: SortOrder = Field(
-        default="revenue_desc",
-        description="Order results by revenue_desc (default), revenue_asc, or name.",
+    listed_only: bool | None = Field(
+        default=None,
+        description=(
+            "true keeps companies with a ticker today. false adds subsidiaries and other firms "
+            "that report to the SEC without listed shares, and companies that were bought or "
+            "delisted since. Default is true for a list and false with company_name."
+        ),
     )
-    limit: int = Field(
-        default=20,
-        ge=1,
-        le=100,
-        description="Maximum companies to return.",
-    )
-    offset: int = Field(
-        default=0,
-        ge=0,
-        le=10_000,
-        description="Companies to skip for paging.",
-    )
+    sort: Literal["revenue_desc", "revenue_asc", "name"] = "revenue_desc"
+    limit: int = Field(default=20, ge=1, le=200)
+    offset: int = Field(default=0, ge=0, le=20_000)
 
     @field_validator("state")
     @classmethod
-    def _validate_state(cls, value: str | None) -> str | None:
+    def _state(cls, value: str | None) -> str | None:
         if value is None:
             return None
-        code = _normalize_state(value)
-        if not code:
-            raise ValueError(f"Unknown US state: {value!r}")
+        words = " ".join(re.findall(r"[a-z]+", value.casefold()))
+        code = US_STATES.get(words) or words.replace(" ", "").upper()
+        if code not in STATE_CODES:
+            raise ValueError("Use a US state, such as OH or Ohio")
         return code
 
     @model_validator(mode="after")
-    def _check_bounds(self) -> RevenueScreenInput:
-        if (
-            self.min_revenue is not None
-            and self.max_revenue is not None
-            and self.min_revenue > self.max_revenue
-        ):
-            raise ValueError("min_revenue cannot exceed max_revenue")
+    def _range(self) -> RevenueScreenInput:
+        low, high = self.min_revenue, self.max_revenue
+        if low is not None and high is not None and low > high:
+            raise ValueError("min_revenue is above max_revenue")
         return self
 
 
-def _parse_tickers(raw: JsonValue) -> dict[str, str]:
-    mapping = as_object(raw, context="SEC company tickers")
-    tickers: dict[str, str] = {}
-    for entry in mapping.values():
-        if not isinstance(entry, dict):
-            continue
-        cik_raw = entry.get("cik_str")
-        ticker = _clean(entry.get("ticker"))
-        if cik_raw is not None and ticker:
-            try:
-                cik = str(int(str(cik_raw))).zfill(10)
-            except ValueError:
-                continue
-            tickers.setdefault(cik, ticker.upper())
-    return tickers
-
-
-def _parse_frame(raw: JsonValue, *, tag: str) -> list[dict[str, JsonValue]]:
-    payload = as_object(raw, context=f"SEC XBRL frame {tag}")
-    if "taxonomy" not in payload or "data" not in payload:
-        raise UpstreamError(f"SEC XBRL frame {tag} did not return expected XBRL structure")
-    items = as_list(payload.get("data"), context=f"SEC XBRL frame {tag} data")
-    return [as_object(item, context=f"SEC XBRL frame {tag} row") for item in items]
-
-
-def _merge_frames(
-    year: int,
-    frames: list[tuple[str, list[dict[str, JsonValue]]]],
-    tickers: dict[str, str],
-    source_urls: list[str],
-) -> _YearSnapshot:
-    by_cik: dict[str, _RevenueRow] = {}
-    # Order matters: primary ASC 606 tag first, then general Revenues, then legacy SalesRevenueNet.
-    priority = {
-        "RevenueFromContractWithCustomerExcludingAssessedTax": 0,
-        "Revenues": 1,
-        "SalesRevenueNet": 2,
+def _public(row: RevenueRow, rank: int, year: int) -> dict[str, JsonValue]:
+    found: dict[str, JsonValue] = {
+        "rank": rank,
+        "cik": row.cik,
+        "ticker": row.tickers[0] if row.tickers else None,
+        "tickers": list(row.tickers),
+        "company_name": row.name,
+        "revenue_usd": row.revenue,
+        "year": year,
+        "period_start": row.period_start,
+        "period_end": row.period_end,
+        "state": row.state,
+        "location": row.place,
+        "xbrl_tag": row.label,
+        "other_figures": [
+            {"xbrl_tag": label, "revenue_usd": value} for label, value in row.other_figures
+        ],
+        "same_figure_reported_by": list(row.same_figure),
+        "accession_number": row.accession,
+        "filing_url": row.filing_url,
     }
-    chosen_priority: dict[str, int] = {}
+    return {key: value for key, value in found.items() if value not in (None, [])}
 
-    for tag, items in frames:
-        tag_rank = priority.get(tag, 9)
-        for item in items:
-            cik_val = item.get("cik")
-            val_raw = item.get("val")
-            name = _clean(item.get("entityName"))
-            if cik_val is None or val_raw is None or not name:
-                continue
-            try:
-                cik = str(int(str(cik_val))).zfill(10)
-                revenue = int(round(float(str(val_raw))))
-            except (TypeError, ValueError):
-                continue
-            loc = _clean(item.get("loc"))
-            state = loc[3:5].upper() if loc and loc.startswith("US-") and len(loc) >= 5 else None
-            start = _clean(item.get("start"))
-            end = _clean(item.get("end"))
-            accn = _clean(item.get("accn"))
-            ticker = tickers.get(cik)
-            search_blob = f"{name} {ticker or ''} {cik}".casefold()
 
-            row = _RevenueRow(
-                cik=cik,
-                entity_name=name,
-                search_blob=search_blob,
-                ticker=ticker,
-                revenue_usd=revenue,
-                period_start=start,
-                period_end=end,
-                location=loc,
-                state=state,
-                accession=accn,
-                xbrl_tag=tag,
-            )
-            existing = by_cik.get(cik)
-            if existing is None:
-                by_cik[cik] = row
-                chosen_priority[cik] = tag_rank
-                continue
-            prev_rank = chosen_priority[cik]
-            # Prefer a later period end, then higher-priority tag, then higher reported figure.
-            if (end or "") > (existing.period_end or "") or (
-                (end or "") == (existing.period_end or "")
-                and (
-                    tag_rank < prev_rank
-                    or (tag_rank == prev_rank and revenue > existing.revenue_usd)
-                )
-            ):
-                by_cik[cik] = row
-                chosen_priority[cik] = tag_rank
-
-    rows = tuple(sorted(by_cik.values(), key=lambda r: (-r.revenue_usd, r.entity_name)))
-    return _YearSnapshot(
-        year=year,
-        rows=rows,
-        source_urls=tuple(source_urls),
-        tags_loaded=tuple(tag for tag, _ in frames),
+def _organization(row: RevenueRow, facts: dict[str, JsonValue]) -> Primitive:
+    ticker = {"ticker": row.tickers[0]} if row.tickers else {}
+    return Organization(
+        id=f"{SecRevenueScreensAdapter.provider_id}:{facts['year']}:{row.cik}",
+        provider=SecRevenueScreensAdapter.provider_id,
+        title=row.name,
+        name=row.name,
+        location=row.place,
+        url=row.filing_url,
+        summary=(
+            f"{row.name} reported ${row.revenue:,} in annual revenue for the year that ended on "
+            f"{row.period_end}."
+        ),
+        identifiers={"cik": row.cik} | ticker,
+        attributes=facts,
     )
 
 
-def _filing_url(cik: str, accession: str | None) -> str:
-    cik_num = str(int(cik))
-    if accession:
-        compact = accession.replace("-", "")
-        return f"https://www.sec.gov/Archives/edgar/data/{cik_num}/{compact}/{accession}-index.htm"
-    return f"https://www.sec.gov/edgar/browse/?CIK={cik}"
+def _named(options: RevenueScreenInput, held: RevenueYear) -> tuple[set[str], list[str], bool]:
+    """Companies that fit the name, those with a part of a year only, and whether words fit."""
+    text = options.company_name or ""
+    if text.isdecimal():
+        cik = text.zfill(10)
+        return {cik}, [held.part_year[cik]] if cik in held.part_year else [], True
+    found = fitting(text, held.rows, lambda row: (row.name, *row.listed_as, *row.tickers))
+    parts = fitting(text, held.part_year.values(), lambda name: (name,))
+    near = [name for rank, name in parts if rank < len(MATCHES)]
+    return {row.cik for _, row in found}, near, all(rank < len(MATCHES) for rank, _ in found)
 
 
 class SecRevenueScreensAdapter(SourceAdapter):
@@ -270,26 +174,29 @@ class SecRevenueScreensAdapter(SourceAdapter):
     def __init__(self, settings: Settings, http: HttpGateway) -> None:
         self._settings = settings
         self._http = http
-        self._memory = Memory(ttl_seconds=_CACHE_TTL_SECONDS)
+        self._memory = Memory()
         super().__init__()
+
+    def check_configuration(self) -> None:
+        require_contact(self._settings, "SEC EDGAR")
 
     def describe(self) -> ProviderDescriptor:
         return ProviderDescriptor(
             id=self.provider_id,
             name="SEC Public Company Revenue Screens",
             description=(
-                "Screen and rank US public companies by annual revenue in USD across thousands of "
-                "SEC filers for a given calendar year using official SEC EDGAR XBRL Frames."
+                "Public companies listed by annual revenue in US dollars, from what "
+                "thousands of companies filed with the SEC for one year (XBRL frames)."
             ),
-            homepage=_HOMEPAGE,
+            homepage="https://xbrl.sec.gov/",
             license="U.S. Government public records; SEC fair-access terms apply",
             attribution="U.S. Securities and Exchange Commission (SEC EDGAR)",
             capabilities=(
                 CapabilityDescriptor(
                     id="companies.search",
                     summary=(
-                        "List and rank US public companies by annual revenue (min_revenue, "
-                        "max_revenue, year, state, or company_name) from SEC XBRL Frames."
+                        "List public companies by annual revenue, such as those with sales over "
+                        "$2 billion in a state, with the fiscal period and filing of each."
                     ),
                     input_model=RevenueScreenInput,
                 ),
@@ -299,178 +206,130 @@ class SecRevenueScreensAdapter(SourceAdapter):
     def primitive_capabilities(self) -> set[str]:
         return {"companies.search"}
 
-    def _sec_headers(self) -> dict[str, str]:
-        contact = self._settings.contact_email or "public-research@pergamon.local"
-        return {"User-Agent": f"{self._settings.user_agent_header} ({contact})"}
-
     async def execute(
         self, capability_id: str, options: BaseModel, *, request_id: str
     ) -> AdapterResult:
-        if capability_id == "companies.search" and isinstance(options, RevenueScreenInput):
-            return await self._search(options)
-        raise UpstreamError(f"Unsupported capability: {capability_id}")
-
-    async def _load_tickers(self) -> dict[str, str]:
-        async def build() -> dict[str, str]:
-            result = await self._http.get(
-                _TICKERS_URL,
-                allowed_hosts=_ALLOWED_HOSTS,
-                headers=self._sec_headers(),
-                timeout_seconds=_TIMEOUT_SECONDS,
-            )
-            if result.status_code != 200:
-                return {}
-            try:
-                raw = result.json()
-            except UpstreamError:
-                return {}
-            if not isinstance(raw, dict):
-                return {}
-            return await asyncio.to_thread(_parse_tickers, raw)
-
-        return await asyncio.shield(self._memory.remember("tickers", build))
-
-    async def _load_year(self, year: int) -> _YearSnapshot:
-        async def build() -> _YearSnapshot:
-            tags = [*_PRIMARY_TAGS, *_FALLBACK_TAGS]
-            urls = [f"{_FRAMES_BASE}/{tag}/USD/CY{year}.json" for tag in tags]
-            responses = await asyncio.gather(
-                *(
-                    self._http.get(
-                        url,
-                        allowed_hosts=_ALLOWED_HOSTS,
-                        headers=self._sec_headers(),
-                        timeout_seconds=_TIMEOUT_SECONDS,
-                    )
-                    for url in urls
-                )
-            )
-            frames: list[tuple[str, list[dict[str, JsonValue]]]] = []
-            source_urls: list[str] = []
-            last_error: UpstreamError | None = None
-
-            for tag, response in zip(tags, responses, strict=True):
-                if response.status_code == 404 and tag in _FALLBACK_TAGS:
-                    continue
-                if response.status_code == 404 and frames:
-                    continue
-                try:
-                    ensure_success(response, provider=self.provider_id)
-                    parsed = await asyncio.to_thread(_parse_frame, response.json(), tag=tag)
-                except UpstreamError as exc:
-                    last_error = exc
-                    if tag in _FALLBACK_TAGS and frames:
-                        continue
-                    if tag in _PRIMARY_TAGS:
-                        raise
-                    continue
-                frames.append((tag, parsed))
-                source_urls.append(response.url)
-
-            if not frames:
-                raise last_error or UpstreamError(
-                    f"SEC EDGAR XBRL Frames returned no revenue data for CY{year}"
-                )
-            tickers = await self._load_tickers()
-            if tickers:
-                source_urls.append(_TICKERS_URL)
-            return await asyncio.to_thread(_merge_frames, year, frames, tickers, source_urls)
-
-        return await asyncio.shield(self._memory.remember(f"cy:{year}", build))
-
-    async def _search(self, options: RevenueScreenInput) -> AdapterResult:
-        snapshot = await self._load_year(options.year)
-        query_words = (
-            [word for word in re.findall(r"[a-z0-9]+", options.company_name.casefold()) if word]
-            if options.company_name
-            else []
+        if capability_id != "companies.search" or not isinstance(options, RevenueScreenInput):
+            raise UpstreamError(f"Unsupported capability: {capability_id}")
+        self.check_configuration()
+        year = options.year or latest_full_year()
+        held = await asyncio.shield(
+            self._memory.remember(f"year {year}", lambda: self._read_year(year))
         )
+        return await asyncio.to_thread(self._answer, options, year, held)
 
-        def filter_rows() -> list[_RevenueRow]:
-            matched: list[_RevenueRow] = []
-            for row in snapshot.rows:
-                if options.min_revenue is not None and row.revenue_usd < options.min_revenue:
-                    continue
-                if options.max_revenue is not None and row.revenue_usd > options.max_revenue:
-                    continue
-                if options.state is not None and row.state != options.state:
-                    continue
-                if query_words and not all(word in row.search_blob for word in query_words):
-                    continue
-                matched.append(row)
-            if options.sort == "revenue_asc":
-                matched.sort(key=lambda r: (r.revenue_usd, r.entity_name))
-            elif options.sort == "name":
-                matched.sort(key=lambda r: (r.entity_name.casefold(), -r.revenue_usd))
-            return matched
+    # -------------------------------------------------------------- reading
 
-        matched = await asyncio.to_thread(filter_rows)
-        total = len(matched)
-        window = matched[options.offset : options.offset + options.limit]
+    async def _read_frame(self, label: str, year: int) -> Frame | None:
+        result = await self._http.get(
+            _frame_url(label, year), allowed_hosts=_HOSTS, max_bytes=_FRAME_BYTES
+        )
+        if result.status_code == 404:
+            return None  # An old label has no file for a new year.
+        ensure_success(result, provider=self.provider_id)
+        return await asyncio.to_thread(lambda: parse_frame(result.json(), label=label, year=year))
+
+    async def _read_tickers(self) -> dict[str, list[tuple[str, str]]]:
+        result = await self._http.get(SEC_TICKERS_URL, allowed_hosts=_HOSTS)
+        ensure_success(result, provider=self.provider_id)
+        listed: dict[str, list[tuple[str, str]]] = {}
+        for cik, title, ticker in company_list(as_object(result.json(), context="SEC ticker map"))[
+            0
+        ]:
+            listed.setdefault(cik, []).append((title, ticker))
+        return listed
+
+    async def _read_year(self, year: int) -> RevenueYear:
+        # The first file goes alone, so a refusal stops the others.
+        first, *labels = REVENUE_LABELS
+        found = [await self._read_frame(first, year)]
+        found += await asyncio.gather(*(self._read_frame(label, year) for label in labels))
+        frames = [frame for frame in found if frame]
+        if not frames:
+            raise ResourceNotFound(f"The SEC has no revenue file for {year} yet")
+        listed = await self._memory.remember("tickers", self._read_tickers)
+        return await asyncio.to_thread(join_frames, frames, listed)
+
+    # -------------------------------------------------------------- the answer
+
+    def _answer(self, options: RevenueScreenInput, year: int, held: RevenueYear) -> AdapterResult:
+        named, parts, by_words = _named(options, held) if options.company_name else (None, [], True)
+        low, high = options.min_revenue, options.max_revenue
+        fits = [
+            row
+            for row in held.rows
+            if (low is None or row.revenue >= low)
+            and (high is None or row.revenue <= high)
+            and (options.state is None or row.state == options.state)
+            and (named is None or row.cik in named)
+        ]
+        listed_only = options.listed_only
+        if listed_only is None:
+            listed_only = named is None
+        one_each: dict[tuple[object, ...], RevenueRow] = {}
+        for row in fits:
+            if row.tickers or not listed_only:
+                one_each.setdefault(row.business, row)
+        unlisted = sum(row.business not in one_each for row in fits)
+        found = [*one_each.values()]
+        if options.sort == "revenue_asc":
+            found.sort(key=lambda row: (row.revenue, row.cik))
+        elif options.sort == "name":
+            found.sort(key=lambda row: (row.name.casefold(), row.cik))
+        window = found[options.offset : options.offset + options.limit]
         end = options.offset + len(window)
-
-        companies: list[dict[str, JsonValue]] = []
-        primitives: list[Primitive] = []
-        for rank, row in enumerate(window, options.offset + 1):
-            filing_link = _filing_url(row.cik, row.accession)
-            record: dict[str, JsonValue] = {
-                "rank": rank,
-                "cik": row.cik,
-                "ticker": row.ticker,
-                "company_name": row.entity_name,
-                "revenue_usd": row.revenue_usd,
-                "year": snapshot.year,
-                "period_start": row.period_start,
-                "period_end": row.period_end,
-                "state": row.state,
-                "location": row.location,
-                "xbrl_tag": row.xbrl_tag,
-                "accession_number": row.accession,
-                "filing_url": filing_link,
-            }
-            cleaned: dict[str, JsonValue] = {k: v for k, v in record.items() if v is not None}
-            companies.append(cleaned)
-            identifiers = {"cik": row.cik}
-            if row.ticker:
-                identifiers["ticker"] = row.ticker
-            primitives.append(
-                Organization(
-                    id=f"{self.provider_id}:{snapshot.year}:{row.cik}",
-                    provider=self.provider_id,
-                    title=row.entity_name,
-                    name=row.entity_name,
-                    url=filing_link,
-                    summary=(
-                        f"{row.entity_name} ({row.ticker or f'CIK {row.cik}'}) reported "
-                        f"${row.revenue_usd:,} in annual revenue for CY{snapshot.year}."
-                    ),
-                    identifiers=identifiers,
-                    attributes=cleaned,
-                )
+        shown = [
+            _public(row, rank=rank, year=year)
+            for rank, row in enumerate(window, options.offset + 1)
+        ]
+        notes = [_NOTE]
+        if any(row.same_figure for row in window):
+            notes.append(
+                "Companies that report the same figure for the same period, such as a parent and "
+                "its subsidiary, stand in one row."
             )
-
+        if unlisted:
+            notes.append(
+                f"{unlisted} more fit but have no ticker today. They are subsidiaries, firms "
+                "without listed shares and companies that were bought or delisted since. Set "
+                "listed_only to false to add them."
+            )
+        if parts:
+            notes.append(
+                f"Only a part of a year is on file for {'; '.join(parts[:5])}, so no annual "
+                "revenue is shown for it."
+            )
+        if found and not by_words:
+            notes.append(
+                "None of these companies has the words in its name. They only hold the letters."
+            )
+        if year > latest_full_year():
+            notes.append(f"Many annual reports for {year} are not filed yet.")
+        if held.unread:
+            notes.append(f"{held.unread} rows could not be read and were left out.")
         return AdapterResult(
             data={
-                "year": snapshot.year,
-                "tags_combined": list(snapshot.tags_loaded),
-                "companies": cast(JsonValue, companies),
-                "count": len(companies),
-                "total": total,
-                "total_filers_in_frame": len(snapshot.rows),
-                "note": (
-                    "Combines SEC XBRL annual USD frames for "
-                    "RevenueFromContractWithCustomerExcludingAssessedTax and Revenues. "
-                    "Banks, insurers, or foreign issuers reporting solely under alternative "
-                    "top-line tags (such as InterestAndDividendIncomeOperating or IFRS) may "
-                    "be absent from these GAAP revenue frames."
-                ),
+                "year": year,
+                "currency": "USD",
+                "tags_combined": list(held.labels),
+                "companies": cast(JsonValue, shown),
+                "count": len(shown),
+                "total": len(found),
+                "left_out_without_ticker": unlisted,
+                "total_filers_in_frame": len(held.rows),
+                "companies_with_part_of_a_year": len(held.part_year),
+                "note": " ".join(notes),
             },
-            source_urls=list(snapshot.source_urls),
-            page=Page(next_cursor=str(end) if end < total else None, total=total),
-            primitives=primitives,
-            license="U.S. Government public records; SEC fair-access terms apply",
-            attribution="U.S. Securities and Exchange Commission (SEC EDGAR)",
+            source_urls=[*(_frame_url(label, year) for label in held.labels), SEC_TICKERS_URL],
+            page=Page(next_cursor=str(end) if end < len(found) else None, total=len(found)),
+            primitives=[
+                _organization(row, facts) for row, facts in zip(window, shown, strict=True)
+            ],
         )
+
+
+def _frame_url(label: str, year: int) -> str:
+    return f"{FRAMES_ROOT}/{label}/USD/CY{year}.json"
 
 
 def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]:

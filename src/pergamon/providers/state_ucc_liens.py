@@ -1,171 +1,280 @@
-"""Multi-state Uniform Commercial Code (UCC) lien filings from official open-data Socrata APIs.
+"""UCC liens on companies in Colorado, Oregon, Connecticut and New York City, from open tables.
 
-Queries live, zero-key official state and municipal UCC filing portals:
+Each register publishes its filings in another way.
 
-- **Colorado** (`data.colorado.gov`, Secretary of State): joins UCC Debtors (`8upq-58vz`),
-  Secured Parties (`ap62-sav4`), Filing Information (`wffy-3uut`), and Collateral (`4am6-w6u4`)
-  on `fileid`.
-- **Oregon** (`data.oregon.gov`, Secretary of State): reads recent UCC Filings (`snfi-f79b`,
-  both debtors and secured parties) and the active UCC Secured Parties list (`2kf7-i54h`).
-- **Connecticut** (`data.ct.gov`, Secretary of State): reads UCC Lien Filings (`xfev-8smz`).
-- **New York City** (`data.cityofnewyork.us`, Dept. of Finance ACRIS): joins Personal Property
-  Parties (`nbbg-wtuz`) with Personal Property Master (`sv7x-dduq`) on `document_id`.
+- Colorado keeps filings, debtors, secured parties and collateral in four tables that share
+  ``fileid``. Every later filing has its own ``fileid`` and names the first one in
+  ``masterdocumentid``.
+- Oregon lists the secured party of every current lien, and all parties for last month only.
+- Connecticut has one table. The reader of ``connecticut-registry`` reads it here too.
+- New York City keeps filings, parties and references between filings in three ACRIS tables.
 
-All filtering runs server-side via SoQL `$where` queries. Personal email fields are never
-requested or returned.
+The portals join no tables, so this reader finds the filings of a name first and then reads the
+rest of each lien by its number.
 """
 
 from __future__ import annotations
 
 import asyncio
 import re
-from collections import defaultdict
-from datetime import date
-from typing import Literal, cast
+from collections.abc import Callable, Coroutine, Iterable, Mapping, Sequence
+from dataclasses import dataclass, field
+from datetime import UTC, date, datetime
+from typing import Any, Literal, cast
 
-from pydantic import BaseModel, Field, JsonValue, field_validator, model_validator
+from pydantic import BaseModel, Field, JsonValue, ValidationError, field_validator, model_validator
 
+from pergamon.company_names import ENDINGS, MATCHES, SAME_WORD, NameMatch, WantedName, name_words
+from pergamon.company_names import sql_text as _quote
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
-from pergamon.errors import UpstreamError
-from pergamon.http import HttpGateway, ensure_success
-from pergamon.primitives import Filing, Primitive
+from pergamon.errors import InvalidOptions, PergamonError, UpstreamError
+from pergamon.http import HttpGateway
+from pergamon.primitives import Filing
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.utils import as_list, as_object
+from pergamon.providers.connecticut_registry import LIENS as _CT_LIENS
+from pergamon.providers.connecticut_registry import (
+    ConnecticutRegistryAdapter,
+    LienSearch,
+    lien_facts,
+    read_portal,
+)
+from pergamon.providers.utils import as_list, as_object, optional_object
 
-CO_HOST = "data.colorado.gov"
-OR_HOST = "data.oregon.gov"
-CT_HOST = "data.ct.gov"
-NY_HOST = "data.cityofnewyork.us"
-_ALLOWED_HOSTS = (CO_HOST, OR_HOST, CT_HOST, NY_HOST)
-
+_HOSTS = {
+    "CO": "data.colorado.gov",
+    "OR": "data.oregon.gov",
+    "CT": "data.ct.gov",
+    "NY": "data.cityofnewyork.us",
+}
+_OFFICES = {
+    "CO": "Colorado Secretary of State",
+    "OR": "Oregon Secretary of State",
+    "CT": "Connecticut Secretary of the State",
+    "NY": "New York City Department of Finance, ACRIS",
+}
 _CO_FILINGS = "wffy-3uut"
 _CO_DEBTORS = "8upq-58vz"
 _CO_SECURED = "ap62-sav4"
 _CO_COLLATERAL = "4am6-w6u4"
 _OR_FILINGS = "snfi-f79b"
 _OR_SECURED = "2kf7-i54h"
-_CT_LIENS = "xfev-8smz"
-_NY_MASTER = "sv7x-dduq"
+_NY_FILINGS = "sv7x-dduq"
 _NY_PARTIES = "nbbg-wtuz"
+_NY_REFERENCES = "6y3e-jcrc"
 
-_TIMEOUT_SECONDS = 30.0
-_HOMEPAGE = "https://data.colorado.gov/d/wffy-3uut"
+# A portal answers at most this many rows, and this many numbers fit in one address.
+_MAX_ROWS = 50_000
+_NUMBERS_AT_ONCE = 400
+# A big lender has tens of thousands of filings. The newest of them are read in full.
+_POOL = 800
+_MAX_MERGED = 200
+_MAX_COLLATERAL = 600
+_CACHE_SECONDS = 21_600
+
+# ACRIS codes of filings, from the city's table of document codes. The first ones start a lien.
+_NY_FIRST = {
+    "INIT": "UCC financing statement",
+    "INIC": "UCC financing statement on a co-op",
+    "UCC1": "UCC financing statement",
+    "FL": "Federal tax lien",
+    "FTL": "Other federal lien",
+    "NTXL": "Estate tax lien",
+}
+_NY_LATER = {
+    "AMFL": "Amendment of a federal lien",
+    "AMND": "UCC amendment",
+    "ASGN": "UCC assignment",
+    "ASUM": "UCC assumption",
+    "BRUP": "UCC bankruptcy notice",
+    "CNFL": "Continuation of a federal lien",
+    "CONT": "UCC continuation",
+    "CORP": "UCC correction statement",
+    "DPFTL": "Discharge of property from a federal lien",
+    "NAFTL": "Certificate that a federal lien does not attach",
+    "PRCFL": "Partial revocation of a federal lien release",
+    "PRFL": "Partial release of a federal lien",
+    "PSGN": "UCC partial assignment",
+    "PWFL": "Partial withdrawal of a federal lien",
+    "RCRFL": "Revocation of a federal lien release",
+    "RFL": "Release of a federal lien",
+    "RFTL": "Release of a federal lien",
+    "RLSE": "UCC release or amendment",
+    "SUBO": "UCC subordination",
+    "TERM": "UCC termination",
+    "UCC ADEN": "UCC addendum for a co-op",
+    "UCC3": "Later UCC filing",
+    "WFL": "Withdrawal of a federal lien",
+}
+_NY_ENDINGS = {"TERM": "termination", "RFL": "release", "RFTL": "release", "WFL": "withdrawal"}
+_NY_COLLATERAL = {
+    "A": "Co-op with addendum",
+    "C": "Co-op",
+    "D": "Property of a transmitting utility",
+    "F": "Fixtures",
+    "M": "Manufactured home",
+    "O": "Other",
+    "P": "Public finance",
+    "R": "Crops, minerals or timber",
+}
+_NY_CITY = frozenset(("NY", "NYC", "NEW YORK", "NEW YORK CITY", "MANHATTAN"))
 
 UccState = Literal["CO", "OR", "CT", "NY"]
 _STATE_ALIASES: dict[str, UccState] = {
-    "CO": "CO",
     "COLORADO": "CO",
-    "OR": "OR",
     "OREGON": "OR",
-    "CT": "CT",
     "CONNECTICUT": "CT",
-    "NY": "NY",
     "NYC": "NY",
     "NEW YORK": "NY",
     "NEW YORK CITY": "NY",
 }
 _ALL_STATES: tuple[UccState, ...] = ("CO", "OR", "CT", "NY")
 
+# The city marks no debtor as a person. These words tell a company.
+_COMPANY_WORDS = (ENDINGS - {"JR", "SR"} | SAME_WORD.keys()) | frozenset(
+    "APARTMENTS APTS AVE AVENUE BAKERY BANK BAR CAFE CAPITAL CHURCH CITY CLEANERS CLUB COMMUNITY "
+    "CONDOMINIUM CORPS CREDIT DELI DELICATESSEN DENTAL DESIGN DINER ESTATES FARMS FOOD FOODS FUND "
+    "FURNITURE GALLERY GARAGE GROCERY HOLDING HOLDINGS HOTEL HOUSE HOUSING INVESTORS LABORATORIES "
+    "LAUNDROMAT LEASING MANOR MARKET MEDICAL OWNERS PARTNERS PHARMACY PIZZA PLAZA PRESS PRINTING "
+    "REALTY RESTAURANT RESTAURANTS SALON SCHOOL SHOP SOCIETY SOLUTIONS SPA STATION STORE STORES "
+    "STREET STUDIO STUDIOS SUPERMARKET TENANTS THEATRE TOWER TOWERS TRADING TRUST USA VENTURES "
+    "WAREHOUSE WINES".split()
+)
 
-def _clean(value: object) -> str | None:
-    if value is None:
-        return None
-    text = " ".join(str(value).split())
-    return text or None
+_NOTE = (
+    "Each entry is one lien with its later filings. A lender listed there can have sold the loan. "
+    "Companies that owe money are listed. Private persons are left out. An empty answer does not "
+    "prove that a company has no debt, because a lien is filed in the state where the company was "
+    "formed and most states publish no open table. No register gives the loan amount. A name is a "
+    "candidate and no proof, so check the address."
+)
 
-
-def _iso_date(value: object) -> str | None:
-    text = _clean(value)
-    if not text:
-        return None
-    if re.match(r"^\d{4}-\d{2}-\d{2}", text):
-        day = text[:10]
-        return None if day in ("0001-01-01", "9999-12-31") else day
-    return text
-
-
-def _soql_quote(value: str) -> str:
-    return "'" + value.replace("'", "''") + "'"
-
-
-def _soql_like_words(column: str, text: str) -> str:
-    words = [w for w in re.findall(r"[A-Za-z0-9]+", text.upper()) if len(w) >= 2][:4]
-    if not words:
-        words = [text.upper().strip()]
-    return " AND ".join(
-        f"upper({column}) LIKE {_soql_quote('%' + word + '%')}" for word in words if word
-    )
+Row = Mapping[str, JsonValue]
+Facts = dict[str, JsonValue]
 
 
-def _join_address(*parts: object) -> str | None:
-    skip = ("USA", "UNITED STATES", "US")
-    cleaned = [p for raw in parts if (p := _clean(raw)) and p.upper() not in skip]
-    return ", ".join(cleaned) or None
+def _text(row: Row, column: str) -> str:
+    """The published text, or nothing where the table has a filler."""
+    value = row.get(column)
+    text = " ".join(str(value).split()) if value is not None else ""
+    if re.fullmatch(r"\d{4}-\d\d-\d\dT[\d:.]+", text):
+        text = text[:10]
+    return "" if text in ("0001-01-01", "9999-12-31") else text
+
+
+def _in(column: str, values: Iterable[str]) -> str:
+    return f"{column} in ({','.join(map(_quote, values))})"
+
+
+def _between(column: str, options: StateUccSearchInput) -> list[str]:
+    first, last = options.filed_from, options.filed_to
+    out = [f"{column} >= '{first.isoformat()}'"] if first else []
+    return [*out, f"{column} <= '{last.isoformat()}T23:59:59'"] if last else out
+
+
+def _and(parts: Iterable[str]) -> str:
+    return " and ".join(part for part in parts if part)
+
+
+def _unique(values: Iterable[str]) -> list[str]:
+    return [value for value in dict.fromkeys(values) if value]
+
+
+def _parts(numbers: Sequence[str]) -> list[Sequence[str]]:
+    return [
+        numbers[start : start + _NUMBERS_AT_ONCE]
+        for start in range(0, len(numbers), _NUMBERS_AT_ONCE)
+    ]
+
+
+def _filled(facts: Mapping[str, object]) -> Facts:
+    return cast(Facts, {key: value for key, value in facts.items() if value not in (None, "", [])})
+
+
+def _is_person(name: str, *, broad: bool) -> bool:
+    """Whether ACRIS names a private person, as in DOE, JANE.
+
+    A broad search also leaves out a name that nothing marks as a company.
+    """
+    words = name_words(name)
+    if any(word in _COMPANY_WORDS or re.search(r"\d", word) for word in words):
+        return False
+    return "," in name or broad
+
+
+def _link(state: UccState, table: str, column: str, value: str) -> str:
+    """A link that opens the published rows behind one lien."""
+    return f"https://{_HOSTS[state]}/resource/{table}.json?{column}={value}"
+
+
+def _lapse_label(ended: str, lapse: str, missing: str) -> str:
+    if ended:
+        return f"{ended} The lien has probably ended."
+    if not lapse:
+        return missing
+    past = lapse < datetime.now(UTC).date().isoformat()
+    return "This lien is past its lapse date." if past else ""
 
 
 class StateUccSearchInput(BaseModel, extra="forbid", str_strip_whitespace=True):
     state: UccState | None = Field(
         default=None,
         description=(
-            "State to search: CO (Colorado), OR (Oregon), CT (Connecticut), or NY (New York "
-            "City ACRIS). Leave blank to search across all four covered registers."
+            "CO, OR, CT or NY. NY covers New York City without Staten Island. Leave it out to ask "
+            "all four. No other state is covered."
         ),
     )
     debtor: str | None = Field(
         default=None,
         min_length=2,
         max_length=120,
-        description="Debtor (borrower) company or organization name keywords.",
+        description=(
+            "Name of the company that borrowed or owes tax. Oregon names debtors only for last "
+            "month's filings."
+        ),
     )
     secured_party: str | None = Field(
         default=None,
         min_length=2,
         max_length=120,
-        description="Secured party (lender, lessor, or bank) name keywords, e.g. 'Kubota Credit'.",
+        description="Name of the lender, lessor or tax office, such as Kubota Credit.",
     )
     city: str | None = Field(
         default=None,
         min_length=2,
         max_length=60,
-        description="Optional city of the debtor or secured party.",
+        description=(
+            "City of the debtor or of the secured party. Connecticut compares the debtor's town."
+        ),
     )
     file_number: str | None = Field(
         default=None,
         min_length=3,
         max_length=40,
-        description="Optional UCC filing number, master document ID, or ACRIS document ID.",
+        description="Number of a filing. It also finds the lien of a later filing.",
     )
     filed_from: date | None = Field(
-        default=None,
-        description="Keep filings accepted/recorded on or after this date (YYYY-MM-DD).",
+        default=None, description="Lien first filed on or after this date."
     )
     filed_to: date | None = Field(
-        default=None,
-        description="Keep filings accepted/recorded on or before this date (YYYY-MM-DD).",
+        default=None, description="Lien first filed on or before this date."
     )
-    limit: int = Field(
-        default=20,
-        ge=1,
-        le=100,
-        description="Maximum UCC filings to return.",
-    )
-    offset: int = Field(
-        default=0,
-        ge=0,
-        le=10_000,
-        description="Filings to skip for paging.",
-    )
+    limit: int = Field(default=20, ge=1, le=100, description="Liens to return.")
+    offset: int = Field(default=0, ge=0, le=10_000, description="Liens to skip, for paging.")
 
     @field_validator("state", mode="before")
     @classmethod
     def _normalize_state(cls, value: object) -> object:
-        if value is None:
-            return None
         if isinstance(value, str):
-            key = " ".join(value.strip().upper().split())
-            if key in _STATE_ALIASES:
-                return _STATE_ALIASES[key]
+            key = " ".join(value.upper().split())
+            return _STATE_ALIASES.get(key, key)
+        return value
+
+    @field_validator("debtor", "secured_party")
+    @classmethod
+    def _some_letters(cls, value: str | None) -> str | None:
+        if value is not None and not name_words(value):
+            raise ValueError("Use at least one letter or number of the name")
         return value
 
     @model_validator(mode="after")
@@ -177,40 +286,115 @@ class StateUccSearchInput(BaseModel, extra="forbid", str_strip_whitespace=True):
                 "Provide at least one filter: debtor, secured_party, file_number, city, "
                 "or filed_from"
             )
+        if self.state is None and self.offset + self.limit > _MAX_MERGED:
+            raise ValueError(f"Set state to page past the first {_MAX_MERGED} liens")
         return self
+
+
+@dataclass(slots=True)
+class _Lien:
+    """What a search needs to know of one lien before the rest of it is read."""
+
+    number: str
+    filed: str
+    debtors: list[Row] = field(default_factory=list)
+    secured: list[Row] = field(default_factory=list)
+    filings: list[Row] = field(default_factory=list)
+
+
+@dataclass(frozen=True, slots=True)
+class _Found:
+    """The first liens of one register in order. ``total`` is None when more was left unread."""
+
+    records: list[Facts]
+    total: int | None
+    coverage: str
+    tables: tuple[str, ...]
+
+
+class _Wanted:
+    """The tests that every register applies in the same way."""
+
+    def __init__(self, options: StateUccSearchInput) -> None:
+        self.options = options
+        self.debtor = WantedName(options.debtor) if options.debtor else None
+        self.secured = WantedName(options.secured_party) if options.secured_party else None
+        self.city = " ".join(options.city.upper().split()) if options.city else None
+        self.need = options.offset + options.limit
+        # A search without a name or a number would also list private persons.
+        self.broad = not (options.debtor or options.file_number)
+
+    def in_time(self, filed: str) -> bool:
+        first, last = self.options.filed_from, self.options.filed_to
+        if not (first or last):
+            return True
+        return bool(filed) and not (
+            (first and filed < first.isoformat()) or (last and filed > last.isoformat())
+        )
+
+    def in_city(self, cities: Iterable[str]) -> bool:
+        if not self.city:
+            return True
+        wanted = _NY_CITY if self.city in _NY_CITY else {self.city}
+        return any(city.upper() in wanted for city in cities)
+
+    def rank(self, names: Iterable[str]) -> int | None:
+        """How near the nearest debtor is, or None when none fits."""
+        if not self.debtor:
+            return 0
+        ranks = [rank for name in names if (rank := self.debtor.rank(name)) is not None]
+        return min(ranks, default=None)
+
+    def lent(self, names: Iterable[str]) -> bool:
+        return not self.secured or any(self.secured.rank(name) is not None for name in names)
+
+    def in_order(self, liens: Iterable[tuple[int, _Lien]]) -> list[_Lien]:
+        """The nearest debtor name first, and the newest among equals."""
+        newest = sorted(liens, key=lambda one: (one[1].filed, one[1].number), reverse=True)
+        return [lien for _, lien in sorted(newest, key=lambda one: one[0])]
+
+
+def _cut_note(cut: bool) -> str:
+    return (
+        f" More filings fit than were read, so there is no total. The {_POOL} nearest or newest "
+        "were read. Add a debtor, a secured party, a city or dates to see others."
+        if cut
+        else ""
+    )
 
 
 class StateUccLiensAdapter(SourceAdapter):
     provider_id = "state-ucc-liens"
 
-    def __init__(self, http: HttpGateway) -> None:
+    def __init__(self, settings: Settings, http: HttpGateway) -> None:
         self._http = http
+        self._token = settings.socrata_app_token
+        self._connecticut = ConnecticutRegistryAdapter(settings, http)
         super().__init__()
 
     def describe(self) -> ProviderDescriptor:
         return ProviderDescriptor(
             id=self.provider_id,
-            name="State UCC Lien Filings (CO, OR, CT, NYC)",
+            name="UCC Liens in Colorado, Oregon, Connecticut and New York City",
             description=(
-                "Search Uniform Commercial Code (UCC) financing statements, equipment liens, "
-                "debtors, secured parties, and collateral descriptions across official zero-key "
-                "open-data portals in Colorado, Oregon, Connecticut, and New York City (ACRIS)."
+                "UCC financing statements on equipment and business assets, with debtor, secured "
+                "party and, in Colorado, the collateral. For Connecticut alone, "
+                "connecticut-registry liens.search also filters by industry, kind of lender, lien "
+                "type and lapse date."
             ),
-            homepage=_HOMEPAGE,
+            homepage=f"https://{_HOSTS['CO']}/d/{_CO_FILINGS}",
             license=(
                 "Public records of the Colorado, Oregon, and Connecticut Secretaries of State "
                 "and the New York City Department of Finance."
             ),
-            attribution=(
-                "Colorado Secretary of State; Oregon Secretary of State; Connecticut Secretary "
-                "of the State; NYC Department of Finance (ACRIS)"
-            ),
+            attribution="; ".join(_OFFICES.values()),
             capabilities=(
                 CapabilityDescriptor(
                     id="filings.search",
                     summary=(
-                        "Search UCC lien filings by debtor, secured party (lender), state "
-                        "(CO, OR, CT, NY), city, filing number, or date range."
+                        "Which lenders and tax offices have a UCC or tax lien on this company, and "
+                        "which companies borrowed from this lender? Covers Colorado, Oregon, "
+                        "Connecticut and New York City."
                     ),
                     input_model=StateUccSearchInput,
                 ),
@@ -227,716 +411,870 @@ class StateUccLiensAdapter(SourceAdapter):
             return await self._search(options)
         raise UpstreamError(f"Unsupported capability: {capability_id}")
 
-    async def _socrata(
-        self,
-        host: str,
-        dataset_id: str,
-        *,
-        where: str | None = None,
-        order: str | None = None,
-        limit: int = 50,
-        offset: int = 0,
-    ) -> tuple[list[dict[str, JsonValue]], str]:
-        url = f"https://{host}/resource/{dataset_id}.json"
-        params: dict[str, str | int | float | bool | None] = {"$limit": limit, "$offset": offset}
-        if where:
-            params["$where"] = where
-        if order:
-            params["$order"] = order
-        result = await self._http.get(
-            url,
-            allowed_hosts=_ALLOWED_HOSTS,
-            params=params,
-            timeout_seconds=_TIMEOUT_SECONDS,
+    async def _rows(self, state: UccState, table: str, soql: str, *holds: str) -> list[Row]:
+        """Run one query. The columns in ``holds`` have a value in every row of the table."""
+        result = await read_portal(
+            self._http,
+            _HOSTS[state],
+            table,
+            soql,
+            token=self._token,
+            provider=self.provider_id,
         )
-        ensure_success(result, provider=self.provider_id)
-        payload = result.json()
-        if not isinstance(payload, list):
+        reply = await asyncio.to_thread(result.json)
+        rows: list[Row] = [as_object(row) for row in as_list(reply)]
+        if any(not _text(row, column) for row in rows for column in holds):
             raise UpstreamError(
-                f"{host}/{dataset_id} did not return a JSON list of Socrata records",
-                upstream_status=result.status_code,
+                f"{_HOSTS[state]} sent rows without {' or '.join(holds)}, so this is not evidence "
+                "that nothing fits"
             )
-        rows = [as_object(item, context=f"{host}/{dataset_id} row") for item in as_list(payload)]
-        return rows, result.url
+        return rows
 
-    async def _search_colorado(
-        self, options: StateUccSearchInput, fetch_limit: int
-    ) -> tuple[list[dict[str, JsonValue]], list[str]]:
-        urls: list[str] = []
-        file_ids: list[str] = []
-        debtors_by_file: dict[str, list[dict[str, JsonValue]]] = defaultdict(list)
-        secured_by_file: dict[str, list[dict[str, JsonValue]]] = defaultdict(list)
-        filings_by_file: dict[str, dict[str, JsonValue]] = {}
-        collateral_by_file: dict[str, list[str]] = defaultdict(list)
-
-        if options.file_number:
-            clauses = [
-                f"(transactionid = {_soql_quote(options.file_number)} OR "
-                f"masterdocumentid = {_soql_quote(options.file_number)} OR "
-                f"fileid = {_soql_quote(options.file_number)})"
-            ]
-            rows, url = await self._socrata(
-                CO_HOST, _CO_FILINGS, where=" AND ".join(clauses), limit=fetch_limit
-            )
-            urls.append(url)
-            for row in rows:
-                fid = _clean(row.get("fileid"))
-                if fid:
-                    filings_by_file[fid] = row
-                    file_ids.append(fid)
-        elif options.debtor:
-            clauses = [
-                "recordstatus = 'active'",
-                _soql_like_words("organizationname", options.debtor),
-            ]
-            if options.city:
-                clauses.append(f"upper(city) = {_soql_quote(options.city.upper())}")
-            rows, url = await self._socrata(
-                CO_HOST, _CO_DEBTORS, where=" AND ".join(clauses), limit=fetch_limit
-            )
-            urls.append(url)
-            for row in rows:
-                fid = _clean(row.get("fileid"))
-                if fid:
-                    debtors_by_file[fid].append(row)
-                    file_ids.append(fid)
-        elif options.secured_party:
-            clauses = [
-                "recordstatus = 'active'",
-                _soql_like_words("organizationname", options.secured_party),
-            ]
-            if options.city:
-                clauses.append(f"upper(city) = {_soql_quote(options.city.upper())}")
-            rows, url = await self._socrata(
-                CO_HOST, _CO_SECURED, where=" AND ".join(clauses), limit=fetch_limit
-            )
-            urls.append(url)
-            for row in rows:
-                fid = _clean(row.get("fileid"))
-                if fid:
-                    secured_by_file[fid].append(row)
-                    file_ids.append(fid)
-        else:
-            clauses = []
-            if options.filed_from:
-                clauses.append(f"filingdate >= {_soql_quote(options.filed_from.isoformat())}")
-            if options.filed_to:
-                clauses.append(f"filingdate <= {_soql_quote(options.filed_to.isoformat())}")
-            if options.city:
-                city_q = _soql_quote(options.city.upper())
-                d_rows, url = await self._socrata(
-                    CO_HOST,
-                    _CO_DEBTORS,
-                    where=(
-                        f"recordstatus = 'active' AND upper(city) = {city_q} "
-                        "AND organizationname IS NOT NULL"
-                    ),
-                    limit=fetch_limit,
+    async def _of(
+        self, state: UccState, table: str, column: str, values: Iterable[str], *holds: str
+    ) -> list[Row]:
+        """Every row that has one of these numbers."""
+        numbers = _unique(values)
+        parts = await asyncio.gather(
+            *(
+                self._rows(
+                    state,
+                    table,
+                    f"select * where {_in(column, part)} order by :id limit {_MAX_ROWS}",
+                    *(holds or (column,)),
                 )
-                urls.append(url)
-                for row in d_rows:
-                    fid = _clean(row.get("fileid"))
-                    if fid:
-                        debtors_by_file[fid].append(row)
-                        file_ids.append(fid)
-            else:
-                rows, url = await self._socrata(
-                    CO_HOST,
-                    _CO_FILINGS,
-                    where=" AND ".join(clauses) or None,
-                    order="filingdate DESC",
-                    limit=fetch_limit,
-                )
-                urls.append(url)
-                for row in rows:
-                    fid = _clean(row.get("fileid"))
-                    if fid:
-                        filings_by_file[fid] = row
-                        file_ids.append(fid)
+                for part in _parts(numbers)
+            )
+        )
+        return [row for part in parts for row in part]
 
-        unique_ids = list(dict.fromkeys(file_ids))[:40]
-        if not unique_ids:
-            return [], urls
+    # Colorado
 
-        id_list = ", ".join(_soql_quote(fid) for fid in unique_ids)
-        tasks = []
-        need_filings = not filings_by_file
-        need_debtors = not debtors_by_file
-        need_secured = not secured_by_file
-        if need_filings:
-            tasks.append(
+    async def _co_parties(
+        self, table: str, name: WantedName | None, city: str | None
+    ) -> tuple[dict[str, int], bool]:
+        """The filings that name a party, with the rank of the name, and whether some are missing.
+
+        A debtor whose name was changed or deleted later is marked inactive.
+        """
+        rows = await self._rows(
+            "CO",
+            table,
+            "select fileid,organizationname where "
+            + _and(
                 (
-                    "filings",
-                    self._socrata(
-                        CO_HOST, _CO_FILINGS, where=f"fileid in ({id_list})", limit=100
-                    ),
+                    "recordstatus = 'active' and organizationname is not null",
+                    name.sql("organizationname") if name else "",
+                    f"upper(city) = {_quote(city)}" if city else "",
                 )
             )
-        if need_debtors:
-            tasks.append(
-                (
-                    "debtors",
-                    self._socrata(
-                        CO_HOST,
-                        _CO_DEBTORS,
-                        where=f"fileid in ({id_list}) AND recordstatus = 'active'",
-                        limit=100,
-                    ),
-                )
-            )
-        if need_secured:
-            tasks.append(
-                (
-                    "secured",
-                    self._socrata(
-                        CO_HOST,
-                        _CO_SECURED,
-                        where=f"fileid in ({id_list}) AND recordstatus = 'active'",
-                        limit=100,
-                    ),
-                )
-            )
-        tasks.append(
-            (
-                "collateral",
-                self._socrata(
-                    CO_HOST,
-                    _CO_COLLATERAL,
-                    where=f"fileid in ({id_list}) AND recordstatus = 'active'",
-                    limit=100,
-                ),
-            )
+            + f" order by fileid desc limit {_MAX_ROWS}",
+            "fileid",
+            "organizationname",
         )
-
-        fetched = await asyncio.gather(*(coro for _, coro in tasks))
-        for (kind, _), (rows, url) in zip(tasks, fetched, strict=True):
-            urls.append(url)
-            for row in rows:
-                fid = _clean(row.get("fileid"))
-                if not fid:
-                    continue
-                if kind == "filings":
-                    filings_by_file.setdefault(fid, row)
-                elif kind == "debtors":
-                    debtors_by_file[fid].append(row)
-                elif kind == "secured":
-                    secured_by_file[fid].append(row)
-                elif kind == "collateral":
-                    desc = _clean(row.get("collateraldescription"))
-                    extra = _clean(row.get("additionalcollateraldescription"))
-                    combined = " — ".join(
-                        part for part in (desc, extra) if part and part.upper() != "UNKNOWN"
-                    )
-                    if combined:
-                        collateral_by_file[fid].append(combined)
-
-        out: list[dict[str, JsonValue]] = []
-        for fid in unique_ids:
-            filing = filings_by_file.get(fid, {})
-            filed_date = _iso_date(filing.get("filingdate"))
-            if options.filed_from and filed_date and filed_date < options.filed_from.isoformat():
-                continue
-            if options.filed_to and filed_date and filed_date > options.filed_to.isoformat():
-                continue
-
-            d_rows = debtors_by_file.get(fid, [])
-            s_rows = secured_by_file.get(fid, [])
-            debtor_names = [
-                n for r in d_rows if (n := _clean(r.get("organizationname")))
-            ]
-            secured_names = [
-                n
-                for r in s_rows
-                if (
-                    n := _clean(r.get("organizationname"))
-                    or _clean(f"{r.get('firstname') or ''} {r.get('lastname') or ''}")
-                )
-            ]
-            if options.debtor and not any(
-                options.debtor.casefold() in name.casefold() for name in debtor_names
-            ):
-                words = re.findall(r"[a-z0-9]+", options.debtor.casefold())
-                if not any(all(w in name.casefold() for w in words) for name in debtor_names):
-                    continue
-            if options.secured_party:
-                sp_words = re.findall(r"[a-z0-9]+", options.secured_party.casefold())
-                if not any(all(w in name.casefold() for w in sp_words) for name in secured_names):
-                    continue
-
-            first_d = d_rows[0] if d_rows else {}
-            tx_id = (
-                _clean(filing.get("transactionid"))
-                or _clean(filing.get("masterdocumentid"))
-                or fid
-            )
-            doc_type = _clean(filing.get("documenttype")) or _clean(filing.get("filingtype"))
-            record: dict[str, JsonValue] = {
-                "state": "CO",
-                "jurisdiction": "Colorado Secretary of State",
-                "filing_number": tx_id,
-                "master_document_id": _clean(filing.get("masterdocumentid")),
-                "file_id": fid,
-                "filing_type": doc_type,
-                "transaction_type": _clean(filing.get("transactiontype")),
-                "filed_date": filed_date,
-                "terminated": filing.get("terminationflag")
-                if isinstance(filing.get("terminationflag"), bool)
-                else None,
-                "debtor": debtor_names[0] if debtor_names else None,
-                "debtors": cast(JsonValue, debtor_names) if debtor_names else None,
-                "debtor_city": _clean(first_d.get("city")),
-                "debtor_state": _clean(first_d.get("state")),
-                "debtor_address": _join_address(
-                    first_d.get("address1"),
-                    first_d.get("city"),
-                    first_d.get("state"),
-                    first_d.get("zipcode"),
-                ),
-                "secured_party": secured_names[0] if secured_names else None,
-                "secured_parties": cast(JsonValue, secured_names) if secured_names else None,
-                "collateral": collateral_by_file[fid][0] if collateral_by_file.get(fid) else None,
-                "record_url": f"https://{CO_HOST}/d/{_CO_FILINGS}",
-            }
-            out.append({k: v for k, v in record.items() if v is not None})
-        return out, urls
-
-    async def _search_oregon(
-        self, options: StateUccSearchInput, fetch_limit: int
-    ) -> tuple[list[dict[str, JsonValue]], list[str]]:
-        urls: list[str] = []
-        # Recent monthly filings table has both DB (debtor) and SP (secured party).
-        # Full active secured-party table (`2kf7-i54h`) has historical active SP rows.
-        out: list[dict[str, JsonValue]] = []
-
-        if options.secured_party and not options.debtor:
-            clauses = [_soql_like_words("secured_party", options.secured_party)]
-            if options.city:
-                clauses.append(f"upper(city) = {_soql_quote(options.city.upper())}")
-            if options.file_number:
-                clauses.append(f"filenumber = {_soql_quote(options.file_number)}")
-            if options.filed_from:
-                clauses.append(f"filing_date >= {_soql_quote(options.filed_from.isoformat())}")
-            if options.filed_to:
-                clauses.append(f"filing_date <= {_soql_quote(options.filed_to.isoformat())}")
-            rows, url = await self._socrata(
-                OR_HOST,
-                _OR_SECURED,
-                where=" AND ".join(clauses),
-                order="filing_date DESC",
-                limit=fetch_limit,
-            )
-            urls.append(url)
-            for row in rows:
-                img = row.get("image_link")
-                img_url = _clean(img.get("url")) if isinstance(img, dict) else _clean(img)
-                record: dict[str, JsonValue] = {
-                    "state": "OR",
-                    "jurisdiction": "Oregon Secretary of State",
-                    "filing_number": _clean(row.get("filenumber")),
-                    "filing_type": _clean(row.get("lt_cd")),
-                    "filed_date": _iso_date(row.get("filing_date")),
-                    "secured_party": _clean(row.get("secured_party")),
-                    "secured_party_city": _clean(row.get("city")),
-                    "secured_party_state": _clean(row.get("state")),
-                    "record_url": img_url or f"https://{OR_HOST}/d/{_OR_SECURED}",
-                }
-                out.append({k: v for k, v in record.items() if v is not None})
-            return out, urls
-
-        clauses = []
-        if options.debtor:
-            clauses.append("party_type = 'DB'")
-            clauses.append("entity_type = 'ORG'")
-            clauses.append(_soql_like_words("entity", options.debtor))
-        elif options.file_number:
-            clauses.append(
-                f"(file_number = {_soql_quote(options.file_number)} OR "
-                f"original_file_number = {_soql_quote(options.file_number)})"
-            )
-        else:
-            clauses.append("entity_type = 'ORG'")
-        if options.city:
-            clauses.append(f"upper(city_descr) = {_soql_quote(options.city.upper())}")
-        if options.filed_from:
-            clauses.append(f"filing_date >= {_soql_quote(options.filed_from.isoformat())}")
-        if options.filed_to:
-            clauses.append(f"filing_date <= {_soql_quote(options.filed_to.isoformat())}")
-
-        rows, url = await self._socrata(
-            OR_HOST,
-            _OR_FILINGS,
-            where=" AND ".join(clauses),
-            order="filing_date DESC",
-            limit=fetch_limit,
-        )
-        urls.append(url)
-        file_nums = list(
-            dict.fromkeys(
-                fn for r in rows if (fn := _clean(r.get("file_number")))
-            )
-        )[:40]
-        if not file_nums:
-            return [], urls
-
-        fn_in = ", ".join(_soql_quote(fn) for fn in file_nums)
-        peers, peer_url = await self._socrata(
-            OR_HOST, _OR_FILINGS, where=f"file_number in ({fn_in})", limit=200
-        )
-        urls.append(peer_url)
-
-        grouped: dict[str, list[dict[str, JsonValue]]] = defaultdict(list)
-        for peer in peers:
-            fn = _clean(peer.get("file_number"))
-            if fn:
-                grouped[fn].append(peer)
-
-        for fn in file_nums:
-            group = grouped.get(fn, [])
-            if not group:
-                continue
-            first = group[0]
-            debtors = [
-                n
-                for r in group
-                if _clean(r.get("party_type")) == "DB"
-                and _clean(r.get("entity_type")) == "ORG"
-                and (n := _clean(r.get("entity")))
-            ]
-            secured = [
-                n
-                for r in group
-                if _clean(r.get("party_type")) == "SP" and (n := _clean(r.get("entity")))
-            ]
-            if options.secured_party:
-                sp_words = re.findall(r"[a-z0-9]+", options.secured_party.casefold())
-                if not any(all(w in name.casefold() for w in sp_words) for name in secured):
-                    continue
-            db_row = next((r for r in group if _clean(r.get("party_type")) == "DB"), first)
-            img = first.get("image_link")
-            img_url = _clean(img.get("url")) if isinstance(img, dict) else _clean(img)
-            record = {
-                "state": "OR",
-                "jurisdiction": "Oregon Secretary of State",
-                "filing_number": fn,
-                "original_file_number": _clean(first.get("original_file_number")),
-                "filing_type": _clean(first.get("lien_type")),
-                "transaction_type": _clean(first.get("file_type")),
-                "filed_date": _iso_date(first.get("filing_date")),
-                "lapse_date": _iso_date(first.get("lapse_date")),
-                "debtor": debtors[0] if debtors else None,
-                "debtors": cast(JsonValue, debtors) if debtors else None,
-                "debtor_city": _clean(db_row.get("city_descr")),
-                "debtor_state": _clean(db_row.get("st_cd_txt")),
-                "secured_party": secured[0] if secured else None,
-                "secured_parties": cast(JsonValue, secured) if secured else None,
-                "record_url": img_url or f"https://{OR_HOST}/d/{_OR_FILINGS}",
-            }
-            out.append({k: v for k, v in record.items() if v is not None})
-        return out, urls
-
-    async def _search_connecticut(
-        self, options: StateUccSearchInput, fetch_limit: int
-    ) -> tuple[list[dict[str, JsonValue]], list[str]]:
-        clauses = ["debtor_nm_bus IS NOT NULL"]
-        if options.debtor:
-            clauses.append(_soql_like_words("debtor_nm_bus", options.debtor))
-        if options.secured_party:
-            clauses.append(_soql_like_words("sec_party_nm_bus", options.secured_party))
-        if options.city:
-            clauses.append(f"upper(debtor_ad_city) = {_soql_quote(options.city.upper())}")
-        if options.file_number:
-            clauses.append(
-                f"(id_lien_flng_nbr = {_soql_quote(options.file_number)} OR "
-                f"id_ucc_flng_nbr = {_soql_quote(options.file_number)})"
-            )
-        if options.filed_from:
-            clauses.append(f"dt_accept >= {_soql_quote(options.filed_from.isoformat())}")
-        if options.filed_to:
-            clauses.append(f"dt_accept <= {_soql_quote(options.filed_to.isoformat())}")
-
-        rows, url = await self._socrata(
-            CT_HOST,
-            _CT_LIENS,
-            where=" AND ".join(clauses),
-            order="dt_accept DESC",
-            limit=fetch_limit,
-        )
-        out: list[dict[str, JsonValue]] = []
+        found: dict[str, int] = {}
         for row in rows:
-            fnum = _clean(row.get("id_lien_flng_nbr")) or _clean(row.get("id_ucc_flng_nbr"))
-            record: dict[str, JsonValue] = {
-                "state": "CT",
-                "jurisdiction": "Connecticut Secretary of the State",
-                "filing_number": fnum,
-                "filing_type": _clean(row.get("tx_lien_descript"))
-                or _clean(row.get("cd_flng_type")),
-                "transaction_type": _clean(row.get("cd_flng_type")),
-                "status": _clean(row.get("lien_status")),
-                "filed_date": _iso_date(row.get("dt_accept")),
-                "lapse_date": _iso_date(row.get("dt_lapse")),
-                "debtor": _clean(row.get("debtor_nm_bus")),
-                "debtor_city": _clean(row.get("debtor_ad_city")),
-                "debtor_state": _clean(row.get("debtor_ad_state")),
-                "secured_party": _clean(row.get("sec_party_nm_bus")),
-                "record_url": f"https://{CT_HOST}/d/{_CT_LIENS}",
-            }
-            out.append({k: v for k, v in record.items() if v is not None})
-        return out, [url]
+            rank = name.rank(_text(row, "organizationname")) if name else 0
+            if rank is not None:
+                number = _text(row, "fileid")
+                found[number] = min(rank, found.get(number, rank))
+        return found, len(rows) == _MAX_ROWS
 
-    async def _search_nyc(
-        self, options: StateUccSearchInput, fetch_limit: int
-    ) -> tuple[list[dict[str, JsonValue]], list[str]]:
-        urls: list[str] = []
-        doc_ids: list[str] = []
-        parties_by_doc: dict[str, list[dict[str, JsonValue]]] = defaultdict(list)
-        masters_by_doc: dict[str, dict[str, JsonValue]] = {}
-
+    async def _co_candidates(self, wanted: _Wanted) -> tuple[list[str], bool]:
+        """Numbers of filings that can fit, and whether more could."""
+        options, near = wanted.options, dict[str, int]()
         if options.file_number:
-            rows, url = await self._socrata(
-                NY_HOST,
-                _NY_MASTER,
-                where=(
-                    f"document_id = {_soql_quote(options.file_number)} OR "
-                    f"crfn = {_soql_quote(options.file_number)}"
-                ),
-                limit=fetch_limit,
+            number = _quote(options.file_number.upper())
+            tests = [f"transactionid = {number}", f"masterdocumentid = {number}"]
+            if options.file_number.isdecimal():
+                tests.append(f"fileid = {number}")
+            rows = await self._rows(
+                "CO",
+                _CO_FILINGS,
+                f"select fileid where {' or '.join(tests)} order by fileid limit {_MAX_ROWS}",
+                "fileid",
             )
-            urls.append(url)
-            for row in rows:
-                did = _clean(row.get("document_id"))
-                if did:
-                    masters_by_doc[did] = row
-                    doc_ids.append(did)
-        elif options.debtor:
-            clauses = ["party_type = '1'", _soql_like_words("name", options.debtor)]
-            if options.city:
-                clauses.append(f"upper(city) = {_soql_quote(options.city.upper())}")
-            rows, url = await self._socrata(
-                NY_HOST, _NY_PARTIES, where=" AND ".join(clauses), limit=fetch_limit
-            )
-            urls.append(url)
-            for row in rows:
-                did = _clean(row.get("document_id"))
-                if did:
-                    parties_by_doc[did].append(row)
-                    doc_ids.append(did)
-        elif options.secured_party:
-            clauses = ["party_type = '2'", _soql_like_words("name", options.secured_party)]
-            if options.city:
-                clauses.append(f"upper(city) = {_soql_quote(options.city.upper())}")
-            rows, url = await self._socrata(
-                NY_HOST, _NY_PARTIES, where=" AND ".join(clauses), limit=fetch_limit
-            )
-            urls.append(url)
-            for row in rows:
-                did = _clean(row.get("document_id"))
-                if did:
-                    parties_by_doc[did].append(row)
-                    doc_ids.append(did)
-        else:
-            clauses = []
-            if options.filed_from:
-                start_q = _soql_quote(options.filed_from.isoformat())
-                clauses.append(f"recorded_datetime >= {start_q}")
-            if options.filed_to:
-                clauses.append(f"recorded_datetime <= {_soql_quote(options.filed_to.isoformat())}")
-            rows, url = await self._socrata(
-                NY_HOST,
-                _NY_MASTER,
-                where=" AND ".join(clauses) or None,
-                order="recorded_datetime DESC",
-                limit=fetch_limit,
-            )
-            urls.append(url)
-            for row in rows:
-                did = _clean(row.get("document_id"))
-                if did:
-                    masters_by_doc[did] = row
-                    doc_ids.append(did)
-
-        unique_ids = list(dict.fromkeys(doc_ids))[:40]
-        if not unique_ids:
-            return [], urls
-
-        id_in = ", ".join(_soql_quote(did) for did in unique_ids)
-        tasks = []
-        if not masters_by_doc:
-            tasks.append(
-                (
-                    "master",
-                    self._socrata(
-                        NY_HOST, _NY_MASTER, where=f"document_id in ({id_in})", limit=100
-                    ),
+            return [_text(row, "fileid") for row in rows][:_POOL], len(rows) > _POOL
+        cut = False
+        if wanted.debtor:
+            near, cut = await self._co_parties(_CO_DEBTORS, wanted.debtor, None)
+        elif wanted.secured:
+            near, cut = await self._co_parties(_CO_SECURED, wanted.secured, None)
+            if wanted.city:
+                (borrowers, more), (lenders, _) = await asyncio.gather(
+                    self._co_parties(_CO_DEBTORS, None, wanted.city),
+                    self._co_parties(_CO_SECURED, wanted.secured, wanted.city),
                 )
+                near = {number: 0 for number in near if number in borrowers or number in lenders}
+                cut = cut or more
+        elif wanted.city:
+            near, cut = await self._co_parties(_CO_DEBTORS, None, wanted.city)
+        dated = options.filed_from or options.filed_to
+        if not wanted.debtor and (dated or not near):
+            if near or not (wanted.secured or wanted.city):
+                rows = await self._rows(
+                    "CO",
+                    _CO_FILINGS,
+                    "select fileid where "
+                    + _and(("transactiontype = 'Initial Filing'", *_between("filingdate", options)))
+                    + f" order by filingdate desc,fileid desc limit {_MAX_ROWS}",
+                    "fileid",
+                )
+                inside = [_text(row, "fileid") for row in rows]
+                cut = cut or len(rows) == _MAX_ROWS
+                near = {number: 0 for number in inside if not near or number in near}
+        numbers = sorted(near, key=lambda number: (near[number], -int(number)))
+        return numbers[:_POOL], cut or len(numbers) > _POOL
+
+    async def _colorado(self, wanted: _Wanted) -> _Found:
+        numbers, cut = await self._co_candidates(wanted)
+        matched = await self._of("CO", _CO_FILINGS, "fileid", numbers, "fileid", "masterdocumentid")
+        filings = await self._of(
+            "CO",
+            _CO_FILINGS,
+            "masterdocumentid",
+            (_text(row, "masterdocumentid") for row in matched),
+            "fileid",
+            "masterdocumentid",
+        )
+        if numbers and not filings:
+            raise UpstreamError("Colorado sent no filings for the names it found")
+        liens: dict[str, _Lien] = {}
+        lien_of: dict[str, _Lien] = {}
+        for row in sorted(
+            filings, key=lambda row: (_text(row, "filingdate"), _text(row, "fileid"))
+        ):
+            number = _text(row, "masterdocumentid")
+            lien = liens.setdefault(number, _Lien(number, _text(row, "filingdate")))
+            lien.filings.append(row)
+            lien_of[_text(row, "fileid")] = lien
+        both = bool(wanted.secured or wanted.city)
+        for row in await self._of("CO", _CO_DEBTORS, "fileid", lien_of):
+            lien_of[_text(row, "fileid")].debtors.append(row)
+        for row in await self._of("CO", _CO_SECURED, "fileid", lien_of) if both else ():
+            lien_of[_text(row, "fileid")].secured.append(row)
+        fits: list[tuple[int, _Lien]] = []
+        for lien in liens.values():
+            debtors = [row for row in lien.debtors if _text(row, "recordstatus") == "active"]
+            names = _unique(_text(row, "organizationname") for row in debtors)
+            lenders = [row for row in lien.secured if _text(row, "recordstatus") == "active"]
+            rank = wanted.rank(names)
+            if (
+                rank is not None
+                and (names or not wanted.broad)
+                and wanted.in_time(lien.filed)
+                and wanted.in_city(_text(row, "city") for row in (*debtors, *lenders))
+                and wanted.lent(_text(row, "organizationname") for row in lenders)
+            ):
+                fits.append((rank, lien))
+        page = wanted.in_order(fits)[: wanted.need]
+        files = [_text(row, "fileid") for lien in page for row in lien.filings]
+        if not both:
+            for row in await self._of("CO", _CO_SECURED, "fileid", files):
+                lien_of[_text(row, "fileid")].secured.append(row)
+        collateral: dict[str, list[str]] = {}
+        for row in await self._of("CO", _CO_COLLATERAL, "fileid", files):
+            if _text(row, "recordstatus") == "active":
+                parts = (
+                    _text(row, "collateraldescription"),
+                    _text(row, "additionalcollateraldescription"),
+                )
+                told = ". ".join(part for part in parts if part and part.upper() != "UNKNOWN")
+                collateral.setdefault(lien_of[_text(row, "fileid")].number, []).append(told)
+        return _Found(
+            [_colorado_record(lien, collateral.get(lien.number, [])) for lien in page],
+            None if cut else len(fits),
+            "UCC filings, federal tax liens and state liens since the 1960s, updated daily."
+            + _cut_note(cut),
+            (_CO_FILINGS, _CO_DEBTORS, _CO_SECURED, _CO_COLLATERAL),
+        )
+
+    # Oregon
+
+    async def _oregon(self, wanted: _Wanted) -> _Found:
+        """Read last month's filings whole, and the current liens of a lender or a number."""
+        options = wanted.options
+        recent = await self._rows(
+            "OR",
+            _OR_FILINGS,
+            "select lien_type,original_file_number,file_number,file_type,filing_date,lapse_date,"
+            "party_type,entity_type,entity,mail_addr_1,city_descr,st_cd_txt,zip_code_txt,image_link"
+            f" order by :id limit {_MAX_ROWS}",
+            "original_file_number",
+            "file_number",
+            "party_type",
+        )
+        if not recent:
+            raise UpstreamError("Oregon sent an empty table of last month's filings")
+        months = [_text(row, "filing_date") for row in recent]
+        liens: dict[str, _Lien] = {}
+        for row in recent:
+            number = _text(row, "original_file_number")
+            first = _text(row, "filing_date") if _text(row, "file_type") == "INITIAL" else ""
+            lien = liens.setdefault(number, _Lien(number, first))
+            lien.filed = lien.filed or first
+            lien.filings.append(row)
+            side = lien.debtors if _text(row, "party_type") == "DB" else lien.secured
+            side.append(row)
+        rows: list[Row] = []
+        cut = False
+        if not wanted.debtor and not (wanted.city and not wanted.secured):
+            number = (options.file_number or "").upper()
+            rows = await self._rows(
+                "OR",
+                _OR_SECURED,
+                "select * where "
+                + (
+                    _and(
+                        (
+                            wanted.secured.sql("secured_party") if wanted.secured else "",
+                            f"(filenumber = {_quote(number)} or filenumber like "
+                            f"{_quote(number.partition('-')[0] + '-%')})"
+                            if number
+                            else "",
+                            *_between("filing_date", options),
+                        )
+                    )
+                )
+                + f" order by filing_date desc,filenumber desc limit {_MAX_ROWS}",
+                "filenumber",
             )
-        tasks.append(
-            (
-                "parties",
-                self._socrata(
-                    NY_HOST, _NY_PARTIES, where=f"document_id in ({id_in})", limit=200
-                ),
+            cut = len(rows) == _MAX_ROWS
+        else:
+            later = [number for number, lien in liens.items() if not lien.filed]
+            rows = await self._of("OR", _OR_SECURED, "filenumber", later)
+        for row in rows:
+            number = _text(row, "filenumber").partition("-")[0]
+            lien = liens.setdefault(number, _Lien(number, ""))
+            if "-" not in _text(row, "filenumber"):
+                lien.filed = lien.filed or _text(row, "filing_date")
+            lien.secured.append(row)
+        fits: list[tuple[int, _Lien]] = []
+        for lien in liens.values():
+            names = _oregon_debtors(lien)
+            lenders = _oregon_lenders(lien)
+            rank = wanted.rank(names)
+            persons = bool(lien.debtors) and not names
+            if options.file_number:
+                asked = options.file_number.upper()
+                numbers = {lien.number, *(_text(row, "file_number") for row in lien.filings)}
+                numbers |= {_text(row, "filenumber") for row in lien.secured}
+                if asked not in numbers:
+                    continue
+            parties = (*lien.debtors, *lien.secured)
+            if (
+                rank is not None
+                and not (persons and wanted.broad)
+                and wanted.in_time(lien.filed)
+                and wanted.lent(lenders)
+                and wanted.in_city(
+                    _text(row, "city_descr") or _text(row, "city") for row in parties
+                )
+            ):
+                fits.append((rank, lien))
+        coverage = (
+            f"Debtors only for filings of {min(months)} to {max(months)}, because Oregon publishes "
+            "no older ones. The lender is known for every current lien, updated monthly."
+        )
+        if wanted.debtor:
+            coverage += " So an empty answer says nothing about older liens on this company."
+        if cut:
+            coverage += f" Only the newest {_MAX_ROWS:,} rows were read."
+        return _Found(
+            [_oregon_record(lien) for lien in wanted.in_order(fits)[: wanted.need]],
+            None if cut else len(fits),
+            coverage,
+            (_OR_FILINGS, _OR_SECURED),
+        )
+
+    # Connecticut
+
+    async def _connecticut_liens(self, wanted: _Wanted) -> _Found:
+        options = wanted.options
+        coverage = (
+            "Liens that are open or lapsed less than a year ago, with tax liens, updated daily."
+        )
+        try:
+            search = LienSearch(
+                debtor=options.debtor,
+                secured_party=options.secured_party,
+                lien_number=options.file_number,
+                town=options.city,
+                filed_from=options.filed_from,
+                filed_to=options.filed_to,
+            )
+        except ValidationError as exc:
+            if options.state == "CT":
+                raise InvalidOptions(str(exc.errors()[0]["msg"])) from exc
+            return _Found(
+                [], 0, "Not searched, because this number or town is not one of theirs.", ()
+            )
+        found = await self._connecticut.find_liens(search.model_copy(update={"limit": wanted.need}))
+        today = datetime.now(UTC).date().isoformat()
+        if found.total is None:
+            coverage += " More filings fit than were read, so there is no total."
+        return _Found(
+            [_connecticut_record(rows, lien_facts(rows, today)) for rows in found.liens],
+            found.total,
+            coverage,
+            (_CT_LIENS,),
+        )
+
+    # New York City
+
+    async def _ny_parties(self, name: WantedName, *sides: str) -> tuple[dict[str, int], bool]:
+        rows = await self._rows(
+            "NY",
+            _NY_PARTIES,
+            f"select document_id,name where {_in('party_type', sides)} and {name.sql('name')} "
+            f"order by document_id desc limit {_MAX_ROWS}",
+            "document_id",
+            "name",
+        )
+        found: dict[str, int] = {}
+        for row in rows:
+            written, number = _text(row, "name"), _text(row, "document_id")
+            rank = name.rank(written)
+            if rank is None or (sides == ("1",) and _is_person(written, broad=False)):
+                continue
+            found[number] = min(rank, found.get(number, rank))
+        return found, len(rows) == _MAX_ROWS
+
+    async def _ny_candidates(self, wanted: _Wanted) -> tuple[list[str], bool]:
+        options = wanted.options
+        if options.file_number:
+            number = _quote(options.file_number.upper())
+            rows = await self._rows(
+                "NY",
+                _NY_FILINGS,
+                f"select document_id where document_id = {number} or crfn = {number} or "
+                f"file_nbr = {number} order by document_id limit {_MAX_ROWS}",
+                "document_id",
+            )
+            return [_text(row, "document_id") for row in rows][:_POOL], len(rows) > _POOL
+        near, cut = dict[str, int](), False
+        if wanted.debtor:
+            near, cut = await self._ny_parties(wanted.debtor, "1")
+        elif wanted.secured:
+            near, cut = await self._ny_parties(wanted.secured, "2", "3")
+        dated = bool(options.filed_from or options.filed_to)
+        if not wanted.debtor and not (wanted.secured and not near):
+            if dated or not near or len(near) > _POOL:
+                # Loans on a co-op are left out. Nearly all of them are on private persons.
+                kinds = [kind for kind in _NY_FIRST if kind != "INIC"]
+                rows = await self._rows(
+                    "NY",
+                    _NY_FILINGS,
+                    "select document_id where "
+                    + _and(
+                        (
+                            _in("doc_type", kinds),
+                            "(ucc_collateral is null or ucc_collateral not in ('A','C'))",
+                            *_between("recorded_datetime", options),
+                        )
+                    )
+                    + f" order by recorded_datetime desc,document_id desc limit {_MAX_ROWS}",
+                    "document_id",
+                )
+                inside = [_text(row, "document_id") for row in rows]
+                cut = cut or not dated or len(rows) == _MAX_ROWS
+                chosen = [number for number in inside if not near or number in near]
+                return chosen[:_POOL], cut or len(chosen) > _POOL
+        # A number starts with the day of the filing, and with FT before 2003.
+        newest = sorted(near, key=lambda number: (number[:2] != "FT", number), reverse=True)
+        numbers = sorted(newest, key=near.__getitem__)
+        return numbers[:_POOL], cut or len(numbers) > _POOL
+
+    async def _new_york(self, wanted: _Wanted) -> _Found:
+        numbers, cut = await self._ny_candidates(wanted)
+        filings = {
+            _text(row, "document_id"): row
+            for row in await self._of("NY", _NY_FILINGS, "document_id", numbers)
+        }
+        if numbers and not filings:
+            raise UpstreamError("New York City sent no filings for the names it found")
+        liens = await self._ny_first_filings(filings)
+        for row in await self._of("NY", _NY_PARTIES, "document_id", liens):
+            lien = liens[_text(row, "document_id")]
+            (lien.debtors if _text(row, "party_type") == "1" else lien.secured).append(row)
+        later_read = bool(wanted.debtor and wanted.secured)
+        if later_read:
+            await self._ny_later_filings(liens, filings)
+        fits: list[tuple[int, _Lien]] = []
+        for lien in liens.values():
+            names = _ny_debtors(lien, broad=wanted.broad)
+            rank = wanted.rank(names)
+            parties = (*lien.debtors, *lien.secured)
+            if (
+                rank is not None
+                and (names or not wanted.broad)
+                and wanted.in_time(lien.filed)
+                and wanted.in_city(_text(row, "city") for row in parties)
+                and (not wanted.debtor or wanted.lent(_text(row, "name") for row in lien.secured))
+            ):
+                fits.append((rank, lien))
+        page = wanted.in_order(fits)[: wanted.need]
+        if not later_read:
+            await self._ny_later_filings({lien.number: lien for lien in page}, filings)
+        coverage = (
+            "Fixture filings, loans on co-ops and federal liens recorded with the city, updated "
+            "monthly, without Staten Island and without lapse dates. Liens on the other property "
+            "of a company are filed with New York State and are not here."
+        )
+        if wanted.broad:
+            coverage += " Names that do not look like a company are left out."
+        return _Found(
+            [_ny_record(lien, broad=wanted.broad) for lien in page],
+            None if cut else len(fits),
+            coverage + _cut_note(cut),
+            (_NY_FILINGS, _NY_PARTIES, _NY_REFERENCES),
+        )
+
+    async def _ny_first_filings(self, filings: dict[str, Row]) -> dict[str, _Lien]:
+        """The liens of these filings. A later filing refers to the first one by some number."""
+        first = {
+            number: row for number, row in filings.items() if _text(row, "doc_type") in _NY_FIRST
+        }
+        later = [number for number in filings if number not in first]
+        references = await self._of("NY", _NY_REFERENCES, "document_id", later)
+        found: dict[tuple[str, str], Row] = {}
+        for own, theirs in (("document_id", "doc_id_ref"), ("crfn", "crfn"), ("file_nbr",) * 2):
+            numbers = [_text(row, theirs) for row in references]
+            for row in await self._of("NY", _NY_FILINGS, own, numbers, "document_id"):
+                if _text(row, "doc_type") in _NY_FIRST:
+                    found[own, _text(row, own)] = row
+        tied: set[str] = set()
+        for row in references:
+            keys = (
+                ("document_id", _text(row, "doc_id_ref")),
+                ("crfn", _text(row, "crfn")),
+                ("file_nbr", _text(row, "file_nbr")),
+            )
+            for key in keys:
+                if key in found:
+                    first[_text(found[key], "document_id")] = found[key]
+                    tied.add(_text(row, "document_id"))
+        # A later filing whose first one is not in the tables stands for itself.
+        first |= {number: filings[number] for number in later if number not in tied}
+        return {
+            number: _Lien(number, _text(row, "recorded_datetime"), filings=[row])
+            for number, row in first.items()
+        }
+
+    async def _ny_later_filings(self, liens: dict[str, _Lien], filings: Mapping[str, Row]) -> None:
+        """Add the later filings that refer to these liens, and the parties they name."""
+        lien_of = {
+            (column, value): lien
+            for lien in liens.values()
+            for column, own in (
+                ("doc_id_ref", "document_id"),
+                ("crfn", "crfn"),
+                ("file_nbr", "file_nbr"),
+            )
+            if (value := _text(lien.filings[0], own))
+        }
+        parts = await asyncio.gather(
+            *(
+                self._of("NY", _NY_REFERENCES, column, values, "document_id")
+                for column in ("doc_id_ref", "crfn", "file_nbr")
+                if (values := [value for name, value in lien_of if name == column])
             )
         )
-        fetched = await asyncio.gather(*(coro for _, coro in tasks))
-        for (kind, _), (rows, url) in zip(tasks, fetched, strict=True):
-            urls.append(url)
-            for row in rows:
-                did = _clean(row.get("document_id"))
-                if not did:
-                    continue
-                if kind == "master":
-                    masters_by_doc.setdefault(did, row)
-                else:
-                    parties_by_doc[did].append(row)
+        owners: dict[str, dict[str, _Lien]] = {}
+        for row in (row for part in parts for row in part):
+            number = _text(row, "document_id")
+            for column in ("doc_id_ref", "crfn", "file_nbr"):
+                lien = lien_of.get((column, _text(row, column)))
+                if lien and lien.number != number:
+                    owners.setdefault(number, {})[lien.number] = lien
+        rows = [filings[number] for number in owners if number in filings]
+        rows += await self._of(
+            "NY", _NY_FILINGS, "document_id", (one for one in owners if one not in filings)
+        )
+        rows.sort(key=lambda row: _text(row, "recorded_datetime"))
+        later = [row for row in rows if _text(row, "doc_type") not in _NY_FIRST]
+        for row in later:
+            for lien in owners[_text(row, "document_id")].values():
+                lien.filings.append(row)
+        named = [
+            _text(row, "document_id") for row in later if _text(row, "doc_type") in ("ASGN", "PSGN")
+        ]
+        order = {number: place for place, number in enumerate(named)}
+        parties = await self._of("NY", _NY_PARTIES, "document_id", named)
+        parties.sort(key=lambda row: order.get(_text(row, "document_id"), 0))
+        for row in parties:
+            if _text(row, "party_type") == "3":
+                for lien in owners[_text(row, "document_id")].values():
+                    lien.secured.append(row)
 
-        out: list[dict[str, JsonValue]] = []
-        for did in unique_ids:
-            master = masters_by_doc.get(did, {})
-            filed_date = _iso_date(master.get("recorded_datetime"))
-            if options.filed_from and filed_date and filed_date < options.filed_from.isoformat():
-                continue
-            if options.filed_to and filed_date and filed_date > options.filed_to.isoformat():
-                continue
-            p_rows = parties_by_doc.get(did, [])
-            debtors = list(
-                dict.fromkeys(
-                    n
-                    for r in p_rows
-                    if _clean(r.get("party_type")) == "1" and (n := _clean(r.get("name")))
-                )
-            )
-            secured = list(
-                dict.fromkeys(
-                    n
-                    for r in p_rows
-                    if _clean(r.get("party_type")) == "2" and (n := _clean(r.get("name")))
-                )
-            )
-            if options.debtor:
-                d_words = re.findall(r"[a-z0-9]+", options.debtor.casefold())
-                if not any(all(w in name.casefold() for w in d_words) for name in debtors):
-                    continue
-            if options.secured_party:
-                sp_words = re.findall(r"[a-z0-9]+", options.secured_party.casefold())
-                if not any(all(w in name.casefold() for w in sp_words) for name in secured):
-                    continue
-            first_d = next((r for r in p_rows if _clean(r.get("party_type")) == "1"), {})
-            record: dict[str, JsonValue] = {
-                "state": "NY",
-                "jurisdiction": "NYC Department of Finance (ACRIS Personal Property)",
-                "filing_number": _clean(master.get("crfn")) or did,
-                "document_id": did,
-                "filing_type": _clean(master.get("doc_type")),
-                "ucc_collateral_code": _clean(master.get("ucc_collateral")),
-                "filed_date": filed_date,
-                "debtor": debtors[0] if debtors else None,
-                "debtors": cast(JsonValue, debtors) if debtors else None,
-                "debtor_city": _clean(first_d.get("city")),
-                "debtor_state": _clean(first_d.get("state")),
-                "secured_party": secured[0] if secured else None,
-                "secured_parties": cast(JsonValue, secured) if secured else None,
-                "record_url": f"https://{NY_HOST}/d/{_NY_MASTER}",
-            }
-            out.append({k: v for k, v in record.items() if v is not None})
-        return out, urls
+    # All registers
 
     async def _search(self, options: StateUccSearchInput) -> AdapterResult:
-        target_states: tuple[UccState, ...] = (options.state,) if options.state else _ALL_STATES
-        cap = 100 if len(target_states) == 1 else 30
-        per_state_limit = min(cap, options.offset + options.limit)
-
-        dispatch = {
-            "CO": self._search_colorado,
-            "OR": self._search_oregon,
-            "CT": self._search_connecticut,
-            "NY": self._search_nyc,
+        states: tuple[UccState, ...] = (options.state,) if options.state else _ALL_STATES
+        wanted = _Wanted(options)
+        readers: dict[UccState, Callable[[_Wanted], Coroutine[Any, Any, _Found]]] = {
+            "CO": self._colorado,
+            "OR": self._oregon,
+            "CT": self._connecticut_liens,
+            "NY": self._new_york,
         }
-        results = await asyncio.gather(
-            *(dispatch[state](options, per_state_limit) for state in target_states),
-            return_exceptions=len(target_states) > 1,
+        outcomes = await asyncio.gather(
+            *(readers[state](wanted) for state in states), return_exceptions=True
         )
-
-        all_filings: list[dict[str, JsonValue]] = []
-        source_urls: list[str] = []
-        state_errors: dict[str, str] = {}
-        first_error: Exception | None = None
-
-        for state, outcome in zip(target_states, results, strict=True):
-            if isinstance(outcome, BaseException):
-                if isinstance(outcome, Exception):
-                    first_error = first_error or outcome
-                    state_errors[state] = str(outcome)
+        found: dict[UccState, _Found] = {}
+        errors: dict[str, str] = {}
+        for state, outcome in zip(states, outcomes, strict=True):
+            if isinstance(outcome, _Found):
+                found[state] = outcome
                 continue
-            rows, urls = outcome
-            all_filings.extend(rows)
-            source_urls.extend(urls)
+            # With no register left there is nothing to answer, so the last failure is raised.
+            if not isinstance(outcome, PergamonError) or len(errors) + 1 == len(states):
+                raise outcome
+            errors[state] = outcome.message
+        records = [record for one in found.values() for record in one.records]
+        for record in records:
+            if wanted.debtor:
+                names = cast(list[str], record.get("debtors") or [])
+                record["name_match"] = wanted.debtor.label(*names)
+        records.sort(key=lambda one: str(one.get("filed_date") or ""), reverse=True)
+        near = {match: place for place, match in enumerate(MATCHES)}
+        records.sort(key=lambda one: near.get(cast(NameMatch, one.get("name_match")), len(near)))
+        return self._answer(options, states, found, errors, records)
 
-        if len(state_errors) == len(target_states) and first_error is not None:
-            raise first_error
-
-        all_filings.sort(
-            key=lambda item: (
-                str(item.get("filed_date") or ""),
-                str(item.get("filing_number") or ""),
-            ),
-            reverse=True,
-        )
-        total = len(all_filings)
-        window = all_filings[options.offset : options.offset + options.limit]
+    def _answer(
+        self,
+        options: StateUccSearchInput,
+        states: Sequence[UccState],
+        found: Mapping[UccState, _Found],
+        errors: Mapping[str, str],
+        records: Sequence[Facts],
+    ) -> AdapterResult:
+        window = records[options.offset : options.offset + options.limit]
         end = options.offset + len(window)
-
-        primitives: list[Primitive] = []
-        for idx, row in enumerate(window, options.offset + 1):
-            st = str(row.get("state") or "US")
-            fnum = str(row.get("filing_number") or idx)
-            debtor = str(row.get("debtor") or "Unknown debtor")
-            sp = str(row.get("secured_party") or "Secured party not listed")
-            title = f"UCC {st} {fnum}: {debtor}"
-            primitives.append(
-                Filing(
-                    id=f"{self.provider_id}:{st}:{fnum}:{idx}",
-                    provider=self.provider_id,
-                    title=title,
-                    filing_type=str(row.get("filing_type") or "UCC"),
-                    entity_name=debtor,
-                    filed_at=str(row.get("filed_date")) if row.get("filed_date") else None,
-                    url=str(row.get("record_url") or _HOMEPAGE),
-                    summary=f"{st} UCC filing {fnum} on {debtor} by {sp}.",
-                    identifiers={"ucc_filing_number": fnum},
-                    attributes=row,
-                )
-            )
-
-        data: dict[str, JsonValue] = {
-            "states_queried": list(target_states),
-            "filings": cast(JsonValue, window),
+        totals = [one.total for one in found.values()]
+        known = [total for total in totals if total is not None]
+        total = sum(known) if len(known) == len(totals) and not errors else None
+        # Each register gives as many liens as this page needs, so a full page can have a next one.
+        more = bool(window) and (end < total if total is not None else len(window) == options.limit)
+        note = _NOTE
+        if options.debtor and records:
+            note = "The nearest debtor name comes first, and the newest among equals. " + note
+        if errors:
+            note = f"{', '.join(errors)} could not be read, so nothing is known there. " + note
+        data: Facts = {
+            "states_queried": [*states],
+            "filings": [*window],
             "count": len(window),
             "total": total,
-            "note": (
-                "Reads official open-data UCC portals for Colorado (daily), Oregon (recent "
-                "monthly filings plus active secured parties), Connecticut (daily), and New York "
-                "City (ACRIS personal property). Other states do not publish free zero-key bulk "
-                "UCC APIs."
-            ),
+            "totals_by_state": {state: one.total for state, one in found.items()},
+            "coverage": {state: one.coverage for state, one in found.items()},
+            "note": note,
         }
-        if state_errors:
-            data["state_errors"] = cast(JsonValue, state_errors)
-
+        if errors:
+            data["state_errors"] = dict(errors)
         return AdapterResult(
             data=data,
-            source_urls=list(dict.fromkeys(source_urls)),
-            page=Page(next_cursor=str(end) if end < total else None, total=total),
-            primitives=primitives,
+            source_urls=[
+                f"https://{_HOSTS[state]}/d/{table}"
+                for state, one in found.items()
+                for table in one.tables
+            ],
+            page=Page(next_cursor=str(end) if more else None, total=total),
+            primitives=[self._filing(record) for record in window],
             license=(
                 "Public records of the Colorado, Oregon, and Connecticut Secretaries of State "
                 "and the New York City Department of Finance."
             ),
-            attribution=(
-                "Colorado Secretary of State; Oregon Secretary of State; Connecticut Secretary "
-                "of the State; NYC Department of Finance (ACRIS)"
+            attribution="; ".join(_OFFICES[state] for state in found),
+            cache_ttl_seconds=0 if errors else _CACHE_SECONDS,
+        )
+
+    def _filing(self, record: Facts) -> Filing:
+        state, number = str(record["state"]), str(record["filing_number"])
+        debtor = str(record.get("debtor") or "a debtor that is not named")
+        lender = str(record.get("secured_party") or "a secured party that is not named")
+        filed = _moment(record.get("filed_date"))
+        return Filing(
+            id=f"{self.provider_id}:{state}:{number}",
+            provider=self.provider_id,
+            title=f"Lien on {debtor} held by {lender}",
+            summary=" ".join(
+                part
+                for part in (
+                    f"{state} filing {number}.",
+                    str(record.get("lapse_label") or ""),
+                    f"Lapses {record['lapse_date']}."
+                    if record.get("lapse_date") and not record.get("lapse_label")
+                    else "",
+                )
+                if part
             ),
+            url=str(record["record_url"]),
+            identifiers={"ucc_filing_number": number},
+            published_at=filed,
+            entity_name=debtor,
+            form_type=str(record.get("filing_type") or "UCC"),
+            filed_at=filed,
+            period_end=_moment(record.get("lapse_date")),
+            accession_number=number,
+            attributes=record,
         )
 
 
+def _moment(day: JsonValue) -> datetime | None:
+    return datetime.fromisoformat(day).replace(tzinfo=UTC) if isinstance(day, str) else None
+
+
+_PRIVATE = "A debtor is a private person and is not named here."
+
+
+def _record(state: UccState, number: str, facts: Mapping[str, object]) -> Facts:
+    """The shape that all registers share."""
+    debtors = cast(list[str], facts.get("debtors") or [])
+    secured = cast(list[str], facts.get("secured_parties") or [])
+    return _filled(
+        {
+            "state": state,
+            "jurisdiction": _OFFICES[state],
+            "filing_number": number,
+            "debtor": debtors[0] if debtors else None,
+            "secured_party": secured[0] if secured else None,
+            **facts,
+        }
+    )
+
+
+def _person_name(row: Row) -> str:
+    return " ".join(filter(None, (_text(row, "firstname"), _text(row, "lastname"))))
+
+
+def _address(row: Row, *columns: str) -> str:
+    return ", ".join(filter(None, (_text(row, column) for column in columns)))
+
+
+def _colorado_record(lien: _Lien, collateral: Sequence[str]) -> Facts:
+    first, last = lien.filings[0], lien.filings[-1]
+    debtors = [row for row in lien.debtors if _text(row, "recordstatus") == "active"]
+    companies = [row for row in debtors if _text(row, "organizationname")]
+    active = [row for row in lien.secured if _text(row, "recordstatus") == "active"]
+    # A party that passed its claim on stays active and is marked as the assignor.
+    holders = [row for row in active if _text(row, "assignor") != "1"] or active
+    ends = [row for row in lien.filings if row.get("terminationflag") is True]
+    lapse = max(_text(row, "lapsedate") for row in lien.filings)
+    ended = f"A termination was filed on {_text(ends[-1], 'filingdate')}." if ends else ""
+    company = companies[0] if companies else {}
+    told = " | ".join(_unique(collateral))
+    return _record(
+        "CO",
+        lien.number,
+        {
+            "master_document_id": lien.number,
+            "file_id": _text(first, "fileid"),
+            "filing_type": _text(first, "documenttype"),
+            "filed_date": lien.filed,
+            "filed_label": "The first filing is not in the table. This is the oldest one that is."
+            if _text(first, "transactionid") != lien.number
+            else None,
+            "lapse_date": lapse,
+            "terminated": bool(ends),
+            "lapse_label": _lapse_label(
+                ended, lapse, "The state gives no lapse date. The lien can still be open."
+            ),
+            "debtors": _unique(_text(row, "organizationname") for row in companies),
+            "debtor_label": _PRIVATE if len(companies) < len(debtors) else None,
+            "debtor_city": _text(company, "city"),
+            "debtor_state": _text(company, "state"),
+            "debtor_address": _address(company, "address1", "address2", "city", "state", "zipcode"),
+            "secured_parties": _unique(
+                _text(row, "organizationname") or _person_name(row) for row in holders
+            ),
+            "assigned_by": _unique(
+                _text(row, "organizationname") for row in active if row not in holders
+            ),
+            "collateral": told[:_MAX_COLLATERAL],
+            "collateral_label": "The description is longer than this."
+            if len(told) > _MAX_COLLATERAL
+            else None,
+            "filings": [
+                _filled(
+                    {
+                        "filing_number": _text(row, "transactionid"),
+                        "document": _text(row, "documenttype"),
+                        "filed": _text(row, "filingdate"),
+                    }
+                )
+                for row in lien.filings
+            ],
+            "last_filed": _text(last, "filingdate"),
+            "record_url": _link("CO", _CO_FILINGS, "masterdocumentid", lien.number),
+        },
+    )
+
+
+def _oregon_debtors(lien: _Lien) -> list[str]:
+    return _unique(_text(row, "entity") for row in lien.debtors if row.get("entity_type") == "ORG")
+
+
+def _oregon_lenders(lien: _Lien) -> list[str]:
+    return _unique(_text(row, "secured_party") or _text(row, "entity") for row in lien.secured)
+
+
+def _oregon_record(lien: _Lien) -> Facts:
+    companies = [row for row in lien.debtors if row.get("entity_type") == "ORG"]
+    company = companies[0] if companies else {}
+    lender = lien.secured[0] if lien.secured else {}
+    rows = [*lien.filings, *lien.secured]
+    lapse = max(_text(row, "lapse_date") for row in rows)
+    filings = {
+        number: _filled(
+            {
+                "filing_number": number,
+                "document": _text(row, "file_type"),
+                "filed": _text(row, "filing_date"),
+            }
+        )
+        for row in rows
+        if (number := _text(row, "file_number") or _text(row, "filenumber"))
+    }
+    scans = [optional_object(row.get("image_link")) or {} for row in rows]
+    if not lien.debtors:
+        label = (
+            "Oregon names debtors only for last month's filings. record_url opens the state's "
+            "entry for this one. The debtor can be a private person."
+        )
+    else:
+        label = _PRIVATE if len(companies) < len(lien.debtors) else ""
+    return _record(
+        "OR",
+        lien.number,
+        {
+            "filing_type": _text(rows[0], "lien_type") or _text(rows[0], "lt_cd"),
+            "filed_date": lien.filed,
+            "filed_label": "" if lien.filed else "Oregon's tables do not hold the first filing.",
+            "lapse_date": lapse,
+            "lapse_label": _lapse_label("", lapse, "The state gives no lapse date."),
+            "debtors": _oregon_debtors(lien),
+            "debtor_label": label,
+            "debtor_city": _text(company, "city_descr"),
+            "debtor_state": _text(company, "st_cd_txt"),
+            "debtor_address": _address(
+                company, "mail_addr_1", "city_descr", "st_cd_txt", "zip_code_txt"
+            ),
+            "secured_parties": _oregon_lenders(lien),
+            "secured_party_city": _text(lender, "city") or _text(lender, "city_descr"),
+            "secured_party_state": _text(lender, "state") or _text(lender, "st_cd_txt"),
+            "filings": sorted(filings.values(), key=lambda one: str(one.get("filed"))),
+            "record_url": next(
+                (link for scan in scans if (link := _text(scan, "url"))),
+                f"https://{_HOSTS['OR']}/d/{_OR_SECURED}",
+            ),
+        },
+    )
+
+
+def _connecticut_record(rows: Sequence[Row], facts: Facts) -> Facts:
+    parties = [as_object(party) for party in as_list(facts.get("debtors") or [])]
+    companies = [party for party in parties if party.get("party_type") == "organization"]
+    lenders = [as_object(party) for party in as_list(facts.get("secured_parties") or [])]
+    row = next((row for row in rows if _text(row, "debtor_nm_bus")), {})
+    return _record(
+        "CT",
+        str(facts["lien_number"]),
+        {
+            "filing_type": facts.get("lien_type_code"),
+            "lien_type": facts.get("lien_type"),
+            "status": facts.get("status"),
+            "filed_date": facts.get("filed"),
+            "lapse_date": facts.get("lapses"),
+            "lapse_label": facts.get("lapse_label"),
+            "debtors": _unique(str(party["name"]) for party in companies),
+            "debtor_label": _PRIVATE if len(companies) < len(parties) else None,
+            "debtor_city": _text(row, "debtor_ad_city"),
+            "debtor_state": _text(row, "debtor_ad_state"),
+            "debtor_address": companies[0].get("address") if companies else None,
+            "secured_parties": _unique(str(party["name"]) for party in lenders),
+            "filings": [
+                _filled({key: filing.get(key) for key in ("filing_number", "document", "filed")})
+                for filing in map(as_object, as_list(facts.get("filings") or []))
+            ],
+            "record_url": facts["record_url"],
+        },
+    )
+
+
+def _ny_debtors(lien: _Lien, *, broad: bool) -> list[str]:
+    names = _unique(_text(row, "name") for row in lien.debtors)
+    return [name for name in names if not _is_person(name, broad=broad)]
+
+
+def _ny_age_label(lien: _Lien) -> str:
+    """The city gives no lapse date, so say when a filing is too old to be open without renewal."""
+    first = lien.filings[0]
+    if _text(first, "doc_type") not in ("INIT", "UCC1") or _text(first, "ucc_collateral") != "F":
+        return ""
+    renewals = [row for row in lien.filings if _text(row, "doc_type") in ("INIT", "UCC1", "CONT")]
+    last = max(_text(row, "recorded_datetime") for row in renewals)
+    today = datetime.now(UTC).date()
+    if not last or last >= today.replace(year=today.year - 5, day=min(today.day, 28)).isoformat():
+        return ""
+    return (
+        "No filing of the last five years renews this lien. A UCC filing usually lapses after five "
+        "years."
+    )
+
+
+def _ny_record(lien: _Lien, *, broad: bool) -> Facts:
+    first = lien.filings[0]
+    kind = _text(first, "doc_type")
+    names = _ny_debtors(lien, broad=broad)
+    company: Row = next((row for row in lien.debtors if _text(row, "name") in names), {})
+    ends = ""
+    for row in lien.filings:
+        code, filed = _text(row, "doc_type"), _text(row, "recorded_datetime")
+        if code in _NY_ENDINGS:
+            ends = f"A {_NY_ENDINGS[code]} was filed on {filed}."
+        elif code in ("RCRFL", "PRCFL"):
+            ends = ""
+    collateral = _text(first, "ucc_collateral")
+    return _record(
+        "NY",
+        _text(first, "crfn") or _text(first, "file_nbr") or lien.number,
+        {
+            "document_id": lien.number,
+            "filing_type": (_NY_FIRST | _NY_LATER).get(kind, kind),
+            "filing_type_code": kind,
+            "ucc_collateral_code": collateral,
+            "collateral": _NY_COLLATERAL.get(collateral),
+            "filed_date": lien.filed,
+            "filed_label": "This is a later filing. The city's tables do not tie it to a first one."
+            if kind not in _NY_FIRST
+            else None,
+            "terminated": True if ends else None,
+            "lapse_label": _lapse_label(ends, "", _ny_age_label(lien)),
+            "debtors": names,
+            "debtor_label": _PRIVATE
+            if any(_is_person(_text(row, "name"), broad=False) for row in lien.debtors)
+            else None,
+            "debtor_city": _text(company, "city"),
+            "debtor_state": _text(company, "state"),
+            "debtor_address": _address(company, "address_1", "address_2", "city", "state", "zip"),
+            "secured_parties": _unique(_text(row, "name") for row in lien.secured),
+            "filings": [
+                _filled(
+                    {
+                        "filing_number": _text(row, "crfn") or _text(row, "document_id"),
+                        "document": (_NY_FIRST | _NY_LATER).get(
+                            _text(row, "doc_type"), _text(row, "doc_type")
+                        ),
+                        "filed": _text(row, "recorded_datetime"),
+                    }
+                )
+                for row in lien.filings
+            ],
+            "record_url": _link("NY", _NY_FILINGS, "document_id", lien.number),
+        },
+    )
+
+
 def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]:
-    return [StateUccLiensAdapter(http)]
+    return [StateUccLiensAdapter(settings, http)]

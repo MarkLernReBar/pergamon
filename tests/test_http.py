@@ -255,7 +255,7 @@ async def test_sec_rate_block_pauses_every_sec_host(settings):
     def handle(request):
         asked.append(request.url.host)
         page = "<h1>Your Request Originates from an Undeclared Automated Tool</h1>"
-        if request.url.host == "data.sec.gov":
+        if request.url.host != "www.sec.gov":
             page = "<h1>SEC.gov | Request Rate Threshold Exceeded</h1>"
         return httpx.Response(403, text=page)
 
@@ -272,9 +272,14 @@ async def test_sec_rate_block_pauses_every_sec_host(settings):
         # The three hosts share the limit, so none of them is asked again.
         with pytest.raises(UpstreamRateLimited, match="Request Rate Threshold Exceeded"):
             await http.get("https://efts.sec.gov/", allowed_hosts=hosts)
+        # The adviser site is run apart, and a block there covers its own hosts.
+        advisers = ("adviserinfo.sec.gov", "reports.adviserinfo.sec.gov")
+        await http.get("https://reports.adviserinfo.sec.gov/", allowed_hosts=advisers)
+        with pytest.raises(UpstreamRateLimited, match="Request Rate Threshold Exceeded"):
+            await http.get("https://adviserinfo.sec.gov/", allowed_hosts=advisers)
     finally:
         await http.close()
-    assert asked == ["www.sec.gov", "data.sec.gov"]
+    assert asked == ["www.sec.gov", "data.sec.gov", "reports.adviserinfo.sec.gov"]
 
 
 async def test_a_failed_tunnel_gives_its_place_back(

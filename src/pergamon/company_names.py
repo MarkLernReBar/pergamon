@@ -11,11 +11,12 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from itertools import accumulate, product, zip_longest
 from os.path import commonprefix
-from typing import Literal
+from typing import Literal, TypeVar
 
+Row = TypeVar("Row")
 NameMatch = Literal["same", "same_but_ending_or_short_form", "starts_with", "holds_the_words"]
 MATCHES: tuple[NameMatch, ...] = (
     "same",
@@ -272,6 +273,39 @@ class WantedName:
             for letters in map(sql_letters, columns)
         ]
         return fits[0] if len(fits) == 1 else f"({' or '.join(f'({fit})' for fit in fits)})"
+
+
+def fitting(
+    text: str, rows: Iterable[Row], names: Callable[[Row], Iterable[str | None]]
+) -> list[tuple[int, Row]]:
+    """The rows whose name holds the typed words, each with the rank of its nearest name.
+
+    Only when there is none, rows that hold the letters in a row count, with rank 4.
+    """
+    wanted = WantedName(text)
+    if not wanted.typed:
+        return []
+    stems, letters = wanted.stems(), _letters(text)
+    near: list[tuple[int, Row]] = []
+    loose: list[tuple[int, Row]] = []
+    for row in rows:
+        ranks = []
+        for name in filter(None, names(row)):
+            held = _letters(name)
+            # Most names lack the letters, and a rank takes ten times as long.
+            if all(stem in held for stem in stems) and (rank := wanted.rank(name)) is not None:
+                ranks.append(rank)
+            elif letters in held:
+                ranks.append(len(MATCHES))
+        if ranks:
+            best = min(ranks)
+            (near if best < len(MATCHES) else loose).append((best, row))
+    return near or loose
+
+
+def _letters(name: str) -> str:
+    text = name.upper() if name.isascii() else fold(name)
+    return re.sub(r"[^A-Z0-9]", "", text)
 
 
 # Initials that open a name, as in J. B. HUNT, J.B. HUNT, J B HUNT, JB HUNT and ABC SUPPLY.

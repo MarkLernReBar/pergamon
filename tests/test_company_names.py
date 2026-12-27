@@ -7,6 +7,7 @@ import pytest
 from pergamon.company_names import (
     WantedName,
     bare_name,
+    fitting,
     name_words,
     spelled,
     spellings,
@@ -85,3 +86,16 @@ def test_word_choices_hold_short_forms_and_drop_the_legal_ending() -> None:
     assert word_choices("plumbing") == [["PLUMBING"]]
     assert word_choices("&") == [["&"]]
     assert word_choices("") == []
+
+
+def test_rows_that_hold_the_words_come_before_letters_inside_a_word() -> None:
+    names = ["Elm Bros Inc", "HELMS TOOLS", "The Elm Company", "St. Elm Supply", "Fir Co"]
+
+    def ask(text: str) -> list[tuple[int, str]]:
+        return fitting(text, names, lambda name: (name, None))
+
+    assert ask("Elm") == [(2, "Elm Bros Inc"), (1, "The Elm Company"), (3, "St. Elm Supply")]
+    assert ask("Elm Brothers") == [(1, "Elm Bros Inc")]
+    assert ask("Saint Elm") == [(2, "St. Elm Supply")]
+    assert ask("ools") == [(4, "HELMS TOOLS")]
+    assert ask("Oak") == ask("&") == []

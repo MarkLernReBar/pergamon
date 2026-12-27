@@ -404,6 +404,10 @@ class DeclarativeAdapter(SourceAdapter):
         }
         super().__init__()
 
+    @property
+    def manifest(self) -> ProviderManifest:
+        return self._manifest
+
     def primitive_capabilities(self) -> set[str]:
         return {
             capability.id

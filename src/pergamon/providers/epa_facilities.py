@@ -33,6 +33,7 @@ from pergamon.http import HttpGateway, ensure_success
 from pergamon.primitives import Organization, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.bulk_files import Memory
+from pergamon.providers.greenchill import GreenChill, GreenChillStores
 
 _HOSTS = ("echodata.epa.gov", "data.epa.gov")
 _ECHO = "https://echodata.epa.gov/echo"
@@ -1121,6 +1122,7 @@ class EpaFacilitiesAdapter(SourceAdapter):
         self._settings = settings
         self._http = http
         self._memory = Memory(_TTL_SECONDS)
+        self._greenchill = GreenChill(http)
         super().__init__()
 
     def describe(self) -> ProviderDescriptor:
@@ -1167,6 +1169,14 @@ class EpaFacilitiesAdapter(SourceAdapter):
                     ),
                     input_model=WaterSystemSearch,
                 ),
+                CapabilityDescriptor(
+                    id="greenchill_stores.search",
+                    summary=(
+                        "Which supermarkets and grocery stores did the EPA certify for their "
+                        "refrigeration systems (GreenChill), by chain, city, state and level?"
+                    ),
+                    input_model=GreenChillStores,
+                ),
             ),
         )
 
@@ -1180,6 +1190,8 @@ class EpaFacilitiesAdapter(SourceAdapter):
             return await self._facilities(cast(FacilitySearch, options))
         if capability_id == "facilities.get":
             return await self._facility(cast(FacilityGet, options))
+        if capability_id == "greenchill_stores.search":
+            return await self._greenchill.search(cast(GreenChillStores, options))
         if capability_id == "contacts.search":
             return await self._contacts(cast(ContactSearch, options))
         return await self._water_systems(cast(WaterSystemSearch, options))

@@ -1149,3 +1149,11 @@ async def test_a_label_that_no_loan_has_is_an_empty_answer(site, adapter) -> Non
     site.files[NEW_7A] = as_csv(COLUMNS_7A, [loan | {"LoanStatus": "PIF"} for loan in NEW_LOANS])
     result = await call_adapter(adapter, SEARCH, {"program": "7a", "status": "charged_off"})
     assert result.data["loans"] == [] and "No loan fits." in result.data["note"]
+
+
+async def test_a_borrower_is_found_with_short_and_long_forms(adapter) -> None:
+    assert await names(adapter, company="O'Zorb Roofing Co.") == ["O'Zorb Roofing Company"]
+    assert (
+        await names(adapter, company="J. & J. Sample Fuel Corporation")
+        == ["J & J Sample Fuel Corp."] * 2
+    )

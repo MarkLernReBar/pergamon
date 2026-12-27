@@ -42,22 +42,25 @@ async def _run(settings, build, handler, capability, options):
 async def test_plants_by_parent_and_chemical(settings) -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         assert unquote(request.url.path) == (
-            "/dmapservice/tri.tri_facility/standardized_parent_company/contains/a b"
-            "/and/state_abbr/equals/MI/join/tri.tri_reporting_form/reporting_year/equals/2024"
-            "/and/cas_chem_name/contains/nickel/sort/tri.tri_reporting_form.doc_ctrl_num:asc/1:2/json"
+            "/dmapservice/tri.tri_facility/standardized_parent_company/contains/MADE"
+            "/and/standardized_parent_company/contains/BRO/and/state_abbr/equals/MI/join/tri.tri_reporting_form/reporting_year/equals/2024"
+            "/and/cas_chem_name/contains/nickel/sort/tri.tri_reporting_form.doc_ctrl_num:asc/1:2000/json"
         )
         chem = {"cas_chem_name": "Nickel", "reporting_year": "2024", "max_amount_of_chem": "04"}
-        return httpx.Response(200, json=[PLANT | chem, PLANT | chem])
+        parent = {"standardized_parent_company": "MADE UP BROTHERS INC"}
+        other = PLANT | chem | {"standardized_parent_company": "MADE BROWN INC"}
+        return httpx.Response(200, json=[other, PLANT | chem | parent, PLANT | chem | parent])
 
     result = await _run(
         settings,
         fr.EpaPlantsAdapter,
         handler,
         "plants.search",
-        {"parent": "a b", "state": "mi", "chemical": "nickel", "year": 2024, "limit": 1},
+        {"parent": "Made Up Bros.", "state": "mi", "chemical": "nickel", "year": 2024, "limit": 1},
     )
     plant = result.data["plants"][0]
-    assert plant["parent_company"] is None
+    assert plant["parent_company"] == "MADE UP BROTHERS INC"
+    assert plant["parent_match"] == "same_but_ending_or_short_form"
     assert plant["address"] == "3720 S VENOY RD, WAYNE MI 48184"
     assert plant["chemicals"][0]["most_on_site_pounds"] == "10,000 to 99,999"
     assert result.page.next_cursor == "1"

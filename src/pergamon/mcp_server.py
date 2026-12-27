@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import logging
 import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -675,7 +674,6 @@ def create_server(settings: Settings | None = None, *, compact: bool = False) ->
 
 
 def main(*, compact: bool = False, enable_ask: bool = False) -> None:
-    logging.getLogger("httpx").setLevel(logging.WARNING)
     settings = Settings(enable_ask=True) if enable_ask else Settings()
     if settings.slow_search_wait_seconds is None:
         # Answer before read_records reaches its 20 second limit for each source.

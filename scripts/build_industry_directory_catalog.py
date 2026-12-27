@@ -36,6 +36,7 @@ TARGET = ROOT / "src/pergamon/data/industry_directory_catalog.json"
 SKIPPED_FILES = {"before_clean.jsonl"}
 # A file with an older year in its address is called an old edition.
 CURRENT = 2025
+FILES = (".csv", ".xls", ".xlsx", ".pdf")
 
 GROUPS = {
     "H": "home services",
@@ -812,6 +813,7 @@ def entry(row: dict[str, Any]) -> dict[str, Any]:
         "has": facts(row),
         "size": size(row),
         "status": "login" if row.get("login") is True else "not_built",
+        "why": plain(row.get("why_not_read")) or None,
         "seen": "opened" if row["evidence"] == "page_read" else "search_result",
     }
 
@@ -821,7 +823,7 @@ def corrected(made: dict[str, Any], fixes: dict[str, Any]) -> dict[str, Any]:
         if name == "trade":
             group, words, codes = trade({"subindustry": value, "_file": "", "industry": ""})
             made |= {"group": group or made["group"], "words": words, "naics": codes}
-    return made | {name: value for name, value in fixes.items() if name not in ("trade", "why")}
+    return made | {name: value for name, value in fixes.items() if name != "trade"}
 
 
 def merged(first: dict[str, Any], other: dict[str, Any]) -> dict[str, Any]:
@@ -832,7 +834,7 @@ def merged(first: dict[str, Any], other: dict[str, Any]) -> dict[str, Any]:
         out["regions"] = sorted({*first["regions"], *other["regions"]})
     out["size"] = first["size"] or other["size"]
     if first["status"] == "not_built":
-        out["status"] = other["status"]
+        out |= {"status": other["status"], "why": other.get("why") or first.get("why")}
     return out
 
 
@@ -864,13 +866,26 @@ def build(folder: Path) -> tuple[list[dict[str, Any]], Counter[str], list[str]]:
     fixes = {address(first_page(url)): fix for url, fix in hand.get("fix", {}).items()}
     patterns = [(re.compile(p, re.I), why) for p, why in hand.get("drop_where", {}).items()]
     publishers = hand.get("publishers", {})
+    # Sites that answered a program with 401, 403, 429 or a challenge.
+    blocked = {*hand.get("blocked_hosts", [])}
     one_list = {
         address(first_page(url)): address(first_page(kept))
         for url, kept in hand.get("same_list", {}).items()
     }
     entries = directories().values()
     built = {address(url) for held in entries for url in (held.homepage, held.base)}
-    tables = {held.dataset for held in entries if held.reader == "socrata"}
+    # Many registers publish one list as a PDF and as a table.
+    files = {re.sub(r"\.(csv|xlsx?|pdf)$", "", url) for url in built if url.endswith(FILES)}
+    # A layer of a map service is only a number, so its address counts there.
+    tables = {held.dataset for held in entries if len(held.dataset or "") > 8}
+    sites = {address(f"https://{urlsplit(held.homepage).hostname}") for held in entries}
+
+    def is_built(key: str) -> bool:
+        """An entry reads this list. The front page of a site means the list that is on it."""
+        same = {key, key.split("?")[0]} & (built | sites)
+        same |= {key.rpartition(".")[0]} & files if key.endswith(FILES) else set()
+        return bool(same or tables & set(re.split(r"[/.?]", key)))
+
     left: Counter[str] = Counter()
     asks: list[str] = []
     kept: dict[str, dict[str, Any]] = {}
@@ -886,13 +901,15 @@ def build(folder: Path) -> tuple[list[dict[str, Any]], Counter[str], list[str]]:
         why = next((why for pattern, why in patterns if pattern.search(text)), None)
         if row["evidence"] not in ("page_read", "search_result"):
             left["written from memory or already in Pergamon"] += 1
-        elif {key, key.split("?")[0]} & built or tables & set(re.split(r"[/.?]", key)):
+        elif is_built(address(fixes.get(key, {}).get("url", key))):
             left["read by an entry of its own"] += 1
         elif why := drops.get(key) or why:
             left[why] += 1
         else:
             row["publisher"] = publishers.get(plain(row["publisher"]), row["publisher"])
             made = corrected(entry(row), fixes.get(key, {}))
+            if made["status"] == "not_built" and urlsplit(made["url"]).hostname in blocked:
+                made["status"] = "blocked"
             same = (tokens(made["publisher"]), tokens(made["name"]))
             key = one_list.get(key) or address(made["url"])
             twin = key if key in kept else lists.get(same)

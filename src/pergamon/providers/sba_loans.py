@@ -34,6 +34,7 @@ from urllib.parse import urljoin
 from pydantic import BaseModel, Field, JsonValue, field_validator, model_validator
 
 from pergamon.banks import STATE_CODES, US_STATES
+from pergamon.company_names import SAME_WORD, full_words
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import InvalidOptions, UpstreamError
@@ -557,9 +558,14 @@ def _plain(text: str) -> str:
     return html.unescape(re.sub(r"%(26|27|3B)", lambda found: chr(int(found[1], 16)), text))
 
 
-def _spelling(text: str, skipped: frozenset[str] = _SKIPPED_WORDS) -> str:
-    """A name as plain words with a space on both ends, without The, Inc and the like."""
+def _spelling(text: str, skipped: frozenset[str] = _SKIPPED_WORDS, *, whole: bool = False) -> str:
+    """A name as plain words with a space on both ends, without The, Inc and the like.
+
+    ``whole`` writes short forms out, so that BROS and BROTHERS are one word.
+    """
     words = _words(_plain(text))
+    if whole:
+        words = full_words(words)
     return f" {' '.join([w for w in words if w not in skipped] or words)} "
 
 
@@ -688,7 +694,7 @@ def _industry_codes(typed: str) -> tuple[tuple[str, ...], bool]:
 
 def _could_fit(typed: str) -> Callable[[str], bool]:
     """A quick look at a raw name for the longest typed word. It only rules names out."""
-    words = [w for w in _spelling(typed).split() if w not in ("ST", "MT", "FT")] or [""]
+    words = [w for w in _spelling(typed).split() if w not in ("ST", "MT", "FT", *SAME_WORD)] or [""]
     stem = re.sub(r"(?:Y|IES|S)$", "", max(words, key=len))
     quick = re.compile(r"[\W_]*".join(stem), re.IGNORECASE)
     return lambda name: not name.isascii() or ";" in name or "%" in name or bool(quick.search(name))
@@ -976,7 +982,13 @@ def _tests(options: _Filters, at: Columns, program: str) -> list[_Test]:
     if company := cast("str | None", getattr(options, "company", None)):
         name_at, matches = column("BorrName", "BorrowerName"), _named(company, "company")
         maybe = _could_fit(company)
-        add("company", company, lambda r: maybe(r[name_at]) and matches(_spelling(r[name_at])))
+        full = _named(_spelling(company, whole=True), "company")
+
+        def fits(row: Row) -> bool:
+            name = row[name_at]
+            return maybe(name) and (matches(_spelling(name)) or full(_spelling(name, whole=True)))
+
+        add("company", company, fits)
     if isinstance(options, _LoanFilters):
         status_at, wanted = at["LoanStatus"], options.status
 

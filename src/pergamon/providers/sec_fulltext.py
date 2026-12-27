@@ -32,14 +32,17 @@ from pydantic import (
 
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
-from pergamon.errors import ProviderNotConfigured, UpstreamError, UpstreamRejected
+from pergamon.errors import InvalidOptions, ResourceNotFound, UpstreamError
 from pergamon.http import HttpGateway, ensure_success
 from pergamon.primitive_utils import parse_datetime, text_value
 from pergamon.primitives import Filing, Link, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.utils import as_list, as_object
+from pergamon.sec_access import require_contact
+from pergamon.sec_financials import SEC_TICKERS_URL, company_list
 
 HOSTS = ("efts.sec.gov",)
+TICKER_HOSTS = ("www.sec.gov",)
 SEARCH_URL = "https://efts.sec.gov/LATEST/search-index"
 ARCHIVE_URL = "https://www.sec.gov/Archives/edgar/data"
 PAGE_SIZE = 100
@@ -49,6 +52,7 @@ SEARCH_PAGES = 3
 # Enough for a busy week of 8-K filings. A longer window is read in part and says so.
 EVENT_PAGES = 25
 PAGES_AT_ONCE = 4
+MAX_ROLE_DAYS = 366
 MAX_EVENT_DAYS = 31
 EARLIEST = date(2001, 1, 1)
 # Form 8-K moved to the current item numbers on this day.
@@ -286,6 +290,37 @@ class FilingSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
         return (" OR " if self.match == "any_words" else " ").join(quoted)
 
 
+Role = Literal[
+    "chief_executive",
+    "finance_chief",
+    "treasurer",
+    "accounting_chief",
+    "security_chief",
+    "technology_chief",
+    "operations_chief",
+    "people_chief",
+    "legal_chief",
+    "revenue_or_marketing_chief",
+]
+# Titles as 8-K filings write them.
+ROLES: dict[str, tuple[str, ...]] = {
+    "chief_executive": ("Chief Executive Officer",),
+    "finance_chief": ("Chief Financial Officer",),
+    "treasurer": ("Treasurer",),
+    "accounting_chief": ("Chief Accounting Officer", "Corporate Controller"),
+    "security_chief": ("Chief Information Security Officer", "Chief Security Officer"),
+    "technology_chief": ("Chief Information Officer", "Chief Technology Officer"),
+    "operations_chief": ("Chief Operating Officer",),
+    "people_chief": ("Chief Human Resources Officer", "Chief People Officer"),
+    "legal_chief": ("General Counsel", "Chief Legal Officer"),
+    "revenue_or_marketing_chief": (
+        "Chief Revenue Officer",
+        "Chief Commercial Officer",
+        "Chief Marketing Officer",
+    ),
+}
+
+
 class EventSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
     event: Event = Field(
         description=(
@@ -293,13 +328,22 @@ class EventSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
             "leaving, and their pay."
         )
     )
+    role: Role | None = Field(
+        default=None,
+        description=(
+            "With executive_change, keep filings whose text names this title, such as "
+            "security_chief. Allows up to 366 days, and the default is the last 30. The title can "
+            "belong to someone else in the filing."
+        ),
+    )
     company: str | None = Field(
         default=None,
         min_length=2,
         max_length=120,
         description=(
-            "Whole words in the company name, in any order. Endings such as Inc are ignored. SEC "
-            "can write a name differently, so use cik to be sure about one company."
+            "Whole words in the company name, in any order. Endings such as Inc are ignored. "
+            "Without from_date, or for a long range, the company's SEC number is looked up first. "
+            "That needs a company with a ticker. Use cik to be sure about one company."
         ),
     )
     cik: Cik | None = Field(
@@ -318,8 +362,9 @@ class EventSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
         default=None,
         ge=EARLIEST_EVENT,
         description=(
-            "First filing date. Default is 6 days before to_date, or 365 days with cik. Keep the "
-            f"range short, because one call reads at most {EVENT_PAGES * PAGE_SIZE:,} documents."
+            "First filing date. Default is 6 days before to_date, or 365 days for one company. "
+            "Without a company keep the range short, because one call reads at most "
+            f"{EVENT_PAGES * PAGE_SIZE:,} documents."
         ),
     )
     to_date: date | None = Field(
@@ -340,16 +385,29 @@ class EventSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
         start, end = self.window()
         if start > end:
             raise ValueError("from_date is after to_date")
-        if not self.cik and (end - start).days >= MAX_EVENT_DAYS:
-            raise ValueError(f"Search at most {MAX_EVENT_DAYS} days at a time, or give a cik")
+        if self.role and self.event != "executive_change":
+            raise ValueError("role goes with event executive_change")
+        if not self.cik and not self.company and not self.short():
+            raise ValueError(
+                f"Search at most {self.most_days()} days at a time, or give a company or cik"
+            )
         if self.company and not _name_words(self.company):
             raise ValueError("company needs at least one word of the name")
         return self
 
+    def most_days(self) -> int:
+        # Few filings name one title, so a longer range fits in one call.
+        return MAX_ROLE_DAYS if self.role else MAX_EVENT_DAYS
+
+    def short(self) -> bool:
+        """Whether the range is short enough to read the filings of every company."""
+        start, end = self.window()
+        return (end - start).days < self.most_days()
+
     def window(self) -> tuple[date, date]:
         end = self.to_date or _today()
         # One company files few reports, so a year of them fits in one call.
-        days = timedelta(days=365 if self.cik else 6)
+        days = timedelta(days=365 if self.cik else 30 if self.role else 6)
         return self.from_date or max(end - days, EARLIEST_EVENT), end
 
 
@@ -651,11 +709,7 @@ class SecFullTextAdapter(SourceAdapter):
         super().__init__()
 
     def check_configuration(self) -> None:
-        if not self._settings.contact_email:
-            raise ProviderNotConfigured(
-                "SEC filing text search requires PERGAMON_CONTACT_EMAIL so requests identify a "
-                "contact"
-            )
+        require_contact(self._settings, "SEC filing text search")
 
     def primitive_capabilities(self) -> set[str]:
         return {"filings.search", "events.search"}
@@ -696,20 +750,9 @@ class SecFullTextAdapter(SourceAdapter):
         response = await self._http.get(
             SEARCH_URL,
             params={**params, "from": start},
-            # The SEC asks automated tools to name themselves and a contact in this header.
-            headers={
-                "Accept": "application/json",
-                "User-Agent": f"{self._settings.user_agent_header} {self._settings.contact_email}",
-            },
+            headers={"Accept": "application/json"},
             allowed_hosts=HOSTS,
         )
-        if response.status_code == 403:
-            raise UpstreamRejected(
-                "The SEC refused the request with HTTP 403, although it named "
-                "PERGAMON_CONTACT_EMAIL. It may not accept that address, or it may limit a shared "
-                "or cloud network. Check the address, or run Pergamon on your own network",
-                upstream_status=403,
-            )
         ensure_success(response, provider=self.provider_id)
         payload = as_object(response.json())
         shards = payload.get("_shards")
@@ -890,11 +933,68 @@ class SecFullTextAdapter(SourceAdapter):
             )
         return notes
 
+    async def _number(self, options: EventSearch) -> tuple[Filer | None, str]:
+        """The company with this name in the SEC's list of companies that have a ticker."""
+        asked = str(options.company)
+        wanted = _name_words(asked)
+        response = await self._http.get(SEC_TICKERS_URL, allowed_hosts=TICKER_HOSTS)
+        ensure_success(response, provider=self.provider_id)
+        listed: dict[str, Filer] = {}
+        for cik, name, ticker in company_list(as_object(response.json()))[0]:
+            known = listed.setdefault(cik, Filer(name, cik, ()))
+            listed[cik] = Filer(known.name, cik, (*known.tickers, ticker))
+        found = [filer for filer in listed.values() if _is_company(wanted, filer.name)]
+        same = [filer for filer in found if sorted(_name_words(filer.name)) == sorted(wanted)]
+        if len(found) > 1 and len(same) == 1:
+            found = same
+        if len(found) == 1:
+            return found[0], response.url
+        if options.short():
+            return None, response.url
+        if found:
+            names = ", ".join(f"{filer.name} ({int(filer.cik)})" for filer in found[:8])
+            more = f" and {len(found) - 8} more" if len(found) > 8 else ""
+            raise InvalidOptions(
+                f"{len(found)} companies have this name: {names}{more}. Pass the number of the "
+                "right one as cik"
+            )
+        raise ResourceNotFound(
+            f"The SEC's list of companies with a ticker has no {asked}. The company may be "
+            "private, renamed or no longer listed. Give its cik, or search at most "
+            f"{options.most_days()} days at a time by name"
+        )
+
     async def _events(self, options: EventSearch) -> AdapterResult:
+        company: Filer | None = None
+        looked_up: list[str] = []
+        # Someone who gives a few days wants those days, and they can be filtered by name.
+        if options.company and not options.cik and not (options.from_date and options.short()):
+            company, url = await self._number(options)
+            looked_up = [url]
+            if company:
+                options = options.model_copy(update={"cik": company.cik, "company": None})
+        result = await self._read_events(options)
+        result.source_urls[:0] = looked_up
+        data = as_object(result.data)
+        if company:
+            data["company_found"] = {
+                "name": company.name,
+                "cik": company.cik,
+                "tickers": list(company.tickers),
+            }
+        elif looked_up:
+            data["note"] = (
+                f"{data['note']} The SEC's list of companies with a ticker has no single company "
+                "of this name, so only these few days were read. Give cik for a longer range."
+            )
+        result.data = data
+        return result
+
+    async def _read_events(self, options: EventSearch) -> AdapterResult:
         code, title, _ = EVENTS[options.event]
         first, last = options.window()
         params: dict[str, str | int] = {
-            "q": "",
+            "q": " OR ".join(f'"{title}"' for title in ROLES[options.role]) if options.role else "",
             "forms": "8-K",
             "startdt": first.isoformat(),
             "enddt": last.isoformat(),
@@ -922,6 +1022,7 @@ class SecFullTextAdapter(SourceAdapter):
             replies,
             {
                 "event": options.event,
+                "role": options.role,
                 "item": code,
                 "item_title": title,
                 "total": total,
@@ -960,6 +1061,12 @@ class SecFullTextAdapter(SourceAdapter):
         notes = []
         if shown:
             notes.append(f"{caution} Open the filing to see what happened.")
+            if options.role:
+                notes.append(
+                    f"The text names {' or '.join(ROLES[options.role])}. The person who joined or "
+                    "left may hold another role, such as a director. A security chief is often no "
+                    "executive officer by SEC rules, and then no 8-K is filed."
+                )
             if any(doc.form.endswith("/A") for docs in shown for doc in docs):
                 notes.append(
                     "Forms ending in /A amend an earlier report, so the event may not be recent. "

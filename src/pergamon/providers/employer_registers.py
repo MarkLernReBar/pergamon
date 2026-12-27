@@ -38,6 +38,7 @@ from urllib.parse import urlencode
 
 from pydantic import BaseModel, Field, JsonValue, field_validator, model_validator
 
+from pergamon.company_names import SAME_WORD
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import InvalidOptions, UpstreamError, UpstreamRejected
@@ -59,6 +60,7 @@ from pergamon.providers.benefit_providers import (
     _not_due,
     _spelled,
     _state,
+    _word,
 )
 from pergamon.providers.bulk_files import BulkFile, Memory, free_memory, read_file
 from pergamon.providers.rental_managers import _given_names
@@ -468,7 +470,8 @@ def _closest(asked: Sequence[str], *names: str) -> int | None:
 
 def _sure_words(asked: Sequence[str]) -> list[str]:
     """Words that every spelling of the name holds. Management can also be listed as Mgmt."""
-    return [word for word in asked if word not in _SHORT_WORDS.values()] or [*asked]
+    many = {_word(word) for word in SAME_WORD} | {*_SHORT_WORDS.values()}
+    return [word for word in asked if word not in many] or [*asked]
 
 
 @lru_cache(maxsize=1)

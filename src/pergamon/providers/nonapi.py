@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from html import unescape
 from importlib.resources import files
@@ -18,6 +19,7 @@ from urllib.parse import urljoin
 
 from pydantic import BaseModel, Field, JsonValue, model_validator
 
+from pergamon.company_names import CANDIDATE_NOTE, MATCHES, WantedName, bare_name, spellings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import InvalidOptions, ResourceNotFound, UpstreamError
 from pergamon.http import HttpGateway, HttpResult, ensure_success
@@ -50,6 +52,31 @@ def _unread(source: str, missing: str) -> UpstreamError:
     return UpstreamError(
         f"The {source} answer could not be read, so it is not evidence that {missing}"
     )
+
+
+async def _by_spelling(
+    name: str, ask: Callable[[str], Awaitable[list[dict[str, JsonValue]]]], key: str
+) -> tuple[list[dict[str, JsonValue]], list[str]]:
+    """Join the rows of every usual spelling, since these sources match letters exactly.
+
+    The name without its legal ending is asked for only when nothing else finds a row.
+    """
+    wanted = WantedName(name)
+    rows: dict[str, dict[str, JsonValue]] = {}
+    asked: list[str] = []
+    for spelling in spellings(name, most=6):
+        asked.append(spelling)
+        rows |= {str(row.get(key) or row.get("name")): row for row in await ask(spelling)}
+    for spelling in [] if rows else spellings(bare_name(name), most=6):
+        if spelling.upper() not in map(str.upper, asked):
+            asked.append(spelling)
+            rows |= {str(row.get(key) or row.get("name")): row for row in await ask(spelling)}
+    for row in rows.values():
+        # TDLR writes PERSON (COMPANY), and either one can be the asked name.
+        name = str(row.get("name"))
+        row["name_match"] = wanted.label(name, *re.findall(r"\(([^()]+)\)$", name))
+    near: dict[str, int] = {match: at for at, match in enumerate(MATCHES)}
+    return sorted(rows.values(), key=lambda row: near.get(str(row["name_match"]), 9)), asked
 
 
 def _skipped(count: int, what: str) -> dict[str, JsonValue]:
@@ -227,6 +254,38 @@ class TexasTDLRAdapter(SourceAdapter):
             raise _unread("TDLR", "no license matches")
         return rows, total, skipped
 
+    @staticmethod
+    def _only(html: str, url: str) -> dict[str, JsonValue] | None:
+        """TDLR opens the license itself, and no list, when exactly one fits."""
+        found = re.search(
+            r"(?is)Other Information\s*</th>.*?<td\b[^>]*>(.*?)</td>(.*)</table>", html
+        )
+        if "/SearchResultDetail.asp" not in url or not found:
+            return None
+        lines = [_clean(line) for line in re.split(r"(?i)<br\s*/?>|<hr\s*/?>", found[1])]
+        person, firm = [*lines, "", ""][:2]
+        text = _clean(re.sub(r"(?i)<br\s*/?>", " | ", found[2])) + " |"
+
+        def value(label: str) -> str:
+            held = re.search(rf"{label}: ([^|]*)", text)
+            return held[1].strip() if held else ""
+
+        if not person or not value("License #"):
+            return None
+        county = next((line[7:].strip() for line in lines if line.startswith("County:")), "")
+        return {
+            "license_number": value("License #"),
+            "expiration_date": value("Expiration Date"),
+            "name": f"{person} ({firm})" if firm else person,
+            "city": "",
+            "zip": "",
+            "county": county,
+            "phone": "",
+            "status": value("License Status"),
+            "first_issued": value("Original License Issue Date"),
+            "detail_url": url.rsplit("/", 1)[1],
+        }
+
     async def execute(
         self, capability_id: str, options: BaseModel, *, request_id: str
     ) -> AdapterResult:
@@ -236,24 +295,47 @@ class TexasTDLRAdapter(SourceAdapter):
         kind = _texas_type(opts.trade) if opts.trade else None
         code = kind[1] if kind else opts.license_type or ""
         _texas_moved(code)
-        form = {
-            "tdlr_status": code,
-            "pht_lic": opts.license_number or "",
-            "pht_expdt": "",
-            "pht_oth_name": opts.name or "",
-            "Select_name_search_type": "",
-            "phy_city": opts.city or "",
-            "phy_cnty": opts.county or "",
-            "phy_zip": opts.zip_code or "",
-            "B1": "Search",
-        }
-        result = await self._http.post_form(
-            "https://www.tdlr.texas.gov/LicenseSearch/SearchResultsListBrowse.asp?from=search",
-            allowed_hosts=("www.tdlr.texas.gov",),
-            form=form,
-        )
-        ensure_success(result, provider=self.provider_id)
-        rows, total, skipped = self._rows(result.text)
+        urls: list[str] = []
+        shown, skipped, totals = 0, 0, dict[str, int | None]()
+
+        async def ask(name: str) -> list[dict[str, JsonValue]]:
+            nonlocal shown, skipped
+            form = {
+                "tdlr_status": code,
+                "pht_lic": opts.license_number or "",
+                "pht_expdt": "",
+                "pht_oth_name": name,
+                "Select_name_search_type": "",
+                "phy_city": opts.city or "",
+                "phy_cnty": opts.county or "",
+                "phy_zip": opts.zip_code or "",
+                "B1": "Search",
+            }
+            result = await self._http.post_form(
+                "https://www.tdlr.texas.gov/LicenseSearch/SearchResultsListBrowse.asp?from=search",
+                allowed_hosts=("www.tdlr.texas.gov",),
+                form=form,
+            )
+            ensure_success(result, provider=self.provider_id)
+            if one := self._only(result.text, result.url):
+                found, totals[name], bad = [one], 1, 0
+            else:
+                found, totals[name], bad = self._rows(result.text)
+            urls[:] = [result.url]
+            shown, skipped = max(shown, len(found)), skipped + bad
+            return found
+
+        asked: list[str] = []
+        if opts.name:
+            rows, asked = await _by_spelling(opts.name, ask, "license_number")
+        else:
+            rows = await ask("")
+        largest = max((count for count in totals.values() if count), default=0)
+        cut = largest > shown
+        # The searches can find the same license twice, so only a full list has an exact count.
+        total = (largest if len(totals) == 1 else None) if cut else len(rows)
+        if not rows and None in totals.values():
+            total = None
         limited = rows[: opts.limit]
         primitives: list[Primitive] = []
         for row in limited:
@@ -286,15 +368,20 @@ class TexasTDLRAdapter(SourceAdapter):
                 **_skipped(skipped, "licenses"),
                 **({} if limited else {"no_match": _TEXAS_OTHERS}),
                 **(
+                    {"names_searched": cast(JsonValue, asked), "name_note": CANDIDATE_NOTE}
+                    if asked
+                    else {}
+                ),
+                **(
                     {
-                        "note": f"TDLR shows the first {len(rows)} licenses. Add a city, county, "
+                        "note": f"TDLR shows the first {shown} licenses. Add a city, county, "
                         f"ZIP or name, or read them all: {_TEXAS_TABLE}."
                     }
-                    if total and total > len(rows)
+                    if cut
                     else {}
                 ),
             },
-            source_urls=[result.url],
+            source_urls=urls,
             page=Page(next_cursor=None, total=total),
             primitives=primitives,
             cache_ttl_seconds=3600,
@@ -308,7 +395,7 @@ class TexasComptrollerOptions(BaseModel, extra="forbid"):
     name: str | None = Field(default=None, min_length=2, max_length=60)
     taxpayer_id: str | None = Field(default=None, pattern=r"^\d{9}(\d{2})?$")
     file_number: str | None = Field(default=None, pattern=r"^\d{1,20}$")
-    limit: int = Field(default=20, ge=1, le=100)
+    limit: int = Field(default=20, ge=1, le=500)
 
     @model_validator(mode="after")
     def one_identifier(self) -> TexasComptrollerOptions:
@@ -354,13 +441,72 @@ class TexasComptrollerAdapter(SourceAdapter):
         if capability_id != "account_status.search":
             raise UpstreamError(f"Unsupported capability: {capability_id}")
         opts = cast(TexasComptrollerOptions, options)
-        params: dict[str, str] = {}
+        urls: list[str] = []
+        skipped = 0
+        common: list[str] = []
+
+        async def ask(key: str, value: str) -> list[dict[str, JsonValue]]:
+            nonlocal skipped
+            try:
+                named, url, bad = await self._accounts({key: value})
+            except InvalidOptions:
+                # Another spelling can be too common when the typed one is not.
+                if value in (opts.name, opts.taxpayer_id, opts.file_number):
+                    raise
+                common.append(value)
+                return []
+            urls.append(url)
+            skipped += bad
+            return named
+
+        asked: list[str] = []
         if opts.name:
-            params["name"] = opts.name
+            named, asked = await _by_spelling(
+                opts.name, lambda name: ask("name", name), "taxpayerId"
+            )
         elif opts.taxpayer_id:
-            params["taxpayerId"] = opts.taxpayer_id
+            named = await ask("taxpayerId", opts.taxpayer_id)
         else:
-            params["fileNumber"] = opts.file_number or ""
+            named = await ask("fileNumber", opts.file_number or "")
+        rows = named[: opts.limit]
+        primitives: list[Primitive] = []
+        for row in rows:
+            name = str(row.get("name") or "").strip()
+            taxpayer_id = str(row.get("taxpayerId") or "").strip()
+            primitives.append(
+                Organization(
+                    id=primitive_id(self.provider_id, taxpayer_id or name),
+                    provider=self.provider_id,
+                    title=name[:300],
+                    name=name[:300],
+                    legal_name=name[:300],
+                    identifiers={"taxpayer_id": taxpayer_id} if taxpayer_id else {},
+                    url=self.descriptor.homepage,
+                    attributes=dict(row),
+                )
+            )
+        return AdapterResult(
+            data={
+                "organizations": cast(JsonValue, rows),
+                "count": len(rows),
+                "total": len(named),
+                **({"names_too_common": cast(JsonValue, common)} if common else {}),
+                **(
+                    {"names_searched": cast(JsonValue, asked), "name_note": CANDIDATE_NOTE}
+                    if asked
+                    else {}
+                ),
+                **_skipped(skipped, "accounts"),
+            },
+            source_urls=urls[:1],
+            primitives=primitives,
+            cache_ttl_seconds=3600,
+        )
+
+    async def _accounts(
+        self, params: dict[str, str]
+    ) -> tuple[list[dict[str, JsonValue]], str, int]:
+        """Accounts for one search, its address and how many rows had no name."""
         result = await self._http.get(
             "https://comptroller.texas.gov/data-search/franchise-tax",
             allowed_hosts=("comptroller.texas.gov",),
@@ -390,33 +536,7 @@ class TexasComptrollerAdapter(SourceAdapter):
         ]
         if listed and not named:
             raise _unread("Texas Comptroller", "no account matches")
-        rows = named[: opts.limit]
-        primitives: list[Primitive] = []
-        for row in rows:
-            name = str(row.get("name") or "").strip()
-            taxpayer_id = str(row.get("taxpayerId") or "").strip()
-            primitives.append(
-                Organization(
-                    id=primitive_id(self.provider_id, taxpayer_id or name),
-                    provider=self.provider_id,
-                    title=name[:300],
-                    name=name[:300],
-                    legal_name=name[:300],
-                    identifiers={"taxpayer_id": taxpayer_id} if taxpayer_id else {},
-                    url=self.descriptor.homepage,
-                    attributes=dict(row),
-                )
-            )
-        return AdapterResult(
-            data={
-                "organizations": cast(JsonValue, rows),
-                "count": len(rows),
-                **_skipped(len(listed) - len(named), "accounts"),
-            },
-            source_urls=[result.url],
-            primitives=primitives,
-            cache_ttl_seconds=3600,
-        )
+        return named, result.url, len(listed) - len(named)
 
 
 # --------------------------------------------------------------- FMCSA SAFER

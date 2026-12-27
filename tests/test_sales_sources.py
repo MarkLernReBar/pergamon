@@ -187,8 +187,8 @@ async def test_carriers_search_builds_a_bounded_query(settings) -> None:
         assert "`power_units`::number >= 10" in where
         assert "`crgo_construct` = 'X'" in where
         assert "`add_date` >= '20260101'" in where
-        assert "contains(upper(`legal_name`),upper('plumbing'))" in where
-        assert "contains(upper(`dba_name`),upper('plumbing'))" in where
+        assert "contains(upper(`legal_name`),'PLUMBING')" in where
+        assert "contains(upper(`dba_name`),'PLUMBING')" in where
         assert "$order" not in request.url.params
         assert "email_address" not in request.url.params["$select"]
         assert "company_officer_1" in request.url.params["$select"]
@@ -607,3 +607,53 @@ async def test_finder_asks_the_named_portal_when_the_shared_catalog_is_shut(sett
 
     with pytest.raises(NetworkRefused, match="Name a city, county or state"):
         await find(query="building permits")
+
+
+async def test_finder_puts_the_named_city_before_other_places(settings) -> None:
+    """The shared catalog ranks a demolition list elsewhere above the city's own permits."""
+    asked = []
+
+    def table(host: str, key: str, title: str) -> dict:
+        resource = {"id": key, "name": title, "columns_field_name": ["contact_1_name"]}
+        return {"metadata": {"domain": host}, "resource": resource}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        query, host = request.url.params["q"], request.url.params.get("domains")
+        asked.append((query, host))
+        if host is None:
+            found = [table("www.dallasopendata.com", "aaaa-0001", "Demolition List")]
+        elif query == "building permits":
+            found = [
+                table(host, "aaaa-0002", "Time to issue permits"),
+                table(host, "aaaa-0003", "Building Permits"),
+            ]
+        else:
+            found = [table(host, "aaaa-0004", "Demolition Notices")]
+        return httpx.Response(200, json={"results": found, "resultSetSize": len(found)})
+
+    async def find(**options):
+        search = FindDatasets(**options)
+        return await _run(settings, OpenDataFinder, handler, "datasets.find", search)
+
+    result = await find(query="Firms that got demolition permits in Chicago last month")
+    assert [row["title"] for row in result.data["datasets"]] == [
+        "Building Permits",
+        "Demolition Notices",
+        "Demolition List",
+    ]
+    assert [item.title for item in result.primitives] == [
+        "Building Permits",
+        "Demolition Notices",
+        "Demolition List",
+    ]
+    city = "data.cityofchicago.org"
+    assert asked[1:] == [("building permits", city), ("demolition permits", city)]
+
+    # A column the city names otherwise must not hide its table.
+    marked = await find(query="demolition permits in Chicago", column="contractor")
+    assert [row["no_column_named"] for row in marked.data["datasets"]] == ["contractor"] * 2
+    assert "contact or applicant" in marked.data["note"]
+
+    asked.clear()
+    await find(query="public transportation permits")
+    assert len(asked) == 1, "a general word of a portal's name is not a place"

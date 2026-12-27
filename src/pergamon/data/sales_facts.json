@@ -4,12 +4,66 @@
   "traders": "contractors|companies|firms|businesses|outfits|dealers|dealerships|distributors|installers|repairers|recyclers|electricians|plumbers|roofers|landscapers|painters|movers|haulers|brokers|agencies|pharmacies|dentists|manufacturers|makers|fabricators|builders|suppliers|wholesalers|vendors|providers|restaurants|shops|stores|garages|clubs|gyms|studios|funeral homes|day ?cares?|salons|nurseries|breweries|bakeries|laundries|operators|managers|landlords",
   "trader": "contractor|company|firm|business|outfit|dealer|dealership|distributor|installer|repairer|recycler|electrician|plumber|roofer|landscaper|painter|mover|hauler|broker|agency|pharmacy|manufacturer|maker|fabricator|builder|supplier|wholesaler|provider|restaurant|cafe|bar|shop|store|garage|club|gym|studio|funeral home|day ?care|salon|nursery|brewery|bakery|laundry|operator|manager|landlord|franchisee",
   "carrier": "truck\\w*|carriers?|movers?|moving (?:compan\\w+|firms?|outfits?)|haulers?|hauling (?:compan\\w+|firms?)|freight (?:brokers?|compan\\w+)|motor carriers?|usdot|(?:us )?dot|fmcsa",
-  "field_trade": "dumpsters?|roll[- ]?offs?|septic|porta\\w* (?:toilets?|pott(?:y|ies)|restrooms?)|portable (?:toilets?|restrooms?)|junk removal|waste|movers?|moving|storage|pools?|plumb\\w+|hvac|heating|air conditioning|electric(?:al|ian)|roof\\w*|pest control|landscap\\w+|lawn|clean(?:ing|ers?)|restoration|foundation repair|fenc(?:e|ing)|garage doors?|handyman|remodel\\w*|truck repair|auto repair|repair shops?|machine shops?|flight (?:schools?|academ(?:y|ies)|training)|property manag\\w+|landlords?|vacation rentals?|short[- ]term rentals?|hoas?|tennis|pickleball|racquet|flooring|cabinet\\w*|millwork",
+  "field_trade": "dumpsters?|roll[- ]?offs?|septic|porta\\w* (?:toilets?|pott(?:y|ies)|restrooms?)|portable (?:toilets?|restrooms?)|junk removal|waste|movers?|moving|storage|pools?|plumb\\w+|hvac|heating|air conditioning|electric(?:al|ian)|roof\\w*|pest control|landscap\\w+|lawn|clean(?:ing|ers?)|restoration|foundation repair|fenc(?:e|ing)|garage doors?|handyman|remodel\\w*|truck repair|auto repair|repair shops?|machine shops?|flight (?:schools?|academ(?:y|ies)|training)|property manag\\w+|landlords?|vacation rentals?|short[- ]term rentals?|hoas?|tennis|pickleball|racquet|gyms?|fitness|crossfit|flooring|cabinet\\w*|millwork",
   "revenue": "revenues?|annual sales|yearly sales|monthly sales|gross sales|net sales|sales volume|turnover",
   "ehr": "(?:electronic |digital )?(?:health|medical|patient) records?(?: systems?| software)?|ehrs?|emrs?",
   "ehr_product": "epic|epiccare|cerner|oracle health|meditech|athena ?health|athenaone|eclinical ?works|ecw|nextgen(?: healthcare)?|modmed|modernizing medicine|medent|greenway(?: health)?|allscripts|veradigm|altera(?: digital health)?|trubridge|cpsi|medhost|practice fusion|kareo|tebra|raintree|netsmart|oncoemr|iknowmed"
  },
  "facts": [
+  {
+   "id": "osha_violations",
+   "label": "OSHA inspections, violations and fines",
+   "ask": "Has this plant had an OSHA violation",
+   "routes": [
+    "osha-violations:inspections.search",
+    "osha-enforcement:inspections.search",
+    "osha-enforcement:inspections.get",
+    "osha-ita:establishments.search"
+   ],
+   "needs": null,
+   "limits": "Federal and state OSHA inspections with violations and fines, by company name, trade, place and date. osha-violations reads DOL's daily bulk enforcement CSV chunks with no key (~200k+ recent inspections and ~300k+ violations). osha-enforcement queries the DOL API with PERGAMON_DOL_API_KEY. Older archives and some recent inspections can be missing, so no result is never proof of a clean record. osha-ita gives injuries, not fines.",
+   "match": [
+    "\\bosha\\b.*\\b(?:violat\\w+|inspect\\w+|citations?|cited|fine[sd]?|penalt\\w+)\\b",
+    "\\b(?:violat\\w+|inspect\\w+|citations?|cited|fine[sd]?|penalt\\w+)\\b.*\\bosha\\b"
+   ],
+   "exclude": "\\b(?:papers?|studies|federal register|rules?|regulations?|epa)\\b"
+  },
+  {
+   "id": "fda_inspections",
+   "label": "FDA inspections of food, drug and device plants, their results and citations",
+   "ask": "When did the FDA last inspect this food plant and how did it end",
+   "routes": [
+    "fda-inspections:sites.search",
+    "fda-inspections:inspections.search",
+    "fda-inspections:citations.search",
+    "food-plant-inspections:establishments.search"
+   ],
+   "needs": null,
+   "limits": "FDA inspections since fiscal year 2009 with a final result. Inspections that a state did for the FDA are left out, and new ones appear months after the visit. USDA inspects meat, poultry and egg plants. A missing plant is not proof of no inspection.",
+   "match": [
+    "\\b(?:fda|food and drug administration)\\b.*\\b(?:inspect\\w*|warning letters?|form 483|483s?)\\b.*\\b(?:plants?|facilit\\w+|food|manufacturers?|compan\\w+|processors?)\\b",
+    "\\b(?:plants?|facilit\\w+|food|manufacturers?|compan\\w+|processors?)\\b.*\\b(?:fda|food and drug administration)\\b.*\\b(?:inspect\\w*|warning letters?|form 483|483s?)\\b",
+    "\\b(?:plants?|facilit\\w+|food|manufacturers?|compan\\w+|processors?)\\b.*\\binspect\\w* by (?:the )?(?:fda|food and drug administration)\\b",
+    "\\b(?:fda|food and drug administration)\\b.*\\b(?:inspect\\w*|citations?|cited|official action|oai|form 483|483s?)\\b",
+    "\\b(?:inspect\\w*|cited|official action) (?:\\w+ ){0,3}(?:by|from) (?:the )?fda\\b"
+   ],
+   "exclude": "\\b(?:papers?|recalls?|approv\\w+|studies|federal register|rules?|regulations?|clinical trials?|restaurants?)\\b"
+  },
+  {
+   "id": "drug_discounts",
+   "label": "Hospitals and clinics in the 340B drug discount program",
+   "ask": "Is this hospital in the 340B program",
+   "routes": [
+    "hrsa-340b:entities.search",
+    "hrsa-340b:entities.get"
+   ],
+   "needs": "PERGAMON_LAKEHOUSE_DIR",
+   "limits": "Every hospital and clinic site in the program, with start and end dates, NPI and contract pharmacies. It is as new as the imported file, which HRSA changes each day. It does not show how much a hospital saves.",
+   "match": [
+    "\\b340 ?-?b\\b"
+   ],
+   "exclude": "\\b(?:papers?|studies|bills?|federal register|rules?|lawsuits?)\\b"
+  },
   {
    "id": "fleet",
    "label": "Trucks, drivers and cargo",
@@ -78,6 +132,23 @@
    "exclude": "\\b(?:uk|united kingdom|england|wales|headcount|staff|employees?|workers|permits?|code violations?|flood|rent|homes? for sale|open source|school)\\b"
   },
   {
+   "id": "austin_permits",
+   "label": "Builders and trades by building and demolition permits in seven places",
+   "ask": "Which contractors pulled the most demolition permits in Chicago this year",
+   "routes": [
+    "business-licenses:contractors.permits",
+    "open-data-finder:datasets.find"
+   ],
+   "needs": null,
+   "limits": "Austin, Chicago, New York City, New Orleans, Mesa, Seattle and the suburbs of Cook County, Illinois (demolition only). Set city and work. Austin also gives new homes and square feet. Seattle and Mesa often leave the contractor out. Dallas and Los Angeles no longer name one. A permit shows approval, not that work has started.",
+   "match": [
+    "\\b(?:contractors?|builders?|home ?builders?|electricians?|plumbers?|permits?|permitted)\\b.*\\baustin\\b",
+    "\\baustin\\b.*\\b(?:contractors?|builders?|home ?builders?|electricians?|plumbers?|permits?|permitted)\\b",
+    "^(?=.*\\b(?:chicago|new york|nyc|brooklyn|new orleans|mesa|seattle|cook county)\\b)(?=.*\\b(?:permits?|permitted)\\b)(?=.*\\b(?:contractors?|builders?|electricians?|plumbers?|roofers?|wreckers?|companies|firms|who pulled)\\b)"
+   ],
+   "exclude": "\\b(?:liquor|alcohol|jobs?|hiring|licen[cs]\\w*|bids?|tenders?)\\b"
+  },
+  {
    "id": "permits",
    "label": "Building permits and contractors on jobs",
    "ask": "Chicago projects over $1 million permitted this month",
@@ -93,20 +164,22 @@
    "exclude": "\\b(?:liquor|alcohol|national parks?)\\b"
   },
   {
-   "id": "licenses",
-   "label": "New and active business licenses",
-   "ask": "Newly opened restaurants in Boston this month",
+   "id": "trade_licenses",
+   "label": "Licensed asbestos removal and pest control companies, with expiry",
+   "ask": "Which termite firms in Texas have a license that expires this spring",
    "routes": [
-    "open-data-finder:datasets.find",
-    "business-licenses:businesses.search",
-    "texas-tdlr-licenses:licenses.search"
+    "business-licenses:trade_licenses.search",
+    "asbestos-contractors:contractors.search",
+    "industry-directories:listings.search"
    ],
    "needs": null,
-   "limits": "Published by each city or state. A license does not prove a business is open or new.",
+   "limits": "Asbestos removal in California, Delaware, Florida, Illinois, Virginia and Washington. Pest control in California, Florida, New York and Texas. Gives the license number, status and, except for California pest control, the day it runs out. Texas gives a county and no address or phone. New York shows its asbestos contractors only behind a sign-in. No email.",
    "match": [
-    "\\b(?:licen[cs]ed|licen[cs]es?|liquor|newly opened|new (?:shops?|businesses|compan\\w+)|registered in (?:new york|colorado|delaware)|short[- ]term rentals?|child ?care cent\\w+|farmers markets?)\\b"
+    "^(?=.*\\b(?:pest control|pest management|exterminat\\w+|termite|fumigat\\w+)\\b)(?=.*\\b(?:licen[cs]\\w*|certified|registered|expir\\w+)\\b)(?=.*\\b(?:california|florida|new york|texas)\\b)",
+    "^(?=.*\\b(?:pest control|pest management|exterminat\\w+|termite|fumigat\\w+)\\b)(?=.*\\b(?:licen[cs]\\w*|certified|registered|expir\\w+)\\b)(?!.*\\b{state}\\b)",
+    "^(?=.*\\b(?:asbestos|abatement)\\b)(?=.*\\b(?:licen[cs]\\w*|certified|registered|accredited|expir\\w+)\\b)(?=.*\\b(?:california|delaware|florida|illinois|(?<!west )virginia|washington(?! d\\.?c)|seattle|chicago|los angeles|miami)\\b)"
    ],
-   "exclude": "\\b(?:(?:property|rental|apartment) manag\\w*|manages?|each year|every year|per year|surviv\\w*|images?|photo\\w*|recordings?|sounds?|videos?|freely|openly|software|package|creative commons|data(?:set)?s?|driver|broker|adviser|npm|open source|music|patent|washington|contractors?|chicago|austin|seattle|calgary|colorado|delaware|los angeles|new york city|texas|tdlr|media|art|vehicles?|bank\\w*)\\b"
+   "exclude": "\\b(?:notif\\w+|permits?|jobs?|hiring|papers?|studies|lawsuits?|rules?|lead abatement)\\b"
   },
   {
    "id": "trade_lists",
@@ -126,9 +199,43 @@
     "\\b(?:licen[cs]ed|registered|certified|list(?: of)?|every|all(?: the)?|find) (?:[\\w-]+ ){0,3}(?:contractors?|companies|firms|dealers|distributors|installers|repairers|recyclers|electricians|plumbers|roofers|movers|haulers|brokers|agencies|pharmacies|dentists|manufacturers|suppliers|wholesalers|vendors|providers|restaurants|shops|funeral homes|day ?cares?|salons|nurseries|operators) in\\b",
     "\\b(?:who|which|what|companies|firms|outfits)\\b.*\\b(?:holds?|has|have|with) an? (?:[\\w-]+ ){0,3}(?:electric\\w*|plumb\\w*|hvac|roof\\w*|contractor\\w*|dealer\\w*|pharmacy|liquor|mover\\w*|mechanical) licen[cs]e\\b",
     "^(?:find |list |show |show me |get |which )?(?:[\\w-]+ ){0,3}(?:contractors|dealers|distributors|installers|recyclers|electricians|plumbers|roofers|movers|moving companies|haulers|brokers|wholesalers|funeral homes|day ?cares?|salons|nurseries) in \\w",
-    "^(?:(?:find|list|show|get|give|name)(?: me)?(?: (?:all|every|some|the))? |all |every |i need |looking for )?(?:a list of )?(?!(?:how|what|which|who|whose|when|where|is|are|does|do|did|has|have|can|new|newly|top|big\\w*|large\\w*|small\\w*|public|private|open|other|our|my|these|those|local)\\b)(?:[\\w'&/-]+ ){1,5}{traders} (?:located |based |operating )?(?:in|near|around|across|throughout) (?:the )?[a-z]"
+    "^(?:(?:find|list|show|get|give|name)(?: me)?(?: (?:all|every|some|the))? |all |every |i need |looking for )?(?:a list of )?(?!(?:how|what|which|who|whose|when|where|is|are|does|do|did|has|have|can|new|newly|top|big\\w*|large\\w*|small\\w*|public|private|open|other|our|my|these|those|local)\\b)(?:[\\w'&/-]+ ){1,5}{traders} (?:located |based |operating )?(?:in|near|around|across|throughout) (?:the )?[a-z]",
+    "^(?!(?:how|what|who|when|where|is|are|does|do|has|have|new|newly)\\b).*\\b(?:contractors|companies|firms|installers|electricians|plumbers|roofers|haulers|dealers|operators|applicators|providers) (?:that are |who are |which are )?(?:licen[cs]ed|registered|certified) (?:in|by) "
    ],
-   "exclude": "\\b(?:washington|chicago|texas tdlr|tdlr|austin|calgary|los angeles|hotels?|property managers?|trucks?|fleet|usdot|dot number|fedramp|sbir|sba|federal|8\\(?a\\)?|hubzone|nonprofits?|charit\\w+|members? of (?:congress|parliament)|board members?|bid\\w*|tenders?|hiring|jobs?|software|permits?|inspections?|violations?|insurer|revenue|funding|raised|employees|headcount|public compan\\w+|startups?|openly|papers?|npm|packages?|sanction\\w*|uk|importers?|exporters?|lobby\\w*|clinicians?|auditors?|fda|device|plants?|epa|irs|tax|broker[- ]dealers?|advis[eo]rs?|patents?|doctors?|physicians?|named?|called|securities|trade[- ]?marks?|websites?|new(?! (?:york|jersey|mexico|hampshire|orleans|haven|england|bedford|castle|rochelle))|newly|recent\\w*|phones?|near me|hotel\\w*|vacation rental|short[- ]term rental|naics|airlines?|schools?|hospital\\w*|medical|dental|clinics?|health|nursing|fintech|crypto\\w*|agency jobs|weather|news|{product}|finance[ds]?|layoffs?|acquired|demolition permits?|england|london|france|french|canada|europe\\w*|germany|india|japan|china|museums?|ratings?|reviews?|breweries|(?:property|apartment|rental|hoa|condo) management|credit unions?|biotech\\w*|data brokers?|insurance|carriers?|liens?|ucc|secured part(?:y|ies)|lenders?)\\b"
+   "exclude": "\\b(?:washington|chicago|texas tdlr|tdlr|austin|calgary|los angeles|hotels?|property managers?|trucks?|fleet|usdot|dot number|fedramp|sbir|sba|federal|8\\(?a\\)?|hubzone|nonprofits?|charit\\w+|members? of (?:congress|parliament)|board members?|bid\\w*|tenders?|hiring|jobs?|software|permits?|inspections?|violations?|insurer|revenue|funding|raised|employees|headcount|public compan\\w+|startups?|openly|papers?|npm|packages?|sanction\\w*|uk|importers?|exporters?|lobby\\w*|clinicians?|auditors?|fda|device|plants?|epa|irs|tax|broker[- ]dealers?|advis[eo]rs?|patents?|doctors?|physicians?|named?|called|securities|trade[- ]?marks?|websites?|new(?! (?:york|jersey|mexico|hampshire|orleans|haven|england|bedford|castle|rochelle))|newly|recent\\w*|phones?|near me|hotel\\w*|vacation rental|rental (?:propert\\w+|homes?|units?|housing|buildings?)|short[- ]term rental|naics|airlines?|schools?|hospital\\w*|medical|dental|clinics?|health|nursing|fintech|crypto\\w*|agency jobs|weather|news|{product}|finance[ds]?|layoffs?|acquired|demolition permits?|england|london|france|french|canada|europe\\w*|germany|india|japan|china|museums?|ratings?|reviews?|breweries|(?:property|apartment|rental|hoa|condo) management|credit unions?|biotech\\w*|data brokers?|insurance|carriers?|liens?|ucc|secured part(?:y|ies)|lenders?)\\b"
+  },
+  {
+   "id": "property_manager_lists",
+   "label": "Property and vacation rental managers in a state",
+   "ask": "Which rental management companies operate in Maine",
+   "routes": [
+    "industry-directories:listings.search",
+    "industry-directories:directories.find",
+    "rental-managers:managers.search"
+   ],
+   "needs": null,
+   "limits": "Florida's vacation rental licenses and a national marketplace of managers show units. The Florida list has a row per license, so one company can have several. Other lists of property managers rarely give units. rental-managers adds the licenses up by company for Florida and 15 other registers, including HUD housing in every state and Washington DC.",
+   "match": [
+    "\\b(?:vacation|short[- ]term|holiday) (?:home |rental )+(?:managers|management (?:companies|firms)|companies|operators|hosts|firms)\\b",
+    "\\b(?:property|apartment|rental|hoa|condo|community association) (?:managers|management (?:companies|firms))\\b.*\\b(?:in|across|throughout|near|around) (?:the )?[a-z]"
+   ],
+   "exclude": "^(?=.*\\d)(?=.*\\b(?:oregon|portland|salem|eugene|new york|nyc|brooklyn|queens|bronx|manhattan|staten island|seattle|florida|nashville|cleveland|los angeles|chicago|orlando|destin|kissimmee|miami|philadelphia|philly|minneapolis|new orleans|denver|bloomington|washington dc)\\b)|\\b(?:hud|section 8|minneapolis|philadelphia|new orleans|oregon|portland|salem|eugene|new york|nyc|brooklyn|queens|bronx|manhattan|staten island|seattle|{product}|use|uses|using|software|system|hiring|jobs?|permits?|violations?|lawsuits?|sued|revenue|funding|raised|hotels?|my|papers?|does this|is this|who manages)\\b"
+  },
+  {
+   "id": "licenses",
+   "label": "New and active business licenses",
+   "ask": "Newly opened restaurants in Boston this month",
+   "routes": [
+    "open-data-finder:datasets.find",
+    "business-licenses:businesses.search",
+    "texas-tdlr-licenses:licenses.search"
+   ],
+   "needs": null,
+   "limits": "Published by each city or state. A license does not prove a business is open or new.",
+   "match": [
+    "\\b(?:licen[cs]ed|licen[cs]es?|liquor|newly opened|new (?:shops?|businesses|compan\\w+)|registered in (?:new york|colorado|delaware)|short[- ]term rentals?|child ?care cent\\w+|farmers markets?)\\b"
+   ],
+   "exclude": "\\b(?:short[- ]term rental (?:compan\\w+|managers?|operators?|hosts?|firms?)|(?:property|rental|apartment) manag\\w*|manages?|each year|every year|per year|surviv\\w*|images?|photo\\w*|recordings?|sounds?|videos?|freely|openly|software|package|creative commons|data(?:set)?s?|driver|broker|adviser|npm|open source|music|patent|washington|contractors?|colorado|delaware|los angeles|new york city|texas|tdlr|media|art|vehicles?|bank\\w*)\\b"
   },
   {
    "id": "trade_contacts",
@@ -146,23 +253,6 @@
     "^(?!(?:how|who|whose|when|where|is|are|does|do|has|have)\\b).*\\b{traders}\\b.* (?:in|near|around) .*\\b(?:phone|phones|telephone|phone numbers?|websites?|street address(?:es)?|address(?:es)?|contact (?:details|info\\w*))\\b"
    ],
    "exclude": "\\b(?:hotels?|hospitals?|surgery|surgical|dialysis|nursing|medical|dental|dentists|doctors?|physicians?|clinics?|schools?|colleges?|banks?|federal|tax|cpas?|accounting|hiring|bids?|tenders?|popular\\w*|traffic|uk|fedramp|sba|breweries|plants?|utilit(?:y|ies)|parliament|connecticut|email|plumbers in austin|charit\\w+|nonprofits?|domains?|chains?)\\b"
-  },
-  {
-   "id": "property_manager_lists",
-   "label": "Property and vacation rental managers in a state",
-   "ask": "Which rental management companies operate in Maine",
-   "routes": [
-    "industry-directories:listings.search",
-    "industry-directories:directories.find",
-    "rental-managers:managers.search"
-   ],
-   "needs": null,
-   "limits": "Florida's vacation rental licenses and a national marketplace of managers show units. The Florida list has a row per license, so one company can have several. Other lists of property managers rarely give units. rental-managers adds the licenses up by company for Florida and twelve other public registers.",
-   "match": [
-    "\\b(?:vacation|short[- ]term|holiday) (?:home |rental )+(?:managers|management (?:companies|firms)|companies|operators|hosts|firms)\\b",
-    "\\b(?:property|apartment|rental|hoa|condo|community association) (?:managers|management (?:companies|firms))\\b.*\\b(?:in|across|throughout|near|around) (?:the )?[a-z]"
-   ],
-   "exclude": "\\b(?:oregon|portland|salem|eugene|new york|nyc|brooklyn|queens|bronx|manhattan|staten island|seattle|{product}|use|uses|using|software|system|hiring|jobs?|permits?|violations?|lawsuits?|sued|revenue|funding|raised|hotels?|my|papers?|does this|is this|who manages)\\b"
   },
   {
    "id": "niche_providers",
@@ -240,7 +330,7 @@
     "census-languages:areas.search"
    ],
    "needs": null,
-   "limits": "US public school districts. The newest year with a national count is 2021-22, and some states have none. min_english_learners filters and sort_by=english_learners sorts. census-languages adds what all residents of a district speak at home for 2020 to 2024. It names no language for the pupils.",
+   "limits": "US public school districts. California, Illinois, New York and Texas have the count of the newest school year, 2025-26, from their own files. Other states have the federal count of 2023-24, which comes every two years. Each row names its year and source. min_english_learners filters and sort_by=english_learners sorts. census-languages adds what all residents of a district speak at home for 2020 to 2024. It names no language for the pupils.",
    "match": [
     "\\b(?:english (?:language )?learners?|multilingual learners?|ell students|esl students|learn(?:ing)? english)\\b.*\\b(?:schools?|districts?|isd|students|pupils)\\b",
     "\\b(?:schools?|districts?|isd)\\b.*\\b(?:english (?:language )?learners?|multilingual learners?|ells?|esl students|learn(?:ing)? english)\\b"
@@ -292,7 +382,7 @@
     "us-schools:colleges.search"
    ],
    "needs": null,
-   "limits": "Schools that take federal student aid, with the graduates of the program in the newest national year. Set program to a subject, such as welding or pilot. A school that takes no federal aid is missing, and that is most small flight schools and many driving schools.",
+   "limits": "Schools that take federal student aid, with the graduates of the program in the newest national year. Set program to a subject, such as welding or pilot. longest_program marks two-year colleges, and length filters on it. pilot also finds the colleges on the FAA list of pilot degrees, because many report their pilots under aeronautics in general. A school that takes no federal aid is missing, and that is most small flight schools and many driving schools.",
    "match": [
     "\\b(?:welding|flight|pilot|aviation|driving|truck driving|cdl|beauty|cosmetology|barber|nursing|massage|culinary|hvac|electrician|mechanics?|dental hygiene) (?:training )?(?:schools?|colleges?|academ(?:y|ies)|programs?)\\b",
     "\\b(?:schools?|colleges?|universities)\\b.*\\b(?:teach(?:es)?|offers?|with (?:an? )?)\\b.*\\b(?:programs?|courses?|training|degrees?|welding|nursing|aviation)\\b"
@@ -330,6 +420,44 @@
    "exclude": "\\b(?:federal|europe\\w*|uk|weather|bikes?|tax|cost of living)\\b"
   },
   {
+   "id": "fund_advisers",
+   "label": "Investment advisers and fund managers by assets",
+   "ask": "How much money does this buyout firm manage",
+   "routes": [
+    "iapd:advisers.search",
+    "sec-form-adv:advisers.search",
+    "iapd:advisers.funds",
+    "sec-form-d:offerings.search"
+   ],
+   "needs": null,
+   "limits": "Every adviser registered with the SEC or a state files its assets on Form ADV once a year. iapd covers SEC and state advisers and adds up private funds via advisers.funds; sec-form-adv streams the daily SEC Form ADV compilation including Exempt Reporting Advisers with regulatory AUM, accounts and employees.",
+   "match": [
+    "\\b(?:private equity|hedge fund|venture capital|buyout|investment|wealth|registered investment) (?:advis[eo]rs?|managers?|firms?)\\b.*\\b(?:assets|aum|manag(?:e|es|ing)|under management)\\b",
+    "\\bassets under management\\b|\\baum\\b",
+    "\\b(?:private equity|hedge fund|venture capital|buyout|wealth management|registered investment|investment) (?:advis[eo]rs?|managers?|firms?)\\b.*\\b(?:in|with|between|over|above|under|million|billion|states?)\\b",
+    "\\bform adv\\b"
+   ],
+   "exclude": "\\b(?:property|papers?|studies|mutual funds?|etfs?)\\b"
+  },
+  {
+   "id": "revenue_screens",
+   "label": "Lists of public companies by revenue",
+   "ask": "Public companies with sales over $2 billion",
+   "routes": [
+    "sec-revenue-screens:companies.search",
+    "sec:companies.by_revenue",
+    "sec:companies.revenue",
+    "edgar-snapshot:issuers.search"
+   ],
+   "needs": null,
+   "limits": "US-listed companies that report annual revenue in US dollars under standard XBRL tags for one fiscal year. sec-revenue-screens requires no configuration; sec:companies.by_revenue adds subsidiary consolidation when PERGAMON_CONTACT_EMAIL is set. Many banks, insurers and foreign IFRS filers are missing. Private companies are not in it.",
+   "match": [
+    "^(?!(?:how|what|why|when|does|do|did|is|are|has|have)\\b)(?=.*\\b(?:public|publicly (?:traded|listed|held)|listed|nasdaq|nyse|stock[- ]market|s&p 500)\\b)(?=.*\\b(?:compan(?:y|ies)|firms?|manufacturers?|retailers?|businesses|makers?|issuers?)\\b).*\\b(?:revenues?|sales|turnover)\\b.*(?:\\$|\\b(?:million|billion|between|over|under|above|below|more than|less than|at least)\\b)",
+    "^(?!(?:how|what|why|when|does|do|did|is|are|has|have)\\b)(?=.*\\b(?:public|publicly (?:traded|listed|held)|listed|nasdaq|nyse|stock[- ]market|s&p 500)\\b)(?=.*\\b(?:compan(?:y|ies)|firms?|manufacturers?|retailers?|businesses|makers?|issuers?)\\b).*(?:\\$|\\b(?:million|billion|between|over|under|above|below|more than|less than|at least)\\b).*\\b(?:revenues?|sales|turnover)\\b"
+   ],
+   "exclude": "\\b(?:private(?:ly)?|nonprofits?|uk|british|london)\\b"
+  },
+  {
    "id": "revenue_public",
    "label": "Revenue and financials of public companies",
    "ask": "Target's revenue last year",
@@ -343,7 +471,7 @@
    "match": [
     "\\b(?:revenues?|annual sales|net sales|net income|profits?|financials|how much money does)\\b"
    ],
-   "exclude": "\\b(?:habitat for humanity|(?:american )?red cross|salvation army|goodwill|ymca|ywca|united way|feeding america|catholic charities|boys (?:and|&) girls clubs?|make-a-wish|world vision|doctors without borders|nonprofits?|charit\\w+|foundation|clinic|hospitals?|food bank|tax|private round|bank'?s?|govern\\w+|country|countries|taxpayer|box office|crypto|treasury|open data|datasets?|recogni\\w+|private\\w*|owners?)\\b"
+   "exclude": "\\b(?:utilit(?:y|ies)|(?:power|electric) compan\\w+|habitat for humanity|(?:american )?red cross|salvation army|goodwill|ymca|ywca|united way|feeding america|catholic charities|boys (?:and|&) girls clubs?|make-a-wish|world vision|doctors without borders|nonprofits?|charit\\w+|foundation|clinic|hospitals?|food bank|tax|private round|bank'?s?|govern\\w+|country|countries|taxpayer|box office|crypto|treasury|open data|datasets?|recogni\\w+|private\\w*|owners?)\\b"
   },
   {
    "id": "nonprofit_lists",
@@ -363,23 +491,59 @@
    "exclude": "\\b(?:uk|england|scotland|canad\\w+|europe\\w*|officers?|paid|pays?|salar\\w+|grants?|gave|donors?|vendors?|contractors?|hiring|jobs?|papers?|software|concrete|building)\\b"
   },
   {
+   "id": "nonprofit_returns",
+   "label": "Tax returns of one nonprofit, year by year",
+   "ask": "Which Form 990 returns has this food bank filed",
+   "routes": [
+    "propublica-nonprofits:organizations.search",
+    "nonprofit-filings:filings.search",
+    "propublica-nonprofits:organizations.get"
+   ],
+   "needs": null,
+   "limits": "Form 990 returns with a link to the PDF and the totals of each year. Search the name, then get the EIN. Local chapters often share the name of the national group, so check the city.",
+   "match": [
+    "\\b(?:form 990s?|990s?(?:[- ]?(?:ez|pf|t))?|tax (?:filings?|returns?))\\b(?=.*\\b(?:nonprofits?|charit\\w+|foundations?|food banks?|red cross|habitat for humanity|salvation army|goodwill|ymca|ywca|united way|feeding america)\\b)",
+    "\\b(?:nonprofits?|charit\\w+|foundations?|food banks?|red cross|habitat for humanity|salvation army|goodwill|ymca|ywca|united way|feeding america)\\b.*\\b(?:form 990s?|990s?(?:[- ]?(?:ez|pf|t))?|tax (?:filings?|returns?))\\b"
+   ],
+   "exclude": "\\b(?:grants?|officers?|directors?|board|paid|pay|salar\\w+|vendors?|contractors?|preparers?|papers?|parent)\\b"
+  },
+  {
    "id": "revenue_nonprofit",
    "label": "Nonprofit and hospital revenue and assets",
    "ask": "Cleveland Clinic's revenue",
    "routes": [
+    "nonprofit-filings:filings.search",
     "propublica-nonprofits:organizations.search",
-    "nonprofit-filings:organizations.search",
     "propublica-nonprofits:organizations.get",
     "uk-findthatcharity:organizations.search"
    ],
    "needs": null,
-   "limits": "US groups that file Form 990. Figures lag by a year or more.",
+   "limits": "US groups that file Form 990. Give the name to nonprofit-filings, which puts the parent of a national group before its local chapters. ProPublica lists chapters of the same name first and gives no revenue until one is opened. Figures lag by a year or more.",
    "match": [
     "\\b(?:nonprofits?|charit(?:y|ies)|foundations?|food banks?|clinics?|hospitals?|health system)\\b.*\\b(?:revenues?|income|expenses?|assets|growing|budget|operate)\\b",
     "\\bfood banks?\\b",
     "\\b(?:habitat for humanity|(?:american )?red cross|salvation army|goodwill|ymca|ywca|united way|feeding america|catholic charities|boys (?:and|&) girls clubs?|make-a-wish|world vision|doctors without borders)\\b.*\\b(?:revenues?|income|assets|budget|expenses?)\\b|\\b(?:revenues?|income|assets|budget|expenses?)\\b.*\\b(?:habitat for humanity|(?:american )?red cross|salvation army|goodwill|ymca|ywca|united way|feeding america|catholic charities|boys (?:and|&) girls clubs?|make-a-wish|world vision|doctors without borders)\\b"
    ],
    "exclude": "\\b(?:beds?|grants?|parent)\\b"
+  },
+  {
+   "id": "grants_received",
+   "label": "Grants that one nonprofit or one kind of nonprofit received",
+   "ask": "Which foundations gave grants to this food bank",
+   "routes": [
+    "nonprofit-filings:grants.search",
+    "nonprofit-filings:grants.list"
+   ],
+   "needs": null,
+   "limits": "Every grant in the Form 990 and 990-PF returns that were filed online, by receiver, place, purpose or giver. The first call takes up to 40 seconds. Givers report up to 18 months after they paid. Gifts from private persons, returns on paper and the people behind a donor advised fund are missing. Needs the DuckDB extra, which the Pergamon plugin installs.",
+   "match": [
+    "\\b(?:which|what|who) (?:\\w+ )?(?:foundations?|funders?|grantmakers?)\\b.*\\b(?:gave|give|gives|fund|funds|funded|support\\w*|made grants?)\\b.*\\b(?:to|this|our)\\b",
+    "^(?:list |find |show |show me )?(?:[\\w-]+ ){0,2}(?:foundations|funders|grantmakers) (?:that|which|who) (?:have )?(?:gave|give|given|fund\\w*|support\\w*|made grants?)\\b",
+    "\\bgrants? (?:that |which )?(?:(?:was|were|been) )?(?:received|awarded to|given to|made to|won) (?:by )?.*\\b(?:nonprofits?|charit\\w+|food banks?|museums?|shelters?|churches|clinics?|schools?|groups?|organi[sz]ations?)\\b",
+    "\\b(?:nonprofits?|charit\\w+|food banks?|museums?|shelters?|churches|organi[sz]ations?)\\b.*\\b(?:received|receiving|got|won|get) (?:[\\w-]+ ){0,3}grants?\\b",
+    "\\bwho (?:funds|funded|gave)\\b.*\\b(?:museum|food bank|shelter|nonprofit|charity|church)\\b.*\\bgrants?\\b"
+   ],
+   "exclude": "\\b(?:federal|government|nih|nsf|papers?|research|open source|political|campaign|ford|gates|walmart|rockefeller|uk|british|england)\\b"
   },
   {
    "id": "nonprofit_people",
@@ -407,16 +571,34 @@
     "sec-fulltext:events.search"
    ],
    "needs": "PERGAMON_CONTACT_EMAIL",
-   "limits": "US public companies that filed a Form 8-K. The filing type shows that something changed, so open it for the name and details.",
+   "limits": "US public companies that filed a Form 8-K. The role option finds filings that name a finance, security or treasury chief. The filing shows that something changed, so open it for the name and details. Many security chiefs are no executive officers, and then no 8-K is filed.",
    "match": [
     "\\b(?:new|appointed|hired|named|announced|replaced|lost|changed)\\b.*\\b(?:cfo|ceo|cto|cio|coo|ciso|cmo|cro|chief \\w+(?: \\w+)? officer|executives?)\\b",
     "\\b(?:executive|leadership|management) (?:changes?|departures?|turnover)\\b",
     "\\b(?:cfo|ceo|cto|cio|coo|ciso|cmo)\\b.*\\b(?:left|leaving|resign\\w*|depart\\w*|step\\w* down|changes?)\\b",
     "\\b(?:public )?compan(?:y|ies)\\b.*\\b(?:cyber ?(?:security )?(?:incidents?|attacks?)|data breach\\w*|hacked)\\b",
     "\\bpublic compan(?:y|ies)\\b.*\\b(?:acqui\\w+|layoffs?|laying off|bankrupt\\w*|merg\\w+|restat\\w+)\\b",
-    "^(?:which |what |list |find )?(?:us |u\\.s\\. )?companies (?:that )?(?:were |was |got |have been |recently |just )*(?:acquired|bought out|taken private)\\b"
+    "^(?:which |what |list |find )?(?:us |u\\.s\\. )?companies (?:that )?(?:were |was |got |have been |recently |just )*taken private\\b"
    ],
    "exclude": "\\b(?:nonprofits?|private(?:ly)?|uk|europe\\w*|papers?|revenue|vulnerabilit\\w+|cve)\\b"
+  },
+  {
+   "id": "layoff_notices",
+   "label": "Layoffs and site closings reported to states",
+   "ask": "Which companies in Texas filed WARN notices",
+   "routes": [
+    "layoff-notices:notices.search",
+    "warn-notices:layoffs.search",
+    "layoff-notices:states.list",
+    "sec-fulltext:events.search"
+   ],
+   "needs": null,
+   "limits": "Notices that employers sent to 35 states and Washington DC under the WARN Act via layoff-notices (plus direct state feeds for TX, CA, IN, MD, VA, WI and IA via warn-notices), mostly for firms with 100 or more workers. Gives company, site, workers, notice date and layoff date where the state does. A notice is a plan and can change.",
+   "match": [
+    "\\bwarn (?:act |layoff )?(?:notices?|filings?|letters?)\\b",
+    "\\b(?:companies|employers|plants|factories)\\b.*\\b(?:layoffs?|laying off|laid off|plant closings?)\\b"
+   ],
+   "exclude": "\\bpublic(?:ly)?\\b|\\b8-?ks?\\b"
   },
   {
    "id": "french_companies",
@@ -455,14 +637,35 @@
    "label": "Private funding rounds",
    "ask": "A startup's last round and its size",
    "routes": [
-    "sec-form-d:offerings.search"
+    "sec-form-d:offerings.search",
+    "private-deals:announcements.search"
    ],
-   "needs": null,
-   "limits": "US filings only. Gives the amount, date, investor count and officers. It never names investors, and some rounds are not filed.",
+   "needs": "PERGAMON_CONTACT_EMAIL",
+   "limits": "US filings only. Gives the amount, date, investor count and officers. It never names investors, and some rounds are not filed. private-deals needs no setting and gives announced rounds with the lead investor, from one news wire.",
    "match": [
     "\\b(?:funding rounds?|last round|private round|series [a-e]\\b|venture capital|seed round|investment rounds?|rais(?:e|ed|ing)|form d|fundrais(?:e|ed)|who invested|investors?)\\b"
    ],
-   "exclude": "\\b(?:nonprofits?|charit\\w+|fundraisers?|grants?|nih|crypto|protein|weather|flag|exception|errors?)\\b"
+   "exclude": "\\b(?:investor[- ]owned|nonprofits?|charit\\w+|fundraisers?|grants?|nih|crypto|protein|weather|flag|exception|errors?)\\b"
+  },
+  {
+   "id": "private_acquisitions",
+   "label": "Acquisitions of private companies",
+   "ask": "Who bought this family-owned bakery company",
+   "routes": [
+    "private-deals:announcements.search",
+    "private-deals:clearances.search"
+   ],
+   "needs": null,
+   "limits": "Set deal to acquisition. Gives the buyer, the company bought, whether the deal is planned or done, and the date, from the companies' own announcements on one news wire, about a year back. Set until to read an older window. Announcements that name no buyer or no company, and sales of land or rights, are left out and counted. clearances.search lists large deals that the FTC cleared early. Small deals that nobody announced are not there.",
+   "match": [
+    "\\bwho (?:bought|acquired|purchased|took over)\\b.*\\b(?:compan\\w+|firm|business|startup|brand|maker|manufacturer|chain|dealer\\w*|contractor|agency)\\b",
+    "\\b(?:private(?:ly)?(?:[- ]held)?|family[- ]owned|startups?|small)\\b.*\\b(?:compan\\w+|firms?|business(?:es)?|startups?)?\\b.*\\b(?:were |was |got |been |being )?(?:acquired|bought out|acquisitions?)\\b",
+    "\\b(?:acquisitions?|add-?ons?|buyouts?|deals?)\\b.*\\b(?:announced|made|done|completed|closed) (?:by|this|last|in)\\b",
+    "\\b(?:merger|acquisition|buyout) (?:announcements?|clearances?|news|activity)\\b",
+    "^(?:which |what |list |find )?(?:us |u\\.s\\. )?companies (?:that )?(?:were |was |got |have been |recently |just )*(?:acquired|bought out)\\b",
+    "\\b(?:ftc|hsr|antitrust)\\b.*\\b(?:early termination|cleared?|clearances?)\\b"
+   ],
+   "exclude": "\\b(?:public(?:ly)? (?:traded |listed )?compan\\w+|8-?ks?|papers?|studies|land|art(?:works?)?|museum|talent|customer|data acquisition|banks?|hospitals?|nursing homes?|hospices?|private equity (?:firm |fund )?(?:own|owns|owned|buy|bought)|grants?|property|homes?|buildings?|new york|colorado|connecticut|federal contracts?|procurement)\\b"
   },
   {
    "id": "small_loans",
@@ -595,9 +798,9 @@
     "web-tech:stack.detect"
    ],
    "needs": null,
-   "limits": "Reads up to six pages of the company's own website and names a product only when a link, form or script goes to a known customer address. partly_read means a page or login was not read. No sign never means the company has no such software. Job ads show products that leave no sign on a website, such as an ERP.",
+   "limits": "Reads up to six pages of the company's own website and names a product only when a link, form or script goes to a known customer address. partly_read means a page or login was not read. No sign never means the company has no such software. In a random sample of December 2026 a product showed on about half of the property manager sites that could be read, a third of rental, hotel and court sites, a quarter of gyms and flight schools, one in eight movers, HVAC and plumbing firms, and on none of 79 manufacturers. Job ads show products that leave no sign on a website, such as an ERP.",
    "match": [
-    "\\b(?:property management|vacation rental|booking|scheduling|moving|field service|dispatch\\w*|reservation|club management|waste|hauling|quoting|leasing|association management|hoa) (?:software|system|platform|app|tool|crm)\\b",
+    "\\b(?:property management|vacation rental|booking|scheduling|moving|field service|dispatch\\w*|reservation|club management|gym management|hotel|waste|hauling|quoting|leasing|association management|hoa) (?:software|system|platform|app|tool|crm|engine)\\b",
     "\\b(?:pms|tenant portal|resident portal|owner portal|online booking)\\b",
     "\\b(?:which|what|whose)\\b.*\\b(?:software|systems?|platform|app|crm|tools?|program)\\b.*\\b{field_trade}\\b.*\\b(?:use|uses|using|run|runs|have|has|on)\\b",
     "\\b(?:booking|scheduling|reservations?|dispatch\\w*|quoting|court|quote|estimating|routing|shop management|electronic health records?|health records?|ehr|emr|practice management|patient portal|member management)\\b.*\\b(?:software|systems?|platform|app|tools?|program)\\b.*\\b(?:use|uses|using|run|runs|have|has|on)\\b",
@@ -617,12 +820,12 @@
     "sec-fulltext:filings.search"
    ],
    "needs": null,
-   "limits": "Job ads name back-office and security products with the exact sentence. An ad that lists several products as choices is a clue and no proof. DNS shows products that need a record, such as email, sign-in and marketing tools.",
+   "limits": "Job ads name back-office and security products with the exact sentence, and the company's website is enough to find its board. An ad that lists several products as choices is a clue and no proof. DNS shows products that need a record, such as email, sign-in and marketing tools.",
    "match": [
     "\\b(?:does|do|did|is|are|has|have|whether)\\b.*\\b(?:use|uses|using|used|run|runs|running|have|has|on|switched to|moved to)\\b.*\\b{product}\\b",
     "\\b(?:which|what) (?:siem|edr|xdr|erp|ehr|emr|crm|hris|idp|identity provider|mdm|ticketing system|itsm)\\b.*\\b(?:use|uses|using|run|runs|have|has)\\b",
-        "\\b(?:which|what) (?:[\\w-]+ ){0,2}(?:security logs?|log (?:management|analytics|monitoring)|security monitoring|endpoint (?:security|protection)|antivirus|threat detection|accounting|payroll|maintenance management|quality management) (?:products?|tools?|software|systems?|platforms?|vendors?|provider)\\b.*\\b(?:use|uses|using|run|runs|have|has)\\b",
-        "\\b(?:which|what) (?:endpoint security|endpoint protection|log management|antivirus) (?:do|does|did)\\b.*\\b(?:use|run|have)\\b"
+    "\\b(?:which|what) (?:[\\w-]+ ){0,2}(?:security logs?|log (?:management|analytics|monitoring)|security monitoring|endpoint (?:security|protection)|antivirus|threat detection|accounting|payroll|maintenance management|quality management) (?:products?|tools?|software|systems?|platforms?|vendors?|provider)\\b.*\\b(?:use|uses|using|run|runs|have|has)\\b",
+    "\\b(?:which|what) (?:endpoint security|endpoint protection|log management|antivirus) (?:do|does|did)\\b.*\\b(?:use|run|have)\\b"
    ],
    "exclude": "\\b(?:(?:which|what|how many) (?:[\\w-]+ ){0,3}(?:companies|managers|firms|clinics|shops|contractors|clubs|agenc(?:y|ies))|fedramp|federal|subprocessors?|open source|npm|package|papers?|vulnerabilit\\w+|cves?|hiring|jobs? at|salar\\w+|my|vendors? process)\\b"
   },
@@ -660,6 +863,24 @@
    "exclude": "\\b(?:is (?:this|the|our)|does (?:this|the|our)|energy|regulations?|rules?|laws?|papers?|code|npm|pypi|packages?|equipment|federal agenc\\w+|bids?|tenders?|contracts?|auditors?|audit|ceo|cfo|name)\\b"
   },
   {
+   "id": "hiring_by_role",
+   "label": "Companies that hire for a role or ask for a product",
+   "ask": "Companies hiring network engineers with Cisco experience",
+   "routes": [
+    "job-ad-tools:employers.search",
+    "ats-intel:board.analyze"
+   ],
+   "needs": null,
+   "limits": "Searches the open ads of many employers on Dice for technology jobs, Talent.com for every trade and Himalayas for remote jobs. Give role, product and location. With product only the ads whose text shows the name are kept, with the words around it. The sites do not hold every ad, so a company that is missing may still be hiring. Recruiters are left out when they say so.",
+   "match": [
+    "\\b(?:{traders}|employers|hospitals|clinics|hotels|schools) (?:in [\\w ,]+ )?(?:that are |who are |which are |currently |now |actively )*(?:hiring|recruiting|looking for|advertising for)\\b",
+    "\\b(?:who|which|what) (?:[\\w-]+ ){0,4}(?:{traders}|employers)?(?: in [\\w ,]+?)? ?(?:is|are) (?:hiring|recruiting)\\b.*\\bin\\b",
+    "\\b(?:companies|compan(?:y|ies)|employers|firms|businesses|organi[sz]ations|startups?|banks|manufacturers|who|which companies)\\b.*\\b(?:hiring|recruiting|advertising for|job (?:ads?|posts?|postings?|openings?|listings?))\\b.*\\b(?:engineers?|analysts?|administrators?|developers?|technicians?|managers?|drivers?|nurses?|mechanics?|welders?|controllers?|accountants?|architects?|chefs?|operators?|machinists?|electricians?|plumbers?|experience|skills?|knowledge|with|for)\\b",
+    "\\b(?:companies|employers|firms|businesses|manufacturers|banks|hospitals)\\b.*\\b(?:ask(?:ing)? for|require|requiring|want|wanting|mention(?:ing)?|name|naming|list(?:ing)?)\\b.*\\b(?:in (?:their|a|its) )?(?:job (?:ads?|posts?|postings?|openings?|listings?|descriptions?)|experience)\\b"
+   ],
+   "exclude": "\\b(?:y ?combinator|yc|this|federal|government|usajobs|bids?|vendors?|trials?|patients?|warn|layoffs?|greenhouse|lever|ashby|workday|workable)\\b"
+  },
+  {
    "id": "tools_in_ads",
    "label": "SIEM, health record, ERP and other systems named in job ads",
    "ask": "Which SIEM does this company name in its job ads",
@@ -668,7 +889,7 @@
     "ats-intel:board.analyze"
    ],
    "needs": null,
-   "limits": "Reads the company's own open ads on public job boards, so it needs the board name or address. Gives the sentence, date and link. A company with no fitting ad may still use the product, and an ad can ask for experience with a tool the company does not run.",
+   "limits": "Reads the company's own open ads on public job boards. The company's website is enough, because its careers page links to the board. Most small firms have no public board. Gives the sentence, date and link. A company with no fitting ad may still use the product, and an ad can ask for experience with a tool the company does not run. On large boards only the ads most likely to name software are opened.",
    "match": [
     "\\bsiems?\\b",
     "\\b(?:splunk|microsoft sentinel|qradar|crowdstrike|sentinelone|datadog|epic|cerner|athenahealth|netsuite|quickbooks|sage intacct|yardi|appfolio|buildium|workday)\\b.*\\b(?:job (?:ads?|posts?|postings?|listings?)|moving off|migrat\\w+|switching)\\b",
@@ -703,15 +924,17 @@
     "greenhouse:jobs.list",
     "ashby:board.get",
     "lever:postings.list",
-    "workday:jobs.search"
+    "workday:jobs.search",
+    "job-ad-tools:boards.find"
    ],
    "needs": null,
-   "limits": "Needs the employer's own job board name. Small firms often have none.",
+   "limits": "Needs the employer's own job board name. boards.find gets it from the company's website, where the careers page links to the board. Small firms often have no public board.",
    "match": [
     "\\b(?:is|are|does)\\b.*\\b(?:hiring|recruiting)\\b",
     "\\b(?:open (?:roles?|positions?)|headcount growth)\\b",
     "\\bdepartments?\\b.*\\b(?:growing|hiring)\\b",
-    "\\b(?:job|open|current) (?:openings?|vacanc\\w+)\\b.*\\b(?:at|for|with) (?:this|the|that|our)\\b"
+    "\\b(?:job|open|current) (?:openings?|vacanc\\w+)\\b.*\\b(?:at|for|with) (?:this|the|that|our)\\b",
+    "\\bhow many (?:open|current|unfilled) (?:jobs?|positions?|roles?|vacanc\\w+|openings?)\\b.*\\b(?:have|has|list|post\\w*|advertis\\w+)\\b"
    ],
    "exclude": "\\b(?:remote|salary|schools?|https?|hiring notice|trials?|patients?|greenhouse|lever|ashby|workday|workable|smartrecruiters|bamboohr|pinpoint|breezy)\\b"
   },
@@ -771,7 +994,7 @@
     "\\b(?:employ|employing|employs|with) \\d[\\d,]* (?:to|and|-) [\\d,]+ (?:employees|staff|people|workers)\\b",
     "\\bemploy(?:s|ing)? (?:over|under|more than|at least|about) [\\d,]+\\b"
    ],
-   "exclude": "\\b(?:uk|british|england|scotland|wales|ppp|paycheck protection|live|population|dentists?|lawyers?|football|soccer|nfl|nba|traffic|vehicle|how many (?:[\\w-]+ ){0,4}(?:shops|businesses|firms|companies|manufacturers|contractors|stores) (?:are|in))\\b"
+   "exclude": "\\b(?:(?<!food )(?<!blood )banks?|uk|british|england|scotland|wales|ppp|paycheck protection|live|population|dentists?|lawyers?|football|soccer|nfl|nba|traffic|vehicle|how many (?:[\\w-]+ ){0,4}(?:shops|businesses|firms|companies|manufacturers|contractors|stores) (?:are|in))\\b"
   },
   {
    "id": "uk_employers",
@@ -958,6 +1181,24 @@
    "exclude": "\\b(?:papers?|quality index|temperature|levels?|gauges?|streams?|rivers?|districts?|bills?|heaters?|irrigation|cooling|trials?|rights?)\\b"
   },
   {
+   "id": "electric_utilities",
+   "label": "Electric utilities by customers, revenue and peak demand",
+   "ask": "Which electric cooperatives in Texas have more than 50,000 customers",
+   "routes": [
+    "electric-utilities:utilities.search"
+   ],
+   "needs": null,
+   "limits": "Every US electric utility and power seller for one year, from form EIA-861. Gives customers, revenue, sales, peak megawatts and counties served. Several utilities can serve parts of one county, so a county does not settle one address. No contacts and no gas or water utilities.",
+   "match": [
+    "\\b(?:which|what) (?:electric |power )?utility (?:serves|covers|supplies)\\b",
+    "\\b(?:electric|electricity|power) (?:utilit(?:y|ies)|co-?op(?:erative)?s?|cooperatives?)\\b.*\\b(?:size|sizes|biggest|largest|customers|meters|sales|revenues?|megawatts?|peak|service (?:area|territory)|count(?:y|ies)|in [a-z]+)\\b",
+    "\\b(?:largest|biggest|investor[- ]owned|municipal|cooperative) (?:electric |power )utilit(?:y|ies)\\b",
+    "\\b(?:investor[- ]owned|municipal|cooperative) (?:electric |power |electric power )?(?:utilit(?:y|ies)|compan(?:y|ies))\\b(?!.*\\b(?:gas|water)\\b)",
+    "\\b(?:power|electric) compan(?:y|ies)\\b.*\\b(?:size|biggest|largest|customers|meters|revenues?|megawatts?|service (?:area|territory))\\b"
+   ],
+   "exclude": "\\b(?:country|countries|national|france|uk|world|solar panels?|trucks?|vehicles?|fleet|jobs?|hiring|aircraft|water|gas)\\b"
+  },
+  {
    "id": "email_domains",
    "label": "Free, throwaway and school email domains",
    "ask": "Which leads used a personal or throwaway email",
@@ -989,6 +1230,22 @@
     "\\bwhois\\b"
    ],
    "exclude": "\\b(?:who (?:owns|registered)|trials?|protein|papers?|voters?|dns records?|npm|package|gov)\\b"
+  },
+  {
+   "id": "company_website",
+   "label": "The website of a business",
+   "ask": "What is the website of this business",
+   "routes": [
+    "yellowpages:businesses.search",
+    "allbiz:businesses.search"
+   ],
+   "needs": null,
+   "limits": "US businesses that list a website. Give the name and the city, and check the address and phone, because names repeat. A listing can be old, and some networks are refused by a directory.",
+   "match": [
+    "\\b(?:web ?sites?|web (?:address|page)|home ?page|urls?)\\b.* (?:of|for) (?:this|the|that|an?|each of these|these) (?:[\\w'&-]+ ){0,3}{trader}\\b",
+    "\\b(?:what is|what's|find|get|look up)\\b.*\\b(?:this|that|the) (?:[\\w'&-]+ ){0,3}{trader}(?:'s|s')? (?:official )?(?:web ?site|web (?:address|page)|home ?page|url)\\b"
+   ],
+   "exclude": "\\b(?:popular\\w*|traffic|visit\\w*|software|built|cms|platform|technolog\\w+|changed?|wordpress|shopify|rank\\w*|secure|certificate|says?|domain|hosting|fast|speed|github|npm|package|government|agency|{product})\\b"
   },
   {
    "id": "website_popularity",
@@ -1064,6 +1321,23 @@
    "exclude": "\\b(?:e-?mails?|ip|web|url|wallet|bitcoin|ethereum|crypto|utility|utilities|uk|british|canad\\w+|worth|assessed|owns?|owner|speech)\\b"
   },
   {
+   "id": "chain_sizes",
+   "label": "Chains with a given number of stores",
+   "ask": "Restaurant chains with 50 to 200 locations",
+   "routes": [
+    "all-the-places:brands.search",
+    "all-the-places:brands.counts"
+   ],
+   "needs": null,
+   "limits": "Set min_locations, max_locations and category. category takes retail, restaurant (with fast food and cafes) or chain for every kind, and limit goes to 1,000, so one call gives the whole list with the largest first. Lockers, chargers, cash machines and book boxes are left out unless include_equipment is true. Counts come from each chain's own store finder, about once a week, or its last good crawl with that date. Pharmacies and fuel pumps of a store are not counted as stores. warnings and stated_by_chain show lists that are too short. Some chains are missing.",
+   "match": [
+    "\\b(?:chains|brands|retailers|franchises|banners)\\b.*\\b(?:with|have|having|has|operat\\w+|running|run|of) (?:[\\w-]+ ){0,4}\\d[\\d,]*\\+?(?: or more| or fewer|\\+)?(?: (?:to|and|-) \\d[\\d,]*| ?- ?\\d[\\d,]*)? (?:[\\w-]+ ){0,2}(?:stores?|locations?|branches|outlets|restaurants?|shops?|sites|clubs|gyms|units|cafes|hotels|salons|dealerships)\\b",
+    "\\b(?:largest|biggest|smallest|top(?: \\d+)?) (?:[\\w'-]+ ){0,4}(?:chains|retailers|brands|franchises)\\b.*\\b(?:stores?|locations?|branches|outlets|restaurants?|shops?)\\b",
+    "\\b(?:chains|brands|retailers|franchises)\\b.*\\bby (?:number of|how many) (?:stores|locations|branches|outlets|restaurants|shops)\\b"
+   ],
+   "exclude": "\\b(?:online|e-?commerce|software|hiring|jobs?|permits?|supply chains?|papers?|blockchain|bank\\w*|hotels?|medical|dental|clinic\\w*|practices?|{product})\\b"
+  },
+  {
    "id": "chain_stores",
    "label": "Where a chain has stores, and which opened or closed",
    "ask": "How many Ulta stores are in Texas and which are new",
@@ -1076,7 +1350,7 @@
    "needs": null,
    "limits": "Thousands of chains, read from their own store finders about once a week. Some chains are missing or incomplete, and changes go back to April 2025 only. Independent shops are not in it.",
    "match": [
-    "\\b(?:stores?|locations?|branches|outlets|restaurants?|shops?)\\b.*\\b(?:does (?:this|the) (?:chain|brand|retailer|franchise)|(?:this|the) (?:chain|brand|retailer|franchise) (?:have|has|open\\w*|clos\\w*))\\b",
+    "\\b(?:stores?|locations?|branches|outlets|restaurants?|shops?)\\b.*\\b(?:does (?:this|the) (?:retail |restaurant |grocery |store )?(?:chain|brand|retailer|franchise)|(?:this|the) (?:retail |restaurant |grocery |store )?(?:chain|brand|retailer|franchise) (?:have|has|open\\w*|clos\\w*))\\b",
     "\\b(?:chains?|brands?|retailers?|franchises?)\\b.*\\b(?:stores?|locations?|branches|outlets)\\b",
     "\\b(?:stores?|locations?|branches|outlets)\\b.*\\b(?:opened|closed|opening|closing)\\b.*\\b(?:chains?|brands?|retailers?)\\b",
     "\\bhow many (?:[\\w-]+ )?(?:stores|locations|restaurants|shops|outlets|branches|gyms|clubs|showrooms|sites|cafes|dealerships|storefronts) (?:does|do|has|have) (?!(?:this|the|a|an|our|these|those|we|i|you|they|{state}|dallas|houston|chicago|denver|phoenix|austin|seattle|atlanta|boston|los angeles|miami)\\b)[\\w'&. -]{2,40}? (?:have|has|operate|operates|run|runs|own|owns)\\b",
@@ -1084,6 +1358,29 @@
     "\\bhow many (?-i:[A-Z][\\w'&-]+ ){1,3}(?:stores|locations|restaurants|branches)\\b.*\\bin\\b"
    ],
    "exclude": "\\b(?:online|e-?commerce|software|platform|pos|email|hiring|jobs?|permits?|licen[cs]\\w*|inspections?|traffic|domains?|bank\\w*|supply chains?|supplier\\w*|blockchain|papers?|starting|disclosure|royalt\\w+|fee|cost|medical|dental|clinic\\w*|practices?)\\b"
+  },
+  {
+   "id": "hotel_details",
+   "label": "Rooms, brand, owner and operator of one hotel",
+   "ask": "How many rooms does this hotel in Tampa have",
+   "routes": [
+    "hotel-operators:hotels.search",
+    "company-site:claims.read"
+   ],
+   "needs": null,
+   "limits": "Rooms of Marriott hotels, and rooms and licence holder of every hotel and motel in Florida. In Texas the company that files the hotel tax for every hotel, with the day it began, and no rooms or revenue. Fourteen chains give the brand. chain_lists_with_holes names the lists that lack hotels in a state, and with a city OpenStreetMap fills them. The company can be the owner, a tenant or the operator. In other states independent hotels and owners are missing. A hotel's own website can state its rooms.",
+   "match": [
+    "\\b(?:how many|number of) (?:guest ?)?rooms\\b.*\\b(?:hotels?|motels?|inn|resort)\\b",
+    "\\b(?:hotels?|motels?|inns?|resorts?)\\b.*\\b(?:\\d[\\d,]*|how many) (?:or more |\\+ )?(?:guest ?)?rooms\\b",
+    "\\b(?:hotels?|motels?|inns?|resorts?)\\b.*\\bwho (?:owns|operates|runs|manages)\\b",
+    "\\bwho (?:owns|operates|runs|manages) (?:this|the|that|an?)\\b.*\\b(?:hotel|motel|inn|resort|marriott|hilton|hyatt|sheraton|courtyard|westin)\\b",
+    "\\b(?:what|which) (?:hotel )?(?:brand|flag|chain|franchise)\\b.*\\b(?:hotel|motel|inn|resort)\\b",
+    "\\b(?:who|which|what)\\b.*\\b(?:this|that|the|an?) (?:[\\w'&-]+ ){0,4}(?:hotel|motel|inn|resort)\\b(?!s).*\\b(?:brand|flag|chain|franchis\\w+|own\\w*|operator|manage\\w*)\\b",
+    "\\b(?:who|which|what)\\b.*\\b(?:brand|flag|chain|franchis\\w+|owns?|owners?|operat\\w+|manag\\w+|runs?)\\b.*\\b(?:this|that|the|an?) (?:[\\w'&-]+ ){0,4}(?:hotel|motel|inn|resort)\\b(?!s)",
+    "\\bhotels?\\b.*\\b(?:over|more than|at least|with) \\d[\\d,]* rooms\\b",
+    "\\b(?:who|which compan\\w+) (?:owns|own|operates?|runs?|manages?)\\b.*\\b(?:this|that) (?:hotel|motel|inn|resort)\\b"
+   ],
+   "exclude": "\\b(?:software|pms|booking|occupancy|permits?|inspections?|jobs?|hiring|near me|cheap|papers?|reviews?|revenue|rates?|price|my|website|\\d+ (?:or more |to \\d+ )?hotels|{product})\\b"
   },
   {
    "id": "hotel_operators",
@@ -1105,34 +1402,19 @@
    "exclude": "\\b(?:software|pms|booking|occupancy|licen[cs]\\w*|permits?|inspections?|jobs?|hiring|near|cheap|papers?|reviews?|revenue|websites?|chains? stores?|my)\\b"
   },
   {
-   "id": "hotel_details",
-   "label": "Rooms, brand, owner and operator of one hotel",
-   "ask": "How many rooms does this hotel in Tampa have",
-   "routes": [
-    "hotel-operators:hotels.search",
-    "company-site:claims.read"
-   ],
-   "needs": null,
-   "limits": "Rooms of Marriott hotels, and rooms and licence holder of every hotel and motel in Florida. Fourteen chains give the brand. Rooms and owners of other hotels are not covered in any other state, and independent hotels outside Florida are missing. A hotel's own website can state its rooms.",
-   "match": [
-    "\\b(?:how many|number of) (?:guest ?)?rooms\\b.*\\b(?:hotels?|motels?|inn|resort)\\b",
-    "\\b(?:hotels?|motels?|inns?|resorts?)\\b.*\\b(?:\\d[\\d,]*|how many) (?:or more |\\+ )?(?:guest ?)?rooms\\b",
-    "\\b(?:hotels?|motels?|inns?|resorts?)\\b.*\\bwho (?:owns|operates|runs|manages)\\b",
-    "\\bwho (?:owns|operates|runs|manages) (?:this|the|that|an?)\\b.*\\b(?:hotel|motel|inn|resort|marriott|hilton|hyatt|sheraton|courtyard|westin)\\b",
-    "\\b(?:what|which) (?:hotel )?(?:brand|flag|chain|franchise)\\b.*\\b(?:hotel|motel|inn|resort)\\b"
-   ],
-   "exclude": "\\b(?:software|pms|booking|occupancy|permits?|inspections?|jobs?|hiring|near me|cheap|papers?|reviews?|revenue|rates?|price|my|website|management compan\\w+|\\d+ (?:or more |to \\d+ )?hotels|{product})\\b"
-  },
-  {
    "id": "company_claims",
-   "label": "Units, technicians, bays, customers, services and certificates a company states",
+   "label": "Units, technicians, bays, plant size, van line, customers, services and certificates a company states",
    "ask": "How many rental units does this property manager run",
    "routes": [
     "company-site:claims.read"
    ],
    "needs": null,
-   "limits": "The company's own words from up to six pages of its website, with the exact quote and link. Nobody checked them, so read the quote. A page without a number gives none. look_for finds any other words, such as a service, a brand or a membership. For units, trucks and staff prefer a register when it has the company.",
+   "limits": "The company's own words from up to six pages of its website, with the exact quote and link. Nobody checked them, so read the quote. A page without a number gives none, and most small plumbing, septic, HVAC and pool firms state none. Some pages say hundreds or thousands and give no number. A row marked listed is the total of the site's own search and no statement, and types_only names kinds of aircraft without a number. look_for finds any other words, such as a service, a brand or a membership. For units, trucks and staff prefer a register when it has the company.",
    "match": [
+    "\\bhow (?:big|large|many square (?:feet|foot|meters)) (?:is|are|does|do|has)\\b.*\\b(?:(?<!power )(?<!nuclear )(?<!treatment )(?<!gas )plants?|factor(?:y|ies)|machine shops?|manufacturer\\w*|bakery|brewery)\\b",
+    "\\b(?:plant|factory|shop) (?:size|square footage|floor ?space)\\b",
+    "\\bvan lines?\\b.*\\b(?:agents?|agency|agencies|affiliat\\w+|belongs?|represents?)\\b",
+    "\\b(?:agents?|agency|affiliat\\w+|belongs?|represents?)\\b.*\\bvan lines?\\b",
     "\\b(?:units?|doors|rentals?|homes|apartments|properties)\\b.*\\b(?:manag\\w+|property manager)\\b",
     "\\b(?:manag\\w+|property manager)\\b.*\\b(?:units?|doors|rentals?|homes|apartments|properties)\\b",
     "\\bhow many (?:technicians|crews?|locations|branches|cnc machines|machines|shops)\\b",
@@ -1158,15 +1440,18 @@
     "company-site:claims.read"
    ],
    "needs": null,
-   "limits": "Thirteen public registers: vacation rentals and apartments in Florida, short-term rentals in Nashville and New Orleans, city rental registers in New York City, Philadelphia, Minneapolis, Washington DC, Seattle and Cleveland, and affordable housing in Oregon, Los Angeles and Chicago. Counts cover one register, so they are a floor and never the company's total. Managers who are private people are left out and counted.",
+   "limits": "Sixteen public registers. HUD multifamily housing in every state, with its management company and units. Vacation rentals and apartments in Florida, short-term rentals in Nashville and New Orleans, rentals in New York City, Seattle, Cleveland, Minneapolis, Washington DC and Bloomington (Indiana), and affordable housing in Oregon, Los Angeles and Chicago. Philadelphia and Denver name the owner only. Counts cover one register, so they are a floor and never the company's total. Managers who are private people are left out and counted.",
    "match": [
-    "\\b(?:property managers?|property management (?:compan\\w+|firms?)|(?:apartment|rental|short[- ]term rental) managers?|managing agents?|landlords?|who manages?|(?:compan\\w+|firms?|managers?) manages?)\\b.*\\b(?:oregon|portland|salem|eugene|new york|nyc|brooklyn|queens|bronx|manhattan|staten island|seattle|florida|nashville|cleveland|los angeles|chicago|orlando|destin|kissimmee|miami|philadelphia|philly|minneapolis|washington dc|new orleans|nola)\\b",
+    "\\b(?:property managers?|property management (?:compan\\w+|firms?)|(?:apartment|rental|short[- ]term rental) managers?|managing agents?|landlords?|who manages?|(?:compan\\w+|firms?|managers?) manages?)\\b.*\\b(?:oregon|portland|salem|eugene|new york|nyc|brooklyn|queens|bronx|manhattan|staten island|seattle|florida|nashville|cleveland|los angeles|chicago|orlando|destin|kissimmee|miami|philadelphia|philly|minneapolis|new orleans|denver|bloomington|washington dc)\\b",
     "\\b(?:property managers?|property management (?:compan\\w+|firms?)|managing agents?)\\b.*\\b(?:the most|largest|biggest|at least|over|more than|under|\\d[\\d,]* (?:to|or more|and)) .*\\b(?:units|homes|apartments|doors|rentals|buildings)\\b",
     "\\b(?:vacation|short[- ]term|holiday) (?:home |rental )+(?:managers|management (?:companies|firms)|companies|operators|hosts|firms)\\b",
     "\\bhow many (?:[\\w-]+ ){0,3}(?:doors|units|rentals|homes|apartments|properties)\\b.*\\b(?:manag\\w+|property manager)\\b",
-    "\\brental (?:registrations?|propert\\w+ (?:are )?registered)\\b.*\\b(?:oregon|portland|salem|eugene|new york|nyc|brooklyn|queens|bronx|manhattan|staten island|seattle|florida|nashville|cleveland|los angeles|chicago|orlando|destin|kissimmee|miami|philadelphia|philly|minneapolis|washington dc|new orleans|nola)\\b"
+    "\\brental (?:registrations?|propert\\w+ (?:are )?registered)\\b.*\\b(?:oregon|portland|salem|eugene|new york|nyc|brooklyn|queens|bronx|manhattan|staten island|seattle|florida|nashville|cleveland|los angeles|chicago|orlando|destin|kissimmee|miami|philadelphia|philly|minneapolis|new orleans|denver|bloomington|washington dc)\\b",
+    "\\b(?:hud|section 8|affordable|subsidi[sz]ed|multifamily)\\b.*\\b(?:property managers?|management (?:agents?|compan\\w+)|manag\\w+)\\b",
+    "\\brental licen[cs]es?\\b.*\\b(?:philadelphia|philly|minneapolis|new orleans|denver|bloomington|washington dc)\\b",
+    "\\b(?:registered|licen[cs]ed) rental (?:propert\\w+|homes?|units?|housing|buildings?)\\b.*\\b(?:oregon|portland|salem|eugene|new york|nyc|brooklyn|queens|bronx|manhattan|staten island|seattle|florida|nashville|cleveland|los angeles|chicago|orlando|destin|kissimmee|miami|philadelphia|philly|minneapolis|new orleans|denver|bloomington|washington dc)\\b"
    ],
-   "exclude": "\\b(?:permits?|violations?|inspections?|complaints?|licen[cs]\\w*|jobs?|hiring|software|papers?|sued|lawsuits?|my|hotels?|{product})\\b"
+   "exclude": "\\b(?:permits?|violations?|inspections?|complaints?|licen[cs]\\w*(?! (?:does|do|hold|holds|in|for)\\b)|jobs?|hiring|software|papers?|sued|lawsuits?|my|hotels?|{product})\\b"
   },
   {
    "id": "property_manager_licences",
@@ -1193,7 +1478,7 @@
     "cms-provider-metrics:facilities.search"
    ],
    "needs": null,
-   "limits": "One row for each organization, with patients, patients with limited English, doctors, interpreters, health record system and contact from the last yearly report. Many organizations ask HRSA to withhold their staff numbers. It does not show 340B participation.",
+   "limits": "One row for each organization, with patients, patients with limited English, doctors, interpreters, health record system and contact from the last yearly report. Many organizations ask HRSA to withhold their staff numbers. 340B participation is in hrsa-340b.",
    "match": [
     "\\b(?:federally qualified|fqhcs?|(?:community|migrant|qualified|homeless|public|family) health cent(?:er|re)s?|health cent(?:er|re) (?:organizations?|program|sites?|look-?alikes?))\\b",
     "\\bhealth centers\\b",
@@ -1234,7 +1519,7 @@
   },
   {
    "id": "bank_size",
-   "label": "Bank assets, deposits, branches and owners",
+   "label": "Bank assets, deposits, employees, branches and owners",
    "ask": "Texas banks by assets",
    "routes": [
     "fdic-banks:institutions.search",
@@ -1243,10 +1528,11 @@
     "fdic-banks:financials.get"
    ],
    "needs": null,
-   "limits": "FDIC-insured banks. Credit unions are in ncua-credit-unions.",
+   "limits": "FDIC-insured banks. Set min_employees and max_employees in institutions.search for the staff in the newest quarterly report. Credit unions are in ncua-credit-unions.",
    "match": [
     "\\bbanks?(?:'s?)?\\b.*\\b(?:assets|deposits|branches|holding company|largest|biggest)\\b|\\b(?:largest|biggest)\\b.*\\bbanks\\b",
-    "\\bbanks\\b.*\\b\\d[\\d,]*(?: to| and|-)? ?[\\d,]* employees\\b"
+    "\\bbanks\\b.*\\b\\d[\\d,]*(?: to| and|-)? ?[\\d,]* employees\\b",
+    "\\b(?:how many (?:employees|people|staff)|headcount|number of employees)\\b.*\\bbanks?\\b"
    ],
    "exclude": "\\b(?:food banks?|world bank|central bank|software|security)\\b"
   },
@@ -1515,9 +1801,9 @@
     "openfda:recalls.search"
    ],
    "needs": null,
-   "limits": "FDA recalls by company, state, product and reason, newest first. Meat, poultry and egg products are with USDA and are not here.",
+   "limits": "FDA recalls by company, state, kind of food (food_type, such as bakery), product and reason, newest first. The kind goes by words, and each row says if the company's name or only the product held one. Meat, poultry and egg products are with USDA, whose site refuses programs, so they are not here.",
    "match": [
-    "^(?=.*\\brecall(?:s|ed)?\\b)(?=.*\\b(?:foods?|drugs?|devices?|medicines?|cosmetics?|listeria|salmonella|allergens?)\\b)(?=.*\\b(?:compan(?:y|ies)|makers?|manufacturers?|firms?|producers?|processors?|plants?|who|brands?)\\b)",
+    "^(?=.*\\brecall(?:s|ed)?\\b)(?=.*\\b(?:foods?|drugs?|devices?|medicines?|cosmetics?|listeria|salmonella|allergens?)\\b)(?=.*\\b(?:compan(?:y|ies)|makers?|manufacturers?|firms?|producers?|processors?|plants?|who|brands?|baker(?:y|ies)|dair(?:y|ies)|creamer(?:y|ies)|importers?)\\b)",
     "\\brecall(?:s|ed)?\\b.*(?-i:\\b[A-Z][\\w'-]+ (?:Foods?|Farms?|Bakery|Bakeries|Dairy|Creamer(?:y|ies)|Pharma\\w*|Medical)\\b)|(?-i:\\b[A-Z][\\w'-]+ (?:Foods?|Farms?|Bakery|Bakeries|Dairy|Creamer(?:y|ies)|Pharma\\w*|Medical)\\b).*\\brecall(?:s|ed)?\\b"
    ],
    "exclude": "\\b(?:cars?|vehicles?|tires?|papers?|studies|uk|europe\\w*|canad\\w+)\\b"
@@ -1613,7 +1899,7 @@
     "cms-provider-metrics:practice_clinicians.list"
    ],
    "needs": null,
-   "limits": "US groups and clinicians that bill Original Medicare. Real patient counts are higher. min_locations counts cities with their ZIP codes. Practices show office cities but no phone, so look the NPI up in npi. include_payments adds what Medicare paid for the clinicians of a practice, as a low and a high figure, and never its revenue.",
+   "limits": "US groups and clinicians that bill Original Medicare. Real patient counts are higher. min_locations counts cities with their ZIP codes. Practices show office cities but no phone, so look the NPI up in npi. include_payments adds what Medicare paid for the clinicians of a practice, as a low and a high figure, and never its revenue. With a specialty, main_setting shows where the clinicians see most Medicare patients, and setting=office leaves out hospitalist, urgent care and nursing home groups.",
    "match": [
     "\\b(?:practices?|(?:medical|physician|specialty|orthop\\w+|dermatolog\\w+|cardiolog\\w+|dental|urolog\\w+|oncolog\\w+) groups?|doctors?|physicians?|clinicians?|surgeons?|\\w+ologists?)\\b.*\\b(?:how many patients|patients?|medicare|(?:over|under|more than|at least) \\d+ (?:doctors|physicians|clinicians|providers|surgeons)|largest|biggest|busiest)\\b",
     "\\b(?:how many patients|largest|biggest|busiest|medicare)\\b.*\\b(?:practices?|doctors?|physicians?|clinicians?|surgeons?|(?:medical|physician|orthop\\w+|dermatolog\\w+|cardiolog\\w+) groups?|\\w+ologists?)\\b",
@@ -1734,8 +2020,25 @@
    "exclude": "\\b(?:how many|licen[cs]\\w*|permits?|inspections?|hiring|jobs?|loans?|liens?|ucc|contracts?|bids?|trucks?|phone|schools?|weather|insurance company|insurer|as9100|certified|building|property|parcel\\w*|warehouses?|hospitals?|nursing|banks?)\\b"
   },
   {
+   "id": "company_standing",
+   "label": "Whether a company is active and when it was formed",
+   "ask": "Is this LLC still in good standing",
+   "routes": [
+    "state-company-registers:companies.search",
+    "state-company-registers:companies.get"
+   ],
+   "needs": null,
+   "limits": "New York, Oregon, Colorado, Texas, Iowa and Pennsylvania registers, and Connecticut in connecticut-registry. A search by name also shows closed and delinquent companies of New York, Colorado and Texas. Texas shows the right to do business and the charter date. Oregon, Iowa and Pennsylvania list active companies only, and Pennsylvania keeps many that no longer trade. Other states sell their register or have no open file, so ask that state's own search. Give the state, because the same name is free in another state.",
+   "match": [
+    "\\b(?:good standing|(?:still )?active or (?:dissolved|inactive)|administratively dissolved)\\b",
+    "\\b(?:when|what (?:year|date))\\b.*\\b(?:llc|company|corporation|business|firm)\\b.*\\b(?:formed|incorporated|registered)\\b",
+    "\\b(?:is|are|was) (?:this|the|that) (?:llc|corporation|company)\\b.*\\b(?:active|dissolved|in existence)\\b"
+   ],
+   "exclude": "\\b(?:connecticut|hartford|uk|british|england|france|french|bank\\w*|credit unions?|nonprofits?|charit\\w+|licen[cs]\\w*|dot|carrier|contractor|sam\\.gov|sanction\\w*|stock)\\b"
+  },
+  {
    "id": "state_companies",
-   "label": "New York, Oregon and Colorado companies and their agents",
+   "label": "New York, Oregon, Colorado, Texas, Iowa and Pennsylvania companies and their agents",
    "ask": "Which LLCs were formed in Portland, Oregon this month",
    "routes": [
     "state-company-registers:companies.search",
@@ -1743,11 +2046,12 @@
     "state-company-registers:principals.search"
    ],
    "needs": null,
-   "limits": "New York, Oregon and Colorado only. Gives status, start date, address and registered agent. Owners or officers appear only where the state publishes them, so many LLCs show none. New York addresses are often a lawyer's. No phone or email, and only Oregon nonprofits and new businesses name people.",
+   "limits": "New York, Oregon, Colorado, Texas, Iowa and Pennsylvania only. Gives status, start date, address and, except in Texas and Pennsylvania, the registered agent. Owners or officers appear only where the state publishes them, so many LLCs show none. Pennsylvania names officers and governors for about three rows in four. New York addresses are often a lawyer's. No phone or email.",
    "match": [
     "\\b(?:new york|brooklyn|bronx|buffalo|manhattan|oregon|portland|colorado|denver|boulder)\\b.*\\b(?:llcs?|corporations?|registered agents?|newly formed|new companies|companies (?:formed|registered)|good standing|registered (?:companies|businesses))\\b",
     "\\b(?:llcs?|corporations?|registered agents?|newly formed|new companies|companies (?:formed|registered)|good standing|registered (?:companies|businesses))\\b.*\\b(?:new york|brooklyn|bronx|buffalo|manhattan|oregon|portland|colorado|denver|boulder)\\b",
-    "\\bwho (?:owns|runs|is behind)\\b.*\\b(?:llc|company|contractor|business|shop|store|firm)\\b.*\\b(?:oregon|portland|colorado|denver|boulder|new york|brooklyn|buffalo)\\b"
+    "^(?=.*\\b(?:texas|houston|dallas|austin|san antonio|fort worth|iowa|des moines|cedar rapids|pennsylvania|philadelphia|pittsburgh|allentown)\\b)(?=.*\\b(?:llcs?|corporations?|companies|registered agents?)\\b)(?=.*\\b(?:newly formed|formed|good standing|forfeited|registered agents?|right to (?:do|transact) business)\\b)",
+    "\\bwho (?:owns|runs|is behind)\\b.*\\b(?:llc|company|contractor|business|shop|store|firm)\\b.*\\b(?:oregon|portland|colorado|denver|boulder|new york|brooklyn|buffalo|pennsylvania|philadelphia|pittsburgh)\\b"
    ],
    "exclude": "\\b(?:how many|licen[cs]\\w*|permits?|inspections?|hiring|jobs?|loans?|liens?|ucc|contracts?|bids?|trucks?|startups?|university|stock exchange|filings? with the sec|building|property|warehouses?|nursing|hospitals?)\\b"
   },
@@ -1799,6 +2103,23 @@
    "exclude": null
   },
   {
+   "id": "charter_operators",
+   "label": "Charter, air taxi and air ambulance operators by aircraft",
+   "ask": "Which charter airlines operate more than 20 aircraft",
+   "routes": [
+    "faa-charter-operators:operators.search",
+    "faa-aircraft:owners.search"
+   ],
+   "needs": null,
+   "limits": "Holders of an FAA Part 135 certificate with every aircraft on it. The list has no address, and the operator often leases or manages the aircraft for an owner. Flight schools and repair stations are not on it.",
+   "match": [
+    "\\bpart[- ]135\\b",
+    "\\b(?:charter|air taxi|air ambulance|air medical|on[- ]demand) (?:jet |aircraft |helicopter |flight )?(?:airlines?|operators?|carriers?|compan\\w+|flights?|fleets?|services?)\\b.*\\b(?:aircraft|airplanes?|jets?|helicopters?|planes?|fleets?|operat\\w+|fly|flies)\\b",
+    "\\b(?:aircraft|jet|helicopter|plane) charter (?:compan\\w+|operators?|firms?)\\b"
+   ],
+   "exclude": "\\b(?:bus(?:es)?|boats?|yachts?|charter schools?|fishing|papers?|jobs?|hiring|right now|live)\\b"
+  },
+  {
    "id": "aircraft",
    "label": "Aircraft a company owns",
    "ask": "Which companies registered a new jet this year?",
@@ -1812,7 +2133,22 @@
     "\\b(?:aircraft|airplanes?|jets?|helicopters?|planes?)\\b.*\\b(?:own(?:s|ed|ers?)?|register\\w*|registrations?|fleets?)\\b",
     "\\b(?:own(?:s|ed|ers?)?|register\\w*|registrations?|fleets?)\\b.*\\b(?:aircraft|airplanes?|jets?|helicopters?|planes?)\\b"
    ],
-   "exclude": "\\b(?:near|overhead|right now|live|track\\w*|flights?(?! (?:schools?|academ\\w+|training|departments?|centers?|clubs?|department))|papers?|toy|model kits?|how many)\\b"
+   "exclude": "\\b(?:(?:flight|flying|pilot|aviation) (?:schools?|academ(?:y|ies))'?s? fleet|near|overhead|right now|live|track\\w*|flights?(?! (?:schools?|academ\\w+|training|departments?|centers?|clubs?|department))|papers?|toy|model kits?|how many)\\b"
+  },
+  {
+   "id": "school_aircraft",
+   "label": "How many aircraft a flight school has",
+   "ask": "How many planes does this flight school have",
+   "routes": [
+    "company-site:claims.read",
+    "faa-aircraft:owners.search"
+   ],
+   "needs": null,
+   "limits": "The school's own website may state its fleet, and nobody checked it. Use topic aircraft. A school often leases its aircraft, so the FAA register, which needs a one-time import, gives a floor.",
+   "match": [
+    "^(?=.*\\b(?:how (?:many|big|large)|number of|size of|fleet size)\\b)(?=.*\\b(?:flight|flying|pilot|aviation) (?:schools?|academ(?:y|ies)|clubs?|training)\\b).*\\b(?:aircraft|airplanes?|planes|helicopters?|jets?|fleet)\\b"
+   ],
+   "exclude": "\\b(?:papers?|students?|simulators?)\\b"
   },
   {
    "id": "aircraft_count",
@@ -1820,32 +2156,64 @@
    "ask": "How many helicopters does this tour operator own",
    "routes": [
     "faa-aircraft:owners.search",
+    "faa-charter-operators:operators.search",
     "company-site:claims.read"
    ],
    "needs": null,
-   "limits": "The FAA register needs a one-time local import. A flight school or charter company often leases its aircraft, so the register gives a floor. The company's own website may state the fleet, which nobody checked.",
+   "limits": "The FAA register needs a one-time local import. The list of charter operators needs none and counts leased aircraft too. A flight school or charter company often leases its aircraft, so the register gives a floor. The company's own website may state the fleet, which nobody checked.",
    "match": [
     "\\b(?:how many|number of|size of)\\b.*\\b(?:aircraft|airplanes?|jets?|helicopters?|planes)\\b.*\\b(?:own(?:s|ed)?|have|has|operate\\w*|fly|flies|run|runs|fleet|lease\\w*)\\b",
     "\\b(?:aircraft|airplanes?|jets?|helicopters?|planes)\\b.*\\bfleet size\\b|\\bfleet size\\b.*\\b(?:aircraft|airplanes?|planes)\\b"
    ],
-   "exclude": "\\b(?:near|overhead|right now|live|papers?|toy|model kits?|built|sold|delivered|crash\\w*)\\b"
+   "exclude": "\\b(?:(?:flight|flying|pilot|aviation) (?:schools?|academ(?:y|ies)|clubs?|training)|near|overhead|right now|live|papers?|toy|model kits?|built|sold|delivered|crash\\w*)\\b"
   },
   {
-   "id": "osha_violations",
-   "label": "OSHA inspections, violations and fines",
-   "ask": "Has this plant had an OSHA violation",
+   "id": "civil_rights_actions",
+   "label": "Civil rights actions against a hospital or clinic, such as over interpreters",
+   "ask": "Has this hospital had a civil rights complaint about interpreters",
    "routes": [
-    "osha-violations:inspections.search",
-    "osha-ita:establishments.search",
-    "epa-facilities:facilities.search"
+    "cms-hospitals:access_agreements.search",
+    "courtlistener:opinions.search"
    ],
    "needs": null,
-   "limits": "Reads the newest published chunks of DOL's daily OSHA inspection and violation catalogs (~200k+ recent inspections and ~300k+ recent violations across all US states). Older archive chunks are not included, so an empty result does not prove zero historical violations.",
+   "limits": "The Justice Department's archived list of its agreements with hospitals and clinics from 2011 to 2022, with terms and amounts. Many are about sign language interpreters. Newer agreements, those of the HHS Office for Civil Rights and most complaints are missing, so an empty result clears nobody. Court opinions show the few cases that reached a judge. The interpreter service that a hospital uses is not in either.",
    "match": [
-    "\\bosha\\b.*\\b(?:violat\\w+|inspect\\w+|citations?|cited|fine[sd]?|penalt\\w+)\\b",
-    "\\b(?:violat\\w+|inspect\\w+|citations?|cited|fine[sd]?|penalt\\w+)\\b.*\\bosha\\b"
+    "^(?=.*\\b(?:civil rights|title vi|section 1557|language access|ada|disabilit\\w+|discriminat\\w+|deaf|interpret(?:er|ers|ing)|equal access)\\b)(?=.*\\b(?:complaints?|settle\\w*|enforcement|actions?|agreements?|violat\\w+|investigat\\w+|penalt(?:y|ies)|fined|fines|sued|lawsuits?)\\b)(?=.*\\b(?:hospitals?|clinics?|health systems?|medical centers?|health ?care|health centers?)\\b)"
    ],
-   "exclude": "\\b(?:papers?|studies|federal register|rules?|regulations?|epa)\\b"
+   "exclude": "\\b(?:papers?|studies|employment|eeoc|opinions?|supreme court)\\b"
+  },
+  {
+   "id": "hotel_pipeline",
+   "label": "Hotels that are planned, under construction or just opened",
+   "ask": "New hotels under construction in Chicago",
+   "routes": [
+    "hotel-operators:hotels.planned",
+    "hotel-operators:hotels.search",
+    "open-data-finder:datasets.find"
+   ],
+   "needs": null,
+   "limits": "New hotels in the building permits of New York, Chicago, Los Angeles, Austin and Seattle, with stories, rooms, owner and builder. In Texas hotels.search with permit_from also shows hotels that open in the coming months, by the start of their tax permit. No other state has a list. Elsewhere search the permits of one city and filter the description for hotel. A permit shows approval, not that work has started.",
+   "match": [
+    "\\b(?:hotels?|motels?|resorts?)\\b.*\\b(?:under construction|being built|planned|in the pipeline|breaking ground|groundbreaking|to open|opening soon)\\b",
+    "\\b(?:planned|upcoming|proposed) (?:new )?(?:hotels?|motels?|resorts?)\\b"
+   ],
+   "exclude": "\\b(?:permits?|papers?|studies|book|jobs?|hiring)\\b"
+  },
+  {
+   "id": "certified_refrigeration",
+   "label": "Supermarkets with an EPA certificate for their refrigeration",
+   "ask": "Supermarkets with refrigeration systems certified by the EPA",
+   "routes": [
+    "epa-facilities:greenchill_stores.search"
+   ],
+   "needs": null,
+   "limits": "EPA's GreenChill list of July 2024, with 956 stores of 16 companies by address and level. It is voluntary and does not name the refrigerant or the equipment. EPA collects reports of refrigerant leaks and publishes no list of those stores.",
+   "match": [
+    "\\b(?:supermarkets?|grocer\\w*|food stores?|grocery chains?)\\b.*\\b(?:refrigerat\\w+|refrigerants?)\\b",
+    "\\b(?:refrigerat\\w+|refrigerants?)\\b.*\\b(?:supermarkets?|grocer\\w*|food stores?)\\b",
+    "\\bgreen ?chill\\b"
+   ],
+   "exclude": "\\b(?:repair|contractors?|papers?|studies|price|hiring|jobs?|make|does this|warehouses?|ammonia|chillers?)\\b"
   },
   {
    "id": "food_plant_inspections",
@@ -1853,51 +2221,18 @@
    "ask": "Which meat plants in Nebraska does USDA inspect",
    "routes": [
     "food-plant-inspections:establishments.search",
+    "fda-inspections:sites.search",
     "openfda:recalls.search",
     "epa-facilities:facilities.search"
    ],
    "needs": null,
    "limits": "Covers every US meat, poultry and egg plant in the USDA FSIS inspection directory, plus FDA food recalls from openFDA. Routine FDA inspections without a recall are not listed.",
    "match": [
-    "\\b(?:fda|usda|fsis)\\b.*\\b(?:inspect\\w*|warning letters?|form 483|483s?)\\b.*\\b(?:plants?|facilit\\w+|food|manufacturers?|compan\\w+|processors?)\\b",
-    "\\b(?:plants?|facilit\\w+|food|manufacturers?|compan\\w+|processors?)\\b.*\\b(?:fda|usda|fsis)\\b.*\\b(?:inspect\\w*|warning letters?|form 483|483s?)\\b",
-    "\\b(?:plants?|facilit\\w+|food|manufacturers?|compan\\w+|processors?)\\b.*\\binspect\\w* by (?:the )?(?:fda|usda|fsis)\\b"
+    "\\b(?:usda|fsis)\\b.*\\b(?:inspect\\w*|plants?|facilit\\w+|meat|poultry|egg|establishments?|processors?)\\b",
+    "\\b(?:meat|poultry|egg|slaughter\\w*)\\b.*\\b(?:plants?|facilit\\w+|processors?)\\b.*\\b(?:usda|fsis|inspect\\w*)\\b",
+    "\\b(?:plants?|facilit\\w+|food|manufacturers?|compan\\w+|processors?)\\b.*\\binspect\\w* by (?:the )?(?:usda|fsis)\\b"
    ],
    "exclude": "\\b(?:papers?|studies|federal register|rules?|regulations?|clinical trials?|restaurants?)\\b"
-  },
-  {
-   "id": "fund_advisers",
-   "label": "Investment advisers by assets and type",
-   "ask": "How much money does this buyout firm manage",
-   "routes": [
-    "sec-form-adv:advisers.search",
-    "iapd:firms.search",
-    "sec-form-d:offerings.search"
-   ],
-   "needs": null,
-   "limits": "Daily SEC Form ADV compilation covering SEC-registered investment advisers and Exempt Reporting Advisers (PE/VC funds), with regulatory AUM, accounts, employees and private fund flag. Exempt Reporting Advisers do not file Item 5F AUM, and state-only advisers are not included.",
-   "match": [
-    "\\b(?:private equity|hedge fund|venture capital|buyout|investment|wealth|registered investment) (?:advis[eo]rs?|managers?|firms?)\\b.*\\b(?:assets|aum|manag(?:e|es|ing)|under management)\\b",
-    "\\bassets under management\\b|\\baum\\b",
-    "\\bform adv\\b"
-   ],
-   "exclude": "\\b(?:property|papers?|studies|mutual funds?|etfs?)\\b"
-  },
-  {
-   "id": "layoff_notices",
-   "label": "Layoffs and site closings under state WARN notices",
-   "ask": "Which companies in Texas filed WARN notices",
-   "routes": [
-    "warn-notices:layoffs.search",
-    "sec-fulltext:events.search"
-   ],
-   "needs": null,
-   "limits": "Reads official state WARN Act layoff and closure portals for TX, CA, IN, MD, VA, WI and IA. Other states are not covered yet, and smaller layoffs below state WARN thresholds are not filed.",
-   "match": [
-    "\\bwarn (?:act |layoff )?(?:notices?|filings?|letters?)\\b",
-    "\\b(?:companies|employers|plants|factories)\\b.*\\b(?:layoffs?|laying off|laid off|plant closings?)\\b"
-   ],
-   "exclude": "\\bpublic(?:ly)?\\b|\\b8-?ks?\\b"
   },
   {
    "id": "hospital_affiliations",
@@ -1920,37 +2255,6 @@
    "exclude": "\\b(?:papers?|authors?|research\\w*|universit\\w+|trials?|jobs?|hiring)\\b"
   },
   {
-   "id": "revenue_screens",
-   "label": "Lists of public companies by revenue",
-   "ask": "Public companies with sales over $2 billion",
-   "routes": [
-    "sec-revenue-screens:companies.search",
-    "sec:companies.revenue",
-    "edgar-snapshot:issuers.search"
-   ],
-   "needs": null,
-   "limits": "Combines SEC EDGAR XBRL annual USD revenue frames across thousands of public filers by year, min_revenue, max_revenue, state or company_name. Banks, insurers and IFRS filers reporting under other top-line tags may be absent.",
-   "match": [
-    "^(?:which |list |list of |find |show |show me |all )?(?:public|listed|publicly traded|nasdaq|nyse) compan(?:y|ies)\\b.*\\b(?:revenues?|sales)\\b.*(?:\\$|\\b(?:million|billion|between|over|under|above|below|more than|less than)\\b)"
-   ],
-   "exclude": null
-  },
-  {
-   "id": "vessels",
-   "label": "US Coast Guard documented and inspected vessels",
-   "ask": "How many vessels does this operator run?",
-   "routes": [
-    "uscg-vessels:vessels.search"
-   ],
-   "needs": null,
-   "limits": "Queries the official U.S. Coast Guard CGMIX PSIX register by vessel name, official number, call sign, HIN, service type, flag or build year. USCG omits managing-owner PII from public PSIX queries, so operator searches match words in vessel names and give a floor.",
-   "match": [
-    "\\bhow many (?:[\\w-]+ ){0,2}(?:vessels|ships|boats|barges|tugs|tugboats|ferries|yachts)\\b.*\\b(?:own|owns|run|runs|operate|operates|have|has)\\b",
-    "\\b(?:uscg|coast guard)\\b.*\\b(?:vessels?|ships?|boats?|barges?|tugs?|psix)\\b"
-   ],
-   "exclude": "\\b(?:navy|port|near|right now|sold|built|sank|museum)\\b"
-  },
-  {
    "id": "liens",
    "label": "State UCC equipment and business liens (CO, OR, CT, NYC)",
    "ask": "UCC filings against a Colorado manufacturer",
@@ -1968,20 +2272,19 @@
    "exclude": "\\b(?:tax|property|connecticut|mechanic'?s|papers?|copyrights?|sba|real estate|court|cases?|opinions?)\\b"
   },
   {
-   "id": "rental_registrations",
-   "label": "City rental licenses and landlord registrations",
-   "ask": "How many rental licenses does this landlord hold in Philadelphia",
+   "id": "vessels",
+   "label": "US Coast Guard documented and inspected vessels",
+   "ask": "How many vessels does this operator run?",
    "routes": [
-    "rental-managers:managers.properties",
-    "rental-managers:managers.search"
+    "uscg-vessels:vessels.search"
    ],
    "needs": null,
-   "limits": "Covers 13 live public registers: Philadelphia, Minneapolis, Washington DC, New Orleans short-term rentals, New York City, Seattle, Cleveland, Nashville short-term rentals, Florida vacation rentals and apartments, and affordable housing in Oregon, Los Angeles and Chicago. Other cities (such as Detroit, Baltimore, Boston and Pittsburgh) are not read directly yet.",
+   "limits": "Queries the official U.S. Coast Guard CGMIX PSIX register by vessel name, official number, call sign, HIN, service type, flag or build year. USCG omits managing-owner PII from public PSIX queries, so operator searches match words in vessel names and give a floor.",
    "match": [
-    "\\brental (?:licen[cs]es?|registrations?|propert\\w+ (?:are )?(?:registered|licen[cs]ed))\\b.*\\b(?:philadelphia|philly|minneapolis|washington dc|new orleans|nola|detroit|baltimore|boston|pittsburgh|columbus|cincinnati|milwaukee|buffalo|rochester)\\b",
-    "\\b(?:registered|licen[cs]ed) rental (?:propert\\w+|homes?|units?|housing|buildings?)\\b.*\\b(?:philadelphia|philly|minneapolis|washington dc|new orleans|nola|detroit|baltimore|boston|pittsburgh|columbus|cincinnati|milwaukee|buffalo|rochester)\\b"
+    "\\bhow many (?:[\\w-]+ ){0,2}(?:vessels|ships|boats|barges|tugs|tugboats|ferries|yachts)\\b.*\\b(?:own|owns|run|runs|operate|operates|have|has)\\b",
+    "\\b(?:uscg|coast guard)\\b.*\\b(?:vessels?|ships?|boats?|barges?|tugs?|psix)\\b"
    ],
-   "exclude": "\\b(?:car|vehicle|equipment|papers?|software)\\b"
+   "exclude": "\\b(?:navy|port|near|right now|sold|built|sank|museum)\\b"
   },
   {
    "id": "asbestos_licences",
@@ -1989,6 +2292,7 @@
    "ask": "Licensed asbestos contractors in California",
    "routes": [
     "asbestos-contractors:contractors.search",
+    "business-licenses:trade_licenses.search",
     "industry-directories:directories.find",
     "industry-directories:listings.search"
    ],
@@ -1998,23 +2302,78 @@
     "^(?=.*\\b(?:asbestos|lead abatement)\\b)(?=.*\\b(?:licen[cs]\\w+|certified|accredited)\\b)(?=.*\\b(?:contractors?|compan(?:y|ies)|firms?)\\b)"
    ],
    "exclude": "\\b(?:notif\\w+|papers?|studies|lawsuits?|rules?)\\b"
+  },
+  {
+   "id": "rental_registrations",
+   "label": "City rental licenses and landlord registrations",
+   "ask": "How many rental licenses does this landlord hold in Philadelphia",
+   "routes": [
+    "rental-managers:managers.properties",
+    "rental-managers:managers.search"
+   ],
+   "needs": null,
+   "limits": "Covers 16 live public registers: HUD multifamily housing nationwide, Philadelphia, Minneapolis, Washington DC, Denver, Bloomington (Indiana), New Orleans short-term rentals, New York City, Seattle, Cleveland, Nashville short-term rentals, Florida vacation rentals and apartments, and affordable housing in Oregon, Los Angeles and Chicago. Other cities (such as Detroit, Baltimore, Boston and Pittsburgh) are not read directly yet.",
+   "match": [
+    "\\brental (?:licen[cs]es?|registrations?|propert\\w+ (?:are )?(?:registered|licen[cs]ed))\\b.*\\b(?:philadelphia|philly|minneapolis|washington dc|new orleans|nola|detroit|baltimore|boston|pittsburgh|columbus|cincinnati|milwaukee|buffalo|rochester)\\b",
+    "\\b(?:registered|licen[cs]ed) rental (?:propert\\w+|homes?|units?|housing|buildings?)\\b.*\\b(?:philadelphia|philly|minneapolis|washington dc|new orleans|nola|detroit|baltimore|boston|pittsburgh|columbus|cincinnati|milwaukee|buffalo|rochester)\\b"
+   ],
+   "exclude": "\\b(?:car|vehicle|equipment|papers?|software)\\b"
+  },
+  {
+   "id": "power_plants",
+   "label": "US electric power plants by capacity, fuel and operator",
+   "ask": "Which nuclear power plants in Texas have the highest capacity",
+   "routes": [
+    "us-power-plants:plants.search",
+    "electric-utilities:utilities.search"
+   ],
+   "needs": null,
+   "limits": "Operable US electric power plants from EIA-860, EIA-860M and EIA-923 with plant name, operator utility, primary fuel source, nameplate and net summer capacity (MW), technology, city, county, state and coordinates. Plant-level annual MWh generation is not in this layer; electric-utilities gives annual utility-level totals.",
+   "match": [
+    "\\b(?:power plants?|generating stations?|electric plants?|nuclear plants?|coal plants?|solar farms?|wind farms?)\\b.*\\b(?:capacity|megawatts?|mw|fuel|utility|operator|generat\\w+|output|largest|biggest|in|across)\\b",
+    "\\bhow much (?:power|electricity)\\b.*\\b(?:plant|station|facility)\\b.*\\b(?:generat\\w+|produc\\w+|make|makes|capacity)\\b",
+    "\\b(?:largest|biggest|list|find|which) (?:\\w+ ){0,2}(?:power plants?|generating stations?|nuclear plants?|solar farms?|wind farms?)\\b"
+   ],
+   "exclude": "\\b(?:country|countries|national|france|uk|world|solar panels?|papers?|studies|federal register|rules?|regulations?|osha|fda|epa)\\b"
+  },
+  {
+   "id": "demolition_notices",
+   "label": "Asbestos demolition notices and city demolition permits",
+   "ask": "Latest asbestos demolition notices filed in Missouri",
+   "routes": [
+    "city-demolition-permits:permits.search",
+    "open-data-finder:datasets.find",
+    "business-licenses:contractors.permits"
+   ],
+   "needs": null,
+   "limits": "Reads nine live official zero-key registers: Missouri DNR statewide asbestos/demolition notifications, Chicago DOE asbestos/demolition notices, Cook County IL asbestos & demolition permits, plus demolition/wrecking permits in Chicago, Austin, Seattle, New York City, New Orleans and San Francisco. Other states are not covered directly yet. Personal contacts and emails are omitted.",
+   "match": [
+    "\\b(?:asbestos|demolition|abatement|neshap)\\b.*\\b(?:notif\\w+|notices?|filings?|filed)\\b",
+    "\\b(?:notif\\w+|notices?) (?:of|for|about) (?:[\\w-]+ ){0,3}(?:asbestos|demolition|abatement)\\b",
+    "\\b(?:demolition|wrecking) permits?\\b.*\\b(?:in|issued|filed|recent|latest|chicago|austin|seattle|new york|nyc|new orleans|san francisco|cook county|missouri)\\b"
+   ],
+   "exclude": "\\b(?:contractors?|builders?|wreckers?|who pulled|papers?|studies|lawsuits?|federal register|rules?|licen[cs]ed)\\b"
+  },
+  {
+   "id": "local_bids",
+   "label": "Open bids, RFPs and solicitations of US cities, counties and states",
+   "ask": "Open city procurement bids for janitorial services",
+   "routes": [
+    "public-procurement-bids:bids.search",
+    "open-data-finder:datasets.find",
+    "sam-opportunities:notices.search"
+   ],
+   "needs": null,
+   "limits": "Reads seven official zero-key Socrata procurement portals: New York City (CROL), Los Angeles (RAMP), State of Delaware, Montgomery County (MD), Baton Rouge (LA), State of Illinois (CDB) and Chicago contracts. Buyer emails and personal contact fields are never returned. Other US cities and states publish bids behind separate login portals.",
+   "match": [
+    "\\b(?:city|county|state|municipal\\w*|local|school district)\\b (?:government )?(?:open )?(?:procurement )?\\b(?:bids?|rfps?|solicitations?|tenders?)\\b",
+    "\\bopen (?:city|county|state|municipal|local) (?:procurement )?(?:bids?|rfps?|solicitations?|contracts?)\\b",
+    "\\b(?:bids?|rfps?|solicitations?)\\b.*\\b(?:from|by|of|for) (?:the )?(?:city|county|cities|counties|state)\\b"
+   ],
+   "exclude": "\\b(?:federal|sam\\.gov|uk|europe\\w*|eu|canad\\w+|won|awarded|paid|papers?|studies)\\b"
   }
  ],
  "not_covered": [
-  {
-   "id": "power_plants",
-   "label": "Power plants, and the size and area of utilities",
-   "source": "EIA, whose site refuses Pergamon",
-   "ask": "How much power does this plant generate?",
-   "instead": [],
-   "help": null,
-   "match": [
-    "\\bhow much (?:power|electricity)\\b.*\\b(?:plant|station|facility|utility)\\b.*\\b(?:generat\\w+|produc\\w+|make|makes)\\b",
-    "\\b(?:which|what) (?:electric |power |gas )?utility (?:serves|covers|supplies)\\b",
-    "\\b(?:electric|electricity|power|gas) utilit(?:y|ies)\\b.*\\b(?:size|sizes|biggest|largest|customers|sales|revenues?|megawatts?|service (?:area|territory))\\b|\\b(?:largest|biggest|investor[- ]owned|municipal|cooperative) (?:electric |power |gas )?utilit(?:y|ies)\\b"
-   ],
-   "exclude": "\\b(?:country|countries|national|france|uk|world|solar panels?)\\b"
-  },
   {
    "id": "imports",
    "label": "Import shipments by company into the US",
@@ -2036,9 +2395,10 @@
    "source": "Company announcements",
    "ask": "Who invested in this startup's last round?",
    "instead": [
+    "private-deals:announcements.search",
     "sec-form-d:offerings.search"
    ],
-   "help": "Form D gives the amount, the date, the number of investors and the officers of the round.",
+   "help": "Announcements on PR Newswire often name the lead investor. Form D gives the amount, the date, the number of investors and the officers of the round. No source names every investor.",
    "match": [
     "\\bwho (?:invested|led|backed|funded)\\b.*\\b(?:round|startup|compan\\w+|series [a-e])\\b",
     "\\b(?:names? of (?:the )?|which |lead )investors?\\b.*\\b(?:in|of|behind|back\\w*)\\b"
@@ -2088,12 +2448,13 @@
    "source": "Not published. Vendors keep their customer lists private",
    "ask": "Accounting firms that use NetSuite in Ohio",
    "instead": [
+    "job-ad-tools:employers.search",
     "company-site:site.software",
     "job-ad-tools:tools.mentioned",
     "sec-fulltext:filings.search",
     "industry-directories:listings.search"
    ],
-   "help": "First list the companies of the trade and place with industry-directories. Then check each website with site.software, or its job ads with tools.mentioned. sec-fulltext finds public companies that name the product in a filing.",
+   "help": "employers.search finds companies whose open job ads name the product, which is a clue and no proof. First list the companies of the trade and place with industry-directories. Then check each website with site.software, or its job ads with tools.mentioned. sec-fulltext finds public companies that name the product in a filing.",
    "match": [
     "\\b{traders}\\b (?:in [\\w ,]+ )?(?:that|which|who)? ?(?:currently |now |still )?(?:use|uses|using|run|running|are on|switched to|moved to|buy|bought)\\b.*\\b{product}\\b",
     "\\b(?:who|which|what) (?:[\\w-]+ ){0,4}(?:{traders}|clinics|practices|hospitals|hotels|schools|banks|customers|users|manufacturers)?(?: in [\\w ,]+?)? ?(?:use|uses|run|are on|switched to|moved to)\\b.*\\b{product}\\b",
@@ -2101,23 +2462,6 @@
     "\\bwho (?:uses|runs|buys) (?:{product}|(?-i:[A-Z][\\w.]+))\\b.*\\b(?:among|in|near|across)\\b"
    ],
    "exclude": "\\b(?:{ehr}|{ehr_product}|public|10-?ks?|filings?|annual reports?|mentions?|federal|agenc(?:y|ies)|fedramp|jobs?|roles|occupations|departments|this|subprocess\\w*|developers|packages?|vulnerabilit\\w+|hiring|websites? use)\\b"
-  },
-  {
-   "id": "jobs_by_trade",
-   "label": "Open jobs by trade and place across employers",
-   "source": "Commercial job boards, which do not allow this use",
-   "ask": "Bakeries in Denver hiring pastry chefs",
-   "instead": [
-    "ats-intel:board.analyze",
-    "industry-directories:listings.search",
-    "workday:jobs.search"
-   ],
-   "help": "Job board tools read one named employer at a time. List the companies of the trade first, then check each one's board. Small firms often have none.",
-   "match": [
-    "\\b(?:{traders}|employers|hospitals|clinics|hotels|schools) (?:in [\\w ,]+ )?(?:that are |who are |which are |currently |now |actively )*(?:hiring|recruiting|looking for|advertising for)\\b",
-    "\\b(?:who|which|what) (?:[\\w-]+ ){0,4}(?:{traders}|employers)?(?: in [\\w ,]+?)? ?(?:is|are) (?:hiring|recruiting)\\b.*\\bin\\b"
-   ],
-   "exclude": "\\b(?:startups?|y ?combinator|yc|remote|this|federal|government|usajobs|bids?|vendors?|trials?|patients?|warn|layoffs?|greenhouse|lever|ashby|workday|workable)\\b"
   },
   {
    "id": "customers_served",
@@ -2151,21 +2495,6 @@
     "\\bwho (?:does|runs|handles|processes) (?:the )?(?:payroll|bookkeeping|accounting|shipping|cleaning|printing|catering|landscaping|security|laundry|freight) (?:for|at) (?:this|the|that)\\b"
    ],
    "exclude": "\\b(?:nursing homes?|skilled nursing|benefits?|insurance|401\\(?k\\)?|retirement|city|county|school|federal|agency use|software|email|subprocess\\w*|cloud|tools?|platforms?|nonprofit|customer data|chemicals?|audit\\w*|accounting|online store)\\b"
-  },
-  {
-   "id": "demolition_notices",
-   "label": "Asbestos and demolition notices in most states",
-   "source": "State environment or labor agencies receive these notices. New Jersey, for one, publishes no table of them",
-   "ask": "Latest demolition notices sent to the state of Ohio",
-   "instead": [
-    "open-data-finder:datasets.find"
-   ],
-   "help": "Some cities publish them, such as New York City. Demolition permits are public in more cities and show the same jobs later or earlier.",
-   "match": [
-    "\\b(?:asbestos|demolition|abatement|neshap)\\b.*\\b(?:notif\\w+|notices?|filings?|filed)\\b",
-    "\\b(?:notif\\w+|notices?) (?:of|for|about) (?:[\\w-]+ ){0,3}(?:asbestos|demolition|abatement)\\b"
-   ],
-   "exclude": "\\b(?:permits?|new york city|nyc|papers?|studies|lawsuits?|federal register|rules?)\\b"
   },
   {
    "id": "online_ratings",
@@ -2218,9 +2547,10 @@
    "source": "Not published. The IRS removes donor names from the filings it releases",
    "ask": "Who are this nonprofit's largest donors",
    "instead": [
+    "nonprofit-filings:grants.search",
     "nonprofit-filings:filings.search"
    ],
-   "help": "Private foundations list the grants they pay in their own filings, so search the foundation and not the receiver.",
+   "help": "grants.search shows the foundations and charities that gave to a nonprofit, from their own returns. Private givers stay unnamed.",
    "match": [
     "\\b(?:donors?|donates? to|who (?:funds|gives (?:money )?to))\\b.*\\b(?:nonprofit\\w*|charit\\w+|foundation|food bank|museum|shelter)\\b",
     "\\b(?:nonprofit\\w*|charit\\w+|food bank|museum|shelter)(?:'s)?\\b.*\\bdonors?\\b"
@@ -2274,72 +2604,9 @@
    "exclude": "\\b(?:papers?|open source|github|api|news)\\b"
   },
   {
-   "id": "drug_discounts",
-   "label": "Participation in the 340B drug discount program",
-   "source": "HRSA 340B OPAIS at 340bopais.hrsa.gov (interactive Blazor Server portal with no public REST API or static CSV/JSON URL)",
-   "ask": "Is this hospital in the 340B program",
-   "instead": [
-    "hrsa-health-centers:organizations.search",
-    "cms-hospitals:hospitals.search"
-   ],
-   "help": "These show which organizations could qualify, such as a health center with a federal grant. They do not show who takes part. Look the name up on the HRSA site.",
-   "match": [
-    "\\b340 ?-?b\\b"
-   ],
-   "exclude": "\\b(?:papers?|studies|bills?|federal register|rules?|lawsuits?)\\b"
-  },
-  {
-   "id": "civil_rights_actions",
-   "label": "Civil rights actions against a hospital or clinic, such as over interpreters",
-   "source": "Agreements of the HHS Office for Civil Rights and settlements of the Justice Department. Most complaints are never published",
-   "ask": "Has this hospital had a civil rights complaint about interpreters",
-   "instead": [
-    "courtlistener:opinions.search",
-    "federalregister:documents.search"
-   ],
-   "help": "Court opinions show the few cases that reached a judge. An empty result there says nothing about a complaint or a settlement. Search the pages of both agencies for the name.",
-   "match": [
-    "^(?=.*\\b(?:civil rights|title vi|section 1557|language access|ada|disabilit\\w+|discriminat\\w+|deaf|interpret(?:er|ers|ing)|equal access)\\b)(?=.*\\b(?:complaints?|settle\\w*|enforcement|actions?|agreements?|violat\\w+|investigat\\w+|penalt(?:y|ies)|fined|fines|sued|lawsuits?)\\b)(?=.*\\b(?:hospitals?|clinics?|health systems?|medical centers?|health ?care|health centers?)\\b)"
-   ],
-   "exclude": "\\b(?:papers?|studies|employment|eeoc|opinions?|supreme court)\\b"
-  },
-  {
-   "id": "local_bids",
-   "label": "Open bids of cities, counties and states",
-   "source": "Each buyer has its own bid site, and most need a login",
-   "ask": "Open city bids for janitorial services in Dallas",
-   "instead": [
-    "open-data-finder:datasets.find",
-    "sam-opportunities:notices.search"
-   ],
-   "help": "A few cities publish open bids as a table, and many publish past contracts with their end dates, which show when a new bid is due. SAM.gov has only federal bids.",
-   "match": [
-    "\\b(?:city|county|state|municipal\\w*|local|school district)\\b (?:government )?(?:open )?\\b(?:bids?|rfps?|solicitations?|tenders?)\\b",
-    "\\bopen (?:city|county|state|municipal|local) (?:bids?|rfps?|solicitations?|contracts?)\\b",
-    "\\b(?:bids?|rfps?|solicitations?)\\b.*\\b(?:from|by|of|for) (?:the )?(?:city|county|cities|counties)\\b"
-   ],
-   "exclude": "\\b(?:federal|sam\\.gov|uk|europe\\w*|eu|canad\\w+|won|awarded|paid)\\b"
-  },
-  {
-   "id": "grants_by_recipient",
-   "label": "All foundation grants to one group, across every giver",
-   "source": "The IRS publishes each giver's return as its own file, so one group cannot be looked up across all of them",
-   "ask": "Which foundations gave grants to this food bank",
-   "instead": [
-    "nonprofit-filings:grants.list",
-    "nonprofit-filings:organizations.search"
-   ],
-   "help": "grants.list reads the grants that one named foundation made. List large foundations near the group with organizations.search and private_foundation=true, then read each one.",
-   "match": [
-    "\\b(?:which|what|who) (?:\\w+ )?(?:foundations?|funders?|donors?|grantmakers?)\\b.*\\b(?:gave|give|gives|fund|funds|funded|support\\w*|made grants?)\\b.*\\b(?:to|this|our)\\b",
-    "^(?:list |find |show |show me )?(?:[\\w-]+ ){0,2}(?:foundations|funders|grantmakers) (?:that|which|who) (?:have )?(?:gave|give|given|fund\\w*|support\\w*|made grants?)\\b"
-   ],
-   "exclude": "\\b(?:federal|nih|nsf|papers?|research|open source|political|campaign)\\b"
-  },
-  {
    "id": "pilot_schools",
-   "label": "Pilot schools with an FAA Part 141 certificate",
-   "source": "FAA AVInfo / facility dashboard (av-info.faa.gov returns HTTP 503 EdgeSuite and faa.gov returns HTTP 403 Akamai; no public DOT/ArcGIS mirror)",
+   "label": "Pilot schools and repair stations with an FAA certificate",
+   "source": "The FAA lists of Part 141 pilot schools and Part 145 repair stations. Both sites that hold them, av-info.faa.gov and explore.dot.gov, refuse Pergamon",
    "ask": "Which flight academies near Tulsa hold a Part 141 certificate",
    "instead": [
     "us-schools:colleges.search",
@@ -2349,7 +2616,9 @@
    "help": "The college file lists schools with a pilot program that take federal student aid, and most small flight schools do not. A school often states its certificate on its website, which look_for finds. directories.find names the lists to open by hand.",
    "match": [
     "\\bpart[- ]141\\b",
-    "\\b(?:faa[- ](?:approved|certified|certificated)) (?:flight|pilot) (?:schools?|academ(?:y|ies))\\b"
+    "\\b(?:faa[- ](?:approved|certified|certificated)) (?:flight|pilot) (?:schools?|academ(?:y|ies))\\b",
+    "\\bpart[- ]145\\b",
+    "\\b(?:faa[- ])?(?:certified |certificated |approved )?(?:aircraft |aviation )?repair stations?\\b"
    ],
    "exclude": "\\b(?:papers?|federal register|rules?|regulations?|airmen)\\b"
   },
@@ -2360,9 +2629,11 @@
    "ask": "Did a private equity firm buy this bakery chain",
    "instead": [
     "cms-ownership:owners.search",
+    "private-deals:announcements.search",
+    "private-deals:clearances.search",
     "sec-fulltext:filings.search"
    ],
-   "help": "Medicare marks private equity owners of hospitals, nursing homes and other health facilities. For any other company, a public buyer or fund may name it in a filing.",
+   "help": "Medicare marks private equity owners of hospitals, nursing homes and other health facilities. For any other company, announcements and the FTC's cleared deals can name the buyer, and a public buyer or fund may name it in a filing.",
    "match": [
     "\\b(?:owned|backed|bought|acquired|held|controlled) by (?:a |an )?(?:private equity|pe firm|pe fund|buyout)\\b",
     "\\bprivate equity (?:firm |fund |sponsor )?(?:own|owns|owned|owner|bought|buy|backs?|backed|backing|acquired?)\\b",
@@ -2372,34 +2643,19 @@
   },
   {
    "id": "refrigeration_systems",
-   "label": "Stores by refrigeration system",
-   "source": "EPA collects reports of refrigerant leaks and publishes no list of the stores",
+   "label": "Warehouses and stores by refrigeration system, such as ammonia",
+   "source": "EPA collects reports of refrigerant leaks and publishes no list of the sites",
    "ask": "Which grocery warehouses use an ammonia chiller",
    "instead": [
-    "epa-facilities:facilities.search",
-    "all-the-places:brands.search"
+    "epa-facilities:greenchill_stores.search",
+    "epa-facilities:facilities.search"
    ],
-   "help": "epa-facilities lists sites with an environmental permit, by industry and place. all-the-places lists the stores of a chain. Neither describes the equipment.",
+   "help": "greenchill_stores.search lists the supermarkets that EPA certified, without the equipment. facilities.search lists sites with an environmental permit, by industry and place. Neither names the refrigerant of a site.",
    "match": [
     "\\b(?:refrigerat\\w+|refrigerants?|chillers?|ammonia) (?:systems?|equipment|leaks?|units?)\\b.*\\b(?:reported|epa|registered|filed)\\b",
     "\\b(?:supermarkets?|grocer\\w*|stores?|warehouses?)\\b.*\\b(?:refrigerat\\w+ (?:systems?|equipment)|refrigerants?|ammonia)\\b"
    ],
-   "exclude": "\\b(?:repair|contractors?|papers?|studies|price|water|hiring|jobs?|make|does this)\\b"
-  },
-  {
-   "id": "hotel_pipeline",
-   "label": "Hotels that are planned or under construction",
-   "source": "Commercial construction reports. Cities publish building permits",
-   "ask": "Hotels being built in Denver",
-   "instead": [
-    "open-data-finder:datasets.find"
-   ],
-   "help": "Search the building permits of one city and filter the description for hotel. A permit shows approval, not that work has started. No state publishes one list.",
-   "match": [
-    "\\b(?:hotels?|motels?|resorts?)\\b.*\\b(?:under construction|being built|planned|in the pipeline|breaking ground|groundbreaking|to open|opening soon)\\b",
-    "\\b(?:planned|upcoming|proposed) (?:new )?(?:hotels?|motels?|resorts?)\\b"
-   ],
-   "exclude": "\\b(?:permits?|papers?|studies|book|jobs?|hiring)\\b"
+   "exclude": "\\b(?:supermarkets?|grocery stores?|repair|contractors?|papers?|studies|price|water|hiring|jobs?|make|does this)\\b"
   }
  ]
 }

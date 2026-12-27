@@ -36,7 +36,7 @@ class CompanyInputs(_Inputs):
     jurisdiction: str | None = Field(default=None, pattern=r"^[A-Z]{2}(-[A-Z0-9]{1,3})?$")
 
     cik: str | None = Field(default=None, pattern=r"^[0-9]{1,10}$")
-    source: Literal["edgar-snapshot", "sec"] | None = Field(
+    source: Literal["sec", "edgar-snapshot"] | None = Field(
         default=None, description="Required only with a CIK. A snapshot reads the local import."
     )
 

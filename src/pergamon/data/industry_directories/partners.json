@@ -1022,6 +1022,9 @@
     "homepage": "https://data.texas.gov/d/ryd4-r7mh",
     "kind": "license_register",
     "country": "US",
+    "mostly": [
+      "TX"
+    ],
     "industries": {
       "713120": {
         "words": [
@@ -1204,6 +1207,9 @@
     "homepage": "https://data.texas.gov/d/hcbr-9ms7",
     "kind": "government",
     "country": "US",
+    "mostly": [
+      "TX"
+    ],
     "industries": {
       "611519": {
         "words": [

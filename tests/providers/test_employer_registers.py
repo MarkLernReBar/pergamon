@@ -181,6 +181,8 @@ async def test_pages_continue(settings: Settings) -> None:
 async def test_a_trade_name_and_other_spellings_find_the_employer(settings: Settings) -> None:
     result = await _call(settings, _files(), PLANS, company="Kettle Works")
     assert _names(result) == ["BLUE HERON HEATING"]
+    result = await _call(settings, _files(), PLANS, company="Blue Heron Htg. Co")
+    assert _names(result) == ["BLUE HERON HEATING"]
     result = await _call(settings, _files(), PLANS, company="Kettle")
     assert result.data["employers"][0]["name_match"] == "holds every word of the name"
     result = await _call(settings, _files(), PLANS, city="Saint Paul", state="MN")

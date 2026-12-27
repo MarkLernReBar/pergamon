@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+import asyncio
+import ssl
+from types import SimpleNamespace
+
 import httpx
 import pytest
 from curl_cffi.requests.exceptions import RequestException
@@ -10,7 +14,7 @@ from pergamon.errors import (
     UpstreamError,
     UpstreamResponseTooLarge,
 )
-from pergamon.http import HttpGateway, ensure_allowed_url
+from pergamon.http import HttpGateway, _trust, ensure_allowed_url
 
 
 def test_url_allowlist_rejects_scheme_host_and_private_targets() -> None:
@@ -222,19 +226,114 @@ async def test_wikimedia_editions_share_project_identity_spacing_and_cooldown(se
         await http.close()
 
 
-async def test_every_sec_host_receives_the_configured_contact(settings):
+async def test_every_sec_request_names_the_tool_and_the_contact(settings):
     settings.contact_email = "data@example.org"
     seen = {}
 
     def handle(request):
-        seen[request.url.host] = request.headers.get("from")
+        seen[request.url.host] = request.headers.get_list("user-agent")
         return httpx.Response(200, json={})
 
     http = HttpGateway(settings, transport=httpx.MockTransport(handle), resolve_dns=False)
-    hosts = ("www.sec.gov", "data.sec.gov", "efts.sec.gov", "example.org")
+    hosts = ("www.sec.gov", "data.sec.gov", "efts.sec.gov", "adviserinfo.sec.gov", "example.org")
     try:
         for host in hosts:
-            await http.get(f"https://{host}/", allowed_hosts=hosts)
+            # A header of the provider cannot hide who is asking.
+            await http.get(f"https://{host}/", allowed_hosts=hosts, headers={"user-agent": "Mine"})
     finally:
         await http.close()
-    assert seen == {**dict.fromkeys(hosts[:3], "data@example.org"), "example.org": None}
+    named = [f"{settings.user_agent_header} data@example.org"]
+    assert seen == {**dict.fromkeys(hosts[:4], named), "example.org": ["Mine"]}
+
+
+async def test_sec_rate_block_pauses_every_sec_host(settings):
+    from pergamon.errors import UpstreamRateLimited, UpstreamRejected
+    from pergamon.http import ensure_success
+
+    asked = []
+
+    def handle(request):
+        asked.append(request.url.host)
+        page = "<h1>Your Request Originates from an Undeclared Automated Tool</h1>"
+        if request.url.host == "data.sec.gov":
+            page = "<h1>SEC.gov | Request Rate Threshold Exceeded</h1>"
+        return httpx.Response(403, text=page)
+
+    http = HttpGateway(settings, transport=httpx.MockTransport(handle), resolve_dns=False)
+    hosts = ("www.sec.gov", "data.sec.gov", "efts.sec.gov")
+    try:
+        refused = await http.get("https://www.sec.gov/", allowed_hosts=hosts)
+        with pytest.raises(UpstreamRejected, match="PERGAMON_CONTACT_EMAIL"):
+            ensure_success(refused, provider="sec")
+        blocked = await http.get("https://data.sec.gov/", allowed_hosts=hosts)
+        with pytest.raises(UpstreamRateLimited, match="ten minutes.*or use another network") as err:
+            ensure_success(blocked, provider="sec")
+        assert err.value.headers["Retry-After"] == "600"
+        # The three hosts share the limit, so none of them is asked again.
+        with pytest.raises(UpstreamRateLimited, match="Request Rate Threshold Exceeded"):
+            await http.get("https://efts.sec.gov/", allowed_hosts=hosts)
+    finally:
+        await http.close()
+    assert asked == ["www.sec.gov", "data.sec.gov"]
+
+
+async def test_a_failed_tunnel_gives_its_place_back(
+    settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def proxy(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        await reader.readuntil(b"\r\n\r\n")
+        writer.write(b"HTTP/1.1 200 Connection established\r\n\r\nno TLS here")
+        await writer.drain()
+        writer.close()
+
+    server = await asyncio.start_server(proxy, "127.0.0.1", 0)
+    port = server.sockets[0].getsockname()[1]
+    for name in ("HTTPS_PROXY", "https_proxy"):
+        monkeypatch.setenv(name, f"http://127.0.0.1:{port}")
+    for name in ("ALL_PROXY", "all_proxy", "NO_PROXY", "no_proxy"):
+        monkeypatch.delenv(name, raising=False)
+    http = HttpGateway(settings, resolve_dns=False)
+    for _ in range(3):
+        with pytest.raises(httpx.ConnectError):
+            await http._request_once(
+                "GET",
+                "https://broken.example/",
+                params=None,
+                headers=None,
+                json_body=None,
+                form_body=None,
+                allowed_hosts=("broken.example",),
+            )
+    pools = [t._pool for t in http._client._mounts.values() if t is not None]
+    assert pools and not any(pool.connections for pool in pools)
+    await http.close()
+    server.close()
+
+
+async def test_two_requests_can_give_back_failed_tunnels_at_once(settings) -> None:
+    http = HttpGateway(settings, resolve_dns=False)
+    connections: list[object] = []
+
+    class Tunnel:
+        _connected = False
+
+        async def aclose(self) -> None:
+            connections.clear()  # The other request is done first.
+
+    connections.extend([Tunnel(), Tunnel()])
+    pool = SimpleNamespace(_connections=connections, _requests=[])
+    transport = SimpleNamespace(_pool=pool, aclose=http._client._transport.aclose)
+    http._client._transport = transport  # type: ignore[assignment]
+    await http._drop_failed_tunnels()
+    assert connections == []
+    await http.close()
+
+
+def test_added_intermediates_keep_the_checks_on() -> None:
+    context = _trust()
+    assert context.verify_mode is ssl.CERT_REQUIRED
+    assert context.check_hostname
+    # The added certificate is no end of a chain, also on Python 3.13.
+    assert not context.verify_flags & ssl.VERIFY_X509_PARTIAL_CHAIN
+    names = [dict(part[0] for part in one["subject"]) for one in context.get_ca_certs()]
+    assert "Entrust OV TLS Issuing RSA CA 2" in {name.get("commonName") for name in names}

@@ -2005,7 +2005,7 @@ def _lever_rows(count: int, **more: Any) -> list[dict[str, Any]]:
 
 async def test_lever_reads_lists_closing_text_and_every_page(settings) -> None:
     def handler(request: httpx.Request) -> httpx.Response:
-        assert request.url.path == "/v0/postings/bramblewick"
+        assert request.url.path == "/v0/postings/Bramblewick"  # An address keeps its letters.
         return httpx.Response(
             200, json=_lever_rows(100 if request.url.params["skip"] == "0" else 3)
         )
@@ -2598,6 +2598,16 @@ async def test_descriptor_and_no_request_beyond_the_board_hosts(settings) -> Non
     adapter = build_adapters(settings, http)[0]
     await http.close()
     assert adapter.provider_id == "job-ad-tools"
-    assert [c.id for c in adapter.descriptor.capabilities] == [MENTIONED, "tools.list"]
-    assert adapter.primitive_capabilities() == {MENTIONED, "tools.list"}
+    assert [c.id for c in adapter.descriptor.capabilities] == [
+        MENTIONED,
+        "boards.find",
+        "employers.search",
+        "tools.list",
+    ]
+    assert adapter.primitive_capabilities() == {
+        MENTIONED,
+        "boards.find",
+        "employers.search",
+        "tools.list",
+    }
     assert adapter.descriptor.license

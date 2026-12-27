@@ -22,6 +22,9 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, BeforeValidator, Field, JsonValue, field_validator, model_validator
 
 from pergamon.banks import US_STATES
+from pergamon.company_names import WantedName as _Wanted
+from pergamon.company_names import core_words as _core
+from pergamon.company_names import name_words as _words
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import PergamonError, UpstreamError
@@ -29,7 +32,7 @@ from pergamon.http import HttpGateway
 from pergamon.primitives import Filing, Primitive
 from pergamon.providers import connecticut_registry as connecticut
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.connecticut_registry import _core, _in, _town_sql, _Wanted, _words
+from pergamon.providers.connecticut_registry import _in, _town_sql
 from pergamon.providers.state_companies import (
     ACTIVE,
     CO_HISTORY,

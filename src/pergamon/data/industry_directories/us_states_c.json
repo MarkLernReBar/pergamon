@@ -5979,6 +5979,9 @@
     "regions": [
       "VA"
     ],
+    "area": [
+      "Fairfax County"
+    ],
     "all_in": "region",
     "industries": {
       "621493": {
@@ -7283,13 +7286,6 @@
       "facts.year": "year",
       "facts.quarter": "quarter"
     },
-    "active": [
-      {
-        "column": "year",
-        "op": "eq",
-        "value": "2026"
-      }
-    ],
     "company_words": {
       "company_name": [
         "*LLC*",
@@ -7366,9 +7362,19 @@
     "always": [
       "name"
     ],
-    "limits": "Companies that filed a payroll for public work in 2026. A trade means that the company had such workers on a job, so a general contractor shows under many trades. No address or phone, and the county is where one job was. A company that spells its name two ways is here twice.",
-    "counted": 1905,
-    "counted_on": "2026-12-25"
+    "limits": "Companies that filed a payroll for public work this year or last year. A trade means that the company had such workers on a job, so a general contractor shows under many trades. No address or phone, and the county is where one job was. A company that spells its name two ways is here twice.",
+    "counted": 4690,
+    "counted_on": "2026-12-26",
+    "active": [
+      {
+        "column": "year",
+        "op": "in",
+        "value": [
+          "{year-1}",
+          "{year}"
+        ]
+      }
+    ]
   },
   {
     "id": "il-registered-bidders",
@@ -7939,7 +7945,7 @@
       {
         "column": "demo_date_recieved",
         "op": "gte",
-        "value": "2026-01-01T00:00:00"
+        "value": "{today-365}T00:00:00"
       }
     ],
     "company_words": {
@@ -7990,8 +7996,8 @@
     "always": [
       "name"
     ],
-    "limits": "Contractors named on a notice in 2026. Some are cities or excavators that do a few demolitions. A contractor that spells its name two ways is here twice. No address, and no phone because it may belong to a person.",
-    "counted": 249,
-    "counted_on": "2026-12-25"
+    "limits": "Contractors named on a notice in the last year. Some are cities or excavators that do a few demolitions. A contractor that spells its name two ways is here twice. No address, and no phone because it may belong to a person.",
+    "counted": 251,
+    "counted_on": "2026-12-26"
   }
 ]

@@ -6,6 +6,7 @@ from pergamon.manifest import build_manifest_adapters
 from pergamon.providers import (
     accounts_sources,
     advertising_archive,
+    adviser_filings,
     asbestos_contractors,
     audience_sources,
     audit_firms,
@@ -16,7 +17,9 @@ from pergamon.providers import (
     census_boundaries,
     census_business,
     census_languages,
+    charter_operators,
     charters,
+    city_demolition_permits,
     civic_sources,
     cms_hospital_affiliations,
     cms_owners,
@@ -29,12 +32,15 @@ from pergamon.providers import (
     culture_sources,
     device_makers,
     domain_registration,
+    drug_discounts,
     earth_sources,
+    electric_utilities,
     email_domains,
     employer_registers,
     entertainment_sources,
     epa_facilities,
     fantasy,
+    fda_inspections,
     fec_committees,
     federal_grants,
     federal_registers,
@@ -54,15 +60,19 @@ from pergamon.providers import (
     job_tools,
     knowledge_sources,
     lakehouse,
+    layoff_notices,
     licenses_sources,
     listed_homes,
     lobbying,
     markets_sources,
     news_sources,
     nonprofit_list,
+    osha_enforcement,
     osha_violations,
+    private_deals,
     public_bodies,
     public_filings,
+    public_procurement_bids,
     public_search_metrics,
     registration_rights,
     rental_managers,
@@ -87,6 +97,7 @@ from pergamon.providers import (
     uk_company_lists,
     uk_tenders,
     us_addresses,
+    us_power_plants,
     us_reports,
     uscg_vessels,
     version_docs,
@@ -285,12 +296,17 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
         us_addresses,
         federal_grants,
         job_tools,
+        layoff_notices,
+        private_deals,
         lobbying,
         company_sites,
         rental_managers,
         hotel_operators,
         employer_registers,
         industry_directories,
+        fda_inspections,
+        osha_enforcement,
+        drug_discounts,
         osha_violations,
         food_plant_inspections,
         sec_form_adv,
@@ -300,6 +316,9 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
         uscg_vessels,
         state_ucc_liens,
         asbestos_contractors,
+        us_power_plants,
+        city_demolition_permits,
+        public_procurement_bids,
     ):
         adapters.extend(module.build_adapters(settings, http))
     adapters.extend(lakehouse.build_adapters(settings.lakehouse_dir))
@@ -311,7 +330,9 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
     adapters.extend(hiring_sources.build_adapters(http))
     adapters.extend(culture_sources.build_adapters(http))
     adapters.extend(knowledge_sources.build_adapters(http))
-    adapters.extend(build_manifest_adapters(http))
+    adapters.extend(charter_operators.build_adapters(settings, http))
+    adapters.extend(electric_utilities.build_adapters(settings, http))
+    adapters.extend(adviser_filings.extend(build_manifest_adapters(http), settings, http))
     adapters.extend(
         PortalAdapter(
             http,

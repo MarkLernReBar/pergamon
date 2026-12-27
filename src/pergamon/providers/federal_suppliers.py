@@ -18,7 +18,7 @@ import asyncio
 import json
 import re
 from collections import Counter, defaultdict
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Awaitable, Callable, Iterable, Sequence
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 from hashlib import sha256
@@ -28,6 +28,7 @@ from urllib.parse import quote, urlsplit
 from pydantic import AfterValidator, BaseModel, Field, JsonValue, model_validator
 
 from pergamon.banks import US_STATES
+from pergamon.company_names import swapped
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import InvalidOptions, ResourceNotFound, UpstreamError, UpstreamRejected
@@ -502,6 +503,7 @@ def _spellings(name: str) -> list[str]:
     parts = re.split(r"[\s-]+", base)
     if len(parts) == 2 and all(part.isalnum() for part in parts):
         found += [" ".join(parts), "-".join(parts), "".join(parts)]
+    found += swapped(base.split())[1:4]  # BROS for BROTHERS, CONST for CONSTRUCTION.
     return list(dict.fromkeys(found))
 
 
@@ -640,6 +642,65 @@ _YEAR_COLUMNS = {
     "loans": "Loan_Obligations",
     "other": "Other_Obligations",
 }
+
+
+async def find_agency(read: Callable[..., Awaitable[Any]], asked: str, role: str) -> _Agency:
+    """One department or agency. Two that fit equally well are an error, not a guess."""
+    wanted = _agency_words(asked)
+    name = _AGENCY_NAMES.get(" ".join(wanted), asked)
+    wanted = _agency_words(name) or wanted
+    departments = _rows(
+        await read("references/toptier_agencies/"),
+        ("agency_name", "abbreviation"),
+        "agency list",
+    )
+    for row in departments:
+        if name.upper() == row["abbreviation"] or (
+            wanted and wanted == _agency_words(row["agency_name"])
+        ):
+            label = row["agency_name"]
+            return _Agency(label, ({"type": role, "tier": "toptier", "name": label},))
+    texts = [name, " ".join(wanted), max(wanted, key=len, default=name)]
+    for text in dict.fromkeys(text for text in texts if len(text) > 1):
+        payload = await read("autocomplete/awarding_agency/", {"search_text": text, "limit": 500})
+        rows = [
+            (row["toptier_agency"]["name"], row["subtier_agency"])
+            for row in _rows(payload, ("toptier_agency", "subtier_agency"), "agency search")
+            if row["subtier_agency"]
+        ]
+        exact = [
+            (top, sub["name"])
+            for top, sub in rows
+            if name.upper() == sub["abbreviation"] or wanted == _agency_words(sub["name"])
+        ]
+        near = [
+            (top, sub["name"])
+            for top, sub in rows
+            if wanted and set(wanted) <= set(_agency_words(sub["name"]))
+        ]
+        hits = exact or near
+        if len({_agency_words(sub) for _, sub in hits}) > 1 and not (
+            exact and len({top for top, _ in exact}) < 3
+        ):
+            break
+        if len({top for top, _ in hits}) > 2:
+            break
+        if hits:
+            return _Agency(
+                hits[0][1],
+                tuple(
+                    {"type": role, "tier": "subtier", "name": sub, "toptier_name": top}
+                    for top, sub in hits
+                ),
+            )
+    else:
+        hits = []
+    choices = " or ".join(f"{sub} ({top})" for top, sub in hits[:8])
+    raise InvalidOptions(
+        f"More than one agency fits {asked}. Give one full name: {choices}"
+        if choices
+        else f"USAspending lists no agency named {asked}. Try its full name or its department"
+    )
 
 
 class UsaspendingRecipientsAdapter(SourceAdapter):
@@ -1193,72 +1254,14 @@ class UsaspendingRecipientsAdapter(SourceAdapter):
             ),
         )
 
-    # Agencies
-
-    async def _agency(self, asked: str, role: str) -> _Agency:
-        """One department or agency. Two that fit equally well are an error, not a guess."""
-        wanted = _agency_words(asked)
-        name = _AGENCY_NAMES.get(" ".join(wanted), asked)
-        wanted = _agency_words(name) or wanted
-        departments = _rows(
-            await self._read("references/toptier_agencies/"),
-            ("agency_name", "abbreviation"),
-            "agency list",
-        )
-        for row in departments:
-            if name.upper() == row["abbreviation"] or (
-                wanted and wanted == _agency_words(row["agency_name"])
-            ):
-                label = row["agency_name"]
-                return _Agency(label, ({"type": role, "tier": "toptier", "name": label},))
-        texts = [name, " ".join(wanted), max(wanted, key=len, default=name)]
-        for text in dict.fromkeys(text for text in texts if len(text) > 1):
-            payload = await self._read(
-                "autocomplete/awarding_agency/", {"search_text": text, "limit": 500}
-            )
-            rows = [
-                (row["toptier_agency"]["name"], row["subtier_agency"])
-                for row in _rows(payload, ("toptier_agency", "subtier_agency"), "agency search")
-                if row["subtier_agency"]
-            ]
-            exact = [
-                (top, sub["name"])
-                for top, sub in rows
-                if name.upper() == sub["abbreviation"] or wanted == _agency_words(sub["name"])
-            ]
-            near = [
-                (top, sub["name"])
-                for top, sub in rows
-                if wanted and set(wanted) <= set(_agency_words(sub["name"]))
-            ]
-            hits = exact or near
-            if len({_agency_words(sub) for _, sub in hits}) > 1 and not (
-                exact and len({top for top, _ in exact}) < 3
-            ):
-                break
-            if len({top for top, _ in hits}) > 2:
-                break
-            if hits:
-                return _Agency(
-                    hits[0][1],
-                    tuple(
-                        {"type": role, "tier": "subtier", "name": sub, "toptier_name": top}
-                        for top, sub in hits
-                    ),
-                )
-        else:
-            hits = []
-        choices = " or ".join(f"{sub} ({top})" for top, sub in hits[:8])
-        raise InvalidOptions(
-            f"More than one agency fits {asked}. Give one full name: {choices}"
-            if choices
-            else f"USAspending lists no agency named {asked}. Try its full name or its department"
-        )
-
     async def _filters(
         self, options: _Filters, start: date, end: date, kind: str
     ) -> tuple[Json, _Agency | None]:
-        agency = await self._agency(options.agency, options.agency_role) if options.agency else None
+        agency = (
+            await find_agency(self._read, options.agency, options.agency_role)
+            if options.agency
+            else None
+        )
         filters: Json = {
             "award_type_codes": sum(await self._codes(kind), []),
             "time_period": [_period(start, end)],

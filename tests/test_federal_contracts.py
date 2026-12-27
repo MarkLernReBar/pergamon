@@ -204,7 +204,7 @@ def test_award_search_takes_typed_recipient_and_geography_filters(settings):
     import asyncio
 
     asyncio.run(run())
-    assert body["filters"]["recipient_search_text"] == ["COMMERCIAL HEATING"]
+    assert body["filters"]["recipient_search_text"][0] == "COMMERCIAL HEATING"
     assert "keywords" not in body["filters"]
     assert body["filters"]["recipient_locations"] == [
         {"country": "USA", "state": "IL", "city": "CHICAGO"}

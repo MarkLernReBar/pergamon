@@ -698,6 +698,9 @@
     "regions": [
       "CO"
     ],
+    "area": [
+      "Denver"
+    ],
     "industries": {
       "445131": {
         "words": [
@@ -775,6 +778,9 @@
     "regions": [
       "CO"
     ],
+    "area": [
+      "Grand Junction"
+    ],
     "industries": {
       "445110": {
         "words": [
@@ -835,6 +841,9 @@
     "country": "US",
     "regions": [
       "CO"
+    ],
+    "area": [
+      "Denver"
     ],
     "industries": {
       "713910": {
@@ -14059,11 +14068,6 @@
     },
     "active": [
       {
-        "column": "schoolyear",
-        "op": "eq",
-        "value": "2027"
-      },
-      {
         "column": "schooltype",
         "op": "in",
         "value": [
@@ -14072,6 +14076,7 @@
         ]
       }
     ],
+    "newest": "schoolyear",
     "place_columns": {
       "postal_code": "org_zip"
     },
@@ -14081,9 +14086,9 @@
       "city"
     ],
     "license": "Public Domain",
-    "limits": "Shows the 2026-27 school year. No phone or website. Private schools are not listed.",
+    "limits": "Shows the newest school year, which was 2026-27 in December 2026. No phone or website. Private schools are not listed.",
     "counted": 297,
-    "counted_on": "2026-12-25"
+    "counted_on": "2026-12-26"
   },
   {
     "id": "de-food-pantries",
@@ -14559,7 +14564,8 @@
             "*C-01570*",
             "*C-02350*"
           ]
-        }
+        },
+        "mixed": true
       },
       "238220": {
         "words": [
@@ -14661,7 +14667,8 @@
             "*C-01540*",
             "*C-01050*"
           ]
-        }
+        },
+        "mixed": true
       },
       "332": {
         "words": [
@@ -16304,21 +16311,15 @@
       "address.postal_code": "zipcode",
       "parent": "supervisoryunionorganiza_1"
     },
-    "active": [
-      {
-        "column": "schoolyear",
-        "op": "eq",
-        "value": 2025
-      }
-    ],
+    "newest": "schoolyear",
     "always": [
       "name",
       "street",
       "city"
     ],
-    "limits": "Shows school year 2025, the newest in the table. No phone or website.",
+    "limits": "Shows the newest school year, which was 2025 in December 2026. No phone or website.",
     "counted": 305,
-    "counted_on": "2026-12-25"
+    "counted_on": "2026-12-26"
   },
   {
     "id": "tx-air-conditioning-contractors",

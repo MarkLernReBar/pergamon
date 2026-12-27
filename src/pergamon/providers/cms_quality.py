@@ -85,6 +85,7 @@ FacilityType = Literal[
     "portable_xray",
     "organ_procurement",
 ]
+Setting = Literal["office", "urgent_care", "hospital", "nursing_home", "home", "dialysis", "mixed"]
 HospitalType = Literal[
     "short_term",
     "critical_access",
@@ -142,6 +143,11 @@ _GROUPS = _Table(
 _ENROLLED = _Table(
     "2457ea29-fc82-48b0-86ec-3b0755de7515",
     f"{_ENROLLMENT}/medicare-fee-for-service-public-provider-enrollment",
+)
+_SERVICES = _Table(
+    "92396110-2aed-4d63-a6a2-5d6207d46a29",
+    f"{_SITE}/provider-summary-by-type-of-service/medicare-physician-other-practitioners/"
+    "medicare-physician-other-practitioners-by-provider-and-service",
 )
 _CHAINS = _Table(
     "97ecfad1-d3f1-4d42-b774-d74661d830bc",
@@ -413,6 +419,25 @@ class PracticeSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
             "eClinicalWorks, NextGen or ModMed. Practices that did not report one are left out."
         ),
     )
+    setting: Setting | None = Field(
+        default=None,
+        description=(
+            "Where the practice has the largest share of the visits it bills to Medicare. "
+            "Groups of hospitalists and nursing home doctors are filed under internal medicine, so "
+            "set office for primary care or another office practice. office keeps practices "
+            "without figures, with main_setting null. The other values keep only proven ones. "
+            "mixed is a practice where no place reaches min_setting_share."
+        ),
+    )
+    min_setting_share: float = Field(
+        default=0.5,
+        ge=0.2,
+        le=1,
+        description=(
+            "Smallest share of the visits that main_setting needs, such as 0.8 for groups that "
+            "work almost only there. Below it main_setting is mixed."
+        ),
+    )
     include_payments: bool = Field(
         default=False,
         description=(
@@ -423,8 +448,10 @@ class PracticeSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
     main_specialty_only: bool = Field(
         default=True,
         description=(
-            "With a specialty, keep only practices where it is the largest or ties. Set false to "
-            "add health systems and mixed groups that also have such clinicians."
+            "With a specialty, keep only practices where it is the largest or ties. Primary care "
+            "must also be a third of the doctors, podiatrists, optometrists, dentists and "
+            "chiropractors included. Set false to add health systems, specialty clinics and mixed "
+            "groups that also have such clinicians."
         ),
     )
     limit: int = _LIMIT
@@ -1060,6 +1087,8 @@ class _Practice:
     # NPIs, to count a person in several states once.
     people: array[int]
     doctors: array[int]
+    # For each of the people, the place of their specialties in mixes.
+    jobs: array[int]
     # Known only when the rows of every state were read.
     reach: _Reach | None = None
 
@@ -1073,6 +1102,10 @@ class _Practice:
 
     def counted(self, names: frozenset[str]) -> int:
         return sum(n for mix, n in self.mixes.items() if not names.isdisjoint(mix))
+
+    def people_in(self, names: frozenset[str]) -> list[int]:
+        kinds = [not names.isdisjoint(mix) for mix in self.mixes]
+        return [npi for npi, job in zip(self.people, self.jobs, strict=True) if kinds[job]]
 
     def by_specialty(self) -> list[tuple[str, int]]:
         counts: Counter[str] = Counter()
@@ -1096,11 +1129,35 @@ def _ranked(practice: _Practice) -> list[tuple[str, int]]:
     return [(name, n) for name, n in ranked if name in _PHYSICIAN_NAMES]
 
 
+# No MD or DO, but they run clinics of their own. A foot or vein clinic with a few family doctors
+# is no primary care practice.
+_CLINIC_OWNERS = frozenset(("Podiatry", "Optometry", "Chiropractic", "Dentist"))
+_PRIMARY_CARE = frozenset(s.name for s in _specialties("primary care"))
+# Specialties that one word names together, such as the five of cardiology.
+_OTHER_FAMILIES = frozenset(
+    family
+    for found in _SPECIALTY_WORDS.values()
+    if len(family := frozenset(s.name for s in found)) > 1
+    and family <= (_PHYSICIAN_NAMES | _CLINIC_OWNERS) - _PRIMARY_CARE
+)
+
+
 def _is_main(practice: _Practice, asked: Sequence[_Specialty]) -> bool:
-    """Is the asked specialty at least as large as any other? Doctors are compared with doctors."""
+    """Is the asked specialty at least as large as any other? Doctors are compared with doctors.
+
+    Four specialties count together as primary care, so they lead in many heart or eye clinics
+    where no single other specialty is larger. They must also be a third of the doctors.
+    """
     names = frozenset(s.name for s in asked)
     doctors = any(s.physician for s in asked)
     rivals = _ranked(practice) if doctors else practice.by_specialty()
+    if names == _PRIMARY_CARE:
+        rivals += [pair for pair in practice.by_specialty() if pair[0] in _CLINIC_OWNERS]
+        own = practice.counted(names)
+        if 3 * own < practice.counted(_PHYSICIAN_NAMES | _CLINIC_OWNERS):
+            return False
+        if any(practice.counted(family) > own for family in _OTHER_FAMILIES):
+            return False
     return practice.counted(names) >= max((n for name, n in rivals if name not in names), default=0)
 
 
@@ -1121,7 +1178,7 @@ def _practices(rows: list[Row]) -> list[_Practice]:
             raise UpstreamError(
                 f"CMS says that enrollment {enrollment} has "
                 f"{row['Group Reassignments and Physician Assistants']} members but returned "
-                f"{seen[enrollment]}. Try again"
+                f"{seen[enrollment]}. The list may be changing. Try again tomorrow"
             )
         key = row["Group PAC ID"].zfill(10), row["Group State Code"]
         members = people.setdefault(key, {})
@@ -1135,7 +1192,9 @@ def _practices(rows: list[Row]) -> list[_Practice]:
     for (pac_id, state), members in people.items():
         head = heads[pac_id, state]
         name = Counter(head.values()).most_common(1)[0][0]
-        mixes = Counter(tuple(sorted(mix)) for mix in members.values())
+        held = [tuple(sorted(mix)) for mix in members.values()]
+        mixes = Counter(held)
+        places = {mix: place for place, mix in enumerate(mixes)}
         names = _Name.of(*{_spelled(text) for text in head.values()})
         doctors = (npi for npi, mix in members.items() if not _PHYSICIAN_NAMES.isdisjoint(mix))
         out.append(
@@ -1149,6 +1208,7 @@ def _practices(rows: list[Row]) -> list[_Practice]:
                 tuple(sorted(due.get((pac_id, state), ()))),
                 array("q", map(int, members)),
                 array("q", map(int, doctors)),
+                array("I", (places[mix] for mix in held)),
             )
         )
     return out
@@ -1164,6 +1224,94 @@ def _reaches(practices: Iterable[_Practice]) -> dict[str, _Reach]:
     return {
         pac_id: _Reach(len(people), len(doctors), tuple(sorted(states)))
         for pac_id, (people, doctors, states) in found.items()
+    }
+
+
+# Where the visits of a practice take place
+
+# Codes of visits by the place they are for. 99221 is a day in a hospital, 99213 one in an office.
+_VISITS = {
+    str(code): place
+    for place, codes in (
+        ("office", (*range(99202, 99206), *range(99211, 99216), *range(92002, 92015))),
+        ("office", (*range(90791, 90793), *range(90832, 90839))),
+        ("hospital", (*range(99221, 99224), *range(99231, 99237), 99238, 99239, 99291, 99292)),
+        ("hospital", (*range(99281, 99286), 90935, 90937, 90945, 90947)),
+        ("nursing_home", (*range(99304, 99311), 99315, 99316)),
+        ("home", (*range(99341, 99346), *range(99347, 99351))),
+        ("dialysis", tuple(range(90951, 90971))),
+    )
+    for code in codes
+}
+_NEW_VISITS = frozenset(map(str, range(99202, 99206)))
+_OFFICE_VISITS = _NEW_VISITS | frozenset(map(str, range(99211, 99216)))
+_WELLNESS = frozenset(("G0402", "G0438", "G0439"))
+# Enough people to tell where a practice works, in one request.
+_VISITS_SAMPLE = _IDS_PER_REQUEST
+_MAX_VISIT_PEOPLE = 9_000
+_URGENT_NAME = re.compile(
+    r"\b(?:URGENT|IMMEDIATE|EXPRESS|CONVENIENT|WALK[ -]?IN) (?:CARE|CLINIC|MEDICAL|MEDICINE)\b"
+)
+_FAMILY_NAME = re.compile(r"\b(?:PRIMARY CARE|FAMILY|INTERNAL MEDICINE)\b")
+_URGENT_LEAST_VISITS = 500
+
+
+def _setting(
+    name: str, asked: Sequence[int], visits: dict[int, Counter[str]], least: float = 0.5
+) -> Json:
+    """The place with the largest share of the visits, with the numbers behind it.
+
+    It needs the share ``least``. One doctor with many office visits does not make a company of
+    hospital doctors an office, so office also needs most of the clinicians.
+    An urgent care clinic bills office visits too. There one visit in five is a new patient and
+    yearly wellness visits are rare. In primary care they are one in twenty and one in six.
+    """
+    own = [
+        (Counter({_VISITS[code]: 0 for code in seen if code in _VISITS}), seen)
+        for npi in asked
+        if (seen := visits.get(npi))
+    ]
+    total: Counter[str] = Counter()
+    codes: Counter[str] = Counter()
+    mainly: Counter[str] = Counter()
+    for places, seen in own:
+        for code, n in seen.items():
+            if place := _VISITS.get(code):
+                places[place] += n
+        if places:
+            mainly[max(places, key=lambda place: (places[place], place))] += 1
+        total.update(places)
+        codes.update(seen)
+    every = total.total()
+    office = sum(codes[code] for code in _OFFICE_VISITS)
+    new = sum(codes[code] for code in _NEW_VISITS) / office if office else None
+    wellness = sum(codes[code] for code in _WELLNESS) / office if office else None
+    main = max(total, key=lambda place: (total[place], mainly[place])) if every else None
+    if main and (
+        total[main] < least * every
+        or (main == "office" and mainly["office"] < max(mainly.values()))
+    ):
+        main = "mixed"
+    walk_in = (
+        office >= _URGENT_LEAST_VISITS
+        and new is not None
+        and wellness is not None
+        and new >= 0.18
+        and wellness < 0.1
+    )
+    urgent = _URGENT_NAME.search(_fold(name)) and not _FAMILY_NAME.search(_fold(name))
+    if urgent or (main == "office" and walk_in):
+        main = "urgent_care"
+    return {
+        "main_setting": main,
+        "clinicians_read": len(asked),
+        "clinicians_with_visits": mainly.total(),
+        "clinicians_by_main_setting": dict(mainly.most_common()),
+        "visit_shares": {place: round(n / every, 2) for place, n in total.most_common()}
+        if every
+        else {},
+        "new_patient_share_of_office_visits": None if new is None else round(new, 2),
+        "yearly_checkups_per_office_visit": None if wellness is None else round(wellness, 2),
     }
 
 
@@ -1500,12 +1648,42 @@ class CmsQualityAdapter(SourceAdapter):
         table: _Table,
         needed: Sequence[str],
         column: str,
-        ids: Sequence[str],
+        ids: Iterable[str],
         *where: _Filter,
     ) -> list[Row]:
-        chunks = [ids[n : n + _IDS_PER_REQUEST] for n in range(0, len(ids), _IDS_PER_REQUEST)]
+        """The rows of many IDs. One ID in two requests would return its rows twice."""
+        single = list(dict.fromkeys(ids))
+        chunks = [single[n : n + _IDS_PER_REQUEST] for n in range(0, len(single), _IDS_PER_REQUEST)]
         parts = await asyncio.gather(
             *(self._pull(table, needed, [_is(column, *chunk), *where]) for chunk in chunks)
+        )
+        return [row for part in parts for row in part]
+
+    async def _by_pac_ids(
+        self, needed: Sequence[str], pac_ids: Iterable[str], *where: _Filter
+    ) -> list[Row]:
+        """The rows of many practices.
+
+        CMS answers to an ID with and without its leading zeros. So both forms go in one request,
+        or the practice comes back twice and looks twice its size.
+        """
+        single = list(dict.fromkeys(pac_id.zfill(10) for pac_id in pac_ids))
+        size = _IDS_PER_REQUEST // 2
+        parts = await asyncio.gather(
+            *(
+                self._pull(
+                    _GROUPS,
+                    needed,
+                    [
+                        _is(
+                            "Group PAC ID",
+                            *(form for one in single[n : n + size] for form in _pac_forms(one)),
+                        ),
+                        *where,
+                    ],
+                )
+                for n in range(0, len(single), size)
+            )
         )
         return [row for part in parts for row in part]
 
@@ -2038,6 +2216,22 @@ class CmsQualityAdapter(SourceAdapter):
         if system:
             tested = len(fits)
             fits, unknown = await asyncio.to_thread(_with_system, fits, system)
+        settings: dict[tuple[str, ...], Json] = {}
+        least = options.min_setting_share
+        no_figures = other_setting = 0
+        if options.setting:
+            settings = await self._settings_of(
+                [practice for _, practice in fits], names, asked, least
+            )
+            kept = []
+            for pair in fits:
+                main = settings[pair[1].enrollments]["main_setting"]
+                no_figures += main is None
+                if main == options.setting or (main is None and options.setting == "office"):
+                    kept.append(pair)
+                elif main is not None:
+                    other_setting += 1
+            fits = kept
         fits.sort(
             key=lambda pair: (
                 pair[0],
@@ -2057,12 +2251,20 @@ class CmsQualityAdapter(SourceAdapter):
             self._everywhere(chosen),
         )
         payments = await self._payments(chosen) if options.include_payments else {}
+        if asked and not settings:
+            try:
+                settings = await self._settings_of(chosen, names, asked, least)
+            except (UpstreamError, InvalidOptions):
+                settings = {}  # The note says that they are missing.
+        visits_released = await self._released(_SERVICES) if settings else None
+        where = bool(asked or options.setting)
         more = await self._if_there(self._enrollment_file("Additional NPIs", ("NPI",)))
         npis: dict[str, list[Row]] = {}
         for row in enrolled:
             npis.setdefault(row["ENRLMT_ID"], []).append(row)
         rows = [
             _practice_row(practice, names, npis, sites, more, reaches[practice.pac_id])
+            | (_where_seen(settings.get(practice.enrollments), visits_released) if where else {})
             | ({"clinicians_in_city": len(here.intersection(practice.people))} if city else {})
             | (
                 {"medicare_payments": payments[practice.enrollments]}
@@ -2089,6 +2291,27 @@ class CmsQualityAdapter(SourceAdapter):
             note += (
                 " A record_system of null means that the public file does not show it. Try "
                 "health-record-systems organizations.search with the name."
+            )
+        if settings and rows:
+            note += f" {_SETTING_NOTE}"
+        elif where and rows:
+            note += " CMS did not return the visits, so main_setting is missing."
+        apart = Counter(
+            str(as_object(row)["main_setting"])
+            for row in rows
+            if as_object(row).get("main_setting") not in (None, "office")
+        )
+        if apart and not options.setting:
+            parts = ", ".join(f"{n:,} {place}" for place, n in apart.most_common())
+            note += (
+                f" In {apart.total():,} of these {len(rows):,} rows the clinicians do not mainly "
+                f"work in an office: {parts}. Set setting to office to leave them out."
+            )
+        if options.setting:
+            note += (
+                f" setting left out {other_setting:,} practices that do not mainly work there. "
+                f"{no_figures:,} have no visit figures and are "
+                f"{'kept' if options.setting == 'office' else 'left out'}."
             )
         if system:
             note += (
@@ -2118,9 +2341,11 @@ class CmsQualityAdapter(SourceAdapter):
         if asked and mixed:
             biggest = max(mixed, key=lambda pair: pair[1].counted(names))[1]
             extra["mixed_practices"] = len(mixed)
+            share = ", or too few for primary care" if names == _PRIMARY_CARE else ""
             note += (
                 f" Left out here: {len(mixed):,} that have such clinicians but more of another "
-                f"specialty, such as {biggest.name}. Set main_specialty_only to false to add them."
+                f"specialty{share}, such as {biggest.name}. Set main_specialty_only to false to "
+                "add them."
                 if options.main_specialty_only
                 else f" In {len(mixed):,} of these another specialty is larger. See main_specialty."
             )
@@ -2151,12 +2376,13 @@ class CmsQualityAdapter(SourceAdapter):
                 url=str(row["url"]),
                 identifiers={"medicare_pac_id": str(row["pac_id"])},
                 attributes={
-                    k: row[k]
+                    k: row.get(k)
                     for k in (
                         "clinicians",
                         "physicians",
                         "clinicians_all_states",
                         "in_asked_specialty",
+                        "main_setting",
                         "record_system",
                     )
                 },
@@ -2171,9 +2397,44 @@ class CmsQualityAdapter(SourceAdapter):
             options.offset,
             released,
             note,
-            [_GROUPS, _ENROLLED, *([_VOLUME] if city or payments else [])],
+            [
+                _GROUPS,
+                _ENROLLED,
+                *([_VOLUME] if city or payments else []),
+                *([_SERVICES] if settings else []),
+            ],
             **extra,
         )
+
+    async def _settings_of(
+        self,
+        practices: Sequence[_Practice],
+        names: frozenset[str],
+        asked: Sequence[_Specialty],
+        least: float,
+    ) -> dict[tuple[str, ...], Json]:
+        """Where each practice sees patients, read from the clinicians in the asked specialty."""
+        read: dict[tuple[str, ...], list[int]] = {}
+        for practice in practices:
+            people = practice.people_in(names) if asked else list(practice.doctors)
+            read[practice.enrollments] = (people or list(practice.people))[:_VISITS_SAMPLE]
+        everyone = sorted({npi for people in read.values() for npi in people})
+        if len(everyone) > _MAX_VISIT_PEOPLE:
+            raise InvalidOptions(
+                f"setting reads the visits of {_MAX_VISIT_PEOPLE:,} clinicians at most, and these "
+                f"practices need {len(everyone):,}. Add a city or raise min_physicians or "
+                "min_in_specialty"
+            )
+        visits: dict[int, Counter[str]] = {}
+        needed = ("Rndrng_NPI", "HCPCS_Cd", "Tot_Srvcs")
+        for row in await self._by_ids(_SERVICES, needed, "Rndrng_NPI", list(map(str, everyone))):
+            if (code := row["HCPCS_Cd"]) in _VISITS or code in _WELLNESS:
+                count = visits.setdefault(int(row["Rndrng_NPI"]), Counter())
+                count[code] += round(float(row["Tot_Srvcs"]))
+        return {
+            practice.enrollments: _setting(practice.name, read[practice.enrollments], visits, least)
+            for practice in practices
+        }
 
     async def _payments(self, practices: Sequence[_Practice]) -> dict[tuple[str, ...], Json]:
         """What Medicare paid for the clinicians of each practice, split by where they bill."""
@@ -2245,10 +2506,8 @@ class CmsQualityAdapter(SourceAdapter):
             else:
                 by_state.setdefault(practice.state, []).append(practice)
         for state, group in by_state.items():
-            ids = [form for p in group for form in _pac_forms(p.pac_id)]
-            rows = await self._by_ids(
-                _GROUPS, needed, "Group PAC ID", ids, _Other("Group State Code", state)
-            )
+            ids = [practice.pac_id for practice in group]
+            rows = await self._by_pac_ids(needed, ids, _Other("Group State Code", state))
             out |= _reaches([*group, *await asyncio.to_thread(_practices, rows)])
         return out
 
@@ -2266,8 +2525,8 @@ class CmsQualityAdapter(SourceAdapter):
                 _GROUPS, _GROUP_COLUMNS, [_is("Individual NPI", options.npi), *area]
             )
             places = {(row["Group PAC ID"].zfill(10), row["Group State Code"]) for row in mine}
-            ids = sorted({form for pac_id, _ in places for form in _pac_forms(pac_id)})
-            rows = await self._by_ids(_GROUPS, _GROUP_COLUMNS, "Group PAC ID", ids)
+            ids = sorted({pac_id for pac_id, _ in places})
+            rows = await self._by_pac_ids(_GROUP_COLUMNS, ids)
             whole = await asyncio.to_thread(_whole_practices, rows)
             return [practice for practice in whole if (practice.pac_id, practice.state) in places]
         if terms and (sent := _sent_names(_telling(terms), ("Group Legal Business Name",))):
@@ -2603,6 +2862,27 @@ def _places(practice: _Practice, locations: _Rows | None) -> list[str]:
             for town, state, code in (locations or {}).get(one, ())
         }
     )
+
+
+_SETTING_NOTE = (
+    "main_setting is the place with the largest share of the Medicare visits of clinicians in the "
+    "asked specialty, from up to 75 of them. It is mixed when no place reaches min_setting_share "
+    "or when most people work elsewhere than the visits say. yearly_checkups_per_office_visit is "
+    "near zero in most specialty clinics. A clinician who works for two groups counts in both, so "
+    "a small group can look like the other one. visits is not a list of the hospitals where they "
+    "work. It is null where nobody bills enough visits, as in clinics that bill under their own "
+    "name."
+)
+
+
+def _where_seen(found: Json | None, released: Json | None) -> Json:
+    if released is None or found is None or found["main_setting"] is None:
+        return {"main_setting": None, "visits": None}
+    visits = {key: value for key, value in found.items() if key != "main_setting"}
+    return {
+        "main_setting": found["main_setting"],
+        "visits": {"year": released["period"], **visits},
+    }
 
 
 def _practice_row(

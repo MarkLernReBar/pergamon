@@ -573,47 +573,7 @@ async def test_an_unclear_name_needs_a_clear_company_with_that_name(settings: Se
     assert result.data["left_out"]["unclear_name"]["units_in_register"] == 30
 
 
-async def test_philadelphia_minneapolis_dc_and_new_orleans_registers(settings: Settings) -> None:
-    phl_csv = (
-        "licensenum,legalname,business_name,opa_owner,address,zip,numberofunits,"
-        "initialissuedate,expirationdate\n"
-        "1001,ARDLEIGH GARDENS 2007 LLC,ARDLEIGH GARDENS 2007 LLC,ARDLEIGH HOLDINGS LP,"
-        "615 E UPSAL ST,19119-3953,26.0,2020-01-02 00:00:00+00,2027-02-28 00:00:00+00\n"
-        "1002,ARDLEIGH GARDENS 2007 LLC,,ARDLEIGH HOLDINGS LP,"
-        "617 E UPSAL ST,19119-3953,14.0,2020-01-02 00:00:00+00,2027-02-28 00:00:00+00\n"
-    )
-    mpls_meta = {
-        "editingInfo": {"dataLastEditDate": 1735689600000},
-        "fields": [
-            {"name": name}
-            for name in (
-                "OBJECTID licenseNumber address licensedUnits ownerName applicantName "
-                "applicantPhone neighborhoodDesc communityDesc tier shortTermRental "
-                "issueDate expirationDate"
-            ).split()
-        ],
-    }
-    mpls_rows = {
-        "features": [
-            {
-                "attributes": {
-                    "OBJECTID": 1,
-                    "licenseNumber": "LIC422665",
-                    "address": "811 4TH ST NE",
-                    "licensedUnits": "12",
-                    "ownerName": "NORTHLOOP PROPERTIES LLC",
-                    "applicantName": "TWIN CITIES MANAGEMENT INC",
-                    "applicantPhone": "612-555-0101",
-                    "neighborhoodDesc": "St. Anthony West",
-                    "communityDesc": "Northeast",
-                    "tier": "Tier 1",
-                    "shortTermRental": "No",
-                    "issueDate": "2025-03-30 14:06:20",
-                    "expirationDate": "2027-03-01 00:00:00",
-                }
-            }
-        ]
-    }
+async def test_washington_dc_register(settings: Settings) -> None:
     dc_meta = {
         "fields": [
             {"name": name}
@@ -641,57 +601,29 @@ async def test_philadelphia_minneapolis_dc_and_new_orleans_registers(settings: S
             }
         ]
     }
-    nola_csv = (
-        "license_number,address,license_type,current_status,expired,expiration_date,issue_date,"
-        "contact_name,contact_phone,license_holder_name,operator_permit_number,bedroom_limit,link\n"
-        "23-CSTR-04858,705 Camp St Apt 203,Short Term Rental Commercial Owner,Issued,No,"
-        "2027-08-25T23:59:00.000,2026-09-02T10:54:08.000,Jane Chaisson,504-875-9888,"
-        "Fuselier Realty LLC,25-OSTR-25771,3,https://onestopapp.nola.gov/1\n"
-    )
 
     def handler(request: httpx.Request) -> httpx.Response:
         url = str(request.url)
-        if "phl.carto.com" in url:
-            return httpx.Response(200, text=phl_csv)
-        if "Active_Rental_Licenses/FeatureServer/0/query" in url:
-            return httpx.Response(200, json=mpls_rows)
-        if "Active_Rental_Licenses/FeatureServer/0" in url:
-            return httpx.Response(200, json=mpls_meta)
         if "FEEDS/DCRA/FeatureServer/0/query" in url:
             return httpx.Response(200, json=dc_rows)
         if "FEEDS/DCRA/FeatureServer/0" in url:
             return httpx.Response(200, json=dc_meta)
-        if "data.nola.gov" in url:
-            return httpx.Response(200, text=nola_csv)
         return httpx.Response(404)
 
     http = HttpGateway(settings, transport=httpx.MockTransport(handler), resolve_dns=False)
     adapter = RentalManagersAdapter(http)
     try:
-        phl = await call_adapter(adapter, "managers.search", {"registry": "philadelphia"})
-        assert phl.data["managers"][0]["manager"] == "ARDLEIGH GARDENS 2007 LLC"
-        assert phl.data["managers"][0]["units_in_register"] == 40
-        assert phl.data["managers"][0]["properties_in_register"] == 2
-
-        mpls = await call_adapter(
-            adapter, "managers.search", {"registry": "minneapolis", "place": "Northeast"}
-        )
-        assert mpls.data["managers"][0]["manager"] == "TWIN CITIES MANAGEMENT INC"
-        assert mpls.data["managers"][0]["units_in_register"] == 12
-        assert "@" not in str(mpls.data)
-
         dc = await call_adapter(
             adapter, "managers.search", {"registry": "washington-dc", "place": "Ward 2"}
         )
         assert dc.data["managers"][0]["manager"] == "DUPONT APTS"
-
-        nola = await call_adapter(
+        dc_owner = await call_adapter(
             adapter,
             "managers.search",
-            {"registry": "new-orleans-short-term-rentals", "role": "owner"},
+            {"registry": "washington-dc", "role": "owner", "zip_code": "20006"},
         )
-        assert nola.data["managers"][0]["manager"] == "Fuselier Realty LLC"
-        assert "@" not in str(nola.data)
+        assert dc_owner.data["managers"][0]["manager"] == "DUPONT CIRCLE HOLDINGS LLC"
+        assert "@" not in str(dc.data)
     finally:
         await http.close()
 

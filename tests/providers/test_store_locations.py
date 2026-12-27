@@ -13,7 +13,13 @@ from pergamon.config import Settings
 from pergamon.errors import InvalidOptions, UpstreamError
 from pergamon.http import HttpGateway
 from pergamon.providers import store_locations
-from pergamon.providers.store_locations import _choose, _wanted_kinds, build_adapters
+from pergamon.providers.store_locations import (
+    _choose,
+    _older_runs,
+    _Split,
+    _wanted_kinds,
+    build_adapters,
+)
 
 RUNS = [f"2026-{day}-13-32-30" for day in ("12-19", "12-12", "12-05", "11-28")]
 OLD = "2026-08-01-13-32-30"
@@ -298,6 +304,118 @@ async def test_search_by_type_ranks_by_locations(ask: Callable[..., Any]) -> Non
     assert "read as a type of chain" in data["note"]
     data, _ = await ask(SEARCH, category="pizza")
     assert data["total"] == 0 and "No covered brand fits pizza" in data["note"]
+
+
+def _wide_source() -> Source:
+    """Chains of several kinds, two of them without a published kind."""
+    kinds = {
+        "Q1": ("Book Box", "amenity/public_bookcase", 9000),
+        "Q2": ("Plug Net", "amenity/charging_station", 8000),
+        "Q3": ("Mega Club", "shop/wholesale", 700),
+        "Q4": ("Shoe Hall", "shop/shoes", 600),
+        "Q5": ("Burger Hut", "amenity/fast_food", 500),
+        "Q6": ("Trattoria Uno", "amenity/restaurant", 400),
+        "Q7": ("Make of Car", "shop/car", 350),
+        "Q8": ("Cut and Go", "shop/hairdresser", 340),
+        "Q9": ("Pill Corner", "amenity/pharmacy", 330),
+        "Q10": ("Coin Teller", "", 320),
+        "Q11": ("The Hat Store", "", 310),
+        "Q12": ("Sleep Inn Example", "tourism/hotel", 305),
+    }
+    nsi: dict[str, Any] = {
+        f"brands/{kind}": {"items": [_label(name, code)]}
+        for code, (name, kind, _) in kinds.items()
+        if kind
+    }
+    nsi["brands/amenity/fast_food"]["items"].append(_label("Mega Club", "Q3"))
+    rows = [
+        _count(
+            code,
+            name,
+            {"US": {f"c{code}": size}},
+            nsi_brand=name,
+            q_description="American operator of bitcoin machines" if code == "Q10" else None,
+        )
+        for code, (name, _, size) in kinds.items()
+    ]
+    return Source(
+        {
+            "nsi.json": httpx.Response(200, json={"nsi": nsi}),
+            "_insights.json": httpx.Response(200, json={"data": rows}),
+            "_results.json": httpx.Response(200, json={"results": []}),
+        }
+    )
+
+
+@pytest.mark.parametrize(
+    ("options", "brands"),
+    [
+        ({"category": "retail"}, ["Mega Club", "Shoe Hall", "Pill Corner", "The Hat Store"]),
+        ({"category": "Restaurants"}, ["Burger Hut", "Trattoria Uno"]),
+        (
+            {"category": "retail and restaurant chains", "min_locations": 400},
+            ["Mega Club", "Shoe Hall", "Burger Hut", "Trattoria Uno"],
+        ),
+        (
+            {"category": "hotel and restaurant"},
+            ["Burger Hut", "Trattoria Uno", "Sleep Inn Example"],
+        ),
+        (
+            {"category": "chains", "min_locations": 340},
+            [
+                "Mega Club",
+                "Shoe Hall",
+                "Burger Hut",
+                "Trattoria Uno",
+                "Make of Car",
+                "Cut and Go",
+            ],
+        ),
+        ({"min_locations": 600}, ["Mega Club", "Shoe Hall"]),
+        ({"min_locations": 8000, "include_equipment": True}, ["Book Box", "Plug Net"]),
+        ({"category": "charging station"}, ["Plug Net"]),
+        ({"query": "book box"}, ["Book Box"]),
+        ({"category": "fast food"}, ["Mega Club", "Burger Hut"]),
+    ],
+)
+async def test_wide_types_leave_out_equipment(
+    ask: Callable[..., Any], options: dict[str, Any], brands: list[str]
+) -> None:
+    data, _ = await ask(SEARCH, _wide_source(), **options)
+    assert [row["brand"] for row in data["brands"]] == brands
+
+
+async def test_a_chain_that_the_crawl_mostly_missed_is_named(ask: Callable[..., Any]) -> None:
+    rows = [
+        _count("Q1", "Acme Farm", {"US": {"acme": 98}}, osm_count=1950),
+        _count("Q2", "Acme Abroad", {"US": {"abroad": 90}, "FR": {"abroad": 900}}, osm_count=3000),
+        _count("Q3", "Acme Small", {"US": {"small": 200}}, osm_count=310),
+        _count("Q4", "Acme Large", {"US": {"large": 700}}, osm_count=700),
+    ]
+    source = Source({"_insights.json": httpx.Response(200, json={"data": rows})})
+    data, _ = await ask(SEARCH, source, country="US", min_locations=300)
+    assert [row["brand"] for row in data["brands"]] == ["Acme Large"]
+    assert "such as Acme Farm (98 crawled, 1,950 on the map). The map" in data["note"]
+    data, _ = await ask(SEARCH, source, country="US")
+    assert "on the map" not in data["note"]
+
+
+async def test_long_list_has_short_rows(ask: Callable[..., Any]) -> None:
+    data, result = await ask(SEARCH, _wide_source(), limit=1000, category="chain")
+    assert (data["count"], result.page.next_cursor) == (9, None)
+    assert data["brands"][0] == {
+        "brand": "Mega Club",
+        "wikidata_id": "Q3",
+        "categories": ["wholesale", "fast food"],
+        "kinds": ["amenity/fast_food", "shop/wholesale"],
+        "locations": 700,
+        "country": "US",
+        "crawl_dates": ["2026-12-19"],
+        "has_warnings": False,
+    }
+    assert "Left out 3 brands of equipment at other places, such as Book Box" in data["note"]
+    assert "1 of these have no published kind" in data["note"]
+    assert "Rows are short" in data["note"]
 
 
 async def test_search_pages_sizes_and_countries(ask: Callable[..., Any]) -> None:
@@ -849,7 +967,7 @@ async def test_publisher_errors_are_raised(ask: Callable[..., Any], ending: str)
         (WHERE, {"brand": "x", "limit": 501}),
         (WHERE, {"brand": "x", "url": "https://a.example"}),
         (SEARCH, {"min_locations": 5, "max_locations": 4}),
-        (SEARCH, {"limit": 101}),
+        (SEARCH, {"limit": 1001}),
         (COUNTS, {"brand": "x", "group_by": "country", "state": "TX"}),
         (COUNTS, {"brand": "x", "limit": 501}),
         (CHANGES, {"brand": "x", "since": "2025-01-01"}),
@@ -868,3 +986,135 @@ def test_descriptor(settings: Settings) -> None:
     found = adapter.descriptor
     assert found.license is not None and found.license.startswith("CC0-1.0")
     assert {c.id for c in found.capabilities} == adapter.primitive_capabilities()
+
+
+@pytest.mark.parametrize(
+    ("series", "older"),
+    [
+        ({"acme_farm": [40, 96, 0, 57, 0, 2479, 2480]}, {"acme_farm": 5}),
+        ({"acme_farm": [0, 0, 0, 0, 24, 0, 0]}, {"acme_farm": 4}),
+        ({"acme_farm": [900, 0, 899, 0, 2479, 2480]}, {"acme_farm": 4}),
+        # Three recent crawls agree, so the older ones listed each store twice or it shrank.
+        ({"acme_farm": [900, 899, 900, 0, 1800, 1800]}, {}),
+        # The first page only, week after week.
+        ({"acme_farm": [68, 68, 68, 68, 12_000, 12_100]}, {"acme_farm": 4}),
+        # The crawler goes on under another name.
+        ({"acme_farm": [0, 0, 0, 0, 2479], "acme_farm_us": [2500, 2500, 2500, 2500, 0]}, {}),
+        ({"acme_farm": [2479, 2480, 0, 0, 2500]}, {}),
+    ],
+)
+def test_the_last_good_crawl_of_a_failing_crawler(
+    series: dict[str, list[int]], older: dict[str, int]
+) -> None:
+    assert _older_runs(series, 4) == older
+
+
+@pytest.mark.parametrize(
+    ("counts", "mapped", "older"),
+    [
+        ([890, 890, 892, 892, 6463], 950, {}),  # The old crawls listed something else.
+        ([136, 136, 136, 136, 1351], 1170, {"acme_farm": 4}),
+        ([890, 890, 892, 892, 6463], 0, {}),  # Not on the map, and the number moves.
+        ([68, 68, 68, 68, 12_000], 0, {"acme_farm": 4}),
+    ],
+)
+def test_a_much_larger_old_crawl_must_fit_the_map(
+    counts: list[int], mapped: int, older: dict[str, int]
+) -> None:
+    assert _older_runs({"acme_farm": counts}, 4, {"acme_farm": mapped}) == older
+
+
+async def test_a_chain_whose_crawler_fails_now_keeps_its_last_good_count(
+    ask: Callable[..., Any],
+) -> None:
+    source = _published(("Q201", "Acme Farm", "US", "acme_farm", [40, 96, 0, 57]))
+    for run, count in zip((*RUNS, OLD), (40, 96, 0, 57, 2479), strict=True):
+        row = {"spider": "acme_farm", "filename": "locations/spiders/a.py", "features": count}
+        source.change[f"{run}/stats/_results.json"] = httpx.Response(200, json={"results": [row]})
+    table = [_count("Q201", "Acme Farm", {"US": {"acme_farm": 2479}})]
+    source.change[f"{OLD}/stats/_insights.json"] = httpx.Response(200, json={"data": table})
+    data, _ = await ask(SEARCH, source, query="acme farm")
+    (brand,) = data["brands"]
+    assert (brand["locations"], brand["crawl_dates"]) == (2479, ["2026-08-01"])
+    assert brand["found_by_recent_crawls"][-1] == {"crawl_date": "2026-08-01", "locations": 2479}
+    assert any("stores may have opened or closed since" in text for text in brand["warnings"])
+    data, _ = await ask(SEARCH, source, country="US", min_locations=300)
+    assert [one["brand"] for one in data["brands"]] == ["Acme Farm"]
+
+
+@pytest.mark.parametrize(
+    ("listed", "stores", "said"),
+    [
+        (1893, 660, "pharmacy 620, fuel 610"),
+        (655, 655, None),  # The crawler lists only the stores again.
+        (2600, 2600, "its number has changed since"),
+    ],
+)
+async def test_departments_of_a_store_are_no_stores(
+    ask: Callable[..., Any],
+    monkeypatch: pytest.MonkeyPatch,
+    listed: int,
+    stores: int,
+    said: str | None,
+) -> None:
+    split = _Split("2026-12-01", 1900, 660, {"pharmacy": 620, "fuel": 610})
+    held = {("acme_club_us", "Q202"): {"US": split}}
+    monkeypatch.setattr(store_locations, "_measured_splits", lambda: held)
+    source = _published(("Q202", "Acme Club", "US", "acme_club_us", [listed] * 4))
+    (brand,) = (await ask(SEARCH, source, query="acme club"))[0]["brands"]
+    assert brand["locations"] == stores
+    assert brand.get("places_listed") == (listed if listed != stores else None)
+    text = " ".join(brand["warnings"])
+    assert said in text if said else "at those stores" not in text
+
+
+async def test_the_list_of_a_franchisee_is_not_added(ask: Callable[..., Any]) -> None:
+    source = _published(
+        ("Q203", "Acme Chicken", "US", "acme_chicken_us", [3000] * 4),
+        ("Q203", "Acme Chicken", "US", "example_foods_us", [700] * 4),
+        ("Q203", "Acme Chicken", "US", "acme_chicken_pr", [50] * 4),
+    )
+    rows: dict[str, int] = {"acme_chicken_us": 3000, "example_foods_us": 700, "acme_chicken_pr": 50}
+    table = httpx.Response(200, json={"data": [_count("Q203", "Acme Chicken", {"US": rows})]})
+    source.change = {f"{run}/stats/_insights.json": table for run in RUNS}
+    (brand,) = (await ask(SEARCH, source, query="acme chicken"))[0]["brands"]
+    assert brand["locations"] == 3050
+    assert any("Not added: example_foods_us" in text for text in brand["warnings"])
+
+
+async def test_counts_name_the_stores_behind_the_places(ask: Callable[..., Any]) -> None:
+    def place(number: int, at: int, **tags: Any) -> dict[str, Any]:
+        spot = {"amenity": None, "addr__street_address": f"{at} Main Street"} | tags
+        return _spot(number, "Q202", name="Acme Club", point=[-97.0 - at, 30.0], **spot)
+
+    source = _published(
+        ("Q202", "Acme Club", "US", "acme_club_us", [9] * 4),
+        acme_club_us=_file(
+            *(place(n, n, shop="wholesale") for n in (1, 2, 3)),
+            place(4, 4, shop="wholesale", end_date="yes"),
+            *(place(10 + n, n, amenity="pharmacy") for n in (1, 2, 3)),
+            # The pumps stand across the road under a number of their own.
+            place(21, 40, amenity="fuel"),
+            place(22, 1, amenity="atm"),
+        ),
+    )
+    data, _ = await ask(COUNTS, source, brand="acme club")
+    assert data["stores"] == 3
+    assert data["by_kind"]["pharmacy"] == 3
+
+
+async def test_the_number_a_chain_states_stands_beside_the_count(
+    ask: Callable[..., Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    stated = {"stores": 700, "as_of": "2026-10-31", "covers": "the US", "url": "https://a.example/"}
+    monkeypatch.setattr(store_locations, "_stated", lambda: {"acme club": stated})
+    for listed, short in ((400, True), (690, False)):
+        source = _published(("Q202", "Acme Club", "US", "acme_club_us", [listed] * 4))
+        (brand,) = (await ask(SEARCH, source, query="acme club"))[0]["brands"]
+        assert brand["stated_by_chain"] == stated
+        assert any("itself states 700 stores" in text for text in brand["warnings"]) is short
+
+
+def test_stated_numbers_name_their_page() -> None:
+    held = store_locations._stated.__wrapped__()
+    assert all(row["url"].startswith("https://") and row["stores"] > 300 for row in held.values())

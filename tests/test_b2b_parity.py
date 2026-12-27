@@ -26,7 +26,7 @@ from pergamon.registry import ProviderRegistry
 
 
 def _build_gateway(handler: httpx.MockTransport) -> tuple[Gateway, HttpGateway]:
-    settings = Settings()
+    settings = Settings(contact_email="data@example.org")
     http = HttpGateway(settings, transport=handler, resolve_dns=False)
     adapters = [
         DnsTechAdapter(http),

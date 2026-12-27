@@ -1,0 +1,18 @@
+[
+  {
+    "provider": "private-deals",
+    "capability": "announcements.search",
+    "options": {
+      "words": "robotics",
+      "limit": 5
+    }
+  },
+  {
+    "provider": "private-deals",
+    "capability": "clearances.search",
+    "options": {
+      "company": "Capital",
+      "limit": 5
+    }
+  }
+]

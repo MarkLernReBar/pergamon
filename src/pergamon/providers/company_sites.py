@@ -19,14 +19,16 @@ from collections import Counter
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
+from difflib import SequenceMatcher
 from importlib.resources import files
+from itertools import pairwise, takewhile
 from typing import Annotated, Any, Literal, cast
 from urllib.parse import parse_qs, quote, unquote, urljoin, urlsplit
 
 import httpx
 from bs4 import BeautifulSoup
 from bs4.element import NavigableString, Tag
-from pydantic import BaseModel, Field, JsonValue, field_validator
+from pydantic import BaseModel, Field, JsonValue, field_validator, model_validator
 
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, ProviderDescriptor
@@ -52,9 +54,9 @@ _WORDS = _load("words")
 _PRODUCTS: list[dict[str, Any]] = _SIGNS["products"]
 _NOT_COVERED: list[dict[str, Any]] = _SIGNS["not_covered"]
 
-_MAX_BYTES = 2_000_000
-_SECONDS = 20.0
-_PAGE_SECONDS = 8.0
+_MAX_BYTES = 4_000_000
+_SECONDS = 30.0
+_PAGE_SECONDS = 10.0
 _GAP = 1.0
 # Always the plain client name, even when settings name another one.
 _CLIENT = str(Settings.model_fields["user_agent"].default)
@@ -72,21 +74,31 @@ _SHARED_SITES = re.compile(
 )
 # Outside links that are never a portal or booking tool.
 _NOISE = re.compile(
-    _SHARED_SITES.pattern + r"|(?:^|\.)(?:apple\.com|doubleclick\.net|googletagmanager\.com"
-    r"|gstatic\.com|recaptcha\.net|vimeo\.com|wa\.me|wordpress\.org)$"
+    _SHARED_SITES.pattern
+    + r"|(?:^|\.)(?:formsubmit\.co|apple\.com|doubleclick\.net|googletagmanager\.com"
+    r"|aweber\.com|eepurl\.com|gstatic\.com|list-manage\.com|parastorage\.com|recaptcha\.net|vimeo\.com|wa\.me|wordpress\.org)$"
 )
 _DOMAIN = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]")
 
 _PARKING_HOSTS = re.compile(
-    r"(?:^|\.)(?:above\.com|afternic\.com|bodis\.com|dan\.com|hugedomains\.com|parkingcrew\.net"
-    r"|parklogic\.com|sedo\.com|sedoparking\.com|undeveloped\.com)$"
+    r"(?:^|\.)(?:above\.com|afternic\.com|atom\.com|bodis\.com|dan\.com|expireddomains\.com"
+    r"|domainmarket\.com|hugedomains\.com|parkingcrew\.net|parklogic\.com|sedo\.com|sedoparking\.com"
+    r"|undeveloped\.com|unstoppabledomains\.com)$"
 )
 # Homes for sale on a website are no domain for sale.
 _PARKED = re.compile(
     r"\bdomain(?: name)?(?: [\w-]+\.[a-z]{2,})? (?:(?:is|may be|has)(?: \w+)? )?"
     r"(?:for sale|parked|expired|available for purchase)\b"
     r"|\b(?:[\w-]+\.[a-z]{2,}|this (?:web ?)?site) (?:is|may be) (?:for sale|parked)\b"
-    r"|buy this domain|parked (?:free|domain)|domain parking",
+    r"|buy this domain|parked (?:free|domain)|domain parking|parked courtesy of"
+    r"|\bdomain (?:has been |is |was )?(?:recently |newly )?registered\b"
+    r"|\bbeen (?:recently |newly |just )registered (?:with|at|by|through)\b",
+    re.IGNORECASE,
+)
+# A domain seller's page forwards by a script and leaves no text or link.
+_PARKED_CODE = re.compile(
+    rb"location(?:\.href)?\s*=\s*[\"']/lander\b|parking-lander|window\.park\s*=|[?&]ch=1&js="
+    rb"|sedoparking|parkingcrew|/parking\.php",
     re.IGNORECASE,
 )
 _SERVER_PAGE = re.compile(
@@ -98,7 +110,8 @@ _SOON = re.compile(r"future home of|under construction|coming soon", re.IGNORECA
 _BOT_CHECK = re.compile(
     r"^\W*(?:just a moment|attention required|access (?:to this page has been )?denied|pardon our "
     r"interruption|security check|robot challenge|are you (?:a robot|human)|one moment, please"
-    r"|verify(?:ing)? (?:that )?you are (?:a )?human|human verification)",
+    r"|verify(?:ing)? (?:that )?you are (?:a )?human|(?:human|bot) verification"
+    r"|checking your browser)",
     re.IGNORECASE,
 )
 # What a firewall says when it answers with status 200.
@@ -116,8 +129,29 @@ _AVOID = re.compile(
     r"\b(?:articles?|author|blog|cart|cookies?|feed|glossary|log ?out|news"
     r"|press(?! brakes?\b)|privacy|tag|terms|wp admin|wp json|wp login)\b"
 )
+# Pages that hold no fact about a company.
+_NO_FACTS = re.compile(
+    r"\b(?:log ?in|sign ?(?:in|up)|accounts?|register|search|checkout|wish ?list"
+    r"|gift (?:cards?|certificates?)|password|sitemap|site map|accessibility)\b"
+)
 _FILE = re.compile(
     r"\.(?:pdf|docx?|xlsx?|pptx?|zip|jpe?g|png|gif|webp|svg|mp4|ics)$", re.IGNORECASE
+)
+# Names below a site that lead into a program and to no page about the company.
+_PROGRAM = re.compile(r"\b(?:app|login|portal|my|mail|shop|store|secure|staging|dev|status)\b")
+_TRUST_CENTER = re.compile(
+    r"\b(?:trust|security) (?:cent(?:er|re)|portal|hub|page)\b|^trust\b", re.IGNORECASE
+)
+_TRUST_VENDORS = re.compile(
+    r"(?:^|\.)(?:trust\.page|trustpage\.com|safebase\.(?:io|us)|trust\.vanta\.com|conveyor\.com"
+    r"|whistic\.com|trustarc\.com|trustcloud\.ai|anecdotes\.ai)$"
+    r"|^(?:app|trust)\.(?:drata|vanta|secureframe|sprinto|scrut|thoropass)\.(?:com|io)$"
+)
+# Pages that often hold a fact about a company although their name does not say which.
+_GENERAL_PAGES = re.compile(
+    r"\b(?:about|faqs?|frequently asked questions|history|story|heritage|careers?|jobs|join"
+    r"|team|services?|locations?|contact|why|who we are|what we do|company|certifi\w+|quality"
+    r"|facilit\w+|capabilities)\b"
 )
 _PAGE_SCORES = {"login": 6, "portal": 5, "booking": 4, "payment": 3, "listings": 3}
 
@@ -130,14 +164,15 @@ _REASONS = {
     "server_error": "the site had a server error",
     "wait": "the site asked for a pause",
     "timeout": "the site was too slow",
-    "too_large": "the page is over 2 MB",
+    "too_large": "the page is over 4 MB",
     "not_html": "the address is not a web page",
     "dns": "no address was found for its name",
     "tls": "the secure connection failed",
     "connection_failed": "the connection failed",
     "network_blocked": "the network or proxy on this machine blocked the request",
     "private_address": "the address is not on the public internet or uses an unusual port",
-    "http_only": "the site sends visitors to an address without encryption, which is not opened",
+    "http_only": "the site works only at an http address without encryption, and only encrypted "
+    "https addresses are opened",
     "redirect_loop": "the address keeps redirecting",
     "moved": "the address leads to another site",
     "parked": "the domain is parked or for sale",
@@ -147,8 +182,13 @@ _REASONS = {
     "after_refusal": "the site had already refused a page",
     "document": "documents are not opened",
     "script_link": "a login or booking button names no address that can be opened",
+    "trust_center": "a trust centre at another address is linked and was not opened",
 }
 _DEAD = frozenset({"dns", "tls", "connection_failed"})
+# Faults of one name of a site. The other of example.com and www.example.com may work.
+_OTHER_NAME_MAY_WORK = _DEAD | {"timeout", "not_found", "server_error"}
+# After one of these no more pages of the site are asked for.
+_STOPS = frozenset({"refused", "bot_check", "after_refusal", "time_limit", "wait"})
 # Reasons that leave no doubt about what the page offered.
 _SETTLED = frozenset({"not_found", "leaves_site"})
 
@@ -177,7 +217,13 @@ Category = Literal[
     "flight_school",
     "truck_repair",
     "machine_shop",
+    "fitness",
+    "flooring",
     "health_records",
+    "restaurant",
+    "boat_rental",
+    "it_services",
+    "payments",
 ]
 Topic = Literal[
     "units_managed",
@@ -196,6 +242,8 @@ Topic = Literal[
     "customers_served",
     "hotels_managed",
     "guest_rooms",
+    "facility_size",
+    "van_line_agent",
 ]
 _TOPICS: tuple[Topic, ...] = Topic.__args__  # type: ignore[attr-defined]
 
@@ -256,7 +304,7 @@ class SoftwareInput(SiteInput):
 class ClaimsInput(SiteInput):
     topics: list[Topic] = Field(
         default_factory=list,
-        max_length=16,
+        max_length=18,
         description="Facts to look for. Leave out for all of them. Fewer topics find better pages.",
     )
     look_for: list[Annotated[str, Field(min_length=3, max_length=60)]] = Field(
@@ -278,13 +326,32 @@ class ClaimsInput(SiteInput):
             raise ValueError("Use words with at least three letters or digits")
         return value
 
+    pages: list[Annotated[str, Field(min_length=2, max_length=300)]] = Field(
+        default_factory=list,
+        max_length=5,
+        description=(
+            "Pages of this site to read first, such as /private-label. Take them from "
+            "pages_not_read or other_pages_not_read of an earlier answer."
+        ),
+    )
+
+    @model_validator(mode="after")
+    def _on_the_site(self) -> ClaimsInput:
+        root = self.domain.removeprefix("www.")
+        for page in self.pages:
+            inside = page.startswith("/") and not page.startswith("//")
+            if re.search(r"\s", page) or not (inside or _same_site(_host_of(page), root)):
+                raise ValueError("pages takes paths such as /about or addresses on the same site")
+        self.pages = [re.sub(r"^http://", "https://", page) for page in self.pages]
+        return self
+
 
 class SignaturesInput(BaseModel, extra="forbid", str_strip_whitespace=True):
     query: str | None = Field(
         default=None, min_length=2, max_length=80, description="Product or vendor name."
     )
     category: Category | None = Field(default=None, description="Software of one industry.")
-    limit: int = Field(default=100, ge=1, le=200, description="The most products to return.")
+    limit: int = Field(default=100, ge=1, le=400, description="The most products to return.")
 
     _named = field_validator("query")(_has_name)
 
@@ -294,7 +361,9 @@ class SignaturesInput(BaseModel, extra="forbid", str_strip_whitespace=True):
 
 @dataclass(frozen=True, slots=True)
 class _Link:
-    where: Literal["link", "form", "frame", "script", "page_data", "link_redirect", "site_address"]
+    where: Literal[
+        "link", "form", "frame", "script", "page_data", "link_redirect", "site_address", "asset"
+    ]
     url: str
     text: str
 
@@ -329,6 +398,8 @@ class _Page:
     data: list[dict[str, Any]]
     # Words of links that only a script can open.
     scripted: list[str] = field(default_factory=list)
+    # The lines of the page in order, with each row of a table on one line.
+    lines: list[str] = field(default_factory=list)
 
 
 _BREAK = "\x1e"
@@ -339,12 +410,20 @@ _BLOCKS = frozenset(
 )
 # A contact form that asks for 11-50 employees says nothing about the company.
 _DROPPED = frozenset(
-    "script style noscript template svg select option textarea button label blockquote head "
+    "script style noscript template svg select option textarea button label blockquote title "
     "iframe object q".split()
 )
+# If one of these is never closed, the rest of the page stands inside it and is still shown.
+_LEFT_OPEN = frozenset({"button", "label", "blockquote", "q", "object"})
+_PAGE_PARTS = ["body", "main", "nav", "h1"]
 _COUNTER = ("data-to-value", "data-target", "data-count", "data-to", "data-number", "data-end")
 _COUNT = re.compile(r"[\d,.]*")
 _CUSTOMER_VOICE = re.compile(r"(?i:testimonial)|(?:(?<![A-Za-z])review|Review)s?(?![a-z])")
+# A quotation, and not a form that asks for a price quote.
+_QUOTATION = re.compile(
+    r"(?:(?:block|client|customer|pull)[-_]?)?quotes?(?:[-_](?:text|body|content|block|item|card))?",
+    re.IGNORECASE,
+)
 # A mark such as 1 or * behind a number is a footnote. The 2 in m2 is not.
 _FOOTNOTE = re.compile(r"[\s\d*\u2020\u2021\u00a7,()\[\]]+")
 _SQUARE = re.compile(r"(?:^|[\d\s])(?:mm|cm|m|km|ft|in|yd)$")
@@ -356,14 +435,32 @@ _NUMBER_BLOCK = re.compile(r"(?:over |about |nearly )?\d[\d,.]*\s?[km]?\s?\+?", 
 
 
 def _by_customer(tag: Tag) -> bool:
-    names = [*tag.get_attribute_list("class"), tag.get("id")]
-    return tag.name not in ("html", "body", "main") and any(
-        _CUSTOMER_VOICE.search(str(name)) for name in names if name
-    )
+    if tag.name in ("html", "body", "main"):
+        return False
+    names = [str(n) for n in (*tag.get_attribute_list("class"), tag.get("id")) if n]
+    # A blog post with the class tag-review is the company's.
+    if any(_CUSTOMER_VOICE.search(n) and not n.startswith(("tag-", "category-")) for n in names):
+        return True
+    return any(_QUOTATION.fullmatch(name) for name in names) and not tag.find(["form", "input"])
 
 
-def _text_blocks(root: Tag) -> list[str]:
-    """Visible text, one entry for each block, spaces joined and words unchanged."""
+def _hidden(tag: Tag) -> bool:
+    """Whether the text of a tag is not shown or not the company's."""
+    if tag.name in _DROPPED:
+        return tag.name not in _LEFT_OPEN or not tag.find(_PAGE_PARTS)
+    return _by_customer(tag)
+
+
+def _row(tag: Tag) -> str:
+    cells = (" ".join(_text_blocks(cell)) for cell in tag.find_all(["td", "th"], recursive=False))
+    return " | ".join(cell for cell in cells if cell)
+
+
+def _text_blocks(root: Tag, rows: bool = False) -> list[str]:
+    """Visible text, one entry for each block, spaces joined and words unchanged.
+
+    With ``rows`` a row of a table is one entry.
+    """
     parts: list[str] = []
     stack: list[Any] = [root]
     while stack:
@@ -371,8 +468,11 @@ def _text_blocks(root: Tag) -> list[str]:
         if item is _BREAK:
             parts.append(_BREAK)
         elif isinstance(item, Tag):
-            if item.name in _DROPPED or _by_customer(item):
+            if _hidden(item):
                 parts.append(" ")
+                continue
+            if rows and item.name == "tr" and not item.find("table"):
+                parts += [_BREAK, _row(item), _BREAK]
                 continue
             if item.name in ("sup", "sub") and _FOOTNOTE.fullmatch(item.get_text()):
                 if not _SQUARE.search("".join(parts[-2:])):
@@ -395,6 +495,8 @@ def _text_blocks(root: Tag) -> list[str]:
 
 def _counter(tag: Tag) -> str | None:
     """The end value of a counter that shows 0 until a script runs."""
+    if tag.name == "br" or str(tag.get("data-start") or "0") not in ("0", "1"):
+        return None  # text pasted from a chat window carries its own data-start and data-end
     for name in _COUNTER:
         value = str(tag.get(name) or "").strip()
         if value and re.fullmatch(r"\d[\d,]*", value) and len(tag.contents) < 2:
@@ -542,7 +644,7 @@ def _tiles(soup: BeautifulSoup) -> Iterator[_Said]:
 
 _SENTENCE_END = re.compile(r"(?:(?<=[.!?])|(?<=[.!?][\"'”’)]))\s+(?=[\"'“(]?[A-Z0-9])")
 _ABBREVIATION = re.compile(
-    r"(?:^|[\s(])(?:inc|co|corp|ltd|st|mr|mrs|ms|dr|no|est|approx|jr|sr|bros|vs|mt|ft|u\.s)\.$",
+    r"(?:^|[\s(])(?:inc|co|corp|ltd|st|mr|mrs|ms|dr|no|est|approx|jr|sr|bros|vs|mt|sq|ft|u\.s)\.$",
     re.IGNORECASE,
 )
 
@@ -644,9 +746,22 @@ _PAGE_DATA = re.compile(
 _DATA_ADDRESS = re.compile(r"[\"'](https?://[^\"'\\\s<>]{4,300})(?=\\*[\"'])")
 
 
+# The usual line that adds a script to a page, such as s.src = 'https://chat.example/chat.js'.
+_ADDED_SCRIPT = re.compile(
+    r"\.src\s*=\s*(?:\w+\s*=\s*)?[\"'`]((?:https?:)?//[^\"'`\\\s<>]{4,300})[\"'`]"
+)
+
+
 def _data_links(tag: Tag) -> Iterator[_Link]:
-    """Known customer addresses in the data of a page. Program code is not searched."""
+    """Known customer addresses in the data of a page. Other program code is not searched."""
     text = tag.get_text()
+    for address in dict.fromkeys(_ADDED_SCRIPT.findall(text.replace("\\/", "/"))):
+        link = _Link("script", address if address[0] == "h" else f"https:{address}", "")
+        try:
+            if _match(link):
+                yield link
+        except ValueError:
+            continue
     if "json" not in str(tag.get("type") or "").lower() and not _PAGE_DATA.search(text[:5000]):
         return
     text = re.sub(r"\\+(?:/|u002[fF])", "/", text)
@@ -659,7 +774,20 @@ def _data_links(tag: Tag) -> Iterator[_Link]:
             continue
 
 
-_LINKED = ["a", "area", "form", "button", "input", "iframe", "frame", "script"]
+_LINKED = ["a", "area", "form", "button", "input", "iframe", "frame", "script", "link", "img"]
+_SCRIPT_MOVE = re.compile(
+    r"location(?:\.href)?\s*=\s*[\"']([^\"'\s]+)[\"']"
+    r"|location\.(?:replace|assign)\(\s*[\"']([^\"'\s]+)[\"']"
+)
+
+
+def _script_move(soup: BeautifulSoup) -> str | None:
+    """Where a page without text sends every visitor by a short script."""
+    code = " ".join(tag.get_text() for tag in soup.find_all("script", src=False))
+    found = _SCRIPT_MOVE.search(code)
+    if not found or len(code) > 1500 or re.search(r"\bif\b|\?[^\"'=]*:|cookie", code):
+        return None
+    return found[1] or found[2]
 
 
 def _parse(result: HttpResult, sentences: bool) -> _Page:
@@ -670,11 +798,16 @@ def _parse(result: HttpResult, sentences: bool) -> _Page:
     links: list[_Link] = []
     scripted: list[str] = []
 
-    def add(where: Literal["link", "form", "frame", "script"], address: object, text: str) -> None:
+    def add(
+        where: Literal["link", "form", "frame", "script", "asset"], address: object, text: str
+    ) -> None:
         try:
             url = urljoin(start, str(address or "").strip())
-            if urlsplit(url).scheme in ("http", "https") and urlsplit(url).hostname:
-                links.append(_Link(where, url, text[:80]))
+            if urlsplit(url).scheme not in ("http", "https") or not urlsplit(url).hostname:
+                return
+            found = _Link(where, url, text[:80])
+            if where != "asset" or _match(found):  # a picture or a style sheet is no link
+                links.append(found)
         except ValueError:
             return
 
@@ -704,6 +837,8 @@ def _parse(result: HttpResult, sentences: bool) -> _Page:
             for name in (name for name in _SOURCES if tag.get(name)):
                 where: Literal["frame", "script"] = "script" if tag.name == "script" else "frame"
                 add(where, tag[name], str(tag.get("title") or "") if where == "frame" else "")
+        elif tag.name in ("link", "img"):
+            add("asset", tag.get("href") or tag.get("src") or tag.get("data-src"), "")
     for tag in soup.find_all(onclick=True):
         if opens := _GOES_TO.search(str(tag["onclick"])):
             add("link", opens[1], " ".join(tag.get_text(" ").split()))
@@ -713,8 +848,11 @@ def _parse(result: HttpResult, sentences: bool) -> _Page:
         str(refresh.get("content") or "") if isinstance(refresh, Tag) else "",
         re.IGNORECASE,
     )
+    move = target[1] if target else None
     named = soup.find("meta", property="og:site_name")
     blocks = _text_blocks(soup)
+    if not move and sum(len(block.split()) for block in blocks) < 60:
+        move = _script_move(soup)
     said: list[_Said] = []
     if sentences:
         said += _speech(blocks)
@@ -724,6 +862,7 @@ def _parse(result: HttpResult, sentences: bool) -> _Page:
             said.append(replace(tile, beside=near))
         alts = (" ".join(str(i["alt"]).split()) for i in soup.find_all("img", alt=True))
         said += _ticked(soup)
+        said += _description(soup)
         said += [_Said(alt, alt, "image label") for alt in dict.fromkeys(alts) if alt]
     return _Page(
         url=result.url,
@@ -733,10 +872,27 @@ def _parse(result: HttpResult, sentences: bool) -> _Page:
         words=sum(len(block.split()) for block in blocks),
         text=" ".join(blocks)[:2000],
         said=said,
-        refresh=urljoin(start, target[1]) if target else None,
+        refresh=_joined(start, move),
         data=_structured(soup) if sentences else [],
         scripted=scripted,
+        lines=_text_blocks(soup, rows=True) if sentences else [],
     )
+
+
+def _joined(start: str, address: str | None) -> str | None:
+    try:
+        return urljoin(start, address) if address else None
+    except ValueError:
+        return None
+
+
+def _description(soup: BeautifulSoup) -> Iterator[_Said]:
+    """What the company wrote about the page for search engines. A page of scripts has it too."""
+    tags = soup.find_all("meta", attrs={"name": re.compile("^description$", re.IGNORECASE)})
+    tags += soup.find_all("meta", property="og:description")
+    texts = (" ".join(str(tag.get("content") or "").split()) for tag in tags[:4])
+    for text in dict.fromkeys(text for text in texts if text):
+        yield from (_Said(line, line, "page description") for line in _sentences(text))
 
 
 def _trouble(page: _Page, result: HttpResult, root: str) -> str | None:
@@ -748,6 +904,8 @@ def _trouble(page: _Page, result: HttpResult, root: str) -> str | None:
         return "bot_check"
     if page.words < 60 and any(_BOT_CHECK_URL.search(url) for url in urls):
         return "bot_check"
+    if re.search(rf"\b{re.escape(root)}(?: domain)? (?:is|may be) for sale\b", page.title, re.I):
+        return "parked"  # a seller's page can be long
     text = f"{page.title} {page.text}" if page.words < 150 else ""
     inside = {u for u in urls if _same_site(_host_of(u), root) and not _FILE.search(u)}
     if len(inside) < 3 and _BLOCKED.search(text):
@@ -757,6 +915,8 @@ def _trouble(page: _Page, result: HttpResult, root: str) -> str | None:
         if text and (_PARKED.search(text) or any(_PARKING_HOSTS.search(_host_of(u)) for u in urls)):
             return "parked"
         if page.words < 60 and any(urlsplit(url).path == "/lander" for url in urls):
+            return "parked"
+        if page.words < 60 and _PARKED_CODE.search(result.content):
             return "parked"
         if page.words < 60 and _SERVER_PAGE.search(text):
             return "placeholder"
@@ -794,6 +954,34 @@ def _same_site(host: str, root: str) -> bool:
     return host == root or host.endswith(f".{root}")
 
 
+# Words that say what a company does. Two plumbers share them and are not one company.
+_TRADE_WORDS = re.compile(
+    r"plumb(?:ing|ers?)|heating|cooling|hvac|andair|air|mechanical|electric(?:al)?|roofing|septic"
+    r"|pumping|moving|movers|storage|vanlines|property|properties|management|realty|realestate"
+    r"|rentals?|vacation|homes?|apartments|hotels?|motel|resorts?|suites|hospitality|flooring"
+    r"|floors|carpets?|tiles?|truck|trailer|diesel|repair|services?|tennis|fitness|aviation"
+    r"|flight|academy|school|pools?|foods?|machin(?:e|ing)|manufacturing|solutions|systems"
+    r"|security|group|company|the|and|club|center"
+)
+
+
+def _same_name(one: str, other: str) -> bool:
+    """Whether two domains carry one company name, as acmemoving.net and acme-moving.com do."""
+    names = []
+    for host in (one, other):
+        labels = host.split(".")[:-1]
+        if len(labels) > 1 and labels[-1] in ("co", "com", "net", "org"):
+            labels.pop()
+        names.append(re.sub(r"[^a-z0-9]", "", labels[-1] if labels else ""))
+    match = SequenceMatcher(None, names[0], names[1], autojunk=False).find_longest_match()
+    if match.size < 5 or match.size < 0.6 * min(map(len, names)):
+        return False
+    # smithplumbing and jonesplumbing share only their trade.
+    own = sorted((_TRADE_WORDS.sub("", name) for name in names), key=len)
+    shared = _TRADE_WORDS.sub("", names[0][match.a : match.a + match.size])
+    return len(shared) >= 4 or (len(own[0]) >= 3 and own[0] in own[1]) or names[0] == names[1]
+
+
 # --- one visit
 
 
@@ -815,6 +1003,8 @@ class _Visit:
     pages: list[_Page] = field(default_factory=list)
     unread: list[dict[str, JsonValue]] = field(default_factory=list)
     relevant_unread: int = 0
+    # Linked pages of the site whose name fits no question. They were not read.
+    others: list[str] = field(default_factory=list)
     # Addresses of other sites that a page of this site leads to.
     redirects: list[_Page] = field(default_factory=list)
     read_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat(timespec="seconds"))
@@ -891,7 +1081,9 @@ class _Reader:
         except (httpx.TimeoutException, TimeoutError) as exc:
             raise _Unread("timeout") from exc
         except httpx.ProxyError as exc:
-            raise _Unread("network_blocked") from exc
+            # A proxy answers 502 or 504 for a name without a server. Other codes are its own.
+            dead = re.match(r"\s*50[24]\b", str(exc))
+            raise _Unread("connection_failed" if dead else "network_blocked") from exc
         except httpx.HTTPError as exc:
             secure = re.search(r"ssl|tls|certificate", str(exc), re.IGNORECASE)
             raise _Unread("tls" if secure else "connection_failed") from exc
@@ -948,7 +1140,7 @@ class _Reader:
             trouble = await asyncio.to_thread(_trouble, page, result, self.root)
             if trouble in ("bot_check", "refused"):
                 raise self._refusal(url, trouble, status)
-            if page.words < 60 and page.refresh not in (None, url):
+            if page.words < 60 and page.refresh not in (None, url) and trouble != "parked":
                 moved = HttpResult(url, 302, {"location": str(page.refresh)}, b"", "utf-8")
                 if target := self._next(url, moved, seen):
                     url = target
@@ -962,20 +1154,52 @@ class _Reader:
                 raise _Unread(trouble, status=status)
             return page
 
-    async def home(self) -> _Page | None:
-        """The home page, tried on the other of example.com and www.example.com if one is dead."""
+    async def _first(self) -> _Page:
+        """The home page, tried on the other of example.com and www.example.com if one fails."""
         given = self.visit.domain
         other = self.root if given.startswith("www.") else f"www.{given}"
         try:
+            return await self.open(self.visit.address)
+        except _Unread as exc:
+            if exc.reason not in _OTHER_NAME_MAY_WORK:
+                raise
             try:
-                return await self.open(self.visit.address)
+                return await self.open(f"https://{other}/")
+            except _Unread as again:
+                same = {*_OTHER_NAME_MAY_WORK, "network_blocked", "time_limit"}
+                raise (exc if again.reason in same else again) from exc
+
+    async def _new_address(self, target: str) -> _Page | None:
+        """The home page of a company that took another domain with the same name in it."""
+        host = _host_of(target)
+        if (
+            not _same_name(host, self.root)
+            or _PARKING_HOSTS.search(host)
+            or _SHARED_SITES.search(host)
+            or _match(_Link("link_redirect", target, ""))
+        ):
+            return None
+        before, self.root = self.root, host.removeprefix("www.")
+        secure = re.sub(r"^http://([^/:]+)(?::80)?", r"https://\1", target).split("#")[0]
+        try:
+            page = await self.open(secure)
+        except _Unread:
+            self.root = before
+            self.visit.pages.clear()
+            return None
+        self.visit.moved_to = page.url.split("?")[0][:300]
+        return page
+
+    async def home(self) -> _Page | None:
+        try:
+            try:
+                return await self._first()
             except _Unread as exc:
-                if exc.reason not in _DEAD:
+                # A new owner of the domain would speak of another company.
+                found = await self._new_address(exc.address) if exc.reason == "moved" else None
+                if found is None:
                     raise
-                try:
-                    return await self.open(f"https://{other}/")
-                except _Unread as again:
-                    raise (exc if again.reason in {*_DEAD, "network_blocked"} else again) from exc
+                return found
         except _Unread as exc:
             visit = self.visit
             visit.reason, visit.http_status = exc.reason, exc.status
@@ -999,20 +1223,36 @@ class _Reader:
             return None
 
     def _offered(self, home: _Page, groups: dict[str, tuple[int, str]]) -> list[str]:
-        """Pages of this host that the home page offers, best first, one of each kind first."""
+        """Pages of this site that a page offers, best first, one of each kind first."""
         host = _host_of(home.url)
         hosts = {host, host.removeprefix("www."), f"www.{host.removeprefix('www.')}"}
         found: dict[str, tuple[int, bool, str]] = {}
         for link in home.links:
             parts = urlsplit(link.url)
-            if link.where != "link" or parts.hostname not in hosts or parts.path in ("", "/"):
+            named = parts.hostname or ""
+            # portal.example.com is worth a visit for software, and its name says what it is.
+            inner = named not in hosts and _same_site(named, self.root)
+            if inner and self._sentences:  # trust.example.com and careers.example.com
+                inner = not _PROGRAM.search(_plain_words(named.removesuffix(self.root)))
+            if link.where != "link" or not (inner or named in hosts):
                 continue
-            url = f"https://{host}{parts.path}" + (f"?{parts.query}" if parts.query else "")
+            if parts.path in ("", "/") and not inner:
+                continue
+            at = f"{named if inner else host}{parts.path or '/'}"
+            url = f"https://{at}" + (f"?{parts.query}" if parts.query else "")
             folder, last = _path_words(parts.path)
+            if inner:
+                last = last or _plain_words(named.removesuffix(self.root))
             text = _plain_words(link.text)
             if url.rstrip("/") == home.url.rstrip("/") or _AVOID.search(
                 f"{folder} {last} | {text}"
             ):
+                continue
+            # The search of a rental company is the list of its homes.
+            homes = (
+                "home_list" in groups and last in ("search", "search results") and not parts.query
+            )
+            if self._sentences and not homes and _NO_FACTS.search(f"{last} | {text}"):
                 continue
             # A long line is the heading of an article and no name of a page.
             names = [n for n, most in ((last, 6), (text, 8)) if len(n.split()) <= most]
@@ -1040,21 +1280,89 @@ class _Reader:
                 kept[url] = value
         # /quality says more about the company than /services/molding/quality.
         ranked = sorted(kept.items(), key=lambda i: (*i[1][:2], -i[0].count("/")), reverse=True)
-        first = {group: url for url, (_, _, group) in reversed(ranked)}
+        # Pages that only often hold the fact wait until the pages named after it are read.
+        first = {group: url for url, (_, _, group) in reversed(ranked) if group[-5:] != "_more"}
         order = [url for url, _ in ranked if url in first.values()]
         return order + [url for url, _ in ranked if url not in order]
 
-    async def read(self, groups: dict[str, tuple[int, str]], max_pages: int) -> _Visit:
+    def _linked_pages(self, page: _Page, known: set[str]) -> list[str]:
+        """Other pages of this site, those that often speak of the company first."""
+        host = _host_of(page.url)
+        found: dict[str, tuple[bool, int]] = {}
+        for link in page.links:
+            parts = urlsplit(link.url)
+            if link.where != "link" or (parts.hostname or "").removeprefix("www.") != self.root:
+                continue
+            words = f"{' '.join(_path_words(parts.path))} | {_plain_words(link.text)}"
+            url = f"https://{host}{parts.path}"
+            if parts.query and re.search(r"\.(?:php|aspx?|cfm)$", parts.path, re.IGNORECASE):
+                url += f"?{parts.query}"
+            if (
+                parts.path in ("", "/")
+                or _FILE.search(parts.path)
+                or _AVOID.search(words)
+                or _NO_FACTS.search(words)
+                or url.rstrip("/") in known
+            ):
+                continue
+            known.add(url.rstrip("/"))
+            found[url] = not _GENERAL_PAGES.search(words), parts.path.rstrip("/").count("/")
+        return sorted(found, key=lambda url: found[url])
+
+    def _name_trust_centers(self, page: _Page) -> None:
+        """Certificates such as SOC 2 often stand at an address of another company."""
+        for link in page.links:
+            host = _host_of(link.url)
+            if link.where != "link" or _same_site(host, self.root) or _SHARED_SITES.search(host):
+                continue
+            if not (_TRUST_VENDORS.search(host) or _TRUST_CENTER.search(_plain_words(link.text))):
+                continue
+            url = link.url.split("?")[0].split("#")[0]
+            if url[:300] not in [row["url"] for row in self.visit.unread]:
+                self.visit.skip(url, "trust_center")
+
+    async def _read_more(self, left: int, known: set[str]) -> None:
+        """Spend the pages that are left on other pages of the site, and name the unread ones."""
+        visit = self.visit
+        queue = [url for page in visit.pages for url in self._linked_pages(page, known)]
+        stopped = any(row["reason"] in _STOPS for row in visit.unread)
+        while queue and not stopped and left > 0:
+            url = queue.pop(0)
+            left -= 1
+            try:
+                queue += self._linked_pages(await self.open(url), known)
+            except _Unread as exc:
+                visit.skip(url, "leaves_site" if exc.reason == "moved" else exc.reason)
+                stopped = exc.reason in _STOPS
+        visit.others = queue
+
+    async def read(
+        self,
+        groups: dict[str, tuple[int, str]],
+        max_pages: int,
+        first: Iterable[str] = (),
+        trust: bool = False,
+    ) -> _Visit:
         home = await self.home()
         visit = self.visit
         if home is None:
             return visit
+        if "home_list" in groups and not _lets_by_night(home):
+            groups = {name: group for name, group in groups.items() if name != "home_list"}
         offered = "|".join(pattern for _, pattern in groups.values())
         if any(re.search(rf"\b(?:{offered})\b", _plain_words(text)) for text in home.scripted):
             visit.skip(home.url, "script_link")
         read = 1
         stopped = ""
-        for url in self._offered(home, groups):
+        wanted = [urljoin(home.url, page) for page in first]
+        wanted = [url for url in wanted if url.rstrip("/") != home.url.rstrip("/")]
+        queue = [*wanted, *(url for url in self._offered(home, groups) if url not in wanted)]
+        inner = {k: v for k, v in groups.items() if k in ("login", "portal", "payment", "booking")}
+        linked = {link.url.split("#")[0].rstrip("/") for link in home.links} | set(queue)
+        at = 0
+        while at < len(queue):
+            url = queue[at]
+            at += 1
             if _FILE.search(urlsplit(url).path):
                 visit.skip(url, "document", relevant=self._sentences)  # a PDF links no portal
                 continue
@@ -1062,12 +1370,23 @@ class _Reader:
                 visit.skip(url, stopped or "page_limit")
                 continue
             try:
-                await self.open(url)
+                page = await self.open(url)
                 read += 1
+                if not self._sentences and not any(_match(link) for link in page.links):
+                    # A page for residents often holds the login one step further.
+                    more = [u for u in self._offered(page, inner) if u.rstrip("/") not in linked]
+                    queue[at:at] = more[:2]
+                    linked.update(u.rstrip("/") for u in more)
+                elif self._sentences:
+                    # A page about quality leads to the page with the certificates.
+                    more = [u for u in self._offered(page, groups) if u.rstrip("/") not in linked]
+                    queue += more
+                    linked.update(u.rstrip("/") for u in more)
             except _Unread as exc:
                 if exc.reason == "moved":
                     visit.leads(url, exc.address)
-                    visit.skip(url, "leaves_site")
+                    at_vendor = trust and _TRUST_CENTER.search(_plain_words(_host_of(url)))
+                    visit.skip(url, "trust_center" if at_vendor else "leaves_site")
                     continue
                 visit.skip(url, exc.reason)
                 refused = exc.reason in ("refused", "bot_check")
@@ -1078,6 +1397,11 @@ class _Reader:
                     stopped = "after_refusal"
                 elif exc.reason in ("time_limit", "wait"):
                     stopped = exc.reason
+        if self._sentences:
+            known = {*queue, *(page.url for page in visit.pages)}
+            await self._read_more(max_pages - read, {url.rstrip("/") for url in known})
+        for page in visit.pages if trust else ():
+            self._name_trust_centers(page)
         return visit
 
 
@@ -1100,11 +1424,13 @@ class _Rule:
     only: frozenset[str]
     skip: frozenset[str]
     query: str | None
+    text: str | None  # words that the link must show, such as powered by
 
 
 def _paths(values: Iterable[str]) -> re.Pattern[str]:
     # A single slash is the bare address and no page below it.
     each = "|".join("/?$" if v == "/" else rf"{_template(v.rstrip('/'))}(?![\w-])" for v in values)
+    each = each.replace("(?P<server>", "(?:")
     # Every alternative would name the same group, so each keeps its own copy.
     names = iter(range(99))
     each = re.sub(r"\(\?P<account>", lambda _: f"(?P<account{next(names)}>", each)
@@ -1113,13 +1439,15 @@ def _paths(values: Iterable[str]) -> re.Pattern[str]:
 
 _RULES = tuple(
     _Rule(
-        product=product,
+        # A rule can prove less than the product's main sign and then says so itself.
+        product=product | {k: rule[k] for k in ("confidence", "caution") if k in rule},
         host=re.compile(_template(rule["host"])),
         path=_paths(rule["paths"]) if "paths" in rule else None,
         not_path=_paths(rule["not_paths"]) if "not_paths" in rule else None,
         only=frozenset(rule.get("only", ("link", "form", "frame", "script"))),
         skip=frozenset((*_SIGNS["not_accounts"], *rule.get("skip", ()))),
         query=rule.get("account_in"),
+        text=rule.get("text"),
     )
     for product in _PRODUCTS
     for rule in product["rules"]
@@ -1135,7 +1463,13 @@ def _match(link: _Link) -> tuple[dict[str, Any], str | None, str] | None:
     host = (parts.hostname or "").rstrip(".")
     path = re.sub(r"/{2,}", "/", parts.path or "/")
     for rule in _RULES:
-        if where not in rule.only or not (named := rule.host.fullmatch(host)):
+        if where not in rule.only or (rule.text and rule.text not in link.text.lower()):
+            continue
+        named = rule.host.fullmatch(host)
+        if not named and "account" in rule.host.groupindex:
+            # Some companies link to www.acme.example.com. The account is acme.
+            named = rule.host.fullmatch(host.removeprefix("www."))
+        if not named:
             continue
         own = host.removeprefix("www.") in rule.product.get("vendor_sites", ())
         if own and rule.host.pattern != re.escape(host):
@@ -1193,6 +1527,14 @@ def _vendor_of(host: str, path: str) -> dict[str, Any] | None:
     return _VENDOR_SITES[site] if site and name not in _NOT_ACCOUNTS else None
 
 
+# Plain words inside product names. Alone they name no product.
+_COMMON = frozenset(
+    "active ball book booking building calculator class club community direct engines flight "
+    "forces foundation hotelier inn net now online payments recreation reservation reservations "
+    "service studio tennis tools web website".split()
+)
+
+
 def _runs(name: str, first: bool) -> set[str]:
     """Whole words of a name in a row, joined. App Folio and AppFolio meet."""
     words = re.findall(r"[^\W_]+", name.casefold())
@@ -1212,12 +1554,17 @@ def _pick(
         if partial and len(key) > 3 and any(name.startswith(key) for name in plain):
             return True
         return not key or any(
-            key in _runs(name, False) or _same_words(name) in begins for name in names
+            (key in _runs(name, False) and key not in _COMMON) or _same_words(name) in begins
+            for name in names
         )
 
     listed = [p for p in _PRODUCTS if category in (None, p["category"])]
     known = [p for p in listed if fits([p["product"], *p.get("other_names", ())])]
-    of_vendor = [p for p in listed if p not in known and key in _runs(p["vendor"], True)]
+    of_vendor = [
+        p
+        for p in listed
+        if p not in known and key not in _COMMON and key in _runs(p["vendor"], True)
+    ]
     # A vendor's name means its main system. A payment page of the vendor proves less.
     known += [p for p in of_vendor if p["role"] == "operations_system"]
     beside = [p for p in of_vendor if p not in known]
@@ -1229,6 +1576,53 @@ def _pick(
     ]
     exact = [p for p in known if key and key in map(_same_words, _names(p))]
     return exact or known, missing, beside
+
+
+# Words on a button that leads into a program. They are too common to choose pages by.
+_BUTTON = re.compile(
+    r"\b(?:my account|account|sign up|register|enrol\w*|order (?:now|here|online|a|your)"
+    r"|rent (?:now|online|a dumpster)|check availability|reservations?|client area|dashboard"
+    r"|pay (?:my|your|a|an|here|now)|bill ?pay|track (?:my|your)|get (?:a|an|your|instant)"
+    r" (?:\w+ )?(?:quote|estimate)|shop online|customer area|e ?statements?)\b"
+)
+_LEADS_INSIDE = re.compile(rf"(?:{_OFFERED.pattern}|{_BUTTON.pattern})")
+# Files that every site loads. They say nothing about a program behind a button.
+_COMMON_FILES = re.compile(
+    r"(?:^|\.)(?:google\w*|gstatic|bootstrapcdn|jquery|jsdelivr|unpkg|cloudflare|cloudflareinsights"
+    r"|cloudfront|amazonaws|akamai\w*|fastly|fontawesome|typekit|adobedtm|wp|wordpress|wixstatic"
+    r"|parastorage|squarespace(?:-cdn)?|sqspcdn|shopify|shopifycdn|hs-scripts|hs-analytics|hsforms"
+    r"|hubspot|hscollectedforms|hs-banner|usemessages|facebook|fbcdn|twitter|twimg|linkedin|licdn"
+    r"|pinterest|pinimg|tiktok|youtube|vimeo|vimeocdn|hotjar|clarity|bing|doubleclick|segment"
+    r"|mixpanel|fullstory|mouseflow|crazyegg|callrail|calltrk\w*|ctctcdn|mailchimp|mcusercontent"
+    r"|list-manage|klaviyo|intercom|intercomcdn|drift|tawk|livechatinc|zdassets|zopim|crisp|userway"
+    r"|accessibe|acsbapp|acsbap|audioeye|equalweb|cookieyes|cookiebot|onetrust|cookielaw|termly"
+    r"|usercentrics|recaptcha|hcaptcha|sentry(?:-cdn)?|newrelic|nr-data|stripe|paypal|paypalobjects"
+    r"|trustpilot|birdeye|podium|elfsight|elfsightcdn|godaddy|secureserver|img1|wsimg"
+    r"|multiscreensite|cdn-website|irp-cdn|dudaone|weebly|editmysite|webflow|website-files|unbounce"
+    r"|optimizely|visualwebsiteoptimizer|addthis|sharethis|gravatar|polyfill|cdnjs|openstreetmap"
+    r"|mapbox|tiles|userback|adroll|taboola|outbrain|liadm|quantserve|scorecardresearch|chimpstatic"
+    r"|wpengine|kinstacdn|b-cdn|sitelock|trustedsite|bbb|whatconverts|leadconnectorhq|msgsndr)\."
+)
+
+
+def _scripts_behind(page: _Page, root: str) -> list[_Link]:
+    """Outside programs that a page loads, if a login or booking button has no address."""
+    label = next((t for t in page.scripted if _LEADS_INSIDE.search(_plain_words(t))), None)
+    if not label:
+        return []
+    found: dict[str, _Link] = {}
+    for link in page.links:
+        host = _host_of(link.url)
+        if (
+            link.where == "script"
+            and host
+            and not _same_site(host, root)
+            and not _COMMON_FILES.search(host)
+            and not _NOISE.search(host)
+            and not _match(link)
+        ):
+            found.setdefault(host, _Link("script", link.url, label))
+    return [*found.values()][:5]
 
 
 def _software(visit: _Visit, wanted: list[dict[str, Any]], root: str) -> dict[str, JsonValue]:
@@ -1288,9 +1682,13 @@ def _software(visit: _Visit, wanted: list[dict[str, Any]], root: str) -> dict[st
                 and not _FILE.search(parts.path)
                 and host.removeprefix("www.") not in (root, _host_of(page.url))
                 and not _NOISE.search(host)
+                # A tour of somebody else's product
+                and not re.search(r"\bdemo\b", path)
+                # Every home that a sister site lists
+                and sum(_host_of(url) == host for url in unknown) < 3
                 and (
                     maker
-                    or _OFFERED.search(_link_words(link))
+                    or _LEADS_INSIDE.search(_link_words(link))
                     or link.where in ("form", "frame", "link_redirect")
                 )
             ):
@@ -1314,6 +1712,17 @@ def _software(visit: _Visit, wanted: list[dict[str, Any]], root: str) -> dict[st
         "more_than_one_system": bool(double),
         "other_products_seen": [*sorted(others)],
         "own_products_ignored": [*sorted(own)],
+        "unrecognised_scripts": [
+            {
+                "url": link.url.split("?")[0][:300],
+                "button_text": link.text,
+                "page_url": page.url,
+            }
+            for page in visit.pages[:3]
+            for link in _scripts_behind(page, root)
+        ]
+        if not products
+        else [],
         "unrecognised_links": [
             *sorted(unknown.values(), key=lambda row: not row["possible_product"])[:20]
         ],
@@ -1347,6 +1756,7 @@ _DIGITS = (
     r"(?:\d{1,3}(?:,\d{3})+|[1-9]\d{0,2}(?:(?:\.\d{3})+|(?:[\u00a0\u2009\u202f]\d{3})+)"
     r"|\d{1,9}(?:\.\d+)?)(?!\d|[,.]\d)"
 )
+_ANY_NUMBER = re.compile(rf"\d|{_SPELLED}|dozens|hundreds|thousands", re.IGNORECASE)
 _MORE = "more than|over|at least|above|exceeding|in excess of|upwards of"
 _LESS = "nearly|almost|close to|approaching|up to|under|fewer than|less than"
 _ABOUT = "about|around|approximately|approx\\.?|roughly|some|an estimated"
@@ -1355,13 +1765,14 @@ _NUM = (
     rf"(?P<low>{_DIGITS}|{_SPELLED})(?P<scale>k\b|m\b| thousand\b| million\b| hundred\b| dozen\b)?"
     r"(?P<plus> ?\+| plus\b| or more\b)?"
     rf"(?: ?(?P<between>-|–|—|to\b|and\b) ?(?P<high>{_DIGITS}|{_SPELLED})(?P<plus2> ?\+)?)?"
-    r"(?: ?\(\d[\d,]*\))?"
+    r"(?: ?\(\d[\d,]*\))?(?: \(?and (?:growing|counting)\b\)?)?"
 )
 # A capital word after a number is taken as a make, such as 12 Haas machines, but not one of these.
 _NOT_A_MAKE = (
     "street st avenue ave road rd drive dr suite floor blvd and of in with the for to our we years "
     "year hours? days? weeks? months? customers clients projects happy satisfied square sq "
-    "percent states? counties cities reviews acres? stars? moves jobs seasons? times? stops? ways?"
+    "percent collection states? counties cities reviews acres? stars? moves jobs seasons? times? "
+    "stops? ways?"
 ).split()
 # A capital word that gives a size, as in 26 Foot Trucks, 2 Bedroom Apartments or 5 Axis Machines.
 _SIZE = (
@@ -1375,19 +1786,44 @@ _SIZE = (
 _ALL_NOUNS = "|".join(f"{t['nouns']}|{t['one']}" for t in _WORDS["numbers"].values())
 # Class 8 trucks and Ram 3500 trucks hold no count.
 _LABEL_BEFORE = re.compile(
-    r"\b(?:class|level|type|phase|tier|grade|route|suite|unit|no\.?|highway|section|stage|model"
+    r"\b(?:part|class|level|type|phase|tier|grade|route|suite|unit|no\.?|highway|section|stage"
+    r"|model"
     r"|series|ram|ford|chevy|chevrolet|gmc|isuzu|hino|silverado|sierra|transit|half|several"
-    r"|hundred|thousand|hundred and|thousand and|point|number|top|best|\d (?:and|or|to)) $",
+    r"|hundred|thousand|hundred and|thousand and|point|number|top|best|motel|super|studio|home"
+    r"|\d (?:and|or|to)) $",
     re.IGNORECASE,
 )
 
 
-def _topic_pattern(words: dict[str, str]) -> re.Pattern[str]:
-    adjectives = f"{words['adjectives']}|{_WORDS['common_adjectives']}"
+# Any other small word may describe what is counted, as in 200 exceptional, luxury homes. A plural,
+# a verb or a joining word may not.
+_NOT_A_KIND = (
+    "a about across acres? after all also am an and any are as at be been before being both but by "
+    "can cents? could customer did do does dollars? down during each either every figures? for "
+    "from "
+    "gauge had has have he her here his if in including into is it its less may men might miles? "
+    "million more most must near no nor not of off on once one or our out over people percent plus "
+    "she should since so such than that the their then there these they this those through to "
+    "under until up us via was we were what when where which while who whose will with within "
+    "without women would you your exchange meeting conference convention event board banquet "
+    "dining locker treatment bath rooms? collection"
+).split()
+
+
+def _filler(adjectives: str) -> str:
+    """A word that may stand between a number and what it counts."""
     ordered = "|".join(sorted(adjectives.split("|"), key=len, reverse=True))
     never = rf"(?!(?:{'|'.join(_NOT_A_MAKE)}|{_SIZE}|{_ALL_NOUNS})\b)"
-    make = rf"{never}(?-i:[A-Z][\w&'’]*(?:-\w+)*)"
-    filler = rf"(?:(?:{ordered})\b(?!-)|{make}|\w+-[\w-]+)"
+    make = rf"{never}(?-i:(?!(?:Meeting|Conference|Convention|Event)\b)[A-Z][\w&'’]*(?:-\w+)*)"
+    kind = (
+        rf"{never}(?!(?:{'|'.join(_NOT_A_KIND)}|{_SMALL})\b)"
+        r"(?-i:[a-z]{3,}\b(?!-)(?:(?<=ous)|(?<=less)|(?<!s)))"
+    )
+    return rf"(?:(?:{ordered})\b(?!-)|{make}|\w+-[\w-]+|{kind})"
+
+
+def _topic_pattern(words: dict[str, str]) -> re.Pattern[str]:
+    filler = _filler(f"{words['adjectives']}|{_WORDS['common_adjectives']}")
     # Multi-family and commercial units join two kinds. Drivers and trucks are two counts.
     return re.compile(
         rf"{_NUM}(?:(?<=\(\d)\)|(?<=\(\d\d)\))? (?P<unit>(?:{filler}(?:,|(?<!s) and| &)? ){{0,5}}"
@@ -1397,6 +1833,18 @@ def _topic_pattern(words: dict[str, str]) -> re.Pattern[str]:
     )
 
 
+# Hundreds of homes gives no number, and it is all that many companies write.
+def _loose_pattern(words: dict[str, str]) -> re.Pattern[str]:
+    filler = _filler(f"{words['adjectives']}|{_WORDS['common_adjectives']}")
+    return re.compile(
+        rf"\b(?P<loosely>dozens|(?:(?:tens|hundreds) of )?thousands|hundreds) of "
+        rf"(?:(?:our|the|other) )?(?P<unit>(?:{filler}(?:,|(?<!s) and| &)? ){{0,4}}"
+        rf"(?P<noun>{words['nouns']})\b(?: under management\b| managed\b)?)",
+        re.IGNORECASE,
+    )
+
+
+_LOOSE_TOPICS = {name: _loose_pattern(words) for name, words in _WORDS["numbers"].items()}
 _NUMBER_TOPICS = {name: _topic_pattern(words) for name, words in _WORDS["numbers"].items()}
 _UNITS_HELD = re.compile(
     rf"\b(?:{_WORDS['numbers']['units_managed']['nouns']}) (?:[\w-]+ ){{0,2}}?(?:owned|managed"
@@ -1423,6 +1871,72 @@ _OTHER_HOTELS = re.compile(
     re.IGNORECASE,
 )
 _LETS = re.compile(r"\brentals?\b|\bproperty manage|\bfor rent\b|\bapartments\b", re.IGNORECASE)
+_LETTING = re.compile(
+    r"\b(?:vacation|cabin|condo|cottage|beach|holiday|home|house|property|lodging)s? "
+    r"(?:rentals?|properties|management)\b|\brentals\b",
+    re.IGNORECASE,
+)
+_LODGING = re.compile(r"\bhotels?\b|\bhospitality\b|\blodging\b|\bresorts?\b", re.IGNORECASE)
+# 12 homes available is a search result. 6 Meeting Rooms are no guest rooms.
+_FOUND_NOW = re.compile(
+    r"\W*(?:are |currently |now )*(?:available|found|listed|match\w*|results?|showing|vacant"
+    r"|for sale)\b",
+    re.IGNORECASE,
+)
+# 14 Additional Hotels is a change and no total.
+_VAN_LINE = re.compile(
+    r"\b(?P<line>(?-i:(?:Allied|Atlas|Bekins|Mayflower|North ?American|United|Wheaton"
+    r"|(?:Paul )?Arpin"
+    r"|National|Stevens|Global|Burnham|Clark & Reid|Interstate)"
+    r"(?: World ?[Ww]ide| Moving)?) (?:Van ?Lines?|World Group)\b"
+    r"|(?-i:Wheaton World ?[Ww]ide(?: Moving)?|Stevens Worldwide|Mayflower Transit|Atlas Van)\b"
+    r"|(?-i:Allied|Atlas|Bekins|Mayflower|northAmerican|North American|United|Wheaton|Arpin)"
+    r"(?=(?:®|™)? (?:agent|agency|agencies)\b))",
+    re.IGNORECASE,
+)
+_LINE_NAMES = {
+    "allied": "Allied Van Lines",
+    "atlas": "Atlas Van Lines",
+    "bekins": "Bekins Van Lines",
+    "mayflower": "Mayflower Transit",
+    "north": "North American Van Lines",
+    "northamerican": "North American Van Lines",
+    "united": "United Van Lines",
+    "wheaton": "Wheaton World Wide Moving",
+    "arpin": "Arpin Van Lines",
+    "stevens": "Stevens Worldwide Van Lines",
+}
+_SOME_LINE = re.compile(
+    r"(?:\W*(?:Headquartered|Based|Located) in [^.;]{2,60}, )?\W*(Allied|Atlas|Bekins|Mayflower"
+    r"|North ?American|United Van|Wheaton|Arpin|Stevens)\b"
+)
+_AGENT_OF = re.compile(
+    r"\b(?:agents?|agency|affiliates?|affiliated|members?|representatives?|partnered|partners?"
+    r"|franchisee)"
+    r"\W+(?:(?:for|of|with|to|the|both|a|an|world|leading|largest|nation['\u2019]s"
+    r"|national)\W+){0,5}$"
+    r"|\brepresent(?:s|ing)?\W+(?:the\W+)?$",
+    re.IGNORECASE,
+)
+_LINE_AGENT = re.compile(
+    r"(?:®|™)?,?(?: Inc\.?)?\W+(?:(?:authorized|interstate|local|full[- ]service|premier|quality"
+    r"|top|the|an?|is"
+    r"|our|van line|moving|certified|official|award-winning)\W+){0,3}(?:agents?|agency)\b",
+    re.IGNORECASE,
+)
+_ADDED = re.compile(r"(?:additional|more|extra|other|further|fewer)\b", re.IGNORECASE)
+_IN_CARE = re.compile(
+    r"\W*(?:(?:are|is) )?(?:now |currently )?(?:under|in) (?:our )?management\b", re.I
+)
+_CARE_WORDS = re.compile(r"\bmanag|\bportfolio\b|\bunder our care\b", re.IGNORECASE)
+# An installation crew of four and an office staff of 30 are a part of the staff.
+_PART_OF_STAFF = re.compile(
+    r"\b(?:install\w*|office|sales|management|leadership|executive|support|service|field|admin\w*"
+    r"|warehouse|design|engineering|maintenance|dispatch|marketing|production|accounting|core"
+    r"|ownership"
+    r"|founding|night|day) (?:staff|team|crew|force|personnel)\b[^.;,]{0,30}$",
+    re.IGNORECASE,
+)
 _END = r"(?=\s*(?:$|[.,;:!)]|(?:and|to|that|who|with|in|across|is|are|at|plus|serving|strong)\b))"
 # A fleet of 45, and a fleet that has grown to 45.
 _GROUPS = {
@@ -1437,14 +1951,24 @@ _GROUPS = {
     if "fleet" in words
 }
 # A 45-truck fleet and a 12-location group.
+# Our 15 bay truck repair shop is written with or without the hyphen. One machine shop is no count.
 _HYPHENED = {
     name: re.compile(
-        rf"{_NUM}-(?P<unit>(?:{words['one']}) (?:{words.get('bodies', '(?!)')}|company|business"
+        rf"{_NUM}{'[- ]' if words.get('spaced') else '-'}"
+        rf"(?P<unit>(?:{words.get('joined', words['one'])}) "
+        rf"(?:(?!(?:and|or|of|in|at|for|to|with|from)\b)[\w-]+ ){{0,3}}?"
+        rf"(?:{words.get('bodies', '(?!)')}|company|business"
         r"|operation|operator|firm|group|chain|network)\b)",
         re.IGNORECASE,
     )
     for name, words in _WORDS["numbers"].items()
 }
+# The club has 8 indoor and 6 outdoor courts, and the first number stands without its noun.
+_HALVES = re.compile(
+    rf"{_NUM} (?P<unit>(?:indoor|outdoor|hard|clay|grass|covered|lighted|lit)(?: [a-z-]+){{0,2}}?)"
+    rf"(?=,? (?:and|&|\+|plus) (?:{_DIGITS}|{_SPELLED}) (?:[\w-]+ ){{1,4}}?courts?\b)",
+    re.IGNORECASE,
+)
 _CREW = re.compile(
     rf"{_NUM}[- ](?P<unit>(?:person|employee|member|man) (?:team|crew|staff|company|workforce"
     r"|shop|firm)\b)",
@@ -1462,7 +1986,8 @@ _FOUNDED = re.compile(
     re.IGNORECASE,
 )
 _YEAR_FIRST = re.compile(
-    r"^(\d{4}) ((?:year )?(?:founded|established|incorporated))$", re.IGNORECASE
+    r"^(\d{4})[ :\u2013-]+((?:year )?(?:founded|established|incorporated))(?=$| by\b)",
+    re.IGNORECASE,
 )
 # In 1987, John founded the company.
 _IN_YEAR = re.compile(
@@ -1470,7 +1995,14 @@ _IN_YEAR = re.compile(
     r"|incorporated|formed|started|opened|began|launched)\b[^.,;]*)",
     re.IGNORECASE,
 )
-_FIRM = r"(?:company|business|firm|practice|agency|shop|brewery|school|club|family business)"
+_FIRM = r"(?:company|business|firm|group|practice|agency|shop|brewery|school|club|family business)"
+# What began as one truck has grown to 45. The company speaks of itself.
+_WHAT_BEGAN = re.compile(
+    r"\W*(?:(?:from|after) [^.;]{1,80}?,? )?what (?:began|started|was)\b[^.;]{1,160}?\b(?:has"
+    r"|have|had|is|are)"
+    r"(?: \w+ly| now| since)* (?:grown|expanded|become|evolved|blossomed|now)\b",
+    re.IGNORECASE,
+)
 _BODY = r"(?:fleet|team|staff|crew|network|portfolio|family|group|workforce|chain|total|roster)"
 # What may stand between started and the year. We started using electric trucks is another story.
 _STARTED = re.compile(
@@ -1522,15 +2054,41 @@ _SINCE_WORK = re.compile(
 _HAS_DONE = (
     r"\W*(?:['\u2019]ve| have| has) (?:\w+ly )?(?:led|helped|supported|provided|served|built|made"
     r"|manufactured|moved|delivered|distinguished|been (?:a|an|the|in business|family|locally"
-    r"|serving|helping|providing|making|building|moving|delivering|your)) "
+    r"|serving|helping|providing|making|building|moving|delivering|your|designing|fabricating"
+    r"|producing|creating|crafting|manufacturing|cleaning|repairing|installing|growing|roasting"
+    r"|baking|brewing|selling|operating|managing|transporting|hauling|distributing|supplying"
+    r"|dedicated|committed)) "
 )
 _SINCE_OTHER = re.compile(
     r"\b(?:(?:our|the|this|his|her) building|not|never|been (?:\w+ )?members?|members? of"
     r"|member since"
-    r"|(?:an?|proud|active) (?:\w+ )?member|accredited|certified|licensed"
+    r"|(?:an?|proud|active) (?:\w+ )?member|accredited|certified|licensed|rated"
     r"|partner|customer|client|worked|joined|president|ceo|he|she|his|her|offer\w*"
-    r"|accept\w*|added|using|with (?:us|the (?:company|team)))\b",
+    r"|accept\w*|added|using|with (?:us|the (?:company|team))|bbb|better business"
+    r"|state[- ]to[- ]state|(?<!family )leadership since|relocated|reopened|rebuilt)\b|\bA\+(?= )",
     re.IGNORECASE,
+)
+# Our family has owned the hotel since 1976, and the hotel can be older.
+_OWNERS_SINCE = re.compile(
+    r"\b(?:has|have) (?:proudly )?owned\b[^.;]{0,60}$"
+    r"|\b(?:same|current|present|new) (?:[\w-]+ )?owner(?:s|ship)?\b[^.;]{0,30}$"
+    r"|\b(?:family|sole) owners?\W*$",
+    re.IGNORECASE,
+)
+# The resort is managed by Globex, a family firm that has hosted guests since 1974.
+_RUN_BY = re.compile(r"\b(?:managed|operated|run|owned) by (?-i:[A-Z])[^.;]*,", re.IGNORECASE)
+_DEALER = re.compile(r"\b(?:dealers?|distributors?|resellers?|agents?|sponsors?)\b", re.IGNORECASE)
+_MONTH = (
+    r"(?:January|February|March|April|May|June|July|August|September|October|November|December"
+    r"|(?:Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\.?)"
+)
+# Founded November 10, 2008 is read as founded 2008.
+_DAY = re.compile(
+    rf"\b(?:the )?{_MONTH}(?: \d{{1,2}}(?:st|nd|rd|th)?)?,? (?:of |in )?(?=(?:1[7-9]|20)\d\d\b)"
+)
+# Family owned since the 1950s.
+_SINCE_DECADE = re.compile(
+    r"\bsince the (?:(?:early|mid|late)[- ])?(?P<year>(?:1[7-9]|20)\d0)['\u2019]?s\b", re.IGNORECASE
 )
 # Pat has been serving Dayton since 1974, and so has the church.
 _HAS_SUBJECT = re.compile(
@@ -1551,6 +2109,10 @@ _NOT_FOUNDING = re.compile(
     r"|career|restaurant|plant|factory|itself)\b",
     re.IGNORECASE,
 )
+# Founded in 2021, the Globex Foundation supports schools.
+_A_CHARITY = re.compile(
+    r"\W*(?:the |our )?(?P<name>[^.,;]{0,40}?\b(?:foundation|scholarship|fund))\b", re.IGNORECASE
+)
 _THEN_ANOTHER = re.compile(
     r",? (?:our|the|this|his|her) (?:[\w'’-]+ ){0,2}?(?:store|branch|office|location|warehouse"
     r"|restaurant|building|plant|factory|division)\b",
@@ -1559,25 +2121,30 @@ _THEN_ANOTHER = re.compile(
 _COMPANY_WORD = re.compile(rf"\b(?:the|this) {_FIRM}(?: was| has been)?\W*$", re.IGNORECASE)
 # US is a country in most lines, so only us in small letters is the company.
 _OWN = r"\b(?:we|our|ours|(?-i:[Uu]s))\b"
+# A $500M collection of homes is the company's own, and $200 a month is a price.
+_A_PRICE = r"\$(?! ?\d[\d.,]*(?:[MB]\b| ?(?:million|billion)\b))"
 _OTHERS = re.compile(
     r"\b(?:you|your|yours|clients?|customers?|guests|compan(?:ies|y's)|businesses|organizations"
-    r"|(?:fleets|portfolios) (?:of|with|from|up)|competitors?|others|industry|average"
+    r"|(?:fleets|portfolios) (?:of|with|from|up)|competitors?|others|industry(?!-)|average"
     r"|suppliers?|vendors?"
     r"|partners?|accepting|sold|sell|sale|stock|inventory|repair(?:ed)?|install(?:ed)?|delivered"
     r"|completed"
     r"|cleaned|renovated|remodeled|moved|serviced|helped|help|hire|hiring|seek|seeking"
     r"|looking for|need(?:s|ed)?|recommend|requir\w+|want|minimum|maximum|per|each|every|send"
     r"|dispatch|hourly|hour|bedrooms?|prices?|priced|starting at|insure[ds]?|trusts?"
-    r"|rel(?:y|ies)|uses?|cho(?:o|)se|depend|count on)\b|\$|\bone of $",
+    r"|rel(?:y|ies)|uses?|cho(?:o|)se|depend|count on)\b|\bone of $"
+    rf"|{_A_PRICE}",
     re.IGNORECASE,
 )
 # The same after we or our, where the verb decides and a repair shop may speak of itself.
 _THEIRS = re.compile(
     r"\b(?:you|your|yours|clients?|customers?|guests|compan(?:ies|y's)|businesses|organizations"
-    r"|(?:fleets|portfolios) (?:of|with|from|up)|competitors?|others|industry|average|suppliers?"
+    r"|(?:fleets|portfolios) (?:of|with|from|up)|competitors?|others|industry(?!-)|average"
+    r"|suppliers?"
     r"|vendors?|partners?|(?:sister|parent) company|affiliates?|help\w*|recommend|requir\w+"
     r"|minimum|maximum|per|each|every|prices?|insure[ds]?|platform|software|app|contracts?"
-    r"|agreements?|relationships?|access to|can|could|able to|capacity|capable)\b|\$|\bone of $",
+    r"|agreements?|relationships?|access to|can|could|able to|capacity|capable)\b|\bone of $"
+    rf"|{_A_PRICE}",
     re.IGNORECASE,
 )
 # Verbs that say the company has what follows. We wash 200 trucks has none.
@@ -1585,12 +2152,13 @@ _KEEPS = (
     r"\b(?:have|has|had|are|is|am|was|were|been|owns?|owned|runs?|running|ran|operat(?:es?|ed|ing)"
     r"|manag(?:es?|ed|ing)|overs(?:ees?|aw|eeing)|employ(?:s|ed|ing)?|keeps?|leas(?:es?|ed)"
     r"|includ(?:es?|ing)|comprises?|consists? of|boasts?|features?|offers?|numbers?|totals?"
+    r"|encompass(?:es|ing)?|spans?|spanning"
     r"|grown|grew|expanded|increased|reached|uses?|started|began|maintains? (?:an?|our))\b"
     r"|['’](?:ve|re)\b"
 )
 _OWN_VERBS = {
     topic: re.compile(
-        rf"{_KEEPS}|\b(?:{_WORDS['numbers'].get(topic, {}).get('verbs', '(?!)')})\b", re.IGNORECASE
+        rf"\b(?:{_WORDS['numbers'].get(topic, {}).get('verbs', '(?!)')})\b|{_KEEPS}", re.IGNORECASE
     )
     for topic in _TOPICS
 }
@@ -1601,6 +2169,14 @@ _SELF = re.compile(
     r"[\w'\u2019&#-]+,? ){1,12}?(?:companies|firms|providers|carriers"
     r"|businesses|manufacturers|contractors|operators|organi[sz]ations|brands)"
     r"|(?:(?!\b(?:our|its|their|to|of|for|with|by|and)\b)[^.;,]){0,60}?\bpartner(?=,))(?= |,)",
+    re.IGNORECASE,
+)
+# Beyond our own resources, the Atlas family operates 500 offices. Another subject took over.
+_NEW_SUBJECT = re.compile(r",\s+(?:the|an?|their|its)\s+(?-i:[A-Z])[^,]*$", re.IGNORECASE)
+# You will have access to a fleet of 12 aircraft says what the company offers.
+_YOU_GET = re.compile(
+    r"\b(?:you|members|students|guests|renters|pilots|owners|players)\b[^.;,]{0,24}?"
+    r"\b(?:access to|enjoy|choose from|train in|rent|fly|play on)\b(?P<rest>[^.;]{0,70})$",
     re.IGNORECASE,
 )
 _BEFORE_VERB = r"(?:\s|\w+ly\b|now|also|still|just|today|then|together|both|all|do)*"
@@ -1633,6 +2209,7 @@ _DIRECT = re.compile(
     rf"(?:['’]s)?\W*(?:(?:{_WORDS['common_adjectives']}|with|at|in|all|these|latest|very|its"
     r"|very own)\W+)*"
     rf"|(?:['’]s)? (?:(?!(?:an?|the)\b)[\w-]+ ){{0,3}}{_BODY} (?:of|with)\W*"
+    r"| (?:[\w-]+ )?(?:collection|portfolio|fleet) [\u2013\u2014-] "
     r"|,? an? [^.;]{0,60} (?:with|of)\W*|[\w\s'’-]{0,40}[:(]\s*"
     rf"|(?:[\w\s'’-]{{0,40}}:)?\W*(?:{_DIGITS}|{_SPELLED})(?:[^.;]*(?:,|\band|&|\bplus|\bwith|\()"
     r"| (?:[\w-]+ )?(?:\w+s|people|staff) (?:in|at|across))\W*",
@@ -1678,27 +2255,111 @@ _FROM_START = re.compile(
 )
 # A bare line such as Equipment: 6 Haas mills, 2 lathes. Any other word may name somebody else.
 _FRAGMENT = re.compile(
-    rf"\W*(?>(?:with|now|today|currently|the|an?|of|and|or|there|are|is|{_BODY}|managing|operating"
+    rf"\W*(?>(?:acquiring|developing|with|now|today|currently|the|an?|of|and|or|there|are|is"
+    rf"|{_BODY}|managing|operating"
     r"|running|employing|owning|overseeing|including|size|company|companies|business|firm|number"
     r"|equipment|facility|machines?|machinery|capabilities|employees|trucks|locations|headcount"
-    r"|family|owned|proudly|celebrating|some|combined|featuring|having|totaling|office|home|to|all)\W+"
-    rf"|\b(?:{_DIGITS}|{_SPELLED})[^.;!?]{{0,50}}?(?:,|\band\b|&|\bplus\b|\bwith\b|\bacross\b|\bin\b"
+    r"|family|owned|proudly|celebrating|spanning|it['\u2019]s|some|combined|featuring|having"
+    r"|totaling|office|home|to|all|equipped)\W+"
+    rf"|\b(?:{_DIGITS}|{_SPELLED})[^.;!?]{{0,50}}?(?:,|\band\b|&|\bplus\b|\bwith\b|\bacross\b"
+    rf"|\bin\b"
     r"|\bat\b)\W*)*+"
     r"|(?:[\w-]+ ){0,5}(?:company|firm|business|manufacturer|carrier|contractor|agency) with\W*",
     re.IGNORECASE,
+)
+# With 45 trucks and 6 depots, we haul for Ohio.
+_WITH_FIRST = re.compile(
+    r"\W*(?:[\w '\u2019-]{1,40}: *|as (?:an?|the) (?:[\w-]+ ){1,5})?with\b"
+    r"(?:(?!\b(?:competition|market|area|population|homes? sold)\b)[^.;]){0,90}$",
+    re.IGNORECASE,
+)
+_SERVING_AT = re.compile(
+    r"\W*(?:proudly |now )*serving\b[^.;]{0,80} (?:at|from|with|through|out of)(?: our)?\W*$", re.I
 )
 _SPLIT = "The number is written with a space and may be a part of a larger one."
 _AT_ONCE = "It counts work, customers or goods on offer, not what the company has."
 _OVER_TIME = re.compile(
     r"[^.;,]{0,25}\b(?:for (?:sale|rent|lease|hire)|in (?:stock|inventory)|on the lot|now available"
     r"|available (?:now|near|for (?:sale|rent|lease))|per [a-z]+"
-    r"|(?:an?|each|every) (?:day|night|week|month|year))\b",
+    r"|(?<!grow )(?<!growing )(?:an?|each|every) (?:day|night|week|month|year))\b",
+    re.IGNORECASE,
+)
+# One property at a time, and from one location to another.
+_NOT_A_COUNT = re.compile(
+    r"\W*(?:at a time\b|to (?:another|the (?:next|other)|a new)\b|types?\b|days?\b"
+    r"|hours?\b|to (?:tour|try|see|know|explore|eat at|watch|check out)\b)",
+    re.IGNORECASE,
+)
+_OF_THE_BRAND = re.compile(r"\W*in the (?:brand|world|industry|entire system)\b", re.IGNORECASE)
+_NO_TOTAL = re.compile(
+    r"\b(?:best|top(?!-)|hottest|coolest|must-\w+|favou?rite|reasons|tips|ways)\b", re.IGNORECASE
+)
+_BUILT_THEN = re.compile(
+    r"[^.;]{0,40}\b(?:were (?:built|added|constructed|opened|finished)"
+    r"|and (?:then )?continued)\b",
+    re.IGNORECASE,
+)
+# They began to close hundreds of stores.
+_ENDED = re.compile(
+    r"\b(?:clos(?:e|ed|ing)|sold|selling|shut|lost|demolish\w+)(?: down)?\W*$", re.IGNORECASE
+)
+_OVER_YEARS = re.compile(r"\W*(?:over|through|throughout) the (?:years|decades)\b", re.IGNORECASE)
+_HISTORY = re.compile(r"\b(?:history|timeline|milestones)\b", re.IGNORECASE)
+_GREW = re.compile(
+    r"\b(?:(?<!has )(?<!have )(?<!['’]ve )(?<!now )(?:grew|expanded)|opened|reached"
+    r"|spread)\b[^.;]{0,40}$",
+    re.IGNORECASE,
+)
+_PRESENT_HOME = re.compile(
+    r"\b(?:present|current|brand[- ]new)\b(?: (?:location|home|facility|site|address"
+    r"|building))?[,;:]?"
+    r"(?: an?)?\W*$",
+    re.IGNORECASE,
+)
+# This rental is spread across two homes tells of one place to stay.
+_A_PLACE = "The sentence counts places and not what the company manages."
+_ONE_HOME = re.compile(
+    r"\W*(?:this|the|an?|each|every|our) "
+    r"(?:(?!portfolio|collection|company|family|team)[\w'\u2019-]+,? ){0,6}?"
+    r"(?:rental|home|property|villa|cabin|cottage|condo|house|retreat|estate|compound|lodge|chalet)"
+    r"\b,? (?:\w+ly )?(?:is|has|includes?|features?|offers?|spans?|spread|consists|comprises?"
+    r"|combines|with|sleeps)\b[^.;]*$",
+    re.IGNORECASE,
+)
+_FEES = re.compile(
+    rf"\d ?%(?!\+? (?:average |annual )?occupan)|{_A_PRICE}|\bfees?\b", re.IGNORECASE
+)
+# I began with my own homes and now manage 14 properties.
+_I_NOW = re.compile(r"\bI\b[^.;]{0,120}\b(?:now|currently) (?:own|manage|operate|run)\W*$")
+_GROWING_FROM = re.compile(
+    r"\W*(?:(?:despite|after|since|by|while) )?growing from\b[^.;]{1,60} to\W*$", re.IGNORECASE
+)
+_FOR_YOU = re.compile(r"\W*to (?:serve|meet|handle|support) your\b", re.IGNORECASE)
+_THE_PLANT = re.compile(r"(?:^|[.!:] ?)(?:the|this|our) (?:[\w-]+,? ){0,3}$", re.IGNORECASE)
+_IS_A_PLANT = re.compile(
+    r"\W*(?:[\w-]+ ){0,3}(?:facility|plant|factory|building|bakery"
+    r"|kitchen)\b(?![^.;]*\b(?:project|client"
+    r"|customer|built for|constructed for|erected)\b)",
     re.IGNORECASE,
 )
 _EVERY_DAY = re.compile(r"[^.;,]*\b(?:on the (?:road|move)|(?:each|every) \w+)\b", re.IGNORECASE)
 # We manage buildings with 20 units says how large one building is.
+# Aircraft reserved for delivery in 2029 are not there yet.
+_ORDERED = re.compile(
+    r"[^.;]{0,60}\b(?:on order|for delivery|to be delivered|(?:arriv|com|open)ing (?:soon|in)"
+    r"|coming(?! back))\b",
+    re.IGNORECASE,
+)
+# During his 13 years there, the company grew to 525 hotels.
+_A_PERSON = re.compile(
+    r"\bsince (?:he|she|taking|joining)\b"
+    r"|\b(?:during|in|over|throughout) (?:his|her) (?:\w+[ -]){0,3}(?:years?|time|tenure|career"
+    r"|role)\b"
+    r"|\b(?:prior to|before) (?:joining|that)\b|\b(?:he|she) (?:previously|formerly)\b",
+    re.IGNORECASE,
+)
 _EACH_ONE = re.compile(
-    r"^[^\d]*\b(?:properties|buildings|communities|complexes|homes|houses|associations|hoas"
+    rf"^(?:(?!\b(?:{_SPELLED}))\D)*\b(?:properties|buildings|communities|complexes|homes|houses|associations|hoas"
     r"|developments|sites|an? (?:[\w-]+ ){0,3}?(?:property|building|community|complex|association"
     r"|hoa))\b[^\d.;,]{0,30}\b(?:with|of|from|between)\W*$"
     r"|^[^\d]*\b(?:at|in|inside)\W*$",
@@ -1706,13 +2367,15 @@ _EACH_ONE = re.compile(
 )
 _DONE_TO = re.compile(
     r" (?!(?:managed|owned|operated|located|based|dedicated|equipped|staffed|certified|licensed"
-    r"|trained|employed|leased|combined|spread|maintained|united)\b)\w+ed\b"
+    r"|trained|employed|leased|combined|spread|maintained|united|situated|nestled|surrounded|placed"
+    r"|certified|composed|comprised|covered|heated|lighted|resurfaced|designed|dispersed|stationed)\b)\w+ed\b"
     r"| (?:was|were|got)\b",
     re.IGNORECASE,
 )
 # We washed 3,000 trucks is work done, and our dedicated 12 mechanics is not.
 _OWN_ED = (
-    r"(?!(?:need|invested|owned|operated|managed|employed|reached|expanded|increased|dedicated|certified"
+    r"(?!(?:need|invested|owned|operated|managed|employed|reached|expanded|increased|dedicated"
+    r"|certified"
     r"|licensed|trained|skilled|experienced|talented|seasoned|branded|wrapped|refrigerated"
     r"|maintained|located|based|combined|insured|bonded|advanced|united|started|equipped|staffed"
     r"|red|shed)\b)"
@@ -1730,12 +2393,19 @@ _NO_TURN = (
     r"[^.;])"
 )
 _PAST = re.compile(
-    rf"\b(?:started|began|founded|established|grew|grown|expanded|went)\b{_NO_TURN}{{0,40}}"
-    r"\b(?:with|from|as)\b(?:(?! to )[^.;]){0,15}$"
+    rf"\b(?:started|began|founded|established|(?:grew|grown|expanded|went)(?! (?:in)?to\b))\b"
+    rf"{_NO_TURN}{{0,40}}\b(?:with|from|as)\b(?:(?! to )[^.;]){{0,15}}$"
     rf"|\b(?:started|began|founded|established)\b{_NO_TURN}{{0,60}}\b(?:with|had) (?:just |only )?"
     rf"(?:{_DIGITS}|{_SPELLED})(?:(?! to )[^.;]){{0,40}}\band\W*$"
     r"|\b(?:used to|once|originally|initially|formerly)\b[^.;]{0,40}$"
-    r"|(?:\b(?:have|has)|['’]ve) managed\b[^.;]{0,30}$"
+    r"|(?:\b(?:have|has)|['’]ve) (?:\w+ly )?(?:managed|owned|operated)\b[^.;]{0,30}$"
+    r"|(?:\b(?:have|has)|['’]ve) had the (?:honou?r|privilege|pleasure) of [^.;]{0,50}$"
+    r"|\bhad (?:grown|expanded|risen|increased)\b[^.;]{0,30}$"
+    r"|^\W*(?:by|in) (?:19|20)\d\d,? [^.;]{0,60}\b(?:grew|expanded|reached|opened)\b[^.;]{0,30}$"
+    rf"|\b(?:started|began|founded|opened)\b{_NO_TURN}{{0,90}}\bwith\W*$"
+    r"|\bto (?:start|open|launch|found|begin) [^.;]{0,60}\bwith\W*$"
+    r"|\bopened [^.;]{0,20}\b(?:19|20)\d\d with\W*$"
+    rf"|\b(?:started|began)\b{_NO_TURN}{{0,80}}\bin (?:an?|the)\W*$"
     r"|\bin (?:19|20)\d\d,? [^.;]{0,40}\b(?:had|was|were|operated|ran)\b[^.;]{0,20}$",
     re.IGNORECASE,
 )
@@ -1750,7 +2420,7 @@ _WORK_TOTAL = re.compile(
 )
 # 12 locations to serve you is still about the company.
 _SERVES_YOU = re.compile(r"\b(?:serve|help|near|for|to|reach) you\b", re.IGNORECASE)
-_NOW = re.compile(r"\b(?:now|today|currently)\b[^.;]{0,30}$", re.IGNORECASE)
+_NOW = re.compile(r"\b(?:now|today|currently|presently)\b[^.;]{0,30}$", re.IGNORECASE)
 _PLANNED = re.compile(
     r"\b(?:plans?|planning|goal|aims?|aiming|target|hopes?|hoping|expects?|expecting"
     r"|will (?:\w+ly |soon |also |then )?(?:have|operate|run|own|manage|employ|open|add|grow|reach"
@@ -1760,31 +2430,47 @@ _PLANNED = re.compile(
 
 _CERTIFIED = r"certified|accredited|certifications?|certificates?|accreditations?"
 _STATE = re.compile(
-    rf"\b(?P<certified>{_CERTIFIED})\b|\b(?P<registered>registered|registration)\b"
+    # A line can run into the next, as in CertifiedCAGE 0AA00.
+    rf"\b(?P<certified>(?:{_CERTIFIED})\b|(?-i:Certified(?=[A-Z])))|\b(?P<registered>registered|registration)\b"
     r"|\b(?P<audited>audit(?:ed)?|attest(?:ed|ation)|examination|report)\b"
     r"|\b(?P<compliant>complian(?:t|ce)|compl(?:y|ies)|conform\w*|adher\w+|meets?|accordance"
     r"|aligned)\b",
     re.IGNORECASE,
 )
 _DESCRIBES = re.compile(
-    r"certified|accredited|registered|compliant|compl(?:y|ies)|conform(?:s|ed|ing)?|adher(?:e|es|ing)"
+    r"certified|accredited|audited|attested|registered|compliant|compl(?:y|ies)|conform(?:s|ed|ing)?|adher(?:e|es"
+    r"|ing)"
     r"|meets?|aligned",
     re.IGNORECASE,
 )
+_SOLD_AS_SERVICE = {"CMMC", "HIPAA", "GDPR", "NIST 800-171", "PCI DSS", "SOC 1", "SOC 2", "FedRAMP"}
 # Nobody certifies a company for these.
 _TICKED_AS = {
     "ITAR": "registered",
     **dict.fromkeys(("HIPAA", "GDPR", "NIST 800-171", "PCI DSS"), "compliant"),
     **dict.fromkeys(("SOC 1", "SOC 2", "SOC 3"), "audited"),
 }
-_WORTH = "not_certified certified registered compliant audited pursuing mentions".split()
+_WORTH = "not_certified certified registered compliant audited stated pursuing mentions".split()
+# SQF Level 2 and BRC Grade AA are results of an audit, so they need no word such as certified.
+_GRADED = re.compile(
+    r"\W*(?:(?:code|food safety|certification|certified|issue \d|edition \d(?:\.\d)?)\W+)*"
+    r"(?:level|lvl)\.? ?(?:2|3|II|III|two|three)\b",
+    re.IGNORECASE,
+)
+_GRADE = re.compile(
+    r"\W*(?:grade|rated|rating)?\W*\b(?-i:A{1,2})\b\+?(?: ?(?:grade|rat\w+))?", re.IGNORECASE
+)
 _STANDARDS = [(s, re.compile(s["pattern"], re.IGNORECASE)) for s in _WORDS["standards"]]
 _ANY_STANDARD = "|".join(s["pattern"] for s in _WORDS["standards"])
 # Words that may stand between a standard and the word that says how it is met.
 _LINKING = re.compile(
-    rf"(?:{_ANY_STANDARD}|[\s,&/|()–:+-]|\b(?:and|or|both|fully|level|type|rev|quality|management"
+    rf"(?:{_ANY_STANDARD}|\((?!not|pending|exp)[A-Z][\w ]{{5,50}}\)|[\s,&/|()–:+-]|\b(?:and|or|both"
+    r"|fully|level|type|rev|quality|management"
     r"|food|safety|standards?|systems?|requirements?|is|are|include[sd]?|the|our|facilit(?:y|ies)"
-    r"|[ivx\d]+|ISO|IEC)\b)*+",
+    r"|multi-?sites?|global(?:ly)?"
+    r"|[ivx\d]+|ISO|IEC|assessment"
+    r"|(?-i:(?!CERTIF|ACCRED|REGIST|COMPL|AUDIT|ATTEST|REPORT|EXAMIN|CONFORM"
+    r"|MEET)[A-Z][A-Z\d]{1,8}))\b)*+",
     re.IGNORECASE,
 )
 _CLAUSE = re.compile(
@@ -1795,8 +2481,8 @@ _CLAUSE = re.compile(
 )
 _PURSUING = re.compile(
     r"\b(?:pursu\w+|working (?:toward|towards|on)|in (?:the )?process|in progress|seeking"
-    r"|plan(?:s|ning)? to|preparing|expects? (?:to|our)|expecting|on track|will be|soon|goal"
-    r"|underway|pending)\b(?! \w+,)",
+    r"|plan(?:s|ning)? to|preparing(?! [A-Za-z]+s for\b)|expects? (?:to|our)|expecting|on track"
+    r"|will be|soon|goal|underway|pending)\b(?! \w+,)",
     re.IGNORECASE,
 )
 # SQF certification pending, SQF certified by 2090.
@@ -1832,6 +2518,121 @@ _THOSE = re.compile(
     re.I,
 )
 # Get SOC 2 certified is a call to the reader.
+_ASKS_YOU = re.compile(
+    r"\W*(?:(?:don['\u2019]t|do not) (?:let|wait|risk)|(?:partner|work|team up|talk"
+    r"|speak) (?:with|to)|contact|call"
+    r"|let|trust|join|ask|schedule|download|learn|see how|find out|prepar(?:e|ing) for|need|ready"
+    r"|navigat(?:e|ing)|understanding|achieving|simplify\w*|streamlin\w*|accelerat\w*)\b",
+    re.IGNORECASE,
+)
+# In this article we discuss CMMC. Contractors must meet it.
+_TALKS_ABOUT = re.compile(
+    r"\b(?:discuss\w*|article|blog|explain\w*|explor(?:e|es|ing)|understand\w*|intricacies"
+    r"|importance|OSCs?"
+    r"|must|needs? to|needing to|required to|allowed to)\b",
+    re.IGNORECASE,
+)
+# Maintaining CMMC compliance can help. It is a sentence about anybody.
+_A_FULL_SENTENCE = re.compile(
+    r"\b(?:can|is|are|have|has|should|must|will|may|when|provides?|requires?)\b", re.IGNORECASE
+)
+_A_PLANT_HOLDS = re.compile(
+    r"\b(?:the|this) (?:[\w-]+ )?(?:facility|plant|bakery|factory|site|warehouse|shop|lab"
+    r"|team)\b"
+    r"|\b(?:all|both|each|every|\d+)(?: of)?(?: our| the| \d+| two| three| four| five)?"
+    r" (?:[\w-]+ ){0,3}?(?:facilit(?:y|ies)|plants?|baker(?:y|ies)|factor(?:y|ies)|sites?"
+    r"|warehouses?|locations?)\b",
+    re.I,
+)
+_CALLS_TO = re.compile(
+    r"\W*(?:protect|maintain(?:ing)?|achiev(?:e|ing)|meet(?:ing)?|get|stay|ensure|secure|keep"
+    r"|pass|win|become)\b",
+    re.IGNORECASE,
+)
+_CMMC_ROLE = re.compile(
+    r"(?:CMMC)?(?:-AB|\W+(?:AB )?(?:RPO|Registered (?:Provider|Practitioner)|Accreditation Body"
+    r"|Certified (?:Professional|Assessor)|Assessor|Third[- ]Party|C3PAO))",
+    re.IGNORECASE,
+)
+# PCI DSS QSA is a firm that audits others.
+_AUDITS_IT = re.compile(
+    r"\W*(?:(?:approved|certified|accredited)\W+)*(?:QSA|ASV|qualified security assessor"
+    r"|approved scanning)\b",
+    re.IGNORECASE,
+)
+# We hold CMMC Level 1 and are in the process of obtaining Level 2.
+_NEXT_LEVEL = re.compile(
+    r"\b(?:in the process of|working (?:toward|towards|on)|pursuing|seeking)\b[^.;]{0,30}?"
+    r"\blevel \d\b",
+    re.IGNORECASE,
+)
+_SUPPORTS = re.compile(
+    r"\b(?:help\w*|support\w*|offer\w*|solutions?|guid\w+|enabl\w+|ensur\w+|architect\w*|tailor\w*"
+    r"|assist\w*|implement\w*|templates?|built to|builds?|deploy\w*|design\w*|deliver\w*"
+    r"|provid\w+)\b",
+    re.IGNORECASE,
+)
+# Work that a consultant sells. A gap assessment or a path to compliance is for a client.
+_OFFER_VERB = re.compile(
+    r"\b(?:we|you|experts?|team|consultants?|specialists?|services?)"
+    r" (?:\w+ly |also |can |will |then )*"
+    r"(?:conduct|perform|architect|ensure|design|build|deliver|offer|provide|guide|help|prepare"
+    r"|assess|take|handle|simplify|focus|speciali[sz]e|assist|support|implement|align|map|walk"
+    r"|bring|get|make)s?\b",
+    re.IGNORECASE,
+)
+_OFFERS_IT = re.compile(
+    rf"\bgap[- ](?:assess|analys)\w*|\bmock\b|\bsimulat\w+"
+    r"|\b(?:templates?|checklists?|tool ?kits?|glossary|guides|e-?books?|white ?papers?)\b"
+    r"|\bfail(?:ure|s|ing)? to\b|^\W*(?:explore|download|discover|learn)\b"
+    r"|\b(?:readiness|remediation|road ?maps?|OSCs?)\b"
+    r"|\b(?:path|journey|route|way) to (?:[\w-]+ ){0,4}?(?:complian|certif)\w+"
+    rf"|\btailored (?:for|to)\b|{_OFFER_VERB.pattern}",
+    re.IGNORECASE,
+)
+_MEETS_IT = re.compile(
+    r"(?:['\u2019](?:re|m|ve)|\b(?:is|are|am|was|were|been|as|hold(?:s|ing)?|ha(?:s|ve)|maintain(?:s|ed)?"
+    r"|achiev(?:es?|ed)|earn(?:s|ed)|receiv(?:es?|ed)|complet(?:es?|ed)|pass(?:es|ed)?|obtained"
+    r"|remains?|became|meets?|comply|complies|follows?|undergo(?:es)?))\b[^.;,]{0,60}$",
+    re.IGNORECASE,
+)
+_CERTIFIED_NEXT = re.compile(
+    r"[^.;,]{0,30}\b(?:certified|accredited|compliant|audited|attested|certification)\b", re.I
+)
+_THEY = r"(?:organi[sz]ations?|contractors?|business(?:es)?|compan(?:y|ies)|suppliers?|firms?)"
+_FOR_THEM = re.compile(
+    r"\b(?:help(?:s|ed|ing)?|guid(?:es?|ing)|organi[sz]ations?|contractors?|businesses|clients?"
+    r"|companies|customers?|your?)\b",
+    re.IGNORECASE,
+)
+_USERS = re.compile(
+    r"\b(?:compan(?:y|ies)|customers?|clients?|contractors?|suppliers?|organi[sz]ations?|firms?|teams?"
+    r"|businesses|manufacturers?) (?:\w+ly |now |also |that |who )?(?:use|rely on|trust|cho(?:o|)se"
+    r"|have (?:passed|achieved|earned|met))s?\b(?!(?: on| in)? our\b)",
+    re.IGNORECASE,
+)
+_REACHED = re.compile(
+    r"\b(?:achiev|earn|receiv|obtain|attain|reach|pass|complet)ed (?:our |the |full |official )?$",
+    re.IGNORECASE,
+)
+_CASE_STUDY = re.compile(r"case-?stud|success-stor|testimonial|/blogs?/|/articles?/", re.IGNORECASE)
+_NOT_THAT = re.compile(
+    r"\W*(?:\([^)]*\)\W*)?(?:is|are)(?: not|n['\u2019]t) (?:an?|the|just|simply|merely|only|one"
+    r"|about|new|enough|optional"
+    r"|out|required|mandatory|something)\b",
+    re.IGNORECASE,
+)
+_USED_BY = re.compile(
+    r"\b(?:used|in use|chosen|hired|engaged|offered|provided|required|trusted) by (?:the )?$", re.I
+)
+# SQF certification means that a plant is audited. The line explains the certificate.
+_EXPLAINS = re.compile(
+    r"\W*(?:(?:certification|certificate|compliance|standard|audit|report|level \d)\W+)*"
+    r"(?:means?|refers?|requires?|demonstrates?|proves?|is (?:an?|the)|are (?:an?|the)"
+    r"|applies|has (?:\w+ )?changed|(?:is|are) (?:expected|required|mandatory))\b",
+    re.IGNORECASE,
+)
+_AS_ONE = re.compile(r"\W*(?:as|being) (?:an?|the)\b", re.IGNORECASE)
 _DO_IT = re.compile(r"\W*(?:get(?:ting)?|becom(?:e|ing)|earn|obtain|achieve|stay)\b", re.I)
 _PLACE = (
     r"(?:plants?|facilit(?:y|ies)|shops?|baker(?:y|ies)|compan(?:y|ies)|firm|business|warehouses?"
@@ -1844,7 +2645,8 @@ _CERTIFIED_PERSON = re.compile(
     r"|technicians?|professionals?|experts?|coordinators?|inspectors?|welders?|drivers?|assessors?"
     r"|implementers?|instructors?|analysts?|specialists?|engineers?|managers?|architects?"
     r"|officers?|person|people|chefs?|cooks?|bakers?|machinists?|operators?|owners?|founders?"
-    r"|president|training|trainers?|courses?|classes|provider organi[sz]ations?)\b",
+    r"|president|leaders?|leadership|training|trainers?|courses?|classes"
+    r"|provider organi[sz]ations?)\b",
     re.IGNORECASE,
 )
 # Our payment processor is certified, and our HIPAA compliance software is for sale.
@@ -1856,7 +2658,7 @@ _OUR_OTHERS = re.compile(
 )
 _FOR_SALE = re.compile(
     r"\W*(?:[\w-]+ ){0,2}(?:services?|software|solutions?|tools?|tooling|platforms?|consult\w*"
-    r"|automation|packages?|products?|templates?|checklists?|kits?|apps?|readiness)\b",
+    r"|automation|frameworks?|packages?|products?|templates?|checklists?|kits?|apps?|readiness)\b",
     re.IGNORECASE,
 )
 # Words before a standard that leave no doubt that the line is about the company.
@@ -1887,7 +2689,8 @@ _SAYS_MORE = re.compile(
 _HAS_IT = re.compile(
     r"['’](?:ve|re|m)\b|\b(?:have|has|are|is|am|was|were|been|be|hold\w*|maintain\w*|achiev\w+"
     r"|earned|receiv\w+|awarded|obtain\w+|gained|pass\w*|complet\w+|bec[ao]m\w+|remain\w*|keeps?"
-    r"|got|includ(?:e|es|ed)|operat\w+|runs?|owns?|meets?|compl(?:y|ies)|conform\w*|adher\w+|follow\w*|undergo\w*"
+    r"|got|includ(?:e|es|ed)|operat\w+|runs?|owns?|meets?|compl(?:y|ies)|conform\w*|adher\w+"
+    r"|follow\w*|undergo\w*"
     r"|renew\w*|carr(?:y|ies)|boasts?)\b",
     re.IGNORECASE,
 )
@@ -1922,12 +2725,15 @@ _ANY = re.compile(_ANY_STANDARD, re.IGNORECASE)
 # Certified by a named body to a standard.
 _LEAD = re.compile(
     r"\s*(?:(?:by|with) (?:the )?[A-Z][\w&.-]*(?: [A-Z][\w&.-]*){0,3} (?=to |for |under )"
-    r"|(?i:to|for|under|in|with|by|the|our|is)(?!\w)\s*|:\s*)*"
+    r"|(?i:as (?:meeting|conforming (?:to|with)|compliant with|being)"
+    r"|(?:all )?(?:the )?requirements? of"
+    r"|to|for|under|in|with|by|the|our|is)(?!\w)\s*|:\s*)*"
 )
 _OWNED_STATE = re.compile(rf"(?:{_ANY_STANDARD})\W*(?:\w+ ){{0,2}}$", re.IGNORECASE)
 _BARE_OWNER = re.compile(
     rf"(?:['’]s)?(?:{_ANY_STANDARD}|\W|\b(?:an?|the|own|fully|now|both|and|or|{_PLACE}|new|quality"
-    r"|main|entire|[\d,]+|square|sq|foot|feet|ft|modern|large|\w+-\w+)\b)*+",
+    r"|main|entire|latest|current|most|recent|annual|[\d,]+|square|sq|foot|feet|ft|modern|large"
+    r"|\w+-\w+)\b)*+",
     re.IGNORECASE,
 )
 _WORD = r"(?:[A-Z][\w&.'\u2019\u00ae-]*|[a-z]+[A-Z]\w*)"
@@ -1947,10 +2753,79 @@ _NO_NAME = re.compile(
     rf"(?:The )?(?i:{_FIRM})\b"
     r"|(?:We|Our|It|Its|He|She|They|This|That|These|There|What|Today|Now|In|As|With|From|My)\b"
 )
+_REGION = (
+    r"(?:in|across|throughout|within|around|covering|serving) (?:(?:the|all of|greater|metro"
+    r"|downtown|north|south|east|west|northern|southern|eastern|western|central) )*"
+    r"(?-i:(?!(?:The|Our|Your|All)\b)[A-Z])[\w.'\u2019-]*"
+)
+_IN_REGION = re.compile(rf"\b{_REGION}", re.IGNORECASE)
+_WHOLE_REGION = re.compile(
+    r"(?:United States|U\.?S\.?A?|America|North America|Canada|Europe|Australia|UK|nation)\b"
+)
+_OF_REGION = "The number is for one region, and another line of the site gives a larger number."
+_OF_REGIONS = "The number is for one region, and the pages read give none for the whole company."
+_OF_BRAND = (
+    "The site belongs to an office of a brand or to the brand, and the number counts all its "
+    "offices."
+)
+_CUSTOMER_SAYS = "A customer seems to speak about homes that the company looks after for him."
+# Property managers assigned to our five homes. The company would not speak so of itself.
+_CARED_FOR = re.compile(
+    r"\b(?:assigned to|manag(?:es|ed|ing)|manager (?:of|for)|handl(?:es|ed|ing)|looks? after"
+    r"|look(?:ed|ing) after|tak(?:es|en|ing) care of|car(?:es|ed|ing) for|rent(?:s|ed) out)"
+    r"(?: all(?: of)?)? our\W*$",
+    re.IGNORECASE,
+)
+# Each office is independently owned and operated.
+_FRANCHISE = re.compile(
+    r"\bindependently[- ]owned (?:and|&) (?:independently[- ])?operated\b"
+    r"|\b(?:local franchise|franchised? (?:owner|location|office)s?)\b",
+    re.IGNORECASE,
+)
+_BRAND_WIDE = re.compile(
+    r"\b(?:nationwide|worldwide|coast[- ]to[- ]coast|franchis\w+"
+    r"|(?:across|throughout|in) (?:the )?(?:country|nation|world|globe|U\.?S|United States|America"
+    r"|North America|\d+ (?:states|countries)))\b"
+    r"|\b\d[\d,]* ?(?:\+|plus)? (?:[\w-]+ ){0,2}(?:offices|locations|franchises)\b",
+    re.IGNORECASE,
+)
+# The hotel renovated all 463 rooms.
+_ALL_OF_THEM = re.compile(r"\ball(?: of)?(?: (?:our|the|its))?\W*$", re.IGNORECASE)
+# Before he joined us he bought a route of 100 pools.
+_EARLIER_WORK = re.compile(
+    r"\b(?:before|prior to) (?:\w+ ){0,3}\w+ing\b"
+    r"|\b(?:began|started)(?: \w+)? by (?:buying|purchas\w+|acquiring)\b"
+    r"|\b(?:sold|bought|purchased) (?:his|her|a|an|the)\b",
+    re.IGNORECASE,
+)
+_ONE = re.compile(r"\W*(?:one|1)\b", re.IGNORECASE)
+_A_YEAR = re.compile(r"(?:19|20)\d\d[ :\u2013-]*")
+_PART_OF_HOME = "The sentence describes one place to stay."
+_TYPES = "The page names {} types of aircraft. It does not say how many of each there are."
+_SEARCH_TOTAL = (
+    "The number is the total that the site's own search shows on the page that lists its homes. "
+    "The company does not say in words how many it manages."
+)
+_LINE_OF_LIST = "It stands in a list of machines and counts one line of it."
+_PART_OF_LIST = "The page lists only a part of the homes, such as those of one kind or place."
+_TO_LET_NOW = (
+    "It is a count of search results. On a site that lets by the month these are the homes that "
+    "are free now, not all that the company manages."
+)
+_OFFERED_WORK = (
+    "The sentence offers work on it to clients and does not say that the company meets it."
+)
+_LISTED = "The page lists several of them one by one, so this counts one of them."
+_SMALLER = "Another line of the site says how many it has under management now."
+_PART = "The number is for a part of the staff."
+_A_PART = "The sentence says that these are a part of a larger number."
+_FORMER = "The sentence tells what a person did, and the number can be for an earlier employer."
 _SEVERAL = "The page introduces several companies."
 _OTHER_YEAR = "The site gives another year for its start in more places."
 _NAMES_OTHER = "The sentence names another company than the site."
 _NOT_THE_FIRM = "The sentence is about something other than the company itself."
+_OWNED_SINCE = "It is the year since which the owners have had it, and it can be older."
+_FOR_YEARS = "It says how long the company has done this work, and the company can be older."
 _NOT_ITS_OWN = "The sentence does not say that the company itself holds it."
 _OTHER_NAME = "The page data gives this for another name than the one of the site."
 _NOT_OURS = "The sentence is about customers, suppliers, an offer or something else."
@@ -1995,6 +2870,120 @@ def _amount(found: re.Match[str]) -> tuple[int | None, int | None, str] | None:
     return int(low), int(low), "about" if word else "exact"
 
 
+_TO_USE = frozenset({"aircraft", "courts", "units_managed", "service_bays", "guest_rooms"})
+_SITES = frozenset({"locations", "hotels_managed", "units_managed", "guest_rooms"})
+_NOT_A_NAME = re.compile(
+    r"(?:the|of|and|for|city|county|new|north|south|east|west|york|jersey|mexico|carolina|dakota"
+    r"|virginia|hampshire|angeles|francisco|diego|antonio|vegas|lake|valley|beach|bay|coast|island"
+    r"|company|inc|llc|home|welcome)",
+    re.IGNORECASE,
+)
+
+
+def _short_names(named: list[str], pages: list[_Page]) -> list[str]:
+    """Factory Motor Parts (FMP) is FMP later on, and BCD Tofu House is BCD or BCD Tofu."""
+    found: list[str] = []
+    for name in dict.fromkeys(n.strip() for n in named if len(n) > 5):
+        words = name.split()
+        if len(words) < 2 or len(words) > 8:
+            continue
+        if re.fullmatch(r"[A-Z]{3,6}", words[0]) and not name.isupper():
+            found.append(words[0])
+        if len(words) > 2 and not any(_NOT_A_NAME.fullmatch(w.strip(",.")) for w in words[:2]):
+            found.append(" ".join(words[:2]).rstrip(",."))
+        first = "".join(
+            w[0] for w in words if w[0].isupper() and w.lower() not in ("inc", "llc", "co")
+        )
+        if len(first) > 2 and any(re.search(rf"\b{first}\b", page.text) for page in pages):
+            found.append(first)
+        told = re.compile(
+            rf"{re.escape(name)}(?:,? \w+\.?)? \((?P<short>[A-Z][A-Z&]{{1,7}})\)", re.I
+        )
+        for page in pages:
+            if match := told.search(page.text):
+                if match["short"].isupper():
+                    found.append(match["short"])
+    return found
+
+
+_AND_SPACED = r"[\s&'’.,-]*".join("and")
+_A_PART_OF_IT = re.compile(
+    r"stores?|shop|locations?|corporate|careers?|about|info|home|www?\d?|go|web|us|en|new",
+    re.IGNORECASE,
+)
+_LEGAL = re.compile(r"(?:inc|llc|corp|corporation|company|co|ltd|limited)$", re.IGNORECASE)
+
+
+# Words that only say what kind of company it is. Acme Management speaks on acmecompanies.com.
+_KIN = (
+    r"(?:companies|company|group|management|mgmt|mgt|properties|property|realty|real ?estate"
+    r"|rentals?|residential|communities|homes|enterprises|holdings|hospitality|partners|services"
+    r"|vacations?|lodging|inc|llc)"
+)
+_KIN_LABEL = re.compile(rf"{_KIN}+", re.IGNORECASE)
+_KIN_NAME = re.compile(rf"\W*{_KIN}(?:\W+{_KIN})*", re.IGNORECASE)
+
+
+def _names_like(label: str, pages: list[_Page]) -> list[str]:
+    """Names in the text that a domain shortens, as birchwoodmgt does Birchwood Management."""
+    found: Counter[str] = Counter()
+    for page in pages:
+        for match in (m for said in page.said for m in re.finditer(_NAME, said.quote)):
+            words = match[0].split()
+            first = _same_words(words[0])
+            if len(first) < 4 or not label.startswith(first):
+                continue
+            rest = label[len(first) :]
+            if _KIN_LABEL.fullmatch(rest) and (kin := _KIN_NAME.match(match[0], len(words[0]))):
+                found[match[0][: kin.end()].rstrip(" .,")] += 1
+                continue
+            if len(first) < 5:
+                continue
+            if len(words) == 1:
+                if re.search(r"[a-z][A-Z]", words[0]):  # BirCo on bircowelding.com
+                    found[words[0]] += 1
+                continue
+            for end in range(2, len(words) + 1):
+                tail = _same_words("".join(words[1:end]))
+                letters = iter(tail)
+                short = rest and tail[:1] == rest[0] and all(c in letters for c in rest)
+                if short or (end == 2 and _LEGAL.match(tail)):
+                    found[" ".join(words[:end]).rstrip(".,")] += 1
+                    break
+    # Acme is audited speaks of Acme Technologies on acmetechnologies.com or acmetech.com.
+    for name in [name for name in found if " " in name]:
+        first = name.split()[0]
+        does = re.compile(rf"{re.escape(first)} (?:is|has|holds|was|manages|operates|runs)\b")
+        if len(first) > 4 and any(does.match(said.quote) for page in pages for said in page.said):
+            found[first] += 1
+    # What the titles of several pages end with is the name of the site.
+    titles = [title[::-1] for title in dict.fromkeys(page.title for page in pages[1:])]
+    same = "".join(
+        takewhile(bool, (a if len({a, *b}) == 1 else "" for a, *b in zip(*titles, strict=False)))
+    )
+    last = same[::-1].strip(" |-\u2013\u2014:") if len(titles) > 2 else ""
+    often = [last] if len(last) > 4 and re.fullmatch(_NAME, last) else []
+    return [name for name, _ in found.most_common(6)] + often
+
+
+# Counts of which a site can give a part, such as the homes in one city.
+_BODY_COUNTS: tuple[Topic, ...] = (
+    "units_managed",
+    "locations",
+    "hotels_managed",
+    "trucks",
+    "employees",
+    "customers_served",
+)
+
+
+def _of_a_region(quote: str) -> bool:
+    return any(
+        not _WHOLE_REGION.search(quote, found.start(), found.end() + 25)
+        for found in _IN_REGION.finditer(quote)
+    )
+
+
 def _fits_label(name: str, label: str) -> bool:
     """Whether a name fits a domain, as Acme Roofing, or Texas Roofers Union and tru, do."""
     words = re.findall(r"[^\W_]+", name)
@@ -2008,6 +2997,292 @@ def _fits_label(name: str, label: str) -> bool:
     return len(initials) > 2 and (label.startswith(initials) or near)
 
 
+_MOST_ITEMS = 100
+_BY_TAIL = "aircraft listed by tail number"
+_MORE_PLANES = re.compile(
+    rf",? (?:and|&|plus) (?P<number>\d{{1,2}}|(?i:{_SPELLED})) (?=[A-Z][\w-]+ [\w-]*\w)"
+    r"(?!.{0,40}\b(?i:hangars?|locations?|pilots?|bases?|airports?|years|employees|instructors?"
+    r"|simulators?|sims?|trainers?|devices?|mechanics?|classrooms?)\b)"
+)
+_BY_MODEL = "aircraft named in a list"
+_BY_TYPE = "aircraft types named in a list"
+_FOR_SALE_PAGE = re.compile(
+    r"\b(?:for sale|used|dealers?|auctions?|sales|sold|inventory|history|acquisition|management"
+    r"|resources|specific training|news|parts)\b",
+    re.IGNORECASE,
+)
+# N446P, C-GABC and G-ABCD. N95 is a mask and N 12 a road.
+_TAIL = re.compile(
+    r"(?<![\w-])(?:N[1-9](?:\d{2,4}|\d{1,3}[A-HJ-NP-Z]|\d{0,2}[A-HJ-NP-Z]{2})|C-[FGI][A-Z]{3}"
+    r"|G-[A-Z]{4})(?![\w-])"
+)
+_PLANE_MAKES = (
+    r"Cessna|Piper|Cirrus|Diamond|Beech(?:craft)?|Bonanza|Baron|Robinson|Tecnam|Grumman|Mooney"
+    r"|American Champion|Citabria|Decathlon|Sling|Bell|Schweizer|Guimbal|Cabri|Pitts|Extra 3\d\d"
+    r"|Aeronca|King Air|Citation|Learjet|Gulfstream|Challenger|Phenom|Pilatus|Daher|Socata|Liberty"
+    r"|Luscombe|Alarus|Zlin|Super Cub|Skyhawk|Skylane|Archer|Warrior|Seminole|Seneca|Arrow|Hawker"
+    r"|Falcon|Airbus|Sikorsky|Hughes|Enstrom|Evektor|Vans? RV"
+)
+_PLANE = re.compile(
+    r"\W*(?P<number>\d{1,2} ?[x\u00d7]? )?(?P<year>(?:19|20)\d\d )?(?:the )?"
+    rf"(?P<model>(?:{_PLANE_MAKES})[ -]+"
+    r"(?!(?:training|transition|embark|pilot|aircraft|helicopters?|flight|and)\b)[\w-]+)\b.{0,60}",
+    re.IGNORECASE,
+)
+_PLANE_PAGE = re.compile(r"\b(?:fleet|aircraft|airplanes?|planes?|helicopters?|rates)\b", re.I)
+
+
+def _names_a_plane_of(planes: str, line: str) -> bool:
+    """Whether a line without a number names two models and one of them is in the list."""
+    models = [w.casefold() for w in re.findall(r"\b[A-Z]*-?\d+[A-Z]*\b", line)]
+    return len(models) > 1 and any(model in planes for model in models)
+
+
+def _aircraft_lines(page: _Page) -> tuple[str, list[tuple[str, int | None]]]:
+    """The tail numbers of a page, or else what a page about the fleet lists.
+
+    A year or a number beside a model stands for planes. A model alone is a type, and nobody can
+    say how many of it there are.
+    """
+    name = f"{_plain_words(urlsplit(page.url).path)} {page.title}"
+    if _FOR_SALE_PAGE.search(name):
+        return _BY_TAIL, []
+    tails = dict.fromkeys(t for line in page.lines for t in _TAIL.findall(line))
+    flies = _PLANE_PAGE.search(name) or re.search(rf"\b(?:{_PLANE_MAKES})\b", " ".join(page.lines))
+    if len(tails) > 1 and flies:
+        return _BY_TAIL, [(tail, 1) for tail in tails]
+    if not _PLANE_PAGE.search(name):
+        return _BY_MODEL, []
+    models: dict[str, tuple[str, int | None]] = {}
+    planes: dict[str, tuple[str, int | None]] = {}
+    counted = False
+    for line in page.lines:
+        found = _PLANE.fullmatch(line)
+        if found and len(line.split()) <= 9 and not line.endswith((".", "?", "!")):
+            number = int(re.sub(r"\D", "", found["number"])) if found["number"] else None
+            # Cessna 172 Dual and Cessna 172 Solo are two prices of one plane.
+            if number or found["year"]:
+                planes.setdefault(_same_words(line), (line, number or 1))
+                counted = counted or bool(number)
+            else:
+                models.setdefault(_same_words(found["model"]), (line, None))
+    # 2 Cessna 172 and Piper Archer are at least three planes.
+    if counted or len(planes) >= max(1, len(models)):
+        # The title Robinson R-22 and R-44 repeats planes of the list.
+        named = " ".join(line for line, _ in planes.values()).casefold()
+        models = {k: v for k, v in models.items() if v[1] or not _names_a_plane_of(named, v[0])}
+        return _BY_MODEL, [*planes.values(), *models.values()]
+    return _BY_TYPE, [*models.values(), *planes.values()]
+
+
+# 147 properties available, 41 results and Showing 1-21 of 28 results.
+_RESULTS = re.compile(
+    r"\W*(?:(?:search results?|showing|displaying|viewing|found|total)\W+)*"
+    r"(?:(?P<from>\d{1,4} ?(?:-|\u2013|to) ?\d{1,4}) (?:of|out of|/) )?(?:about |over )?"
+    r"(?P<total>\d{1,3}(?:,\d{3})+|\d{1,5})\+? (?:(?:matching|vacation|holiday|available|rental"
+    r"|beach|total) )*"
+    r"(?:(?P<noun>properties|rentals|homes|houses|cabins|condos|cottages|villas|units|chalets"
+    r"|accommodations|lodgings?|stays)(?: (?:are|were))?"
+    r" (?:available|found|listed|returned|match\w*|shown|to (?:choose|explore)|in total)"
+    r"|(?:properties |rentals |homes )?(?:results?|listings?|matches)(?: found)?)\b"
+    r"(?: (?:for|in|near|on|with) .{1,60})?\W*",
+    re.IGNORECASE,
+)
+_HOME_LIST_PAGE = re.compile(
+    r"\b(?:rentals?|properties|homes|houses|cabins|condos|cottages|villas|chalets|lodging"
+    r"|accommodations|stays|search|results|availability|listings)\b",
+    re.IGNORECASE,
+)
+_NIGHTS = re.compile(
+    r"\b(?:vacation(?:s| rentals?| homes?| propert(?:y|ies))|holiday (?:rentals?|homes?|lets?)"
+    r"|cabin rentals|beach rentals|short[- ]term rentals?|getaways?|check[- ]?(?:in|out)"
+    r"|arriv(?:al|e)|depart(?:ure)?|nightly|per night|nights?|guests?|sleeps|airbnb|vrbo)\b",
+    re.IGNORECASE,
+)
+_FOR_GUESTS = re.compile(r"\b(?:vacation|holiday|short[- ]term|nightly)\b", re.IGNORECASE)
+_MONTHS = re.compile(
+    r"\b(?:tenants?|residents?|lease|leasing|landlords?|evictions?|rent collection"
+    r"|(?:rental )?applications?|hoas?|vacanc(?:y|ies)|apartments?|maintenance requests?)\b",
+    re.IGNORECASE,
+)
+
+
+_VIEW_ALL = re.compile(
+    r"\W*(?:view|see|browse|explore|show|search) (?:all )?(?:of )?(?:our )?"
+    r"(?P<total>\d{1,3}(?:,\d{3})+|\d{1,5}) (?:vacation |rental |holiday |beach )?"
+    r"(?P<noun>properties|rentals|homes|houses|cabins|condos|cottages|villas|chalets|stays)\W*",
+    re.IGNORECASE,
+)
+# A page with homes for pets or with two bedrooms shows a part of them.
+_PART_OF_HOMES = re.compile(
+    r"\b(?:pets?|dogs?|bed(?:room)?s?|br|pools?|hot tubs?|\w+front|views?|luxury|deals?|specials?"
+    r"|featured|new|large|monthly|couples?|famil(?:y|ies)|groups?)\b",
+    re.IGNORECASE,
+)
+# 91 rentals above a list. Several such lines are numbers for one place each.
+_BARE_TOTAL = re.compile(
+    r"\W*(\d{1,3}(?:,\d{3})+|\d{1,5}) (?:vacation |rental |holiday )?"
+    r"(?:properties|rentals|homes|houses|cabins|condos|cottages|villas|units|chalets|stays)\W*",
+    re.IGNORECASE,
+)
+
+
+def _bare_total(page: _Page) -> list[tuple[int, str, _Page]]:
+    lines = page.lines
+    found = {
+        line: int(match[1].replace(",", ""))
+        for at, line in enumerate(lines)
+        # 15 states and 30 properties side by side are what the company says about itself.
+        if (match := _BARE_TOTAL.fullmatch(line))
+        and not any(
+            near != line and re.match(r"\W*\d[\d,.]*\+? ?[A-Za-z]+(?: [A-Za-z]+)?\W*$", near)
+            for near in lines[max(0, at - 1) : at + 2]
+        )
+    }
+    return [(n, line, page) for line, n in found.items()] if len(found) == 1 else []
+
+
+def _lets_by_night(home: _Page) -> bool:
+    """Whether a home page lets to guests. Its list then holds every home and not the free ones."""
+    text = f"{home.title} {' '.join(home.lines)}"
+    nights = len(_NIGHTS.findall(text))
+    return nights > 2 and nights > len(_MONTHS.findall(text))
+
+
+_MACHINE_MAKES = (
+    r"Haas|HAAS|Mazak|MAZAK|Okuma|OKUMA|Amada|AMADA|Trumpf|TRUMPF|Mori[- ]Seiki|DMG|Doosan|DOOSAN"
+    r"|Hurco|HURCO|Fadal|FADAL|Bridgeport|Makino|Fanuc|FANUC|Sodick|Charmilles"
+    r"|Brown (?:&|and) Sharpe|Mitutoyo|Krauss[- ]?Maffei|Toyoda|Matsuura|Kitamura"
+    r"|Hyundai[- ]Wia|Hwacheon|Daewoo|Tsugami|Tornos|Hardinge|Hitachi Seiki|Nakamura|Miyano"
+    r"|Hermle|Mikron|Kuraki|Clausing|LeBlond|Lodge (?:&|and) Shipley|Warner (?:&|and) Swasey"
+    r"|Acme[- ]Gridley|Brother Speedio|Leadwell|Milltronics|Prototrak|ProtoTRAK|DoAll|Accurpress"
+    r"|Accurpress|Strippit|LVD|Bystronic|Finn-?Power|Salvagnini|Prima Power|Euromac|Omax|OMAX"
+    r"|Motoman|Yaskawa|KUKA|Blanchard|Okamoto|Harig|Sunnen|Reishauer|Milacron|Netstal|Arburg"
+    r"|Biesse|Holzma|Homag|Onsrud|Thermwood|Altendorf|Swiss[- ]?Star"
+)
+# Names that are also a city, a person or another trade, so a kind of machine must stand beside.
+_OTHER_MAKES = (
+    r"Cincinnati|CINCINNATI|Engel|Nissei|Toyo|Citizen|Star|Toshiba|Giddings|Lucas|Kent|Monarch"
+    r"|Davenport|Femco|Kia|Samsung|Ganesh|Lagun|Hyd-?Mech|HEM|Marvel|Durma|Pacific|Wysong|Verson"
+    r"|Bliss|Minster|Komatsu|Aida|Niagara|Mitsubishi|Piranha|Scotchman|Geka|Flow|Hypertherm"
+    r"|Messer|ESAB|Miller|Lincoln|ABB|Kawasaki|Chevalier|Studer|Landis|Mattison|Gleason"
+    r"|Heidelberg|Komori|Faro|FARO|Hexagon|Nikon|Husky|Sumitomo|Demag|Van Dorn|SCM|Multicam|UR-?\d+"
+)
+_MACHINE_WORDS = (
+    rf"{_WORDS['numbers']['machines']['nouns']}|{_WORDS['numbers']['machines']['one']}"
+    r"|press(?:es)?|brakes?|shears?|saws?|bandsaws?|punch(?:es)?|welders?|edm|cmms?|routers?"
+    r"|drills?|iron ?workers?|water ?jets?|molding machines?|ovens?|furnaces?|machining cent(?:er"
+    r"|re)|benders?|tappers?|broach(?:es)?|hobbers?|shapers?|cutters?|cranes?|deburr\w*"
+    r"|comparators?|spot gun|grinder|laser|robots?"
+)
+_NO_COUNT = (
+    r"(?!(?:tons?|tonne|axis|inch|in|foot|feet|ft|hp|kw|kva|mm|cm|lbs?|x|amps?|watts?|taper|station"
+    r"|years?|series)\b|[\u2032\u2033\u2019\u201d\"'\u00bc\u00bd\u00be])"
+)
+_MACHINE_COUNT = re.compile(
+    rf"^\W*(?:\((?P<ringed>\d{{1,3}})\+?\)|(?P<first>\d{{1,2}}) ?\+?(?: ?[xX\u00d7](?= )|ea\.?|each"
+    rf"| ?[-\u2013:|])?)(?: \|)? +{_NO_COUNT}(?=[A-Za-z\d\u00bc-\u00be])"
+    r"|\W(?P<last>\d{1,2}) (?:units?|machines|each|ea\.?)$",
+    re.IGNORECASE,
+)
+_MACHINE_IN_BRACKETS = re.compile(
+    r"[\[(] ?(?:qty\W{0,3}|x ?)?(?P<number>\d{1,2})(?: ?x| units?)? ?[\])]"
+    r"(?! ?(?:[\d.]+ ?(?:[\"\u201d\u2033]|in\b|inch\b)?[ -]?)?"
+    r"(?:position|station|tool|pallet|pocket|axis|hp|ton)s?\b)",
+    re.IGNORECASE,
+)
+# Blanchard Grinding up to 86" Diameter is what the shop can do and no machine.
+_HOW_LARGE = re.compile(r"\b(?:grinding|turning|milling|boring|cutting) (?:up )?to \d", re.I)
+_COUNTED = "Counted from the list on the page. The company does not say it."
+_MORE_LISTED = " A line that names no known kind or maker is not counted, so there can be more."
+_KIND_OF_MACHINE = re.compile(
+    r"^(?:spindle|axis|head|station|position|pallet|color|cavity)\b(?! ?-)|\bmachine shop",
+    re.IGNORECASE,
+)
+_MACHINE_PAGE = re.compile(
+    r"\b(?:equipment|machines?|machinery|machining|capabilit\w+|facilit\w+|shop|tooling|cnc"
+    r"|fabricat\w+|manufacturing|technology|list|mills?|milling|turning|welding|plant)\b",
+    re.IGNORECASE,
+)
+
+
+def _makes(names: str) -> re.Pattern[str]:
+    """The names as written and in capitals. Haas is a make, and haas can be anything."""
+    capitals = re.sub(r"(?<!\\)[a-z]+", lambda word: word[0].upper(), names)
+    return re.compile(rf"(?<![\w-])(?:{names}|{capitals})(?![a-z])")
+
+
+_MADE = _makes(_MACHINE_MAKES)
+_MAYBE_MADE = _makes(_OTHER_MAKES)
+_ADDRESS = re.compile(
+    r"\b(?:street|st|avenue|ave|road|rd|drive|dr|suite|ste|blvd|highway|hwy|lane|ln|parkway)\b\.?"
+    r"|\b[A-Z]{2},? \d{5}\b",
+    re.IGNORECASE,
+)
+_IS_MACHINE = re.compile(rf"\b(?:{_MACHINE_WORDS})\b", re.IGNORECASE)
+_IS_TEXT = re.compile(
+    r"\b(?:we|our|you|your|is|are|was|were|have|has|can|will|with our|call|contact|learn|read|click"
+    r"|repairs?|parts for|service for|training|software)\b|[.!?]$",
+    re.IGNORECASE,
+)
+
+
+def _machine_lines(page: _Page) -> tuple[str, list[tuple[str, int | None]]]:
+    """The lines of a page that name one machine each, with the number that stands beside it."""
+    unit = "machines listed"
+    name = f"{_plain_words(urlsplit(page.url).path)} {page.title}"
+    if _FOR_SALE_PAGE.search(name):
+        return unit, []
+    items: list[tuple[str, int | None]] = []
+    places: list[int] = []
+    seen: dict[str, int] = {}
+    about = bool(_MACHINE_PAGE.search(name))
+    for at, line in enumerate(page.lines):
+        words = len(line.split())
+        if words > 24 or len(line) > 220 or _IS_TEXT.search(line) or _HOW_LARGE.search(line):
+            continue
+        if _ADDRESS.search(line) and not re.search(r"\bST-?\d", line):  # Haas ST-30
+            continue
+        number = _machine_number(line)
+        kind = _IS_MACHINE.search(line)
+        made = _MADE.search(line) and (kind or (words > 1 and (about or re.search(r"\d", line))))
+        if not (made or (kind and (number or _MAYBE_MADE.search(line)))):
+            continue
+        key = line.casefold()
+        if key in seen and at - seen[key] > 3:
+            continue  # the same list again, for telephones
+        seen[key] = at
+        places.append(at)
+        items.append((line, number))
+    made_by = sum(bool(_MADE.search(t) or _MAYBE_MADE.search(t)) for t, _ in items)
+    # Three models in a row are a list on a home page too.
+    row = 0
+    for at, (line, _) in zip(places, items, strict=True):
+        model = bool(_MADE.search(line) and re.search(r"\d", line)) and len(line.split()) <= 10
+        row = (row + 1 if at - 1 in places else 1) if model else 0
+        about = about or row > 2
+    if len(items) < (3 if about else 6) or (made_by < 2 and len(items) < 4):
+        return unit, []
+    return unit, items
+
+
+def _machine_number(line: str) -> int | None:
+    # 10 MIG welders - 3 TIG welders are two counts on one line.
+    parts = [p for p in re.split(r" [\u2013\u2014-] |; |, (?=\(?\d)", line) if p.strip()]
+    counts = [_one_number(part) for part in parts if _IS_MACHINE.search(part)]
+    several = [number for number in counts if number]
+    if len(several) > 1 and len(several) == len(parts):
+        return sum(several)
+    return _one_number(line)
+
+
+def _one_number(line: str) -> int | None:
+    if found := _MACHINE_COUNT.search(line):
+        return int(found["ringed"] or found["first"] or found["last"]) or None
+    inside = _MACHINE_IN_BRACKETS.search(line)
+    return (int(inside["number"]) or None) if inside else None
+
+
 class _Claims:
     """Reads the sentences of one site."""
 
@@ -2015,10 +3290,14 @@ class _Claims:
         self.visit = visit
         self.topics = set(topics)
         self.rows: list[dict[str, Any]] = []
+        self.lists: list[dict[str, JsonValue]] = []
+        self._timelines: dict[str, dict[str, str]] = {}
         self.left_out = 0
         self._seen: set[tuple[object, ...]] = set()
         # Ridgeline Movers is the owner of ridgelinemovers.com.
-        label = root.split(".")[0][:40]
+        parts = root.split(".")
+        # Of stores.globex.com the second word is the name.
+        label = parts[len(parts) > 2 and bool(_A_PART_OF_IT.fullmatch(parts[0]))][:40]
         named = [p.site_name for p in visit.pages]
         for title in [p.title for p in visit.pages[:1]]:
             parts = [part.strip() for part in re.split(r" [|\u2013\u2014-] |: ", title)]
@@ -2026,12 +3305,25 @@ class _Claims:
         for said in (said for p in visit.pages for said in p.said):
             if owner := _COPYRIGHT.search(said.quote):
                 named.append(owner["name"])
+        named += _names_like(label, visit.pages)
+        named += _short_names(named, visit.pages)
         spaced = r"[\s&'’.,-]*".join(re.escape(c) for c in label)
-        longest = sorted((n for n in named if len(n) > 3), key=len, reverse=True)
-        names = [*map(re.escape, longest), spaced]
+        spaced = spaced.replace(_AND_SPACED, rf"(?:{_AND_SPACED}|&)")  # stopandgo is Stop & Go
+        longest = sorted((n for n in named if len(n) > 3 or n.isupper()), key=len, reverse=True)
+        names = [re.sub("['\u2019]", "['\u2019]", re.escape(n)) for n in longest] + [spaced]
         # Care of care.com is a name and care is a word, so a name starts with a capital.
         self._name = rf"(?<!\w)(?=(?-i:[A-Z0-9]))(?:{'|'.join(names)})(?!\w)"
-        self._own = re.compile(rf"{_OWN}|{self._name}|\b(?:the|this) {_FIRM}\b", re.IGNORECASE)
+        self._own = re.compile(
+            rf"{_OWN}|{self._name}|\b(?:the|this) (?:{_FIRM}|brand|chain|franchise)\b"
+            r"|(?<!in )(?<!of )\b(?:the|this) (?:[\w-]+ )?portfolio\b",
+            re.IGNORECASE,
+        )
+        self._own_name = re.compile(self._name, re.IGNORECASE)
+        # A site of rental homes or of hotels need not say so again beside each number.
+        about = " ".join([*named, *(p.title for p in visit.pages[:1])])
+        home = visit.pages[0].text if visit.pages else ""
+        self._letting = bool(_LETTING.search(about))
+        self._lodging = bool(_LODGING.search(about)) or len(_LODGING.findall(home)) > 4
         self._was_created = re.compile(
             rf"(?:{self._name}|\bwe|\b(?:the|our|this) {_FIRM})(?: \([^)]*\))? (?:was|were) $", re.I
         )
@@ -2047,6 +3339,19 @@ class _Claims:
         self._own_clause = re.compile(
             rf"\W*(?:(?:see|discover|learn|explore|read|find out|meet)\b[^.;]*?{self._name}"
             rf"|{self._name}|we\b|(?:our|the|this) (?:[\w-]+ )?{_FIRM}\b)",
+            re.I,
+        )
+        # We have been a supplier since 1966. Globex, your baker since 1999.
+        self._has_been = re.compile(
+            rf"^\W*(?:(?:we|{self._name})(?: has| have|['\u2019]ve) (?:\w+ly )?been"
+            r" (?:an?|the|your)"
+            rf"|{self._name},? (?:is )?(?:an?|the|your)) [^;:]{{3,90}}$",
+            re.I,
+        )
+        # For over 30 years, Globex has made salsa.
+        self._for_years = re.compile(
+            rf"\W*(?:for|over|during)(?: the)?(?: past| last)?\W*(?:we|{self._name})"
+            r"(?:['\u2019]ve| has| have) .*",
             re.I,
         )
         self._since_then = re.compile(rf",? (?:the )?(?:we|{self._name}){_HAS_DONE}", re.I)
@@ -2067,12 +3372,21 @@ class _Claims:
                     self._numbers(page, said)
                     if "founded" in self.topics:
                         self._founded(page, said)
+                    if "van_line_agent" in self.topics:
+                        self._van_lines(page, said)
                 self._standards(page, said)
             self._data(page)
+        self._count_lists()
+        if "units_managed" in self.topics:
+            self._search_totals()
         for rows in self._bare.values():
             if len({(r["low"], r["high"]) for r in rows}) > 1:  # 10 employees, 50 employees
                 for row in rows:
                     row["status"], row["status_reason"] = "mentions", _UNCLEAR
+        self._leave_lists()
+        self._leave_older()
+        self._leave_brand_totals()
+        self._leave_regions()
         self._leave_directories()
         self._leave_lone_years()
         # A page about one standard names it in every line.
@@ -2086,9 +3400,219 @@ class _Claims:
                     continue
             kept.append(row)
         self.rows = kept
-        rank = {"mentions": 2} | dict.fromkeys(("past", "planned", "pursuing", "not_certified"), 1)
+        rank = {"mentions": 3} | dict.fromkeys(("counted", "listed", "part", "brand_total"), 1)
+        rank |= dict.fromkeys(("types_only", "past", "planned", "pursuing", "not_certified"), 2)
         self.rows.sort(key=lambda r: (_TOPICS.index(r["topic"]), rank.get(r["status"], 0)))
         return self.rows
+
+    def _count_lists(self) -> None:
+        """Machines or aircraft that a page lists one by one, counted from the fullest list."""
+        for topic, read in (("machines", _machine_lines), ("aircraft", _aircraft_lines)):
+            if topic not in self.topics:
+                continue
+            found = [(page, *read(page)) for page in self.visit.pages]
+            # Planes say more than the types on another page.
+            page, unit, items = max(
+                found,
+                key=lambda f: (f[1] == _BY_TAIL and len(f[2]) > 1, len(f[2])),
+                default=(None, "", []),
+            )
+            if page is None or len(items) < 3 - (unit == _BY_TAIL):
+                continue
+            types = unit == _BY_TYPE
+            total = sum(number or 1 for _, number in items)
+            # A line without a number counts as one, so there can be more.
+            sure = unit == _BY_TAIL or all(number for _, number in items)
+            shown: list[JsonValue] = [{"text": t, "quantity": n} for t, n in items[:_MOST_ITEMS]]
+            self.lists.append(
+                {
+                    "topic": topic,
+                    "page_url": page.url,
+                    "counted": total,
+                    "count_is_a_floor": not sure and not types,
+                    "unit": unit,
+                    "items": shown,
+                    "items_total": len(items),
+                }
+            )
+            # Each line of the list would be a statement of its own.
+            lines = {text.casefold() for text, _ in items}
+            self.rows = [
+                row
+                for row in self.rows
+                if row["topic"] != topic
+                or row["page_url"] != page.url
+                or not any(row["quote"].casefold() in line for line in lines)
+            ]
+            for told in self.rows:  # VDF 250, 2 Machines: how many of the line above it
+                if (
+                    told["topic"] == topic == "machines"
+                    and told["page_url"] == page.url
+                    and told["status"] == "stated"
+                    and told["low"] < total
+                    and re.match(r"(?i)\W*\d+ machines?\b(?! shops?\b)", told["quote"])
+                ):
+                    told["status"], told["status_reason"] = "part", _LINE_OF_LIST
+            quote = " | ".join(text for text, _ in items)
+            if types:
+                self._add(
+                    page,
+                    _Said(quote, quote, "list on the page"),
+                    topic,
+                    ("types_only", _TYPES.format(total)),
+                    (0, 1),
+                    unit=unit,
+                )
+            elif row := self._add(
+                page,
+                _Said(quote, quote, "list on the page"),
+                topic,
+                ("counted", _COUNTED + (_MORE_LISTED if topic == "machines" else "")),
+                (0, 1),
+                (total, total if sure else None, "exact" if sure else "at least"),
+                unit=unit,
+            ):
+                row["bound"] = "counted from a list"
+
+    def _search_totals(self) -> None:
+        """How many homes the site's own search shows, on a site that lets by the night."""
+        totals: list[tuple[int, str, _Page]] = []
+        for page in self.visit.pages:
+            lists = _HOME_LIST_PAGE.search(f"{_plain_words(urlsplit(page.url).path)} {page.title}")
+            for line in page.lines:
+                found = _RESULTS.fullmatch(line)
+                if not found:  # View all 49 homes
+                    found = _VIEW_ALL.fullmatch(line)
+                if found and (found["noun"] or lists):
+                    totals.append((int(found["total"].replace(",", "")), line, page))
+            if lists and page is not self.visit.pages[0]:
+                totals += _bare_total(page)
+        shown = {(line.casefold(), page.url) for _, line, page in totals}
+        for row in self.rows:
+            if (row["quote"].casefold(), row["page_url"]) in shown and row["status"] == "mentions":
+                row["status_reason"] = _TO_LET_NOW
+        if not totals or max(totals, key=lambda t: t[0])[0] < 2:
+            return
+        total, line, page = max(totals, key=lambda t: t[0])
+        # An estate agent keeps the homes for guests on a page of their own.
+        name = f"{_plain_words(urlsplit(page.url).path)} {page.title}"
+        if not (_lets_by_night(self.visit.pages[0]) or _FOR_GUESTS.search(name)):
+            return
+        self.rows = [r for r in self.rows if (r["quote"].casefold(), r["page_url"]) not in shown]
+        self._seen = {key for key in self._seen if (key[1], page.url) not in shown}
+        more = max(
+            (
+                r["low"] or 0
+                for r in self.rows
+                if r["topic"] == "units_managed"
+                if r["status"] == "stated"
+            ),
+            default=0,
+        )
+        path = _plain_words(urlsplit(page.url).path)
+        part = more > 2 * total or (
+            not line.casefold().startswith("view") and _PART_OF_HOMES.search(path)
+        )
+        added = self._add(
+            page,
+            _Said(line, line, "search results"),
+            "units_managed",
+            ("part", _PART_OF_LIST) if part else ("listed", _SEARCH_TOTAL),
+            (0, 1),
+            (total, total, "exact"),
+            unit="homes shown by the site's search",
+        )
+        if added:
+            added["bound"] = "counted by the site's search"
+
+    def _leave_lists(self) -> None:
+        """120 rooms, 90 rooms and 210 rooms on one page are three hotels and no total."""
+        lists = {"units_managed", "guest_rooms", "facility_size"}
+        counts: dict[tuple[str, str], set[object]] = {}
+        for row in self.rows:
+            if row["topic"] in lists and row["low"] is not None and row["low"] == row["high"]:
+                counts.setdefault((row["topic"], row["page_url"]), set()).add(row["low"])
+        whole = r"\b(?:total|portfolio|across|management|manag(?:ed?|es|ing)|combined|we)\b"
+        for row in self.rows:
+            several = len(counts.get((row["topic"], row["page_url"]), ())) > 3
+            if several and row["status"] == "stated" and row["bound"] in ("exact", "about"):
+                if not re.search(whole, row["quote"], re.IGNORECASE):
+                    row["status"], row["status_reason"] = "mentions", _LISTED
+
+    def _leave_older(self) -> None:
+        """A tile of 650 hotels is a total over time if a sentence says 130 under management now."""
+        now = re.compile(
+            r"\b(?:now|currently|today)\b[^.;]{0,30}\bunder management\b", re.IGNORECASE
+        )
+        current = {
+            row["topic"]: row["low"] or 0
+            for row in self.rows
+            if row["status"] == "stated"
+            and now.search(row["quote"])
+            and not _of_a_region(row["quote"])
+        }
+        # 40,000 units managed speaks of today as well.
+        today = re.compile(r"\bmanage[sd]?\b|\bmanaging\b|\bunder management\b|\blargest\b", re.I)
+        for row in self.rows:
+            most = current.get(row["topic"])
+            if today.search(row["quote"]):
+                continue
+            if most and row["status"] == "stated" and (row["low"] or 0) > 1.5 * most:
+                row["status"], row["status_reason"] = "mentions", _SMALLER
+
+    def _leave_brand_totals(self) -> None:
+        """300 offices nationwide on the site of one office are the offices of the brand."""
+        if not any(_FRANCHISE.search(s.quote) for page in self.visit.pages for s in page.said):
+            return
+        rows = [
+            row
+            for row in self.rows
+            if row["topic"] in _BODY_COUNTS
+            and row["status"] == "stated"
+            # A company that runs hotels under many brands still counts its own.
+            and row["topic"] != "hotels_managed"
+            and _BRAND_WIDE.search(row["quote"])
+        ]
+        # On globexmoving.com, Globex Moving has 300 offices is the total of the company itself.
+        if any(len(self._label) > 3 and self._label in _same_words(r["quote"]) for r in rows):
+            return
+        for row in rows:
+            row["status"], row["status_reason"] = "brand_total", _OF_BRAND
+
+    def _leave_regions(self) -> None:
+        """12,000 homes in one city are a part if the company says 40,000 in all."""
+        for topic in _BODY_COUNTS:
+            rows = [
+                row
+                for row in self.rows
+                if row["topic"] == topic and row["status"] == "stated" and row["low"]
+            ]
+            most = max((row["low"] for row in rows), default=0)
+            regions = {
+                found[0].casefold()
+                for row in rows
+                for found in _IN_REGION.finditer(row["quote"])
+                if _of_a_region(row["quote"])
+            }
+            # The Aspen Snowmass area is Aspen Snowmass.
+            regions = {
+                name
+                for name in (
+                    re.sub(
+                        r"^(?:in|across|throughout|within|around|covering|serving) (?:the )?", "", n
+                    )
+                    for n in regions
+                )
+                if name
+            }
+            regions = {n for n in regions if not any(n != o and n.startswith(o) for o in regions)}
+            # 80 stores in Ohio, 90 stores in Iowa and no line for all of them
+            only = len(regions) > 1 and all(_of_a_region(row["quote"]) for row in rows)
+            only = only and len({row["low"] for row in rows}) > 1
+            for row in rows:
+                if _of_a_region(row["quote"]) and (only or row["low"] * 1.2 < most):
+                    reason = _OF_REGIONS if only else _OF_REGION
+                    row["status"], row["status_reason"] = "part", reason
 
     def _leave_directories(self) -> None:
         """We and our mean somebody else on a page that introduces many companies."""
@@ -2135,6 +3659,9 @@ class _Claims:
             doubt = None
         if doubt and status[0] != "mentions":
             status = "mentions", doubt
+        year = self._years_of(page).get(said.quote.casefold())
+        if year and status[0] == "stated" and topic != "founded":
+            status = "past", f"The page tells it in its history under {year}."
         low, high, bound = amount or (None, None, None)
         key = (topic, said.quote.casefold(), low, high, facts.get("standard"), facts.get("unit"))
         if key in self._seen:
@@ -2162,6 +3689,22 @@ class _Claims:
         }
         self.rows.append(row)
         return row
+
+    def _years_of(self, page: _Page) -> dict[str, str]:
+        """The lines of a history page with the year that stands above each."""
+        if page.url not in self._timelines:
+            heads = [i for i, line in enumerate(page.lines) if _A_YEAR.fullmatch(line)]
+            told: dict[str, str] = {}
+            years = {page.lines[i] for i in heads}
+            for at, end in pairwise([*heads, len(page.lines)]):
+                if len(years) < 3 or int(page.lines[at][:4]) >= datetime.now(UTC).year - 1:
+                    continue
+                for line in page.lines[at + 1 : min(end, at + 4)]:
+                    for part in (line, *_sentences(line)):
+                        told[part.casefold()] = page.lines[at][:4]
+                        told[f"{page.lines[at]} {part}".casefold()] = page.lines[at][:4]
+            self._timelines[page.url] = told
+        return self._timelines[page.url]
 
     def _led(self, before: str, topic: Topic, counted: str) -> str:
         """The words from we, our or the company's name to a number the company calls its own."""
@@ -2191,6 +3734,7 @@ class _Claims:
                 tail = since[last.end() :]
                 grown = re.match(r"gr[eo]w|expand|increas|reach", last[0], re.IGNORECASE)
                 away = _NOT_KEPT.search(tail) or (not grown and re.search(r"\bto\W*$", tail))
+                away = away or (goods and _NEW_SUBJECT.search(lead))
                 joined = re.search(r"(?:\band|,)" + _BEFORE_VERB + "$", lead)
                 after_verb = re.fullmatch(_BEFORE_VERB, lead) or joined or len(found) > 1
                 passed_on = re.search(r"\b(?:that|which|who|to)" + _BEFORE_VERB + "$", lead)
@@ -2212,6 +3756,10 @@ class _Claims:
         if condition or text.rstrip().endswith("?"):
             return "mentions", "The sentence is a question or a condition."
         since = self._led(before, topic, text[start:end])
+        if not since and (
+            self._own_name.search(text[start:end]) or _WHAT_BEGAN.match(before)
+        ):  # They run 18 Acme stores. What began as one store has grown to 18 stores.
+            since = " "
         plain = len(before) <= 160 and (
             _FRAGMENT.fullmatch(before)
             or (
@@ -2219,25 +3767,96 @@ class _Claims:
                 and (_FROM_SITES if topic == "locations" else _WITH).search(before)
                 and topic != "employees"
             )
+            or (topic == "locations" and _SERVING_AT.match(before))
         )
         own_next = self._own.search(after[:80])
         introduced = plain and own_next and not _OTHERS.search(after[: own_next.start()])
         if re.fullmatch(r"\W*with\W*", before, re.IGNORECASE) and _YOU_FIND.match(after):
             introduced = topic == "locations" and bool(_ANY_SITE.search(text[start:end]))
+        if not introduced and _WITH_FIRST.match(before) and not _OTHERS.search(before):
+            # With over 40 years behind us and 2,600 units under management, we lead the valley.
+            wide = topic == "facility_size" or re.fullmatch(
+                r"\W*(?:as (?:an?|the) (?:[\w-]+ ){1,5})?with (?:[\w-]+ ){0,5}", before, re.I
+            )
+            choice = re.match(r"\W*(?:to choose|available|for you|near)", after, re.IGNORECASE)
+            gap = r"[^.;]{0,120}?" if wide and not choice else r"[^.;,]{0,40}"
+            ours = rf"{gap}(?:, including [^.;]{{1,80}}?)?,\s*(?:{self._own.pattern})"
+            introduced = bool(re.match(ours, after, re.I))
         if _ANY_FIRM.match(before) and _SAYS_MORE.search(after):
             return "mentions", _UNCLEAR
         if _NO.search(before[-40:]):
             return "mentions", "The sentence says no or not."
+        if _A_PERSON.search(before) and not re.search(rf"\b(?:we|our)\b|{self._name}", text, re.I):
+            return "mentions", _FORMER
+        if re.search(r"\bincluding\W*$", before, re.IGNORECASE):
+            return "mentions", _A_PART
+        if topic == "units_managed" and re.search(r"\bisland communit", text[start:end], re.I):
+            return "mentions", _A_PLACE  # Rentals throughout all three island communities.
+        if topic == "units_managed" and _ONE_HOME.match(before):
+            return "mentions", _PART_OF_HOME
+        if _NOT_A_COUNT.match(after) or _NO_TOTAL.search(text[start:end]):
+            return "mentions", _AT_ONCE
+        if topic in ("units_managed", "hotels_managed") and _CARED_FOR.search(before):
+            if not re.search(r"\bwe\b", before, re.IGNORECASE):
+                return "mentions", _CUSTOMER_SAYS
+        if topic == "guest_rooms" and _ALL_OF_THEM.search(before):
+            if re.match(r"\W*the (?:hotel|resort|inn)\b", before, re.I) or (
+                self._lodging and (self._own.search(before) or re.match(r"\W*all\b", before, re.I))
+            ):
+                return "stated", None
+        serves = re.match(r"\W*to (?:better )?serve you\b", after, re.IGNORECASE)
+        if topic == "locations" and serves and not _OTHERS.search(before):
+            return "stated", None
+        if _OF_THE_BRAND.match(after):
+            return "mentions", _NOT_OURS
+        if _ENDED.search(before):
+            return "mentions", _AT_ONCE
+        if _OVER_YEARS.match(after):
+            return "past", "The sentence is about an earlier time or a total over time."
+        if topic == "facility_size" and _PRESENT_HOME.search(before) and _IS_A_PLANT.match(after):
+            return "stated", None
+        if topic in _SITES | _TO_USE and _BUILT_THEN.match(after):
+            return "past", "The sentence is about an earlier time or a total over time."
+        if topic == "technicians" and re.fullmatch(r"\W*", before) and _ONE.match(text[start:end]):
+            return "mentions", _AT_ONCE  # One plumber for the whole house
+        if topic == "trucks" and re.search(r"\bper (?:truck|van)", text[start:end], re.I):
+            return "mentions", _AT_ONCE  # one load per truck
+        small = re.match(r"\D{0,12}\d{1,2}(?![\d,])", text[start:end])
+        if topic == "units_managed" and small and _FEES.search(text) and since != " ":
+            return "mentions", _AT_ONCE
+        if _I_NOW.search(before) or (_GROWING_FROM.match(before) and self._own.search(after)):
+            return "stated", None
+        if topic in _TO_USE and _FOR_YOU.match(after) and not _OTHERS.search(before):
+            return "stated", None
+        if topic == "facility_size" and _THE_PLANT.search(before) and _IS_A_PLANT.match(after):
+            return "stated", None
+        given = _YOU_GET.search(before)
+        if given and topic in _TO_USE and not _THEIRS.search(given["rest"]):
+            return "stated", None
+        if _ORDERED.match(after) or re.search(
+            r"\b(?:reserved|on order)\b|\bdeliver(?:y|ing|ies) (?:in )?20\d\d", after, re.IGNORECASE
+        ):
+            return "planned", "The sentence is about a plan."
+        if topic in ("units_managed", "locations") and _FOUND_NOW.match(after) and since != " ":
+            return "mentions", _AT_ONCE
+        if topic in ("units_managed", "hotels_managed") and _IN_CARE.match(after):
+            if not _OTHERS.search(before) and not _PAST.search(before):
+                return "stated", None
         if topic != "units_managed" and (_USUAL.search(since) or _PER_JOB.match(after)):
             return "mentions", "The number may be for one job and not the whole company."
-        if (
-            _PAST.search(before) or re.search(r"\b(?:had|were|ran)\W*$", since)
-        ) and not _NOW.search(before):
+        if topic == "hotels_managed" and re.search(r"\binvested in\W*$", since):
+            return "past", "The sentence is about an earlier time or a total over time."
+        if (_PAST.search(before) or re.search(r"\b(?:had|were|ran)\W*$", since)) and not (
+            _NOW.search(before) or _WHAT_BEGAN.match(before)
+        ):
             if _FROM_WHEN.match(before):
                 return "mentions", _UNCLEAR
             return "past", "The sentence is about an earlier time or a total over time."
         this_year = datetime.now(UTC).year
         when = re.match(r"[^.;]{0,20}\b(?:in|by) (?:the end of )?((?:19|20)\d\d)\b", after)
+        if not when and since and topic in _SITES:
+            # Acme manages nine hotels, including the new one in Alton in 2015.
+            when = re.match(r".{20,160}\bin ((?:19|20)\d\d)\W*$", after)
         if when and int(when[1]) < this_year:
             return "past", "The sentence is about an earlier time or a total over time."
         if _PLANNED.search(before) or (when and int(when[1]) > this_year):
@@ -2253,7 +3872,10 @@ class _Claims:
         clear = since or introduced
         if done or (not clear and (others or _OTHERS.search(text[start:end]))):
             return "mentions", _NOT_OURS
-        if clear or (plain and len(text.split()) <= 12):
+        if topic == "facility_size" and not clear and not others:
+            # Our state of the art, 32,000 sq. ft. plant
+            clear = bool(re.search(r"\bour (?:[\w-]+,? ){1,6}$", before, re.IGNORECASE))
+        if clear or (plain and len(text.split()) <= (16 if topic in _TO_USE else 12)):
             return "stated", None
         return "mentions", _AT_ONCE if self._own.search(before) else _UNCLEAR
 
@@ -2266,9 +3888,20 @@ class _Claims:
             return "mentions", "The sentence says no or not."
         if _PLANNED.search(before):
             return "planned", "The sentence is about a plan."
+        if _EARLIER_WORK.search(before) or _A_PERSON.search(before):
+            return "past", "The sentence is about an earlier time or a total over time."
+        if re.search(r"\bnetwork of\W+(?:[\w-]+\W+){0,3}$", before, re.IGNORECASE):
+            return "mentions", "It counts the members of a network, not customers."
         done = r"\b(?:served|cleaned|helped|serviced|treated|trained|taught|installed|built)\b"
-        if re.search(done, before, re.IGNORECASE) or re.match(
-            r"[^.;]{0,40}\b(?:since|over the years|to date|in the past)\b", after, re.IGNORECASE
+        total = re.match(
+            rf"\W*{done}(?! (?:each|every|per|weekly|monthly|a)\b)", after, re.IGNORECASE
+        )
+        if (
+            total
+            or re.search(done, before, re.IGNORECASE)
+            or re.match(
+                r"[^.;]{0,40}\b(?:since|over the years|to date|in the past)\b", after, re.IGNORECASE
+            )
         ):
             return "past", "The sentence is about an earlier time or a total over time."
         if re.search(r"\b(?:happy|satisfied)\b", text[start:end], re.IGNORECASE):
@@ -2281,6 +3914,12 @@ class _Claims:
             and (_OWN_VERBS[topic].search(since) or _DIRECT.fullmatch(since))
         ):
             return "stated", None
+        if not before.strip(" *•-") and re.match(
+            rf"(?: \w+)? (?:trust|rely on|choose|count on|depend on) (?:{self._own.pattern})",
+            after,
+            re.I,
+        ):
+            return "stated", None
         serving = re.fullmatch(
             r"\W*(?:proudly |now |currently )*"
             r"(?:serving|servicing|trusted by|cleaning|caring for)\W*",
@@ -2291,6 +3930,8 @@ class _Claims:
 
     def _numbers(self, page: _Page, said: _Said) -> None:
         text = said.text
+        if not _ANY_NUMBER.search(text):
+            return
         for topic in _TOPICS:
             words = _WORDS["numbers"].get(topic)
             if not words or topic not in self.topics:
@@ -2298,9 +3939,90 @@ class _Claims:
             patterns = [_NUMBER_TOPICS[topic], _HYPHENED[topic]]
             patterns += [_GROUPS[topic]] if topic in _GROUPS else []
             patterns += [_CREW] if topic == "employees" else []
+            patterns += [_HALVES] if topic == "courts" else []
+            shown = self._without_name(text, words)
             for pattern in patterns:
-                for found in pattern.finditer(text):
+                for found in pattern.finditer(shown):
                     self._count(page, said, topic, words, pattern, found)
+            for found in _LOOSE_TOPICS[topic].finditer(text):
+                self._loosely(page, said, topic, words, found)
+
+    def _without_name(self, text: str, words: dict[str, str]) -> str:
+        """The text with the company's name as one plain word if the name holds what is counted.
+
+        In 80 Acme Shop Locations the shops are a part of the name and the locations are counted.
+        Every letter keeps its place.
+        """
+        counted = re.compile(rf"\b(?:{words['nouns']}|{words['one']})\b", re.IGNORECASE)
+
+        def plain(name: re.Match[str]) -> str:
+            # Two Acme Shops are shops of the company.
+            follows = counted.match(text, name.end() + 1)
+            if not follows or not counted.search(name[0]) or re.search(r"\d", name[0]):
+                return name[0]
+            return "X" + "x" * (len(name[0]) - 1)
+
+        return self._own_name.sub(plain, text)
+
+    def _needs(
+        self, page: _Page, topic: Topic, noun: str, words: dict[str, str], text: str
+    ) -> bool:
+        """Whether the page leaves open what is counted, such as units of what."""
+        if topic == "hotels_managed" and noun.lower() == "properties":
+            return not self._lodging
+        needs = words.get("needs")
+        if noun and re.fullmatch(words.get("loose", "(?!)"), noun, re.IGNORECASE):
+            needs = words["needs_loose"]
+        if not needs or re.search(needs, text, re.IGNORECASE):
+            return False
+        if topic == "facility_size":  # a list of plants gives a bare size for each
+            return not re.search(r"\b(?:facilit|plant|manufactur)", urlsplit(page.url).path, re.I)
+        if topic == "units_managed":
+            return not self._letting
+        return not (topic == "guest_rooms" and self._lodging)
+
+    def _loosely(
+        self, page: _Page, said: _Said, topic: Topic, words: dict[str, str], found: re.Match[str]
+    ) -> None:
+        if self._needs(page, topic, found["noun"], words, said.text):
+            return
+        whose = self._serves if topic == "customers_served" else self._whose
+        status = whose(said.text, found.start(), found.end(), topic)
+        if status[0] == "stated" and self._own.search(said.text):
+            amount = None, None, found["loosely"].lower()
+            self._add(page, said, topic, status, found.span(), amount, unit=found["unit"])
+
+    def _van_lines(self, page: _Page, said: _Said) -> None:
+        """The van line a mover says it is an agent of. Its logo or name alone is a mention."""
+        for found in _VAN_LINE.finditer(said.text):
+            word = re.sub(r"^Paul ", "", found["line"]).split()[0].lower()
+            name = _LINE_NAMES.get(word, " ".join(found["line"].split()))
+            initials = "".join(word[0] for word in name.split()).lower()
+            if initials == self._label or (
+                re.search(self._name, found[0], re.I) and _fits_label(name.split()[0], self._label)
+            ):
+                continue  # the site of the van line itself
+            before, after = said.text[: found.start()], said.text[found.end() :]
+            agent = _AGENT_OF.search(before) or _LINE_AGENT.match(after)
+            if (
+                said.text.rstrip().endswith("?")
+                or _NOT_HELD.search(before)
+                or _NO.search(before[-40:])
+            ):
+                status: tuple[str, str | None] = (
+                    "mentions",
+                    "The sentence does not say who is the agent.",
+                )
+            elif not agent:
+                told = "The sentence does not say that the company is its agent."
+                status = "mentions", told
+            elif _PAST.search(before[: agent.start()] if agent.re is _AGENT_OF else before):
+                status = "past", "The sentence is about an earlier time or a total over time."
+            elif self._own.search(said.text) or len(said.text.split()) <= 14:
+                status = "stated", None
+            else:
+                status = "mentions", "The sentence does not say who is the agent."
+            self._add(page, said, "van_line_agent", status, found.span(), unit=name)
 
     def _count(
         self,
@@ -2313,27 +4035,33 @@ class _Claims:
     ) -> None:
         text, start = said.text, found.start()
         noun = found.groupdict().get("noun") or ""
+        unit = text[found.start("unit") : found.end("unit")]
         amount = _amount(found)
-        needs = words.get("needs")
-        if noun and re.fullmatch(words.get("loose", "(?!)"), noun, re.IGNORECASE):
-            needs = words["needs_loose"]
+        needs = self._needs(page, topic, noun, words, text)
         ahead = text[: found.start("low")]
         if topic == "units_managed" and needs and self._has_units(page, said, found):
-            needs = None
+            needs = False
         one = found.groupdict().get("one") and not said.listed
         # Our staff has grown to 45.
-        grown = pattern is _GROUPS.get(topic) and " of" not in found["unit"]
+        grown = pattern is _GROUPS.get(topic) and " of" not in unit
         if (
             amount is None
+            or any(own.start() <= start < own.end() for own in self._own_name.finditer(text))
+            or found["low"].startswith("0")  # 01 Weekly Pool Care is a heading
+            or (topic == "customers_served" and amount[1] == 1)
             or (one and amount[0] != 1)  # 45 truck drivers
-            or (needs and not re.search(needs, text, re.IGNORECASE))
+            # 1 Homes is a name. One thing would stand in the singular.
+            or (noun and not one and amount[:2] == (1, 1) and not said.listed)
+            or needs
+            # 2 spindle machines are one kind of machine, and 1 machine shop is a building.
+            or (topic == "machines" and _KIND_OF_MACHINE.search(unit + text[found.end() :][:6]))
             or _LABEL_BEFORE.search(text[:start] if grown else ahead)
             or (found[0].find(")") > 0 > found[0].find("(") and re.search(r"\w \($", ahead))
         ):
             return
         if re.search(r"\d $", ahead) and re.fullmatch(r"\d{3}", found["low"]):
             status: tuple[str, str | None] = ("mentions", _SPLIT)
-            self._add(page, said, topic, status, found.span(), unit=found["unit"])
+            self._add(page, said, topic, status, found.span(), unit=unit)
             return
         if amount[2] == "range" and re.search(r"\b(?:grew|grown|expanded)\b.*\bfrom $", ahead):
             # From 12 to 45 is a change, and 45 is what there is now.
@@ -2342,15 +4070,51 @@ class _Claims:
             start = found.start("low")
         whose = self._serves if topic == "customers_served" else self._whose
         status = whose(text, start, found.end(), topic)
+        told = _HISTORY.search(re.sub(r"[-_]", " ", urlsplit(page.url).path))
+        if told and status[0] == "stated" and topic in _SITES and not _NOW.search(text):
+            if _GREW.search(text[:start]):
+                status = "past", "The sentence is about an earlier time or a total over time."
+            elif self._own_name.search(unit) or (
+                not self._own.search(text) and len(text.split()) < 9
+            ):
+                status = "mentions", "It stands in a history, and the page gives no date beside it."
         if topic == "hotels_managed" and status[0] == "stated" and _OTHER_HOTELS.search(text):
             status = "mentions", _NOT_OURS
+        if topic == "employees" and _PART_OF_STAFF.search(text[: found.end()]):
+            status = ("mentions", _PART) if status[0] == "stated" else status
+        if topic in _SITES and status[0] == "stated" and _ADDED.match(unit):
+            status = "mentions", _AT_ONCE
+        if status[0] == "stated" and re.search(
+            r"\b(?:additional|another|extra) $", text[:start], re.I
+        ):
+            status = "mentions", _A_PART
+        if topic == "units_managed" and status[0] == "stated" and re.match(r"new\b", unit, re.I):
+            status = "mentions", _A_PART
+        if topic == "aircraft" and status[0] == "stated" and amount[2] == "exact":
+            # Our fleet consists of 8 Piper Cherokee aircraft and 5 Navajo Chieftains.
+            joined = _MORE_PLANES.match(text, found.end())
+            if joined and amount[0] is not None:
+                both = amount[0] + int(_number(joined["number"]))
+                amount, unit = (both, both, "exact"), "aircraft"
         bare = status[0] == "stated" and not self._own.search(text)
+        few = topic == "units_managed" and not _CARE_WORDS.search(text) and (amount[0] or 99) < 50
+        if bare and few and amount[2] == "exact":
+            status, bare = ("mentions", _UNCLEAR), False  # Two Cabins with Hot Tubs
+        crew = re.search(r"\b(?:person|man|member) (?:crew|team)", unit, re.IGNORECASE)
+        if bare and crew and (amount[1] or 99) < 10:
+            status, bare = (
+                ("mentions", "The number may be for one job and not the whole company."),
+                False,
+            )
+        if bare and topic in _SITES | {"trucks", "employees"} and amount[:2] == (1, 1):
+            status, bare = ("mentions", _UNCLEAR), False  # One Lakeside Hotel, One Ocean Resort
         most = re.fullmatch(r"up to|under|fewer than|less than", found["word"] or "", re.IGNORECASE)
         if bare and (most or (amount[2] == "range" and not _LABELLED.fullmatch(said.quote))):
             status = "mentions", _UNCLEAR  # 51-200 employees can be a price plan
-        row = self._add(page, said, topic, status, found.span(), amount, unit=found["unit"])
+        row = self._add(page, said, topic, status, found.span(), amount, unit=unit)
         if row and bare:
-            self._bare.setdefault((page.url, topic, found["unit"].lower()), []).append(row)
+            unit = unit.lower().rstrip("s")
+            self._bare.setdefault((page.url, topic, unit), []).append(row)
 
     def _has_units(self, page: _Page, said: _Said, found: re.Match[str]) -> bool:
         """Whether 38,000 Globex homes, or homes beside 160 communities managed, are managed."""
@@ -2358,15 +4122,22 @@ class _Claims:
             return False
         if _UNITS_HELD.search(said.beside):
             return True
-        named = re.match(rf"{self._name} (?:\w+ )?\w+$", found["unit"], re.I)
+        named = re.match(
+            rf"{self._name} (?:\w+ )?\w+$", said.text[slice(*found.span("unit"))], re.I
+        )
         return bool(named and _LETS.search(f"{page.title} {page.text}"))
 
     def _founded(self, page: _Page, said: _Said) -> None:
-        text = _IN_YEAR.sub(r"\3 \1 \2", _YEAR_FIRST.sub(r"\2 \1", said.text))
+        text = _DAY.sub("", said.text)
+        text = _IN_YEAR.sub(r"\3 \1 \2", _YEAR_FIRST.sub(r"\2 \1", text))
         for found in _FOUNDED.finditer(text):
             status = self._what_was_founded(text, found)
-            if self._names_other(page, text, found.end()):
+            if self._names_other(page, text, found.end()) or self._of_the_line(text):
                 status = "mentions", _NAMES_OTHER
+            elif re.match(r"\W*(?:launched|released|introduced)\b", text, re.I) and not (
+                self._own.search(text)
+            ):
+                status = "mentions", _NOT_THE_FIRM  # Launched in 2024, the City Bike Plan
             self._year(page, said, int(found["year"]), status, found.span())
         for found in _ROOTS.finditer(text):
             # With roots dating back to 1939, Globex is a leader.
@@ -2388,14 +4159,40 @@ class _Claims:
             # Acme has sponsored the race since its founding in 1980.
             its = (found["start"] or "").lower().startswith("its")
             dated = work or (not its and (short or found["start"]))
+            dated = dated or (self._has_been.search(before) and not _DEALER.search(before))
             if _SINCE_OTHER.search(f"{before}since{after[:60]}") or not dated:
                 continue
             status = ("stated", None)
-            if self._names_other(page, text, found.end()):
+            if (
+                self._names_other(page, text, found.end())
+                or self._of_the_line(text)
+                or _RUN_BY.search(before)
+            ):
                 status = "mentions", _NAMES_OTHER
+            elif _OWNERS_SINCE.search(before):
+                status = "mentions", _OWNED_SINCE
             elif self._somebody_has(before or after.lstrip(" ,")):
                 status = "mentions", _NOT_THE_FIRM
             self._year(page, said, int(found["year"]), status, found.span())
+        for found in _SINCE_DECADE.finditer(text):
+            before, after = text[: found.start()], text[found.end() :]
+            work = _SINCE_WORK.search(before + after) or self._since_then.match(after)
+            # Founded in 2001 by a man who had built pools since the 1990s
+            work = work if not re.search(r"\b(?:19|20)\d\d\b(?!['\u2019]?s)", text) else None
+            if work and not _SINCE_OTHER.search(f"{before}since{after[:60]}"):
+                status = ("stated", None)
+                if self._somebody_has(before or after.lstrip(" ,")):
+                    status = "mentions", _NOT_THE_FIRM
+                year = int(found["year"])
+                self._add(
+                    page,
+                    said,
+                    "founded",
+                    status,
+                    found.span(),
+                    (year, year + 9, "range"),
+                    unit="year",
+                )
         for found in _MERGED.finditer(text):
             formed = text[found.end() :]
             own = re.match(
@@ -2416,6 +4213,9 @@ class _Claims:
                 self._add(
                     page, said, "founded", status, found.span(), amount, unit="years in business"
                 )
+            elif amount and self._for_years.fullmatch(text[: found.start()] + text[found.end() :]):
+                status = "mentions", _FOR_YEARS
+                self._add(page, said, "founded", status, found.span(), amount, unit="years of work")
 
     def _somebody_has(self, words: str) -> bool:
         """Whether the words tell what a person or another body has done."""
@@ -2428,6 +4228,11 @@ class _Claims:
         since = found["who"][owners[-1].end() :]
         return owners[-1][0].lower() == "our" and not _OUR_FIRM.match(since)
 
+    def _of_the_line(self, text: str) -> bool:
+        """Whether the year is that of a van line, as in Atlas has moved families since 1948."""
+        line = _SOME_LINE.match(text)
+        return bool(line and not self._own.search(text) and _same_words(line[1]) not in self._label)
+
     def _names_other(self, page: _Page, text: str, end: int) -> bool:
         """Whether the sentence is about a company with another name than the site."""
         found = _NAME_NEXT.match(text, end) or _NAME_FIRST.match(text)
@@ -2437,6 +4242,8 @@ class _Claims:
         if found.end() < end and re.search(r"\bwe\b", text[found.end() : end], re.I):
             return False  # Dayton is our home and we have served it since 1985
         name = found["name"]
+        if _LEGAL.match(_same_words(name)):  # Globex, Inc. was founded in 1992
+            return False
         if self._is_own_name(name) or _fits_label(name, self._label):
             return False
         self._others.setdefault(page.url, set()).add(name)
@@ -2446,6 +4253,13 @@ class _Claims:
         before, gap, after = text[: found.start()], found["between"], text[found.end() :]
         other = "mentions", _NOT_THE_FIRM
         if _NOT_FOUNDING.search(before[-60:] + gap) or _THEN_ANOTHER.match(after):
+            return other
+        if found["verb"].lower() == "opened" and re.search(
+            r"(?-i:[A-Z])[\w'\u2019]+, (?-i:[A-Z])[\w ]+$", before
+        ):
+            return other  # Globex Pharmacy, Mill Road opened in 2024
+        charity = _A_CHARITY.match(after)
+        if charity and _same_words(charity["name"]) not in self._names:
             return other
         verb = found["verb"].lower()
         if re.match(
@@ -2498,7 +4312,10 @@ class _Claims:
                 if not (found := pattern.search(clause)):
                     continue
                 span = start + found.start(), start + found.end()
-                hits.append((self._held(said, clause, found, standard["name"]), span, found[0]))
+                held = self._held(said, clause, found, standard["name"])
+                if held[0] != "mentions" and _CASE_STUDY.search(page.url):
+                    held = "mentions", _NOT_OURS  # the page is about a client
+                hits.append((held, span, found[0]))
             # We passed our SQF audit and are SQF certified is one row, and the second word counts.
             hits.sort(key=lambda hit: _WORTH.index(hit[0][0]))
             number = _CERTIFICATE_NO.search(said.text)
@@ -2510,7 +4327,7 @@ class _Claims:
                         topic,
                         status,
                         span,
-                        standard=name if len(name) > len(standard["name"]) else standard["name"],
+                        standard=_standard_name(name, standard["name"]),
                         certificate_number=number[1] if number else None,
                     )
 
@@ -2524,25 +4341,70 @@ class _Claims:
         before, after = clause[: found.start()], clause[found.end() :]
         if said.text.rstrip().endswith("?") or re.match(r"\W*(?:if|whether)\b", clause, re.I):
             return "mentions", "The sentence is a question or a condition."
+        # Sixty companies use Acme to comply. With Acme we were able to comply.
+        if _USERS.search(before) or re.match(
+            rf"\W*(?:with|thanks to|using) (?:{self._name}),? (?:we|our)\b", said.text, re.I
+        ):
+            return "mentions", _NOT_OURS
+        # Acme is SOC 2 audited, and that changes how we prepare you. The claim stands before it.
+        so_far = said.text[: said.text.find(clause) + len(clause)]
+        if _OFFERS_IT.search(so_far) and not self._says_own(before, after):
+            return "mentions", _OFFERED_WORK
         joined = _LINKING.match(after)
         behind = joined.end() if joined else 0
         following = _ANY.search(after, behind)
         near = after[: following.start()] if following else after
         if self._for_others(before) or (_DO_IT.match(said.text) and not self._own.search(before)):
             return "mentions", _NOT_OURS
+        if _ASKS_YOU.match(said.text) or (_EXPLAINS.match(after) and not self._own.search(before)):
+            return "mentions", _NOT_OURS
+        earlier = said.text[: max(said.text.find(clause), 0)] + before
+        told = self._own.search(earlier)
+        if not told and (_THOSE.search(earlier) or _TALKS_ABOUT.search(earlier)):
+            return "mentions", _NOT_OURS
+        if _NOT_THAT.match(after) or re.search(r"\b(?:discuss|article|blog)\w*\b", before, re.I):
+            return "mentions", _NOT_OURS
+        if " certified " in found[0].lower() and (told or _BARE.fullmatch(before)):
+            return "certified", None  # ISO certified 9001:2015
+        if _CMMC_ROLE.match(after) or _CMMC_ROLE.match(found[0] + after):
+            return "mentions", "It is a role in the program and no certificate of the company."
+        if standard == "PCI DSS" and _AUDITS_IT.match(after):
+            return "mentions", "It says that the company audits others by it."
+        if re.search(r"\bif (?:your|you|an?|the)\b[^.;]*$", before, re.IGNORECASE):
+            return "mentions", "The sentence is a question or a condition."
+        # A strategic choice for any organization pursuing CMMC.
+        if re.search(
+            r"\bfor (?:any|every|an|all|your) (?:[\w-]+ )?" + _THEY + r"\b[^.;]*$", before, re.I
+        ):
+            return "mentions", _NOT_OURS
+        if standard == "CMMC" and _NEXT_LEVEL.search(said.text):
+            return "pursuing", None
         this_year = datetime.now(UTC).year
         until = re.search(r"\buntil (?:\w+ )?((?:19|20)\d\d)", near)
+        # We could not leave our partners, so we invested in CMMC. The word not is far away.
+        near_before = re.split(r"[:;]\s", before)[-1][-50:]
         if (
-            _NOT_HELD.search(before)
+            _NOT_HELD.search(near_before)
             or _LOST.match(near)
             or (until and (int(until[1]) < this_year or re.search(r"\b(?:was|were)\b", before)))
         ):
+            does = re.search(
+                r"\b(?:not|n['\u2019]t) (?:\w+ )?"
+                r"(?:perform|provide|offer|issue|conduct|get into)\b",
+                before,
+            )
+            if does or (not told and not _STATE.search(clause)):
+                return "mentions", _NOT_OURS  # Non-FedRAMP cloud
             return "not_certified", "The sentence says it is not held."
         coming = _COMING.match(after, behind)
         if coming and coming["year"]:
             ahead = int(coming["year"]) - this_year
             coming = coming if ahead > 0 or (ahead == 0 and coming["by"].lower() == "by") else None
         if _PURSUING.search(before[-80:]) or coming:
+            # Our team helps organizations document their work while preparing for CMMC.
+            since = earlier[[*self._own.finditer(earlier)][-1].end() :] if told else earlier
+            if _FOR_THEM.search(since) or (not told and _THOSE.search(said.text)):
+                return "mentions", _NOT_OURS  # before pursuing it, contractors should read this
             return "pursuing", None
         state = _STATE.match(after, behind)
         # In ISO 9001 | ITAR registered the word belongs to the last entry alone.
@@ -2561,14 +4423,73 @@ class _Claims:
         # Certification and compliance name a thing. Certified and compliant describe one.
         noun = state is None or not _DESCRIBES.fullmatch(state[0])
         ours = self._holder(said, clause, before, rest, backward and state is not None, noun)
+        if not ours and state is None and self._graded(said, standard, before, after, bool(told)):
+            return "certified", None
+        if state is None and not _ABOUT_OTHERS.search(clause) and not _SUPPORTS.search(clause):
+            # Our SQF facility and we run an AS9100 shop speak of the company's own plant.
+            place = re.match(rf"\W*(?:[\w-]+ ){{0,2}}?({_PLACE})\b", after, re.I)
+            # Our CMMC program is a service for clients, and our SQF program is not.
+            sold = place and standard in _SOLD_AS_SERVICE and place[1].lower().startswith("program")
+            if told and place and not sold:
+                ours = "stated", "The company calls its site by the standard and names no audit."
         if ours:
             return ours
         if state is None:
             return "mentions", "The sentence names it and does not say how the company meets it."
         kind = str(state.lastgroup)
+        words = said.text.split()
+        alone = not self._own.search(said.text) and not _A_PLANT_HOLDS.search(before)
+        named = re.match(r"\W*(?-i:([A-Z][\w'\u2019&-]{3,}))", said.text)
+        known = bool(named and self._label.startswith(_same_words(named[1])))
+        # GFSI-certified manufacturing facilities are a part of how we work.
+        known = known or bool(
+            _BARE.fullmatch(before)
+            and re.match(
+                r"\W*(?:[\w-]+ ){0,2}(?:facilit|plants?\b|baker|warehouses?\b)", rest, re.I
+            )
+        )
+        if (
+            alone
+            and not known
+            and (
+                _CALLS_TO.match(said.text)
+                or (len(words) > 6 and _A_FULL_SENTENCE.search(said.text))
+            )
+        ):
+            return "mentions", _NOT_OURS
+        if re.match(r"\W*(?:organi[sz]ations|contractors|companies|clients|firms)\b", rest, re.I):
+            return "mentions", _NOT_OURS
+        if kind == "compliant":
+            owners = list(self._own.finditer(before))
+            loose = re.fullmatch(r"aligned|accordance", state[0], re.IGNORECASE)
+            if _SUPPORTS.search(before[owners[-1].end() :] if owners else before) or (
+                loose and not owners
+            ):
+                return "mentions", _NOT_OURS
         if noun and not _HOLDS.search(clause):
             return "mentions", "It is a heading or a name. The company does not say it holds it."
         return kind, None
+
+    def _says_own(self, before: str, after: str) -> bool:
+        """Whether a sentence that also offers a service says first that the company meets it."""
+        owners = list(self._own.finditer(before))
+        since = before[owners[-1].end() :] if owners else before
+        if re.search(r"\b(?:mock|simulat\w+|same)\b", since, re.IGNORECASE):
+            return False
+        if _OFFER_VERB.search(f"we{since}" if owners else since):
+            return False
+        if owners:
+            return bool(_MEETS_IT.search(since))
+        return bool(_BARE.fullmatch(before) and _CERTIFIED_NEXT.match(after))
+
+    def _graded(self, said: _Said, standard: str, before: str, after: str, own: bool) -> bool:
+        """Whether a level or grade stands behind the standard, as in SQF Level 2."""
+        pattern = {"SQF": _GRADED, "BRCGS": _GRADE}.get(standard)
+        if standard == "CMMC" and own and _REACHED.search(before):
+            return bool(re.match(r"\W*(?:2\.0 )?(?:Level|L) ?[123]\b", after, re.IGNORECASE))
+        if not pattern or not pattern.match(after):
+            return False
+        return own or len(said.text.split()) <= 12 or bool(_A_PLANT_HOLDS.search(said.text))
 
     def _for_others(self, before: str) -> bool:
         """Whether others want or lack the certificate, as in firms seeking SOC 2 reports."""
@@ -2591,13 +4512,20 @@ class _Claims:
         if _CERTIFIED_PERSON.match(rest) or (named and _FOR_SALE.match(rest)):
             return not_ours
         owners = list(self._own.finditer(before))
+        if owners and _USED_BY.search(before[: owners[-1].start()]):
+            return not_ours
+        if _AS_ONE.match(before) and _BARE.fullmatch(before) and self._own.search(rest):
+            return None  # as an ISO 9001 certified shop, we serve you
+        if not owners and (subject := re.match(r"\W*(?-i:([A-Z][\w'\u2019&-]{3,}))", before)):
+            if self._label.startswith(_same_words(subject[1])) and _HAS_IT.search(before):
+                return None  # Globex holds it, on the site globexmetals.com
         if not owners and _NO_SUBJECT.match(before):
             earlier = said.text[: said.text.find(clause)]
             owners = list(self._own.finditer(earlier))
             if owners:  # we are SQF certified and are AS9100 certified
                 return not_ours if _ABOUT_OTHERS.search(earlier[owners[-1].end() :]) else None
         if not owners:
-            if _ABOUT_OTHERS.search(clause):
+            if _ABOUT_OTHERS.search(clause) or _THOSE.search(before):
                 return not_ours
             elsewhere = not stated_first and _ELSEWHERE.search(before)
             line = re.split(r"[,|\u2022\u00b7:\u2013\u2014-]\s", before)[-1]
@@ -2661,6 +4589,15 @@ class _Claims:
                 )
 
 
+def _standard_name(written: str, name: str) -> str:
+    """AS9100D and SOC 2 Type II say more than AS9100 and SOC 2."""
+    if ")" in written:  # (SOC) 2, Type II
+        kind = re.search(r"Type \w+", written, re.IGNORECASE)
+        return f"{name} {kind[0]}" if kind else name
+    written = re.sub(r" certified\b", "", written, flags=re.IGNORECASE)
+    return written if len(written) > len(name) else name
+
+
 def _year_of(value: object) -> tuple[int | None, int | None, str] | None:
     year = re.match(r"(?:1[7-9]\d\d|20\d\d)\b", str(value))
     return (int(year[0]), int(year[0]), "exact") if year else None
@@ -2697,15 +4634,123 @@ def _not_read(visit: _Visit) -> str:
     """One sentence that says why the site or some pages were not read."""
     reason = _REASONS.get(visit.reason or "", "")
     if visit.status == "moved":
-        return f"{visit.domain} leads to {visit.moved_to}. Ask again with that site if it is right."
+        return (
+            f"{visit.domain} leads to {visit.moved_to}, a site with another name, which was not "
+            "read. The company may have a new name, a new owner or a place in a larger "
+            "organisation. Ask again with that site if it is right, and check whose facts it gives."
+        )
     if visit.reason and visit.pages:
         return f"Only a part of the home page was read because {reason}. A miss proves nothing."
     if visit.reason:
         return f"The home page was not read because {reason}. This says nothing about the company."
-    causes = dict.fromkeys(
-        _REASONS[str(row["reason"])] for row in visit.unread if row["reason"] not in _SETTLED
+    left = [row for row in visit.unread if row["reason"] not in _SETTLED]
+    causes = dict.fromkeys(_REASONS[str(row["reason"])] for row in left)
+    return (
+        f"Some pages that may hold the answer were not read because {', '.join(causes)}: "
+        f"{', '.join(str(row['url']) for row in left[:3])}{' and more' if len(left) > 3 else ''}."
     )
-    return f"Some pages that may hold the answer were not read because {', '.join(causes)}."
+
+
+def _others_left(visit: _Visit) -> str:
+    """A sentence that names pages whose name fits no question and that were not read."""
+    left = visit.others
+    pages = "page of the site is" if len(left) == 1 else "pages of the site are"
+    return (
+        f"{len(left)} more {pages} linked and not read, such as {', '.join(left[:4])}. A fact can "
+        "stand there too. Pass a page in pages to read it."
+    )
+
+
+def _followed(visit: _Visit) -> str:
+    """A sentence about a redirect to another domain of the same name."""
+    note = f"{visit.domain} leads to {visit.moved_to}, and that site was read."
+    if urlsplit(visit.moved_to or "").path.strip("/").lower() not in ("", "home", "index", "en"):
+        note += (
+            " It leads to one page inside that site, so the company may be a branch or a part of a "
+            "larger organisation, and the numbers can be totals of the whole."
+        )
+    return note
+
+
+# Counts of which a company has one. A shop with 4 mills and 6 mills in a list has both.
+_ONE_TRUTH = frozenset(
+    {
+        "units_managed",
+        "trucks",
+        "locations",
+        "technicians",
+        "employees",
+        "founded",
+        "hotels_managed",
+        "guest_rooms",
+    }
+)
+
+
+def _bounds(row: dict[str, Any]) -> tuple[float, float]:
+    """The numbers that a statement allows. More than 100 allows 140 and not 400."""
+    low, high = row["low"], row["high"]
+    if row["bound"] == "at least":
+        return low, low * 1.5
+    if row["bound"] == "at most or nearly":
+        return high * 0.8, high
+    if row["bound"] == "about":
+        return low * 0.85, high * 1.15
+    return low, high if high is not None else low * 1.5
+
+
+def _disagreements(topics: Iterable[str], rows: list[dict[str, Any]]) -> list[dict[str, JsonValue]]:
+    """Statements about one thing that cannot all be true, with the page of each."""
+    out: list[dict[str, JsonValue]] = []
+    for topic in topics:
+        kinds: dict[str, list[dict[str, Any]]] = {}
+        for row in rows:
+            if topic not in _ONE_TRUTH or row["topic"] != topic or row["status"] != "stated":
+                continue
+            if row["low"] is not None or row["high"] is not None:
+                words = str(row["unit"]).split()
+                kinds.setdefault(words[-1].lower().rstrip("s") if words else "", []).append(row)
+        for told in kinds.values():
+            spans = [_bounds(row) for row in told]
+            if max(low for low, _ in spans) <= min(high for _, high in spans):
+                continue
+            seen: dict[object, dict[str, JsonValue]] = {}
+            for row in told:
+                keys = ("low", "high", "bound", "unit", "quote", "page_url")
+                seen.setdefault((row["low"], row["high"]), {k: row[k] for k in keys})
+            statements: list[JsonValue] = [*seen.values()]
+            out.append({"topic": topic, "statements": statements[:6]})
+    return out
+
+
+def _disagrees(found: dict[str, JsonValue]) -> str:
+    rows = cast("list[dict[str, Any]]", found["statements"])
+    year = found["topic"] == "founded"
+    numbers = [row["low"] if row["low"] is not None else row["high"] for row in rows]
+    values = " and ".join(str(n) if year else f"{n:,}" for n in numbers)
+    more = "A year after since can be the start in one area or trade. " if year else ""
+    return (
+        f"The site disagrees with itself about {found['topic']}: it says {values}. {more}Give all "
+        "of them. disagreements holds the sentence and page of each."
+    )
+
+
+def _differs(topic: str, rows: list[dict[str, Any]]) -> str | None:
+    """A note if the site states different numbers of the same thing."""
+    counts: dict[str, dict[int, None]] = {}
+    for row in rows:
+        number = row["low"] if row["low"] is not None else row["high"]
+        if row["topic"] == topic and row["status"] == "stated" and number is not None:
+            words = str(row["unit"]).split()
+            counts.setdefault(words[-1].lower().rstrip("s") if words else "", {})[number] = None
+    several = next((list(c) for c in counts.values() if len(c) > 1), None)
+    if not several:
+        return None
+    numbers = ", ".join(f"{n:,}" if topic != "founded" else str(n) for n in several[:6])
+    return (
+        f"The site states several numbers for {topic}: {numbers}. They can count different things, "
+        "or a page can be out of date, so read the quotes."
+    )
 
 
 _MOST_SENTENCES = 6
@@ -2714,16 +4759,36 @@ _SERVICE_PAGES = (
 )
 
 
+def _topics_of(asked: list[str]) -> list[Topic]:
+    """The topics that words such as guest rooms or SQF belong to."""
+    found: list[Topic] = []
+    for topic in _TOPICS:
+        words = _WORDS["numbers"].get(topic)
+        for text in asked:
+            fits = (
+                re.fullmatch(rf"(?:{words['nouns']}|{words['one']})", text, re.IGNORECASE)
+                if words
+                else any(topic in s["topics"] and pattern.search(text) for s, pattern in _STANDARDS)
+            )
+            if fits and topic not in found:
+                found.append(topic)
+    return found
+
+
 def _word_pattern(words: str) -> str:
     """The words side by side, with any mark between them, in singular or plural."""
     parts = []
-    for word in re.findall(r"[^\W_]+", words.casefold()):
+    # AS9100 is also written AS 9100, and AS9100D or SQF2 name a version of it.
+    for word in re.findall(r"[^\W\d_]+|\d+", words.casefold()):
         if found := re.fullmatch(r"(\w{3,})(?:y|ies)", word):
             parts.append(rf"{found[1]}(?:y|ies)")
             continue
         stem = re.sub(r"(?<=[^\Ws]{3})s$", "", word)
         parts.append(rf"{re.escape(stem)}(?:s|es)?" if len(stem) > 2 else re.escape(word))
-    return r"[\W_]{0,3}".join(parts)
+    pattern = r"[\W_]{0,3}".join(parts)
+    if re.search(r"[a-z]\W?\d{4,}$", words, re.IGNORECASE):
+        pattern += r"(?:(?:[ -]?rev(?:ision|\.)?)?[ -]?[a-h]\b)?"
+    return pattern
 
 
 def _sentences_with(visit: _Visit, asked: list[str]) -> dict[str, list[dict[str, JsonValue]]]:
@@ -2781,7 +4846,8 @@ class CompanySitesAdapter(SourceAdapter):
             description=(
                 "Reads up to six pages of one company's public website for the industry software "
                 "it links to and for what the company says about its units, trucks, sites, staff, "
-                "machines and certificates."
+                "machines and certificates. Counts a listed fleet or machine list, names the pages "
+                "it left out and shows where a site disagrees with itself."
             ),
             homepage="https://github.com/MarkLernReBar/pergamon",
             license=_LICENSE,
@@ -2800,7 +4866,8 @@ class CompanySitesAdapter(SourceAdapter):
                     summary=(
                         "How many units, trucks, locations, technicians, employees, machines, "
                         "service bays, aircraft, courts, customers, hotels or guest rooms does "
-                        "this company say it has, when was it founded, is it SQF, AS9100, ISO or "
+                        "this company say it has, how large is its plant, for which van line is it "
+                        "an agent, when was it founded, is it SQF, AS9100, ISO or "
                         "SOC 2 certified, and does "
                         "its site mention a given service, in its own words?"
                     ),
@@ -2809,8 +4876,10 @@ class CompanySitesAdapter(SourceAdapter):
                 CapabilityDescriptor(
                     id="software.signatures",
                     summary=(
-                        "Which property management, vacation rental, moving, waste, field service "
-                        "and club software can be spotted on a company website, and which cannot?"
+                        "Which property management, vacation rental, hotel, moving, field service, "
+                        "truck repair, gym, club, pilot school, flooring, boat rental and "
+                        "restaurant software and which payment pages can be spotted on a company "
+                        "website, and which cannot?"
                     ),
                     input_model=SignaturesInput,
                 ),
@@ -2832,7 +4901,13 @@ class CompanySitesAdapter(SourceAdapter):
         raise InvalidOptions(f"Unknown request for {self.provider_id}")
 
     async def _visit(
-        self, domain: str, groups: dict[str, tuple[int, str]], max_pages: int, sentences: bool
+        self,
+        domain: str,
+        groups: dict[str, tuple[int, str]],
+        max_pages: int,
+        sentences: bool,
+        first: Iterable[str] = (),
+        trust: bool = False,
     ) -> _Visit:
         root = domain.removeprefix("www.")
         now = time.monotonic()
@@ -2840,9 +4915,15 @@ class CompanySitesAdapter(SourceAdapter):
         self._shut = {k: v for k, v in self._shut.items() if now - v[0] < _REMEMBER_REFUSAL}
         if root in self._refused:
             return self._refused[root][1]
-        visit = await _Reader(self._http, domain, sentences, self._shut).read(groups, max_pages)
+        reader = _Reader(self._http, domain, sentences, self._shut)
+        visit = await reader.read(groups, max_pages, first, trust)
         if visit.status == "unreachable":
             extra = " Ask again later." if visit.reason == "wait" else ""
+            if visit.reason in ("tls", "connection_failed"):
+                extra = (
+                    " A site that works only at an http address without encryption fails in the "
+                    "same way, because only https addresses are opened."
+                )
             raise UpstreamError(
                 f"{domain} could not be read because {_REASONS[str(visit.reason)]}. This says "
                 f"nothing about the company.{extra}",
@@ -2861,7 +4942,8 @@ class CompanySitesAdapter(SourceAdapter):
             "site_url": visit.pages[0].url if visit.pages else None,
             "moved_to": visit.moved_to,
             "read_at": visit.read_at,
-            "all_relevant_pages_read": not visit.reason and not visit.relevant_unread,
+            # A fact can stand on any page of a site, so one linked page that is left counts.
+            "all_relevant_pages_read": not (visit.reason or visit.relevant_unread or visit.others),
         }
 
     def _pages(self, visit: _Visit) -> dict[str, JsonValue]:
@@ -2869,6 +4951,8 @@ class CompanySitesAdapter(SourceAdapter):
             "pages_read": [{"url": p.url, "title": p.title or None} for p in visit.pages],
             "pages_not_read": [*visit.unread[:20]],
             "pages_not_read_total": len(visit.unread),
+            "other_pages_not_read": [*visit.others[:20]],
+            "other_pages_not_read_total": len(visit.others),
         }
 
     def _result(
@@ -2945,7 +5029,8 @@ class CompanySitesAdapter(SourceAdapter):
             for name, pattern in _WORDS["software_pages"].items()
         }
         visit = await self._visit(options.domain, groups, options.max_pages, False)
-        found = _software(visit, wanted, options.domain.removeprefix("www."))
+        followed = visit.moved_to if visit.pages and visit.status != "moved" else None
+        found = _software(visit, wanted, _host_of(followed or options.domain).removeprefix("www."))
         products = cast("list[dict[str, Any]]", found["products"])
         links = cast("list[dict[str, Any]]", found["unrecognised_links"])
         possible = dict.fromkeys(r["possible_product"] for r in links if r["possible_product"])
@@ -2963,6 +5048,8 @@ class CompanySitesAdapter(SourceAdapter):
         notes = [_CANNOT_PROVE]
         if visit.reason or visit.relevant_unread:
             notes.insert(0, _not_read(visit))
+        if followed:
+            notes.append(_followed(visit))
         if status == "no_sign_found":
             notes.insert(
                 0,
@@ -2991,6 +5078,12 @@ class CompanySitesAdapter(SourceAdapter):
             notes.append(
                 "unrecognised_links are outside login, booking, payment or form pages that fit no "
                 "known product address. Open one to see the vendor."
+            )
+        if found["unrecognised_scripts"]:
+            notes.append(
+                "unrecognised_scripts are outside programs on a page whose login, booking or "
+                "payment button has no address of its own. One of them may be the system behind "
+                "the button, or only a chat or statistics tool."
             )
         if found["own_products_ignored"]:
             notes.append(
@@ -3022,17 +5115,32 @@ class CompanySitesAdapter(SourceAdapter):
         every = not options.topics and not options.look_for
         topics = [t for t in _TOPICS if t in options.topics or every]
         pages = {k: v["pages"] for k, v in _WORDS["numbers"].items()} | _WORDS["standard_pages"]
-        score = 5 if len(topics) <= 3 else 3
+        score = 5 if len(topics) <= 3 else 4
         groups: dict[str, tuple[int, str]] = {
             topic: (score, pages[topic]) for topic in topics if topic in pages
         }
+        more = {t: _WORDS["more_pages"][t] for t in topics if t in _WORDS["more_pages"]}
         if options.look_for:
             asked = "|".join(_word_pattern(words) for words in options.look_for)
             groups["look_for"] = (8, asked)
             groups["services"] = (4, _SERVICE_PAGES)
+            # A question for SQF is answered on the page about food safety.
+            for topic in _topics_of(options.look_for):
+                groups.setdefault(topic, (5, pages[topic]))
+                more.setdefault(topic, _WORDS["more_pages"][topic])
+        groups |= {f"{topic}_more": (score - 2, pattern) for topic, pattern in more.items()}
+        groups |= {f"{t}_too": (3, p) for t, p in _WORDS["plant_pages"].items() if t in topics}
         groups["about"] = (4, _WORDS["about_pages"])
-        visit = await self._visit(options.domain, groups, options.max_pages, True)
-        root = options.domain.removeprefix("www.")
+        if "units_managed" in topics:
+            groups["home_list"] = (4, _WORDS["home_list_pages"])
+        if "van_line_agent" in topics:
+            groups["van_line_agent"] = (3, _WORDS["moving_pages"])
+        trust = "security_compliance" in {*topics, *_topics_of(options.look_for)}
+        visit = await self._visit(
+            options.domain, groups, options.max_pages, True, options.pages, trust
+        )
+        followed = visit.moved_to if visit.pages and visit.status != "moved" else None
+        root = _host_of(followed or options.domain).removeprefix("www.")
         claims = _Claims(visit, root, topics)
         rows = await asyncio.to_thread(claims.run)
         shown = claims.best(options.limit)
@@ -3053,8 +5161,32 @@ class CompanySitesAdapter(SourceAdapter):
         notes = [_CLAIM_NOTE]
         if visit.reason or visit.relevant_unread:
             notes.insert(0, _not_read(visit))
+        if visit.others:
+            notes.insert(1 if notes[0] != _CLAIM_NOTE else 0, _others_left(visit))
+        if followed:
+            notes.append(_followed(visit))
+        split = _disagreements(topics, rows)
+        notes += [_disagrees(found) for found in split]
+        for topic in topics:
+            differs = _differs(topic, rows)
+            if differs and topic not in [found["topic"] for found in split]:
+                notes.append(differs)
+        if claims.lists:
+            notes.append(
+                "lists holds what a page lists one by one. The count was made from the list. The "
+                "company does not state it, and the list can be old or leave something out."
+            )
         if any(row["status"] == "mentions" for row in rows):
             notes.append("A row marked mentions is not a statement of the company about itself.")
+        if any(row["status"] == "listed" for row in rows):
+            notes.append(
+                "A row marked listed is a total of the site's own search and not a statement. A "
+                "page for one place or kind of home shows only a part of them."
+            )
+        if any(row["status"] == "types_only" for row in rows):
+            notes.append(
+                "A row marked types_only names kinds of aircraft. It gives no number of aircraft."
+            )
         if any(row["found_in"] == "animated counter" for row in rows):
             notes.append("An animated counter shows its number only after a script has run.")
         if options.look_for:
@@ -3074,6 +5206,8 @@ class CompanySitesAdapter(SourceAdapter):
             "topics": {t: best.get(t, silent) for t in topics},
             "claims": [*shown] if rows or not visit.reason else None,
             "claims_total": len(rows),
+            "disagreements": [*split],
+            "lists": [*claims.lists],
             **(
                 {
                     "look_for": {

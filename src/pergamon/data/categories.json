@@ -43,7 +43,9 @@
         "company register",
         "registered agent",
         "insolvency",
-        "business sales"
+        "business sales",
+        "WARN notice",
+        "layoffs"
       ],
       "example_question": "Find a company's public directory profile, phone and listed contacts.",
       "providers": [
@@ -71,6 +73,7 @@
         "foursquare-places",
         "ip-company",
         "osha-ita",
+        "osha-enforcement",
         "overture-places",
         "fmcsa-fleets",
         "yc-companies",
@@ -81,12 +84,17 @@
         "uk-company-lists",
         "state-company-registers",
         "faa-aircraft",
+        "faa-charter-operators",
+        "electric-utilities",
+        "us-power-plants",
         "france-bodacc",
         "company-site",
         "rental-managers",
         "hotel-operators",
         "employer-registers",
         "industry-directories",
+        "private-deals",
+        "layoff-notices",
         "state-ucc-liens",
         "uscg-vessels"
       ]
@@ -113,7 +121,8 @@
         "texas-comptroller-franchise-tax",
         "osha-violations",
         "food-plant-inspections",
-        "asbestos-contractors"
+        "asbestos-contractors",
+        "city-demolition-permits"
       ]
     },
     {
@@ -277,7 +286,8 @@
         "usaspending-recipients",
         "uk-find-a-tender",
         "sam-gov",
-        "grants-gov"
+        "grants-gov",
+        "public-procurement-bids"
       ]
     },
     {
@@ -402,7 +412,9 @@
         "cms-open-payments",
         "health-record-systems",
         "hrsa-health-centers",
-        "cms-hospital-affiliations"
+        "cms-hospital-affiliations",
+        "hrsa-340b",
+        "fda-inspections"
       ]
     },
     {

@@ -8,13 +8,20 @@ from urllib.parse import quote
 
 from pydantic import BaseModel, Field, JsonValue, field_validator, model_validator
 
+from pergamon.company_names import CANDIDATE_NOTE, MATCHES, WantedName, bare_name, spellings
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
-from pergamon.errors import InvalidOptions, ProviderNotConfigured, ResourceNotFound, UpstreamError
+from pergamon.errors import InvalidOptions, ResourceNotFound, UpstreamError
 from pergamon.http import HttpGateway, HttpResult, ensure_success
 from pergamon.primitives import Observation
 from pergamon.providers.base import EmptyOptions, SourceAdapter
+from pergamon.providers.fda_foods import FoodType
+from pergamon.providers.fda_foods import companies as recalling_companies
+from pergamon.providers.fda_foods import condition as food_condition
+from pergamon.providers.fda_foods import matched_by as food_match
+from pergamon.providers.federal_suppliers import find_agency
 from pergamon.providers.utils import as_list, as_object, optional_int
+from pergamon.sec_access import require_contact
 from pergamon.sec_filings import (
     older_filing_count,
     older_filings_available,
@@ -36,6 +43,15 @@ from pergamon.sec_financials import (
     parse_concept,
     search_companies,
     select_older_file,
+)
+from pergamon.sec_frames import (
+    FRAME_BYTES,
+    FRAMES_ROOT,
+    RevenueRow,
+    SECRevenueScreenOptions,
+    join_same_figures,
+    one_per_company,
+    parse_frame,
 )
 
 
@@ -146,7 +162,23 @@ class OpenFDARecallsOptions(BaseModel):
         description="Words in the name of the company that recalls. All of them must fit.",
     )
     product: str | None = Field(
-        default=None, min_length=2, max_length=200, description="Words in the product description."
+        default=None,
+        min_length=2,
+        max_length=200,
+        description="Words in the product description. All of them must fit.",
+    )
+    product_any: list[Annotated[str, Field(min_length=2, max_length=60)]] | None = Field(
+        default=None,
+        min_length=1,
+        max_length=30,
+        description="Words or phrases, any of which can be in the product description.",
+    )
+    food_type: FoodType | None = Field(
+        default=None,
+        description=(
+            "Kind of food, such as bakery for bread, cakes and companies with bakery in the name. "
+            "Only for food. FDA has no code for it, so this goes by words."
+        ),
     )
     reason: str | None = Field(
         default=None,
@@ -170,6 +202,13 @@ class OpenFDARecallsOptions(BaseModel):
         max_length=1_000,
         description="A condition in openFDA's own query language, added to the other options.",
     )
+    order: Literal["newest", "relevance"] = Field(
+        default="newest",
+        description=(
+            "newest puts the recall that FDA published last on top. relevance follows openFDA's "
+            "own ranking for words in search, and mixes old and new."
+        ),
+    )
     limit: int = Field(default=10, ge=1, le=100)
     skip: int = Field(default=0, ge=0, le=25_000)
 
@@ -181,9 +220,16 @@ class OpenFDARecallsOptions(BaseModel):
             raise ValueError("give at least one word or number")
         return value
 
-    @property
-    def narrowed(self) -> bool:
-        return self.condition != self.search
+    @field_validator("product_any")
+    @classmethod
+    def each_has_a_word(cls, value: list[str] | None) -> list[str] | None:
+        return value if value is None else [str(cls.has_a_word(one)) for one in value]
+
+    @model_validator(mode="after")
+    def food_type_is_for_food(self) -> Self:
+        if self.food_type and self.category != "food":
+            raise ValueError("food_type needs category food")
+        return self
 
     @property
     def condition(self) -> str | None:
@@ -197,6 +243,12 @@ class OpenFDARecallsOptions(BaseModel):
             # The words stand apart, so Tyson Foods also finds Tyson Fresh Foods.
             words = re.findall(r"[^\W_]+", text or "")
             parts += [f'{field}:"{word}"' for word in words]
+        if self.product_any:
+            phrases = [" ".join(re.findall(r"[^\W_]+", one)) for one in self.product_any]
+            anyone = '" OR "'.join(phrases)
+            parts.append(f'product_description:("{anyone}")')
+        if self.food_type:
+            parts.append(food_condition(self.food_type))
         if self.state:
             parts.append(f'state:"{self.state.upper()}"')
         if self.recall_class:
@@ -254,7 +306,8 @@ class OpenFDAAdapter(SourceAdapter):
                     id="recalls.search",
                     summary=(
                         "Which food, drug or device companies in this state had a recall? Search "
-                        "FDA recalls by company, product, reason, state, class and date."
+                        "FDA recalls by company, kind of food such as bakery, product, reason, "
+                        "state, class and date."
                     ),
                     input_model=OpenFDARecallsOptions,
                 ),
@@ -289,8 +342,7 @@ class OpenFDAAdapter(SourceAdapter):
                 search=recalls.condition,
                 limit=recalls.limit,
                 skip=recalls.skip,
-                # Relevance says nothing in a filtered list, so the newest come first.
-                sort="report_date:desc" if recalls.narrowed else None,
+                sort="report_date:desc" if recalls.order == "newest" else None,
             )
             data = as_object(result.data)
             note = (
@@ -301,7 +353,18 @@ class OpenFDAAdapter(SourceAdapter):
                 note += (
                     " Recalls of meat, poultry and egg products are run by USDA and are not here."
                 )
-            data["note"] = note
+            rows = as_list(data["results"])
+            if recalls.food_type:
+                for row in rows:
+                    if isinstance(row, dict):
+                        row["food_type_match"] = food_match(recalls.food_type, row)
+                note += (
+                    " FDA has no code for the kind of food, so food_type goes by words. "
+                    "food_type_match says whether the company's name or only the product does. "
+                    "A match on the product alone can be an importer, a shop or a kitchen."
+                )
+            data["companies"] = recalling_companies(rows)
+            data["note"] = f"{note} companies sums up the rows shown here."
             return result
         if capability_id == "drug.ndc.search":
             ndc = cast(OpenFDAEndpointOptions, options)
@@ -503,9 +566,25 @@ class RecipientLocation(BaseModel):
 
 class USAspendingSearchOptions(BaseModel):
     query: str | None = Field(default=None, min_length=1, max_length=500)
-    # Each entry is matched as a phrase by USAspending; separate entries are ORed
-    # by token, so several names in one request are not a name-level search.
-    recipient_search_text: list[str] | None = Field(default=None, min_length=1, max_length=10)
+    # USAspending matches each entry as a phrase and wants its marks exactly as filed.
+    recipient_search_text: list[str] | None = Field(
+        default=None,
+        min_length=1,
+        max_length=10,
+        description=(
+            "Company names, any of which fits. Other spellings are searched too, such as J.B. for "
+            "JB, & for and, Bros for Brothers and Co for Company."
+        ),
+    )
+    agency: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=120,
+        description=(
+            "Federal department or agency that signed the award, by name or short name, such as "
+            "Department of Defense, DoD, Navy or DLA."
+        ),
+    )
     locations: list[RecipientLocation] | None = Field(
         default=None, min_length=1, max_length=5, description="Where the recipient is."
     )
@@ -597,10 +676,11 @@ class USAspendingSearchOptions(BaseModel):
             or self.assistance_listings
             or self.locations
             or self.performed_in
+            or self.agency
         ):
             raise ValueError(
                 "Provide a keyword query, recipient_search_text, naics_codes, psc_codes, "
-                "assistance_listings or a place"
+                "assistance_listings, an agency or a place"
             )
         if self.ends_to and self.ends_to < (self.ends_from or date.today()):
             raise ValueError("ends_to is before ends_from, which is today when left out")
@@ -662,6 +742,28 @@ def _award_row(raw: JsonValue) -> JsonValue:
     return row
 
 
+_LISTED_OTHERWISE = "found_by_parent_or_other_name"
+
+
+def _recipient_names(asked: list[str]) -> list[str]:
+    """Every usual spelling of a name. One word alone is left as it is."""
+    most = max(1, 10 // len(asked))  # Sixteen names in one search answer with an error.
+    names = [
+        name
+        for text in asked
+        for name in (spellings(text, most=most) if len(text.split()) > 1 else [text])
+    ]
+    return list(dict.fromkeys(names))
+
+
+def _with_match(row: JsonValue, asked: list[WantedName]) -> JsonValue:
+    """Say how near the name on the award is to the name asked."""
+    award = as_object(row, context="USAspending award")
+    name = str(award.get("Recipient Name") or "")
+    ranks = [match for one in asked if (match := one.match(name))]
+    return {**award, "name_match": min(ranks, key=MATCHES.index) if ranks else _LISTED_OTHERWISE}
+
+
 class USAspendingAdapter(SourceAdapter):
     provider_id = "usaspending"
 
@@ -710,7 +812,7 @@ class USAspendingAdapter(SourceAdapter):
         if options.query:
             filters["keywords"] = [options.query]
         if options.recipient_search_text:
-            filters["recipient_search_text"] = list(options.recipient_search_text)
+            filters["recipient_search_text"] = [*_recipient_names(options.recipient_search_text)]
         for name, places in (
             ("recipient_locations", options.locations),
             ("place_of_performance_locations", options.performed_in),
@@ -764,6 +866,16 @@ class USAspendingAdapter(SourceAdapter):
         metadata = as_object(payload.get("page_metadata"), context="USAspending page")
         return result, rows, metadata.get("hasNext") is True
 
+    async def _read(self, path: str, body: dict[str, JsonValue] | None = None) -> JsonValue:
+        url = f"https://api.usaspending.gov/api/v2/{path}"
+        hosts = ("api.usaspending.gov",)
+        if body is None:
+            result = await self._http.get(url, allowed_hosts=hosts)
+        else:
+            result = await self._http.post_json(url, allowed_hosts=hosts, json_body=body)
+        ensure_success(result, provider=self.provider_id)
+        return result.json()
+
     async def _count(self, filters: dict[str, JsonValue]) -> int:
         """The publisher counts by kind of award. Kinds that were not asked are zero."""
         result = await self._http.post_json(
@@ -781,17 +893,42 @@ class USAspendingAdapter(SourceAdapter):
 
     async def _search(self, options: USAspendingSearchOptions) -> AdapterResult:
         filters = self._filters(options)
+        if options.agency:
+            agency = await find_agency(self._read, options.agency, "awarding")
+            filters["agencies"] = [*agency.filters]
         if options.by_end:
             return await self._ending(options, filters)
+        asked = options.recipient_search_text or []
         result, results, more = await self._page(
             filters, page=options.page, limit=options.limit, sort=options.sort, order=options.order
         )
+        shorter = [bare_name(name) for name in asked]
+        if (
+            asked
+            and not results
+            and shorter != [" ".join(name.upper().split()) for name in asked]
+            and (options.page == 1 or not await self._count(filters))
+        ):
+            # The company can be filed with another legal ending, or with none.
+            filters["recipient_search_text"] = [*_recipient_names(shorter)]
+            result, results, more = await self._page(
+                filters,
+                page=options.page,
+                limit=options.limit,
+                sort=options.sort,
+                order=options.order,
+            )
         total = await self._count(filters) if options.include_total else None
         data: dict[str, JsonValue] = {
             "awards": [_award_row(row) for row in results],
             "count": len(results),
             "total": total,
         }
+        if asked:
+            wanted = [WantedName(name) for name in asked]
+            data["awards"] = [_with_match(_award_row(row), wanted) for row in results]
+            data["names_searched"] = filters["recipient_search_text"]
+            data["name_note"] = CANDIDATE_NOTE
         if options.new_awards_only:
             data["note"] = (
                 "These awards were first made in the dates asked. The Department of Defense "
@@ -1087,10 +1224,7 @@ class SECAdapter(SourceAdapter):
     discovery_hosts = ("data.sec.gov",)
 
     def check_configuration(self) -> None:
-        if not self._settings.contact_email:
-            raise ProviderNotConfigured(
-                "SEC EDGAR requires PERGAMON_CONTACT_EMAIL so requests identify a contact"
-            )
+        require_contact(self._settings, "SEC EDGAR")
 
     def __init__(self, settings: Settings, http: HttpGateway) -> None:
         self._settings = settings
@@ -1121,6 +1255,14 @@ class SECAdapter(SourceAdapter):
                         "ticker or CIK, with the filing behind each year."
                     ),
                     input_model=SECRevenueOptions,
+                ),
+                CapabilityDescriptor(
+                    id="companies.by_revenue",
+                    summary=(
+                        "List public companies by annual revenue, such as those with sales over "
+                        "$2 billion, with the fiscal period and filing of each."
+                    ),
+                    input_model=SECRevenueScreenOptions,
                 ),
                 CapabilityDescriptor(
                     id="filings.search",
@@ -1162,7 +1304,13 @@ class SECAdapter(SourceAdapter):
         )
 
     def primitive_capabilities(self) -> set[str]:
-        return {"companies.search", "companies.revenue", "financials.concept", "filings.history"}
+        return {
+            "companies.search",
+            "companies.revenue",
+            "companies.by_revenue",
+            "financials.concept",
+            "filings.history",
+        }
 
     async def execute(
         self, capability_id: str, options: BaseModel, *, request_id: str
@@ -1170,6 +1318,7 @@ class SECAdapter(SourceAdapter):
         if capability_id not in (
             "companies.get",
             "companies.revenue",
+            "companies.by_revenue",
             "filings.search",
             "companies.search",
             "financials.concept",
@@ -1181,6 +1330,8 @@ class SECAdapter(SourceAdapter):
             return await self._company_search(cast(SECCompanySearchOptions, options))
         if capability_id == "companies.revenue":
             return await self._revenue(cast(SECRevenueOptions, options))
+        if capability_id == "companies.by_revenue":
+            return await self._by_revenue(cast(SECRevenueScreenOptions, options))
         if capability_id == "financials.concept":
             return await self._concept(cast(SECConceptOptions, options))
         if capability_id == "filings.history":
@@ -1329,6 +1480,87 @@ class SECAdapter(SourceAdapter):
                     dimensions={"period_end": year["period_end"], "label": year["label"]},
                 )
                 for year in years
+            ],
+        )
+
+    async def _by_revenue(self, options: SECRevenueScreenOptions) -> AdapterResult:
+        year = options.calendar_year()
+        files: list[list[RevenueRow]] = []
+        urls: list[str] = []
+        unread = 0
+        for label in SEC_REVENUE_LABELS:
+            result = await self._http.get(
+                f"{FRAMES_ROOT}/{label}/USD/CY{year}.json",
+                allowed_hosts=("data.sec.gov",),
+                max_bytes=FRAME_BYTES,
+            )
+            if result.status_code == 404:
+                continue  # An old label has no file for a new year.
+            ensure_success(result, provider=self.provider_id)
+            rows, unusable = parse_frame(result.json(), label=label, year=year)
+            files.append(rows)
+            urls.append(result.url)
+            unread += unusable
+        if not files:
+            raise ResourceNotFound(f"The SEC has no revenue file for {year} yet")
+        tickers = await self._http.get(SEC_TICKERS_URL, allowed_hosts=("www.sec.gov",))
+        ensure_success(tickers, provider=self.provider_id)
+        urls.append(tickers.url)
+        listed: dict[str, list[str]] = {}
+        for cik, _, ticker in company_list(as_object(tickers.json(), context="SEC ticker map"))[0]:
+            listed.setdefault(cik, []).append(ticker)
+        companies = one_per_company(files)
+        for row in companies:
+            row.tickers = listed.get(row.cik, [])
+        low = options.min_revenue_usd or 0
+        high = options.max_revenue_usd
+        wanted = f"US-{options.state.upper()}" if options.state else None
+        found = [
+            row
+            for row in join_same_figures(companies)
+            if row.revenue >= low
+            and (high is None or row.revenue <= high)
+            and (row.tickers or not options.listed_only)
+            and (wanted is None or row.place == wanted)
+        ]
+        found.sort(key=lambda row: (-row.revenue, row.cik))
+        window = found[options.offset : options.offset + options.limit]
+        end = options.offset + len(window)
+        shown = [row.public() for row in window]
+        note = (
+            "Revenue as reported for the fiscal year that falls mostly in this calendar year, so "
+            "check period_end. A company that files late, reports in another currency or uses an "
+            "accounting label of its own, as many banks and insurers do, is missing. Companies "
+            "that report the same figure for the same period stand in one row."
+        )
+        if unread:
+            note += f" {unread} rows could not be read and were left out."
+        return AdapterResult(
+            data={
+                "year": year,
+                "currency": "USD",
+                "companies": cast(JsonValue, shown),
+                "count": len(shown),
+                "total": len(found),
+                "companies_with_revenue_in_files": len(companies),
+                "note": note,
+            },
+            source_urls=urls,
+            page=Page(next_cursor=str(end) if end < len(found) else None, total=len(found)),
+            attribution="U.S. Securities and Exchange Commission",
+            primitives=[
+                Observation(
+                    id=f"sec:revenue:{row.cik}:{row.period_end}",
+                    provider=self.provider_id,
+                    title=f"{row.name} revenue, year ending {row.period_end}",
+                    metric="annual_revenue",
+                    value=row.revenue,
+                    unit="USD",
+                    url=str(public["filing_url"]),
+                    identifiers={"cik": row.cik},
+                    dimensions={"period_end": row.period_end, "label": row.label},
+                )
+                for row, public in zip(window, shown, strict=True)
             ],
         )
 

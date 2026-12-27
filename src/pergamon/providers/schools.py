@@ -33,6 +33,11 @@ from pergamon.errors import InvalidOptions, ResourceNotFound, UpstreamError
 from pergamon.http import HttpGateway, ensure_success
 from pergamon.primitives import Organization
 from pergamon.providers.base import SourceAdapter
+from pergamon.providers.pilot_degrees import (
+    URL as PILOT_LIST,
+)
+from pergamon.providers.pilot_degrees import PilotCollege, PilotDegrees, PilotList, match
+from pergamon.providers.school_learners import LearnerFile, LearnerFiles, Learners
 from pergamon.providers.utils import as_list, as_object
 
 HOST = "educationdata.urban.org"
@@ -65,7 +70,8 @@ RATIO = "college-university/ipeds/student-faculty-ratio/{year}/"
 FALL = "college-university/ipeds/fall-enrollment/{year}/{level_of_study}/race/sex/"
 COLLEGE_FINANCE = "college-university/ipeds/finance/{year}/"
 PROGRAMS = "college-university/ipeds/completions-cip-6/{year}/"
-# The last year with English learners. The column is blank in every newer file so far.
+# The last year with English learners in this file. The column is blank in every newer one so far,
+# so school_learners.py reads newer counts, and this year stands in when they cannot be read.
 _LEARNERS_YEAR = 2021
 _LEARNERS = "english_language_learners"
 
@@ -171,6 +177,10 @@ _SCHOOL_TYPES: dict[SchoolType, tuple[int, ...]] = {
     "alternative": (4, 5),
 }
 _CONTROLS = {"public": 1, "nonprofit": 2, "for_profit": 3}
+# A pilot degree has a code of its own, but some of the largest colleges use the general one.
+_PILOT_ASKED = re.compile(r"\b(?:pilots?|piloting|flight|flying|aviators?)\b", re.IGNORECASE)
+_PILOT_CODES = ("490102", "490108")
+_AVIATION_CODE = "490101"
 _LENGTHS = {"four_year": (4,), "two_year": (2, 3), "less_than_two_year": (1,)}
 _SIZES = {
     "under_1000": 1,
@@ -187,7 +197,8 @@ _TITLE_I_YEAR = 2021
 _NYC_OFFICE = "3620580"
 _NYC_NOTE = (
     "New York City lists its schools and students under 32 geographic districts. Its money, child "
-    f"poverty, devices and support staff are for the whole city under the ID {_NYC_OFFICE}. "
+    "poverty, English learners of 2023-24, devices and support staff are for "
+    f"the whole city under the ID {_NYC_OFFICE}. "
 )
 
 # Ways to rank districts by money. Each reads the finance file of the state.
@@ -588,8 +599,9 @@ class DistrictSearch(_Place):
         100,
     )
     min_english_learners: int | None = _bound(
-        "At least this many students who learn English. Their newest year is older than that of "
-        "the other figures, and each row names it."
+        "At least this many students who learn English. California, Illinois, New York and Texas "
+        "have a count of their own for the newest school year. Other states use the federal count "
+        "of 2023-24. Each row names its year."
     )
     sort_by: DistrictOrder = Field(
         default="students",
@@ -692,7 +704,9 @@ class CollegeSearch(_Place):
         max_length=100,
         description=(
             "What the college teaches, such as pilot, welding or registered nursing, or a 6-digit "
-            "CIP code such as 490102. Colleges with the most graduates in it come first."
+            "CIP code such as 490102. Colleges with the most graduates in it come first. The word "
+            "pilot also finds the pilot degrees that the FAA accepts and that a college reports "
+            "under aeronautics in general."
         ),
     )
     control: Literal["public", "nonprofit", "for_profit"] | None = Field(
@@ -765,6 +779,8 @@ class SchoolsAdapter(SourceAdapter):
 
     def __init__(self, settings: Settings, http: HttpGateway) -> None:
         self._http = http
+        self._learner_files = LearnerFiles(settings, http)
+        self._pilot_degrees = PilotDegrees(settings, http)
         super().__init__()
 
     def primitive_capabilities(self) -> set[str]:
@@ -983,22 +999,55 @@ class SchoolsAdapter(SourceAdapter):
 
     # districts
 
+    async def _learners_in(self, call: _Call, state: str | None) -> LearnerFile | None:
+        """The newest file of English learners for one state, or for the whole country."""
+        if state in LearnerFiles.STATES:
+            try:
+                return await self._learner_files.state(state)
+            except UpstreamError:
+                call.partial = True
+                call.notes.append(
+                    f"The file of English learners that {state} publishes could not be read, so "
+                    "this uses the older federal count. "
+                )
+        try:
+            return await self._learner_files.federal()
+        except UpstreamError:
+            call.partial = True
+            call.notes.append(
+                "The newest federal count of English learners could not be read, so this uses "
+                f"{_school_year(_LEARNERS_YEAR)}. "
+            )
+            return None
+
+    async def _learner_counts(self, call: _Call, state: str | None) -> list[LearnerFile]:
+        """The state's own file first, with the federal one beside it to compare the years."""
+        files = [await self._learners_in(call, state)]
+        if state:
+            files.append(await self._learners_in(call, None))
+        return [*{file.url: file for file in files if file}.values()]
+
     async def _districts(self, options: DistrictSearch, call: _Call) -> AdapterResult:
         scope = {"fips": _FIPS[options.state]} if options.state else {}
         need_poverty = (
             options.min_child_poverty_percent is not None or options.sort_by == "child_poverty"
         )
         poverty_read = self._newest(call, POVERTY, scope)
-        table, poverty, money, learners = await asyncio.gather(
+        table, poverty, money, counted = await asyncio.gather(
             self._main(self._newest(call, DISTRICTS, scope)),
             self._main(poverty_read)
             if need_poverty
             else self._extra(call, "child poverty", poverty_read),
             self._main(self._newest(call, FINANCE, scope)) if options.by_money else _nothing(),
-            self._main(self._newest(call, DISTRICTS, scope, _LEARNERS_YEAR))
-            if options.by_learners
-            else _nothing(),
+            self._learners_in(call, options.state) if options.by_learners else _nothing(),
         )
+        learners = (
+            await self._main(self._newest(call, DISTRICTS, scope, _LEARNERS_YEAR))
+            if options.by_learners and not counted
+            else None
+        )
+        if counted:
+            call.urls.append(counted.url)
         if learners and any(_number(row.get(_LEARNERS)) is not None for row in table.rows):
             learners = table
         taught = _by(learners.rows if learners else [], "leaid")
@@ -1014,6 +1063,9 @@ class SchoolsAdapter(SourceAdapter):
             return _poverty_percent(poor.get(_text(row, "leaid")))
 
         def learners_of(row: Row) -> float | None:
+            if counted:
+                one = _counted(counted, row)
+                return one.learners if one else None
             return _number(taught.get(_text(row, "leaid"), {}).get(_LEARNERS))
 
         def fits(row: Row) -> bool:
@@ -1060,7 +1112,9 @@ class SchoolsAdapter(SourceAdapter):
             facts = _district(row, table.year)
             if poverty and key in poor:
                 facts["child_poverty"] = _poverty(poor[key], poverty.year)
-            if learners:
+            if counted and (one := _counted(counted, row)):
+                facts |= _learner_facts(one, counted)
+            elif learners:
                 facts |= _learners(taught.get(key, {}), learners.year)
             if money and (paid := _ranked_money(costs.get(key, {}), money.year)):
                 facts["finance"] = paid
@@ -1092,7 +1146,12 @@ class SchoolsAdapter(SourceAdapter):
                 f"Money is from {_school_year(money.year)}, the newest year here. A category under "
                 "zero_or_not_reported can be a true zero or one that the state does not report. "
             )
-        if learners and kept:
+        if counted and kept:
+            notes.append(
+                f"English learners are from {_school_year(counted.year)}, {counted.note}. Source: "
+                f"{counted.source}. "
+            )
+        elif learners and kept:
             notes.append(
                 f"English learners are from {_school_year(learners.year)}, the newest year with a "
                 "count. "
@@ -1123,14 +1182,18 @@ class SchoolsAdapter(SourceAdapter):
                 )
             ),
         )
-        (current, older), money, poverty, schools, internet, support = await asyncio.gather(
-            trend_read,
+        state = next((s for s in LearnerFiles.STATES if _FIPS[s] == int(key[:2])), None)
+        others = asyncio.gather(
             self._extra(call, "spending", self._newest(call, FINANCE, only)),
             self._extra(call, "child poverty", self._poverty_of(call, key)),
             self._extra(call, "schools", self._newest(call, SCHOOLS, only)),
             self._extra(call, "internet and devices", self._newest(call, INTERNET, only)),
             self._extra(call, "nurses and guards", self._newest(call, SUPPORT, only)),
         )
+        (current, older), rest, counts = await asyncio.gather(
+            trend_read, others, self._learner_counts(call, state)
+        )
+        money, poverty, schools, internet, support = rest
         known = [
             (year, rows[0]) for year, rows in zip(years, [current, *older], strict=True) if rows
         ]
@@ -1161,10 +1224,24 @@ class SchoolsAdapter(SourceAdapter):
                 f"This district was last listed in {_school_year(year)}. It closed, merged or got "
                 "a new ID. "
             )
-        for when, one in known:
-            if _number(one.get(_LEARNERS)) is not None:
-                facts |= _learners(one, when)
-                break
+        dated = {
+            file.url: (_learner_facts(one, file), file)
+            for file in counts
+            if (one := _counted(file, row)) and one.learners is not None
+        }
+        older_count = next(
+            (
+                _learners(one, when)
+                for when, one in known
+                if _number(one.get(_LEARNERS)) is not None
+            ),
+            None,
+        )
+        by_year = [*(found for found, _ in dated.values()), *([older_count] if older_count else [])]
+        if by_year:
+            facts |= by_year[0]
+            facts["earlier_english_language_learners"] = [*by_year[1:]]
+            call.urls += [*dated]
         facts["trend"] = [_trend(one, when) for when, one in known]
         first, last = (_number(one.get("enrollment")) for one in (known[-1][1], known[0][1]))
         if len(known) > 1 and first and last is not None:
@@ -1368,7 +1445,10 @@ class SchoolsAdapter(SourceAdapter):
         notes = call.notes
         graduates: dict[str, Facts] = {}
         if options.program:
-            programs = _programs(options.program)
+            pilots = bool(_PILOT_ASKED.search(options.program)) and not re.search(
+                r"attendant|boat|ship|harbou?r|maritime|engineer", options.program, re.IGNORECASE
+            )
+            programs = [*_PILOT_CODES, _AVIATION_CODE] if pilots else _programs(options.program)
             asked: dict[str, str | int] = {
                 "cipcode_6digit": ",".join(programs),
                 "race": 99,
@@ -1376,6 +1456,8 @@ class SchoolsAdapter(SourceAdapter):
             }
             awards = await self._main(self._newest(call, PROGRAMS, {**scope, **asked}))
             graduates = _graduates(awards)
+            if pilots:
+                graduates = await self._pilot_colleges(call, graduates, table.rows, scope)
             rows = [row for row in rows if _text(row, "unitid") in graduates]
             notes.append(
                 f"program_graduates counts the degrees and certificates of "
@@ -1419,14 +1501,21 @@ class SchoolsAdapter(SourceAdapter):
 
         def size(row: Row) -> float | None:
             if options.program:
-                return _number(graduates[_text(row, "unitid")]["total"])
+                held = graduates[_text(row, "unitid")].get("program_graduates")
+                return _number(held["total"]) if isinstance(held, dict) else None
             return _code(row, "inst_size")
 
         kept = _sorted(kept, size, ranks, "inst_name")
         shown = kept[options.offset : options.offset + options.limit]
         found = [_college(row, table.year) for row in shown]
+        short = sum(_code(row, "institution_level") in _LENGTHS["two_year"] for row in kept)
+        if short and options.length is None:
+            notes.append(
+                f"{short:,} of the {len(kept):,} colleges are two-year colleges. Each row says so "
+                "in longest_program, and length filters on it. "
+            )
         for facts in found if options.program else []:
-            facts["program_graduates"] = graduates[str(facts["college_id"])]
+            facts |= graduates[str(facts["college_id"])]
         if found:
             await self._numbers(call, found)
         else:
@@ -1438,6 +1527,77 @@ class SchoolsAdapter(SourceAdapter):
             "The chief administrator can have changed since. ",
         ]
         return self._list("colleges", found, len(kept), options, call, call.credit(_IPEDS))
+
+    async def _pilot_colleges(
+        self,
+        call: _Call,
+        graduates: dict[str, Facts],
+        rows: Sequence[Row],
+        scope: Mapping[str, str | int],
+    ) -> dict[str, Facts]:
+        """Colleges with graduates under a pilot code, or with a degree that the FAA accepts."""
+        listed: PilotList | None = None
+        try:
+            listed = await self._pilot_degrees.read()
+        except UpstreamError:
+            call.partial = True
+            call.notes.append(
+                "The FAA list of pilot degrees could not be read, so colleges that report their "
+                "pilots under aeronautics in general are missing. "
+            )
+        known: dict[str, PilotCollege] = {}
+        if listed:
+            known, missing = match(listed.colleges, rows)
+            call.urls.append(PILOT_LIST)
+            missing = [
+                one
+                for one in missing
+                if "unitid" not in scope and scope.get("fips") in (None, _FIPS.get(one.state))
+            ]
+            if missing:
+                call.notes.append(
+                    "The FAA list also names these, which have no sure match in the federal "
+                    "directory: "
+                    + "; ".join(f"{one.name}, {one.city}, {one.state}" for one in missing[:8])
+                    + ". "
+                )
+        out: dict[str, Facts] = {}
+        general = 0
+        for unit in {**graduates, **known}:
+            held = graduates.get(unit, {}).get("program_graduates")
+            programs = cast("list[Facts]", held["programs"]) if isinstance(held, dict) else []
+            pilot = [one for one in programs if one["cip_code"] in _PILOT_CODES]
+            if not pilot and unit not in known:
+                general += 1
+                continue
+            facts: Facts = {}
+            if isinstance(held, dict):
+                # A general code counts only where the FAA list shows that pilots are taught.
+                mine = programs if unit in known else pilot
+                total = sum(int(_number(one["graduates"]) or 0) for one in mine)
+                facts["program_graduates"] = {**held, "total": total, "programs": [*mine]}
+            if listed and (one := known.get(unit)):
+                facts["faa_pilot_degree"] = _filled(
+                    {
+                        "named_for_flying": [*one.flying],
+                        "all_accepted_majors": [*one.subjects],
+                        "taught_in": f"{one.city}, {one.state}",
+                        "list_date": listed.revised,
+                    }
+                )
+            out[unit] = facts
+        call.notes.append(
+            "faa_pilot_degree lists the majors that the FAA accepts for an airline licence with "
+            "fewer flight hours, as the college names them. Code 490101 is aeronautics in general, "
+            "so its graduates can include people who do not fly. "
+            + (
+                f"{general:,} colleges that report only this code and are not on the FAA list were "
+                "left out. "
+                if general
+                else ""
+            )
+        )
+        return out
 
     async def _numbers(self, call: _Call, found: Sequence[Facts]) -> None:
         """Add enrollment, tuition, class ratio and budget to each college."""
@@ -1522,12 +1682,14 @@ def _graduates(table: _Table) -> dict[str, Facts]:
         one[code] = one.get(code, 0) + (_number(row["awards_6digit"]) or 0)
     return {
         unit: {
-            "school_year": _school_year(table.year),
-            "total": int(sum(counts.values())),
-            "programs": [
-                {"cip_code": code, "title": _PROGRAM_TITLES[code], "graduates": int(number)}
-                for code, number in sorted(counts.items(), key=lambda item: -item[1])
-            ],
+            "program_graduates": {
+                "school_year": _school_year(table.year),
+                "total": int(sum(counts.values())),
+                "programs": [
+                    {"cip_code": code, "title": _PROGRAM_TITLES[code], "graduates": int(number)}
+                    for code, number in sorted(counts.items(), key=lambda item: -item[1])
+                ],
+            }
         }
         for unit, counts in held.items()
     }
@@ -1732,6 +1894,30 @@ def _learners(row: Row, year: int) -> Facts:
     )
 
 
+def _counted(file: LearnerFile, row: Row) -> Learners | None:
+    """The count of one district, by its federal ID or by the code its state gives it."""
+    return file.districts.get(_text(row, "leaid").zfill(7)) or file.districts.get(
+        _text(row, "state_leaid")
+    )
+
+
+def _learner_facts(one: Learners, file: LearnerFile) -> Facts:
+    if one.learners is None:
+        return {}
+    return _filled(
+        {
+            _LEARNERS: one.learners,
+            "english_language_learners_year": _school_year(file.year),
+            "english_language_learners_percent": (
+                round(100 * one.learners / one.students, 1) if one.students else None
+            ),
+            "english_language_learners_source": f"{file.source}, {file.note}",
+            "english_language_learners_outside_charter_schools": one.without_charters,
+            "english_language_learners_schools_without_a_count": one.silent_schools or None,
+        }
+    )
+
+
 def _trend(row: Row, year: int) -> Facts:
     row = _without_false_zeros(row)
     students, teachers = (_number(row.get(c)) for c in ("enrollment", "teachers_total_fte"))
@@ -1914,6 +2100,14 @@ def _college(row: Row, year: int) -> Facts:
                 "name": facts.pop("name", None),
                 "also_called": aliases,
                 "phone": _phone(_text(row, "phone_number")),
+                "longest_program": next(
+                    (
+                        n
+                        for n, codes in _LENGTHS.items()
+                        if _code(row, "institution_level") in codes
+                    ),
+                    None,
+                ),
                 "phone_label": _OWNER_LABEL if "OWNER" in title.upper() else None,
                 **facts,
                 "website": _website(_text(row, "url_school")),

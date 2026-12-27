@@ -100,8 +100,7 @@
         ],
         "results": [
           "uk-findthatcharity/organizations.get",
-          "uk-findthatcharity/organizations.search",
-          "opencharities/organizations.search"
+          "uk-findthatcharity/organizations.search"
         ],
         "rank": 1,
         "correct": true
@@ -152,8 +151,8 @@
         ],
         "results": [
           "business-licenses/businesses.search",
-          "business-licenses/contractors.washington",
-          "connecticut-registry/businesses.get"
+          "business-licenses/contractors.permits",
+          "business-licenses/contractors.washington"
         ],
         "rank": 1,
         "correct": true
@@ -227,9 +226,9 @@
           "regulations/documents.search"
         ],
         "results": [
-          "federalregister/agencies.list",
-          "federalregister/documents.get",
-          "federalregister/documents.search"
+          "fda-inspections/citations.search",
+          "osha-enforcement/inspections.get",
+          "federalregister/agencies.list"
         ],
         "rank": null,
         "correct": false
@@ -241,8 +240,7 @@
         ],
         "results": [
           "contracts-finder/notices.search",
-          "contracts-finder/notices.buyer_contacts",
-          "sam-opportunities/notices.get"
+          "contracts-finder/notices.buyer_contacts"
         ],
         "rank": 1,
         "correct": true
@@ -409,8 +407,7 @@
         ],
         "results": [
           "artic/artworks.search",
-          "artic/artworks.get",
-          "rental-managers/licences.search"
+          "artic/artworks.get"
         ],
         "rank": 1,
         "correct": true
@@ -473,7 +470,9 @@
           "tvmaze/shows.search"
         ],
         "results": [
-          "tvmaze/shows.search"
+          "tvmaze/shows.search",
+          "citybikes/networks.search",
+          "tfl/lines.status"
         ],
         "rank": 1,
         "correct": true
@@ -758,9 +757,7 @@
           "bls/series.observations"
         ],
         "results": [
-          "bls/series.observations",
-          "eurostat/unemployment.monthly",
-          "dbnomics/observations.get"
+          "bls/series.observations"
         ],
         "rank": 1,
         "correct": true
@@ -913,7 +910,7 @@
         "results": [
           "workday/jobs.search",
           "workday/jobs.get",
-          "pinpoint/jobs.list"
+          "job-ad-tools/employers.search"
         ],
         "rank": 1,
         "correct": true
@@ -1438,7 +1435,7 @@
         "results": [
           "mbta/vehicles.by_route",
           "tfl/lines.status",
-          "employer-registers/public_works.search"
+          "company-site/claims.read"
         ],
         "rank": 1,
         "correct": true
@@ -1498,8 +1495,8 @@
         ],
         "results": [
           "adsb-lol/aircraft.nearby",
-          "business-licenses/businesses.search",
-          "business-licenses/contractors.washington"
+          "hotel-operators/hotels.planned",
+          "business-licenses/businesses.search"
         ],
         "rank": 1,
         "correct": true
@@ -1597,8 +1594,8 @@
         ],
         "results": [
           "tfl/lines.status",
-          "employer-registers/public_works.search",
-          "openverse/images.search"
+          "company-site/claims.read",
+          "employer-registers/public_works.search"
         ],
         "rank": 1,
         "correct": true
@@ -1787,8 +1784,7 @@
         ],
         "results": [
           "gdelt/news.volume",
-          "gdelt/news.search",
-          "google-trends-rss/searches.trending"
+          "gdelt/news.search"
         ],
         "rank": 1,
         "correct": true
@@ -1948,8 +1944,8 @@
         ],
         "results": [
           "nws/alerts.active",
-          "rental-managers/licences.search",
-          "state-company-registers/companies.search"
+          "state-company-registers/companies.search",
+          "rental-managers/licences.search"
         ],
         "rank": 1,
         "correct": true
@@ -2146,8 +2142,8 @@
         ],
         "results": [
           "finland-prh/companies.search",
-          "brreg-enhetsregisteret/companies.search",
-          "state-company-registers/companies.get"
+          "state-company-registers/companies.get",
+          "gleif/lei-records.search"
         ],
         "rank": 1,
         "correct": true
@@ -2530,11 +2526,11 @@
           "lever/postings.list"
         ],
         "results": [
+          "job-ad-tools/employers.search",
           "lever/postings.get",
-          "lever/postings.list",
-          "census-business-dynamics/growth.trend"
+          "lever/postings.list"
         ],
-        "rank": 2,
+        "rank": 3,
         "correct": true
       },
       {
@@ -2821,7 +2817,7 @@
         "results": [
           "usaspending/awards.search",
           "usaspending/awards.get",
-          "sam-opportunities/notices.search"
+          "usaspending-recipients/recipients.top"
         ],
         "rank": 1,
         "correct": true
@@ -2834,7 +2830,7 @@
         "results": [
           "sec/filings.search",
           "sec/filings.history",
-          "sec/financials.concept"
+          "sec/companies.by_revenue"
         ],
         "rank": 1,
         "correct": true
@@ -2944,8 +2940,8 @@
         ],
         "results": [
           "openfda/drug.labels.search",
-          "openfda/drug.ndc.search",
-          "dailymed/labels.search"
+          "dailymed/labels.search",
+          "openfda/drug.ndc.search"
         ],
         "rank": 1,
         "correct": true
@@ -2981,7 +2977,7 @@
         ],
         "results": [
           "propublica-nonprofits/organizations.search",
-          "nonprofit-filings/organizations.search",
+          "nonprofit-filings/filings.search",
           "propublica-nonprofits/organizations.get"
         ],
         "rank": 1,

@@ -8,6 +8,7 @@ organization record shape so callers can merge registries on `identifiers`.
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Callable, Mapping
 from typing import cast
 
@@ -634,10 +635,21 @@ class ProPublicaNonprofitsAdapter(SourceAdapter):
         records, primitives = _records_and_primitives(self.provider_id, rows, _nonprofit_record)
         next_cursor = str(options.page + 1) if len(found) == PROPUBLICA_PAGE_SIZE else None
         data: dict[str, JsonValue] = {"records": records, "count": len(records), "total": total}
+        notes = []
         if skipped := len(found) - len(rows):
-            data["note"] = (
+            notes.append(
                 f"{skipped} of {len(found)} organizations could not be read and were left out."
             )
+        names = Counter(str(_text(row, "name")).casefold() for row in rows)
+        name, times = names.most_common(1)[0] if names else ("", 0)
+        if times > 2:
+            notes.append(
+                f"{times} organizations here are called {name}. They are mostly local chapters, "
+                "and the national group may be missing. nonprofit-filings filings.search takes "
+                "the same name and puts the largest first, with its revenue."
+            )
+        if notes:
+            data["note"] = " ".join(notes)
         return AdapterResult(
             data=data,
             source_urls=[result.url],

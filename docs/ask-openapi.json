@@ -906,8 +906,8 @@
             "anyOf": [
               {
                 "enum": [
-                  "edgar-snapshot",
-                  "sec"
+                  "sec",
+                  "edgar-snapshot"
                 ],
                 "type": "string"
               },

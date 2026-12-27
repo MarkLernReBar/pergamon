@@ -2010,13 +2010,7 @@
       "facts.report_year": "report_year",
       "facts.home_sales": "home_sales"
     },
-    "active": [
-      {
-        "column": "report_year",
-        "op": "eq",
-        "value": 2025
-      }
-    ],
+    "newest": "report_year",
     "place_columns": {
       "county": "county"
     },
@@ -2024,9 +2018,9 @@
       "name",
       "street"
     ],
-    "limits": "Parks registered for 2025, the newest year on 25 December 2026. The street field holds the whole address. Owners are not shown, as some are people.",
+    "limits": "Parks registered for the newest year, which was 2025 in December 2026. The street field holds the whole address. Owners are not shown, as some are people.",
     "counted": 1167,
-    "counted_on": "2026-12-25"
+    "counted_on": "2026-12-26"
   },
   {
     "id": "ny-manufactured-housing-firms",
@@ -3155,11 +3149,6 @@
     },
     "active": [
       {
-        "column": "reporting_year",
-        "op": "eq",
-        "value": 2025
-      },
-      {
         "column": "withdrawal_category",
         "op": "in",
         "value": [
@@ -3171,6 +3160,7 @@
         ]
       }
     ],
+    "newest": "reporting_year",
     "place_columns": {
       "county": "county"
     },
@@ -3178,9 +3168,9 @@
       "name",
       "county"
     ],
-    "limits": "Only places that can take 100,000 gallons a day or more, so small golf courses are missing. Figures are for 2025, the newest year on 25 December 2026. Farms and factories are left out.",
+    "limits": "Only places that can take 100,000 gallons a day or more, so small golf courses are missing. Figures are for the newest year, which was 2025 in December 2026. Farms and factories are left out.",
     "counted": 1028,
-    "counted_on": "2026-12-25"
+    "counted_on": "2026-12-26"
   },
   {
     "id": "ny-real-estate-brokerages",
@@ -4167,6 +4157,9 @@
     "regions": [
       "NY"
     ],
+    "area": [
+      "New York City"
+    ],
     "all_in": "region",
     "industries": {
       "624410": {
@@ -4211,6 +4204,9 @@
     "country": "US",
     "regions": [
       "NY"
+    ],
+    "area": [
+      "New York City"
     ],
     "industries": {
       "485320": {
@@ -4293,6 +4289,9 @@
     "regions": [
       "NY"
     ],
+    "area": [
+      "New York City"
+    ],
     "industries": {
       "488410": {
         "words": [
@@ -4345,6 +4344,9 @@
     "country": "US",
     "regions": [
       "NY"
+    ],
+    "area": [
+      "New York City"
     ],
     "industries": {
       "71": {
@@ -4444,6 +4446,9 @@
     "country": "US",
     "regions": [
       "NY"
+    ],
+    "area": [
+      "New York City"
     ],
     "industries": {
       "236": {
@@ -4623,6 +4628,9 @@
     "regions": [
       "NY"
     ],
+    "area": [
+      "New York City"
+    ],
     "industries": {
       "562111": {
         "words": [
@@ -4697,6 +4705,9 @@
     "country": "US",
     "regions": [
       "NY"
+    ],
+    "area": [
+      "New York City"
     ],
     "all_in": "region",
     "industries": {
@@ -4780,6 +4791,9 @@
     "regions": [
       "NY"
     ],
+    "area": [
+      "New York City"
+    ],
     "industries": {
       "624120": {
         "words": [
@@ -4856,6 +4870,9 @@
     "regions": [
       "NY"
     ],
+    "area": [
+      "New York City"
+    ],
     "industries": {
       "624120": {
         "words": [
@@ -4904,6 +4921,9 @@
     "country": "US",
     "regions": [
       "NY"
+    ],
+    "area": [
+      "New York City"
     ],
     "all_in": "region",
     "industries": {
@@ -5055,6 +5075,9 @@
     "regions": [
       "NY"
     ],
+    "area": [
+      "New York City"
+    ],
     "all_in": "region",
     "industries": {
       "721110": {
@@ -5085,11 +5108,6 @@
     },
     "active": [
       {
-        "column": "taxyear",
-        "op": "eq",
-        "value": 2027
-      },
-      {
         "column": "bldg_class",
         "op": "in",
         "value": [
@@ -5108,13 +5126,14 @@
         ]
       }
     ],
+    "newest": "taxyear",
     "always": [
       "name",
       "street"
     ],
-    "limits": "The name is the owner on the tax roll, not the name on the hotel sign. Figures are for tax year 2027, the newest on 25 December 2026. Single hotel condo units and rooming hotels are left out.",
+    "limits": "The name is the owner on the tax roll, not the name on the hotel sign. Figures are for the newest tax year, which was 2027 in December 2026. Single hotel condo units and rooming hotels are left out.",
     "counted": 1059,
-    "counted_on": "2026-12-25"
+    "counted_on": "2026-12-26"
   },
   {
     "id": "nyc-facilities",
@@ -5125,6 +5144,9 @@
     "country": "US",
     "regions": [
       "NY"
+    ],
+    "area": [
+      "New York City"
     ],
     "all_in": "region",
     "industries": {
@@ -6089,6 +6111,9 @@
     "regions": [
       "NY"
     ],
+    "area": [
+      "New York City"
+    ],
     "all_in": "region",
     "industries": {
       "445230": {
@@ -6116,20 +6141,14 @@
       "facts.open_all_year": "open_year_round",
       "facts.year": "year"
     },
-    "active": [
-      {
-        "column": "year",
-        "op": "eq",
-        "value": 2026
-      }
-    ],
+    "newest": "year",
     "always": [
       "name",
       "street"
     ],
-    "limits": "Markets of 2026, the newest year on 25 December 2026. No phone or website.",
+    "limits": "Markets of the newest year, which was 2026 in December 2026. No phone or website.",
     "counted": 103,
-    "counted_on": "2026-12-25"
+    "counted_on": "2026-12-26"
   },
   {
     "id": "nyc-drug-drop-off-pharmacies",
@@ -6140,6 +6159,9 @@
     "country": "US",
     "regions": [
       "NY"
+    ],
+    "area": [
+      "New York City"
     ],
     "all_in": "region",
     "industries": {
@@ -6200,6 +6222,9 @@
     "regions": [
       "NY"
     ],
+    "area": [
+      "New York City"
+    ],
     "all_in": "region",
     "industries": {
       "4451": {
@@ -6229,10 +6254,10 @@
         "column": "year_awarded",
         "op": "in",
         "value": [
-          "2023",
-          "2024",
-          "2025",
-          "2026"
+          "{year-3}",
+          "{year-2}",
+          "{year-1}",
+          "{year}"
         ]
       }
     ],
@@ -6240,9 +6265,9 @@
       "name",
       "street"
     ],
-    "limits": "Small stores that won a city healthy food award from 2023 on. Some may have closed since. No phone.",
+    "limits": "Small stores that won a city healthy food award in this year or the three before. Some may have closed since. No phone.",
     "counted": 137,
-    "counted_on": "2026-12-25"
+    "counted_on": "2026-12-26"
   },
   {
     "id": "nyc-taxi-meter-shops",
@@ -6253,6 +6278,9 @@
     "country": "US",
     "regions": [
       "NY"
+    ],
+    "area": [
+      "New York City"
     ],
     "industries": {
       "811198": {
@@ -6352,6 +6380,9 @@
     "regions": [
       "NY"
     ],
+    "area": [
+      "New York City"
+    ],
     "industries": {
       "611519": {
         "words": [
@@ -6402,6 +6433,9 @@
     "country": "US",
     "regions": [
       "NY"
+    ],
+    "area": [
+      "New York City"
     ],
     "industries": {
       "611519": {
@@ -6530,6 +6564,9 @@
     "regions": [
       "NY"
     ],
+    "area": [
+      "New York City"
+    ],
     "all_in": "region",
     "industries": {
       "813910": {
@@ -6579,6 +6616,9 @@
     "country": "US",
     "regions": [
       "NY"
+    ],
+    "area": [
+      "New York City"
     ],
     "all_in": "region",
     "industries": {
@@ -6650,6 +6690,9 @@
     "country": "US",
     "regions": [
       "NY"
+    ],
+    "area": [
+      "New York City"
     ],
     "all_in": "region",
     "industries": {
@@ -8641,6 +8684,9 @@
     "regions": [
       "NY"
     ],
+    "area": [
+      "New York City"
+    ],
     "reader": "socrata",
     "base": "https://data.cityofnewyork.us",
     "key_column": "bic_number",
@@ -8663,7 +8709,7 @@
       "phone"
     ],
     "counted": 263,
-    "counted_on": "2026-12-25"
+    "counted_on": "2026-12-26"
   },
   {
     "id": "nyc-construction-debris-haulers",
@@ -8707,7 +8753,7 @@
       "phone"
     ],
     "counted": 983,
-    "counted_on": "2026-12-25"
+    "counted_on": "2026-12-26"
   },
   {
     "id": "nyc-wholesale-market-businesses",
@@ -8728,6 +8774,9 @@
     "country": "US",
     "regions": [
       "NY"
+    ],
+    "area": [
+      "New York City"
     ],
     "reader": "socrata",
     "base": "https://data.cityofnewyork.us",
@@ -8751,7 +8800,7 @@
       "phone"
     ],
     "counted": 200,
-    "counted_on": "2026-12-25"
+    "counted_on": "2026-12-26"
   },
   {
     "id": "nyc-inspected-restaurants",
@@ -8762,6 +8811,9 @@
     "country": "US",
     "regions": [
       "NY"
+    ],
+    "area": [
+      "New York City"
     ],
     "all_in": "region",
     "industries": {

@@ -164,7 +164,7 @@ _COUNTRY_TRAILING = re.compile(
     r",\s*(" + _COUNTRY_PATTERN + r")\s*(?:$|[.?!])", re.I
 )
 _COUNTRY_BEFORE = re.compile(
-    r"\b(" + _COUNTRY_PATTERN + r")\s+(?:company|business|firm|entity|charity|"
+    r"\b(" + _COUNTRY_PATTERN + r")\s+(?:compan(?:y|ies)|business|firm|entity|charity|"
     r"non-?profit|foundation|universit(?:y|ies)|college|colleges|institute|institutes|"
     r"research\s+(?:organization|organisation|institution|centre|center)|registry|register)\b",
     re.I,

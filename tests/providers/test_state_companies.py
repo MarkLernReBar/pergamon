@@ -612,6 +612,9 @@ def portal(monkeypatch: pytest.MonkeyPatch) -> Portal:
 
 
 async def ask(handler: Any, capability: str, **options: Any) -> Any:
+    if capability != GET:
+        # Texas and Iowa have tests of their own in test_state_company_files.
+        options.setdefault("state", ["NY", "OR", "CO"])
     settings = Settings(
         _env_file=None,
         min_host_interval_seconds=0,
@@ -797,7 +800,7 @@ async def test_a_trade_name_filing_is_no_former_name(portal):
     [
         ({"status": "closed"}, ["202", "201"]),
         ({"status": "any"}, ["202", "201"]),
-        ({"status": "active"}, []),
+        ({"status": "active"}, ["202", "201"]),
         ({"status": "closed", "business_type": "llc"}, ["202"]),
         ({"status": "closed", "business_type": "nonprofit"}, []),
         ({"status": "closed", "formed_in": "elsewhere"}, ["202"]),
@@ -828,6 +831,110 @@ async def test_any_status_marks_open_and_closed(portal):
     assert await ids(portal, name="birch", state="NY", status="closed") == ["202", "201"]
 
 
+async def test_an_ended_company_does_not_look_missing(portal):
+    """A search for active companies by name shows the others when no active one has the name."""
+    result = await ask(portal, SEARCH, name="Aspen Rentals")
+    (row,) = result.data["companies"]
+    assert (row["business_id"], row["status"]) == ("402", "Delinquent")
+    assert "No active company fits this name" in result.data["note"]
+    assert "active businesses only" in result.data["not_searched"]["OR"]
+    # Active companies with other names stay, and only the exact name is added.
+    portal.add("4ykn-tg5h", co(406, "Aspen Rentals of Ohio LLC", "2020-01-01"))
+    portal.add("4ykn-tg5h", co(407, "Aspen Rentals of Utah LLC", "2020-01-01", "Withdrawn"))
+    assert await ids(portal, name="Aspen Rentals") == ["402", "406"]
+    both = await ask(portal, SEARCH, name="Aspen Rentals", limit=1, offset=1)
+    assert (both.data["companies"][0]["business_id"], both.data["total"]) == ("406", 2)
+    # An active company with the name is enough.
+    portal.add("4ykn-tg5h", co(408, "Aspen Rentals LLC", "2021-01-01"))
+    found = await ask(portal, SEARCH, name="Aspen Rentals")
+    assert [row["business_id"] for row in found.data["companies"]] == ["408", "406"]
+    assert "No active company" not in found.data["note"]
+
+
+async def test_closed_companies_do_not_push_out_an_active_one(portal, monkeypatch):
+    monkeypatch.setattr(module, "_MAX_ROWS", 2)
+    portal.add("4ykn-tg5h", co(406, "Aspen Rentals LLC", "2001-01-01"))
+    for number in range(410, 415):
+        portal.add("4ykn-tg5h", co(number, "Aspen Rentals LLC", "2024-01-01", "Withdrawn"))
+    found = await ask(portal, SEARCH, name="Aspen Rentals", state="CO")
+    assert [row["business_id"] for row in found.data["companies"]] == ["406"]
+
+
+async def test_closed_companies_that_were_not_read_are_named(portal, monkeypatch):
+    read = module._Portals.companies
+
+    async def breaks(self: Any, table: Any, options: Any) -> Any:
+        if options.status == "any" and table.state == "NY":
+            raise UpstreamError("The portal is down")
+        return await read(self, table, options)
+
+    monkeypatch.setattr(module._Portals, "companies", breaks)
+    result = await ask(portal, SEARCH, name="birch", state=["NY", "CO"])
+    assert "Closed companies in New York were not read" in str(result.data["not_searched"]["NY"])
+
+
+PA_COLUMNS = (
+    "business_name_source_ business_name filing_number address_line1 address_line2 city state zip "
+    "typeofbusinessregistration creationdate party_type last_name middle_name first_name "
+    "shortcountyname county_code"
+).split()
+
+
+def penn(number: int, name: str, filed: str, **over: Any) -> dict[str, Any]:
+    return {
+        "filing_number": f"{number:010}",
+        "business_name_source_": name,
+        "creationdate": day(filed),
+        "typeofbusinessregistration": "Domestic Limited Liability Company",
+        "shortcountyname": "Erie",
+        "address_line1": "4 Lake Rd",
+        "city": "Erie",
+        "state": "PA",
+        "zip": "16501-0",
+        **over,
+    }
+
+
+async def test_pennsylvania_joins_the_rows_of_a_business(monkeypatch):
+    monkeypatch.setitem(COLUMNS, "xvd7-5r2c", PA_COLUMNS)
+    monkeypatch.setitem(HOSTS, "xvd7-5r2c", "data.pa.gov")
+    monkeypatch.setattr(module, "datetime", Clock)
+    portal = Portal()
+    portal.add(
+        "xvd7-5r2c",
+        penn(71, "Larch Heating, LLC", "2024-05-06", party_type="Governor", **person("Jo", "Doe")),
+        penn(71, "Larch Heating, LLC", "2024-05-06", party_type="President", **person("Al", "Roe")),
+        penn(
+            72,
+            "LARCH TOOLS INC",
+            "1753-01-01",
+            city="York",
+            shortcountyname="York",
+            typeofbusinessregistration="Domestic Business Corporation",
+        ),
+        penn(73, "Larchmont Heating LLC", "2026-01-02", party_type="Organizer"),
+    )
+
+    async def found(**options: Any) -> list[str]:
+        return [str(int(number)) for number in await ids(portal, state="Pennsylvania", **options)]
+
+    assert await found(name="Larch Heating") == ["71"]
+    assert all(" search " in query for query in portal.asked("xvd7-5r2c")[:1])
+    assert await found(city="Erie") == ["73", "71"]
+    assert await found(county="York County", business_type="llc") == []
+    assert await found(street="4 Lake Road", registered_from="2024-01-01") == ["73", "71"]
+    assert await found(registered_to="2025-01-01") == ["71"]  # No date is no early date.
+    whole = await ask(portal, GET, state="PA", business_id="71")
+    company = whole.data["company"]
+    assert [one["designation"] for one in company["principals"]] == ["Governor", "President"]
+    assert company["address"] == "4 Lake Rd, Erie, PA, 16501"
+    assert "no longer operate" in company["status_label"]
+    people = await ask(portal, PEOPLE, state="PA", name="jo doe")
+    assert [row["designation"] for row in people.data["people"]] == ["Governor"]
+    closed = await ask(portal, SEARCH, state="PA", status="closed", name="larch")
+    assert "registered businesses only" in closed.data["not_searched"]["PA"]
+
+
 @pytest.mark.parametrize(
     ("options", "state", "reason"),
     [
@@ -851,7 +958,7 @@ async def test_an_empty_answer_says_why(portal):
     result = await ask(portal, SEARCH, name="zebra wagons")
     assert (result.data["companies"], result.data["total"]) == ([], 0)
     assert "No company fits this search. Try fewer words" in result.data["note"]
-    assert "Set status to any" in result.data["note"]
+    assert "Closed and delinquent companies were searched too" in result.data["note"]
     county = await ask(portal, SEARCH, county="Exampleton")
     assert "Check the spelling of the county" in county.data["note"]
     nothing = await ask(portal, SEARCH, state="OR", status="closed")
@@ -1527,7 +1634,7 @@ async def test_portal_errors(monkeypatch):
     ("capability", "options"),
     [
         (SEARCH, {"name": "!!"}),
-        (SEARCH, {"state": "TX"}),
+        (SEARCH, {"state": "NV"}),
         (SEARCH, {"state": []}),
         (SEARCH, {"city": "97205"}),
         (SEARCH, {"county": "123"}),
@@ -1595,5 +1702,6 @@ async def test_no_match_next_to_a_register_that_failed_is_not_a_clear_no(portal)
     portal.broken[NY] = httpx.Response(200, html="<html>Access denied</html>")
     result = await ask(portal, SEARCH, name="zzqx unheard of")
     assert result.data["companies"] == [] and result.data["total"] is None
-    assert list(result.data["not_searched"]) == ["NY"]
+    assert result.data["not_searched"].keys() == {"NY", "OR"}
+    assert "did not answer" in result.data["not_searched"]["NY"]
     assert "fits in the registers that answered" in result.data["note"]

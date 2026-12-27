@@ -79,7 +79,7 @@ async def evaluate() -> dict[str, Any]:
         )
         tx = await TexasComptrollerAdapter(http).execute(
             "account_status.search",
-            TexasComptrollerOptions(name="Tesla", limit=100),
+            TexasComptrollerOptions(name="Tesla", limit=500),
             request_id="money",
         )
         fm = await FmcsaSaferAdapter(http).execute(

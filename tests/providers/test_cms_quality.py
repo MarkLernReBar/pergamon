@@ -195,6 +195,17 @@ VOLUME = [
 ]
 
 
+def seen(npi: str, code: str, times: float) -> Row:
+    return {"Rndrng_NPI": npi, "HCPCS_Cd": code, "Tot_Srvcs": str(times)}
+
+
+SERVICES = [
+    *(seen(f"10000000{n:02}", "99213", 100.0) for n in range(3)),
+    seen("1000000000", "J1100", 9000.0),
+    *(seen(f"20000000{n:02}", "99232", 300.0) for n in range(6)),
+]
+
+
 def chain(name: str, number: str, homes: str, rating: str) -> Row:
     return {
         "Chain": name,
@@ -233,10 +244,12 @@ class Cms:
             module._GROUPS.uuid: GROUPS,
             module._ENROLLED.uuid: ENROLLED,
             module._CHAINS.uuid: CHAIN_ROWS,
+            module._SERVICES.uuid: SERVICES,
         }
         self.requests: list[tuple[str, dict[str, str]]] = []
         self.ignore: set[str] = set()
         self.page_cap = 5_000
+        self.same: Callable[[str], str] = lambda text: text
         self.files = dict(FILES)
         self.change: Callable[[str, list[Row]], list[Row]] = lambda path, rows: rows
 
@@ -261,7 +274,9 @@ class Cms:
         if "dataset-resources" in path:
             return httpx.Response(200, json={"data": [{"name": NAMES.get(uuid, "Notes")}]})
         table = self.tables[uuid]
-        rows = table if "filter" in self.ignore else [r for r in table if passes(r, params)]
+        rows = (
+            table if "filter" in self.ignore else [r for r in table if passes(r, params, self.same)]
+        )
         if path.endswith("/stats"):
             return httpx.Response(200, json={"found_rows": len(rows), "total_rows": len(table) + 1})
         if "sort" in params and "sort" not in self.ignore:
@@ -278,14 +293,14 @@ class Cms:
         return [p for path, p in self.requests if uuid in path and path.endswith(ending)]
 
 
-def passes(row: Row, params: dict[str, str]) -> bool:
+def passes(row: Row, params: dict[str, str], same: Callable[[str], str]) -> bool:
     groups: dict[str, list[bool]] = {}
     for key, column in params.items():
         if not (found := re.fullmatch(r"filter\[(\w+)\]\[condition\]\[path\]", key)):
             continue
         base = f"filter[{found[1]}][condition]"
-        have = row.get(column, "").upper()
-        asked = [v.upper() for k, v in params.items() if k.startswith(f"{base}[value]")]
+        have = same(row.get(column, "").upper())
+        asked = [same(v.upper()) for k, v in params.items() if k.startswith(f"{base}[value]")]
         test = {
             "=": have in asked,
             "IN": have in asked,
@@ -826,6 +841,165 @@ async def test_sizes_in_all_states(ask, cms) -> None:
     assert await total(min_clinicians=7) == 0
     assert await total(min_clinicians=6, state="OH") == 0
     assert "do not add up the rows" in (await ask(PRACTICES, state="OH")).data["note"]
+
+
+@pytest.mark.parametrize("digits", ["9", ""])
+async def test_a_practice_is_read_once_when_the_list_fills_several_requests(
+    ask, cms, digits: str
+) -> None:
+    """CMS answers to an ID with and without leading zeros, so a split pair came back twice."""
+    size = {"Group Reassignments and Physician Assistants": "1"}
+    rows = []
+    for n in range(80):
+        pac = f"{digits}{900000000 + n}"
+        npi = f"50000{n:05}"
+        rows.append(member(pac, f"A{n}", f"Elm Kidney {n:02}", "VT", npi, "Nephrology") | size)
+        rows.append(member(pac, f"B{n}", f"Elm Kidney {n:02}", "ME", npi, "Nephrology") | size)
+    cms.tables[module._GROUPS.uuid] = rows
+    # The mock compares text. The real service also takes the padded form for the same practice.
+    cms.same = lambda text: text.lstrip("0")
+    result = await ask(PRACTICES, state="VT", specialty="nephrology", limit=100)
+    assert result.data["count"] == 80
+    assert {row["clinicians_all_states"] for row in result.data["practices"]} == {1}
+    assert {tuple(row["states"]) for row in result.data["practices"]} == {("ME", "VT")}
+
+
+def _clinic(pac: str, name: str, start: int, people: int, job: str = "Internal Medicine"):
+    size = {"Group Reassignments and Physician Assistants": str(people)}
+    return [member(pac, f"O{pac}", name, "VT", str(start + n), job) | size for n in range(people)]
+
+
+async def test_where_a_primary_care_group_sees_patients(ask, cms) -> None:
+    cms.tables[module._GROUPS.uuid] = [
+        *_clinic("11", "Elm Family Doctors", 6_100_000_000, 3),
+        *_clinic("12", "Ward Doctors", 6_200_000_000, 3),
+        *_clinic("13", "Elder Rounds", 6_300_000_000, 2),
+        *_clinic("14", "Quick Doctors", 6_400_000_000, 2),
+        *_clinic("15", "Oak Urgent Care", 6_500_000_000, 2),
+        *_clinic("16", "Quiet Clinic", 6_600_000_000, 2),
+    ]
+    cms.tables[module._SERVICES.uuid] = [
+        # Two people in the office and one with fewer visits in a hospital.
+        seen("6100000000", "99213", 300),
+        seen("6100000000", "99203", 20),
+        seen("6100000000", "G0439", 60),
+        seen("6100000001", "99214", 200),
+        seen("6100000002", "99232", 280),
+        *(seen(f"620000000{n}", "99223", 400) for n in range(3)),
+        seen("6200000000", "99213", 90),
+        *(seen(f"630000000{n}", "99309", 400) for n in range(2)),
+        *(seen(f"640000000{n}", code, 200) for n in range(2) for code in ("99203", "99213")),
+    ]
+    marked = await ask(PRACTICES, state="VT", specialty="primary care")
+    found = {row["name"]: row["main_setting"] for row in marked.data["practices"]}
+    assert found == {
+        "Elm Family Doctors": "office",
+        "Ward Doctors": "hospital",
+        "Elder Rounds": "nursing_home",
+        "Quick Doctors": "urgent_care",
+        "Oak Urgent Care": "urgent_care",
+        "Quiet Clinic": None,
+    }
+    first = next(r for r in marked.data["practices"] if r["name"] == "Elm Family Doctors")
+    assert first["visits"]["clinicians_by_main_setting"] == {"office": 2, "hospital": 1}
+    assert first["visits"]["visit_shares"] == {"office": 0.65, "hospital": 0.35}
+    assert first["visits"]["new_patient_share_of_office_visits"] == 0.04
+    assert first["visits"]["yearly_checkups_per_office_visit"] == 0.12
+    assert (
+        "In 4 of these 6 rows the clinicians do not mainly work in an office"
+        in (marked.data["note"])
+    )
+    office = await ask(PRACTICES, state="VT", specialty="primary care", setting="office")
+    assert [r["name"] for r in office.data["practices"]] == ["Elm Family Doctors", "Quiet Clinic"]
+    assert (
+        "setting left out 4 practices that do not mainly work there. 1 have no visit figures"
+        in (office.data["note"])
+    )
+    ward = await ask(PRACTICES, state="VT", specialty="primary care", setting="hospital")
+    assert [r["name"] for r in ward.data["practices"]] == ["Ward Doctors"]
+    plain = await ask(PRACTICES, state="VT")
+    assert "main_setting" not in plain.data["practices"][0]
+
+
+async def test_the_largest_share_of_visits_names_the_setting(ask, cms) -> None:
+    cms.tables[module._GROUPS.uuid] = [
+        *_clinic("11", "Two Desks And A Ward", 6_100_000_000, 3),
+        *_clinic("12", "Night Rounds", 6_200_000_000, 3),
+        *_clinic("13", "Half And Half", 6_300_000_000, 2),
+        *_clinic("14", "Elm Family Doctors", 6_400_000_000, 2),
+    ]
+    cms.tables[module._SERVICES.uuid] = [
+        # Most people work in an office, and 72% of the visits are in a hospital.
+        *(seen(f"610000000{n}", "99213", 140) for n in range(2)),
+        seen("6100000002", "99232", 720),
+        # Most visits are in one busy office, and most people work in a hospital.
+        seen("6200000000", "99213", 700),
+        *(seen(f"620000000{n}", "99232", 150) for n in (1, 2)),
+        # No place has half of the visits.
+        *(seen("6300000000", code, 40) for code in ("99213", "99232", "99309")),
+        *(seen(f"640000000{n}", "99213", 70) for n in range(2)),
+        seen("6400000001", "99232", 60),
+    ]
+    marked = await ask(PRACTICES, state="VT", specialty="primary care")
+    found = {row["name"]: row["main_setting"] for row in marked.data["practices"]}
+    assert found == {
+        "Two Desks And A Ward": "hospital",
+        "Night Rounds": "mixed",
+        "Half And Half": "mixed",
+        "Elm Family Doctors": "office",
+    }
+    office = await ask(PRACTICES, state="VT", specialty="primary care", setting="office")
+    assert [r["name"] for r in office.data["practices"]] == ["Elm Family Doctors"]
+    strict = await ask(
+        PRACTICES, state="VT", specialty="primary care", setting="office", min_setting_share=0.8
+    )
+    assert strict.data["practices"] == []
+
+
+async def test_primary_care_leaves_out_clinics_of_other_doctors(ask, cms) -> None:
+    def clinic(pac: str, name: str, start: int, jobs: list[str]):
+        size = {"Group Reassignments and Physician Assistants": str(len(jobs))}
+        return [
+            member(pac, f"O{pac}", name, "VT", str(start + n), job) | size
+            for n, job in enumerate(jobs)
+        ]
+
+    cms.tables[module._GROUPS.uuid] = [
+        *clinic("11", "Elm Family", 6_100_000_000, ["Family Practice"] * 3 + ["Podiatry"]),
+        # More podiatrists than family doctors.
+        *clinic("12", "Vein Room", 6_200_000_000, ["Family Practice"] * 2 + ["Podiatry"] * 3),
+        # Three kinds of heart doctor, none as many as the family doctors.
+        *clinic(
+            "13",
+            "Heart Room",
+            6_300_000_000,
+            ["Family Practice"] * 2
+            + ["Cardiology"] * 2
+            + ["Interventional Cardiology"] * 2
+            + ["Cardiac Electrophysiology"] * 2,
+        ),
+    ]
+    result = await ask(PRACTICES, state="VT", specialty="primary care")
+    assert [row["name"] for row in result.data["practices"]] == ["Elm Family"]
+    assert result.data["mixed_practices"] == 2
+    assert "too few for primary care" in result.data["note"]
+    every = await ask(PRACTICES, state="VT", specialty="primary care", main_specialty_only=False)
+    assert len(every.data["practices"]) == 3
+    # Another specialty is asked as before.
+    family = await ask(PRACTICES, state="VT", specialty="family practice")
+    assert len(family.data["practices"]) == 3
+
+
+async def test_visits_that_cannot_be_read_are_named(ask, cms, monkeypatch) -> None:
+    cms.change = lambda path, rows: [{}] if path == module._SERVICES.uuid else rows
+    result = await ask(PRACTICES, state="OH", specialty="orthopedics")
+    assert result.data["practices"][0]["main_setting"] is None
+    assert "CMS did not return the visits" in result.data["note"]
+    with pytest.raises(UpstreamError):
+        await ask(PRACTICES, state="OH", specialty="orthopedics", setting="office")
+    monkeypatch.setattr(module, "_MAX_VISIT_PEOPLE", 1)
+    with pytest.raises(InvalidOptions, match="Add a city"):
+        await ask(PRACTICES, state="OH", specialty="orthopedics", setting="office")
 
 
 async def test_one_person_finds_the_whole_practice(ask) -> None:

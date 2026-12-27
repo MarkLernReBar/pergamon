@@ -1,9 +1,9 @@
 """Which companies manage rental homes, from public registers that name the manager.
 
 Oregon lists affordable housing with its management company. New York City lists the managing agent
-of every registered building. Seattle lists the property contact of every registered rental. The
-readers of six more registers are in ``rental_registers``. Each count covers one register only, so
-it is a floor and never the size of a company.
+of every registered building. Seattle lists the property contact of every registered rental. Twelve
+more registers are read in ``rental_registers``. Each count covers one register only, so it is a
+floor and never the size of a company.
 
 The New York contacts hold no unit counts and the portal joins no tables without a key. So the
 publisher adds up the units of each registration, and the two answers are matched here.
@@ -69,10 +69,13 @@ RegisterId = Literal[
     "cleveland",
     "los-angeles-affordable",
     "chicago-affordable",
-    "philadelphia",
+    "hud-multifamily",
     "minneapolis",
-    "washington-dc",
     "new-orleans-short-term-rentals",
+    "bloomington-indiana",
+    "philadelphia",
+    "denver",
+    "washington-dc",
 ]
 Role = Literal["manager", "owner"]
 Facts = dict[str, JsonValue]
@@ -206,30 +209,80 @@ REGISTERS: dict[str, _Register] = {
         {"manager": "Named as the management company."},
         "City of Chicago open data. https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html",
     ),
-    "philadelphia": _Register(
-        "Philadelphia active rental licenses",
-        "City of Philadelphia Department of Licenses and Inspections",
-        rental_registers.PHILADELPHIA_PAGE,
-        "Active residential rental licenses issued by Philadelphia L&I (~98,000 licenses), with "
-        "licensed unit counts and street addresses. One license covers one property.",
-        {
-            "manager": "Named as the legal licensee or business name on the rental license.",
-            "owner": "Named as the Office of Property Assessment (OPA) property owner.",
-        },
-        "City of Philadelphia open data (OpenDataPhilly).",
+    "hud-multifamily": _Register(
+        "HUD multifamily properties",
+        "U.S. Department of Housing and Urban Development",
+        rental_registers.HUD_ASSISTED,
+        "Every property in the United States with rent help from HUD or a mortgage that HUD "
+        "insures, about 36,000 with market-rate buildings among them. Other apartments are "
+        "missing. Nursing homes, assisted living and hospitals are left out. units are all homes "
+        "of a property, with or without help.",
+        {"manager": "Named as the management agent of the property."},
+        "U.S. Government public data.",
     ),
     "minneapolis": _Register(
-        "Minneapolis active rental licenses",
-        "City of Minneapolis Regulatory Services",
+        "Minneapolis rental licences",
+        "City of Minneapolis",
         rental_registers.MINNEAPOLIS_LAYER,
-        "Active residential rental licenses in Minneapolis (~23,000 properties), with licensed "
-        "unit counts, license tier, and short-term rental flag.",
+        "Every rental licence that is active in Minneapolis, with its licensed units.",
         {
-            "manager": "Named as the license applicant (often the property manager or agent), "
-            "falling back to owner when blank.",
-            "owner": "Named as the property owner on the rental license.",
+            "manager": "The register names the person who answers for the property. The company is "
+            "read from the domain of that person's email, so a manager is often shown as a "
+            "domain. Contacts with a private email are left out as people, and so are domains "
+            "with fewer than 3 licences and 10 units, which are mostly an employer. A large owner "
+            "that runs its own homes is listed too. Agents of one estate agency share its domain.",
+            "owner": "Named as the owner. This is often a company set up for one building.",
         },
         "City of Minneapolis open data. The layer states no licence.",
+    ),
+    "new-orleans-short-term-rentals": _Register(
+        "New Orleans short-term rental licences",
+        "City of New Orleans",
+        f"https://{rental_registers.NEW_ORLEANS}/d/{rental_registers.NEW_ORLEANS_TABLE}",
+        "Short-term rentals with a licence that has not run out. One licence is one home.",
+        {
+            "manager": "The register names the licensed operator, who is a person. The company is "
+            "read from the domain of that person's email, so a manager is often shown as a "
+            "domain. Operators with a private email are left out as people, and so are domains "
+            "with fewer than 3 licences."
+        },
+        "City of New Orleans open data. The table states no licence.",
+    ),
+    "bloomington-indiana": _Register(
+        "Bloomington rental permits",
+        "City of Bloomington, Indiana",
+        f"https://{rental_registers.BLOOMINGTON}/d/{rental_registers.BLOOMINGTON_TABLE}",
+        "Rental homes in Bloomington, Indiana with a permit that has not run out.",
+        {
+            "manager": "Named as the agent on the permit. Half of the permits name no agent.",
+            "owner": "Named as the owner on the permit.",
+        },
+        "City of Bloomington open data. The table states no licence.",
+    ),
+    "philadelphia": _Register(
+        "Philadelphia rental licences",
+        "City of Philadelphia, Department of Licenses and Inspections",
+        rental_registers.PHILADELPHIA_PAGE,
+        "Active rental licences for homes in Philadelphia. Hotels, dormitories and care homes are "
+        "left out. The city publishes no manager. owner_is_its_own_agent says whether the owner "
+        "answers for the property itself.",
+        {
+            "owner": "The company that holds the licence, mostly the owner. This is often a "
+            "company set up for one building, so one landlord can be spread over many names."
+        },
+        "City of Philadelphia open data. https://www.phila.gov/terms-of-use/",
+    ),
+    "denver": _Register(
+        "Denver residential rental licences",
+        "City and County of Denver",
+        rental_registers.DENVER_LAYER,
+        "Every address with an active rental licence in Denver. The city publishes neither units "
+        "nor a manager, so sort and filter by properties.",
+        {
+            "owner": "The company that holds the licence. This is often a company set up for one "
+            "building."
+        },
+        "City and County of Denver open data. Creative Commons Attribution 3.0.",
     ),
     "washington-dc": _Register(
         "Washington DC active rental and apartment licenses",
@@ -244,19 +297,6 @@ REGISTERS: dict[str, _Register] = {
         },
         "DC Open Data (CC BY 4.0).",
     ),
-    "new-orleans-short-term-rentals": _Register(
-        "New Orleans issued short-term rental permits",
-        "City of New Orleans Department of Safety and Permits",
-        f"https://{rental_registers.NEW_ORLEANS}/d/{rental_registers.NOLA_TABLE}",
-        "Issued, unexpired short-term rental permits in New Orleans (~2,400 permits). One permit "
-        "is one rental unit.",
-        {
-            "manager": "Named as the permit contact or operator (falling back to license holder "
-            "when blank).",
-            "owner": "Named as the license holder on the permit.",
-        },
-        "City of New Orleans open data.",
-    ),
 }
 _BOROUGHS = ("MANHATTAN", "BRONX", "BROOKLYN", "QUEENS", "STATEN ISLAND")
 _WHOLE = {
@@ -269,10 +309,19 @@ _WHOLE = {
     "cleveland": ("CLEVELAND", "CLEVELAND OH"),
     "los-angeles-affordable": ("LOS ANGELES", "LOS ANGELES CA", "LA"),
     "chicago-affordable": ("CHICAGO", "CHICAGO IL"),
-    "philadelphia": ("PHILADELPHIA", "PHILADELPHIA PA", "PHILLY"),
+    "hud-multifamily": ("US", "USA", "UNITED STATES"),
     "minneapolis": ("MINNEAPOLIS", "MINNEAPOLIS MN"),
-    "washington-dc": ("WASHINGTON", "WASHINGTON DC", "DC", "DISTRICT OF COLUMBIA"),
     "new-orleans-short-term-rentals": ("NEW ORLEANS", "NEW ORLEANS LA", "NOLA"),
+    "bloomington-indiana": ("BLOOMINGTON", "BLOOMINGTON IN", "BLOOMINGTON INDIANA"),
+    "philadelphia": ("PHILADELPHIA", "PHILADELPHIA PA", "PHILLY"),
+    "denver": ("DENVER", "DENVER CO"),
+    "washington-dc": ("WASHINGTON", "WASHINGTON DC", "DC", "DISTRICT OF COLUMBIA"),
+}
+# The registers of these cities give no ZIP code either.
+_NO_PART = {
+    "minneapolis": "Minneapolis",
+    "new-orleans-short-term-rentals": "New Orleans",
+    "bloomington-indiana": "Bloomington",
 }
 # These registers cover one city and give no part of it by name.
 _ZIP_ONLY = {
@@ -281,7 +330,7 @@ _ZIP_ONLY = {
     "cleveland": "Cleveland",
     "los-angeles-affordable": "Los Angeles",
     "philadelphia": "Philadelphia",
-    "new-orleans-short-term-rentals": "New Orleans",
+    "denver": "Denver",
 }
 
 _LEGAL = frozenset(
@@ -399,10 +448,12 @@ class _Where(BaseModel, extra="forbid", str_strip_whitespace=True, frozen=True):
         description=(
             "Which register to read. florida-vacation-rentals is every licensed vacation rental "
             "in the state. florida-apartments is every licensed apartment building there. "
-            "nashville-short-term-rentals and new-orleans-short-term-rentals are permitted "
-            "short-term rentals. new-york-city, philadelphia, minneapolis, washington-dc, "
-            "seattle and cleveland are city rental registers. oregon, los-angeles-affordable "
-            "and chicago-affordable are affordable housing."
+            "nashville-short-term-rentals is permitted homes. new-york-city is registered "
+            "apartment buildings and rented houses. seattle and cleveland are registered rental "
+            "homes. oregon, los-angeles-affordable and chicago-affordable are affordable housing. "
+            "hud-multifamily is every property in the United States that HUD insures or helps to "
+            "pay for. minneapolis, bloomington-indiana, philadelphia, denver and washington-dc "
+            "are licensed rental homes. new-orleans-short-term-rentals is licensed vacation homes."
         )
     )
     place: str | None = Field(
@@ -413,8 +464,8 @@ class _Where(BaseModel, extra="forbid", str_strip_whitespace=True, frozen=True):
             "Part of the register's area. For oregon a city such as Salem or a county such as "
             "Lane County. For Florida a city or county such as Osceola County. For new-york-city "
             "a borough such as Brooklyn. For chicago-affordable a community area such as Uptown. "
-            "For minneapolis a neighborhood or community such as Northeast. For washington-dc a "
-            "ward such as Ward 2. Leave it out for all."
+            "For hud-multifamily a state such as Texas, or a city with its state, such as Dallas "
+            "TX. For washington-dc a ward such as Ward 2. Leave it out for all."
         ),
     )
     zip_code: str | None = Field(
@@ -424,9 +475,9 @@ class _Where(BaseModel, extra="forbid", str_strip_whitespace=True, frozen=True):
         default="manager",
         description=(
             "manager for the company that runs the property, or owner for the company that owns "
-            "it. Supported for owner in oregon, new-york-city, nashville-short-term-rentals, "
-            "cleveland, philadelphia, minneapolis, washington-dc and "
-            "new-orleans-short-term-rentals."
+            "it. oregon, new-york-city, nashville-short-term-rentals, cleveland, minneapolis, "
+            "bloomington-indiana and washington-dc name both. philadelphia and denver name an "
+            "owner only. The others name a manager only."
         ),
     )
 
@@ -443,9 +494,14 @@ class _Where(BaseModel, extra="forbid", str_strip_whitespace=True, frozen=True):
         if self.licence and self.registry != "florida-vacation-rentals":
             raise ValueError("licence works with registry florida-vacation-rentals only")
         if self.role not in REGISTERS[self.registry].roles:
+            other = "manager" if self.role == "owner" else "owner"
             raise ValueError(
-                f"The {self.registry.partition('-')[0].title()} register names no owner. "
-                "Use role manager"
+                f"The {self.registry.partition('-')[0].title()} register names no {self.role}. "
+                f"Use role {other}"
+            )
+        if (self.area or self.zip_code) and (city := _NO_PART.get(self.registry)):
+            raise ValueError(
+                f"The {city} register gives no part of {city}. Leave out place and zip_code"
             )
         if self.area and (city := _ZIP_ONLY.get(self.registry)):
             raise ValueError(f"The {city} register covers {city} only. Use zip_code instead")
@@ -760,11 +816,12 @@ class RentalManagersAdapter(SourceAdapter):
             id=self.provider_id,
             name="Rental property managers",
             description=(
-                "Companies that manage or own rental homes and apartments, with their buildings "
-                "and units, from thirteen public city and state lists across Florida, Nashville, "
-                "New Orleans, NYC, Seattle, Cleveland, Minneapolis, Washington DC, Oregon, Los "
-                "Angeles, Chicago and more. Counts cover one list and are a floor. Also state "
-                "real estate brokerage licences, which rental managers need."
+                "Companies that manage rental homes and apartments, with their buildings and "
+                "units, from sixteen public registers. HUD multifamily housing in every state, "
+                "vacation rentals and apartments in Florida, short-term rentals in Nashville and "
+                "New Orleans, and rentals in NYC, Seattle, Cleveland, Minneapolis, Washington DC, "
+                "Denver and other places. Counts cover one register "
+                "and are a floor. Also state real estate firm licences, which rental managers need."
             ),
             homepage=REGISTERS["seattle"].page,
             license=" ".join(f"{r.name}: {r.license}" for r in REGISTERS.values()),
@@ -774,7 +831,9 @@ class RentalManagersAdapter(SourceAdapter):
                     id="managers.search",
                     summary=(
                         "Which property managers or vacation rental companies manage the most "
-                        "homes, apartments or units in supported US city and state rental lists? "
+                        "homes, apartments or units in a US state (HUD housing), Florida, NYC, "
+                        "Seattle, Minneapolis, Washington DC, New Orleans or another city "
+                        "register? "
                         "Ranks them by units and properties, with a minimum and maximum."
                     ),
                     input_model=ManagerSearch,
@@ -1066,9 +1125,9 @@ class RentalManagersAdapter(SourceAdapter):
             read.counts[holding.ref] = count
             read.listed[holding.ref] = holding
             names = {}
-            for name, person_field in holding.names:
+            for name, person_field, company in holding.names:
                 name = _in_care(_clean(name), options.role)
-                names[name] = _kind(name, person_field=person_field)
+                names[name] = "company" if company else _kind(name, person_field=person_field)
             # An agent who holds a licence in person often trades under a company name.
             others = [(_in_care(_clean(name), "manager"), means) for name, means in holding.others]
             # A licence for many homes has the trading name of a business, however it sounds.
@@ -1443,6 +1502,8 @@ class RentalManagersAdapter(SourceAdapter):
             "private_person": "The register names a private person here.",
             "unclear_name": "The name does not show whether it is a person or a company.",
             "no_name": "The register names nobody here, or gives only a word such as Manager.",
+            "not_active": "The register no longer lists this licence as active.",
+            "care_home_or_hospital": "A nursing home, assisted living home or hospital.",
             "registration_ran_out": "The registration is no longer valid, so the name may be old.",
             "not_finished": "The property is still being built.",
         }

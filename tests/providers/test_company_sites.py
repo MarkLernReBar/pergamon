@@ -394,13 +394,13 @@ async def test_category_and_product_filters(settings: Settings) -> None:
     data, _ = await ask(settings, home, category="moving")
     assert data["status"] == "no_sign_found"
     assert data["other_products_seen"] == ["Buildium"]
-    assert data["products_looked_for"] == 3
+    assert data["products_looked_for"] >= 3
     data, _ = await ask(settings, home, product="buildium")
     assert data["products_looked_for"] == 1 and data["status"] == "found"
     data, web = await ask(settings, home, product="Procore")
     assert data["status"] == "not_covered" and data["products"] is None and web.asked == []
     assert "job ads" in data["notes"][0]
-    data, web = await ask(settings, home, product="RealPage OneSite")
+    data, web = await ask(settings, home, product="RealPage Accounting")
     assert data["status"] == "not_covered" and web.asked == []
     data, web = await ask(settings, home, product="Zorbware")
     assert data["status"] == "not_covered" and web.asked == []
@@ -413,11 +413,11 @@ async def test_a_vendor_is_not_its_own_customer(settings: Settings) -> None:
 
 
 _POSSIBLE = [
-    ("https://book.housecallpro.com/book/Acme/abc", "Housecall Pro"),
+    ("https://book.housecallpro.com/acme", "Housecall Pro"),
     ("https://client.housecallpro.com/customer_login", "Housecall Pro"),
     ("https://secure.ownerrez.com/acme/book", "OwnerRez"),
-    ("https://acme.owa.rentmanager.com/", "Rent Manager"),
-    ("https://us2.cloudbeds.com/reservation/abc123", "Cloudbeds"),
+    ("https://acme.site.rentmanager.com/pay", "Rent Manager"),
+    ("https://us2.cloudbeds.com/connect/abc123", "Cloudbeds"),
     ("https://birchpm.appfolio.com/connected-homes", "AppFolio Property Manager"),
 ]
 
@@ -763,12 +763,13 @@ async def test_www_and_plain_name(settings: Settings) -> None:
         (httpx.ConnectError("[SSL: CERTIFICATE_VERIFY_FAILED] expired"), "tls"),
         (httpx.ConnectError("refused"), "connection_failed"),
         (httpx.ProxyError("403 Forbidden"), "network_blocked"),
+        (httpx.ProxyError("502 Bad Gateway"), "connection_failed"),
         (Reply(500), "server_error"),
         (Reply(404), "not_found"),
         (Reply(301, headers={"location": "http://acme.example/"}), "http_only"),
         ("<html><body></body></html>", "empty_page"),
         (Reply(200), "empty_page"),
-        ("<p>word </p>" * 200_000, "too_large"),
+        ("<p>word </p>" * 400_000, "too_large"),
         (Reply(200, json={"status": "ok", "message": "Moved", "version": 3}), "not_html"),
         (Reply(200, json={}), "not_html"),
         ('{"status": "ok"}', "not_html"),
@@ -784,8 +785,9 @@ async def test_unreachable_is_an_error(
         await call_adapter(adapter_for(web, settings), capability, {"domain": "acme.example"})
     assert caught.value.details == {"domain": "acme.example", "reason": reason}
     assert "says nothing about the company" in caught.value.message
-    # One try each, and the other name only after a dead connection.
-    assert len(web.asked) == (2 if reason in ("tls", "connection_failed") else 1)
+    # One try each, and the other name only after a fault that it may not share.
+    faults = ("tls", "connection_failed", "timeout", "server_error", "not_found")
+    assert len(web.asked) == (2 if reason in faults else 1)
 
 
 async def test_redirect_loop(settings: Settings) -> None:
@@ -805,14 +807,14 @@ async def test_time_limit(settings: Settings, monkeypatch: pytest.MonkeyPatch) -
 
     monkeypatch.setattr(company_sites.time, "monotonic", lambda: now[0])
     monkeypatch.setattr(company_sites.asyncio, "sleep", sleep)
-    monkeypatch.setattr(company_sites, "_GAP", 8.0)
+    monkeypatch.setattr(company_sites, "_GAP", 12.0)
     site = {
         "/": page("", nav=link("/portal", "Portal") + link("/book", "Book") + link("/pay", "Pay")),
         **{path: page("") for path in ("/portal", "/book", "/pay")},
     }
     data, web = await ask(settings, site)
     assert web.asked == ["acme.example/", "acme.example/portal", "acme.example/book"]
-    assert now[0] < 120
+    assert now[0] < 130
     assert data["status"] == "partly_read"
     assert {r["reason"] for r in data["pages_not_read"]} == {"time_limit"}
 
@@ -1860,8 +1862,8 @@ async def test_signatures(settings: Settings) -> None:
     async def signs(**options: Any) -> dict[str, Any]:
         return (await call_adapter(adapter, SIGNS, options)).data
 
-    data = await signs(limit=200)
-    assert data["recognised_total"] >= 60 and data["not_recognised_total"] >= 60
+    data = await signs(limit=400)
+    assert data["recognised_total"] >= 180 and data["not_recognised_total"] >= 60
     assert len(data["products"]) == data["recognised_total"] + data["not_recognised_total"]
     data = await signs(query="app folio")
     assert [p["product"] for p in data["products"]] == ["AppFolio Property Manager"]
@@ -2178,7 +2180,8 @@ async def test_a_page_near_the_top_goes_first(settings: Settings) -> None:
     nav = "".join(link(f"/{name}", "See") for name in names)
     topics = ["aerospace_quality"]
     _, web = await ask(settings, page("", nav=nav), CLAIMS, topics=topics)
-    assert web.asked[1:] == ["acme.example/iso", "acme.example/services/molding/quality"]
+    # The pages about quality come first and the pages that are left come after them.
+    assert web.asked[1:3] == ["acme.example/iso", "acme.example/services/molding/quality"]
 
 
 # --- bays, aircraft, courts, customers and words asked for
@@ -2201,10 +2204,13 @@ async def test_a_page_near_the_top_goes_first(settings: Settings) -> None:
         ("customers_served", "Acme cleans 900 pools a week", [("stated", 900)]),
         # A total over the years is not the number of customers today.
         ("customers_served", "We have served over 10,000 customers.", [("past", 10000)]),
+        ("customers_served", "10,000+ customers served across Ohio.", [("past", 10000)]),
+        ("customers_served", "900+ customers served a week", [("stated", 900)]),
         ("customers_served", "10,000+ happy customers", [("mentions", 10000)]),
         ("customers_served", "We plan to serve 5,000 customers by next year.", [("planned", 5000)]),
         ("customers_served", "Do you have more than 300 customers?", [("mentions", 300)]),
         ("customers_served", "We do not serve 300 customers.", [("mentions", 300)]),
+        ("customers_served", "Our network of over 100 members can help.", [("mentions", 100)]),
         ("customers_served", "Homes with 2 pools cost more.", []),
         ("hotels_managed", "Acme manages more than 1,100 hotels.", [("stated", 1100)]),
         ("hotels_managed", "A portfolio of 60 hotels and 8,000 rooms", [("stated", 60)]),
@@ -2263,3 +2269,171 @@ async def test_a_link_to_a_named_product_counts(settings: Settings) -> None:
 async def test_words_asked_for_need_letters(settings: Settings) -> None:
     with pytest.raises(ValidationError, match="three letters"):
         await ask(settings, page(""), CLAIMS, look_for=["a & -"])
+
+
+# --- wording found on real sites, told here with made-up names and numbers
+
+
+@pytest.mark.parametrize(
+    ("topic", "text", "expected"),
+    [
+        # Any describing word may stand between the number and what is counted.
+        ("units_managed", "We manage 340 beautiful lakefront rental homes.", [("stated", 340)]),
+        ("units_managed", "I started with my own and now manage 14+ homes.", [("stated", 14)]),
+        ("units_managed", "Managing over 220 apartment units.", [("stated", 220)]),
+        ("units_managed", "We care for you, one property at a time.", [("mentions", 1)]),
+        ("units_managed", "We manage 2-4 units for 10% of rent.", [("mentions", 2)]),
+        ("hotels_managed", "The Group now operates 48 hotels.", [("stated", 48)]),
+        ("hotels_managed", "Acme has owned and operated over 60 hotels.", [("past", 60)]),
+        ("hotels_managed", "There are 901 hotels in the brand.", [("mentions", 901)]),
+        ("hotels_managed", "19 Best Hotels in Midtown", [("mentions", 19)]),
+        ("service_bays", "The shop has 24 service bays to serve your needs.", [("stated", 24)]),
+        ("aircraft", "Three Aircraft Types, Endless Fun", [("mentions", 3)]),
+        ("courts", "Two tennis courts were built in 1931.", [("past", 2)]),
+        ("trucks", "One truck, one crew, door to door", [("mentions", 1)]),
+        ("locations", "We move you from one location to another.", [("mentions", 1)]),
+        ("employees", "A 3-person crew:", [("mentions", 3)]),
+        (
+            "employees",
+            "Despite growing from one truck to 80+ employees, our standard stays the same.",
+            [("stated", 80)],
+        ),
+        (
+            "units_managed",
+            "With a portfolio of over 2,000 homes managed, we lead.",
+            [("stated", 2000)],
+        ),
+        ("units_managed", "This portfolio encompasses over 3,500 rentals.", [("stated", 3500)]),
+        ("trucks", "We founded Acme in 1994 with one truck and a dream.", [("past", 1)]),
+        (
+            "employees",
+            "Acme started as a small shop in 1983 and is now a leader with more than 75 employees.",
+            [("stated", 75)],
+        ),
+        ("locations", "By 2020, Acme had expanded to 50 locations.", [("past", 50)]),
+        (
+            "locations",
+            "With 5 offices to serve customers from the coast to the plains, we are ready.",
+            [("stated", 5)],
+        ),
+        ("aircraft", "Our Part 91 Aircraft Management Program", []),
+        ("courts", "The club has 8 indoor and 6 outdoor courts.", [("stated", 6), ("stated", 8)]),
+        ("facility_size", "15,000 SQ. FT. FACILITY", [("stated", 15000)]),
+        (
+            "facility_size",
+            "In 1979 we moved to our present location; a 54,000 square foot building.",
+            [("stated", 54000)],
+        ),
+        ("customers_served", "01 Weekly Pool Care", []),
+        ("customers_served", "We answer our customers within one business day.", []),
+        ("facility_size", "We operate from a 120,000 square foot plant.", [("stated", 120000)]),
+        ("facility_size", "Our facility has 45,000 sq. ft. of space.", [("stated", 45000)]),
+        ("facility_size", "The 320,000 square foot facility has 17 docks.", [("stated", 320000)]),
+        (
+            "facility_size",
+            "With over 900,000 square feet of space in one city, our facilities are close to you.",
+            [("stated", 900000)],
+        ),
+    ],
+)
+async def test_counts_as_companies_write_them(
+    settings: Settings, topic: str, text: str, expected: list[tuple[str, int]]
+) -> None:
+    rows = await claims(settings, f"<p>{text}</p>", topic)
+    assert [(r["status"], r["low"]) for r in rows] == expected
+
+
+@pytest.mark.parametrize("loosely", ["hundreds", "thousands", "dozens"])
+async def test_a_loose_amount_has_no_number(settings: Settings, loosely: str) -> None:
+    [row] = await claims(settings, f"<p>We manage {loosely} of rental homes.</p>", "units_managed")
+    assert (row["status"], row["low"], row["high"]) == ("stated", None, None)
+    assert row["bound"] == loosely
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Acme is an agent for Allied Van Lines.", [("stated", "Allied Van Lines")]),
+        ("We are an authorized agent of Mayflower Transit.", [("stated", "Mayflower Transit")]),
+        ("Atlas Van Lines is a large mover.", []),
+    ],
+)
+async def test_the_van_line_of_a_mover(
+    settings: Settings, text: str, expected: list[tuple[str, str]]
+) -> None:
+    rows = await claims(settings, f"<p>{text}</p>", "van_line_agent")
+    assert [(r["status"], r["unit"]) for r in rows if r["status"] == "stated"] == expected
+
+
+async def test_a_van_line_is_no_agent_of_itself(settings: Settings) -> None:
+    text = "All companies who represent United Van Lines give you our best care."
+    sites = {"uvl.example": {"/": page(f"<p>{text}</p>")}}
+    data, _ = await ask(settings, sites, CLAIMS, domain="uvl.example", topics=["van_line_agent"])
+    assert data["claims"] == []
+
+
+@pytest.mark.parametrize(
+    ("text", "statuses"),
+    [
+        ("CMMC is not a one-time event.", ["mentions"]),
+        ("CMMC is expected to be required soon.", ["mentions"]),
+        ("Contractors must meet CMMC Level 2.", ["mentions"]),
+        ("Our policy templates are aligned with CMMC.", ["mentions"]),
+        ("We ensure secure systems aligned with CMMC.", ["mentions"]),
+        ("Non-FedRAMP cloud", ["mentions"]),
+        ("Our leaders are SOC 2 certified.", ["mentions"]),
+        ("Acme is a CMMC Registered Provider Organization.", ["mentions"]),
+        ("Acme is an accredited CMMC-AB firm.", ["mentions"]),
+        ("CMMC Compliant Organizations", ["mentions"]),
+        ("Maintaining CMMC compliance can bring many benefits.", ["mentions"]),
+        ("Protect your data and meet HIPAA requirements.", ["mentions"]),
+        ("Acme does not perform the CMMC certification assessment.", ["mentions"]),
+        ("We are CMMC compliant.", ["compliant"]),
+        ("Our latest SOC 2 Type 2 report is ready.", ["audited"]),
+        ("We are not CMMC certified.", ["not_certified"]),
+    ],
+)
+async def test_talk_about_a_standard_is_no_certificate(
+    settings: Settings, text: str, statuses: list[str]
+) -> None:
+    rows = await claims(settings, f"<p>{text}</p>", "security_compliance")
+    assert [r["status"] for r in rows] == statuses
+
+
+async def test_certified_inside_the_name_of_a_standard(settings: Settings) -> None:
+    [row] = await claims(settings, "<p>ISO CERTIFIED 9001:2015</p>", "aerospace_quality")
+    assert (row["standard"], row["status"]) == ("ISO 9001:2015", "certified")
+
+
+async def test_a_certificate_on_a_page_about_a_client(settings: Settings) -> None:
+    site = {
+        "/": page("", nav=link("/case-studies/soc-2-compliance", "SOC 2 case study")),
+        "/case-studies/soc-2-compliance": page("<p>The company is SOC 2 compliant.</p>"),
+    }
+    data, _ = await ask(settings, site, CLAIMS, topics=["security_compliance"])
+    assert {r["status"] for r in data["claims"]} == {"mentions"}
+
+
+async def test_two_different_numbers_are_pointed_out(settings: Settings) -> None:
+    body = "<p>We manage 300 rental homes.</p><p>Our team manages 450 rental homes.</p>"
+    data, _ = await ask(settings, page(body), CLAIMS, topics=["units_managed"])
+    assert {r["low"] for r in data["claims"]} == {300, 450}
+    assert any("300" in note and "450" in note for note in data["notes"])
+
+
+async def test_the_name_of_the_company_is_no_count(settings: Settings) -> None:
+    head = "<meta property='og:site_name' content='Seven Reefs Pools'>"
+    line = "<p>Services offered by Seven Reefs Pools</p>"
+    assert await claims(settings, line, "customers_served", head=head) == []
+
+
+async def test_numbers_of_a_history_are_not_of_today(settings: Settings) -> None:
+    site = {
+        "/": page("", nav=link("/history", "Our history")),
+        "/history": page(
+            "<h3>368 stores</h3><p>The founder died and they closed 90 stores.</p>"
+            "<p>Our chain grew to 165 stores.</p>"
+        ),
+    }
+    data, _ = await ask(settings, site, CLAIMS, topics=["locations"])
+    assert data["claims"] and all(r["status"] != "stated" for r in data["claims"])

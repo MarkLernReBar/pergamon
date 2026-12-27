@@ -21,6 +21,11 @@
   },
   {
     "provider": "nonprofit-filings",
+    "capability": "grants.search",
+    "options": {"receiver": "museum", "state": "OR", "group_by": "giver", "limit": 5}
+  },
+  {
+    "provider": "nonprofit-filings",
     "capability": "affiliates.list",
     "options": {"ein": "530196605"}
   },

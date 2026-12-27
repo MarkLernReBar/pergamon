@@ -174,6 +174,7 @@ async def test_organization_filters(ask) -> None:
     assert await found(min_patients=5000) == ["05E0002"]
     assert await found(kind="look_alike") == ["05E0002"]
     assert await found(query="example health") == ["050001"]
+    assert await found(query="Example Hlth, Inc.") == ["050001"]
     # An organization without a yearly report is listed, and said to be untested when it matters.
     assert await found(state="KY") == ["050003"]
     tested = await ask("organizations.search", min_patients=1)

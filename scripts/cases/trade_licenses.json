@@ -1,0 +1,3 @@
+[
+  {"provider": "business-licenses", "capability": "trade_licenses.search", "options": {"trade": "pest_control", "state": "FL", "city": "Tampa", "limit": 3}}
+]

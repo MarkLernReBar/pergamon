@@ -114,9 +114,7 @@ async def test_tdlr_takes_a_trade_in_words() -> None:
     )
     adapter = TexasTDLRAdapter(http)
     for trade in ("electricians", "hvac", "Elevator Contractors", "towing"):
-        await adapter.execute(
-            "licenses.search", TDLRLicenseOptions(trade=trade), request_id="test"
-        )
+        await adapter.execute("licenses.search", TDLRLicenseOptions(trade=trade), request_id="test")
     assert seen == ["ELCTRC", "AIRREF", "ELECTR", "TOWOPR"]
     # Mold firms are in another system, and an empty list would say that there are none.
     for trade in ("asbestos", "mold", "mold remediation company", "auctioneers"):
@@ -140,6 +138,36 @@ def test_tdlr_reads_the_total_above_the_first_page() -> None:
     assert TexasTDLRAdapter._rows(text)[1] == 108
     text = f"19,058 records found, 10000 records retrieved, 1 to 25 of 10000{row}"
     assert TexasTDLRAdapter._rows(text)[1] == 19058
+
+
+async def test_texas_names_are_asked_in_every_usual_spelling() -> None:
+    """Both Texas sources match letters exactly, so BROS. never found BROTHERS."""
+    asked: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        name = request.url.params["name"]
+        asked.append(name)
+        if name == "MADE UP BROTHERS PLUMBING":
+            rows = [{"name": name + " INC", "taxpayerId": "32000000001"}]
+            return httpx.Response(200, json={"success": True, "data": rows, "count": 1})
+        if name == "MADE UP BROS PLUMBING":
+            return httpx.Response(413, json={"success": False, "error": "Too many."})
+        return httpx.Response(200, json={"success": True, "data": [], "count": 0})
+
+    http = HttpGateway(
+        Settings.model_construct(), transport=httpx.MockTransport(handler), resolve_dns=False
+    )
+    result = await TexasComptrollerAdapter(http).execute(
+        "account_status.search",
+        TexasComptrollerOptions(name="Made Up Bros. Plumbing"),
+        request_id="test",
+    )
+    await http.close()
+    assert asked[0] == "Made Up Bros. Plumbing"
+    assert [row["name_match"] for row in result.data["organizations"]] == [
+        "same_but_ending_or_short_form"
+    ]
+    assert result.data["names_too_common"] == ["MADE UP BROS PLUMBING"]
 
 
 async def test_comptroller_413_returns_actionable_refinement_error() -> None:
@@ -536,6 +564,32 @@ async def test_safer_unreadable_or_refused_names_the_next_step(page, status, err
     assert call["options"]["filters"] == [{"column": "dot_number", "op": "eq", "value": "123"}]
 
 
+async def test_tdlr_opens_the_license_itself_when_one_fits() -> None:
+    page = """<th> Name and Location</th><th> Other Information </th></tr><tr>
+      <td nowrap> DOE, PAT<BR>MADE UP AIR INC<BR>&nbsp;<BR>&nbsp;County:&nbsp;DALLAS <hr>No DBA<BR>
+      </td><td><br /><b>Air Conditioning/Refrigeration Contractor</b><br>License #: TACLA00000001E
+      <BR>Expiration Date: 03/22/2027<BR>Type: AE<BR>License Status: Active<br>Original License
+      Issue Date: 03/06/2012 <br /></td></tr></table>"""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "POST":
+            link = "SearchResultDetail.asp?1=AIRREF00000001&2=AE"
+            return httpx.Response(302, headers={"location": link}, text="moved")
+        return httpx.Response(200, text=page)
+
+    http = HttpGateway(
+        Settings.model_construct(), transport=httpx.MockTransport(handler), resolve_dns=False
+    )
+    result = await TexasTDLRAdapter(http).execute(
+        "licenses.search", TDLRLicenseOptions(name="Made-Up Air"), request_id="test"
+    )
+    await http.close()
+    (row,) = result.data["licenses"]
+    assert row["license_number"] == "TACLA00000001E" and row["county"] == "DALLAS"
+    assert row["name"] == "DOE, PAT (MADE UP AIR INC)" and row["status"] == "Active"
+    assert row["name_match"] == "same_but_ending_or_short_form"
+
+
 async def test_tdlr_changed_page_is_not_an_empty_result() -> None:
     def search(page: str):
         options = TDLRLicenseOptions(name="Acme")
@@ -571,9 +625,13 @@ async def test_comptroller_changed_answer_is_not_an_empty_result() -> None:
         with pytest.raises(UpstreamError, match="not evidence"):
             await search(payload)
     for payload in ({"data": []}, {"data": [], "count": 0}, {"count": 0}):
-        assert (await search(payload)).data == {"organizations": [], "count": 0}
+        none = (await search(payload)).data
+        assert none["organizations"] == [] and none["count"] == none["total"] == 0
     partial = await search({"data": [{"name": "ACME LLC"}, *renamed]})
-    assert partial.data["organizations"] == [{"name": "ACME LLC"}]
+    # The ending differs, so the row is a near match and not the same name.
+    assert partial.data["organizations"] == [
+        {"name": "ACME LLC", "name_match": "same_but_ending_or_short_form"}
+    ]
     assert partial.data["note"].startswith("1 accounts could not be read")
 
 

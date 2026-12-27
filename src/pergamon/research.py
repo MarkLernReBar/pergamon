@@ -535,7 +535,9 @@ _NOTED_SOURCES = frozenset({
     "connecticut-registry", "sba-loans",
     "domain-registration",
     "nonprofit-filings", "cms-provider-metrics",
-    "yc-companies", "email-domain-lists",
+    "yc-companies", "email-domain-lists", "layoff-notices", "private-deals",
+    "fda-inspections", "osha-enforcement", "hrsa-340b", "electric-utilities",
+    "faa-charter-operators",
 })
 
 # Promote only named, decision-relevant fields. Keep arbitrary upstream attributes out.
@@ -728,6 +730,15 @@ _SOURCE_FACTS = {
         "aircraft", "jets", "helicopters", "latest_registration", "owner_type", "make", "model",
         "year_built", "aircraft_class", "seats", "registered", "registration_expires",
     ),
+    "faa-charter-operators": (
+        "aircraft", "certificate", "certified_for", "aircraft_of_this_model", "models",
+        "tail_numbers",
+    ),
+    "electric-utilities": (
+        "ownership", "customers_connected", "customers_supplied", "revenue_usd",
+        "sales_megawatthours", "summer_peak_megawatts", "winter_peak_megawatts", "states",
+        "counties_served", "year",
+    ),
     "sam-gov": (
         "agency", "notice_type", "posted", "deadline", "set_aside", "naics",
         "place_of_performance", "contacts", "solicitation_number", "dba_name", "cage_code",
@@ -750,11 +761,34 @@ _SOURCE_FACTS = {
     ),
     "job-ad-tools": (
         "product", "vendor", "category", "how_named", "sentence", "job_title", "posted", "link",
-        "company",
+        "company", "ads", "jobs",
+    ),
+    "layoff-notices": (
+        "company", "state", "address", "city", "county", "workers", "workers_as_written",
+        "notice_date", "received_date", "notice_month", "effective_date", "effective_until",
+        "action", "reason", "industry", "is_update", "notice_link", "check", "gives",
+    ),
+    "private-deals": (
+        "company", "amount", "round", "led_by", "buyer", "bought", "seller", "announced",
+        "cleared", "headline", "not_in_headline", "names_a_listed_company", "link",
     ),
     "us-lobbying": (
         "client", "firm", "amount", "period", "quarters", "issues", "agencies", "lobbyists",
         "firms", "total", "state", "new_client",
+    ),
+    "fda-inspections": (
+        "last_inspection", "last_result", "inspections", "official_action_inspections",
+        "inspections_with_citations", "ended", "result", "areas", "products", "details",
+        "citations_posted", "rule", "problem", "program", "firm", "street", "zip",
+    ),
+    "osha-enforcement": (
+        "opened", "closed", "reason", "scope", "subject", "violations", "violations_by_type",
+        "fines_usd", "first_fines_usd", "employees_at_site", "naics", "owner", "company",
+    ),
+    "hrsa-340b": (
+        "status", "site", "group", "kind", "started", "ended", "end_reason", "street", "zip",
+        "medicare_number", "grant_number", "npis", "parent_id", "other_sites_in_program",
+        "contract_pharmacies", "last_edited",
     ),
     "osha-ita": (
         "establishment_name", "annual_average_employees", "total_hours_worked", "year_filing_for",

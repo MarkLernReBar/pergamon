@@ -346,4 +346,7 @@ async def test_descriptor_declares_source_terms_and_the_one_capability(settings)
         "https://data.cms.gov/provider-compliance/cost-reports/hospital-provider-cost-report"
     )
     assert descriptor.license and descriptor.attribution
-    assert [c.id for c in descriptor.capabilities] == ["hospitals.search"]
+    assert [c.id for c in descriptor.capabilities] == [
+        "hospitals.search",
+        "access_agreements.search",
+    ]

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from array import array
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -123,6 +124,31 @@ async def test_practice_system_needs_one_group_with_a_third_of_the_people(settin
     # An add-on is not a record system.
     assert module.practice_system([NPIS[8]]) is None
     assert module.practice_system([2_000_000_000]) is None
+
+
+async def test_practice_that_reported_together_only_the_year_before(settings) -> None:
+    strangers = [str(2_000_000_000 + n) for n in range(6)]
+    asked = [NPIS[0], NPIS[6], *strangers[:2]]
+    result = await ask(settings, "clinicians.lookup", {"npis": asked})
+    assert result.data["practice"] is None
+    assert result.data["practice_the_year_before"] is None
+    assert (
+        "no group that names a record system holds a third of these 4"
+        in (result.data["practice_note"])
+    )
+
+    # The people of one group in 2023 are spread over several groups in 2024.
+    data = module._clinicians()
+    newest = replace(data.years[0], npis=array("I", [int(NPIS[0])]), members=array("H", [0]))
+    moved = replace(data, years=(newest, data.years[1]))
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(module, "_clinicians", lambda: moved)
+        result = await ask(settings, "clinicians.lookup", {"npis": [*NPIS[:4], *strangers]})
+    assert result.data["practice"] is None
+    before = result.data["practice_the_year_before"]
+    assert (before["year"], before["record_systems"]) == (2023, ["athenahealth"])
+    assert before["clinicians_in_that_report"] == 4
+    assert "For 2023, 4 of the 10 reported through one group of 8" in result.data["practice_note"]
 
 
 async def test_groups_by_system_state_and_change(settings) -> None:

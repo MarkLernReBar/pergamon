@@ -5554,6 +5554,9 @@
     "regions": [
       "WA"
     ],
+    "area": [
+      "Seattle"
+    ],
     "industries": {
       "111219": {
         "words": [
@@ -10194,6 +10197,9 @@
     "country": "US",
     "regions": [
       "CA"
+    ],
+    "area": [
+      "Los Angeles"
     ],
     "industries": {
       "111421": {
@@ -20468,7 +20474,7 @@
       {
         "column": "start_date",
         "op": "gte",
-        "value": "2025-01-01T00:00:00.000"
+        "value": "{today-730}T00:00:00.000"
       }
     ],
     "companies_only": [
@@ -20480,8 +20486,8 @@
     "always": [
       "name"
     ],
-    "limits": "Firms named on an asbestos project notice for work that began in 2025 or later in New York City. Only the company name is given. A firm that spells its name in two ways is here twice.",
-    "counted": 288,
-    "counted_on": "2026-12-25"
+    "limits": "Firms named on an asbestos project notice for work that began in the last two years in New York City. Only the company name is given. A firm that spells its name in two ways is here twice.",
+    "counted": 289,
+    "counted_on": "2026-12-26"
   }
 ]

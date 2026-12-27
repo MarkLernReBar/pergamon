@@ -573,6 +573,16 @@ async def test_propublica_search_keeps_good_rows_and_counts_the_rest(settings) -
     assert result.data["note"].startswith("1 of 2 organizations could not be read")
 
 
+async def test_propublica_search_says_when_local_chapters_share_the_name(settings) -> None:
+    rows = [{"ein": 100000000 + n, "name": "Example Builders International"} for n in range(4)]
+    body = {"total_results": 4, "organizations": rows}
+    result = await _propublica(
+        settings, "organizations.search", {"query": "sample"}, httpx.Response(200, json=body)
+    )
+    assert "4 organizations here are called example builders" in result.data["note"]
+    assert "nonprofit-filings filings.search" in result.data["note"]
+
+
 @pytest.mark.parametrize(
     "body",
     [

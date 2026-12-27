@@ -78,11 +78,24 @@ class Publisher:
             self.files[run, "ihg_hotels"] = file(IHG)
             self.files[run, "sonesta"] = file(SONESTA)
         self.whole_reads: list[str] = []
+        # What the list of results says, where it differs from the file.
+        self.counted: dict[tuple[str, str], int] = {}
         self.history: Any = [{"run_id": run} for run in reversed(RUNS)]
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
         if request.url.path == "/runs/history.json":
             return httpx.Response(200, json=self.history)
+        if results := re.fullmatch(r"/runs/([\d-]+)/stats/_results\.json", request.url.path):
+            rows = [
+                {
+                    "spider": crawler,
+                    "filename": f"locations/spiders/{crawler}.py",
+                    "features": self.counted.get((run, crawler), content.count(b'"Feature"')),
+                }
+                for (run, crawler), content in self.files.items()
+                if run == results[1]
+            ]
+            return httpx.Response(200, json={"count": len(rows), "results": rows})
         found = re.fullmatch(r"/runs/([\d-]+)/output/(\w+)\.geojson", request.url.path)
         assert found
         content = self.files.get((found[1], found[2]))
@@ -238,12 +251,38 @@ async def test_a_crawl_that_was_cut_short_is_passed_over(adapter, publisher) -> 
     publisher.files[RUNS[0], "ihg_hotels"] = file(IHG[:1])
     publisher.files[RUNS[0], "sonesta"] = b""
     del publisher.files[RUNS[1], "sonesta"]
-    await call_adapter(adapter, "operators.search", {})
-    assert publisher.whole_reads == [
-        "2026-12-05 marriott_hotels",
-        "2026-12-05 ihg_hotels",
+    result = await call_adapter(adapter, "operators.search", {})
+    # Only the end of the first file shows that it was cut.
+    assert sorted(publisher.whole_reads) == [
         "2026-11-28 sonesta",
+        "2026-12-05 ihg_hotels",
+        "2026-12-05 marriott_hotels",
+        "2026-12-12 marriott_hotels",
     ]
+    assert [one["crawl_date"] for one in result.data["coverage"]] == [
+        "2026-12-05",
+        "2026-12-05",
+        "2026-11-28",
+    ]
+
+
+async def test_states_a_crawler_lost_come_from_its_last_good_crawl(adapter, publisher) -> None:
+    old = "2026-08-01-13-00-00"
+    texas = [hotel(100 + n, "a@oakmgmt.com", state="TX") for n in range(30)]
+    ohio = [hotel(200 + n, "b@oakmgmt.com") for n in range(20)]
+    weeks = [f"2026-{month}-13-00-00" for month in ("11-14", "11-07", "10-31", "10-24", "10-17")]
+    publisher.history += [{"run_id": run} for run in (*weeks, old, "2026-01-03-13-00-00")]
+    for run in (*RUNS, *weeks):
+        publisher.files[run, "ihg_hotels"] = file(IHG)
+        publisher.files[run, "sonesta"] = file(ohio)
+    publisher.files[old, "sonesta"] = file([*ohio[:10], *texas, hotel(300, state="OH")])
+    result = await call_adapter(adapter, "operators.hotels", {"operator": "oakmgmt.com"})
+    # A hotel that left a state the new crawl read well is gone.
+    assert result.data["hotels_found"] == 2 + 20 + 30
+    dates = {row["state"]: row["crawl_date"] for row in result.data["hotels"][5:]}
+    assert dates["TX"] == "2026-08-01"
+    assert any("30 come from the crawl of 2026-08-01" in note for note in result.data["notes"])
+    assert sum(old in url for url in result.source_urls) == 1
 
 
 async def test_a_missing_or_short_chain_is_named(adapter, publisher) -> None:

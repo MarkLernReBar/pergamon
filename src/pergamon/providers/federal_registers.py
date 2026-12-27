@@ -18,6 +18,7 @@ from urllib.parse import quote
 
 from pydantic import BaseModel, Field, JsonValue, model_validator
 
+from pergamon.company_names import CANDIDATE_NOTE, WantedName
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import (
@@ -106,6 +107,9 @@ _ON_SITE_POUNDS = {
     "10": "500,000,000 to 999,999,999",
     "11": "1 billion or more",
 }
+
+
+_NAME_ROWS = 2_000
 
 
 class FacilitySearch(BaseModel, extra="forbid", str_strip_whitespace=True):
@@ -248,10 +252,36 @@ class EpaPlantsAdapter(SourceAdapter):
             return await self._facilities(options)
         raise UpstreamError(f"Unsupported capability: {capability_id}")
 
+    async def _fitting(
+        self, path: str, options: FacilitySearch | PlantSearch, names: dict[str, str | None]
+    ) -> tuple[list[Row], HttpResult, str]:
+        """One page of rows whose names fit, one more row when others follow, and a note.
+
+        EPA finds letters only, so B & F MACHINE is asked for as MACHINE and checked here.
+        """
+        wanted = {column: WantedName(name) for column, name in names.items() if name}
+        if not wanted:
+            return *await self._rows(f"{path}/{_window(options)}"), ""
+        rows, response = await self._rows(f"{path}/1:{_NAME_ROWS}")
+        fits = [
+            row
+            for row in rows
+            if all(
+                name.rank(_text(row.get(column)) or "") is not None
+                for column, name in wanted.items()
+            )
+        ]
+        cut = f" {CANDIDATE_NOTE}" if fits else ""
+        if len(rows) >= _NAME_ROWS:
+            cut += (
+                f" Only the first {_NAME_ROWS:,} records with these letters were read. Add a place."
+            )
+        return fits[options.offset : options.offset + options.limit + 1], response, cut
+
     async def _facilities(self, options: FacilitySearch) -> AdapterResult:
         filters: list[tuple[str, str, str | int]] = []
         if options.name:
-            filters.append(("primary_name", "contains", options.name))
+            filters += _holds("primary_name", options.name)
         if options.state:
             filters.append(("state_code", "equals", options.state.upper()))
         if options.city:
@@ -259,7 +289,9 @@ class EpaPlantsAdapter(SourceAdapter):
         if options.zip_code:
             filters.append(("postal_code", "beginsWith", options.zip_code))
         path = self._path("frs.frs_facility_site", filters)
-        rows, response = await self._rows(f"{path}/sort/registry_id:asc/{_window(options)}")
+        rows, response, cut = await self._fitting(
+            f"{path}/sort/registry_id:asc", options, {"primary_name": options.name}
+        )
         found: list[JsonValue] = []
         items: list[Primitive] = []
         for row in rows[: options.limit]:
@@ -273,6 +305,7 @@ class EpaPlantsAdapter(SourceAdapter):
                 "name": name,
                 "epa_registry_id": key,
                 "address": _address(row.get("location_address"), place),
+                "name_match": WantedName(options.name).label(name) if options.name else None,
                 "county": _text(row.get("county_name")),
                 "site_type": _text(row.get("site_type_name")),
                 "operating_status": _text(row.get("operating_status")),
@@ -294,7 +327,7 @@ class EpaPlantsAdapter(SourceAdapter):
                 "facilities": found,
                 "count": len(found),
                 "note": "Includes closed sites and sites with one old permit. A record does not "
-                "prove the site is open.",
+                f"prove the site is open.{cut}",
             },
             primitives=items,
             source_urls=[response.url],
@@ -304,9 +337,9 @@ class EpaPlantsAdapter(SourceAdapter):
     async def _plants(self, options: PlantSearch) -> AdapterResult:
         filters: list[tuple[str, str, str | int]] = []
         if options.name:
-            filters.append(("facility_name", "contains", options.name))
+            filters += _holds("facility_name", options.name)
         if options.parent:
-            filters.append(("standardized_parent_company", "contains", options.parent))
+            filters += _holds("standardized_parent_company", options.parent)
         if options.state:
             filters.append(("state_abbr", "equals", options.state.upper()))
         if options.city:
@@ -326,13 +359,23 @@ class EpaPlantsAdapter(SourceAdapter):
             )
             path = f"{path}/join/{forms}"
             order = "tri.tri_reporting_form.doc_ctrl_num"
-        rows, response = await self._rows(f"{path}/sort/{order}:asc/{_window(options)}")
+        rows, response, cut = await self._fitting(
+            f"{path}/sort/{order}:asc",
+            options,
+            {"facility_name": options.name, "standardized_parent_company": options.parent},
+        )
         plants: dict[str, Row] = {}
         for row in rows[: options.limit]:
             key, name = _text(row.get("tri_facility_id")), _text(row.get("facility_name"))
             if not key or not name:
                 continue
             facts = plants.setdefault(key, self._plant(key, name, row))
+            for label, asked, found in (
+                ("name_match", options.name, name),
+                ("parent_match", options.parent, _text(row.get("standardized_parent_company"))),
+            ):
+                if asked:
+                    facts[label] = WantedName(asked).label(found)
             if options.chemical:
                 cast("list[JsonValue]", facts.setdefault("chemicals", [])).append(
                     {
@@ -350,7 +393,7 @@ class EpaPlantsAdapter(SourceAdapter):
                 "reporting_year": year,
                 "note": "Covers plants that ever reported to EPA's Toxics Release Inventory, "
                 "mostly manufacturers with 10 or more workers. Some have closed or stopped "
-                "reporting. Use plants.chemicals to see the latest report.",
+                f"reporting. Use plants.chemicals to see the latest report.{cut}",
             },
             primitives=[
                 _organization(
@@ -443,9 +486,7 @@ class EpaPlantsAdapter(SourceAdapter):
                     "short_form": _text(row.get("form_type_ind")) == "S",
                 }
             )
-        chemicals.sort(
-            key=lambda c: -(_number(as_object(c).get("released_on_site")) or 0.0)
-        )
+        chemicals.sort(key=lambda c: -(_number(as_object(c).get("released_on_site")) or 0.0))
         name = f"{key} chemicals {year}"
         facts: Row = {
             "tri_facility_id": key,
@@ -481,6 +522,10 @@ def _medium(code: str) -> str:
     if code.startswith("WATER"):
         return "water"
     return "underground" if code.startswith("UNINJ") else "land"
+
+
+def _holds(column: str, name: str) -> list[tuple[str, str, str | int]]:
+    return [(column, "contains", stem) for stem in WantedName(name).stems()]
 
 
 def _window(options: FacilitySearch | PlantSearch) -> str:
@@ -1226,8 +1271,7 @@ class SamGovAdapter(SourceAdapter):
                     for contact in _list(row.get("pointOfContact"))
                     if (person := _object(contact))
                 ],
-                "record_url": _text(row.get("uiLink"))
-                or f"https://sam.gov/opp/{quote(key)}/view",
+                "record_url": _text(row.get("uiLink")) or f"https://sam.gov/opp/{quote(key)}/view",
             }
             bids.append(facts)
             items.append(

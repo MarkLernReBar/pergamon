@@ -39,6 +39,7 @@ FORM5500_PARQUET = "form5500.parquet"
 OSHA_ITA_PARQUET = "osha_ita.parquet"
 FMCSA_FLEETS_PARQUET = "fmcsa_fleets.parquet"
 FAA_AIRCRAFT_PARQUET = "faa_aircraft.parquet"
+HRSA_340B_PARQUET = "hrsa_340b.parquet"
 FMCSA_FLEET_COLUMNS = (
     "dot_number legal_name dba_name phy_street phy_city phy_state phy_zip phone truck_units "
     "power_units bus_units total_drivers total_cdl classdef hm_ind business_org_desc "
@@ -1201,6 +1202,7 @@ def lakehouse_status(store_dir: Path | None) -> dict[str, JsonValue]:
             "osha-ita": _file_info(OSHA_ITA_PARQUET),
             "fmcsa-fleets": _file_info(FMCSA_FLEETS_PARQUET),
             "faa-aircraft": _file_info(FAA_AIRCRAFT_PARQUET),
+            "hrsa-340b": _file_info(HRSA_340B_PARQUET),
         },
     }
 

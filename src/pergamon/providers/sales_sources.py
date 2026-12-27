@@ -19,6 +19,13 @@ from typing import Annotated, Literal, cast
 import httpx
 from pydantic import BaseModel, Field, JsonValue, model_validator
 
+from pergamon.company_names import (
+    CANDIDATE_NOTE,
+    MATCHES,
+    WantedName,
+    spellings,
+    word_choices,
+)
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import (
@@ -41,6 +48,7 @@ from pergamon.providers.table_query import (
     soql_where,
 )
 from pergamon.providers.utils import as_list, as_object, optional_int
+from pergamon.ranking import REQUEST_VERBS, STOPWORDS
 
 # The register has millions of rows and version 3 can take minutes on a new question.
 _FLEET_TIMEOUT_SECONDS = 240.0
@@ -202,7 +210,7 @@ class CarrierSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
         max_length=120,
         description=(
             "Words in the legal or DBA name, such as plumbing or a company name. Parts of words "
-            "match too, so roofing also finds waterproofing."
+            "match too, so roofing also finds waterproofing. Bros finds Brothers."
         ),
     )
     any_name: list[Annotated[str, Field(min_length=3, max_length=60)]] | None = Field(
@@ -401,12 +409,13 @@ class CarrierSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
         base = soql_where(self.filters())
         if base:
             parts.append(base)
-        for word in (self.name or "").split():
-            lit = "'" + word.replace("'", "''") + "'"
-            parts.append(
-                f"(contains(upper(`legal_name`),upper({lit})) "
-                f"OR contains(upper(`dba_name`),upper({lit})))"
-            )
+        for words in word_choices(self.name or ""):
+            either = [
+                f"contains(upper(`{column}`),'{word}')"
+                for word in (word.replace("'", "''") for word in words)
+                for column in ("legal_name", "dba_name")
+            ]
+            parts.append(f"({' OR '.join(either)})")
         if self.any_name:
             text = [name.upper().replace("'", "''") for name in self.any_name]
             either = [
@@ -420,17 +429,10 @@ class CarrierSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
     def build_duckdb_where(self) -> tuple[str, list[Scalar]]:
         condition, bound = duckdb_where(self.filters())
         parts = [condition] if condition else []
-        for word in (self.name or "").split():
-            parts.append(
-                '(contains(upper("legal_name"), upper(?)) OR contains(upper("dba_name"), upper(?)))'
-            )
-            bound.extend([word, word])
-        if self.any_name:
-            one = (
-                '(contains(upper("legal_name"), upper(?)) OR contains(upper("dba_name"), upper(?)))'
-            )
-            parts.append(f"({' OR '.join([one] * len(self.any_name))})")
-            bound.extend(name for name in self.any_name for _ in range(2))
+        one = '(contains(upper("legal_name"), upper(?)) OR contains(upper("dba_name"), upper(?)))'
+        for words in [*word_choices(self.name or ""), *([self.any_name] if self.any_name else [])]:
+            parts.append(f"({' OR '.join([one] * len(words))})")
+            bound.extend(word for word in words for _ in range(2))
         return " AND ".join(parts), bound
 
     def build_monthly_where(self) -> str:
@@ -463,8 +465,7 @@ class CarrierSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
         # Names are all capitals. LIKE takes half the time of contains(upper()) on this table.
         for word in (self.dba_name or "").split():
             parts.append(f"dba_name like {_like(word)}")
-        for word in (self.name or "").split():
-            parts.append(f"(legal_name like {_like(word)} OR dba_name like {_like(word)})")
+        parts += [_named(words) for words in word_choices(self.name or "")]
         if self.any_name:
             parts.append(_named(self.any_name))
         if self.registered_since:
@@ -1095,7 +1096,7 @@ class FmcsaCensusAdapter(SourceAdapter):
             f"sum(case(substring(mcs150_date,8,2) in({_last_years()}),0,true,1)) as old"
         )
         if phrase := options.name or options.dba_name:
-            whole = _named([phrase])
+            whole = _named(spellings(phrase, most=4))
             totals += (
                 f",sum(case({whole},1,true,0)) as phrase,sum(case({_DOUBTFUL},0,{whole},"
                 "nbr_power_unit::number,true,0)) as phrase_trucks"
@@ -1305,6 +1306,7 @@ class FmcsaCensusAdapter(SourceAdapter):
     ) -> AdapterResult:
         read = _monthly_facts if monthly else _full_facts
         carriers: list[JsonValue] = []
+        wanted = WantedName(options.name) if options.name else None
         items: list[Primitive] = []
         if not isinstance(rows, list) or (not rows and options.offset < (total or 0)):
             raise UpstreamError(
@@ -1329,6 +1331,10 @@ class FmcsaCensusAdapter(SourceAdapter):
                     else "name only, works in-state"
                 )
                 facts["name_says_mover"] = _says_mover(facts)
+            if wanted:
+                ranks = [wanted.rank(str(facts.get(column) or "")) for column in _NAME_COLUMNS]
+                near = [rank for rank in ranks if rank is not None]
+                facts["name_match"] = MATCHES[min(near)] if near else "part_of_a_word"
             carriers.append(facts)
             items.append(self._organization(facts))
         shown = [as_object(c) for c in carriers]
@@ -1348,6 +1354,8 @@ class FmcsaCensusAdapter(SourceAdapter):
             "Each company files its own counts. Check counts_filed. Power units include "
             "leased trucks. Local fleets outside FMCSA rules may be missing."
         ]
+        if wanted:
+            notes.append(CANDIDATE_NOTE)
         if doubtful:
             notes.append(
                 f"{doubtful} of these counts look like filing errors. See count_warning. "
@@ -1484,8 +1492,33 @@ class FindDatasets(BaseModel, extra="forbid", str_strip_whitespace=True):
 
 # Words of a portal's name that say nothing about its place.
 _NO_PLACE = frozenset(
-    "and catalog center city county data department finance government health hub information "
-    "marketplace open opendata performance portal public state the town transparency".split()
+    "access airports and area assessment assets campaign cannabis capital career catalog catalogue "
+    "celebrating center centers cities city claims college comission commission communications "
+    "community connect contracts control controller county covid dashboard dashboards data "
+    "department disease education energy exchange expenditures federal finance financial fiscal "
+    "focus fusion geohub government health hub impact information insights institutes internal "
+    "inventory library local management marketplace medical medicine metro national numbers open "
+    "opendata performance permitting plan platform point police portal prevention product program "
+    "public published region regional reporting reports research school schools spending state "
+    "states station sustainability sustainable territory the town transparency transparent "
+    "transportation view water".split()
+)
+# A table about one kind of permit is rare. Most cities keep every kind in the general one.
+_GENERAL_TABLES = (
+    (re.compile(r"\bpermit", re.I), "building permits"),
+    (re.compile(r"\blicen[cs]", re.I), "business licenses"),
+    (re.compile(r"\binspect", re.I), "inspections"),
+    (re.compile(r"\bviolat", re.I), "violations"),
+)
+# Words of a question that no table uses to describe itself.
+_ASIDE = (
+    STOPWORDS
+    | REQUEST_VERBS
+    | frozenset(
+        "week month quarter year today recent recently last latest past new newest current pulled "
+        "filed issued got companies company firms contractors contractor builders list "
+        "all".split()
+    )
 )
 _MOST_PORTALS = 3
 
@@ -1545,17 +1578,87 @@ class OpenDataFinder(SourceAdapter):
             response = await self._catalog(self.host, options.query)
         except UpstreamError as exc:
             return await self._own_catalogs(options, exc)
-        return self._read(options, response)
+        return await self._place_first(options, self._read(options, response))
 
-    async def _catalog(self, host: str, query: str) -> HttpResult:
+    async def _place_first(self, options: FindDatasets, result: AdapterResult) -> AdapterResult:
+        """Put the tables of the city, county or state in the question before those of others.
+
+        The shared catalog matches words. It ranks a table that says demolition in another county
+        above the permits of the city that was asked for.
+        """
+        portals, rest = self._named_portals(options.query)
+        data = as_object(result.data)
+        tables = [as_object(table) for table in as_list(data["datasets"]) or []]
+        general = next((name for kind, name in _GENERAL_TABLES if kind.search(rest)), None)
+        if not portals:
+            return result
+        ours = [table for table in tables if table["provider"] == portals[0].id]
+        named = any(general and general in str(table["title"]).casefold() for table in ours)
+        if ours and tables[0] == ours[0] and (named or not general):
+            return result
+        topic = " ".join(word for word in rest.split() if word.casefold() not in _ASIDE)
+        searches = [topic] if topic else []
+        # Permits and licenses of every kind stand in one table, so it leads.
+        if general and topic.casefold() != general:
+            leads = general in {"building permits", "business licenses"}
+            searches.insert(0 if leads else len(searches), general)
+        own: dict[str, tuple[dict[str, JsonValue], Primitive]] = {}
+        urls: list[str] = []
+        everything = options.model_copy(update={"column": None})
+        for query in searches:
+            try:
+                response = await self._catalog(self.host, query, only=portals[0].host)
+                read = self._read(everything, response, only=portals[0].host)
+            except UpstreamError:
+                continue
+            urls += read.source_urls
+            found = map(as_object, as_list(as_object(read.data)["datasets"]) or [])
+            pairs = list(zip(found, read.primitives, strict=True))
+            if query == general:
+                # The general table is the one with that name. The rest only share a word.
+                pairs = [p for p in pairs if general in str(p[0]["title"]).casefold()][:3]
+            for table, item in pairs:
+                own.setdefault(str(table["dataset_id"]), (table, item))
+        if not own:
+            return result
+        if options.column:
+            wanted = options.column.casefold()
+            for table, _ in own.values():
+                names = [str(as_object(c)["id"]) for c in as_list(table["columns"]) or []]
+                if not any(wanted in name.casefold() for name in names):
+                    table["no_column_named"] = options.column
+        held = {(str(table["provider"]), str(table["dataset_id"])) for table, _ in own.values()}
+        others = [
+            (table, item)
+            for table, item in zip(tables, result.primitives, strict=True)
+            if (str(table["provider"]), str(table["dataset_id"])) not in held
+        ]
+        # Leave room for other places, because a county or state can hold the city's records.
+        kept = [*list(own.values())[: max(1, options.limit - min(3, len(others)))], *others]
+        kept = kept[: options.limit]
+        note = f"Tables of {portals[0].name} come first, because the question names the place. "
+        if any("no_column_named" in table for table, _ in kept):
+            note += (
+                f"Those marked no_column_named have no column called {options.column}. The city "
+                "can name it otherwise, such as contact or applicant, so read their columns. "
+            )
+        data["datasets"] = [table for table, _ in kept]
+        data["count"] = len(kept)
+        data["note"] = note + str(data["note"])
+        result.data = data
+        result.primitives = [item for _, item in kept]
+        result.source_urls = [*urls, *result.source_urls]
+        return result
+
+    async def _catalog(self, host: str, query: str, *, only: str | None = None) -> HttpResult:
         """Search the catalog of all portals, or the copy that each portal serves of its own."""
         params: dict[str, str | int | float | bool | None] = {
             "q": query,
             "only": "datasets",
             "limit": 60,
         }
-        if host != self.host:
-            params["domains"] = host
+        if only or host != self.host:
+            params["domains"] = only or host
         response = await self._http.get(
             f"https://{host}/api/catalog/v1",
             params=params,

@@ -784,6 +784,7 @@
     },
     "reader": "table_file",
     "base": "https://data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2025_US/csv",
+    "state_file": "https://data.epa.gov/efservice/downloads/tri/mv_tri_basic_download/2025_{region}/csv",
     "max_megabytes": 100,
     "key_column": "2. TRIFD",
     "name_column": "4. FACILITY NAME",
@@ -839,6 +840,6 @@
     ],
     "limits": "Only plants with 10 or more employees that used a listed chemical in 2025, so most small shops are missing. No phone or website: the epa-facilities source has a public contact for each plant. One company can have many plants, and the trade is the plant's main code.",
     "counted": 20712,
-    "counted_on": "2026-12-25"
+    "counted_on": "2026-12-26"
   }
 ]

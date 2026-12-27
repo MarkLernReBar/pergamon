@@ -19,6 +19,7 @@ dependencies = [
   "pydantic-settings>=2.5,<3", # environment-driven configuration
   "redis>=5,<7",          # optional shared cache for multi-process deployments
   "uvicorn[standard]>=0.30,<1", # ASGI server
+  "websockets>=15,<18",   # public dashboards that answer over a WebSocket only
 ]
 
 [project.optional-dependencies]

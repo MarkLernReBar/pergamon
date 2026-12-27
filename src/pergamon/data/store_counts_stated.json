@@ -1,0 +1,24 @@
+{
+  "about": "Numbers of US stores that chains state on their own pages, read on 2026-12-26. brands.search shows them beside the crawled number. as_of is the date the page gives, or the day it was read.",
+  "columns": ["brand", "stores", "as_of", "covers", "url"],
+  "rows": [
+    ["Bealls", 650, "2026-12-26", "more than this in the US", "https://www.beallsinc.com/"],
+    ["Costco", 655, "2026-12-10", "the US and Puerto Rico", "https://investor.costco.com/news/news-details/2026/Costco-Wholesale-Corporation-Reports-First-Quarter-Fiscal-Year-2027-Operating-Results/default.aspx"],
+    ["Dollar General", 21000, "2026-12-26", "more than this, all stores of the company", "https://www.dollargeneral.com/about-us"],
+    ["Five Below", 2000, "2026-12-26", "more than this in the US", "https://investor.fivebelow.com/"],
+    ["Love's", 670, "2026-12-26", "more than this in the US", "https://www.loves.com/about-us"],
+    ["Lowe's", 1750, "2026-12-26", "more than this in the US", "https://corporate.lowes.com/who-we-are"],
+    ["Murphy USA", 1700, "2026-12-26", "more than this, with Murphy Express", "https://ir.corporate.murphyusa.com/"],
+    ["Potbelly", 450, "2026-12-26", "more than this in the US", "https://www.potbelly.com/about-us"],
+    ["Publix", 1455, "2026-12-26", "the US", "https://corporate.publix.com/about-publix/company-overview/facts-figures"],
+    ["QuikTrip", 1250, "2026-12-26", "more than this in the US", "https://www.quiktrip.com/about/"],
+    ["Sam's Club", 603, "2026-10-31", "the US", "https://corporate.walmart.com/about/location-facts/united-states"],
+    ["Sherwin-Williams", 5400, "2026-12-26", "stores and branches of the company, some abroad", "https://corporate.sherwin-williams.com/our-company.html"],
+    ["Target", 2000, "2026-12-26", "more than this in the US", "https://corporate.target.com/about"],
+    ["Tractor Supply Company", 2486, "2026-09-26", "the US", "https://corporate.tractorsupply.com/"],
+    ["Ulta Beauty", 1500, "2026-12-26", "more than this in the US", "https://www.ulta.com/investor"],
+    ["Walmart", 3920, "2026-10-31", "supercenters and discount stores in the US", "https://corporate.walmart.com/about/location-facts/united-states"],
+    ["Walmart Neighborhood Market", 676, "2026-10-31", "the US", "https://corporate.walmart.com/about/location-facts/united-states"],
+    ["Whataburger", 1130, "2026-12-26", "more than this in the US", "https://whataburger.com/company"]
+  ]
+}

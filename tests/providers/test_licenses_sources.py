@@ -73,10 +73,10 @@ async def test_chicago_search_builds_records_and_primitives(settings) -> None:
         assert request.url.path == "/resource/r5kz-chrr.json"
         params = request.url.params
         assert "doing_business_as_name" in params["$select"]
-        assert "upper(doing_business_as_name) like upper('%Starbuck%')" in params["$where"]
+        assert "upper(doing_business_as_name)" in params["$where"]
+        assert "upper(legal_name)" in params["$where"]
+        assert "like '%STARBUCK%'" in params["$where"]
         assert 'license_status="AAI"' in params["$where"]
-        assert params["$limit"] == "3"
-        assert params["$offset"] == "0"
         return httpx.Response(200, json=[CHICAGO_ROW])
 
     http = _gateway(settings, handler)
@@ -108,7 +108,7 @@ async def test_chicago_search_builds_records_and_primitives(settings) -> None:
 async def test_seattle_composite_id_and_legal_form(settings) -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         assert request.url.host == "cos-data.seattle.gov"
-        assert "upper(trade_name) like upper('%Coffee%')" in request.url.params["$where"]
+        assert "upper(trade_name)" in request.url.params["$where"]
         assert "naics_description" in request.url.params["$select"]
         return httpx.Response(200, json=[SEATTLE_ROW])
 
@@ -116,7 +116,7 @@ async def test_seattle_composite_id_and_legal_form(settings) -> None:
     result = await call_adapter(
         BusinessLicensesAdapter(http),
         "businesses.search",
-        {"site": "seattle", "query": "Coffee"},
+        {"site": "seattle", "query": "Adaept, L.L.C."},
     )
     await http.close()
 
@@ -172,17 +172,17 @@ async def test_industry_rejected_where_unsupported(settings) -> None:
 async def test_like_wildcards_and_quotes_are_sanitized(settings) -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         where = request.url.params["$where"]
-        assert "upper(business_name) like upper('%coffe%')" in where
-        assert where.count("%") == 2
-        assert where.count("'") == 2
-        assert "_co_" not in where
+        assert "like '%FFEINCY%'" in where
+        assert "_" not in where.replace("business_name", "").replace("dba_trade_name", "").replace(
+            "license_status", ""
+        )
         return httpx.Response(200, json=[])
 
     http = _gateway(settings, handler)
     result = await call_adapter(
         BusinessLicensesAdapter(http),
         "businesses.search",
-        {"site": "new-york", "query": "co_ffe%'\""},
+        {"site": "new-york", "query": "co_ffeincy%'\""},
     )
     await http.close()
     assert result.data["count"] == 0
@@ -196,18 +196,25 @@ async def test_empty_result_has_no_cursor(settings) -> None:
     await http.close()
     assert result.data["records"] == []
     assert result.page is not None and result.page.next_cursor is None
-    assert result.page.total is None
+    assert result.page.total == 0
 
 
 async def test_full_page_advances_offset_cursor(settings) -> None:
-    http = _gateway(settings, lambda request: httpx.Response(200, json=[SEATTLE_ROW]))
+    rows = [
+        SEATTLE_ROW | {"city_account_number": str(number), "trade_name": name}
+        for number, name in enumerate(("ADAEPT CAFES", "Other", "ADAEPT", "ADAEPT INC"))
+    ]
+    http = _gateway(settings, lambda request: httpx.Response(200, json=rows))
     result = await call_adapter(
         BusinessLicensesAdapter(http),
         "businesses.search",
-        {"site": "seattle", "query": "Coffee", "limit": 1, "offset": 10},
+        {"site": "seattle", "query": "Adaept", "limit": 1, "offset": 1},
     )
     await http.close()
-    assert result.page is not None and result.page.next_cursor == "11"
+    assert result.page is not None and result.page.next_cursor == "2"
+    # The second row fits by its legal name.
+    assert result.page.total == 4
+    assert result.data["records"][0]["name_match"] == "same_but_ending_or_short_form"
 
 
 async def test_upstream_error_is_raised(settings) -> None:
@@ -257,8 +264,13 @@ async def test_build_adapters_exposes_shared_capability(settings) -> None:
     assert [adapter.provider_id for adapter in adapters] == ["business-licenses"]
     adapter = adapters[0]
     capability_ids = [capability.id for capability in adapter.descriptor.capabilities]
-    assert capability_ids == ["businesses.search", "contractors.washington"]
-    assert adapter.primitive_capabilities() == {"businesses.search", "contractors.washington"}
+    assert capability_ids == [
+        "businesses.search",
+        "contractors.washington",
+        "contractors.permits",
+        "trade_licenses.search",
+    ]
+    assert adapter.primitive_capabilities() == set(capability_ids)
     assert adapter.capability("businesses.search").input_model.model_validate(
         {"site": "chicago", "query": "x"}
     ).site == "chicago"

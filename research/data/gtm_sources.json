@@ -393,7 +393,7 @@
       "integration": "new",
       "access": "keyless",
       "category": "Jobs & careers",
-      "why": "Recruitee, Personio, Teamtailor, Rippling, Gem, Comeet and Jobvite boards. Adds European and small-company hiring that the nine installed boards miss.",
+      "why": "Recruitee, Personio, Teamtailor, Rippling, Gem, Comeet and Jobvite boards. Adds European and small-company hiring that the installed boards miss.",
       "limits": "One adapter per board, sharing a mapper. Only Rippling's path was seen in a source. Confirm the others. Personio's feed is off unless the employer turns it on. Rippling answers programs with a browser challenge, so it is not built.",
       "license": "Employer postings; each vendor's terms",
       "evidence": "documented",
@@ -429,7 +429,7 @@
     },
     {
       "id": "dol-enforcement",
-      "name": "US Labor Department enforcement cases",
+      "name": "US Labor Department wage and mine cases",
       "tier": 2,
       "value": {
         "company": 3,
@@ -440,16 +440,14 @@
       "integration": "new",
       "access": "free_key",
       "category": "Government & law",
-      "why": "Wage violations, OSHA inspections and mine safety by employer. Triggers for payroll, HR, safety and legal sellers.",
-      "limits": "The dataset list is open. Data calls need a key.",
+      "why": "Wage violations and mine safety by employer. Triggers for payroll, HR and legal sellers.",
+      "limits": "The dataset list is open. Data calls need a key. OSHA inspections from the same service are installed as osha-enforcement.",
       "license": "US government work",
       "evidence": "documented",
       "evidence_url": "https://www.dataportal.dol.gov/pdf/dol-api-user-guide.pdf",
-      "facts": [
-        "osha_violations"
-      ],
+      "facts": [],
       "closes": [],
-      "new_fact": "Wage and safety violations",
+      "new_fact": "Wage violations",
       "joins": [
         "naics_code",
         "address"
@@ -569,103 +567,6 @@
           "attributes": {
             "facility_name": "facility_name",
             "parent_company": "parent_company"
-          }
-        }
-      ]
-    },
-    {
-      "id": "sec-adviser-bulk",
-      "name": "SEC investment adviser file",
-      "tier": 2,
-      "value": {
-        "company": 3,
-        "contact": 1,
-        "market": 2
-      },
-      "effort": 1,
-      "integration": "extend:iapd",
-      "access": "bulk_file",
-      "category": "Finance & markets",
-      "why": "Filter all registered advisers by assets, staff and location. The installed source only looks up one name at a time.",
-      "limits": "Files moved to the adviser disclosure site in 2025. Confirm columns.",
-      "license": "US government work",
-      "evidence": "documented",
-      "evidence_url": "https://www.sec.gov/data-research/sec-markets-data",
-      "facts": [
-        "headcount",
-        "contacts"
-      ],
-      "closes": [],
-      "new_fact": "Investment firms by assets managed",
-      "joins": [
-        "iapd_firm_id",
-        "cik"
-      ],
-      "people": "business",
-      "operations": [
-        {
-          "capability": "firms.filter",
-          "kind": "organization",
-          "fields": {
-            "name": "Primary Business Name",
-            "legal_name": "Legal Name",
-            "headquarters": "Main Office City",
-            "website": "Website Address"
-          },
-          "identifiers": {
-            "iapd_firm_id": "Organization CRD#",
-            "cik": "CIK#"
-          },
-          "attributes": {
-            "employees": "5A",
-            "assets_under_management": "5F(2)(c)",
-            "phone": "Main Office Telephone Number"
-          }
-        }
-      ]
-    },
-    {
-      "id": "sec-frames",
-      "name": "SEC financial screens across companies",
-      "tier": 2,
-      "value": {
-        "company": 3,
-        "contact": 0,
-        "market": 3
-      },
-      "effort": 1,
-      "integration": "extend:sec",
-      "access": "keyless",
-      "category": "Finance & markets",
-      "why": "One call returns a single figure, such as revenue or R&D, for every public company. Lets a user build lists by size instead of looking up tickers.",
-      "limits": "Companies use different labels for revenue, so merge several.",
-      "license": "US government work",
-      "evidence": "unverified",
-      "evidence_url": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
-      "facts": [
-        "revenue_public"
-      ],
-      "closes": [],
-      "new_fact": "Public companies above a revenue level",
-      "joins": [
-        "cik"
-      ],
-      "people": "none",
-      "operations": [
-        {
-          "capability": "financials.screen",
-          "kind": "observation",
-          "fields": {
-            "metric": "tag",
-            "value": "data[].val",
-            "unit": "uom",
-            "observed_at": "data[].end"
-          },
-          "identifiers": {
-            "cik": "data[].cik"
-          },
-          "attributes": {
-            "company": "data[].entityName"
           }
         }
       ]
@@ -956,54 +857,8 @@
       ]
     },
     {
-      "id": "fda-inspections",
-      "name": "FDA inspections and citations",
-      "tier": 2,
-      "value": {
-        "company": 2,
-        "contact": 0,
-        "market": 1
-      },
-      "effort": 2,
-      "integration": "new",
-      "access": "free_key",
-      "category": "Health & medicine",
-      "why": "Plants with recent FDA findings. A trigger for quality, compliance and validation sellers.",
-      "limits": "The key request asks for a name, organization and email. State contract inspections are left out.",
-      "license": "US government work",
-      "evidence": "documented",
-      "evidence_url": "https://datadashboard.fda.gov/oii/api/index.htm",
-      "facts": [
-        "inspections",
-        "food_plant_inspections"
-      ],
-      "closes": [],
-      "joins": [
-        "fei_number"
-      ],
-      "people": "none",
-      "operations": [
-        {
-          "capability": "inspections.search",
-          "kind": "event",
-          "fields": {
-            "name": "LegalName",
-            "end_at": "InspectionEndDate",
-            "location": "City",
-            "organizer": "=FDA"
-          },
-          "identifiers": {
-            "fei_number": "FEINumber"
-          },
-          "attributes": {
-            "classification": "Classification"
-          }
-        }
-      ]
-    },
-    {
       "id": "eia-power",
-      "name": "EIA power plants and utilities",
+      "name": "EIA power plants",
       "tier": 2,
       "value": {
         "company": 3,
@@ -1014,15 +869,13 @@
       "integration": "new",
       "access": "free_key",
       "category": "Environment & weather",
-      "why": "Every US power plant with operator, size, fuel and status, including planned units. Utility sales and territory come from the same agency.",
-      "limits": "The site refused Pergamon with a 403 on December 25, 2026, so nothing is built. Bulk files need no key. The API does.",
+      "why": "Every US power plant with operator, size, fuel and status, including planned units.",
+      "limits": "The site refused Pergamon with a 403 on December 25, 2026, so nothing is built. Bulk files need no key. The API does. Utilities by size are installed as electric-utilities, from an archived copy.",
       "license": "US government work",
       "evidence": "documented",
       "evidence_url": "https://www.eia.gov/opendata/documentation.php",
       "facts": [],
-      "closes": [
-        "power_plants"
-      ],
+      "closes": [],
       "new_fact": "Planned power plants",
       "joins": [
         "eia_plant_id"
@@ -3153,9 +3006,7 @@
       "facts": [
         "city_vendors"
       ],
-      "closes": [
-        "local_bids"
-      ],
+      "closes": [],
       "new_fact": "Open state and local bids",
       "joins": [
         "address"

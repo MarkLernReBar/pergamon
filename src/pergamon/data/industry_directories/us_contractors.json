@@ -3778,6 +3778,9 @@
     "regions": [
       "LA"
     ],
+    "area": [
+      "East Baton Rouge Parish"
+    ],
     "industries": {
       "236": {
         "words": [
@@ -4389,6 +4392,9 @@
     "country": "US",
     "regions": [
       "LA"
+    ],
+    "area": [
+      "East Baton Rouge Parish"
     ],
     "industries": {
       "236": {
@@ -5717,6 +5723,9 @@
     "regions": [
       "LA"
     ],
+    "area": [
+      "East Baton Rouge Parish"
+    ],
     "all_in": "region",
     "industries": {
       "4453": {
@@ -5761,6 +5770,9 @@
     "country": "US",
     "regions": [
       "LA"
+    ],
+    "area": [
+      "East Baton Rouge Parish"
     ],
     "all_in": "region",
     "industries": {
@@ -5824,6 +5836,9 @@
     "regions": [
       "LA"
     ],
+    "area": [
+      "East Baton Rouge Parish"
+    ],
     "all_in": "region",
     "industries": {
       "445110": {
@@ -5884,6 +5899,9 @@
     "regions": [
       "LA"
     ],
+    "area": [
+      "East Baton Rouge Parish"
+    ],
     "all_in": "region",
     "industries": {
       "445131": {
@@ -5932,6 +5950,9 @@
     "country": "US",
     "regions": [
       "LA"
+    ],
+    "area": [
+      "East Baton Rouge Parish"
     ],
     "all_in": "region",
     "industries": {
@@ -6104,6 +6125,9 @@
     "regions": [
       "LA"
     ],
+    "area": [
+      "East Baton Rouge Parish"
+    ],
     "all_in": "region",
     "industries": {
       "621111": {
@@ -6153,6 +6177,9 @@
     "country": "US",
     "regions": [
       "LA"
+    ],
+    "area": [
+      "East Baton Rouge Parish"
     ],
     "all_in": "region",
     "industries": {
@@ -6246,6 +6273,9 @@
     "regions": [
       "LA"
     ],
+    "area": [
+      "East Baton Rouge Parish"
+    ],
     "all_in": "region",
     "industries": {
       "624410": {
@@ -6292,6 +6322,9 @@
     "country": "US",
     "regions": [
       "LA"
+    ],
+    "area": [
+      "East Baton Rouge Parish"
     ],
     "all_in": "region",
     "industries": {
@@ -6342,6 +6375,9 @@
     "country": "US",
     "regions": [
       "LA"
+    ],
+    "area": [
+      "East Baton Rouge Parish"
     ],
     "all_in": "region",
     "industries": {
@@ -6395,6 +6431,9 @@
     "regions": [
       "LA"
     ],
+    "area": [
+      "East Baton Rouge Parish"
+    ],
     "all_in": "region",
     "industries": {
       "531190": {
@@ -6437,6 +6476,9 @@
     "country": "US",
     "regions": [
       "LA"
+    ],
+    "area": [
+      "East Baton Rouge Parish"
     ],
     "all_in": "region",
     "industries": {
@@ -6486,6 +6528,9 @@
     "country": "US",
     "regions": [
       "LA"
+    ],
+    "area": [
+      "East Baton Rouge Parish"
     ],
     "industries": {
       "611110": {

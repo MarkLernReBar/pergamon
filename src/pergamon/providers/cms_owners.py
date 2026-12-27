@@ -31,6 +31,7 @@ from urllib.parse import urlencode
 
 from pydantic import BaseModel, Field, JsonValue, model_validator
 
+from pergamon.company_names import SAME_WORD
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import InvalidOptions, UpstreamError
@@ -676,6 +677,7 @@ class _Term:
             self.word in name.words
             or self.word in name.joined
             or not self.joined.isdisjoint(name.words)
+            or not SAME_WORD.get(self.word, frozenset()).isdisjoint(name.words)
         )
 
     def starts(self, name: _Name) -> bool:

@@ -36,14 +36,6 @@
     }
   },
   {
-    "provider": "sec-form-d",
-    "capability": "offerings.search",
-    "options": {
-      "query": "Stripe",
-      "limit": 5
-    }
-  },
-  {
     "provider": "ats-intel",
     "capability": "board.analyze",
     "options": {

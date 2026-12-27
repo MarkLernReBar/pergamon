@@ -9,35 +9,41 @@ row by row.
 from __future__ import annotations
 
 import asyncio
+import base64
 import csv
 import html
 import io
 import json
+import logging
 import math
 import re
 import struct
 import time
+import unicodedata
+import warnings
 import zipfile
 import zlib
 from abc import ABC, abstractmethod
 from bisect import bisect_right
 from collections.abc import Callable, Coroutine, Iterable, Iterator, Mapping, Sequence
-from contextlib import suppress
+from contextlib import contextmanager, suppress
+from copy import copy
 from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime, timedelta
 from functools import lru_cache
-from itertools import groupby, islice, pairwise, product
-from typing import Any, Literal, cast
+from itertools import groupby, islice, pairwise, product, takewhile
+from typing import Any, Literal, TypeVar, cast
 from urllib.parse import parse_qs, quote, unquote, urljoin, urlsplit
 from xml.etree.ElementTree import ParseError
 
 import httpx
-from bs4 import BeautifulSoup, Tag
+from bs4 import BeautifulSoup, Tag, XMLParsedAsHTMLWarning
 from defusedxml import DefusedXmlException
 from defusedxml import ElementTree as SafeXml
 from openpyxl import load_workbook  # type: ignore[import-untyped]
 from pydantic import JsonValue
 from pypdf import PdfReader
+from pypdf._codecs import adobe_glyphs
 from pypdf.errors import PyPdfError
 from pypdf.generic import ContentStream
 from pypdf.generic._font import Font
@@ -63,13 +69,17 @@ from pergamon.providers.industry_directory_entries import (
     PdfTable,
     Place,
     SiteFilter,
+    TextRows,
     country_name,
     fold_county,
+    moving_words,
     plain_letters,
     region_name,
     same_name,
     spellings,
+    town_spellings,
     without_accents,
+    zip_starts,
 )
 from pergamon.providers.table_query import (
     SODA3_TIMEOUT_SECONDS,
@@ -90,16 +100,25 @@ from pergamon.providers.table_query import (
     soql_where,
 )
 
+# A few lists are small XML files, and the page reader takes them as they are.
+warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
+
+T = TypeVar("T")
 Row = dict[str, JsonValue]
 # Where to go on. Each reader has its own form, and only that reader reads it.
 Token = list[JsonValue]
 
 # Ordinary web pages are read one at a time on a host, with this pause between them.
 PAGE_SECONDS = 2.0
-_PAGE_MEMORY_SECONDS = 300.0
+_PAGE_MEMORY_SECONDS = 1800.0
+_MOST_PAGE_BYTES = 32_000_000
 _MOST_ROWS_KEPT = 20_000
 _MOST_QUESTIONS_KEPT = 20
-_MOST_FILES_KEPT = 2
+# Together, as text without the columns that nobody uses. The newest file always stays.
+_MOST_FILE_BYTES = 64_000_000
+_LARGE_FILE = 5_000_000
+_MOST_BOX_PAGES = 5
+_BOX_FILES = "public.boxcloud.com"
 _MOST_UNPACKED_BYTES = 400_000_000
 _MOST_VALUES = 100
 _MAKE_FILE_SECONDS = 90.0
@@ -387,6 +406,9 @@ def place_forms(place: Place, part: str) -> list[str]:
     return list(dict.fromkeys(names))
 
 
+# A new year or copy counts once it has this part of the rows of the ones before it.
+_WHOLE_COPY = 0.6
+_COPIES = 6
 _COUNT_SECONDS = 25.0
 # Asking a large table again after a short wait only doubles its work.
 _TABLE_SECONDS = 40.0
@@ -404,9 +426,12 @@ def table_parts(entry: Directory, asked: Question) -> dict[str, Node]:
         pairs = zip(entry.key_column, asked.key, strict=True)
         same = [Filter(column=column.source[0], op="eq", value=value) for column, value in pairs]
         return {"key": AllOf((*same, *([newest] if newest else ())))}
-    current: list[Node] = [*entry.active, *([newest] if newest else ())]
-    current += [matching(name, words) for name, words in entry.active_words.items()]
-    for name, words in entry.not_words.items():
+    current: list[Node] = [*entry.current(asked.today), *([newest] if newest else ())]
+    current += [
+        matching(name, words)
+        for name, words in moving_words(entry.active_words, asked.today).items()
+    ]
+    for name, words in moving_words(entry.not_words, asked.today).items():
         # A blank cell is not one of these words, and a database needs to hear that.
         blank = Filter(column=name, op="is_null")
         current.append(AnyOf((blank, Not(matching(name, words)))))
@@ -425,6 +450,8 @@ def table_parts(entry: Directory, asked: Question) -> dict[str, Node]:
     if asked.place:
         for name in PLACE_PARTS:
             if name == "city" and entry.in_city(asked.place):
+                continue
+            if name == "county" and entry.in_county(asked.place):
                 continue
             if node := _place_node(entry, asked.place, name):
                 parts[name] = node
@@ -451,6 +478,8 @@ def asked_parts(entry: Directory, asked: Question) -> set[str]:
             parts.discard("region")
     if place and entry.in_city(place):
         parts.discard("city")
+    if place and entry.in_county(place):
+        parts.discard("county")
     return parts | ({"query"} if asked.words else set()) | {f"needs {need}" for need in asked.needs}
 
 
@@ -508,7 +537,15 @@ def _place_node(entry: Directory, place: Place, part: str) -> Node | None:
         codes = [code for code, name in held.values.items() if fold_county(name) == wanted]
         return _one_of(held.source[0], codes or [value])
     if column is not None:
-        return Text(column, tuple(place_forms(place, part)), "same")
+        same = Text(column, tuple(place_forms(place, part)), "same")
+        zips = entry.columns.get("address.postal_code")
+        if part == "region" and entry.reader == "table_file" and place.country == "US" and zips:
+            in_front = zips.plain or (zips.pattern or "").startswith(r"^(\d{5}")
+            if len(zips.source) == 1 and in_front and not zips.pad:
+                # A row shows the state of its ZIP code when its own cell is blank.
+                starts = Text(zips.source[0], zip_starts(value), "starts")
+                return AnyOf((same, AllOf((Filter(column=column, op="is_null"), starts))))
+        return same
     if held and held.cut:
         # The longest word finds every way to write the name. The rest is checked here.
         given = {_longest_word(form).lower(): None for form in place_forms(place, part)}
@@ -526,6 +563,7 @@ class Reader(ABC):
     def __init__(self, settings: Settings, http: HttpGateway) -> None:
         self._settings = settings
         self._http = http
+        self._marks = Memory(900.0)
 
     @abstractmethod
     async def read(
@@ -548,6 +586,28 @@ class Reader(ABC):
         """The rows of one company, by the publisher's own key."""
         return await self.read(entry, asked, None, 50)
 
+    async def _newest(self, entry: Directory, asked: Question) -> str | None:
+        """The newest value that marks a whole copy. A year that has only begun is none yet."""
+
+        async def load() -> str | None:
+            current = table_parts(entry, Question(today=asked.today)).get("active")
+            held: list[Node] = [Filter(column=str(entry.newest), op="not_null")]
+            where = self._where(entry, AllOf((*held, *([current] if current else []))))
+            copies = [(value, n) for value, n in await self._copies(entry, where) if value]
+            for at, (value, count) in enumerate(copies):
+                if count >= _WHOLE_COPY * max((n for _, n in copies[at + 1 : at + 3]), default=0):
+                    return value
+            return None
+
+        return await self._marks.remember(f"{entry.id} {asked.today}", load)
+
+    async def _copies(self, entry: Directory, where: str) -> list[tuple[str | None, int]]:
+        """The newest values of the column that marks a copy, each with its number of rows."""
+        raise NotImplementedError
+
+    def _where(self, entry: Directory, node: Node) -> str:
+        raise NotImplementedError
+
     def row_url(self, entry: Directory, key: Sequence[str]) -> str:
         """A public address of one row."""
         return entry.homepage
@@ -562,14 +622,18 @@ class Reader(ABC):
         if params:
             # Parameters on their own would replace the ones that are in the address.
             url = str(httpx.URL(url).copy_merge_params(params))
-        try:
+        with _same_site(entry):
             result = await self._http.get(url, headers=headers, allowed_hosts=(entry.host,))
-        except UnsafeUpstreamURL as exc:
-            raise UpstreamError(f"{entry.name} sent us to another site, so it was not read") from (
-                exc
-            )
         succeed(result, entry)
         return result
+
+
+@contextmanager
+def _same_site(entry: Directory) -> Iterator[None]:
+    try:
+        yield
+    except UnsafeUpstreamURL as exc:
+        raise UpstreamError(f"{entry.name} sent us to another site, so it was not read") from exc
 
 
 def succeed(result: HttpResult, entry: Directory) -> None:
@@ -661,6 +725,9 @@ class SqlReader(Reader):
     @abstractmethod
     def _sql(self, entry: Directory, node: Node) -> str: ...
 
+    def _where(self, entry: Directory, node: Node) -> str:
+        return self._sql(entry, node)
+
     @abstractmethod
     def _counts(self, entry: Directory, people: str | None) -> str:
         """SQL that counts the rows as total, and the companies among them as companies."""
@@ -724,11 +791,16 @@ class SqlReader(Reader):
         except TimeoutError:
             return None
 
-    async def _newest(self, entry: Directory, asked: Question) -> str | None:
-        current = table_parts(entry, Question(today=asked.today)).get("active")
-        where = self._sql(entry, current) if current else ""
-        pick = f"max({self._name(str(entry.newest))}) AS newest"
-        return plain_text((await self._line(entry, pick, where)).get("newest"))
+    async def _copies(self, entry: Directory, where: str) -> list[tuple[str | None, int]]:
+        name = self._name(str(entry.newest))
+        lines = await self._groups(entry, name, where)
+        return [
+            (plain_text(line.get("newest")), _whole(line.get("total"), entry)) for line in lines
+        ]
+
+    @abstractmethod
+    async def _groups(self, entry: Directory, name: str, where: str) -> list[Row]:
+        """The highest values of a column as newest, each with its rows as total."""
 
     async def one(self, entry: Directory, asked: Question) -> Batch:
         if entry.repeats and (current := table_parts(entry, replace(asked, key=())).get("active")):
@@ -774,6 +846,16 @@ class Socrata(SqlReader):
             params["$where"] = where
         rows = _objects((await self._query(entry, params)).json(), entry)
         return rows[0] if rows else {}
+
+    async def _groups(self, entry: Directory, name: str, where: str) -> list[Row]:
+        params: dict[str, str | int] = {
+            "$select": f"{name} as newest,count(*) as total",
+            "$where": where,
+            "$group": name,
+            "$order": f"{name} DESC",
+            "$limit": _COPIES,
+        }
+        return _objects((await self._query(entry, params)).json(), entry)
 
     def _name(self, column: str) -> str:
         return _soql_column(column)
@@ -881,6 +963,11 @@ class Ckan(SqlReader):
     async def _line(self, entry: Directory, pick: str, where: str) -> Row:
         rows = self._held(await self._run(entry, f"SELECT {pick}", where, ""), entry)
         return rows[0] if rows else {}
+
+    async def _groups(self, entry: Directory, name: str, where: str) -> list[Row]:
+        tail = f" GROUP BY {name} ORDER BY {name} DESC LIMIT {_COPIES}"
+        select = f"SELECT {name} AS newest, count(*) AS total"
+        return self._held(await self._run(entry, select, where, tail), entry)
 
     async def _run(self, entry: Directory, select: str, where: str, tail: str) -> HttpResult:
         table = _pg_identifier(str(entry.dataset))
@@ -1090,6 +1177,32 @@ class ArcGis(SqlReader):
         most = await self._layer(entry)
         return await super().read(entry, asked, token, min(want, most))
 
+    async def one(self, entry: Directory, asked: Question) -> Batch:
+        await self._layer(entry)
+        return await super().one(entry, asked)
+
+    async def _groups(self, entry: Directory, name: str, where: str) -> list[Row]:
+        count = {"statisticType": "count", "onStatisticField": name, "outStatisticFieldName": "n"}
+        asking: dict[str, str | int] = {
+            "where": where or "1=1",
+            "outStatistics": json.dumps([count]),
+            "groupByFieldsForStatistics": name,
+            "orderByFields": f"{name} DESC",
+            "returnGeometry": "false",
+        }
+        reply = await self._ask(entry, self._url(entry), asking)
+        rows = [_attributes(item, entry) for item in _objects(reply.get("features"), entry)]
+        # Some services answer in capitals, and some give the groups in no order.
+        lines = [{key.lower(): value for key, value in row.items()} for row in rows]
+        found: list[Row] = [
+            {
+                "newest": self._dated(entry, {name: line.get(name.lower())})[name],
+                "total": line.get("n"),
+            }
+            for line in lines
+        ]
+        return sorted(found, key=lambda x: str(x["newest"]), reverse=True)[:_COPIES]
+
     async def _layer(self, entry: Directory) -> int:
         """Learn the types of the columns, and how many rows the service gives at once."""
 
@@ -1276,6 +1389,8 @@ class DataFair(Reader):
     async def read(
         self, entry: Directory, asked: Question, token: Token | None, want: int
     ) -> Batch:
+        if entry.newest and asked.newest is None:
+            asked = replace(asked, newest=await self._newest(entry, asked))
         parts = table_parts(entry, asked)
         companies = parts.pop("companies", None)
         base = " AND ".join(self._sql(node) for node in parts.values())
@@ -1310,7 +1425,19 @@ class DataFair(Reader):
             total=total,
             people=left_out,
             url=result.url,
+            newest=asked.newest,
         )
+
+    async def _copies(self, entry: Directory, where: str) -> list[tuple[str | None, int]]:
+        asking: dict[str, str | int] = {"field": str(entry.newest), "sort": "-key", "qs": where}
+        asking |= {"size": 0, "agg_size": _COPIES}
+        url = f"{entry.base}/{entry.dataset}/values_agg"
+        reply = (await self._get(entry, url, asking)).json()
+        lines = _objects(reply.get("aggs") if isinstance(reply, dict) else None, entry)
+        return [(plain_text(x.get("value")), _whole(x.get("total"), entry)) for x in lines]
+
+    def _where(self, entry: Directory, node: Node) -> str:
+        return self._sql(node)
 
     def _sql(self, node: Node) -> str:
         return compiled(node, self._leaf, (" AND ", " OR "))
@@ -1409,9 +1536,10 @@ class TableFile(Reader):
     def __init__(self, settings: Settings, http: HttpGateway) -> None:
         super().__init__(settings, http)
         self._memory = Memory(900.0)
-        self._files = Memory(900.0)
+        self._files = Memory(1800.0)
         self._read_from: dict[str, str] = {}
         self._loading: dict[str, asyncio.Task[list[_File]]] = {}
+        self._making: dict[str, asyncio.Lock] = {}
 
     async def _loaded(
         self, name: str, fetch: Callable[[], Coroutine[Any, Any, list[_File]]]
@@ -1434,6 +1562,8 @@ class TableFile(Reader):
         """The files to read. A page can name them when every edition has a new address."""
         if entry.file_request:
             return (await self._made_file(entry, entry.file_request),)
+        if entry.box_files:
+            return await self._box_files(entry, entry.box_files)
         if entry.newest_file is None:
             return (entry.base, *entry.more_files)
         page = await self._get(entry, entry.base)
@@ -1442,6 +1572,9 @@ class TableFile(Reader):
         for link in _soup(page).select("a[href]"):
             url = urljoin(page.url, str(link["href"]).strip())
             if not (found := wanted.search(url)):
+                continue
+            words = " ".join(link.get_text(" ").split())
+            if not re.search(entry.newest_file.text or "", words):
                 continue
             layout = entry.newest_file.date
             if layout is None:
@@ -1454,26 +1587,52 @@ class TableFile(Reader):
                 "layout changed, or this is a block page."
             )
         # Of links without a date the first one counts.
-        return (_on_known_host(max(dated, key=lambda held: held[0])[1], entry),)
+        latest = sorted(dict.fromkeys(dated), key=lambda held: held[0], reverse=True)
+        return tuple(_on_known_host(url, entry) for _, url in latest[: entry.newest_file.count])
+
+    async def _box_files(self, entry: Directory, wanted: str) -> tuple[str, ...]:
+        """Files of a public Box folder. A file gets another number each time it is replaced."""
+        found: dict[str, str] = {}
+        number = pages = 1
+        while number <= pages:
+            page = await self._get(entry, entry.base, {"page": number} if number > 1 else None)
+            folder = _box_folder(page.text, entry)
+            for item in folder["items"]:
+                name, key = str(item.get("name")), str(item.get("typedID"))
+                if re.search(wanted, name) and re.fullmatch(r"f_\d+", key):
+                    found[name] = key
+            count = folder.get("pageCount")
+            pages = min(count, _MOST_BOX_PAGES) if isinstance(count, int) else 1
+            number += 1
+            if number <= pages:
+                await asyncio.sleep(PAGE_SECONDS)
+        if not found:
+            raise UpstreamError(
+                f"The folder of {entry.name} has no file like the ones it had before. This is not "
+                "evidence that no company fits."
+            )
+        share = urlsplit(entry.base).path.removeprefix("/s/").split("/")[0]
+        address = f"https://{entry.host}/index.php?rm=box_download_shared_file&shared_name={share}"
+        return tuple(f"{address}&file_id={found[name]}" for name in sorted(found))
 
     async def _made_file(self, entry: Directory, asked: FileRequest) -> str:
         """Let the site make the file. The reply says where it is, for a while."""
-        try:
-            result = await self._http.post_form(
-                entry.base,
-                form=asked.form,
-                allowed_hosts=(entry.host,),
-                timeout_seconds=_MAKE_FILE_SECONDS,
-            )
-        except UnsafeUpstreamURL as exc:
-            raise UpstreamError(f"{entry.name} sent us to another site, so it was not read") from (
-                exc
-            )
-        succeed(result, entry)
-        try:
-            path = dig(result.json(), asked.path)
-        except (UpstreamError, ValueError):
-            path = None
+        form: dict[str, Any] = {
+            name: value if isinstance(value, str) else list(value)
+            for name, value in asked.form.items()
+        }
+        if asked.page_form:
+            page = await self._get(entry, entry.base)
+            form = _form_values(page, asked.page_form, entry) | form
+            await asyncio.sleep(PAGE_SECONDS)
+        result = await self._posted(entry, form)
+        path: JsonValue | None = None
+        if asked.find and asked.then:
+            found = re.search(asked.find, result.text)
+            path = asked.then.replace("{}", quote(found[1], safe="")) if found else None
+        elif asked.path:
+            with suppress(UpstreamError, ValueError):
+                path = dig(result.json(), asked.path)
         if not isinstance(path, str) or not path.strip():
             raise UpstreamError(
                 f"{entry.name} made no file, or its reply changed. This is not evidence that no "
@@ -1482,13 +1641,43 @@ class TableFile(Reader):
         # Some sites on Windows write the address with back slashes.
         return _on_known_host(urljoin(result.url, path.strip().replace("\\", "/")), entry)
 
+    async def _posted(self, entry: Directory, form: Mapping[str, Any]) -> HttpResult:
+        with _same_site(entry):
+            result = await self._http.request(
+                "POST",
+                entry.base,
+                allowed_hosts=_hosts(entry),
+                form_body=form,
+                timeout_seconds=_MAKE_FILE_SECONDS,
+                max_bytes=entry.max_megabytes * 1_000_000,
+            )
+        succeed(result, entry)
+        return result
+
     async def read(
         self, entry: Directory, asked: Question, token: Token | None, want: int
     ) -> Batch:
+        region = asked.place.region if asked.place and asked.place.country == "US" else None
+        one_state = entry.state_file and region and entry.state_file.replace("{region}", region)
+        name = f"{entry.id} {region}" if one_state else entry.id
+
         async def fetch() -> list[_File]:
+            if entry.file_request is None:
+                return await download()
+            # A site keeps the last form and the last file of a visitor. The next list of the site
+            # waits until this file is here, or one list would get the file of the other.
+            async with self._making.setdefault(entry.host, asyncio.Lock()):
+                return await download()
+
+        async def download() -> list[_File]:
+            if entry.file_request and entry.file_request.sends_the_file:
+                reply = await self._posted(entry, dict(entry.file_request.form))
+                self._read_from[name] = entry.base
+                return await asyncio.to_thread(_kept_tables, reply.content, entry)
             held: list[_File] = []
-            for n, url in enumerate(await self._addresses(entry)):
-                if n or entry.newest_file or entry.file_request:
+            addresses = (one_state,) if one_state else await self._addresses(entry)
+            for n, url in enumerate(addresses):
+                if n or entry.newest_file or entry.file_request or entry.box_files:
                     # Windows servers name a file otherwise in its first two seconds.
                     await asyncio.sleep(PAGE_SECONDS * (2 if entry.file_request else 1))
                 file = await read_file(
@@ -1500,17 +1689,17 @@ class TableFile(Reader):
                     max_bytes=entry.max_megabytes * 1_000_000,
                     whole=True,
                 )
-                held += await asyncio.to_thread(_as_tables, file.content, entry)
+                held += await asyncio.to_thread(_kept_tables, file.content, entry)
                 if n == 0:
-                    self._read_from[entry.id] = file.source_url
+                    self._read_from[name] = file.source_url
             return held
 
         async def load() -> tuple[list[Row], int, int | None, str]:
             # The next question about this file needs no second download.
-            files = await self._loaded(entry.id, fetch)
-            _keep_newest(self._files, _MOST_FILES_KEPT)
+            files = await self._loaded(name, fetch)
+            _keep_light(self._files, _MOST_FILE_BYTES)
             found = await asyncio.to_thread(_fitting_lines, files, entry, asked)
-            return *found, self._read_from.get(entry.id, entry.base)
+            return *found, self._read_from.get(name, entry.base)
 
         rows, total, people, url = await self._memory.remember(f"{entry.id} {asked!r}", load)
         _keep_newest(self._memory, _MOST_QUESTIONS_KEPT)
@@ -1525,6 +1714,44 @@ class TableFile(Reader):
         )
 
 
+def _form_values(page: HttpResult, selector: str, entry: Directory) -> dict[str, Any]:
+    """What a form holds before anyone fills it in, hidden fields and first choices included."""
+    form = _soup(page).select_one(selector)
+    if form is None:
+        raise UpstreamError(
+            f"The page of {entry.name} has no form like the one it had before. The layout changed, "
+            "or this is a block page."
+        )
+    values: dict[str, Any] = {}
+    for field_ in form.select("input[name]"):
+        kind = str(field_.get("type") or "text").lower()
+        ticked = kind not in ("checkbox", "radio") or field_.has_attr("checked")
+        if kind not in ("submit", "button", "image", "reset", "file") and ticked:
+            values[str(field_["name"])] = str(field_.get("value") or "")
+    for choice in form.select("select[name]:not([multiple])"):
+        option = choice.select_one("option[selected]") or choice.select_one("option")
+        if option is not None:
+            given = option.get("value")
+            values[str(choice["name"])] = option.get_text() if given is None else str(given)
+    return values
+
+
+def _box_folder(text: str, entry: Directory) -> dict[str, Any]:
+    """What a Box page says about its folder. The list is in a script of the page."""
+    _, found, script = text.partition("Box.postStreamData =")
+    try:
+        parts = json.JSONDecoder().raw_decode(script.lstrip())[0] if found else {}
+    except ValueError:
+        parts = {}
+    for part in parts.values() if isinstance(parts, dict) else ():
+        if isinstance(part, dict) and isinstance(items := part.get("items"), list):
+            return {**part, "items": [item for item in items if isinstance(item, dict)]}
+    raise UpstreamError(
+        f"The page of {entry.name} is not the Box folder it was before. The layout changed, or "
+        "this is a block page."
+    )
+
+
 def _on_known_host(url: str, entry: Directory) -> str:
     url = url.partition("#")[0]
     if urlsplit(url).scheme != "https" or urlsplit(url).hostname not in _hosts(entry):
@@ -1535,7 +1762,18 @@ def _on_known_host(url: str, entry: Directory) -> str:
 
 
 def _hosts(entry: Directory) -> tuple[str, ...]:
-    return (entry.host, *([entry.file_host] if entry.file_host else ()))
+    moved = entry.file_host or (_BOX_FILES if entry.box_files else None)
+    return (entry.host, *([moved] if moved else ()))
+
+
+def _keep_light(memory: Memory, most: int) -> None:
+    """Drop the oldest files until the others fit into this many bytes. One file always stays."""
+    sizes = {name: sum(len(f.content) for f in held) for name, (_, held) in memory._kept.items()}
+    for name in [*sizes][:-1]:
+        if sum(sizes.values()) <= most:
+            break
+        memory._kept.pop(name)
+        sizes.pop(name)
 
 
 def _keep_newest(memory: Memory, most: int) -> None:
@@ -1550,12 +1788,38 @@ class _File:
     content: bytes
     delimiter: str = ","
     encoding: str = "utf-8"
+    quotes: bool = True
+    # The columns, once the file holds nothing but the ones that are used.
+    names: tuple[str, ...] = ()
 
     def lines(self) -> Iterator[list[str]]:
         text = io.TextIOWrapper(
             io.BytesIO(self.content), self.encoding, errors="replace", newline=""
         )
-        yield from csv.reader(text, delimiter=self.delimiter)
+        # Without a sign for quotes every sign is a letter.
+        quote = '"' if self.quotes else None
+        yield from csv.reader(text, delimiter=self.delimiter, quotechar=quote)
+
+
+def _kept_tables(content: bytes, entry: Directory) -> list[_File]:
+    """The tables of a file. A large one keeps only the columns in use, so that it takes less
+    memory and the next question reads less."""
+    files = _as_tables(content, entry)
+    for file in files:
+        # Another file fails here, so it is not kept and the next question asks again.
+        next(_table_rows(file, entry), None)
+    return [_narrowed(f, entry) if len(f.content) > _LARGE_FILE else f for f in files]
+
+
+def _narrowed(file: _File, entry: Directory) -> _File:
+    names = tuple(name for name in entry.sources if name != ROWS_OF_COMPANY)
+    held = io.BytesIO()
+    text = io.TextIOWrapper(held, "utf-8", newline="")
+    write = csv.writer(text).writerow
+    for row in _table_rows(file, entry):
+        write([row.get(name, "") for name in names])
+    text.flush()
+    return _File(held.getvalue(), names=names)
 
 
 def _as_tables(content: bytes, entry: Directory) -> list[_File]:
@@ -1564,12 +1828,16 @@ def _as_tables(content: bytes, entry: Directory) -> list[_File]:
         return [_File(_pdf_as_csv(content, entry))]
     if content.startswith(_OLD_OFFICE):
         try:
-            return [_File(_as_csv(rows)) for rows in _old_excel(content, entry.every_sheet)]
+            return [_File(_as_csv(rows)) for rows in _old_excel(content, entry)]
         except (struct.error, IndexError, KeyError, ValueError, OverflowError) as exc:
             raise UpstreamError(f"{entry.name} sent an Excel file that could not be read") from exc
+    if entry.text_rows:
+        return [_File(_as_csv(_text_table(content, entry, entry.text_rows)))]
+    if b"<kml" in content[:2000]:
+        return [_File(_as_csv(_map_table(content, entry)))]
     if not content.startswith(b"PK"):
         _refuse_block_page(content, entry)
-        return [_File(content, entry.delimiter, entry.encoding)]
+        return [_plain_file(content, entry)]
     try:
         with zipfile.ZipFile(io.BytesIO(content)) as archive:
             names = [info for info in archive.infolist() if not info.is_dir()]
@@ -1584,14 +1852,104 @@ def _as_tables(content: bytes, entry: Directory) -> list[_File]:
                             for row in sheet.iter_rows(values_only=True)
                         )
                     )
-                    for sheet in book.worksheets[: None if entry.every_sheet else 1]
+                    for sheet in _wanted([(s.title, s) for s in book.worksheets], entry)
                 ]
-            tables = [i for i in names if i.filename.lower().endswith((".csv", ".txt"))]
+            if entry.in_zip:
+                names = [i for i in names if re.search(entry.in_zip, i.filename)]
+            maps = [i for i in names if i.filename.lower().endswith(".kml")]
+            if maps:
+                return [_File(_as_csv(_map_table(archive.read(maps[0]), entry)))]
+            tables = [i for i in names if i.filename.lower().endswith(".csv")]
+            # A text beside a table is about it, such as its license.
+            tables = tables or [i for i in names if i.filename.lower().endswith(".txt")]
             if len(tables) != 1:
                 raise UpstreamError(f"{entry.name} sent a ZIP file with {len(tables)} tables")
-            return [_File(archive.read(tables[0]), entry.delimiter, entry.encoding)]
+            table = archive.read(tables[0])
+            return [_plain_file(table, entry)]
     except (zipfile.BadZipFile, zlib.error, NotImplementedError, KeyError, RuntimeError) as exc:
         raise UpstreamError(f"{entry.name} sent a file that could not be unpacked") from exc
+
+
+def _plain_file(content: bytes, entry: Directory) -> _File:
+    # Some databases write a backslash before each apostrophe, as in Joe\'s Garage.
+    content = content.replace(b"\\'", b"'")
+    return _File(content, entry.delimiter, entry.encoding, entry.quotes)
+
+
+_BLOCKS = ("br", "p", "li", "tr", "div", "h1", "h2", "h3", "h4", "h5", "h6")
+
+
+def _lines(text: str, *, page: bool) -> list[str]:
+    """The lines of a text or a web page, with single spaces and without blank ones."""
+    if page:
+        soup = _markup(text)
+        for tag in soup(["script", "style"]):
+            tag.decompose()
+        for tag in soup(_BLOCKS):
+            tag.insert_after("\n") if tag.name == "br" else tag.append("\n")
+        text = soup.get_text(" ")
+    lines = (" ".join(line.split()) for line in text.splitlines())
+    return [line for line in lines if line]
+
+
+def _text_table(content: bytes, entry: Directory, rules: TextRows) -> list[list[str]]:
+    encoding = entry.encoding or "utf-8-sig"
+    text = content.decode(encoding, "replace")
+    text = "\n".join(_lines(text, page=text.lstrip()[:1] == "<"))
+    found = [*re.finditer(rules.row, text, re.MULTILINE)]
+    marks = len(re.findall(rules.mark, text, re.MULTILINE))
+    if not found:
+        raise _not_the_file(entry)
+    if marks != len(found):
+        raise UpstreamError(
+            f"{entry.name} has {marks} companies in its text and {len(found)} could be read. Its "
+            "layout changed, so its rows were not used."
+        )
+    names = [*found[0].re.groupindex]
+    return [names, *([one[name] or "" for name in names] for one in found)]
+
+
+_MAP_FIELDS = ("name", "description", "address", "phoneNumber")
+
+
+def _map_table(content: bytes, entry: Directory) -> list[list[str]]:
+    """The places of a map file, such as one of Google My Maps, with the folder they are in."""
+    try:
+        root = SafeXml.fromstring(content)
+    except (ParseError, DefusedXmlException, ValueError) as exc:
+        raise _not_the_file(entry) from exc
+
+    def tag(node: Any) -> str:
+        return str(node.tag).rpartition("}")[2]
+
+    def words(text: str | None) -> str:
+        return " | ".join(_lines(text or "", page="<" in (text or "")))
+
+    rows: list[dict[str, str]] = []
+    waiting: list[tuple[Any, str]] = [(root, "")]
+    while waiting:
+        node, folder = waiting.pop(0)
+        if tag(node) != "Placemark":
+            named = next((words(child.text) for child in node if tag(child) == "name"), "")
+            here = named if tag(node) == "Folder" else folder
+            waiting += [(child, here) for child in node if tag(child) in _MAP_PARTS]
+            continue
+        row = {tag(child): words(child.text) for child in node if tag(child) in _MAP_FIELDS}
+        row["folder"] = folder
+        for item in node.iter():
+            if tag(item) == "Data":
+                value = next((words(child.text) for child in item if tag(child) == "value"), "")
+                row.setdefault(str(item.get("name") or ""), value)
+            elif tag(item) == "SimpleData":
+                row.setdefault(str(item.get("name") or ""), words(item.text))
+        rows.append(row)
+    names = [*dict.fromkeys(name for row in rows for name in row if name)]
+    if not rows:
+        raise _not_the_file(entry)
+    return [names, *([row.get(name, "") for name in names] for row in rows)]
+
+
+_MAP_PARTS = frozenset(("kml", "Document", "Folder", "Placemark"))
 
 
 def _as_csv(rows: Iterable[Sequence[str]]) -> bytes:
@@ -1616,11 +1974,22 @@ _OLD_OFFICE = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
 _NO_SECTOR = 0xFFFFFFFA
 
 
-def _old_excel(content: bytes, every_sheet: bool = False) -> list[list[list[str]]]:
-    """The first visible sheet of an Excel file from before 2007, or all of them."""
+def _wanted(sheets: Sequence[tuple[str, T]], entry: Directory) -> list[T]:
+    """The first sheet, all of them or the one that the entry names."""
+    if entry.sheet is None:
+        return [sheet for _, sheet in sheets[: None if entry.every_sheet else 1]]
+    held = [sheet for name, sheet in sheets if name.strip() == entry.sheet.strip()]
+    if not held:
+        there = ", ".join(name for name, _ in sheets[:5])
+        raise UpstreamError(f"{entry.name} no longer has the sheet {entry.sheet!r}. It has {there}")
+    return held
+
+
+def _old_excel(content: bytes, entry: Directory) -> list[list[list[str]]]:
+    """The sheets of an Excel file from before 2007 that the entry wants."""
     records = list(_excel_records(_workbook_stream(content)))
     texts: list[str] = []
-    sheets: list[int] = []
+    sheets: list[tuple[str, int]] = []
     styles: list[int] = []
     layouts: dict[int, str] = {}
     since_1904 = False
@@ -1638,7 +2007,13 @@ def _old_excel(content: bytes, every_sheet: bool = False) -> list[list[list[str]
         if kind == 0x002F:
             raise ValueError("The file needs a password")
         if kind == 0x0085 and body[4] == 0 and body[5] == 0:
-            sheets.append(struct.unpack_from("<I", body)[0])
+            if version == 0x0600:
+                wide = bool(body[7] & 1)
+                title = body[8 : 8 + body[6] * (2 if wide else 1)]
+                name = title.decode("utf-16-le" if wide else "latin-1", "replace")
+            else:
+                name = body[7 : 7 + body[6]].decode("cp1252", "replace")
+            sheets.append((name, struct.unpack_from("<I", body)[0]))
         elif kind == 0x0022:
             since_1904 = body[0] == 1
         elif kind == 0x00E0:
@@ -1668,8 +2043,7 @@ def _old_excel(content: bytes, every_sheet: bool = False) -> list[list[list[str]
 
     places = {at: n for n, (at, _, _) in enumerate(records)}
     return [
-        _old_sheet(records[places[at] :], texts, shown, one_text)
-        for at in sheets[: None if every_sheet else 1]
+        _old_sheet(records[places[at] :], texts, shown, one_text) for at in _wanted(sheets, entry)
     ]
 
 
@@ -1825,9 +2199,11 @@ def _heading(text: str, wanted: Sequence[str]) -> str:
 def _table_rows(file: _File, entry: Directory) -> Iterator[Row]:
     """The rows of one file, with the columns that the entry uses."""
     lines = file.lines()
-    header = list(entry.header)
+    header = list(file.names or entry.header)
     if not header:
-        wanted = [name for name in entry.sources if name != ROWS_OF_COMPANY]
+        # NAME@lines reads the column NAME. A PDF has a column of its own for it.
+        plain = [name if entry.pdf else name.removesuffix("@lines") for name in entry.sources]
+        wanted = [name for name in dict.fromkeys(plain) if name != ROWS_OF_COMPANY]
         missing = wanted
         # Excel files often have a title above the names of the columns.
         for line in islice(lines, 15):
@@ -1843,7 +2219,13 @@ def _table_rows(file: _File, entry: Directory) -> Iterator[Row]:
                 "or this is not the file."
             )
     used = [(at, name) for at, name in enumerate(header) if name in entry.sources]
-    last, widest = used[-1][0], 0
+    ready = entry.pdf or file.names
+    split = [
+        (at, f"{name}@lines")
+        for at, name in enumerate(header)
+        if not ready and f"{name}@lines" in entry.sources
+    ]
+    last, widest = max(at for at, _ in (*used, *split)), 0
     try:
         for line in lines:
             size = len(line)
@@ -1851,11 +2233,15 @@ def _table_rows(file: _File, entry: Directory) -> Iterator[Row]:
             row: Row = {
                 name: " ".join(line[at].split()) for at, name in used if at < size and line[at]
             }
+            for at, name in split:
+                pieces = [" ".join(p.split()) for p in line[at].splitlines()] if at < size else []
+                if text := " | ".join(piece for piece in pieces if piece):
+                    row[name] = text
             if row:
                 yield row
     except csv.Error as exc:
         raise UpstreamError(f"{entry.name} sent a file that could not be read") from exc
-    if entry.header and widest <= last:
+    if entry.header and not file.names and widest <= last:
         # Without a line of names only the width of the lines tells a table from other text.
         raise _not_the_file(entry)
 
@@ -1896,16 +2282,37 @@ def _fitting_lines(
     return rows, total, people if companies else None
 
 
+def _one_row_each(rows: Iterable[Row], entry: Directory) -> list[Row]:
+    """The rows of a web list, with one for each company. Rows without a key stay as they are."""
+    held: list[Row] = []
+    known: dict[tuple[str, ...], Row] = {}
+    for row in rows:
+        cells = [plain_text(_one_cell(row.get(c.source[0]))) for c in entry.key_column]
+        key = tuple(" ".join((cell or "").split()).casefold() for cell in cells)
+        if all(key) and key in known:
+            _join_rows(known[key], row)
+            continue
+        held.append(row)
+        known[key] = row
+    return held
+
+
+def _one_cell(value: JsonValue | None) -> JsonValue | None:
+    return next(iter(value), None) if isinstance(value, list) else value
+
+
 def _join_rows(first: Row, other: Row) -> None:
     """One company that has several rows. A column with different values keeps all of them."""
     for name, value in other.items():
         if name == ROWS_OF_COMPANY:
             first[name] = cast(int, first[name]) + 1
-        elif value not in (None, "", first[name]):
-            held = first[name]
+        elif value not in (None, "", first.get(name)):
+            held = first.get(name)
             known = held if isinstance(held, list) else [held] if held else []
-            if value not in known:
-                first[name] = [*known, value] if known else value
+            given = value if isinstance(value, list) else [value]
+            new = [cell for cell in given if cell not in known]
+            if new:
+                first[name] = [*known, *new] if known or len(new) > 1 else new[0]
 
 
 # ------------------------------------------------------------------------------- PDF tables
@@ -1960,6 +2367,16 @@ class _Sheet:
     edges: list[float] = field(default_factory=list)
 
 
+# It prints pages about fonts that hold no letters a table needs.
+logging.getLogger("pypdf").setLevel(logging.ERROR)
+
+# Signs in a PDF that end a path, and that make it the edge of what is drawn next.
+_PATH_ENDS = frozenset((b"S", b"s", b"f", b"F", b"f*", b"B", b"B*", b"b", b"b*", b"n"))
+_CUTS = frozenset((b"W", b"W*"))
+# Points between the left ends of two pages that are put side by side.
+_BESIDE = 2000.0
+
+
 class _Drawing:
     """The letters and lines of one PDF page, placed as a reader sees them."""
 
@@ -1967,6 +2384,8 @@ class _Drawing:
         self.runs: list[_Run] = []
         self.rules: list[tuple[float, float, float]] = []
         self.uprights: list[tuple[float, float, float]] = []
+        # Letters with a place on the page, and signs of a font that names no letters.
+        self.seen = self.blind = 0
         self._letters: list[tuple[float, float, str]] = []
         self._at: tuple[float, float] | None = None
         self._fresh = False
@@ -1987,7 +2406,10 @@ class _Drawing:
         self, stream: Any, pdf: Any, fonts: dict[str, Any], held: Any, start: Any, depth: int
     ) -> None:
         now: dict[str, Any] = {"m": start, "Tc": 0.0, "Tw": 0.0, "Tz": 100.0, "Ts": 0.0, "TL": 0.0}
-        now |= {"font": None, "size": 0.0}
+        now |= {"font": None, "size": 0.0, "low": -math.inf, "high": math.inf}
+        # The path that is being drawn: the heights in it, and whether it cuts what comes after.
+        heights: list[float] = []
+        cuts = False
         kept: list[dict[str, Any]] = []
         text = line = _times((1, 0, 0, 1, 0, 0), (1, 0, 0, 1, 0, 0))
         pen: tuple[float, float] | None = None
@@ -2018,18 +2440,33 @@ class _Drawing:
                     text = self._show([given[-1]], now, text)
             elif op in (b"Tj", b"TJ") and given:
                 text = self._show(given[0] if op == b"TJ" else given, now, text)
+            elif op in _CUTS:
+                cuts = bool(heights)
+            elif op in _PATH_ENDS:
+                if cuts:
+                    # Report tools keep the rows of all pages on each page and show one strip.
+                    now["low"] = max(now["low"], min(heights))
+                    now["high"] = min(now["high"], max(heights))
+                heights, cuts = [], False
+            elif op in (b"c", b"v", b"y"):
+                points = zip(given[::2], given[1::2], strict=False)
+                heights += [_point(now["m"], float(x), float(y))[1] for x, y in points]
             elif op == b"re" and len(given) == 4:
                 x, y, width, height = map(float, given)
+                corners = product((x, x + width), (y, y + height))
+                heights += [_point(now["m"], *corner)[1] for corner in corners]
                 for at in (y, y + height):
                     self._rule(_point(now["m"], x, at), _point(now["m"], x + width, at))
                 for at in (x, x + width):
                     self._rule(_point(now["m"], at, y), _point(now["m"], at, y + height))
             elif op == b"m" and len(given) == 2:
                 pen = _point(now["m"], *map(float, given))
+                heights.append(pen[1])
             elif op == b"l" and len(given) == 2 and pen:
                 end = _point(now["m"], *map(float, given))
                 self._rule(pen, end)
                 pen = end
+                heights.append(end[1])
             elif op == b"Do" and given and depth < 5:
                 self._form(given[0], pdf, fonts, held, now["m"], depth)
 
@@ -2066,7 +2503,9 @@ class _Drawing:
                 text = _times((1, 0, 0, 1, -float(piece) / 1000 * size * wide, 0), text)
                 continue
             if font is None or not font.interpretable:
-                raise ValueError("a font without letters")
+                # A bullet or a tick often has a font of its own. The page may not hold much of it.
+                self.blind += len(piece)
+                continue
             for letter, width, blank in _letters(piece, font):
                 step = (width / 1000 * size + now["Tc"] + (now["Tw"] if blank else 0)) * wide
                 place = _times(text, now["m"])
@@ -2076,7 +2515,9 @@ class _Drawing:
                 # Text that runs up the side of a page is not part of a table.
                 if across > 0 and abs(up) < abs(across) / 10 and tall > 0:
                     x, y = _point(_times((1, 0, 0, 1, 0, now["Ts"]), place), 0, 0)
-                    self._add(letter, x, x + step * place[0], y, tall)
+                    self.seen += 1
+                    if now["low"] - tall / 2 < y + tall / 4 < now["high"] + tall / 2:
+                        self._add(letter, x, x + step * place[0], y, tall)
         return text
 
     def _add(self, letter: str, x0: float, x1: float, y: float, size: float) -> None:
@@ -2140,11 +2581,26 @@ def _letters(piece: str | bytes, font: Any) -> Iterator[tuple[str, float, bool]]
     for raw, sign in codes:
         width = font.space_width if raw == font.space_char else font.get_text_width(raw)
         letter = str(font.character_map.get(sign, sign))
+        if "\ufb00" <= letter[:1] <= "\ufb06":
+            letter = unicodedata.normalize("NFKC", letter)  # fi and fl printed as one letter
+        if len(letter) > 2 and letter[0] == "/":
+            # A font can hold a letter in other shapes, such as /a.alt and /period.round.
+            letter = str(adobe_glyphs.get(letter.partition(".")[0], letter))
         yield letter, float(width), simple and raw == " "
+
+
+def _on_top(line: _Line) -> bool:
+    """Two different texts start at the same place. A bold letter is often one text drawn twice."""
+    return any(
+        abs(one.x0 - other.x0) < 1 and one.words[0][2] != other.words[0][2]
+        for one, other in pairwise(line.runs)
+    )
 
 
 def _sheet(page: Any) -> _Sheet:
     drawing = _Drawing(page)
+    if drawing.blind > 5 + drawing.seen * 0.01:
+        raise ValueError("a font without letters")
     lines: list[_Line] = []
     for run in sorted(drawing.runs, key=lambda run: -run.y):
         if lines and lines[-1].y - run.y < min(run.size, lines[-1].size) * 0.3:
@@ -2154,6 +2610,13 @@ def _sheet(page: Any) -> _Sheet:
     for line in lines:
         line.runs.sort(key=lambda run: run.x0)
     return _Sheet(lines, drawing.rules, drawing.uprights)
+
+
+def _refuse_overlap(sheets: Iterable[_Sheet]) -> None:
+    """A title that was left under a new one does no harm. Rows under rows would join two firms."""
+    for sheet in sheets:
+        if sum(_on_top(line) for line in sheet.lines) > 2 + len(sheet.lines) * 0.1:
+            raise ValueError("texts on top of each other")
 
 
 def _bare(text: str) -> str:
@@ -2365,13 +2828,59 @@ def _pdf_sheets(content: bytes, entry: Directory) -> list[_Sheet]:
             raise _changed_pdf(entry, "it needs a password")
         if len(document.pages) > _MOST_PDF_PAGES:
             raise _changed_pdf(entry, f"it has {len(document.pages):,} pages")
-        sheets = [_sheet(page) for page in document.pages]
+        sheets = [sheet for page in document.pages if (sheet := _sheet(page)).lines]
+        beside = isinstance(entry.pdf, PdfTable) and entry.pdf.beside
+        if sheets and not beside:
+            # An advertisement between the pages of the list may look as it likes.
+            sheets = _of_this_list(sheets, entry)
+        _refuse_overlap(sheets)
     except (PyPdfError, ValueError, KeyError, TypeError, AttributeError, RecursionError) as exc:
         raise _changed_pdf(entry, "its text could not be taken out") from exc
-    sheets = [sheet for sheet in sheets if sheet.lines]
     if not sheets:
         raise _changed_pdf(entry, "it holds pictures and no text")
-    return sheets
+    return _of_this_list(_side_by_side(sheets, entry), entry) if beside else sheets
+
+
+def _of_this_list(sheets: list[_Sheet], entry: Directory) -> list[_Sheet]:
+    if entry.pdf is None or not entry.pdf.on_pages:
+        return sheets
+    section = re.compile(entry.pdf.on_pages)
+    held = [s for s in sheets if any(section.search(line.text) for line in s.lines)]
+    if not held:
+        raise _changed_pdf(entry, "no page belongs to this list")
+    return held
+
+
+def _side_by_side(sheets: Sequence[_Sheet], entry: Directory) -> list[_Sheet]:
+    """Sheets that were printed on two pages each, put together again by the height of the lines."""
+    half, odd = divmod(len(sheets), 2)
+    if odd or not half:
+        raise _changed_pdf(entry, "its pages do not make two halves")
+    joined = []
+    alone = lines = 0
+    for left, right in zip(sheets[:half], sheets[half:], strict=True):
+        held = [replace(line, runs=[*line.runs]) for line in left.lines]
+        for line in right.lines:
+            lines += 1
+            near = min(held, key=lambda other: abs(other.y - line.y), default=None)
+            if near is None or abs(near.y - line.y) > line.size * 0.4:
+                alone += 1
+                continue
+            near.runs += [
+                replace(
+                    run, words=tuple((x0 + _BESIDE, x1 + _BESIDE, w) for x0, x1, w in run.words)
+                )
+                for run in line.runs
+            ]
+        moved = [(y, x0 + _BESIDE, x1 + _BESIDE) for y, x0, x1 in right.rules]
+        across = [(x + _BESIDE, low, high) for x, low, high in right.uprights]
+        joined.append(
+            replace(left, lines=held, rules=left.rules + moved, uprights=left.uprights + across)
+        )
+    # A phone at the wrong firm is worse than no list.
+    if alone > 2 + lines * 0.02:
+        raise _changed_pdf(entry, f"{alone} lines of the right-hand pages have no line on the left")
+    return joined
 
 
 def _pdf_rows(content: bytes, plan: PdfTable, entry: Directory) -> list[list[list[str]]]:
@@ -2408,20 +2917,33 @@ def _pdf_cards(sheets: Sequence[_Sheet], plan: PdfCards, entry: Directory) -> li
     """The parts of each card. A card ends at a blank line, at the next card or with the page."""
     starts = re.compile(plan.starts_with)
     cards: list[list[str]] = []
+    above: list[dict[str, str]] = []
+    now = dict.fromkeys(plan.headings, "")
     for sheet in sheets:
         for n, left in enumerate(plan.cards):
             right = plan.cards[n + 1] if n + 1 < len(plan.cards) else math.inf
             card: list[str] | None = None
             before = math.inf
             for line in sheet.lines:
-                runs = [run for run in line.runs if left - 2 <= run.x0 < right - 2]
+                titles = _titles(line, plan)
+                if here := {name: text for name, column, text in titles if column == n}:
+                    now |= here
+                    card, before = None, math.inf
+                    continue
+                runs = [
+                    run
+                    for run in line.runs
+                    if left - 2 <= run.x0 < right - 2 and not _is_title(run, titles, plan)
+                ]
                 if not runs:
                     continue
                 text = _Line(line.y, line.size, runs).text
-                if starts.search(text):
+                apart = before - line.y > line.size * plan.gap
+                if (apart or not plan.after_gap) and starts.search(text):
                     card = [text]
                     cards.append(card)
-                elif card is not None and before - line.y <= line.size * 1.8:
+                    above.append(dict(now))
+                elif card is not None and not apart:
                     card.append(text)
                 else:
                     card = None
@@ -2430,14 +2952,37 @@ def _pdf_cards(sheets: Sequence[_Sheet], plan: PdfCards, entry: Directory) -> li
         raise _changed_pdf(entry, "no card was found")
     wanted = [re.compile(text) for text in plan.fields.values()]
     rows = []
-    for card in cards:
+    for card, held in zip(cards, above, strict=True):
         parts = [part.search(" | ".join(card)) for part in wanted]
         # A name or a street over two lines is one text again.
-        rows.append([(found[1] or "").replace(" | ", " ") if found else "" for found in parts])
-    for n, name in enumerate(plan.fields):
+        cells = [(found[1] or "").replace(" | ", " ") if found else "" for found in parts]
+        rows.append([*cells, *held.values()])
+    for n, name in enumerate((*plan.fields, *plan.headings)):
         if not any(row[n] for row in rows):
             raise _changed_pdf(entry, f"no card has {name}")
-    return [[*plan.fields], *rows]
+    return [[*plan.fields, *plan.headings], *rows]
+
+
+def _titles(line: _Line, plan: PdfCards) -> list[tuple[str, int, str]]:
+    """The headings on this line, with the column of cards that each one stands over."""
+    found: list[tuple[str, int, str]] = []
+    ends = [*plan.cards[1:], math.inf]
+    for name, heading in plan.headings.items():
+        for n, left in enumerate(heading.lefts):
+            if not any(abs(run.x0 - left) <= 2 for run in line.runs):
+                continue
+            # It goes up to the heading of the next column.
+            right = min([ends[n], *(other for other in heading.lefts if other > left)])
+            runs = [run for run in line.runs if left - 2 <= run.x0 < right - 2]
+            text = _Line(line.y, line.size, runs).text
+            if re.fullmatch(heading.fits, text):
+                found.append((name, n, text))
+    return found
+
+
+def _is_title(run: _Run, titles: Sequence[tuple[str, int, str]], plan: PdfCards) -> bool:
+    """This text belongs to a heading of the next column, not to a card of this one."""
+    return any(abs(run.x0 - plan.headings[name].lefts[n]) <= 2 for name, n, _ in titles)
 
 
 def _pdf_as_csv(content: bytes, entry: Directory) -> bytes:
@@ -2542,7 +3087,7 @@ def _grouped(
         while end + 1 < len(lines) and lines[n].y - lines[end + 1].y <= top + room:
             end += 1
             if begins[end]:
-                raise _changed_pdf(entry, "two rows share a line. Is wrap right?")
+                return _by_nearness(lines, rows, entry)
         # A cell of one line can stand a little higher than the others.
         if abs((lines[n].y - lines[end].y) - top) > max(room, lines[n].size * 0.75):
             loose += 1
@@ -2551,6 +3096,33 @@ def _grouped(
         if at >= len(lines):
             break
     return found, loose + len(lines) - at
+
+
+def _by_nearness(
+    lines: Sequence[_Line], rows: Sequence[int], entry: Directory
+) -> tuple[list[list[_Line]], int]:
+    """Each line goes to the row it stands closest to. For cells that are a little out of line."""
+    held: dict[int, list[int]] = {n: [n] for n in rows}
+    ends = [-1, *rows, len(lines)]
+    loose = 0
+    for above, below in pairwise(ends):
+        for n in range(above + 1, below):
+            up = lines[above].y - lines[n].y if above >= 0 else math.inf
+            down = lines[n].y - lines[below].y if below < len(lines) else math.inf
+            if abs(up - down) < lines[n].size * 0.1:
+                raise _changed_pdf(
+                    entry,
+                    "a line stands right between two rows. Does starts_with fit every row, "
+                    "and is wrap right?",
+                )
+            held[above if up < down else below].append(n)
+    for row, numbers in held.items():
+        numbers.sort()
+        top, bottom = lines[numbers[0]], lines[numbers[-1]]
+        reach = (top.y - lines[row].y) - (lines[row].y - bottom.y)
+        gaps = any(_far(lines[a], lines[b]) for a, b in pairwise(numbers))
+        loose += gaps or abs(reach) > lines[row].size * 1.5
+    return [[lines[n] for n in numbers] for numbers in held.values()], loose
 
 
 def _far(one: _Line, other: _Line) -> bool:
@@ -2639,8 +3211,19 @@ def _picked(node: Tag, source: str, page: str) -> JsonValue | None:
     return None if not texts else texts[0] if len(texts) == 1 else texts
 
 
+@dataclass
+class _Asked:
+    """A page on its way, and how many questions wait for it."""
+
+    task: asyncio.Task[HttpResult] | None = None
+    waiting: int = 0
+    sent: bool = False
+
+
 class WebReader(Reader):
     """Pages of a site, one at a time, with a pause between them."""
+
+    pause = 1.0
 
     # Which list, the page or the site's own link to it, and rows of it that were used already.
     shape = ((int,), (int, str), (int,))
@@ -2650,6 +3233,7 @@ class WebReader(Reader):
         self._locks: dict[str, asyncio.Lock] = {}
         self._next_at: dict[str, float] = {}
         self._pages: dict[str, tuple[float, HttpResult]] = {}
+        self._asked: dict[str, _Asked] = {}
 
     async def _page(
         self,
@@ -2658,35 +3242,95 @@ class WebReader(Reader):
         params: Mapping[str, str | int] | None = None,
         *,
         form: bool = False,
+        item: bool = False,
     ) -> HttpResult:
-        key = f"{url} {sorted((params or {}).items())}"
+        """A page that was asked for goes on loading when the question stops waiting, so the next
+        question finds it. A page that is still in the queue is not asked for then."""
+        # Lists can send different things to one address, and then they get different pages.
+        # The page of one company is a plain page, however the list is asked for.
+        send = "form" if form else "query" if item else entry.pages.send
+        how = (send, entry.pages.body, entry.pages.page_form)
+        key = f"{url} {sorted((params or {}).items())} {how}"
+        asked = self._asked.get(key)
+        if asked is None:
+            asked = self._asked[key] = _Asked()
+            asked.task = asyncio.create_task(self._fetched(entry, url, params, send, key, asked))
+
+            def ended(done: asyncio.Task[HttpResult]) -> None:
+                if self._asked.get(key) is asked:
+                    self._asked.pop(key)
+                if not done.cancelled():
+                    done.exception()  # nobody may be there to hear it
+
+            asked.task.add_done_callback(ended)
+        assert asked.task is not None
+        asked.waiting += 1
+        try:
+            return await asyncio.shield(asked.task)
+        finally:
+            asked.waiting -= 1
+            if not asked.waiting and not asked.sent:
+                asked.task.cancel()
+                if self._asked.get(key) is asked:
+                    self._asked.pop(key)
+
+    async def _fetched(
+        self,
+        entry: Directory,
+        url: str,
+        params: Mapping[str, str | int] | None,
+        send: str,
+        key: str,
+        asked: _Asked,
+    ) -> HttpResult:
         async with self._locks.setdefault(entry.host, asyncio.Lock()):
             now = time.monotonic()
             self._pages = {k: held for k, held in self._pages.items() if held[0] > now}
             if key in self._pages:
+                asked.sent = True
                 return self._pages[key][1]
             if (wait := self._next_at.get(entry.host, now) - now) > 0:
                 await asyncio.sleep(wait)
+            asked.sent = True
             try:
-                if (form or entry.pages.send == "form") and params:
-                    result = await self._send(entry, url, params)
+                if send == "json":
+                    result = await self._send_json(entry, url, params or {})
+                elif send == "form" and params:
+                    hidden = await self._hidden(entry) if entry.pages.page_form else {}
+                    result = await self._send(entry, url, hidden | {**params})
                 else:
                     result = await self._get(entry, url, params)
             finally:
-                self._next_at[entry.host] = time.monotonic() + PAGE_SECONDS
+                self._next_at[entry.host] = time.monotonic() + PAGE_SECONDS * self.pause
             self._pages[key] = (time.monotonic() + _PAGE_MEMORY_SECONDS, result)
+            while sum(len(held.content) for _, held in self._pages.values()) > _MOST_PAGE_BYTES:
+                self._pages.pop(next(iter(self._pages)))
             return result
+
+    async def _hidden(self, entry: Directory) -> dict[str, Any]:
+        """The fields that a form on the page holds already. The page is kept for a while."""
+        key = f"form on {entry.base}"
+        if key not in self._pages:
+            page = await self._get(entry, entry.base)
+            self._pages[key] = (time.monotonic() + _PAGE_MEMORY_SECONDS, page)
+            await asyncio.sleep(PAGE_SECONDS * self.pause)
+        return _form_values(self._pages[key][1], str(entry.pages.page_form), entry)
 
     async def _send(
         self, entry: Directory, url: str, params: Mapping[str, str | int]
     ) -> HttpResult:
         form = {name: str(value) for name, value in params.items()}
-        try:
+        with _same_site(entry):
             result = await self._http.post_form(url, form=form, allowed_hosts=(entry.host,))
-        except UnsafeUpstreamURL as exc:
-            raise UpstreamError(f"{entry.name} sent us to another site, so it was not read") from (
-                exc
-            )
+        succeed(result, entry)
+        return result
+
+    async def _send_json(
+        self, entry: Directory, url: str, params: Mapping[str, str | int]
+    ) -> HttpResult:
+        body = cast(JsonValue, {**entry.pages.body, **params})
+        with _same_site(entry):
+            result = await self._http.post_json(url, json_body=body, allowed_hosts=(entry.host,))
         succeed(result, entry)
         return result
 
@@ -2697,6 +3341,7 @@ class WebReader(Reader):
         pages, place = entry.pages, asked.place
         sent = {"industry"}
         fixed: dict[str, str] = {}
+        towns: list[dict[str, str]] = [{}]
         each = dict(pages.each)
         for part, rule in pages.filters.items():
             value = getattr(place, part, None)
@@ -2706,6 +3351,10 @@ class WebReader(Reader):
                 value = None if rule.loose and len(value) < 3 else value
             if value:
                 fixed[rule.param] = _styled(value, part, rule)
+                if part == "city":
+                    # A site compares letters, and one page prints St. Marys, the next Saint Marys.
+                    ways = [_styled(text, part, rule) for text in town_spellings(value)]
+                    towns = [{rule.param: text} for text in dict.fromkeys(ways)]
                 if not rule.loose:
                     sent.add(part)
         if place and place.region and "region" in each:
@@ -2726,8 +3375,8 @@ class WebReader(Reader):
             choices = {name: list(values.values()) for name, values in each.items()}
             for name, value in where.items():
                 choices[name] = [value] if isinstance(value, str) else list(value)
-            for combination in product(*choices.values()):
-                walk = fixed | dict(zip(choices, combination, strict=True))
+            for town, combination in product(towns, [*product(*choices.values())]):
+                walk = fixed | town | dict(zip(choices, combination, strict=True))
                 if walk not in walks:
                     walks.append(walk)
         return walks, sent
@@ -2775,6 +3424,9 @@ class WebReader(Reader):
         url, params = self._address(entry, walks[part], at)
         result = await self._list_page(entry, url, params)
         rows, following, total = self._parse(entry, result, at)
+        if entry.repeats:
+            rows = _one_row_each(rows, entry)
+            total = len(rows)
         if not rows and at == first and walks == [{}]:
             # Nothing was filtered, so a list without companies is not the list.
             raise _not_the_list(entry)
@@ -2849,7 +3501,7 @@ class WebReader(Reader):
         url = self.row_url(entry, asked.key)
         if not _is_own_key(entry, asked.key, url):
             raise InvalidOptions(f"{entry.name} has no ID like {'|'.join(asked.key)!r}")
-        result = await self._page(entry, url, self._item_params(entry))
+        result = await self._page(entry, url, self._item_params(entry), item=True)
         return Batch(rows=[([0], self._company(entry, result))], next=None, url=result.url)
 
     def _item_params(self, entry: Directory) -> dict[str, str | int]:
@@ -2921,7 +3573,14 @@ def _styled(value: str, part: str, rule: SiteFilter) -> str:
 
 
 def _soup(result: HttpResult) -> BeautifulSoup:
-    return BeautifulSoup(result.text, "html.parser")
+    wide = result.content[:2] in (b"\xff\xfe", b"\xfe\xff")
+    return _markup(result.content.decode("utf-16", "replace") if wide else result.text)
+
+
+def _markup(text: str) -> BeautifulSoup:
+    # A cut off sign such as "It&#<a" makes the parser drop everything after it.
+    text = re.sub(r"&#(?!\d|[xX][0-9a-fA-F])", "&amp;#", text)
+    return BeautifulSoup(text, "html.parser")
 
 
 def _not_the_list(entry: Directory) -> UpstreamError:
@@ -2941,15 +3600,80 @@ class HtmlCards(WebReader):
     def _parse(
         self, entry: Directory, result: HttpResult, at: JsonValue
     ) -> tuple[list[Row], JsonValue, int | None]:
-        pages, page = entry.pages, _soup(result)
-        if pages.frame is None or page.select_one(pages.frame) is None:
+        pages, reply = entry.pages, None
+        if pages.html_in:
+            reply = result.json()
+            text = dig(reply, pages.html_in)
+            if not isinstance(text, str):
+                raise _not_the_list(entry)
+            page = _markup(text)
+        else:
+            page = _soup(result)
+        if pages.frame and page.select_one(pages.frame) is None:
             raise _not_the_list(entry)
-        cards = page.select(pages.rows)
-        rows = [{name: _picked(card, name, result.url) for name in entry.sources} for card in cards]
-        total = _site_total(entry, result, page)
+        cards = list(page.select(pages.rows))
+        anywhere = any(one.strip() in _ON_ANY_PAGE for one in (pages.frame or "").split(","))
+        if not cards and anywhere and not _is_whole_page(page):
+            raise _not_the_list(entry)
+        above = _headings_above(page, cards, entry.headings)
+        if pages.flat:
+            cards = _flat_cards(cards, [n for s in entry.headings.values() for n in page.select(s)])
+        inside = [name for name in entry.sources if name not in entry.headings]
+        rows = [
+            {name: _picked(card, name, result.url) for name in inside} | held
+            for card, held in zip(cards, above, strict=True)
+        ]
+        total = _site_total(entry, result, page if reply is None else reply)
+        if pages.html_in and pages.frame is None and not rows and total is None:
+            # Nothing says that this text is the list and that nobody is on it.
+            raise _not_the_list(entry)
         _agree(entry, total if at == pages.first else 0, 0, rows)
         link = _first_link(page, pages.more, result.url)
         return rows, self._following(entry, at, len(rows), total, link), total
+
+
+# A block page has these too, so as a frame they say nothing about an empty list.
+_ON_ANY_PAGE = frozenset(("html", "head", "title", "body", "main", "h1", "h2", "div", "p"))
+_MENU_LINKS = 10
+
+
+def _is_whole_page(page: Tag) -> bool:
+    """A page of the site has its menu. Block, waiting and login pages have few links or ask for a
+    password."""
+    asks = page.select_one("input[type=password]") is not None
+    return not asks and len(page.select("a[href]")) >= _MENU_LINKS
+
+
+def _headings_above(page: Tag, cards: Sequence[Tag], wanted: Mapping[str, str]) -> list[Row]:
+    """For each card the text of the last heading before it, such as the state of a group."""
+    if not wanted:
+        return [{} for _ in cards]
+    at = {id(tag): n for n, tag in enumerate(page.find_all(True))}
+    found = {name: page.select(selector) for name, selector in wanted.items()}
+    places = {name: [at[id(tag)] for tag in tags] for name, tags in found.items()}
+    rows: list[Row] = []
+    for card in cards:
+        row: Row = {}
+        for name, tags in found.items():
+            before = bisect_right(places[name], at[id(card)] - 1)
+            text = tags[before - 1].get_text(" ", strip=True) if before else ""
+            row[name] = " ".join(text.split()) or None
+        rows.append(row)
+    return rows
+
+
+def _flat_cards(starts: Sequence[Tag], headings: Sequence[Tag]) -> list[Tag]:
+    """Companies without a box of their own: each start with all that follows up to the next one."""
+    ends = {id(tag) for tag in (*starts, *headings)}
+    ends |= {id(outer) for tag in (*starts, *headings) for outer in tag.parents}
+    cards = []
+    for start in starts:
+        after = takewhile(lambda item: id(item) not in ends, start.next_siblings)
+        card = Tag(name="div")
+        for item in [start, *after]:
+            card.append(copy(item))
+        cards.append(card)
+    return cards
 
 
 def _first_link(page: Tag, selector: str | None, url: str) -> str | None:
@@ -2978,6 +3702,9 @@ def _site_total(entry: Directory, result: HttpResult, held: Tag | JsonValue) -> 
 
 
 class JsonList(WebReader):
+    # Plain data is less work for a site than a page that it draws, so one second is enough.
+    pause = 0.5
+
     def _parse(
         self, entry: Directory, result: HttpResult, at: JsonValue
     ) -> tuple[list[Row], JsonValue, int | None]:
@@ -2986,6 +3713,15 @@ class JsonList(WebReader):
         if isinstance(listed, str) and listed.startswith("["):
             with suppress(ValueError):
                 listed = json.loads(listed)
+        if (mark := entry.pages.row_divider) and isinstance(listed, list):
+            listed = [
+                [cell.strip() for cell in row.split(mark)] if isinstance(row, str) else None
+                for row in listed
+            ]
+        if isinstance(listed, list) and listed and all(isinstance(row, list) for row in listed):
+            # A table script sends cells without names. Their position is the name then.
+            cells = cast(list[list[JsonValue]], listed)
+            listed = [{str(n): cell for n, cell in enumerate(row)} for row in cells]
         found = _objects(listed, entry)
         total = _site_total(entry, result, reply)
         _agree(entry, total if at == entry.pages.first else 0, 0, found)
@@ -2995,11 +3731,22 @@ class JsonList(WebReader):
 
     @staticmethod
     def _json(entry: Directory, result: HttpResult) -> JsonValue:
-        if entry.pages.script is None:
+        pages, text = entry.pages, result.text
+        if pages.script is None and pages.script_after is None:
             return result.json()
-        script = _soup(result).select_one(entry.pages.script)
+        if pages.script:
+            script = _soup(result).select_one(pages.script)
+            text = script.string or "" if script else ""
         try:
-            return cast(JsonValue, json.loads(script.string or "" if script else ""))
+            if pages.script_after:
+                found = re.search(pages.script_after, text)
+                if found is None:
+                    text = _pushed_text(text)
+                    found = re.search(pages.script_after, text)
+                rest = text[found.end() :].lstrip() if found else ""
+                held = json.JSONDecoder().raw_decode(rest)[0]
+                return _unwrapped(held) if isinstance(held, str) else cast(JsonValue, held)
+            return cast(JsonValue, json.loads(text))
         except ValueError as exc:
             raise _not_the_list(entry) from exc
 
@@ -3007,10 +3754,27 @@ class JsonList(WebReader):
         return dict(entry.pages.params)
 
     def _company(self, entry: Directory, result: HttpResult) -> Row:
+        if entry.item and entry.item.html:
+            return super()._company(entry, result)
         reply = result.json()
         if not isinstance(reply, dict):
             raise _not_the_list(entry)
         return {name: _from_json(reply, name) for name in entry.sources}
+
+
+_PUSHED = re.compile(r'self\.__next_f\.push\(\[\d+,("(?:[^"\\]|\\.)*")\]\)')
+
+
+def _pushed_text(text: str) -> str:
+    """The data of a page made with Next.js, which sends it as pieces of quoted text."""
+    return "".join(json.loads(piece) for piece in _PUSHED.findall(text))
+
+
+def _unwrapped(text: str) -> JsonValue:
+    """JSON that stands in a script as text, plain or in base64."""
+    if text.lstrip()[:1] not in ("{", "["):
+        text = base64.b64decode(text, validate=True).decode()
+    return cast(JsonValue, json.loads(text))
 
 
 def _from_json(value: Row, name: str) -> JsonValue | None:

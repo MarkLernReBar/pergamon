@@ -700,14 +700,12 @@
       "size.trucks": "nbr_power_unit",
       "size.drivers": "driver_total"
     },
-    "limits": "Only firms that registered trucks with the US DOT and updated the entry since 2024. The trade comes from words in the legal name, so firms without such a word are missing and a few names mislead, such as earth movers under movers. Truck and driver counts are the firm's own. An address can be the owner's home. A question without a state takes about 30 seconds.",
+    "limits": "Only firms that registered trucks with the US DOT and updated the entry this year or in the two years before. The trade comes from words in the legal name, so firms without such a word are missing and a few names mislead, such as earth movers under movers. Truck and driver counts are the firm's own. An address can be the owner's home. A question without a state takes about 30 seconds.",
     "active_words": {
       "mcs150_date": [
-        "*-24",
-        "*-25",
-        "*-26",
-        "*-27",
-        "*-28"
+        "*-{yy-2}",
+        "*-{yy-1}",
+        "*-{yy}"
       ]
     }
   },
@@ -920,14 +918,12 @@
       "size.trucks": "nbr_power_unit",
       "size.drivers": "driver_total"
     },
-    "limits": "Only firms that registered trucks with the US DOT and updated the entry since 2024. The trade comes from words in the legal name, so firms without such a word are missing and a few names mislead, such as earth movers under movers. Truck and driver counts are the firm's own. An address can be the owner's home. A question without a state takes about 30 seconds.",
+    "limits": "Only firms that registered trucks with the US DOT and updated the entry this year or in the two years before. The trade comes from words in the legal name, so firms without such a word are missing and a few names mislead, such as earth movers under movers. Truck and driver counts are the firm's own. An address can be the owner's home. A question without a state takes about 30 seconds.",
     "active_words": {
       "mcs150_date": [
-        "*-24",
-        "*-25",
-        "*-26",
-        "*-27",
-        "*-28"
+        "*-{yy-2}",
+        "*-{yy-1}",
+        "*-{yy}"
       ]
     }
   },
@@ -1245,14 +1241,12 @@
       "size.trucks": "nbr_power_unit",
       "size.drivers": "driver_total"
     },
-    "limits": "Only firms that registered trucks with the US DOT and updated the entry since 2024. The trade comes from words in the legal name, so firms without such a word are missing and a few names mislead, such as earth movers under movers. Truck and driver counts are the firm's own. An address can be the owner's home. A question without a state takes about 30 seconds.",
+    "limits": "Only firms that registered trucks with the US DOT and updated the entry this year or in the two years before. The trade comes from words in the legal name, so firms without such a word are missing and a few names mislead, such as earth movers under movers. Truck and driver counts are the firm's own. An address can be the owner's home. A question without a state takes about 30 seconds.",
     "active_words": {
       "mcs150_date": [
-        "*-24",
-        "*-25",
-        "*-26",
-        "*-27",
-        "*-28"
+        "*-{yy-2}",
+        "*-{yy-1}",
+        "*-{yy}"
       ]
     }
   },
@@ -1529,14 +1523,12 @@
       "size.trucks": "nbr_power_unit",
       "size.drivers": "driver_total"
     },
-    "limits": "Only firms that registered trucks with the US DOT and updated the entry since 2024. The trade comes from words in the legal name, so firms without such a word are missing. The words were checked on Texas sales tax permits, not on this table, and some names mislead. Truck and driver counts are the firm's own. An address can be the owner's home. A question without a state takes about 30 seconds.",
+    "limits": "Only firms that registered trucks with the US DOT and updated the entry this year or in the two years before. The trade comes from words in the legal name, so firms without such a word are missing. The words were checked on Texas sales tax permits, not on this table, and some names mislead. Truck and driver counts are the firm's own. An address can be the owner's home. A question without a state takes about 30 seconds.",
     "active_words": {
       "mcs150_date": [
-        "*-24",
-        "*-25",
-        "*-26",
-        "*-27",
-        "*-28"
+        "*-{yy-2}",
+        "*-{yy-1}",
+        "*-{yy}"
       ]
     },
     "not_words": {
@@ -1727,14 +1719,12 @@
       "size.trucks": "nbr_power_unit",
       "size.drivers": "driver_total"
     },
-    "limits": "Only firms that registered trucks with the US DOT and updated the entry since 2024. The trade comes from words in the legal name, so firms without such a word are missing. The words were checked on Texas sales tax permits, not on this table, and some names mislead. Truck and driver counts are the firm's own. An address can be the owner's home. A question without a state takes about 30 seconds.",
+    "limits": "Only firms that registered trucks with the US DOT and updated the entry this year or in the two years before. The trade comes from words in the legal name, so firms without such a word are missing. The words were checked on Texas sales tax permits, not on this table, and some names mislead. Truck and driver counts are the firm's own. An address can be the owner's home. A question without a state takes about 30 seconds.",
     "active_words": {
       "mcs150_date": [
-        "*-24",
-        "*-25",
-        "*-26",
-        "*-27",
-        "*-28"
+        "*-{yy-2}",
+        "*-{yy-1}",
+        "*-{yy}"
       ]
     }
   }

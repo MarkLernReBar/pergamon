@@ -3586,20 +3586,7 @@
       }
     },
     "reader": "table_file",
-    "base": "https://dre.ca.gov/files/excel/2026/subdivider_list_11_26.xls",
-    "more_files": [
-      "https://dre.ca.gov/files/excel/2026/subdivider_list_10_26.xls",
-      "https://dre.ca.gov/files/excel/2026/subdivider_list_09_26.xls",
-      "https://dre.ca.gov/files/excel/2026/subdivider_list_08_26.xls",
-      "https://dre.ca.gov/files/excel/2026/subdivider_list_07_26.xls",
-      "https://dre.ca.gov/files/excel/2026/subdivider_list_06_26.xls",
-      "https://dre.ca.gov/files/excel/2026/subdivider_list_05_26.xls",
-      "https://dre.ca.gov/files/excel/2026/subdivider_list_04_26.xls",
-      "https://dre.ca.gov/files/excel/2026/subdivider_list_03_26.xls",
-      "https://dre.ca.gov/files/excel/2026/subdivider_list_02_26.xls",
-      "https://dre.ca.gov/files/excel/2026/subdivider_list_01_26.xls",
-      "https://dre.ca.gov/files/excel/2025/subdivider_list_2025.xls"
-    ],
+    "base": "https://dre.ca.gov/Developers/NewSubFilingList.html",
     "every_sheet": true,
     "max_megabytes": 5,
     "key_column": "Subdivider",
@@ -3669,8 +3656,13 @@
       "city",
       "phone"
     ],
-    "limits": "Everyone who asked the state to approve a new subdivision from January 2025 to November 2026. Many builders set up a new company for each project, so one builder can have many rows. The address and phone are what the filing gave. Filings whose developer name does not end like a company name are left out, because it can hold a person. No website or email.",
-    "counted": 764,
-    "counted_on": "2026-12-25"
+    "limits": "Everyone who asked the state to approve a new subdivision in the last 18 months. Many builders set up a new company for each project, so one builder can have many rows. The address and phone are what the filing gave. Filings whose developer name does not end like a company name are left out, because it can hold a person. No website or email.",
+    "counted": 638,
+    "counted_on": "2026-12-26",
+    "newest_file": {
+      "link": "/subdivider_list_(\\d\\d_\\d\\d)\\.xls$",
+      "date": "%m_%y",
+      "count": 18
+    }
   }
 ]

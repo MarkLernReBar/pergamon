@@ -43,7 +43,7 @@
  {"question": "restaurant chains with more than 40 stores in the southeast", "routes": ["all-the-places:brands.counts", "all-the-places:locations.search", "all-the-places:brands.changes"]},
  {"question": "how many stores does this pet supply chain have", "routes": ["all-the-places:brands.changes", "all-the-places:brands.counts", "all-the-places:brands.search"]},
  {"question": "new building permits for warehouses in Denver this month", "routes": ["open-data-finder:datasets.find"]},
- {"question": "asbestos notifications in New Jersey last week", "not_covered": "demolition_notices"},
+ {"question": "asbestos demolition notifications in Missouri last week", "routes": ["city-demolition-permits:permits.search", "open-data-finder:datasets.find"]},
  {"question": "demolition permits issued in Seattle since November", "routes": ["open-data-finder:datasets.find"]},
  {"question": "Google star rating for this dentist", "not_covered": "online_ratings"},
  {"question": "owner of this bakery in New Haven Connecticut", "routes": ["connecticut-registry:businesses.search", "connecticut-registry:businesses.get"]},

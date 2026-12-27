@@ -7,7 +7,13 @@ import pytest
 from conftest import call_adapter
 from pydantic import ValidationError
 
-from pergamon.errors import ProviderNotConfigured, UpstreamError, UpstreamRejected
+from pergamon.errors import (
+    InvalidOptions,
+    ProviderNotConfigured,
+    ResourceNotFound,
+    UpstreamError,
+    UpstreamRejected,
+)
 from pergamon.http import HttpGateway
 from pergamon.providers import sec_fulltext
 from pergamon.providers.sec_fulltext import build_adapters
@@ -86,6 +92,37 @@ def serve(settings, rows: list[dict], *, total: int | None = None, relation: str
         seen.append(request)
         start = int(request.url.params["from"])
         return httpx.Response(200, json=payload(rows, start, total, relation))
+
+    return adapter_for(settings, handle), seen
+
+
+TICKERS = {
+    str(at): {"cik_str": cik, "ticker": ticker, "title": name}
+    for at, (cik, ticker, name) in enumerate(
+        [
+            (1482541, "HBR", "HARBOR EXAMPLE CORP"),
+            (1482541, "HBRWW", "HARBOR EXAMPLE CORP"),
+            (77, "LTH", "Lighthouse Example Group Inc"),
+            (88, "NRT", "Northline Inc"),
+            (89, "NRTH", "Northline Hospitality Corp"),
+            (90, "SGA", "Summit Gas Example Co"),
+            (91, "SWA", "Summit Water Example Co"),
+        ]
+    )
+}
+
+
+def with_tickers(settings, rows: list[dict]):
+    """The list of companies with a ticker, and the text search behind it."""
+    seen: list[httpx.Request] = []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        if request.url.host == "www.sec.gov":
+            return httpx.Response(200, json=TICKERS)
+        cik = request.url.params.get("ciks")
+        found = [row for row in rows if cik is None or cik in row["_source"]["ciks"]]
+        return httpx.Response(200, json=payload(found, int(request.url.params["from"])))
 
     return adapter_for(settings, handle), seen
 
@@ -569,9 +606,7 @@ async def test_events_unreadable_items_are_reported(settings, items) -> None:
     assert "no readable item number for 1 filing," in quiet.data["note"]
 
 
-@pytest.mark.parametrize(
-    ("options", "days"), [({}, 6), ({"company": "Harbor"}, 6), ({"cik": "1482541"}, 365)]
-)
+@pytest.mark.parametrize(("options", "days"), [({}, 6), ({"cik": "1482541"}, 365)])
 async def test_events_default_dates(settings, options: dict[str, str], days: int) -> None:
     adapter, seen = serve(settings, [])
     result = await call_adapter(adapter, "events.search", {"event": "bankruptcy", **options})
@@ -722,3 +757,63 @@ def test_event_item_numbers() -> None:
         "other": "8.01",
     }
     assert set(sec_fulltext.EVENTS) == set(sec_fulltext.Event.__args__)
+
+
+async def test_events_role_searches_the_titles(settings) -> None:
+    adapter, seen = serve(settings, [hit(1)])
+    asked = {
+        "event": "executive_change",
+        "role": "security_chief",
+        "from_date": "2026-01-01",
+        "to_date": "2026-12-20",
+    }
+    result = await call_adapter(adapter, "events.search", asked)
+    assert seen[0].url.params["q"] == (
+        '"Chief Information Security Officer" OR "Chief Security Officer"'
+    )
+    assert result.data["role"] == "security_chief"
+    assert "may hold another role" in result.data["note"]
+    with pytest.raises(ValidationError, match="role goes with"):
+        await call_adapter(adapter, "events.search", {**asked, "event": "cyber_incident"})
+    with pytest.raises(ValidationError, match="at most 366 days"):
+        await call_adapter(adapter, "events.search", {**asked, "from_date": "2024-01-01"})
+
+
+@pytest.mark.parametrize(
+    ("asked", "cik"),
+    [("Lighthouse Example", 77), ("northline inc", 88), ("Harbor Example", 1482541)],
+)
+async def test_events_look_up_a_company_by_name_for_a_long_range(settings, asked, cik) -> None:
+    adapter, seen = with_tickers(settings, [])
+    result = await call_adapter(
+        adapter,
+        "events.search",
+        {"event": "cyber_incident", "company": asked, "from_date": "2024-01-01"},
+    )
+    assert [request.url.host for request in seen] == ["www.sec.gov", "efts.sec.gov"]
+    assert seen[1].url.params["ciks"] == f"{cik:010}"
+    assert seen[1].url.params["startdt"] == "2024-01-01"
+    assert result.data["company_found"]["cik"] == f"{cik:010}"
+    assert [str(request.url) for request in seen] == result.source_urls
+
+
+async def test_events_of_a_named_company_go_back_a_year(settings) -> None:
+    adapter, _ = with_tickers(settings, [])
+    result = await call_adapter(adapter, "events.search", {"event": "other", "company": "Harbor"})
+    first, last = (date.fromisoformat(result.data[key]) for key in ("from_date", "to_date"))
+    assert (last - first).days == 365
+    assert result.data["company_found"]["tickers"] == ["HBR", "HBRWW"]
+
+
+async def test_events_name_the_choices_when_several_companies_fit(settings) -> None:
+    adapter, seen = with_tickers(settings, [])
+    long = {"event": "other", "from_date": "2024-01-01"}
+    with pytest.raises(InvalidOptions, match=r"Summit Gas Example Co \(90\), Summit Water"):
+        await call_adapter(adapter, "events.search", {**long, "company": "Summit"})
+    with pytest.raises(ResourceNotFound, match="private, renamed or no longer listed"):
+        await call_adapter(adapter, "events.search", {**long, "company": "Nowhere Mills"})
+    assert {request.url.host for request in seen} == {"www.sec.gov"}
+    # Without dates, the last days of every company are read in place of an error.
+    result = await call_adapter(adapter, "events.search", {"event": "other", "company": "Summit"})
+    assert "only these few days were read" in result.data["note"]
+    assert "company_found" not in result.data

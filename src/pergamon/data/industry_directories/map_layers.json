@@ -971,6 +971,9 @@
     "regions": [
       "AZ"
     ],
+    "area": [
+      "Glendale"
+    ],
     "industries": {
       "722": {
         "words": [
@@ -1361,6 +1364,9 @@
     "country": "US",
     "regions": [
       "AZ"
+    ],
+    "area": [
+      "Tucson"
     ],
     "industries": {
       "115210": {
@@ -5046,6 +5052,9 @@
     "regions": [
       "VA"
     ],
+    "area": [
+      "Virginia Beach"
+    ],
     "industries": {
       "238": {
         "words": [
@@ -5924,6 +5933,9 @@
     "country": "US",
     "regions": [
       "VA"
+    ],
+    "area": [
+      "Chesapeake"
     ],
     "industries": {
       "236115": {
@@ -7370,6 +7382,9 @@
     "country": "US",
     "regions": [
       "WA"
+    ],
+    "area": [
+      "Tacoma"
     ],
     "industries": {
       "111219": {
@@ -11886,6 +11901,9 @@
     "country": "US",
     "regions": [
       "CA"
+    ],
+    "area": [
+      "Hayward"
     ],
     "industries": {
       "236115": {
@@ -20638,6 +20656,9 @@
     "regions": [
       "KY"
     ],
+    "area": [
+      "Boone County"
+    ],
     "industries": {
       "721110": {
         "words": [
@@ -20699,6 +20720,9 @@
     "country": "US",
     "regions": [
       "KY"
+    ],
+    "area": [
+      "Boone County"
     ],
     "industries": {
       "7224": {
@@ -21081,6 +21105,9 @@
     "regions": [
       "OH"
     ],
+    "area": [
+      "Franklin County"
+    ],
     "industries": {
       "459991": {
         "words": [
@@ -21125,6 +21152,9 @@
     "country": "US",
     "regions": [
       "OH"
+    ],
+    "area": [
+      "Dublin"
     ],
     "industries": {
       "722511": {
@@ -21179,6 +21209,9 @@
     "country": "US",
     "regions": [
       "GA"
+    ],
+    "area": [
+      "Johns Creek"
     ],
     "industries": {
       "72": {
@@ -22908,16 +22941,12 @@
     },
     "active": [
       {
-        "column": "Lic__Year",
-        "op": "eq",
-        "value": 2025
-      },
-      {
         "column": "Bus__Type",
         "op": "eq",
         "value": "Commercial"
       }
     ],
+    "newest": "Lic__Year",
     "all_in": "city",
     "cities": [
       "South Fulton"
@@ -22926,7 +22955,7 @@
       "name",
       "street"
     ],
-    "limits": "Only licenses of 2025 for business premises. Businesses run from a home are left out. Staff numbers are what the firm wrote on its form. No website.",
+    "limits": "Only licenses of the newest year, which was 2025 in December 2026, for business premises. Businesses run from a home are left out. Staff numbers are what the firm wrote on its form. No website.",
     "counted": 1002,
     "counted_on": "2026-12-26"
   },
@@ -23043,6 +23072,9 @@
     "country": "US",
     "regions": [
       "GA"
+    ],
+    "area": [
+      "Bibb County"
     ],
     "industries": {
       "7224": {
@@ -24556,6 +24588,7 @@
       "name",
       "street"
     ],
+    "bought": true,
     "limits": "Only plants and offices with 100 workers or more are listed. The state published bought business data in 2026. Sales, staff and square feet are estimates, and the update date of a row can be years old. No email.",
     "counted": 5177,
     "counted_on": "2026-12-26"
@@ -24993,6 +25026,7 @@
       "name",
       "street"
     ],
+    "bought": true,
     "limits": "Only the larger farms and farm service firms are listed. The state published bought business data in 2026. Sales, staff and square feet are estimates, and the update date of a row can be years old. No email.",
     "counted": 1036,
     "counted_on": "2026-12-26"
@@ -25215,6 +25249,9 @@
     "country": "US",
     "regions": [
       "VA"
+    ],
+    "area": [
+      "King George County"
     ],
     "industries": {
       "722": {
@@ -25589,7 +25626,8 @@
         ],
         "where": {
           "Category": "Trades & Contractors"
-        }
+        },
+        "mixed": true
       },
       "52": {
         "words": [
@@ -25669,6 +25707,9 @@
     "country": "US",
     "regions": [
       "TN"
+    ],
+    "area": [
+      "Chattanooga"
     ],
     "industries": {
       "221122": {
@@ -30550,6 +30591,7 @@
       "name",
       "street"
     ],
+    "bought": true,
     "limits": "The city published bought business data of September 2025. A quarter of the rows are there twice, so the count is too high. Staff, sales and floor space are estimates, and a person who works alone can be listed under their own name. No phone, website or email.",
     "counted": 13992,
     "counted_on": "2026-12-26"
@@ -30563,6 +30605,9 @@
     "country": "US",
     "regions": [
       "GA"
+    ],
+    "area": [
+      "Sandy Springs"
     ],
     "industries": {
       "115112": {
@@ -33311,6 +33356,9 @@
     "regions": [
       "GA"
     ],
+    "area": [
+      "Stockbridge"
+    ],
     "industries": {
       "722511": {
         "words": [
@@ -33750,6 +33798,9 @@
     "regions": [
       "KY"
     ],
+    "area": [
+      "Jefferson County"
+    ],
     "industries": {
       "722511": {
         "words": [
@@ -33771,7 +33822,8 @@
             "Bar",
             "Private Club"
           ]
-        }
+        },
+        "mixed": true
       },
       "445110": {
         "words": [
@@ -33939,6 +33991,9 @@
     "regions": [
       "KY"
     ],
+    "area": [
+      "Jefferson County"
+    ],
     "industries": {
       "459991": {
         "words": [
@@ -34005,6 +34060,9 @@
     "country": "US",
     "regions": [
       "KY"
+    ],
+    "area": [
+      "Jefferson County"
     ],
     "industries": {
       "722511": {
@@ -34131,6 +34189,9 @@
     "country": "US",
     "regions": [
       "NC"
+    ],
+    "area": [
+      "Wake County"
     ],
     "industries": {
       "722511": {
@@ -34341,6 +34402,9 @@
     "regions": [
       "AK"
     ],
+    "area": [
+      "Anchorage"
+    ],
     "industries": {
       "722511": {
         "words": [
@@ -34368,7 +34432,7 @@
       {
         "column": "inspection_date_latest",
         "op": "gte",
-        "value": "2024-01-01"
+        "value": "{today-730}"
       }
     ],
     "all_in": "region",
@@ -34376,8 +34440,8 @@
       "name",
       "street"
     ],
-    "limits": "Every place that the city inspects for food, so school kitchens, stores and hospital kitchens are on it. Places not inspected since 2024 are left out. No website or email.",
-    "counted": 1363,
+    "limits": "Every place that the city inspects for food, so school kitchens, stores and hospital kitchens are on it. Places not inspected in the last two years are left out. No website or email.",
+    "counted": 1201,
     "counted_on": "2026-12-26"
   },
   {
@@ -34389,6 +34453,9 @@
     "country": "US",
     "regions": [
       "AK"
+    ],
+    "area": [
+      "Anchorage"
     ],
     "industries": {
       "623312": {
@@ -34528,7 +34595,7 @@
       {
         "column": "ExpirationYear",
         "op": "gte",
-        "value": "2026"
+        "value": "{year}"
       }
     ],
     "all_in": "city",
@@ -34539,7 +34606,7 @@
       "name",
       "street"
     ],
-    "limits": "Licenses that end in 2026 or later. The address is as the city wrote it, without a zip code. No phone, website or email.",
+    "limits": "Licenses that end this year or later. The address is as the city wrote it, without a zip code. No phone, website or email.",
     "counted": 250,
     "counted_on": "2026-12-26"
   },
@@ -34552,6 +34619,9 @@
     "country": "US",
     "regions": [
       "OR"
+    ],
+    "area": [
+      "Eugene"
     ],
     "industries": {
       "111998": {
@@ -36854,6 +36924,7 @@
       "name",
       "street"
     ],
+    "bought": true,
     "limits": "The city published bought business data of August 2025. Staff and sales are estimates. Businesses run from a home are left out, but a person who works alone, such as a doctor, can be listed by name. No email.",
     "counted": 6933,
     "counted_on": "2026-12-26"
@@ -36867,6 +36938,9 @@
     "country": "US",
     "regions": [
       "OR"
+    ],
+    "area": [
+      "Lake Oswego"
     ],
     "industries": {
       "81": {
@@ -37417,6 +37491,17 @@
     "regions": [
       "CO"
     ],
+    "area": [
+      "Denver County",
+      "Adams County",
+      "Arapahoe County",
+      "Jefferson County",
+      "Douglas County",
+      "Broomfield County",
+      "Boulder County",
+      "Clear Creek County",
+      "Gilpin County"
+    ],
     "industries": {
       "623110": {
         "words": [
@@ -37721,6 +37806,9 @@
     "country": "US",
     "regions": [
       "TX"
+    ],
+    "area": [
+      "Missouri City"
     ],
     "industries": {
       "221310": {
@@ -40131,6 +40219,7 @@
       "name",
       "street"
     ],
+    "bought": true,
     "limits": "The city published bought business data of March 2025. Staff, sales and floor space are estimates. Businesses run from a home are left out, but a doctor or lawyer can be listed by name. No email.",
     "counted": 2428,
     "counted_on": "2026-12-26"
@@ -40346,6 +40435,10 @@
     "country": "US",
     "regions": [
       "AZ"
+    ],
+    "area": [
+      "Maricopa County",
+      "Pinal County"
     ],
     "industries": {
       "111998": {
@@ -43807,6 +43900,9 @@
     "regions": [
       "AZ"
     ],
+    "area": [
+      "Pima County"
+    ],
     "industries": {
       "722410": {
         "words": [
@@ -44283,6 +44379,9 @@
     "country": "US",
     "regions": [
       "NY"
+    ],
+    "area": [
+      "Niagara County"
     ],
     "industries": {
       "111219": {
@@ -46520,6 +46619,7 @@
       "name",
       "street"
     ],
+    "bought": true,
     "limits": "The county put together bought data from about 2021, so many rows are old: check that a firm is still open. Almost half have no trade and are found only by place. Staff is a range. No email.",
     "counted": 4249,
     "counted_on": "2026-12-26"
@@ -46589,61 +46689,6 @@
     "counted_on": "2026-12-26"
   },
   {
-    "id": "ma-child-care-centers",
-    "name": "Massachusetts child care centers",
-    "publisher": "Massachusetts Department of Early Education and Care",
-    "homepage": "https://hub.arcgis.com/datasets/c8c5aacce28e48339f17894447c73038",
-    "kind": "license_register",
-    "country": "US",
-    "regions": [
-      "MA"
-    ],
-    "industries": {
-      "624410": {
-        "words": [
-          "child care centers",
-          "daycares",
-          "day care centers",
-          "preschools"
-        ]
-      }
-    },
-    "reader": "arcgis",
-    "base": "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Licensed_Child_Care_Programs/FeatureServer",
-    "dataset": "0",
-    "key_column": "PROV_NUM",
-    "name_column": "PROG_NAME",
-    "columns": {
-      "address.street": "ADDRESS",
-      "address.city": "CITY",
-      "address.postal_code": "ZIPCODE",
-      "phone": "PHONE",
-      "license.number": "PROV_NUM",
-      "license.type": "PROG_TYPE",
-      "license.status": "LICENSED_STATUS",
-      "size.licensed_children": "CAPACITY",
-      "facts.takes_vouchers": "VOUCHER"
-    },
-    "active": [
-      {
-        "column": "LICENSED_STATUS",
-        "op": "in",
-        "value": [
-          "Current",
-          "Renewal in progress"
-        ]
-      }
-    ],
-    "all_in": "region",
-    "always": [
-      "name",
-      "street"
-    ],
-    "limits": "Centers only. Homes that care for children are not on it. No website or email.",
-    "counted": 3001,
-    "counted_on": "2026-12-26"
-  },
-  {
     "id": "pa-montgomery-county-farm-visits",
     "name": "Montgomery County, Pennsylvania farms open to visitors",
     "publisher": "Montgomery County, Pennsylvania",
@@ -46652,6 +46697,9 @@
     "country": "US",
     "regions": [
       "PA"
+    ],
+    "area": [
+      "Montgomery County"
     ],
     "industries": {
       "111": {
@@ -46707,6 +46755,9 @@
     "country": "US",
     "regions": [
       "PA"
+    ],
+    "area": [
+      "Montgomery County"
     ],
     "industries": {
       "531120": {
@@ -54919,7 +54970,8 @@
         ],
         "where": {
           "Category": "Trades"
-        }
+        },
+        "mixed": true
       },
       "81": {
         "words": [
@@ -55056,7 +55108,8 @@
         ],
         "where": {
           "WEBLCNCTYPEDESC": "*CONTRACTOR*"
-        }
+        },
+        "mixed": true
       },
       "722511": {
         "words": [
@@ -56979,7 +57032,7 @@
       {
         "column": "DateTo",
         "op": "gte",
-        "value": "2026-12-31"
+        "value": "{today-30}"
       }
     ],
     "not_words": {
@@ -56998,7 +57051,7 @@
       "name",
       "street"
     ],
-    "limits": "Licences of 2026. Businesses run from a home are left out, and firms from other towns show no address in the city. The trades are the zoning groups of the city, which are very wide. No phone, website, email or postal code.",
+    "limits": "Licences in force, and those that ended in the last month. Businesses run from a home are left out, and firms from other towns show no address in the city. The trades are the zoning groups of the city, which are very wide. No phone, website, email or postal code.",
     "counted": 989,
     "counted_on": "2026-12-26"
   },
@@ -57088,13 +57141,7 @@
       "facts.year": "YEAR_RECORDED",
       "facts.business_area": "BIA_NAME"
     },
-    "active": [
-      {
-        "column": "YEAR_RECORDED",
-        "op": "eq",
-        "value": 2026
-      }
-    ],
+    "newest": "YEAR_RECORDED",
     "not_words": {
       "GENERAL_BUSINESS_CAT": [
         "Vacant*",
@@ -57109,7 +57156,7 @@
       "name",
       "street"
     ],
-    "limits": "Shops at street level on the main shopping streets, seen by city staff in 2026. Offices, upper floors and side streets are missing. The trades are wide groups. No phone, website, email or postal code.",
+    "limits": "Shops at street level on the main shopping streets, seen by city staff in the newest year, which was 2026 in December 2026. Offices, upper floors and side streets are missing. The trades are wide groups. No phone, website, email or postal code.",
     "counted": 8601,
     "counted_on": "2026-12-26"
   },
@@ -62394,6 +62441,9 @@
     "regions": [
       "TN"
     ],
+    "area": [
+      "Davidson County"
+    ],
     "industries": {
       "7224": {
         "words": [
@@ -62529,6 +62579,9 @@
     "country": "US",
     "regions": [
       "KY"
+    ],
+    "area": [
+      "Jefferson County"
     ],
     "industries": {
       "541110": {
@@ -63314,6 +63367,7 @@
       "name",
       "street"
     ],
+    "bought": true,
     "limits": "Bought business data that the city published in October 2025. Staff and sales are ranges and estimates. A doctor or lawyer can be listed by name. The manager is a person and is left out. No website or email.",
     "counted": 9507,
     "counted_on": "2026-12-26"
@@ -63327,6 +63381,18 @@
     "country": "US",
     "regions": [
       "ID"
+    ],
+    "area": [
+      "Bonneville County",
+      "Bingham County",
+      "Butte County",
+      "Clark County",
+      "Custer County",
+      "Fremont County",
+      "Jefferson County",
+      "Lemhi County",
+      "Madison County",
+      "Teton County"
     ],
     "industries": {
       "722511": {
@@ -63571,6 +63637,9 @@
     "country": "US",
     "regions": [
       "FL"
+    ],
+    "area": [
+      "Orange County"
     ],
     "industries": {
       "111998": {
@@ -66738,6 +66807,7 @@
       "name",
       "street"
     ],
+    "bought": true,
     "limits": "Orlando and the towns around it. The county published bought business data of 2024. Staff and sales are ranges and estimates. People who work alone, such as doctors, are left out, and so are kiosks and car chargers. No email.",
     "counted": 61381,
     "counted_on": "2026-12-26"
@@ -67181,16 +67251,12 @@
     "repeats": true,
     "active": [
       {
-        "column": "LicenseYear",
-        "op": "eq",
-        "value": 2025
-      },
-      {
         "column": "LicenseStatus",
         "op": "ne",
         "value": "Closed"
       }
     ],
+    "newest": "LicenseYear",
     "all_in": "city",
     "cities": [
       "Baltimore"
@@ -67199,7 +67265,7 @@
       "name",
       "street"
     ],
-    "limits": "Licenses of the 2025 license year, which ended in April 2026. The license holder is a person and is left out. No phone, website or email.",
+    "limits": "Licenses of the newest license year, which was 2025 in December 2026 and ended in April 2026. The license holder is a person and is left out. No phone, website or email.",
     "counted": 1138,
     "counted_on": "2026-12-26"
   },
@@ -67212,6 +67278,9 @@
     "country": "US",
     "regions": [
       "NY"
+    ],
+    "area": [
+      "Yonkers"
     ],
     "industries": {
       "236115": {
@@ -70645,6 +70714,7 @@
       "name",
       "street"
     ],
+    "bought": true,
     "limits": "The city published bought business data of July 2025. The number of workers is missing for many firms. People listed by name, such as doctors, are left out. Businesses run from a home are left out too. No email.",
     "counted": 3963,
     "counted_on": "2026-12-26"
@@ -75915,6 +75985,9 @@
     "regions": [
       "TX"
     ],
+    "area": [
+      "Colleyville"
+    ],
     "industries": {
       "812112": {
         "words": [
@@ -76216,6 +76289,7 @@
       "name",
       "street"
     ],
+    "bought": true,
     "limits": "One city near Fort Worth. City staff last worked on it in July 2025. Most rows come from a bought list, so staff and square feet are estimates. The manager and the email are left out, because they are often those of a person.",
     "counted": 544,
     "counted_on": "2026-12-26"
@@ -76229,6 +76303,9 @@
     "country": "US",
     "regions": [
       "CA"
+    ],
+    "area": [
+      "Riverside County"
     ],
     "industries": {
       "31": {
@@ -76401,6 +76478,7 @@
       "name",
       "street"
     ],
+    "bought": true,
     "limits": "The larger plants of the county, from bought data of July 2024. Staff, sales and size are estimates. The county left the house number out of the street. No phone, website or email.",
     "counted": 312,
     "counted_on": "2026-12-26"

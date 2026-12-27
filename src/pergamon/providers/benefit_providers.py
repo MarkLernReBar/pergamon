@@ -42,6 +42,7 @@ from typing import Any, Literal, cast
 from pydantic import BaseModel, Field, JsonValue, field_validator, model_validator
 
 from pergamon.banks import STATE_CODES, US_STATES
+from pergamon.company_names import full_words
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import InvalidOptions, UpstreamError, UpstreamRejected
@@ -766,6 +767,9 @@ def _letters(name: str) -> str:
 
 @lru_cache(maxsize=50_000)
 def _word(word: str) -> str:
+    # BROS is BROTHERS and CONSTR is CONSTRUCTION. The table below has its own short forms.
+    if word not in _SHORT_WORDS:
+        word = full_words([word])[0]
     if len(word) > 3 and word.endswith("S") and not word.endswith("SS"):
         word = word[:-1]
     return _SHORT_WORDS.get(word, word)

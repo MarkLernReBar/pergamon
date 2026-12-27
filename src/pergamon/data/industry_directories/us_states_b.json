@@ -2330,9 +2330,9 @@
         "column": "year",
         "op": "in",
         "value": [
-          "2026",
-          "2027",
-          "2028"
+          "{year}",
+          "{year+1}",
+          "{year+2}"
         ]
       }
     ],
@@ -2344,7 +2344,7 @@
     "license": "Public Domain",
     "limits": "Firms that reported cement tax in the current year. The address is the taxpayer's office, not the plant. No phone, website or email.",
     "counted": 31,
-    "counted_on": "2026-12-25"
+    "counted_on": "2026-12-26"
   },
   {
     "id": "tx-alcohol-licenses",
@@ -5654,8 +5654,8 @@
         "column": "ent_reg_year",
         "op": "in",
         "value": [
-          "2026",
-          "2027"
+          "{year}",
+          "{year+1}"
         ]
       }
     ],
@@ -5664,9 +5664,9 @@
       "city",
       "phone"
     ],
-    "limits": "Holds lobbying firms and also companies and groups that lobby for themselves. The table does not tell them apart. Shows the 2026 and 2027 registrations. No website or email. No street, as some rows are one lobbyist at home.",
+    "limits": "Holds lobbying firms and also companies and groups that lobby for themselves. The table does not tell them apart. Shows the registrations of this year and the next. No website or email. No street, as some rows are one lobbyist at home.",
     "counted": 2695,
-    "counted_on": "2026-12-25"
+    "counted_on": "2026-12-26"
   },
   {
     "id": "wa-fuel-tax-licenses",
@@ -6569,6 +6569,9 @@
     "country": "US",
     "regions": [
       "WA"
+    ],
+    "area": [
+      "Seattle"
     ],
     "industries": {
       "561730": {
@@ -8363,8 +8366,9 @@
         "column": "selling_season",
         "op": "in",
         "value": [
-          "2026-2027",
-          "2027-2028"
+          "{year-1}-{year}",
+          "{year}-{year+1}",
+          "{year+1}-{year+2}"
         ]
       }
     ],
@@ -8375,8 +8379,8 @@
       "license"
     ],
     "file_host": "storage.googleapis.com",
-    "counted": 589,
-    "counted_on": "2026-12-25"
+    "counted": 1210,
+    "counted_on": "2026-12-26"
   },
   {
     "id": "ia-lottery-retailers",

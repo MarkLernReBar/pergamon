@@ -279,13 +279,16 @@ class PracticeSystem:
         }
 
 
-def practice_system(npis: Iterable[str | int], size: int | None = None) -> PracticeSystem | None:
+def practice_system(
+    npis: Iterable[str | int], size: int | None = None, *, year: int = 0
+) -> PracticeSystem | None:
     """The system of the reporting group that most of these clinicians belong to.
 
     One clinician can also work for a hospital that reports its own system. So the answer needs one
     group that holds a third of the practice, and at least two people unless the practice is one.
+    ``year`` counts back from the newest file.
     """
-    kept = _clinicians().years[0]
+    kept = _clinicians().years[year]
     people = {int(npi) for npi in npis}
     count: Counter[int] = Counter()
     matched = 0
@@ -316,6 +319,13 @@ _SYSTEM = Field(
         "NextGen or MEDITECH."
     ),
 )
+
+
+def earlier_system(npis: Iterable[str | int]) -> PracticeSystem | None:
+    """The newest answer from the files before the newest one."""
+    people = list(npis)
+    years = range(1, len(_clinicians().years))
+    return next((found for n in years if (found := practice_system(people, year=n))), None)
 
 
 def resolve_system(text: str) -> str:
@@ -622,7 +632,9 @@ class HealthRecordsAdapter(SourceAdapter):
                     attributes={"record_systems": [*systems], "year": kept.years[0].year},
                 )
             )
-        together = practice_system(options.npis) if len(options.npis) > 1 else None
+        several = len(options.npis) > 1
+        together = practice_system(options.npis) if several else None
+        earlier = earlier_system(options.npis) if several and together is None else None
         return self._local(
             {
                 "clinicians": rows,
@@ -630,7 +642,8 @@ class HealthRecordsAdapter(SourceAdapter):
                 "found": len(found),
                 "not_found": [npi for npi in options.npis if npi not in set(found)],
                 "practice": together.data() if together else None,
-                "practice_note": _practice_note(options.npis, together),
+                "practice_the_year_before": earlier.data() if earlier else None,
+                "practice_note": _practice_note(options.npis, together, earlier),
                 "note": f"{_NOT_CURRENT} {_MISSING}",
                 "files_read": kept.read,
             },
@@ -933,19 +946,32 @@ class HealthRecordsAdapter(SourceAdapter):
         )
 
 
-def _practice_note(npis: Sequence[str], together: PracticeSystem | None) -> str | None:
+def _practice_note(
+    npis: Sequence[str], together: PracticeSystem | None, earlier: PracticeSystem | None
+) -> str | None:
     if len(npis) < 2:
         return None
-    if together is None:
+    if together:
         return (
-            "No single reporting group holds a third of these clinicians, so the file does not "
-            "show the system of this practice. Each clinician may have reported through another "
-            "employer."
+            f"For {together.year}, {together.in_group} of the {len(npis)} clinicians reported "
+            f"through one group of {together.group_size:,}, which named this software."
         )
-    return (
-        f"{together.in_group} of the {len(npis)} clinicians reported through one group of "
-        f"{together.group_size:,}, which named this software."
+    years = _clinicians().years
+    newest = years[0]
+    counts = Counter(group for npi in npis for group in set(newest.of(int(npi))))
+    most = max(counts.values(), default=0)
+    note = (
+        f"For {newest.year} no group that names a record system holds a third of these {len(npis)} "
+        f"clinicians. The most who reported through one group are {most}. Each clinician may have "
+        "reported through another employer."
     )
+    if earlier:
+        return (
+            f"{note} For {earlier.year}, {earlier.in_group} of the {len(npis)} reported through "
+            f"one group of {earlier.group_size:,}, which named {' and '.join(earlier.systems)}. "
+            "The practice may have changed its software or owner since then. Check its own site."
+        )
+    return f"{note} The file for {years[-1].year} does not show the system of this practice either."
 
 
 @cache

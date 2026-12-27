@@ -43,6 +43,8 @@ async def test_fdic_search_builds_filters_and_normalizes(settings) -> None:
             json={
                 "meta": {"total": 3},
                 "data": [
+                    {"data": {"CERT": 1, "NAME": "First Citizens of Sample", "ASSET": 5}},
+                    {"data": {"CERT": 2, "NAME": "First Citizens of Elsewhere", "ASSET": 6}},
                     {
                         "data": {
                             "CERT": 11063,
@@ -57,7 +59,7 @@ async def test_fdic_search_builds_filters_and_normalizes(settings) -> None:
                             "RSSDHCR": "1075612",
                             "BKCLASS": "N",
                         }
-                    }
+                    },
                 ],
             },
         )
@@ -82,6 +84,67 @@ async def test_fdic_search_builds_filters_and_normalizes(settings) -> None:
     assert institution["rssd_id"] is None
     assert institution["holding_company_rssd_id"] == "1075612"
     assert "STALP" in result.source_urls[0]
+
+
+def _banks(*rows: dict) -> httpx.Response:
+    body = {"meta": {"total": len(rows)}, "data": [{"data": row} for row in rows]}
+    return httpx.Response(200, json=body)
+
+
+async def test_fdic_filters_banks_by_their_staff(settings) -> None:
+    """The staff is in the quarterly reports only, under the certificate number."""
+    banks = [
+        {"CERT": 1, "NAME": "Sample  Bank", "ASSET": 9, "REPDTE": "09/30/2026"},
+        {"CERT": 2, "NAME": "Example Bank", "ASSET": 8, "REPDTE": "09/30/2026"},
+        {"CERT": 3, "NAME": "Late Bank", "ASSET": 7, "REPDTE": "06/30/2026"},
+    ]
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/banks/institutions":
+            return _banks(*banks)
+        assert request.url.params["filters"] == "REPDTE:20260930 AND NUMEMP:[1000 TO 10000]"
+        report = {"REPDTE": "20260930"}
+        return _banks(
+            {"CERT": 2, "NUMEMP": 4000, **report},
+            {"CERT": 1, "NUMEMP": 1200, **report},
+            {"CERT": 99, "NUMEMP": 5000, **report},
+        )
+
+    http = gateway(settings, handler)
+    result = await call_adapter(
+        FDICAdapter(http),
+        "institutions.search",
+        {"state": "TX", "min_employees": 1000, "max_employees": 10000, "sort_by": "EMPLOYEES"},
+    )
+    await http.close()
+    assert [(one["name"], one["employees"]) for one in result.data["institutions"]] == [
+        ("Example Bank", 4000),
+        ("Sample Bank", 1200),
+    ]
+    assert result.data["institutions"][0]["employees_as_of"] == "2026-09-30"
+    assert result.data["banks_without_the_newest_report"] == 1
+    assert result.data["total"] == 2
+
+
+async def test_fdic_joins_the_spellings_of_one_name(settings) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/banks/financials":
+            assert "CERT:(" in request.url.params["filters"]
+            return _banks({"CERT": 1, "NUMEMP": 12, "REPDTE": "20260930"})
+        name = request.url.params["search"]
+        bank = {"ASSET": 1, "REPDTE": "09/30/2026"}
+        if "&" in name:
+            return _banks({"CERT": 1, "NAME": "Sample & Example Bank", **bank})
+        return _banks({"CERT": 2, "NAME": "Sample and Example Bank", **bank})
+
+    http = gateway(settings, handler)
+    result = await call_adapter(
+        FDICAdapter(http), "institutions.search", {"name": "Sample and Example Bank"}
+    )
+    await http.close()
+    rows = {one["cert"]: one for one in result.data["institutions"]}
+    assert rows[1]["employees"] == 12 and rows[2]["employees"] is None
+    assert {one["name_match"] for one in rows.values()} == {"same"}
 
 
 async def test_fdic_institution_missing_raises_not_found(settings) -> None:

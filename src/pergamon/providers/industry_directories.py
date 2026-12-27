@@ -55,8 +55,10 @@ from pergamon.providers.industry_directory_entries import (
     fact_name,
     fold,
     fold_county,
+    is_group_of_another,
     is_wider,
     matched_industries,
+    moving_words,
     names_the_trade,
     parse_place,
     plain_letters,
@@ -92,6 +94,7 @@ PROVIDER = "industry-directories"
 _MANY_TRADES = 40
 _FEW_TRADES = 3
 _MOST_DIRECTORIES = 10
+_FEW_ROWS = 1000
 _MOST_NAMED = 20
 _MOST_ADDING = 5
 _CONTACTS = ("phone", "website")
@@ -130,7 +133,9 @@ _NEEDS = (
     "such as employees."
 )
 Need = Annotated[str, Field(min_length=2, max_length=40, pattern=r"^[A-Za-z][A-Za-z0-9_. -]*$")]
-Status = Literal["readable", "elsewhere", "not_built", "login", "blocked", "paid"]
+Status = Literal["readable", "elsewhere", "not_built", "script_only", "login", "blocked", "paid"]
+# Lists that anyone can open, although Pergamon does not read them.
+_OPEN = ("not_built", "script_only")
 
 
 class _Options(BaseModel, extra="forbid"):
@@ -154,7 +159,8 @@ class FindOptions(_Options):
         default=None,
         description=(
             "readable: listings.search reads it. elsewhere: another Pergamon source has the list. "
-            "not_built, login, blocked and paid: known, but not read here."
+            "not_built, script_only, login, blocked and paid: known, but not read here."
+            " script_only opens in a browser."
         ),
     )
     limit: int = Field(default=20, ge=1, le=100)
@@ -221,7 +227,12 @@ def _cells(row: Row, column: Column | None, *, web: bool) -> list[str]:
     """Every value of one column, cleaned as the entry says."""
     if column is None:
         return []
-    parts = [_texts(_source_value(row, name), web or column.html) for name in column.source]
+    # The address of a link stands in its tag, so an expression that asks for it gets the tags.
+    tags = "href" in (column.pattern or "")
+    strip = (web or column.html) and not tags
+    parts = [_texts(_source_value(row, name), strip) for name in column.source]
+    if web and tags:
+        parts = [[html.unescape(text) for text in part] for part in parts]
     filled = [part for part in parts if part]
     if not filled:
         return []
@@ -243,6 +254,8 @@ def _clean(text: str, column: Column) -> str | None:
     text = column.values.get(text, text)
     if not text or text in column.blank:
         return None
+    if "\\" in text:
+        text = re.sub(r"\\(?=['\"\u2019])", "", text)  # some files write O\'Brien
     if column.pad and text.isdigit():
         text = text.zfill(column.pad)
     if column.date:
@@ -559,12 +572,30 @@ _STREET_WORDS = {
 }
 
 
+_LEGAL_ENDINGS = frozenset(("llc", "inc", "lp", "llp", "pc", "pllc", "co", "ltd", "corp", "pa"))
+
+
+def _name_words(name: str) -> tuple[str, ...]:
+    """The words of a name without its legal form, also when that is written as L.L.C."""
+    words: list[str] = []
+    single = False
+    for word in canonical_tokens(name):
+        if single and len(word) == 1:
+            words[-1] += word
+        else:
+            words.append(word)
+        single = len(word) == 1
+    while len(words) > 1 and words[-1] in _LEGAL_ENDINGS:
+        words.pop()
+    return tuple(words)
+
+
 def _close_names(left: Listing, right: Listing) -> bool:
     """The same words, all words of the shorter name, or nearly the same letters."""
 
     def names(listing: Listing) -> list[tuple[str, ...]]:
         given = (listing["name"], listing.get("trade_name"))
-        return [tokens for name in given if name and (tokens := canonical_tokens(str(name)))]
+        return [tokens for name in given if name and (tokens := _name_words(str(name)))]
 
     for a in names(left):
         for b in names(right):
@@ -610,12 +641,13 @@ def add_possible_matches(listings: Sequence[Listing]) -> list[Listing]:
         # street and the phone do not differ. Shops of a chain share the name and the site only.
         if city:
             for given in {listing["name"], listing.get("trade_name")} - {None}:
-                if words := canonical_tokens(str(given)):
+                if words := _name_words(str(given)):
                     region = address.get("region") or ""
                     groups.setdefault(("name", *words, city, region), []).append(index)
         if domain := listing.get("domain"):
             groups.setdefault(("domain", str(domain)), []).append(index)
     pairs: dict[int, set[int]] = {}
+    signs: dict[tuple[int, int], list[str]] = {}
     for (kind, *_), members in groups.items():
         for first, second in combinations(members, 2):
             if kind in ("name", "domain") and any(
@@ -626,8 +658,18 @@ def add_possible_matches(listings: Sequence[Listing]) -> list[Listing]:
             if kind == "name" or _close_names(listings[first], listings[second]):
                 pairs.setdefault(first, set()).add(second)
                 pairs.setdefault(second, set()).add(first)
+                for pair in ((first, second), (second, first)):
+                    signs.setdefault(pair, []).append(kind)
     for index, others in pairs.items():
         listings[index]["possible_matches"] = [listings[n]["id"] for n in sorted(others)]
+    for index, others in pairs.items():
+        same = [
+            (listings[n], signs[index, n])
+            for n in sorted(others)
+            if _is_same_company(listings[index], listings[n], signs[index, n])
+        ]
+        if added := _facts_of_others(listings[index], same):
+            listings[index]["from_other_lists"] = added
     ordered: list[int] = []
     for index in range(len(listings)):
         if index not in ordered:
@@ -636,6 +678,52 @@ def add_possible_matches(listings: Sequence[Listing]) -> list[Listing]:
                 family |= new
             ordered += sorted(family, key=lambda n: (*_fullness(listings[n]), n))
     return [listings[n] for n in ordered]
+
+
+_ADDED_FACTS = ("phone", "website", "email", "street")
+
+
+def _is_same_company(left: Listing, right: Listing, signs: Sequence[str]) -> bool:
+    """Safe enough to show a fact of the other row: two lists give one name, not a close one, and
+    one phone, street or website. A name in one city alone is not enough."""
+    if left["directory"] == right["directory"] or not {"phone", "street", "domain"} & {*signs}:
+        return False
+
+    def names(listing: Listing) -> set[frozenset[str]]:
+        given = (listing["name"], listing.get("trade_name"))
+        return {frozenset(words) for name in given if name and (words := _name_words(str(name)))}
+
+    return bool(names(left) & names(right))
+
+
+def _facts_of_others(
+    listing: Listing, same: Sequence[tuple[Listing, Sequence[str]]]
+) -> dict[str, JsonValue]:
+    """Ways to reach a company that only the other lists have. Two lists that differ give none."""
+    added: dict[str, JsonValue] = {}
+    line = _street_line(listing)
+    for fact in _ADDED_FACTS:
+        if has_fact(listing, fact):
+            continue
+        found: dict[str, dict[str, JsonValue]] = {}
+        for other, signs in same:
+            # A branch in another street has its own phone. The website is the same.
+            there = _street_line(other)
+            if not has_fact(other, fact) or (
+                fact != "website" and None not in (line, there) and line != there
+            ):
+                continue
+            value = other["address"] if fact == "street" else other[fact]
+            # One value can be written in two ways.
+            plain = {"website": other.get("domain"), "street": there}.get(fact) or value
+            on = ["name", *("website" if sign == "domain" else sign for sign in signs)]
+            shown = {"value": value, "listing": other["id"]}
+            shown["matched_on"] = cast(JsonValue, list(dict.fromkeys(on)))
+            found.setdefault(str(plain), shown)
+        if len(found) == 1:
+            [shown] = found.values()
+            added["address" if fact == "street" else fact] = cast(JsonValue, shown)
+    return added
 
 
 def _fullness(listing: Listing) -> tuple[int, int, int]:
@@ -837,9 +925,15 @@ def _web_current(entry: Directory, asked: Question) -> Node:
         for column, begins in days
         if column
     ]
-    words: list[Node] = [matching(name, texts) for name, texts in entry.active_words.items()]
-    words += [Not(matching(name, texts)) for name, texts in entry.not_words.items()]
-    return AllOf((*entry.active, *words, *named))
+    words: list[Node] = [
+        matching(name, texts)
+        for name, texts in moving_words(entry.active_words, asked.today).items()
+    ]
+    words += [
+        Not(matching(name, texts))
+        for name, texts in moving_words(entry.not_words, asked.today).items()
+    ]
+    return AllOf((*entry.current(asked.today), *words, *named))
 
 
 _DAY = "day of {}"
@@ -1044,6 +1138,13 @@ class IndustryDirectoriesAdapter(SourceAdapter):
         if options.industry and not options.directories:
             asked, place = asked_industry(options.industry), reads[0].question.place
             needs = reads[0].question.needs
+            if place and (far := _too_far(self._entries().values(), asked, place)):
+                data["lists_of_other_towns"] = cast(JsonValue, far[:_MOST_ADDING])
+                notes.append(
+                    f"{len(far)} lists of this trade are about towns too far from {place.text} and "
+                    "were not read. See lists_of_other_towns, and name one in directories to read "
+                    "it anyway."
+                )
             if served := _served(asked, place, needs)[:_MOST_ADDING]:
                 data["other_sources"] = [_source(source, place, needs) for _, source in served]
                 notes.append(
@@ -1052,7 +1153,7 @@ class IndustryDirectoriesAdapter(SourceAdapter):
             if known := sum(score > 1 for _, score in _unread(asked, place)):
                 notes.append(
                     f"{known} more lists of this trade are known, and Pergamon does not read them. "
-                    'See directories.find with status "not_built".'
+                    'See directories.find with status "not_built" or "script_only".'
                 )
         if closest and not cursor:
             data["closest"] = closest
@@ -1105,7 +1206,7 @@ class IndustryDirectoriesAdapter(SourceAdapter):
                 loose = other + loose
             if not picked:
                 # A list of all contractors holds roofers. A list of hotels holds no managers.
-                picked = [entry for entry in loose if _wider(entry, asked)]
+                picked = [entry for entry in loose if _is_wide_answer(entry, asked)]
             near = {
                 entry.id: cast(JsonValue, _trade_names(entry, asked)[:3])
                 for entry in loose
@@ -1122,7 +1223,12 @@ class IndustryDirectoriesAdapter(SourceAdapter):
             if fit:
                 unfit = {e.id: str(_why_not(e, place, needs)) for e in picked if e not in fit}
                 picked = fit
-            picked, spare = picked[:_MOST_DIRECTORIES], picked[_MOST_DIRECTORIES:]
+            away = [entry for entry in picked if _is_about_another(entry, place)]
+            if away and len(away) < len(picked):
+                picked = [entry for entry in picked if entry not in away]
+            else:
+                away = []
+            picked, spare = picked[:_MOST_DIRECTORIES], picked[_MOST_DIRECTORIES:] + away
         reads = []
         for entry in picked:
             read = Read(entry, State())
@@ -1179,7 +1285,10 @@ class IndustryDirectoriesAdapter(SourceAdapter):
             elif not read.late:
                 self._slow.pop(read.entry.host, None)
         ends = max(soon, time.monotonic()) + _FILL_SECONDS
-        for read in waiting:
+        # Room that a list left free goes to a list with a phone or website first. A list that gave
+        # nothing yet is read further only when no list gave anything, because it can be long.
+        giving = [read for read in waiting if read.listings] or waiting
+        for read in sorted(giving, key=lambda read: not _reaches(read.entry)):
             room = limit - sum(len(item.listings) for item in waiting)
             left = ends - time.monotonic()
             if room > 0 and left > 1 and read.error is None and not read.state.done:
@@ -1283,10 +1392,20 @@ class IndustryDirectoriesAdapter(SourceAdapter):
         )
 
 
+def _is_about_another(entry: Directory, place: Place | None) -> bool:
+    """A list that is nearly all in one state has next to nothing for another one."""
+    home = place.home if place else None
+    return bool(home and entry.mostly and home not in entry.mostly)
+
+
+def _reaches(entry: Directory) -> bool:
+    return any(map(entry.holds, _CONTACTS)) and not entry.bought
+
+
 def _shares(entries: Sequence[Directory], limit: int) -> list[int]:
     """How many rows to ask of each directory. A list with a phone or a website gets twice as many
     as one without, because a row that nobody can call helps less. Bought data gets one part."""
-    parts = [1 + (any(map(e.holds, _CONTACTS)) and not e.bought) for e in entries]
+    parts = [1 + _reaches(entry) for entry in entries]
     whole = sum(parts) or 1
     shares = [limit * part // whole for part in parts]
     # Everyone gets a row, as long as there are enough, and the best lists get what is left.
@@ -1360,7 +1479,9 @@ def _why_not(entry: Directory, place: Place | None, needs: Sequence[str]) -> str
     fields = {"city": "address.city", "postal_code": "address.postal_code", "county": "county"}
     for part, name in fields.items():
         known = entry.filter_column(part) or name in entry.columns or part in entry.pages.filters
-        if getattr(place, part) and not known and not (part == "city" and entry.in_city(place)):
+        there = part == "city" and entry.in_city(place)
+        there = there or (part == "county" and entry.in_county(place))
+        if getattr(place, part) and not known and not there:
             if part == "city" and entry.cities:
                 return f"It covers {', '.join(entry.cities)}, not {place.text}."
             return f"It does not give the {part.replace('_', ' ')} of a company."
@@ -1377,10 +1498,37 @@ def _why_not(entry: Directory, place: Place | None, needs: Sequence[str]) -> str
     return None
 
 
+def _towns(entry: Directory) -> list[str]:
+    """The towns or counties that a list is about, with their state."""
+    return [f"{text}, {entry.regions[0]}" for text in entry.around]
+
+
+def _too_far(entries: Iterable[Directory], asked: Asked, place: Place | None) -> list[str]:
+    """Lists of this trade in the same state that are about towns too far away."""
+    if place is None or not (place.city or place.county or place.postal_code):
+        return []
+    return [
+        entry.id
+        for entry in entries
+        if entry.around
+        and place.covered_by(entry.country, entry.regions)
+        and entry.nearness(place) == "far"
+        and matched_industries(entry, asked)[0] > 2
+    ]
+
+
 def _wider(entry: Directory, asked: Asked) -> list[str]:
     """The trades of a directory that hold the one asked for and others too."""
     trades = matched_industries(entry, asked)[1].items()
     return [trade.label for code, trade in trades if is_wider(code, trade.words, asked)]
+
+
+def _is_wide_answer(entry: Directory, asked: Asked) -> bool:
+    trades = matched_industries(entry, asked)[1].items()
+    return any(
+        is_wider(code, trade.words, asked) and not is_group_of_another(trade.words, asked)
+        for code, trade in trades
+    )
 
 
 def _trade_names(entry: Directory, asked: Asked) -> list[str]:
@@ -1401,7 +1549,7 @@ def _ranked(
 
 def _order(
     entry: Directory, score: int, place: Place | None, needs: Sequence[str]
-) -> tuple[int, bool, int, int, bool, int, bool, int, str]:
+) -> tuple[int, bool, int, int, bool, bool, int, bool, int, str]:
     """Best first: the trade, registers before bought data, the facts asked for, the place, a list
     kept for a few trades, ways to reach a company and size. A list of every business of a town has
     more wrong trades."""
@@ -1411,20 +1559,25 @@ def _order(
     broad = len(entry.industries) > _MANY_TRADES
     # A data company guesses the trade, so the same words prove less there than in a register.
     sure = score - entry.bought
+    # A list of 300 firms in the whole country has five or six in the state that was asked for.
+    whole_country = not (entry.regions or entry.mostly) and "region" not in entry.pages.each
+    few = bool(place and place.home and whole_country and (entry.counted or _FEW_ROWS) < _FEW_ROWS)
     # Next to a list of just this trade, a mixed one is often a copy of it.
     mixed = len(entry.industries) > _FEW_TRADES
     size = -(entry.counted or 0)
-    return (-sure, entry.bought, missing, away, broad, -contacts, mixed, size, entry.id)
+    return (-sure, entry.bought, missing, away, broad, few, -contacts, mixed, size, entry.id)
 
 
 def _distance(entry: Directory, place: Place | None) -> int:
     """0 for a directory of just the place asked for, and more the less they have in common."""
     if place is None or not (place.city or place.home):
         # One list for the whole country says more than the list of one state.
-        return 2 if entry.cities else 1 if entry.regions else 0
-    if entry.cities:
+        return 2 if entry.around else 1 if entry.regions else 0
+    if entry.around:
         # A list of Los Angeles holds a part of California only.
-        return 0 if entry.in_city(place) else 3
+        return {"inside": 0, "near": 2}.get(entry.nearness(place), 3)
+    if entry.mostly:
+        return 3 if _is_about_another(entry, place) else 1
     return 1 if entry.regions else 2
 
 
@@ -1433,7 +1586,7 @@ def _raise_all(failed: Sequence[Read], closest: dict[str, JsonValue] | None) -> 
     if len(failed) == 1:
         [error] = errors
         if closest and isinstance(error, UpstreamError) and error.details is None:
-            error.message += f". {_told(closest)}"
+            error.message = f"{error.message.rstrip('.')}. {_told(closest)}"
             error.args, error.details = (error.message,), closest
         raise error
     raise UpstreamError(
@@ -1512,7 +1665,7 @@ def _nearest(
             {
                 "id": entry.id,
                 "name": entry.name,
-                "covers": cast(JsonValue, list(entry.cities or entry.regions or entry.country)),
+                "covers": cast(JsonValue, _towns(entry) or list(entry.regions or entry.country)),
             }
             for entry in home[:_MOST_ADDING]
         ],
@@ -1542,7 +1695,7 @@ def _told(closest: Mapping[str, JsonValue]) -> str:
             f"These list a nearby trade: {'; '.join(named)}. Name one in directories to read it."
         )
     if rows := cast(list[dict[str, Any]], closest.get("same_trade_elsewhere") or []):
-        named = [f"{row['id']} ({', '.join(row['covers'][:3])})" for row in rows]
+        named = [f"{row['id']} ({'; '.join(row['covers'][:3])})" for row in rows]
         told.append(f"Lists of this trade in other places: {', '.join(named)}.")
     elif countries := closest.get("countries_with_this_trade"):
         told.append(
@@ -1577,7 +1730,7 @@ def _unread(asked: Asked, place: Place | None) -> list[tuple[CatalogEntry, int]]
     return [
         (known, closeness(asked, known.naics, known.words))
         for known in catalog()
-        if known.status == "not_built"
+        if known.status in _OPEN
         and (place is None or place.covered_by(known.country, known.regions))
     ]
 
@@ -1635,6 +1788,8 @@ def _notes(
             f"One call reads {_MOST_DIRECTORIES} directories at most. {len(spare)} more fit and "
             "were not read. See other_directories, best first, and name them in directories."
         )
+        if any(_is_about_another(entry, reads[0].question.place) for entry in spare):
+            notes[-1] += " The last ones are mainly about another state."
     notes += _contact_notes(reads, spare, listings)
     if near:
         notes.append(
@@ -1662,6 +1817,12 @@ def _notes(
         notes.append(
             "possible_matches names rows that may be the same company. They stand side by side, "
             "the fullest first. Check them before you count companies."
+        )
+    if added := sum(bool(listing.get("from_other_lists")) for listing in listings):
+        notes.append(
+            f"{added} rows have from_other_lists: a phone, website, email or address that only "
+            "another list gives for the same name with the same phone, street or website. Cite the "
+            "listing named there for it."
         )
     return notes
 
@@ -1845,6 +2006,7 @@ def _readable(
         "homepage": entry.homepage,
         "kind": entry.kind,
         "covers": cast(JsonValue, list(entry.regions or entry.country)),
+        "covers_only": cast(JsonValue, _towns(entry)),
         "trades": cast(JsonValue, {code: trade.label for code, trade in trades.items()}),
         "has": cast(JsonValue, list(entry.facts["rows"])),
         "only_on_the_page_of_one_company": cast(JsonValue, list(entry.facts["one_company"])),
@@ -1911,6 +2073,7 @@ def _known(entry: CatalogEntry) -> dict[str, JsonValue]:
         "trades": cast(JsonValue, list(entry.words[:5])),
         "has": cast(JsonValue, list(entry.has)),
         "size": entry.size,
+        "why_not_read": entry.why,
         "opened": opened,
         "checked": None if opened else "Only seen in a search result. Never opened.",
     }

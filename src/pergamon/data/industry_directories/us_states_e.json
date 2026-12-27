@@ -442,13 +442,12 @@
         "split": ","
       }
     },
-    "active": [
-      {
-        "column": "Expiry Date",
-        "op": "ne",
-        "value": "31-Dec-24"
-      }
-    ],
+    "not_words": {
+      "Expiry Date": [
+        "*-{yy-3}",
+        "*-{yy-2}"
+      ]
+    },
     "company_words": {
       "Name of Licensee Legal Name": [
         "*LLC*",
@@ -1300,13 +1299,12 @@
       },
       "services": "Program Code Type"
     },
-    "active": [
-      {
-        "column": "Expiry Date",
-        "op": "ne",
-        "value": "31-Dec-25"
-      }
-    ],
+    "not_words": {
+      "Expiry Date": [
+        "*-{yy-3}",
+        "*-{yy-2}"
+      ]
+    },
     "company_words": {
       "Name of Licensee Legal Name": [
         "*LLC*",
@@ -2787,6 +2785,9 @@
     "regions": [
       "OH"
     ],
+    "area": [
+      "Cincinnati"
+    ],
     "industries": {
       "7225": {
         "words": [
@@ -2880,7 +2881,7 @@
       {
         "column": "action_date",
         "op": "gte",
-        "value": "2025-07-01"
+        "value": "{today-545}"
       }
     ],
     "not_words": {
@@ -2927,9 +2928,9 @@
       "license"
     ],
     "counted": 1882,
-    "counted_on": "2026-12-25",
+    "counted_on": "2026-12-26",
     "license": "Public Domain",
-    "limits": "Places with an issued license and an inspection since July 2025. Schools, day cares, hospitals and stadium stands are left out by words in the name, and some remain. Groceries, bars, hotels and gas stations are in it too. Groceries, cafes and caterers are found by words in the name."
+    "limits": "Places with an issued license and an inspection in the last 18 months. Schools, day cares, hospitals and stadium stands are left out by words in the name, and some remain. Groceries, bars, hotels and gas stations are in it too. Groceries, cafes and caterers are found by words in the name."
   },
   {
     "id": "cincinnati-septage-haulers",
@@ -3010,6 +3011,9 @@
     "country": "US",
     "regions": [
       "OH"
+    ],
+    "area": [
+      "Hamilton County"
     ],
     "industries": {
       "33": {

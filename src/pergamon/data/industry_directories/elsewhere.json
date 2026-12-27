@@ -3399,5 +3399,37 @@
       "city",
       "postal_code"
     ]
+  },
+  {
+    "id": "state-asbestos-licenses",
+    "name": "Licensed asbestos contractors in California and Virginia",
+    "industries": {
+      "562910": [
+        "asbestos contractors",
+        "asbestos abatement companies",
+        "asbestos removal companies"
+      ]
+    },
+    "kind": "government",
+    "places": [
+      "US-CA",
+      "US-VA"
+    ],
+    "provider": "business-licenses",
+    "capability": "trade_licenses.search",
+    "options": {
+      "trade": "asbestos",
+      "state": "{state}",
+      "city": "{city}"
+    },
+    "has": [
+      "name",
+      "phone",
+      "street",
+      "city",
+      "region",
+      "postal_code",
+      "license"
+    ]
   }
 ]

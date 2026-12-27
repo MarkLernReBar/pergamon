@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import cast
 from urllib.parse import parse_qs, urlsplit
 
+import soupsieve
 from pydantic import ValidationError
 
 from pergamon.config import Settings
@@ -54,6 +55,7 @@ from pergamon.providers.industry_directory_readers import (
     HtmlCards,
     Question,
     Reader,
+    Row,
     _soup,
     plain_text,
     read_day,
@@ -62,6 +64,7 @@ from pergamon.providers.industry_directory_readers import (
 _ROWS = 200
 _MOST_PAGES = 400
 _TRADE_ROWS = 10
+_PLACE_ROWS = 20
 # Answers that say this site does not want to be asked.
 _REFUSED = frozenset((401, 403, 429))
 _SHOWN = ("phone", "website", "street", "email")
@@ -126,7 +129,12 @@ def load(names: Sequence[str]) -> tuple[dict[str, Directory], dict[str, Path]]:
 
 def offline_problems(entry: Directory) -> list[str]:
     """Mistakes that the entry shows by itself."""
-    found = []
+    found = [*fixed_dates(entry), *broken_selectors(entry)]
+    if lost := entry.unknown_area():
+        found.append(
+            f"area names {', '.join(lost)}, which is no town or county of the state. Name the "
+            "counties, such as Nassau County and Suffolk County for Long Island"
+        )
     if re.search(r"(?i)\bbought\b", entry.limits) and not entry.bought:
         found.append('limits speak of bought data. Set "bought": true')
     for code, industry in entry.industries.items():
@@ -139,6 +147,56 @@ def offline_problems(entry: Directory) -> list[str]:
                 if not fits:
                     found.append(f"nobody finds this list with its own words {words!r}")
     return found
+
+
+def broken_selectors(entry: Directory) -> list[str]:
+    """CSS selectors that the reader could not use, which nobody sees before the first read."""
+    pages, item = entry.pages, entry.item
+    given = [pages.page_form, pages.script]
+    if entry.reader == "html_cards":
+        given += [pages.rows, pages.frame, pages.last, pages.more]
+        # The count can also be an expression, written as text:EXPRESSION.
+        given += [pages.total] if not (pages.total or "").startswith("text:") else []
+        given += [name for name in entry.sources if not name.startswith("each.")]
+        given += entry.headings.values()
+    if item and (item.html or entry.reader == "html_cards"):
+        given += [name for column in item.columns.values() for name in column.source]
+    found = []
+    for text in dict.fromkeys(filter(None, given)):
+        selector = text.partition("@")[0].strip()
+        try:
+            soupsieve.compile(selector or "*")
+        except (soupsieve.SelectorSyntaxError, NotImplementedError) as exc:
+            found.append(f"{text!r} is no CSS selector: {str(exc).splitlines()[0]}")
+    return found
+
+
+_FIXED_DAY = re.compile(
+    r"(?<!\d)(?:20[12]\d)[-/]?(?:0[1-9]|1[0-2])[-/]?(?:0[1-9]|[12]\d|3[01])(?!\d)"
+)
+_FIXED_YEAR = re.compile(r"(?<!\d)20[12]\d(?!\d)|[-/][123]\d$")
+_TIME_COLUMN = re.compile(
+    r"(?i)year|yr|date|expir|issue|season|until|day|renew|updat|_to$|_from$|ann[e\u00e9]e|a_enq|jahr"
+)
+
+
+def fixed_dates(entry: Directory) -> list[str]:
+    """Days and years in a filter. They are right today, and wrong or empty next year."""
+    rules = [
+        (rule.column, value)
+        for rule in entry.active
+        for value in (rule.value if isinstance(rule.value, list) else [rule.value])
+    ]
+    for named in (entry.active_words, entry.not_words):
+        for column, texts in named.items():
+            rules += [(column, text) for text in ([texts] if isinstance(texts, str) else texts)]
+    return [
+        f"{column} is held to {value}, which is a fixed date. Use active_until, newest or a "
+        "moving date such as {today-365} or {year}"
+        for column, value in rules
+        if _FIXED_DAY.search(str(value))
+        or (_TIME_COLUMN.search(column) and _FIXED_YEAR.search(str(value)))
+    ]
 
 
 async def check(adapter: IndustryDirectoriesAdapter, entry: Directory, asked: Checks) -> Result:
@@ -162,6 +220,7 @@ async def check(adapter: IndustryDirectoriesAdapter, entry: Directory, asked: Ch
     for fact in dict.fromkeys((*_SHOWN, *map(fact_name, entry.always))):
         found = sum(has_fact(listing, fact) for listing in read.listings)
         result.shares[fact] = found / len(read.listings)
+    result.problems += _elsewhere(read)
     for fact in map(fact_name, entry.always):
         if result.shares[fact] < 0.8:
             missing = 1 - result.shares[fact]
@@ -176,6 +235,7 @@ async def check(adapter: IndustryDirectoriesAdapter, entry: Directory, asked: Ch
             result.counted = await _read_to_the_end(reader, entry, whole)
         result.problems += await _odd_dates(reader, entry)
         result.problems += _odd_license_days(read)
+        result.problems += await _joined(reader, entry)
         if asked.places:
             await _places(reader, entry, read, result)
         if result.refused:
@@ -196,12 +256,82 @@ async def check(adapter: IndustryDirectoriesAdapter, entry: Directory, asked: Ch
     return result
 
 
+_PHONE = re.compile(r"(?<![\d-])\(?\d{3}\)?[ ./-]{0,3}\d{3}[ .-]{1,3}\d{4}(?!\d)")
+_TOWN_LINE = re.compile(r"\b[A-Z]{2},? +(\d{5})(?:-\d{4})?\b")
+_ENDING = re.compile(r"(?i)\b(?:llc|l\.l\.c|inc|corp|ltd|llp)\b")
+# One firm can have two names or two owners.
+_TWO_NAMES = re.compile(
+    r"(?i)\b(?:d\W?b\W?a|t/a|a\W?k\W?a|f\W?k\W?a|c/o|and|of|by|member|partner|parent|"
+    r"formerly|division)\b|[&/;()]"
+)
+
+
+def joined_firms(entry: Directory, rows: Sequence[Row]) -> list[int]:
+    """Numbers of the rows that seem to hold two firms: two of everything in cells made for one.
+
+    One sign alone proves nothing. Many firms print two phones, and some have two licenses.
+    """
+    return [n for n, row in enumerate(rows) if len(_signs_of_two(entry, row)) > 1]
+
+
+def _signs_of_two(entry: Directory, row: Row) -> set[str]:
+    def cells(*fields: str) -> list[str]:
+        columns = [entry.columns[name] for name in fields if name in entry.columns]
+        names = dict.fromkeys(name for column in columns for name in column.source)
+        # A list holds the rows of one company, which the entry joins on purpose.
+        return [str(v) for name in names if (v := row.get(name)) and not isinstance(v, list)]
+
+    found = set()
+    if any(len({*_PHONE.findall(cell)}) > 1 for cell in cells("phone")):
+        found.add("phones")
+    address = cells("address.street", "address.city", "address.postal_code")
+    zips = [{*_TOWN_LINE.findall(cell)} for cell in address]
+    codes = [cell.replace("|", " ").split() for cell in cells("address.postal_code")]
+    # A cell with a street too has a house number that looks like a postal code.
+    zips += [{*held} for held in codes if all(re.fullmatch(r"\d{5}", code) for code in held)]
+    # One firm can print where it is and where its mail goes.
+    mail = any(re.search(r"(?i)\bmail(?:ing)?\b", cell) for cell in address)
+    if any(len(held) > 1 for held in zips) and not mail:
+        found.add("postal codes")
+    numbers = [cell.replace("|", " ").split() for cell in cells("license.number")]
+    if any(len({*held}) > 1 and _one_shape(held) for held in numbers):
+        found.add("license numbers")
+    for name in (row.get(name) for name in entry.name_column.source):
+        if not isinstance(name, str):
+            continue
+        ends = [*_ENDING.finditer(name)]
+        # The words between two endings are the name of the second firm.
+        if len(ends) > 1 and not _TWO_NAMES.search(name[ends[0].end() : ends[-1].start()]):
+            found.add("company names")
+    return found
+
+
+def _one_shape(texts: Sequence[str]) -> bool:
+    """Numbers such as DL01234 and DL05678 are of one kind. A number and its class are not."""
+    shapes = {re.sub(r"[A-Za-z]", "a", re.sub(r"\d", "0", text)) for text in texts}
+    return len(shapes) == 1 and "0" in shapes.pop()
+
+
 async def _read_to_the_end(reader: Reader, entry: Directory, whole: Question) -> int | None:
     read = Read(entry, State(), industries=dict(entry.industries), question=whole)
     await collect(read, reader, 10**6, most=_MOST_PAGES)
     if read.error:
         raise read.error
     return len(read.listings) if read.state.done else None
+
+
+async def _joined(reader: Reader, entry: Directory) -> list[str]:
+    """Every row of a file, because one layout can go wrong on the last page only."""
+    if entry.reader != "table_file":
+        return []
+    batch = await reader.read(entry, Question(), None, 10**6)
+    held = joined_firms(entry, [row for _, row in batch.rows])
+    if not held:
+        return []
+    return [
+        f"{len(held)} of {len(batch.rows)} rows seem to join two firms, the first one is row "
+        f"{held[0] + 1}. Two phones, postal codes, license numbers or names stand in one row"
+    ]
 
 
 async def _odd_dates(reader: Reader, entry: Directory) -> list[str]:
@@ -218,6 +348,21 @@ async def _odd_dates(reader: Reader, entry: Directory) -> list[str]:
     return [f"{odd} of {len(days)} last days are not written as {layout}"] if odd else []
 
 
+def _elsewhere(read: Read) -> list[str]:
+    """A register of a state holds some firms from other states. When most are from elsewhere, the
+    list is not about that state, and nobody who asks for theirs finds them."""
+    regions = {*read.entry.regions}
+    held = [cast(dict[str, str], row.get("address") or {}) for row in read.listings]
+    states = [address["region"] for address in held if address.get("region")]
+    away = [state for state in states if state not in regions]
+    if not regions or len(away) * 3 <= len(states) * 2:
+        return []
+    return [
+        f"{len(away)} of {len(states)} rows are in other states than regions names, such as "
+        f"{away[0]}. Leave regions out, or use mostly"
+    ]
+
+
 def _odd_license_days(read: Read) -> list[str]:
     """The day a license starts or ends is shown as 2027-06-30 for every list."""
     problems = []
@@ -232,8 +377,13 @@ def _odd_license_days(read: Read) -> list[str]:
 async def _places(reader: Reader, entry: Directory, read: Read, result: Result) -> None:
     """Ask with each part of a place that the rows give. A row must come back."""
     alone = entry.country[0] if len(entry.country) == 1 else ""
+    # A file is here already, so rows of every kind can be tried without another request.
+    tries = _PLACE_ROWS if entry.reader == "table_file" else 1
     for part in ("city", "postal_code", "county", "region"):
-        for listing in read.listings:
+        tried = lost = 0
+        step = max(1, len(read.listings) // (2 * tries)) if tries > 1 else 1
+        asked_by = f"asked by {part.replace('_', ' ')}: "
+        for listing in read.listings[::step]:
             address = listing.get("address")
             held = address if isinstance(address, dict) else {}
             value = listing.get(part) if part == "county" else held.get(part)
@@ -251,12 +401,17 @@ async def _places(reader: Reader, entry: Directory, read: Read, result: Result) 
                 continue
             one = Read(entry, State(), question=Question(place=place))
             await collect(one, reader, 1, most=3)
-            asked_by = f"asked by {part.replace('_', ' ')}: "
+            tried += 1
             if one.error:
                 result.failed(one.error, asked_by)
-            elif not one.listings:
-                result.problems.append(f"{asked_by}the row did not come back")
-            break
+                break
+            lost += not one.listings
+            if tried == tries:
+                break
+        # A few rows have a place abroad or a slip of the pen in it.
+        if lost * 5 > tried:
+            told = "the row" if tried == 1 else f"{lost} of {tried} rows"
+            result.problems.append(f"{asked_by}{told} did not come back")
         if result.refused:
             return
 
@@ -271,6 +426,14 @@ async def _count_to_the_end(reader: HtmlCards, entry: Directory, asked: Question
         return None
     last = await reader.read(entry, asked, [0, int(number), 0], 1)
     return (int(number) - entry.pages.first) * entry.pages.size + len(last.rows)
+
+
+async def _checked(adapter: IndustryDirectoriesAdapter, entry: Directory, asked: Checks) -> Result:
+    """One list that goes wrong in a way nobody expected fails alone, not with all the others."""
+    try:
+        return await check(adapter, entry, asked)
+    except Exception as exc:
+        return Result(entry, problems=[f"the check stopped with {type(exc).__name__}: {exc}"])
 
 
 async def check_all(
@@ -292,7 +455,7 @@ async def check_all(
                 text = "not asked, because this site refused the request before"
                 results.append(Result(entry, problems=[text]))
             else:
-                results.append(await check(adapter, entry, asked))
+                results.append(await _checked(adapter, entry, asked))
         return results
 
     try:

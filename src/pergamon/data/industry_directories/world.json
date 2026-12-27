@@ -2943,7 +2943,7 @@
       {
         "column": "Year",
         "op": "eq",
-        "value": "2024"
+        "value": "{year-2}"
       }
     ],
     "always": [
@@ -2951,7 +2951,7 @@
       "city"
     ],
     "license": "Open Government Licence - Ontario",
-    "limits": "Sites that reported for 2024, which must emit a lot to be on the list. Hospitals, universities and other offices are left out. No street, phone or website.",
+    "limits": "Sites that reported two years ago, the newest year that is out for sure. They must emit a lot to be on the list. Hospitals, universities and other offices are left out. No street, phone or website.",
     "sql": false
   },
   {
@@ -4843,22 +4843,16 @@
       "size.tonnes_co2e": "Emissions_totales",
       "facts.report_year": "Annee"
     },
-    "active": [
-      {
-        "column": "Annee",
-        "op": "eq",
-        "value": "2025"
-      }
-    ],
+    "newest": "Annee",
     "always": [
       "name",
       "city",
       "street"
     ],
     "license": "CC BY 4.0",
-    "limits": "Sites that reported for 2025, which must emit a lot to be on the list. The street line also holds the town and postal code. No phone or website.",
+    "limits": "Sites that reported for the newest year, which was 2025 in December 2026, which must emit a lot to be on the list. The street line also holds the town and postal code. No phone or website.",
     "counted": 290,
-    "counted_on": "2026-12-25"
+    "counted_on": "2026-12-26"
   },
   {
     "id": "qc-environmental-labs",
@@ -9798,16 +9792,12 @@
     },
     "active": [
       {
-        "column": "a_enq",
-        "op": "eq",
-        "value": 2025
-      },
-      {
         "column": "c_ape_etablt",
         "op": "gte",
         "value": "05"
       }
     ],
+    "newest": "a_enq",
     "place_columns": {
       "postal_code": "cp_etablt"
     },
@@ -9816,9 +9806,9 @@
       "city"
     ],
     "license": "Licence Ouverte 2.0",
-    "limits": "Sites that reported for 2025. Farms are left out because many are the home of the farmer, and so are sites with no activity code. No street, phone or website. Postal codes that start with 0 are left empty because the table dropped the zero.",
+    "limits": "Sites that reported for the newest year, which was 2025 in December 2026. Farms are left out because many are the home of the farmer, and so are sites with no activity code. No street, phone or website. Postal codes that start with 0 are left empty because the table dropped the zero.",
     "counted": 10664,
-    "counted_on": "2026-12-25"
+    "counted_on": "2026-12-26"
   },
   {
     "id": "fr-eve-transport-companies",

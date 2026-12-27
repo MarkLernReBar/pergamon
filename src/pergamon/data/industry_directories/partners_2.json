@@ -2048,6 +2048,9 @@
     "regions": [
       "SC"
     ],
+    "area": [
+      "Spartanburg County"
+    ],
     "industries": {
       "236115": {
         "words": [
@@ -2963,6 +2966,9 @@
     "regions": [
       "AZ"
     ],
+    "area": [
+      "Cochise County"
+    ],
     "industries": {
       "236220": {
         "words": [
@@ -3053,6 +3059,9 @@
     "country": "US",
     "regions": [
       "CA"
+    ],
+    "area": [
+      "San Diego County"
     ],
     "industries": {
       "238160": {
@@ -6915,7 +6924,11 @@
       }
     },
     "reader": "table_file",
-    "base": "https://leadingage.org/wp-content/uploads/2026/09/LeadingAge_Ziegler_200_2026_FNL.pdf",
+    "base": "https://leadingage.org/leadingage-ziegler-200/",
+    "newest_file": {
+      "link": "(?i)/uploads/(20\\d\\d)/[^/]+/[^/]*Ziegler_200[^/]*\\.pdf$",
+      "date": "%Y"
+    },
     "key_column": [
       "name",
       "state"
@@ -6946,7 +6959,7 @@
       "state",
       "units"
     ],
-    "limits": "The 200 largest nonprofit groups by units at the end of 2025, so firms that work for profit are missing. The state is that of the head office. No phone or website.",
+    "limits": "The 200 largest nonprofit groups by units at the end of the year before the report, so firms that work for profit are missing. The state is that of the head office. No phone or website.",
     "counted": 200,
     "counted_on": "2026-12-26"
   },

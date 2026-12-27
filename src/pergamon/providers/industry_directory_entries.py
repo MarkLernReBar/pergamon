@@ -16,7 +16,7 @@ import unicodedata
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
-from datetime import date
+from datetime import date, timedelta
 from functools import cached_property, lru_cache
 from importlib import resources
 from itertools import permutations
@@ -36,6 +36,7 @@ from pydantic import (
 
 from pergamon.associations import _STATE_NAMES, state_code_for_name
 from pergamon.errors import InvalidOptions
+from pergamon.providers import industry_directory_points as points
 from pergamon.providers.census_business import (
     _LOOSE_WORDS,
     _last_words,
@@ -143,6 +144,7 @@ _ID = r"^[a-z0-9]+(-[a-z0-9]+)*$"
 _HTTPS = r"^https://[^\s]+$"
 _NAICS = re.compile(r"\d{2,6}")
 _PLACEHOLDER = re.compile(r"\{([a-z_]+)\}")
+_IS_NO_PARAMETER = re.compile(r"^each\.|[\s:>@.#=\[]")
 
 
 class Strict(BaseModel):
@@ -341,18 +343,43 @@ class Pages(Strict):
             "with one group finds it anywhere in the reply."
         ),
     )
-    send: Literal["query", "form"] = Field(
-        default="query", description="form: the site takes its parameters as a posted form."
+    send: Literal["query", "form", "json"] = Field(
+        default="query",
+        description=(
+            "form: the site takes its parameters as a posted form. json: as a posted JSON object."
+        ),
+    )
+    page_form: str | None = Field(
+        default=None,
+        description=(
+            "Only with send form. CSS selector of a form on the page at base. Its hidden fields "
+            "are read first and posted together with the parameters."
+        ),
+    )
+    body: dict[str, JsonValue] = Field(
+        default_factory=dict,
+        description=(
+            "Only with send json. The object that is posted, with lists and numbers as the site "
+            "wants them. Parameters are put into it at the top."
+        ),
     )
     script: str | None = Field(
         default=None,
         description="json_list only. CSS selector of the script in the page that holds the JSON.",
     )
+    row_divider: str | None = Field(
+        default=None,
+        description=(
+            "json_list only. Each row is one text, and this stands between its cells. The position "
+            "of a cell is its column name, such as 0 or 1."
+        ),
+    )
     script_after: str | None = Field(
         default=None,
         description=(
             "json_list only. Expression for the text right before the JSON in the page, such as "
-            "MARKERS\\s*=\\s*. Whatever follows the JSON is left alone."
+            "MARKERS\\s*=\\s*. Whatever follows the JSON is left alone. The JSON may stand in "
+            "quotes or in base64, or in the pushed texts of a Next.js page."
         ),
     )
     html_in: str | None = Field(
@@ -398,6 +425,19 @@ class Item(Strict):
 
     url: str = Field(pattern=_HTTPS)
     columns: dict[str, ColumnField] = Field(default_factory=dict)
+    html: bool = Field(
+        default=False,
+        description=(
+            "For a json_list whose page of one company is a web page. The columns are then CSS "
+            "selectors, as in html_cards."
+        ),
+    )
+
+    @model_validator(mode="after")
+    def check(self) -> Item:
+        if self.html and not self.columns:
+            raise ValueError("html needs columns with CSS selectors")
+        return self
 
 
 class NewestFile(Strict):
@@ -411,19 +451,35 @@ class NewestFile(Strict):
             "when the first link that matches is the newest."
         ),
     )
+    text: str | None = Field(
+        default=None,
+        description=(
+            "Expression that the words of the link match, such as ^Pumpers$. For addresses that "
+            "are only a number."
+        ),
+    )
+    count: int = Field(
+        default=1,
+        ge=1,
+        le=24,
+        description="Read this many of the latest files, when each holds only its own month.",
+    )
 
     @model_validator(mode="after")
     def check(self) -> NewestFile:
         if re.compile(self.link).groups != int(self.date is not None):
             raise ValueError("link needs one group for the date, and none without a date")
+        if self.count > 1 and self.date is None:
+            raise ValueError("count needs a date in link")
+        re.compile(self.text or "")
         return self
 
 
 class FileRequest(Strict):
     """A file that the site makes when it is asked for. ``base`` is the address of that form.
 
-    The reply is JSON that names the file (``path``), or a page with the number of the file
-    (``page_form``, ``find`` and ``then``).
+    The reply is the file itself, JSON that names the file (``path``), or a page with the number of
+    the file (``page_form``, ``find`` and ``then``).
     """
 
     form: dict[str, str | tuple[str, ...]] = Field(
@@ -448,11 +504,16 @@ class FileRequest(Strict):
         description="Address of the file. {} stands for what find found.",
     )
 
+    @property
+    def sends_the_file(self) -> bool:
+        """The reply to the form is the file itself."""
+        return self.path is None and self.page_form is None
+
     @model_validator(mode="after")
     def check(self) -> FileRequest:
         by_page = (self.page_form, self.find, self.then)
-        if self.path is None and None in by_page or self.path and any(by_page):
-            raise ValueError("Give path, or page_form with find and then")
+        if (self.path and any(by_page)) or (any(by_page) and None in by_page):
+            raise ValueError("Give path, or page_form with find and then, or none of them")
         if self.find and re.compile(self.find).groups != 1:
             raise ValueError("find needs exactly one group")
         return self
@@ -534,6 +595,31 @@ class PdfHeading(Strict):
         description="Where the heading starts in each column of cards, in points.",
     )
     fits: str = Field(min_length=1, description="Expression that the whole heading matches.")
+
+
+class TextRows(Strict):
+    """A list that is running text. One expression finds each company. Its groups are columns."""
+
+    row: str = Field(
+        description=(
+            "Expression with named groups, such as (?P<name>.+)\\nLicense: (?P<number>\\d+). Each "
+            "group is a column. ^ and $ fit the start and end of a line. Spaces are single and "
+            "blank lines are gone."
+        )
+    )
+    mark: str = Field(
+        description=(
+            "Expression that stands once in the text of every company, such as License:. When it "
+            "fits more often than row, companies would be lost, so the list fails."
+        )
+    )
+
+    @model_validator(mode="after")
+    def check(self) -> TextRows:
+        if "name" not in re.compile(self.row).groupindex:
+            raise ValueError("row needs named groups, one of them for the name")
+        re.compile(self.mark)
+        return self
 
 
 class PdfCards(Strict):
@@ -741,9 +827,33 @@ class Directory(Strict):
         default=(),
         description="table_file only. Names for the columns of a file without a line of names.",
     )
+    state_file: str | None = Field(
+        default=None,
+        description=(
+            "table_file only. Address of the part of the file for one state, with {region} where "
+            "its two letters go. It is read when the question names a state, which is faster."
+        ),
+    )
+    text_rows: TextRows | None = Field(
+        default=None,
+        description="table_file only. For a text file or a web page that is running text.",
+    )
     every_sheet: bool = Field(
         default=False,
         description="table_file only. Read all sheets of an Excel file, not only the first.",
+    )
+    sheet: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=60,
+        description="table_file only. The name of the one sheet to read, when it is not the first.",
+    )
+    in_zip: str | None = Field(
+        default=None,
+        description=(
+            "table_file only. Expression for the name of the one file to read, when a ZIP file "
+            "holds several tables, such as outlet.*\\.csv$."
+        ),
     )
     newest_file: NewestFile | None = Field(
         default=None,
@@ -778,7 +888,14 @@ class Directory(Strict):
     name_column: ColumnField
     trade_name_column: ColumnField | None = None
     columns: dict[str, ColumnField] = Field(default_factory=dict)
-    active: tuple[Filter, ...] = Field(default=(), description="A current row passes all of these.")
+    active: tuple[Filter, ...] = Field(
+        default=(),
+        description=(
+            "A current row passes all of these. A date moves by itself: {today-365} is a day such "
+            "as 2025-12-31, {year-1} a year and {yy-1} its last two digits. Write "
+            "{year-1:number} to send a number. active_words and not_words take them too."
+        ),
+    )
     active_words: dict[str, str | tuple[str, ...]] = Field(
         default_factory=dict,
         description="Column to values, written as in where. A current row fits every column.",
@@ -828,6 +945,23 @@ class Directory(Strict):
     )
     cities: tuple[str, ...] = Field(
         default=(), description="Cities that the list covers when it has no column that says so."
+    )
+    area: tuple[Annotated[str, Field(min_length=2, max_length=60)], ...] = Field(
+        default=(),
+        max_length=40,
+        description=(
+            "Towns or counties that the list is about, such as Tucson or San Diego County. It is "
+            "then not read for a town far away. Leave it out when firms from the whole state are "
+            "on the list. cities says it already."
+        ),
+    )
+    mostly: tuple[Annotated[str, Field(pattern=r"^[A-Z]{2,3}$")], ...] = Field(
+        default=(),
+        description=(
+            "States that nearly all firms of the list are in, when a few are from elsewhere, so "
+            "that regions would be wrong. For another state it is read only when no other list "
+            "fits."
+        ),
     )
     all_in: Literal["city", "region", "country", "county"] | None = Field(
         default=None,
@@ -880,13 +1014,14 @@ class Directory(Strict):
             if not self.holds(fact):
                 raise ValueError(f"always names {fact!r}, but no column gives it")
         _check_patterns(self.company_words)
-        _check_patterns(self.active_words)
-        _check_patterns(self.not_words)
+        _check_patterns(moving_words(self.active_words, date.today()))
+        self.current(date.today())
+        _check_patterns(moving_words(self.not_words, date.today()))
         if self.not_words and self.reader == "data_fair":
             raise ValueError("data_fair cannot leave out rows by not_words")
         by_sql = self.reader in SQL_READERS and self.sql
-        if self.newest and not by_sql:
-            raise ValueError("newest needs socrata or ckan with SQL")
+        if self.newest and not (by_sql or self.reader in {"arcgis", "data_fair"}):
+            raise ValueError("newest needs socrata, ckan with SQL, arcgis or data_fair")
         layer = self.reader == "arcgis" and len(self.key_column) == 1
         if self.repeats and not (by_sql or layer or self.joins_rows):
             raise ValueError(
@@ -902,17 +1037,36 @@ class Directory(Strict):
         if self.reader in {"opendatasoft", "data_fair"} and self._names_an_end():
             raise ValueError(f"{self.reader} cannot look for the end of a text")
         found = (self.newest_file, self.file_request, self.pdf, self.box_files, not self.quotes)
-        for_files = (self.file_host, self.more_files, self.header, self.every_sheet, *found)
+        for_files = (
+            self.file_host,
+            self.more_files,
+            self.header,
+            self.every_sheet,
+            self.sheet,
+            self.in_zip,
+            self.state_file,
+            self.text_rows,
+            *found,
+        )
         if any(for_files) and self.reader != "table_file":
             raise ValueError(
-                "file_host, more_files, header, every_sheet, newest_file, file_request, box_files, "
-                "quotes and pdf are for table_file"
+                "file_host, more_files, header, every_sheet, sheet, in_zip, state_file, "
+                "text_rows, newest_file, file_request, box_files, quotes and pdf are for table_file"
             )
         several = (self.newest_file, self.file_request, self.more_files, self.box_files)
+        if self.state_file:
+            if "{region}" not in self.state_file or any(several):
+                raise ValueError("state_file needs {region}, and base as the only other file")
+            if self.country != ("US",) or not self.state_file.startswith(f"https://{self.host}/"):
+                raise ValueError("state_file is for a list of the US, on the host of base")
+        if self.sheet and self.every_sheet:
+            raise ValueError("Use one of sheet and every_sheet")
         if sum(map(bool, several)) > 1:
             raise ValueError("Use one of newest_file, file_request, more_files and box_files")
-        if self.box_files:
-            re.compile(self.box_files)
+        if self.text_rows and self.pdf:
+            raise ValueError("Use one of text_rows and pdf")
+        for text in (self.box_files, self.in_zip):
+            re.compile(text or "")
         if self.pdf:
             self._check_pdf(self.pdf)
         if any(urlsplit(url).hostname != self.host for url in self.more_files):
@@ -927,8 +1081,10 @@ class Directory(Strict):
         each = {name for name in self.sources if name.startswith("each.")}
         if self.reader in WEB_READERS and each - {f"each.{name}" for name in self.pages.each}:
             raise ValueError("each.NAME needs that NAME in pages.each")
-        if self.cities and len(self.regions) != 1:
-            raise ValueError("cities needs exactly one region")
+        if (self.cities or self.area) and len(self.regions) != 1:
+            raise ValueError("cities and area need exactly one region")
+        if self.mostly and (self.regions or len(self.country) != 1):
+            raise ValueError("mostly needs exactly one country, and it goes without regions")
         if self.regions and len(self.country) != 1:
             raise ValueError("regions needs exactly one country")
         if (self.counted is None) != (self.counted_on is None):
@@ -980,6 +1136,10 @@ class Directory(Strict):
         framed = self.pages.frame or self.pages.html_in
         if self.reader == "html_cards" and not (self.pages.rows and framed):
             raise ValueError("html_cards needs pages.rows and pages.frame")
+        if self.pages.page_form and self.pages.send != "form":
+            raise ValueError("page_form goes with send form")
+        if self.pages.body and self.pages.send != "json":
+            raise ValueError("pages.body needs send json")
         if self.pages.html_in and self.reader != "html_cards":
             raise ValueError("pages.html_in is for html_cards")
         if self.pages.script_after:
@@ -991,6 +1151,8 @@ class Directory(Strict):
             raise ValueError("The page of one company needs item.columns.name")
         if self.reader == "schema_org" and self.pages.sitemap and not self.pages.company_page:
             raise ValueError("A sitemap needs pages.company_page")
+        if not self.pages.trades_on_row:
+            self._check_sent_trades()
         known = {"page", "offset", *self.pages.each}
         if unknown := set(_PLACEHOLDER.findall(self.base)) - known:
             raise ValueError(f"Nothing fills {{{sorted(unknown)[0]}}} in base")
@@ -1000,6 +1162,16 @@ class Directory(Strict):
             raise ValueError("item.url must be on the same host as base")
         if self.pages.sitemap and urlsplit(self.pages.sitemap).hostname != self.host:
             raise ValueError("pages.sitemap must be on the same host as base")
+
+    def _check_sent_trades(self) -> None:
+        """The site is sent what where names. It ignores a selector and gives its whole list, and
+        then every company would stand under the trade that was asked for."""
+        for name in {name for industry in self.industries.values() for name in industry.where}:
+            plain = re.sub(r"\[[^\]=]*\]$", "", name)  # a parameter such as category[EMS]
+            if name in self.sources or _IS_NO_PARAMETER.search(plain):
+                raise ValueError(
+                    f"where names {name!r}, which stands on a row. Set pages.trades_on_row to true"
+                )
 
     @cached_property
     def host(self) -> str:
@@ -1058,6 +1230,57 @@ class Directory(Strict):
         more = pages.next != "none" or pages.each or pages.sitemap
         return self.reader in WEB_READERS and not more
 
+    @cached_property
+    def around(self) -> tuple[str, ...]:
+        """The towns or counties of a list that is not about a whole state."""
+        given = self.area or self.cities
+        if self.regions[1:] or not self.regions:
+            return given
+        # "Long Beach, California" is Long Beach, and New York alone is the city.
+        plain = (
+            name if region_code(end.strip()) == (self.country[0], self.regions[0]) else text
+            for text in given
+            for name, _, end in [text.partition(",")]
+        )
+        # The Census Bureau writes a city that is no part of a county as "Richmond city".
+        plain = (re.sub(r" city$", "", text) for text in plain)
+        city = self.regions == ("NY",)
+        return tuple("New York City" if city and t == "New York" else t for t in plain)
+
+    def unknown_area(self) -> list[str]:
+        """Names in area that are no town or county of the state, so no distance is known."""
+        if not self.area or self.country != ("US",):
+            return []
+        state = f"US-{self.regions[0]}"
+        return [t for t in _with_boroughs(state, self.around) if _located(state, t) is None]
+
+    def current(self, today: date) -> tuple[Filter, ...]:
+        """The filters in active, with their moving dates written out."""
+        return tuple(
+            rule.model_copy(update={"value": [_moved(v, today) for v in rule.value]})
+            if isinstance(rule.value, list)
+            else rule.model_copy(update={"value": _moved(rule.value, today)})
+            for rule in self.active
+        )
+
+    def nearness(self, place: Place | None) -> points.Nearness:
+        """How far a list of one town or county is from the place that was asked for.
+
+        It is far only when both places are known. All others may hold an answer.
+        """
+        if not self.around or place is None or not place.home:
+            return "unknown"
+        state = f"{self.country[0]}-{self.regions[0]}"
+        return _nearness(state, self.around, self.all_in is not None, place)
+
+    def in_county(self, place: Place) -> bool:
+        """Every address on the list is in the county that was asked for."""
+        if not (place.county and self.all_in and self.around and place.home in self.regions):
+            return False
+        return {*map(same_name, self.around)} <= {
+            same_name(f"{place.county} {word}") for word in ("County", "Parish")
+        }
+
     def in_city(self, place: Place) -> bool:
         """The whole list is in the city that was asked for."""
         return place.city is not None and bool({*map(same_name, self.cities)} & place.city_names)
@@ -1066,7 +1289,9 @@ class Directory(Strict):
         if not place.covered_by(self.country, self.regions):
             return False
         told = not self.cities or "address.city" in self.columns or self.place_columns.city
-        return bool(told) or place.city is None or self.in_city(place)
+        if not (told or place.city is None or self.in_city(place)):
+            return False
+        return self.nearness(place) != "far"
 
     def filter_column(self, part: str) -> str | None:
         """The publisher's column to filter a place part by."""
@@ -1134,7 +1359,12 @@ class CatalogEntry(Strict):
     size: str | None = Field(
         default=None, max_length=200, description="How many it lists, in the source's own words."
     )
-    status: Literal["not_built", "login", "blocked", "paid"]
+    status: Literal["not_built", "script_only", "login", "blocked", "paid"] = Field(
+        description="script_only: the list opens in a browser and holds nothing for a program."
+    )
+    why: str | None = Field(
+        default=None, min_length=5, max_length=200, description="Why Pergamon does not read it."
+    )
     seen: Literal["opened", "search_result"] = Field(
         description="opened: someone read the page. search_result: only a search result was seen."
     )
@@ -1425,6 +1655,23 @@ def is_wider(code: str, words: Sequence[str], asked: Asked) -> bool:
     return asked.by_code or named is None or not asked.phrase.topic <= named.topic
 
 
+def is_group_of_another(words: Sequence[str], asked: Asked) -> bool:
+    """A wide group that goes by the name of one other trade in it. Personal services are called
+    hair salons there, and nobody who looks for a cemetery wants those."""
+    if asked.by_code or any(asked.phrase.topic <= _phrase(text).topic for text in words):
+        return False
+    try:
+        named = asked_industry(words[0])
+    except InvalidOptions:
+        return False
+    own = named.codes[0].rstrip("0") if named.codes else ""
+    makers = "manufacturer" in named.phrase.topic
+    # General contractors do every kind of building work, so they stay a group of their own.
+    if len(own) < 5 or named.branch or makers or own[:3] == "236" or _is_rest(named.codes[0]):
+        return False
+    return not any(want.startswith(own) or own.startswith(want.rstrip("0")) for want in asked.main)
+
+
 def closeness(asked: Asked, codes: Iterable[str], words: Iterable[str]) -> int:
     """How well one trade fits the question.
 
@@ -1705,6 +1952,109 @@ class Place:
         return not regions or self.home is None or self.home.casefold() in regions
 
 
+_NEW_YORK_CITY = ("New York", "Kings", "Queens", "Bronx", "Richmond")
+
+
+def _located(state: str, text: str) -> points.Area | None:
+    """Where a town or a county of this state is."""
+    if re.search(r"(?i) (county|parish)$", text):
+        return points.county(state, fold_county(text))
+    return points.town(state, same_name(text))
+
+
+def _with_boroughs(state: str, around: tuple[str, ...]) -> tuple[str, ...]:
+    """Names that people use for several counties. New York City is five, and people name a borough
+    as the city."""
+    if state != "US-NY" or not {"New York City", "Long Island"} & {*around}:
+        return around
+    counties = {"New York City": _NEW_YORK_CITY, "Long Island": ("Nassau", "Suffolk")}
+    named = [f"{name} County" for text in around for name in counties.get(text, ())]
+    return (*(text for text in around if text not in counties), *named)
+
+
+_MOVING = re.compile(r"\{(today|year|yy)([+-]\d{1,4})?(:number)?\}")
+
+
+def _moved(value: Any, today: date) -> Any:
+    """A filter value with its moving dates written out for this day."""
+    if not isinstance(value, str) or "{" not in value:
+        return value
+
+    def written(found: re.Match[str]) -> str:
+        step = int(found[2] or 0)
+        if found[1] == "today":
+            return (today + timedelta(days=step)).isoformat()
+        year = str(today.year + step)
+        return year if found[1] == "year" else year[-2:]
+
+    text = _MOVING.sub(written, value)
+    if "{" in text:
+        raise ValueError(f"{value!r} is no moving date. Write {{today-365}}, {{year-1}} or {{yy}}")
+    if ":number}" not in value:
+        return text
+    if not text.isdigit():
+        raise ValueError(f"{value!r} is no number. Only a year on its own can be one")
+    return int(text)
+
+
+def moving_words(
+    rules: Mapping[str, str | tuple[str, ...]], today: date
+) -> dict[str, tuple[str, ...]]:
+    """The values in active_words or not_words, with their moving dates written out."""
+    return {
+        name: tuple(
+            str(_moved(text, today)) for text in ((texts,) if isinstance(texts, str) else texts)
+        )
+        for name, texts in rules.items()
+    }
+
+
+@lru_cache(maxsize=16_384)
+def _nearness(
+    state: str, around: tuple[str, ...], all_there: bool, place: Place
+) -> points.Nearness:
+    named = around
+    around = _with_boroughs(state, around)
+    areas = [_located(state, text) for text in around]
+    held = frozenset(county for area in areas if area for county in area.counties)
+    of_counties = all(re.search(r"(?i) (county|parish)$", text) for text in around)
+    home = f"{place.country or state[:2]}-{place.home}"
+    if place.city:
+        if place.city_names & {*map(same_name, named)}:
+            return "inside"
+        asked = next(filter(None, (points.town(home, n) for n in sorted(place.city_names))), None)
+    elif place.county:
+        asked = points.county(home, fold_county(place.county))
+        if asked and asked.counties & held:
+            return "inside"
+        if asked and None not in areas and all_there:
+            return "far"
+    elif place.postal_code and home.startswith("US-"):
+        asked = points.zip_code(place.postal_code)
+    else:
+        return "unknown"
+    if asked is None or None in areas:
+        return "unknown"
+    if place.city and of_counties and asked.counties & held:
+        return "inside"
+    spots = [spot for area in areas if area for spot in area.spots]
+    miles = points.miles_apart(spots, asked.spots)
+    if place.postal_code and not place.city and miles <= 0:
+        return "inside"
+    return (
+        "near"
+        if miles <= (points.NEIGHBOUR_MILES if all_there else points.VISITOR_MILES)
+        else "far"
+    )
+
+
+@lru_cache(maxsize=80)
+def zip_starts(state: str) -> tuple[str, ...]:
+    """The first three digits of the ZIP codes of a state."""
+    starts = (f"{number:03}" for number in range(1000))
+    return tuple(start for start in starts if _zip_state(f"{start}00") == state)
+
+
 def region_of_postal(text: str, countries: Iterable[str]) -> tuple[str, str] | None:
     """Country and state of a US, Canadian or Australian postal code, on a list of those only."""
     held = {*countries}
@@ -1745,7 +2095,8 @@ def region_code(text: str, country: str | None = None) -> tuple[str, str] | None
         return "CA", code
     # Victoria is a city first. The short codes that other countries use need the country.
     if country is None and name != "victoria":
-        code = upper if upper in ("NSW", "QLD", "TAS") else _AUSTRALIA_CODES.get(name)
+        own = ("ACT", "NSW", "QLD", "TAS", "VIC")
+        code = upper if upper in own else _AUSTRALIA_CODES.get(name)
         return ("AU", code) if code else None
     return None
 
@@ -1845,10 +2196,29 @@ def plain_letters(text: str) -> str:
     return " ".join(unicodedata.normalize("NFC", text).lower().translate(_TO_PLAIN).split())
 
 
+# Words that town names print whole or short, as in Port St. Lucie, Ft Worth and Mt. Vernon.
+_SHORTENED = {"saint": "st", "mount": "mt", "fort": "ft"}
+_WHOLE = {short: whole for whole, short in _SHORTENED.items()}
+_ONE_WORD = {**_WHOLE, "saint": "st", "st": "st"}
+_SHORT_WORD = re.compile(r"(?i)\b(saint|st|mount|mt|fort|ft)\b\.?(?=[ -]\w)")
+
+
 @lru_cache(maxsize=65_536)
 def fold(text: str) -> str:
-    """City names print Saint as St and add notes in brackets."""
-    return re.sub(r"^(saint|st) ", "st ", plain_letters(re.sub(r"\([^)]*\)", " ", text)))
+    """City names print Saint as St and Fort as Ft, and add notes in brackets."""
+    plain = plain_letters(re.sub(r"\([^)]*\)", " ", text))
+    return _SHORT_WORD.sub(lambda word: _ONE_WORD.get(word[1], word[1]), plain)
+
+
+def town_spellings(text: str) -> list[str]:
+    """A town as it was typed and with its Saint, Mount or Fort in the other ways."""
+    base = " ".join(text.replace("\u2019", "'").split())
+    found = _SHORT_WORD.search(base)
+    if found is None:
+        return [base]
+    whole = _WHOLE.get(found[1].lower(), found[1].lower())
+    words = (whole.title(), f"{_SHORTENED[whole].title()}.", _SHORTENED[whole].title())
+    return list(dict.fromkeys((base, *(_SHORT_WORD.sub(w, base, count=1) for w in words))))
 
 
 @lru_cache(maxsize=65_536)
@@ -1864,10 +2234,7 @@ def fold_county(text: str) -> str:
 def spellings(text: str) -> list[str]:
     """The ways a table may print one city. Exact values let the publisher do the filtering."""
     base = " ".join(text.replace("\u2019", "'").split())
-    forms = [base]
-    if found := re.fullmatch(r"(?i)(saint|st\.?)[ -](.+)", base):
-        forms += [f"{word} {found[2]}" for word in ("Saint", "St.", "St")]
-        forms += [f"{word}-{found[2]}" for word in ("Saint", "St")] if "-" in base else []
+    forms = town_spellings(base)
     if found := re.fullmatch(r"(?i)(mc|la|le|de|du)( ?)([a-z].{2,})", base):
         # McLean, Mc Lean, La Porte and LaPorte. A capital or a blank shows where to split.
         if found[1].lower() == "mc" or found[2] or found[3][0].isupper() > base.isupper():

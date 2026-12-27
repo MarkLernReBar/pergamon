@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 
 import pytest
 
-from pergamon.providers.industry_directory_entries import CatalogEntry, Elsewhere
+from pergamon.providers.industry_directory_entries import CatalogEntry, Elsewhere, directories
 
 SCRIPT = Path(__file__).parents[1] / "scripts/build_industry_directory_catalog.py"
 DATA = resources.files("pergamon.data")
@@ -52,7 +52,8 @@ def _write(folder: Path, name: str, *rows: dict[str, object]) -> None:
 def test_every_line_fits_the_model() -> None:
     entries = [CatalogEntry.model_validate(row) for row in ROWS]
 
-    assert len(entries) > 1500
+    # Lists leave this file when an entry reads them or their page is gone.
+    assert len(entries) > 900
     assert len(SOURCE) < 1_200_000
     statuses = get_args(CatalogEntry.model_fields["status"].annotation)
     assert {entry.status for entry in entries} <= set(statuses)
@@ -77,7 +78,20 @@ def test_every_group_is_there_and_no_other() -> None:
     groups = Counter(row["group"] for row in ROWS)
 
     assert set(groups) == set(_script().GROUPS.values())
-    assert min(groups.values()) > 100
+    assert min(groups.values()) > 80
+
+
+def test_every_list_that_needs_a_browser_says_why() -> None:
+    assert [row["url"] for row in ROWS if row["status"] == "script_only" and "why" not in row] == []
+
+
+def test_no_line_is_a_list_that_an_entry_reads() -> None:
+    address = _script().address
+    read = {
+        address(url) for entry in directories().values() for url in (entry.base, entry.homepage)
+    }
+
+    assert [row["url"] for row in ROWS if address(row["url"]) in read] == []
 
 
 def test_lists_elsewhere_are_named_once() -> None:

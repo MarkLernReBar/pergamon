@@ -319,6 +319,9 @@
     "regions": [
       "FL"
     ],
+    "area": [
+      "Broward County"
+    ],
     "industries": {
       "2361": {
         "words": [
@@ -993,7 +996,7 @@
       {
         "column": "Year",
         "op": "gte",
-        "value": 2026
+        "value": "{year:number}"
       },
       {
         "column": "Business_City",
@@ -1171,7 +1174,7 @@
       "city",
       "license"
     ],
-    "limits": "Businesses with a county business tax account in 2027 or 2026. A row without a company word in the name or the owner is left out, as it may be a person. Some firms work from a home. Three in ten have no exact trade. No website.",
+    "limits": "Businesses with a county business tax account for this year or the next. A row without a company word in the name or the owner is left out, as it may be a person. Some firms work from a home. Three in ten have no exact trade. No website.",
     "counted": 48969,
     "counted_on": "2026-12-26"
   },
@@ -1184,6 +1187,9 @@
     "country": "US",
     "regions": [
       "FL"
+    ],
+    "area": [
+      "Miami-Dade County"
     ],
     "industries": {
       "2361": {
@@ -2253,6 +2259,9 @@
     "regions": [
       "CA"
     ],
+    "area": [
+      "Los Angeles County"
+    ],
     "industries": {
       "722511": {
         "words": [
@@ -2408,6 +2417,9 @@
     "regions": [
       "CA"
     ],
+    "area": [
+      "Los Angeles County"
+    ],
     "industries": {
       "722511": {
         "words": [
@@ -2494,6 +2506,9 @@
     "country": "US",
     "regions": [
       "CA"
+    ],
+    "area": [
+      "Los Angeles County"
     ],
     "industries": {
       "722511": {
@@ -2975,6 +2990,9 @@
     "regions": [
       "CA"
     ],
+    "area": [
+      "Los Angeles County"
+    ],
     "industries": {
       "721110": {
         "words": [
@@ -3017,6 +3035,9 @@
     "regions": [
       "FL"
     ],
+    "area": [
+      "Broward County"
+    ],
     "industries": {
       "721110": {
         "words": [
@@ -3058,6 +3079,9 @@
     "country": "US",
     "regions": [
       "WA"
+    ],
+    "area": [
+      "King County"
     ],
     "industries": {
       "722511": {
@@ -3231,14 +3255,14 @@
       "street",
       "license"
     ],
-    "limits": "The name is often a numbered company with the trade name after it. Licenses in force in April 2026. One that ended since then may be renewed. No phone, website, email or postal code.",
-    "counted": 1229,
+    "limits": "The name is often a numbered company with the trade name after it. The city has not updated the list since April 2026, so licenses that ended in the last nine months are kept, as they may be renewed. No phone, website, email or postal code.",
+    "counted": 1231,
     "counted_on": "2026-12-26",
     "active": [
       {
         "column": "EXPIRY_DATE",
         "op": "gte",
-        "value": "2026-04-01"
+        "value": "{today-270}"
       }
     ],
     "repeats": true
@@ -3325,14 +3349,14 @@
       "street",
       "license"
     ],
-    "limits": "Any store that sells food is on it, such as a drug store or gas station. Licenses in force in April 2026. One that ended since then may be renewed. No phone, website, email or postal code.",
+    "limits": "Any store that sells food is on it, such as a drug store or gas station. The city has not updated the list since April 2026, so licenses that ended in the last nine months are kept, as they may be renewed. No phone, website, email or postal code.",
     "counted": 596,
     "counted_on": "2026-12-26",
     "active": [
       {
         "column": "EXPIRY_DATE",
         "op": "gte",
-        "value": "2026-04-01"
+        "value": "{today-270}"
       }
     ],
     "repeats": true
@@ -3380,14 +3404,14 @@
       "street",
       "license"
     ],
-    "limits": "Any store that sells cigarettes is on it, such as a gas station or a grocery store. Licenses in force in April 2026. One that ended since then may be renewed. No phone, website, email or postal code.",
+    "limits": "Any store that sells cigarettes is on it, such as a gas station or a grocery store. The city has not updated the list since April 2026, so licenses that ended in the last nine months are kept, as they may be renewed. No phone, website, email or postal code.",
     "counted": 375,
     "counted_on": "2026-12-26",
     "active": [
       {
         "column": "EXPIRY_DATE",
         "op": "gte",
-        "value": "2026-04-01"
+        "value": "{today-270}"
       }
     ],
     "repeats": true
@@ -3438,14 +3462,14 @@
       "street",
       "license"
     ],
-    "limits": "The city has one license for repair shops, parking lots, gas stations and car lots. Licenses in force in April 2026. One that ended since then may be renewed. No phone, website, email or postal code.",
+    "limits": "The city has one license for repair shops, parking lots, gas stations and car lots. The city has not updated the list since April 2026, so licenses that ended in the last nine months are kept, as they may be renewed. No phone, website, email or postal code.",
     "counted": 574,
     "counted_on": "2026-12-26",
     "active": [
       {
         "column": "EXPIRY_DATE",
         "op": "gte",
-        "value": "2026-04-01"
+        "value": "{today-270}"
       }
     ],
     "repeats": true
@@ -3494,14 +3518,14 @@
       "street",
       "license"
     ],
-    "limits": "Churches and clubs with a hall are on it too. Licenses in force in April 2026. One that ended since then may be renewed. No phone, website, email or postal code.",
+    "limits": "Churches and clubs with a hall are on it too. The city has not updated the list since April 2026, so licenses that ended in the last nine months are kept, as they may be renewed. No phone, website, email or postal code.",
     "counted": 29,
     "counted_on": "2026-12-26",
     "active": [
       {
         "column": "EXPIRY_DATE",
         "op": "gte",
-        "value": "2026-04-01"
+        "value": "{today-270}"
       }
     ],
     "repeats": true
@@ -3549,14 +3573,14 @@
       "street",
       "license"
     ],
-    "limits": "Licenses in force in April 2026. One that ended since then may be renewed. No phone, website, email or postal code.",
-    "counted": 73,
+    "limits": "The city has not updated the list since April 2026, so licenses that ended in the last nine months are kept, as they may be renewed. No phone, website, email or postal code.",
+    "counted": 74,
     "counted_on": "2026-12-26",
     "active": [
       {
         "column": "EXPIRY_DATE",
         "op": "gte",
-        "value": "2026-04-01"
+        "value": "{today-270}"
       }
     ],
     "repeats": true
@@ -3606,14 +3630,14 @@
       "street",
       "license"
     ],
-    "limits": "Licenses in force in April 2026. One that ended since then may be renewed. No phone, website, email or postal code.",
+    "limits": "The city has not updated the list since April 2026, so licenses that ended in the last nine months are kept, as they may be renewed. No phone, website, email or postal code.",
     "counted": 28,
     "counted_on": "2026-12-26",
     "active": [
       {
         "column": "EXPIRY_DATE",
         "op": "gte",
-        "value": "2026-04-01"
+        "value": "{today-270}"
       }
     ],
     "repeats": true
@@ -3662,14 +3686,14 @@
       "street",
       "license"
     ],
-    "limits": "Licenses in force in April 2026. One that ended since then may be renewed. No phone, website, email or postal code.",
+    "limits": "The city has not updated the list since April 2026, so licenses that ended in the last nine months are kept, as they may be renewed. No phone, website, email or postal code.",
     "counted": 25,
     "counted_on": "2026-12-26",
     "active": [
       {
         "column": "EXPIRY_DATE",
         "op": "gte",
-        "value": "2026-04-01"
+        "value": "{today-270}"
       }
     ],
     "repeats": true
@@ -5563,13 +5587,7 @@
       "license.issued": "IssuedDate",
       "license.expires": "Covers_TO"
     },
-    "active": [
-      {
-        "column": "Covers_TO",
-        "op": "eq",
-        "value": "2025-12-31"
-      }
-    ],
+    "newest": "Covers_TO",
     "company_words": {
       "TradeName": [
         "*LLC*",
@@ -5724,7 +5742,7 @@
       "street",
       "license"
     ],
-    "limits": "Licences for the year 2025, the last full year that the city has published here. A professional who works alone is on it under a personal name, and rows without a company word are left out. No phone, website or email.",
+    "limits": "Licences of the newest year that the city has published here, which was 2025 in December 2026. A professional who works alone is on it under a personal name, and rows without a company word are left out. No phone, website or email.",
     "counted": 3149,
     "counted_on": "2026-12-26"
   },
@@ -7905,6 +7923,9 @@
     "regions": [
       "FL"
     ],
+    "area": [
+      "Miami-Dade County"
+    ],
     "industries": {
       "623110": {
         "words": [
@@ -7959,6 +7980,9 @@
     "country": "US",
     "regions": [
       "FL"
+    ],
+    "area": [
+      "Miami-Dade County"
     ],
     "industries": {
       "6233": {
@@ -8016,6 +8040,9 @@
     "country": "US",
     "regions": [
       "FL"
+    ],
+    "area": [
+      "Miami-Dade County"
     ],
     "industries": {
       "611110": {
@@ -8117,6 +8144,28 @@
     "regions": [
       "GA"
     ],
+    "area": [
+      "Fulton County",
+      "DeKalb County",
+      "Cobb County",
+      "Gwinnett County",
+      "Clayton County",
+      "Cherokee County",
+      "Henry County",
+      "Forsyth County",
+      "Douglas County",
+      "Fayette County",
+      "Coweta County",
+      "Paulding County",
+      "Rockdale County",
+      "Newton County",
+      "Hall County",
+      "Bartow County",
+      "Carroll County",
+      "Spalding County",
+      "Walton County",
+      "Barrow County"
+    ],
     "industries": {
       "551114": {
         "words": [
@@ -8170,6 +8219,9 @@
     "country": "US",
     "regions": [
       "PA"
+    ],
+    "area": [
+      "Chester County"
     ],
     "industries": {
       "311811": {
@@ -11216,6 +11268,9 @@
     "regions": [
       "NE"
     ],
+    "area": [
+      "Douglas County"
+    ],
     "industries": {
       "722511": {
         "words": [
@@ -11360,6 +11415,9 @@
     "country": "US",
     "regions": [
       "IL"
+    ],
+    "area": [
+      "DuPage County"
     ],
     "industries": {
       "459991": {
@@ -11803,7 +11861,12 @@
     "base": "https://services.arcgis.com/VTyQ9soqVukalItT/arcgis/rest/services/HUD_Insured_Multifamily_Properties/FeatureServer",
     "dataset": "0",
     "key_column": "PROPERTY_ID",
-    "name_column": "PROPERTY_NAME_TEXT",
+    "name_column": {
+      "source": [
+        "PROPERTY_NAME_TEXT"
+      ],
+      "pattern": "^(?:P\\d{4}\\s+)?(.+)$"
+    },
     "columns": {
       "address.street": {
         "source": [
@@ -11834,7 +11897,7 @@
     ],
     "limits": "Properties with a mortgage insured by the Federal Housing Administration, as of October 2026. Others are not on it. The parent is the management company, not the owner. No website or email.",
     "counted": 17792,
-    "counted_on": "2026-12-26"
+    "counted_on": "2026-12-27"
   },
   {
     "id": "public-housing-authorities",
@@ -11896,6 +11959,9 @@
     "country": "US",
     "regions": [
       "FL"
+    ],
+    "area": [
+      "Broward County"
     ],
     "industries": {
       "621511": {
@@ -12172,6 +12238,9 @@
     "country": "US",
     "regions": [
       "FL"
+    ],
+    "area": [
+      "Broward County"
     ],
     "industries": {
       "111421": {
@@ -14447,6 +14516,9 @@
     "regions": [
       "WA"
     ],
+    "area": [
+      "King County"
+    ],
     "industries": {
       "459991": {
         "words": [
@@ -14500,6 +14572,9 @@
     "country": "US",
     "regions": [
       "NY"
+    ],
+    "area": [
+      "Westchester County"
     ],
     "industries": {
       "23": {
@@ -14788,6 +14863,17 @@
     "country": "US",
     "regions": [
       "CA"
+    ],
+    "area": [
+      "San Francisco County",
+      "San Mateo County",
+      "Santa Clara County",
+      "Alameda County",
+      "Contra Costa County",
+      "Marin County",
+      "Napa County",
+      "Solano County",
+      "Sonoma County"
     ],
     "industries": {
       "441110": {
@@ -18088,6 +18174,9 @@
     "country": "US",
     "regions": [
       "CA"
+    ],
+    "area": [
+      "Ventura"
     ],
     "industries": {
       "114111": {
@@ -22719,6 +22808,9 @@
     "regions": [
       "CA"
     ],
+    "area": [
+      "Sacramento County"
+    ],
     "industries": {
       "531110": {
         "words": [
@@ -22775,6 +22867,9 @@
     "regions": [
       "FL"
     ],
+    "area": [
+      "Pinellas County"
+    ],
     "industries": {
       "456110": {
         "words": [
@@ -22818,6 +22913,9 @@
     "country": "US",
     "regions": [
       "CA"
+    ],
+    "area": [
+      "Redlands"
     ],
     "industries": {
       "813": {
@@ -24975,6 +25073,17 @@
     "regions": [
       "CO"
     ],
+    "area": [
+      "Denver County",
+      "Adams County",
+      "Arapahoe County",
+      "Jefferson County",
+      "Douglas County",
+      "Broomfield County",
+      "Boulder County",
+      "Clear Creek County",
+      "Gilpin County"
+    ],
     "industries": {
       "562920": {
         "words": [
@@ -25157,6 +25266,10 @@
     "regions": [
       "NC"
     ],
+    "area": [
+      "Wake County",
+      "Durham County"
+    ],
     "industries": {
       "721110": {
         "words": [
@@ -25206,6 +25319,9 @@
     "country": "US",
     "regions": [
       "FL"
+    ],
+    "area": [
+      "Pinellas County"
     ],
     "industries": {
       "611110": {
@@ -25274,6 +25390,9 @@
     "regions": [
       "NY"
     ],
+    "area": [
+      "Westchester County"
+    ],
     "industries": {
       "812210": {
         "words": [
@@ -25315,6 +25434,9 @@
     "country": "US",
     "regions": [
       "NY"
+    ],
+    "area": [
+      "Westchester County"
     ],
     "industries": {
       "624229": {
@@ -26935,6 +27057,9 @@
     "country": "US",
     "regions": [
       "CA"
+    ],
+    "area": [
+      "Los Angeles County"
     ],
     "industries": {
       "621420": {

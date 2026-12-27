@@ -2261,7 +2261,7 @@
     "id": "ne-vehicle-dealers",
     "name": "Nebraska licensed vehicle, trailer and motorcycle dealers",
     "publisher": "Nebraska Motor Vehicle Industry Licensing Board",
-    "homepage": "https://mvilb.nebraska.gov/",
+    "homepage": "https://mvilb.nebraska.gov/active-dealers",
     "kind": "license_register",
     "country": "US",
     "regions": [
@@ -2353,7 +2353,11 @@
       }
     },
     "reader": "table_file",
-    "base": "https://mvilb.nebraska.gov/sites/default/files/pdf_links/August%2011%202026%20Active%20Dealer%20List.pdf",
+    "base": "https://mvilb.nebraska.gov/active-dealers",
+    "newest_file": {
+      "link": "/pdf_links/([A-Z][a-z]+(?:%20| )\\d+(?:%20| )\\d{4})(?:%20| )Active(?:%20| )Dealer[^/]*\\.pdf$",
+      "date": "%B %d %Y"
+    },
     "key_column": [
       "License"
     ],
@@ -2377,7 +2381,7 @@
         "split": ","
       }
     },
-    "limits": "No email or website. The file is from August 11, 2026. The type is read from the letters of the license. A general dealer license also covers trailers, farm machines and campers, so not all sell cars.",
+    "limits": "No email or website. The type is read from the letters of the license. A general dealer license also covers trailers, farm machines and campers, so not all sell cars.",
     "pdf": {
       "cards": [
         32
@@ -2403,7 +2407,7 @@
       "phone",
       "license"
     ],
-    "counted": 1532,
+    "counted": 1562,
     "counted_on": "2026-12-26"
   },
   {
@@ -2576,7 +2580,11 @@
       }
     },
     "reader": "table_file",
-    "base": "https://dph.georgia.gov/document/document/pumpers/download",
+    "base": "https://dph.georgia.gov/environmental-health/onsite-sewage",
+    "newest_file": {
+      "link": "/media/\\d+/download$",
+      "text": "^Installers$"
+    },
     "key_column": [
       "name",
       "phone"
@@ -2719,7 +2727,11 @@
       }
     },
     "reader": "table_file",
-    "base": "https://dph.georgia.gov/document/document/envhealthpumpers-2024/download",
+    "base": "https://dph.georgia.gov/environmental-health/onsite-sewage",
+    "newest_file": {
+      "link": "/media/\\d+/download$",
+      "text": "^Pumpers$"
+    },
     "key_column": [
       "name",
       "phone"
@@ -2861,7 +2873,11 @@
       }
     },
     "reader": "table_file",
-    "base": "https://dph.georgia.gov/document/document/portable-sanitation-providers/download",
+    "base": "https://dph.georgia.gov/environmental-health/onsite-sewage",
+    "newest_file": {
+      "link": "/media/\\d+/download$",
+      "text": "^Portable Sanitation Providers$"
+    },
     "key_column": [
       "name",
       "phone"
@@ -3063,7 +3079,7 @@
     "id": "ky-minority-and-women-owned-businesses",
     "name": "Kentucky certified minority and women owned businesses",
     "publisher": "Kentucky Finance and Administration Cabinet",
-    "homepage": "https://finance.ky.gov/",
+    "homepage": "https://finance.ky.gov/office-of-the-secretary/office-of-equal-employment-opportunity-contract-compliance/minority-and-women-business-enterprise-certification-program/Pages/default.aspx",
     "kind": "license_register",
     "country": "US",
     "regions": [
@@ -3173,7 +3189,10 @@
       }
     },
     "reader": "table_file",
-    "base": "https://finance.ky.gov/office-of-the-secretary/FinanceForms/MWBE%20Certified%20Listing%20-%20August%202026.pdf",
+    "base": "https://finance.ky.gov/office-of-the-secretary/office-of-equal-employment-opportunity-contract-compliance/minority-and-women-business-enterprise-certification-program/Pages/default.aspx",
+    "newest_file": {
+      "link": "(?i)MWBE[^/]*Listing[^/]*\\.pdf$"
+    },
     "key_column": [
       "Name",
       "City"
@@ -3252,7 +3271,7 @@
       "city",
       "services"
     ],
-    "counted": 445,
+    "counted": 482,
     "counted_on": "2026-12-26"
   },
   {
@@ -7096,7 +7115,7 @@
     "id": "mt-septic-pumpers",
     "name": "Montana licensed septic pumpers",
     "publisher": "Montana Department of Environmental Quality",
-    "homepage": "https://deq.mt.gov/",
+    "homepage": "https://deq.mt.gov/twr/Programs/septic-tank",
     "kind": "license_register",
     "country": "US",
     "regions": [
@@ -7112,7 +7131,11 @@
       }
     },
     "reader": "table_file",
-    "base": "https://deq.mt.gov/files/Land/SolidWaste/Documents/pumpers/2026%20licensed%20pumpers%20-%20remediated.pdf",
+    "base": "https://deq.mt.gov/twr/Programs/septic-tank",
+    "newest_file": {
+      "link": "(?i)/pumpers/[^/]*pumpers[^/]*\\.pdf$",
+      "text": "(?i)^licensed pumpers"
+    },
     "key_column": [
       "License"
     ],
@@ -7128,7 +7151,7 @@
       },
       "license.number": "License"
     },
-    "limits": "Only name, license number and county. No town, phone, email or website. The file is from July 2026.",
+    "limits": "Only name, license number and county. No town, phone, email or website. The state posts one file a year.",
     "all_in": "county",
     "pdf": {
       "columns": {

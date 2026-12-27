@@ -55,6 +55,9 @@
     "regions": [
       "IL"
     ],
+    "area": [
+      "Chicago"
+    ],
     "industries": {
       "445110": {
         "words": [
@@ -1282,7 +1285,7 @@
       {
         "column": "inspection_date",
         "op": "gte",
-        "value": "2025-01-01"
+        "value": "{today-730}"
       },
       {
         "column": "results",
@@ -1299,8 +1302,8 @@
     "cities": [
       "Chicago"
     ],
-    "limits": "Covers restaurants, stores, schools, child care and care homes in Chicago with a food inspection since January 2025, without a phone. A place that closed after its inspection can still show, so check the city license list to see who is open.",
-    "counted": 13041,
+    "limits": "Covers restaurants, stores, schools, child care and care homes in Chicago with a food inspection in the last two years, without a phone. A place that closed after its inspection can still show, so check the city license list to see who is open.",
+    "counted": 13090,
     "counted_on": "2026-12-26"
   },
   {
@@ -1343,13 +1346,7 @@
       "phone": "phone"
     },
     "license": "See Terms of Use",
-    "active": [
-      {
-        "column": "year",
-        "op": "eq",
-        "value": 2026
-      }
-    ],
+    "newest": "year",
     "repeats": true,
     "company_words": {
       "name": [
@@ -1447,7 +1444,7 @@
         "* & *"
       ]
     },
-    "limits": "Covers firms that employ a lobbyist registered with Chicago in 2026. They are lobbying and law firms, but also companies and nonprofits with their own lobbyist, and many are elsewhere. Names without a company word are left out as people.",
+    "limits": "Covers firms that employ a lobbyist registered with Chicago in the newest year of the table. They are lobbying and law firms, but also companies and nonprofits with their own lobbyist, and many are elsewhere. Names without a company word are left out as people.",
     "counted": 424,
     "counted_on": "2026-12-26"
   },
@@ -1460,6 +1457,9 @@
     "country": "US",
     "regions": [
       "IL"
+    ],
+    "area": [
+      "Chicago"
     ],
     "industries": {
       "485320": {
@@ -1587,6 +1587,9 @@
     "regions": [
       "IL"
     ],
+    "area": [
+      "Chicago"
+    ],
     "industries": {
       "236": {
         "words": [
@@ -1662,7 +1665,7 @@
       {
         "column": "issue_date",
         "op": "gte",
-        "value": "2026-01-01"
+        "value": "{today-365}"
       },
       {
         "column": "contact_3_type",
@@ -1752,8 +1755,8 @@
         "*INTERIOR*"
       ]
     },
-    "limits": "Covers contractors on a Chicago building permit since January 2026, without a phone or street. A permit names up to fifteen people and firms, and this list reads only place 3, while part 2 reads place 4. Names without a company word are left out as people, and one firm can have several spellings.",
-    "counted": 3066,
+    "limits": "Covers contractors on a Chicago building permit of the last year, without a phone or street. A permit names up to fifteen people and firms, and this list reads only place 3, while part 2 reads place 4. Names without a company word are left out as people, and one firm can have several spellings.",
+    "counted": 3079,
     "counted_on": "2026-12-26"
   },
   {
@@ -1765,6 +1768,9 @@
     "country": "US",
     "regions": [
       "IL"
+    ],
+    "area": [
+      "Chicago"
     ],
     "industries": {
       "236": {
@@ -1852,7 +1858,7 @@
       {
         "column": "issue_date",
         "op": "gte",
-        "value": "2026-01-01"
+        "value": "{today-365}"
       },
       {
         "column": "contact_4_type",
@@ -1942,8 +1948,8 @@
         "*INTERIOR*"
       ]
     },
-    "limits": "Covers contractors on a Chicago building permit since January 2026, without a phone or street. A permit names up to fifteen people and firms, and this list reads only place 4, while part 1 reads place 3. Names without a company word are left out as people, and one firm can have several spellings.",
-    "counted": 3195,
+    "limits": "Covers contractors on a Chicago building permit of the last year, without a phone or street. A permit names up to fifteen people and firms, and this list reads only place 4, while part 1 reads place 3. Names without a company word are left out as people, and one firm can have several spellings.",
+    "counted": 3217,
     "counted_on": "2026-12-26"
   },
   {
@@ -2031,6 +2037,9 @@
     "country": "US",
     "regions": [
       "IL"
+    ],
+    "area": [
+      "Chicago"
     ],
     "industries": {
       "722": {
@@ -2272,6 +2281,9 @@
     "regions": [
       "IL"
     ],
+    "area": [
+      "Chicago"
+    ],
     "industries": {
       "722511": {
         "words": [
@@ -2331,6 +2343,9 @@
     "country": "US",
     "regions": [
       "LA"
+    ],
+    "area": [
+      "New Orleans"
     ],
     "industries": {
       "722511": {
@@ -2798,6 +2813,9 @@
     "regions": [
       "LA"
     ],
+    "area": [
+      "New Orleans"
+    ],
     "industries": {
       "721110": {
         "words": [
@@ -2880,6 +2898,9 @@
     "regions": [
       "LA"
     ],
+    "area": [
+      "New Orleans"
+    ],
     "industries": {
       "722410": {
         "words": [
@@ -2960,6 +2981,9 @@
     "country": "US",
     "regions": [
       "LA"
+    ],
+    "area": [
+      "New Orleans"
     ],
     "industries": {
       "213112": {
@@ -7741,7 +7765,7 @@
       {
         "column": "issuedate",
         "op": "gte",
-        "value": "2026-01-01"
+        "value": "{today-365}"
       }
     ],
     "repeats": true,
@@ -7893,8 +7917,8 @@
         "*Interior*"
       ]
     },
-    "limits": "Covers contractors named on a building permit of New Orleans since January 2026, and some come from outside the city. The table has no address or phone of the contractor. Names without a company word are left out as people, and one firm can have several spellings.",
-    "counted": 1652,
+    "limits": "Covers contractors named on a building permit of New Orleans of the last year, and some come from outside the city. The table has no address or phone of the contractor. Names without a company word are left out as people, and one firm can have several spellings.",
+    "counted": 1661,
     "counted_on": "2026-12-26"
   },
   {
@@ -7906,6 +7930,9 @@
     "country": "US",
     "regions": [
       "MA"
+    ],
+    "area": [
+      "Boston"
     ],
     "industries": {
       "459991": {
@@ -10708,6 +10735,9 @@
     "regions": [
       "MA"
     ],
+    "area": [
+      "Boston"
+    ],
     "industries": {
       "7113": {
         "words": [
@@ -10866,6 +10896,9 @@
     "country": "US",
     "regions": [
       "MA"
+    ],
+    "area": [
+      "Boston"
     ],
     "industries": {
       "722511": {
@@ -11033,6 +11066,9 @@
     "country": "US",
     "regions": [
       "MA"
+    ],
+    "area": [
+      "Boston"
     ],
     "industries": {
       "722511": {
@@ -11236,6 +11272,9 @@
     "country": "US",
     "regions": [
       "MA"
+    ],
+    "area": [
+      "Boston"
     ],
     "industries": {
       "722511": {
@@ -13344,14 +13383,14 @@
       {
         "column": "date_refre",
         "op": "gte",
-        "value": "2025"
+        "value": "{year-1}"
       }
     ],
     "place_columns": {
       "city": "locality"
     },
     "bought": true,
-    "limits": "Covers places in Detroit, Hamtramck and Highland Park from Foursquare, copied by the city in April 2026 and confirmed since January 2025. Some have closed or are double, and an email can be of one worker. Rare kinds are not read, and lawyers, doctors and agents are left out because many are people.",
+    "limits": "Covers places in Detroit, Hamtramck and Highland Park from Foursquare, copied by the city in April 2026 and confirmed since January of last year. Some have closed or are double, and an email can be of one worker. Rare kinds are not read, and lawyers, doctors and agents are left out because many are people.",
     "counted": 5184,
     "counted_on": "2026-12-26"
   },
@@ -14862,7 +14901,7 @@
       {
         "column": "issued_date",
         "op": "gte",
-        "value": "2026-01-01"
+        "value": "{today-365}"
       },
       {
         "column": "contact_business_name",
@@ -14890,7 +14929,7 @@
         "*GROUP*"
       ]
     },
-    "limits": "Covers plumbing, heating, electrical, elevator and fire alarm contractors with a Detroit permit since January 2026, without a phone. The street is there without a city, and many firms are outside Detroit. Names without a company word are left out as people.",
+    "limits": "Covers plumbing, heating, electrical, elevator and fire alarm contractors with a Detroit permit of the last year, without a phone. The street is there without a city, and many firms are outside Detroit. Names without a company word are left out as people.",
     "counted": 926,
     "counted_on": "2026-12-26"
   },
@@ -14903,6 +14942,9 @@
     "country": "US",
     "regions": [
       "MO"
+    ],
+    "area": [
+      "Kansas City"
     ],
     "industries": {
       "111219": {
@@ -21724,8 +21766,8 @@
         "column": "valid_license_for",
         "op": "in",
         "value": [
-          "20251231",
-          "20261231"
+          "{year-1}1231",
+          "{year}1231"
         ]
       }
     ],
@@ -21828,7 +21870,7 @@
       ]
     },
     "license": "Public Domain",
-    "limits": "Covers firms with a license to do business in Kansas City, without a phone, and about one in four has its address elsewhere. The city last loaded the table in January 2026, most rows show a license for 2025, and most restaurants, doctors and lawyers are missing. Rows without a company word in the name are left out as people.",
+    "limits": "Covers firms with a license to do business in Kansas City, without a phone, and about one in four has its address elsewhere. The city last loaded the table in January 2026, a license counts for a year after it ended, and most restaurants, doctors and lawyers are missing. Rows without a company word in the name are left out as people.",
     "counted": 19844,
     "counted_on": "2026-12-26"
   },

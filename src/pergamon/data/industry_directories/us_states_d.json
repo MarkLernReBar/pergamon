@@ -2152,7 +2152,7 @@
     "id": "in-grain-buyers",
     "name": "Indiana licensed grain buyers and warehouses",
     "publisher": "Indiana State Department of Agriculture",
-    "homepage": "https://www.in.gov/isda/divisions/indiana-grain-buyers/",
+    "homepage": "https://www.in.gov/isda/divisions/indiana-grain-buyers/grain-licensee-listing",
     "kind": "license_register",
     "country": "US",
     "regions": [
@@ -2175,7 +2175,11 @@
       }
     },
     "reader": "table_file",
-    "base": "https://www.in.gov/isda/files/Licensees-by-Name-06.18.2026.pdf",
+    "base": "https://www.in.gov/isda/divisions/indiana-grain-buyers/grain-licensee-listing",
+    "newest_file": {
+      "link": "/Licensees-by-Name-(\\d\\d\\.\\d\\d\\.\\d{4})\\.pdf",
+      "date": "%m.%d.%Y"
+    },
     "pdf": {
       "columns": [
         "No.",
@@ -2213,9 +2217,9 @@
       "name",
       "city"
     ],
-    "limits": "The edition of June 18, 2026. The number is a line number, and the list does not say whether a firm buys or stores grain. No street, phone or website.",
+    "limits": "The number is a line number, and the list does not say whether a firm buys or stores grain. No street, phone or website.",
     "counted": 390,
-    "counted_on": "2026-12-25"
+    "counted_on": "2026-12-26"
   },
   {
     "id": "in-septic-haulers",

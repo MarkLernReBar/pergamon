@@ -2319,8 +2319,8 @@
         "R"
       ],
       "Monthly Current Expiration Date": [
-        "2025-*",
-        "2026-0*"
+        "{year-2}-*",
+        "{year-1}-*"
       ]
     },
     "company_words": {
@@ -3602,8 +3602,8 @@
     ],
     "not_words": {
       "Monthly Current Expiration Date": [
-        "2025-*",
-        "2026-0*"
+        "{year-2}-*",
+        "{year-1}-*"
       ]
     },
     "always": [
@@ -5809,7 +5809,7 @@
       {
         "column": "DataYear",
         "op": "gte",
-        "value": 2024
+        "value": "{year-2:number}"
       }
     ],
     "always": [

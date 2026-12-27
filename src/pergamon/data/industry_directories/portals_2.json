@@ -9,6 +9,9 @@
     "regions": [
       "NY"
     ],
+    "area": [
+      "New York City"
+    ],
     "industries": {
       "236118": {
         "words": [
@@ -307,6 +310,9 @@
     "country": "US",
     "regions": [
       "NY"
+    ],
+    "area": [
+      "New York City"
     ],
     "industries": {
       "562119": {
@@ -754,6 +760,9 @@
     "regions": [
       "NY"
     ],
+    "area": [
+      "New York City"
+    ],
     "industries": {
       "611519": {
         "words": [
@@ -834,7 +843,7 @@
       {
         "column": "license_expiration_date",
         "op": "gte",
-        "value": "2026-09-30"
+        "value": "{today-90}"
       }
     ],
     "companies_only": [
@@ -2072,9 +2081,6 @@
     "homepage": "https://data.texas.gov/d/9zju-4437",
     "kind": "license_register",
     "country": "US",
-    "regions": [
-      "TX"
-    ],
     "industries": {
       "312230": {
         "words": [
@@ -2667,6 +2673,9 @@
     "regions": [
       "TX"
     ],
+    "area": [
+      "Travis County"
+    ],
     "industries": {
       "7225": {
         "words": [
@@ -2702,7 +2711,7 @@
       {
         "column": "inspection_date",
         "op": "gte",
-        "value": "2025-01-01"
+        "value": "{today-730}"
       }
     ],
     "repeats": true,
@@ -2712,7 +2721,7 @@
     ],
     "license": "Public Domain",
     "limits": "Restaurants, stores, schools and hospitals with a kitchen are mixed. A place is shown once with its newest inspection. The city is not a separate column, and some places are in nearby towns.",
-    "counted": 5916,
+    "counted": 5926,
     "counted_on": "2026-12-26"
   },
   {
@@ -2761,7 +2770,7 @@
       {
         "column": "inspection_date",
         "op": "gte",
-        "value": "2025-01-01"
+        "value": "{today-730}"
       }
     ],
     "repeats": true,
@@ -2772,7 +2781,7 @@
     ],
     "license": "Public Domain",
     "limits": "Most pools belong to apartment complexes, but hotels, gyms, clubs and home owner associations are among them. A place with two pools has two rows.",
-    "counted": 2179,
+    "counted": 2185,
     "counted_on": "2026-12-26"
   },
   {
@@ -2784,6 +2793,9 @@
     "country": "US",
     "regions": [
       "MD"
+    ],
+    "area": [
+      "Montgomery County"
     ],
     "industries": {
       "8111": {
@@ -3053,6 +3065,9 @@
     "regions": [
       "MD"
     ],
+    "area": [
+      "Montgomery County"
+    ],
     "industries": {
       "236115": {
         "words": [
@@ -3119,6 +3134,9 @@
     "country": "US",
     "regions": [
       "MD"
+    ],
+    "area": [
+      "Montgomery County"
     ],
     "industries": {
       "722511": {
@@ -3209,6 +3227,9 @@
     "regions": [
       "MD"
     ],
+    "area": [
+      "Montgomery County"
+    ],
     "industries": {
       "713940": {
         "words": [
@@ -3262,7 +3283,7 @@
       {
         "column": "inspection_start_date",
         "op": "gte",
-        "value": "2025-01-01"
+        "value": "{today-730}"
       }
     ],
     "repeats": true,
@@ -3273,7 +3294,7 @@
       "license"
     ],
     "license": "Public Domain",
-    "limits": "Pools of clubs, hotels, gyms, home owner associations and apartment complexes, inspected since January 2025. The table does not say which kind of place it is.",
+    "limits": "Pools of clubs, hotels, gyms, home owner associations and apartment complexes, inspected in the last two years. The table does not say which kind of place it is.",
     "counted": 1708,
     "counted_on": "2026-12-26"
   },
@@ -3286,6 +3307,9 @@
     "country": "US",
     "regions": [
       "MD"
+    ],
+    "area": [
+      "Montgomery County"
     ],
     "industries": {
       "812199": {
@@ -3451,6 +3475,9 @@
     "country": "US",
     "regions": [
       "MD"
+    ],
+    "area": [
+      "Montgomery County"
     ],
     "industries": {
       "811210": {
@@ -3652,6 +3679,9 @@
     "regions": [
       "MD"
     ],
+    "area": [
+      "Prince George's County"
+    ],
     "industries": {
       "624410": {
         "words": [
@@ -3717,6 +3747,9 @@
     "country": "US",
     "regions": [
       "MD"
+    ],
+    "area": [
+      "Prince George's County"
     ],
     "industries": {
       "6231": {
@@ -3805,6 +3838,9 @@
     "country": "US",
     "regions": [
       "WA"
+    ],
+    "area": [
+      "King County"
     ],
     "industries": {
       "813": {
@@ -3918,6 +3954,9 @@
     "regions": [
       "WA"
     ],
+    "area": [
+      "King County"
+    ],
     "industries": {
       "621420": {
         "words": [
@@ -3960,6 +3999,9 @@
     "country": "US",
     "regions": [
       "WA"
+    ],
+    "area": [
+      "Everett"
     ],
     "industries": {
       "236115": {
@@ -5012,6 +5054,9 @@
     "country": "US",
     "regions": [
       "CA"
+    ],
+    "area": [
+      "San Francisco"
     ],
     "industries": {
       "236115": {
@@ -6297,6 +6342,9 @@
     "regions": [
       "CA"
     ],
+    "area": [
+      "Santa Clara County"
+    ],
     "industries": {
       "7225": {
         "words": [
@@ -6496,6 +6544,9 @@
     "regions": [
       "CA"
     ],
+    "area": [
+      "Santa Clara County"
+    ],
     "industries": {
       "812113": {
         "words": [
@@ -6545,6 +6596,9 @@
     "country": "US",
     "regions": [
       "CA"
+    ],
+    "area": [
+      "Santa Clara County"
     ],
     "industries": {
       "812199": {
@@ -6616,6 +6670,9 @@
     "regions": [
       "CA"
     ],
+    "area": [
+      "Santa Clara County"
+    ],
     "industries": {
       "722330": {
         "words": [
@@ -6673,6 +6730,9 @@
     "country": "US",
     "regions": [
       "CA"
+    ],
+    "area": [
+      "Santa Clara County"
     ],
     "industries": {
       "611110": {
@@ -6738,6 +6798,9 @@
     "country": "US",
     "regions": [
       "CA"
+    ],
+    "area": [
+      "San Diego County"
     ],
     "industries": {
       "7225": {
@@ -6898,6 +6961,9 @@
     "regions": [
       "CA"
     ],
+    "area": [
+      "San Diego County"
+    ],
     "industries": {
       "531110": {
         "words": [
@@ -6971,6 +7037,9 @@
     "regions": [
       "CA"
     ],
+    "area": [
+      "San Diego County"
+    ],
     "industries": {
       "713940": {
         "words": [
@@ -7032,6 +7101,9 @@
     "country": "US",
     "regions": [
       "CA"
+    ],
+    "area": [
+      "San Diego County"
     ],
     "industries": {
       "99": {
@@ -7730,6 +7802,9 @@
     "regions": [
       "AB"
     ],
+    "area": [
+      "Calgary"
+    ],
     "industries": {
       "611110": {
         "words": [
@@ -7930,6 +8005,9 @@
     "country": "CA",
     "regions": [
       "BC"
+    ],
+    "area": [
+      "Vancouver"
     ],
     "industries": {
       "722511": {
@@ -9218,7 +9296,7 @@
       {
         "column": "issue_date",
         "op": "gte",
-        "value": "2025-12-01"
+        "value": "{today-400}"
       }
     ],
     "all_in": "city",
@@ -9230,8 +9308,8 @@
       "street"
     ],
     "license": "Open Data Commons Public Domain Dedication and License",
-    "limits": "Permits are renewed each year, and only those issued since December 2025 are read. Groceries, schools and office cafeterias are among them. A place renewed twice can appear twice. The table has no phone.",
-    "counted": 1029,
+    "limits": "Permits are renewed each year, and only those issued in the last 13 months are read. Groceries, schools and office cafeterias are among them. A place renewed twice can appear twice. The table has no phone.",
+    "counted": 1085,
     "counted_on": "2026-12-26"
   },
   {
@@ -9290,14 +9368,14 @@
       {
         "column": "issue_date",
         "op": "gte",
-        "value": "2025-07-01"
+        "value": "{today-545}"
       }
     ],
     "always": [
       "name"
     ],
     "license": "Open Data Commons Public Domain Dedication and License",
-    "limits": "Licenses issued since July 2025. Haulers are based all over eastern Massachusetts. The table has no phone.",
+    "limits": "Licenses issued in the last 18 months. Haulers are based all over eastern Massachusetts. The table has no phone.",
     "counted": 26,
     "counted_on": "2026-12-26"
   },
@@ -9310,6 +9388,9 @@
     "country": "US",
     "regions": [
       "MA"
+    ],
+    "area": [
+      "Somerville"
     ],
     "industries": {
       "7225": {
@@ -9604,6 +9685,9 @@
     "regions": [
       "IL"
     ],
+    "area": [
+      "Cook County"
+    ],
     "industries": {
       "722511": {
         "words": [
@@ -9850,7 +9934,7 @@
       {
         "column": "billing_year",
         "op": "gte",
-        "value": 2025
+        "value": "{year-1:number}"
       }
     ],
     "repeats": true,
@@ -10354,6 +10438,9 @@
     "regions": [
       "CO"
     ],
+    "area": [
+      "Boulder County"
+    ],
     "industries": {
       "7225": {
         "words": [
@@ -10717,7 +10804,7 @@
       {
         "column": "insp_date",
         "op": "gte",
-        "value": "2025-01-01"
+        "value": "{today-730}"
       }
     ],
     "repeats": true,
@@ -10729,7 +10816,7 @@
     ],
     "license": "Public Domain",
     "limits": "Restaurants, stores, schools and care homes with a kitchen are mixed. The table lists violations, so a place without any may be missing. It has no phone.",
-    "counted": 3464,
+    "counted": 3465,
     "counted_on": "2026-12-26",
     "not_words": {
       "restname": [
@@ -11074,7 +11161,7 @@
       {
         "column": "regyear",
         "op": "gte",
-        "value": 2026
+        "value": "{year:number}"
       }
     ],
     "all_in": "region",
@@ -11085,7 +11172,7 @@
       "phone"
     ],
     "license": "Public Domain",
-    "limits": "Departments registered for 2026. Chiefs' names are not shown.",
+    "limits": "Departments registered for this year. Chiefs' names are not shown.",
     "counted": 390,
     "counted_on": "2026-12-26"
   },
@@ -11889,6 +11976,9 @@
     "regions": [
       "FL"
     ],
+    "area": [
+      "Gainesville"
+    ],
     "industries": {
       "44": {
         "words": [
@@ -12507,6 +12597,9 @@
     "regions": [
       "CA"
     ],
+    "area": [
+      "Marin County"
+    ],
     "industries": {
       "7225": {
         "words": [
@@ -12555,7 +12648,7 @@
       {
         "column": "inspection_date",
         "op": "gte",
-        "value": "2025-01-01"
+        "value": "{today-730}"
       }
     ],
     "repeats": true,
@@ -12565,7 +12658,7 @@
     ],
     "license": "Open Data Commons Open Database License",
     "limits": "Restaurants, stores, schools and caterers with a county food permit are mixed. The table has no phone.",
-    "counted": 1175,
+    "counted": 1177,
     "counted_on": "2026-12-26"
   },
   {
@@ -13042,6 +13135,9 @@
     "country": "US",
     "regions": [
       "CA"
+    ],
+    "area": [
+      "San Diego"
     ],
     "industries": {
       "2361": {
@@ -14549,6 +14645,9 @@
     "regions": [
       "ON"
     ],
+    "area": [
+      "Toronto"
+    ],
     "industries": {
       "722511": {
         "words": [
@@ -14857,7 +14956,7 @@
       {
         "column": "Last Record Update",
         "op": "gte",
-        "value": "2025-07-01"
+        "value": "{today-545}"
       }
     ],
     "license": "Open Government Licence - Toronto",
@@ -14867,7 +14966,7 @@
       "name",
       "license"
     ],
-    "limits": "Licences that are not cancelled and were updated since July 2025. Four of ten places have a phone, and contractors and food trucks have none. Taxi owners, trade persons and other people are left out. A few holders are named after a person.",
+    "limits": "Licences that are not cancelled and were updated in the last 18 months. Four of ten places have a phone, and contractors and food trucks have none. Taxi owners, trade persons and other people are left out. A few holders are named after a person.",
     "counted": 27482,
     "counted_on": "2026-12-26"
   },
@@ -15138,6 +15237,9 @@
     "regions": [
       "WA"
     ],
+    "area": [
+      "Pierce County"
+    ],
     "industries": {
       "531190": {
         "words": [
@@ -15186,6 +15288,9 @@
     "country": "US",
     "regions": [
       "LA"
+    ],
+    "area": [
+      "East Baton Rouge Parish"
     ],
     "industries": {
       "456110": {

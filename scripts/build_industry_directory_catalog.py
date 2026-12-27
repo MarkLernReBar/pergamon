@@ -813,6 +813,7 @@ def entry(row: dict[str, Any]) -> dict[str, Any]:
         "has": facts(row),
         "size": size(row),
         "status": "login" if row.get("login") is True else "not_built",
+        "why": plain(row.get("why_not_read")) or None,
         "seen": "opened" if row["evidence"] == "page_read" else "search_result",
     }
 
@@ -822,7 +823,7 @@ def corrected(made: dict[str, Any], fixes: dict[str, Any]) -> dict[str, Any]:
         if name == "trade":
             group, words, codes = trade({"subindustry": value, "_file": "", "industry": ""})
             made |= {"group": group or made["group"], "words": words, "naics": codes}
-    return made | {name: value for name, value in fixes.items() if name not in ("trade", "why")}
+    return made | {name: value for name, value in fixes.items() if name != "trade"}
 
 
 def merged(first: dict[str, Any], other: dict[str, Any]) -> dict[str, Any]:
@@ -833,7 +834,7 @@ def merged(first: dict[str, Any], other: dict[str, Any]) -> dict[str, Any]:
         out["regions"] = sorted({*first["regions"], *other["regions"]})
     out["size"] = first["size"] or other["size"]
     if first["status"] == "not_built":
-        out["status"] = other["status"]
+        out |= {"status": other["status"], "why": other.get("why") or first.get("why")}
     return out
 
 

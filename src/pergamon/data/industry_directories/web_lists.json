@@ -763,7 +763,7 @@
     },
     "pages": {
       "next": "page",
-      "size": 50,
+      "size": 100,
       "size_param": "per_page",
       "total": "header:x-wp-total",
       "params": {
@@ -790,7 +790,7 @@
     ],
     "limits": "Only profiles that were changed since January 2023 are read, because older ones are often closed firms. The site calls them suppliers, but nearly all are contractors, and it does not say which few sell equipment. Employees and 2025 kilowatts are there only for firms in the 2026 ranking.",
     "counted": 653,
-    "counted_on": "2026-12-25"
+    "counted_on": "2026-12-26"
   },
   {
     "id": "fra-railroads",

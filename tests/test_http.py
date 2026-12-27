@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import ssl
+from types import SimpleNamespace
 
 import httpx
 import pytest
@@ -307,6 +308,25 @@ async def test_a_failed_tunnel_gives_its_place_back(
     assert pools and not any(pool.connections for pool in pools)
     await http.close()
     server.close()
+
+
+async def test_two_requests_can_give_back_failed_tunnels_at_once(settings) -> None:
+    http = HttpGateway(settings, resolve_dns=False)
+    connections: list[object] = []
+
+    class Tunnel:
+        _connected = False
+
+        async def aclose(self) -> None:
+            connections.clear()  # The other request is done first.
+
+    connections.extend([Tunnel(), Tunnel()])
+    pool = SimpleNamespace(_connections=connections, _requests=[])
+    transport = SimpleNamespace(_pool=pool, aclose=http._client._transport.aclose)
+    http._client._transport = transport  # type: ignore[assignment]
+    await http._drop_failed_tunnels()
+    assert connections == []
+    await http.close()
 
 
 def test_added_intermediates_keep_the_checks_on() -> None:

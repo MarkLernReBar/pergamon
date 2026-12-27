@@ -335,6 +335,8 @@ class HttpGateway:
             connections = getattr(pool, "_connections", [])
             held = {id(request.connection) for request in getattr(pool, "_requests", [])}
             for tunnel in list(connections):
+                if tunnel not in connections:
+                    continue  # Another request gave this place back while a tunnel was closing.
                 if getattr(tunnel, "_connected", True) is False and id(tunnel) not in held:
                     connections.remove(tunnel)
                     await tunnel.aclose()

@@ -2528,6 +2528,9 @@
     "regions": [
       "KS"
     ],
+    "area": [
+      "Johnson County"
+    ],
     "industries": {
       "721110": {
         "words": [
@@ -2568,6 +2571,9 @@
     "country": "US",
     "regions": [
       "KS"
+    ],
+    "area": [
+      "Johnson County"
     ],
     "industries": {
       "445320": {
@@ -2610,6 +2616,9 @@
     "country": "US",
     "regions": [
       "KS"
+    ],
+    "area": [
+      "Johnson County"
     ],
     "industries": {
       "621493": {
@@ -2682,6 +2691,9 @@
     "country": "US",
     "regions": [
       "KS"
+    ],
+    "area": [
+      "Johnson County"
     ],
     "industries": {
       "445110": {
@@ -2764,6 +2776,9 @@
     "regions": [
       "KS"
     ],
+    "area": [
+      "Johnson County"
+    ],
     "industries": {
       "531120": {
         "words": [
@@ -2815,6 +2830,9 @@
     "country": "US",
     "regions": [
       "KS"
+    ],
+    "area": [
+      "Johnson County"
     ],
     "industries": {
       "611110": {
@@ -4489,82 +4507,6 @@
     "counted_on": "2026-12-26"
   },
   {
-    "id": "wi-child-care-centers",
-    "name": "Wisconsin child care centers and camps",
-    "publisher": "Wisconsin Department of Health Services",
-    "homepage": "https://hub.arcgis.com/datasets/0f8e25b2fe314ed88feb97ebed47bfe8",
-    "kind": "license_register",
-    "country": "US",
-    "regions": [
-      "WI"
-    ],
-    "industries": {
-      "624410": {
-        "words": [
-          "child care centers",
-          "daycares",
-          "preschools"
-        ],
-        "where": {
-          "facility_type": "LICENSED GROUP"
-        }
-      },
-      "721214": {
-        "words": [
-          "day camps",
-          "summer camps for children"
-        ],
-        "where": {
-          "facility_type": "LICENSED CAMP"
-        }
-      }
-    },
-    "reader": "arcgis",
-    "base": "https://dhsgis.wi.gov/server/rest/services/Hosted/Child_Care_Providers/FeatureServer",
-    "dataset": "1",
-    "key_column": [
-      "provider_id",
-      "location_id"
-    ],
-    "name_column": "facility_name",
-    "columns": {
-      "address.street": {
-        "source": [
-          "address",
-          "address2"
-        ]
-      },
-      "address.city": "city",
-      "address.postal_code": "zip",
-      "county": "cnty_name",
-      "phone": "phone",
-      "size.licensed_children": "capacity",
-      "services": "facility_type",
-      "facts.quality_rating": "star_level",
-      "facts.hours": "hours",
-      "facts.certified": "certified_date"
-    },
-    "all_in": "region",
-    "active": [
-      {
-        "column": "facility_type",
-        "op": "in",
-        "value": [
-          "LICENSED GROUP",
-          "LICENSED CAMP"
-        ]
-      }
-    ],
-    "always": [
-      "name",
-      "street",
-      "phone"
-    ],
-    "limits": "Licensed group centers and camps with the number of children. Child care in a family home is left out, as those rows are people. The contact is a person and is left out. No website or email.",
-    "counted": 2358,
-    "counted_on": "2026-12-26"
-  },
-  {
     "id": "wi-hospitals",
     "name": "Wisconsin hospitals",
     "publisher": "Wisconsin Department of Health Services",
@@ -5343,6 +5285,9 @@
     "country": "US",
     "regions": [
       "CO"
+    ],
+    "area": [
+      "Aurora"
     ],
     "industries": {
       "111998": {
@@ -7839,6 +7784,9 @@
     "regions": [
       "WY"
     ],
+    "area": [
+      "Natrona County"
+    ],
     "industries": {
       "722511": {
         "words": [
@@ -8584,6 +8532,9 @@
     "country": "US",
     "regions": [
       "KS"
+    ],
+    "area": [
+      "Butler County"
     ],
     "industries": {
       "236220": {
@@ -9857,6 +9808,9 @@
     "regions": [
       "WI"
     ],
+    "area": [
+      "Racine"
+    ],
     "industries": {
       "7224": {
         "words": [
@@ -10147,6 +10101,9 @@
     "country": "US",
     "regions": [
       "CA"
+    ],
+    "area": [
+      "Sacramento"
     ],
     "industries": {
       "722511": {
@@ -11132,6 +11089,9 @@
     "regions": [
       "CA"
     ],
+    "area": [
+      "San Rafael"
+    ],
     "industries": {
       "23": {
         "words": [
@@ -11641,7 +11601,7 @@
       {
         "column": "license_expire_date",
         "op": "gte",
-        "value": "2026-12-01"
+        "value": "{today-30}"
       }
     ],
     "company_words": {
@@ -11775,7 +11735,7 @@
       "name",
       "street"
     ],
-    "limits": "Every firm with a city license. One in five is a contractor from outside the city, whose town is not always shown. Rows whose name does not look like a company, such as a person who works alone, are left out. As of May 2026. No phone, website or email.",
+    "limits": "Firms whose city license is in force or ended in the last month. One in five is a contractor from outside the city, whose town is not always shown. Rows whose name does not look like a company, such as a person who works alone, are left out. As of May 2026. No phone, website or email.",
     "counted": 1874,
     "counted_on": "2026-12-26"
   },
@@ -12494,6 +12454,9 @@
     "regions": [
       "CA"
     ],
+    "area": [
+      "Alameda County"
+    ],
     "industries": {
       "722511": {
         "words": [
@@ -12603,6 +12566,9 @@
     "homepage": "https://hub.arcgis.com/datasets/895a5d92bbb0480c95be7e06e54aeb6f",
     "kind": "government",
     "country": "US",
+    "mostly": [
+      "CA"
+    ],
     "industries": {
       "721110": {
         "words": [
@@ -14013,6 +13979,9 @@
     "regions": [
       "NV"
     ],
+    "area": [
+      "Reno"
+    ],
     "industries": {
       "722511": {
         "words": [
@@ -14620,6 +14589,9 @@
     "regions": [
       "CO"
     ],
+    "area": [
+      "Telluride"
+    ],
     "industries": {
       "23": {
         "words": [
@@ -15174,6 +15146,9 @@
     "regions": [
       "OK"
     ],
+    "area": [
+      "Shawnee"
+    ],
     "industries": {
       "238210": {
         "words": [
@@ -15247,6 +15222,9 @@
     "regions": [
       "OK"
     ],
+    "area": [
+      "Shawnee"
+    ],
     "industries": {
       "238220": {
         "words": [
@@ -15313,6 +15291,9 @@
     "country": "US",
     "regions": [
       "OK"
+    ],
+    "area": [
+      "Shawnee"
     ],
     "industries": {
       "238220": {
@@ -20375,6 +20356,9 @@
     "regions": [
       "TX"
     ],
+    "area": [
+      "Frisco"
+    ],
     "industries": {
       "111998": {
         "words": [
@@ -23671,6 +23655,9 @@
     "regions": [
       "TX"
     ],
+    "area": [
+      "Mont Belvieu"
+    ],
     "industries": {
       "722511": {
         "words": [
@@ -25118,6 +25105,9 @@
     "regions": [
       "NC"
     ],
+    "area": [
+      "Buncombe County"
+    ],
     "industries": {
       "722511": {
         "words": [
@@ -25234,6 +25224,9 @@
     "country": "US",
     "regions": [
       "NC"
+    ],
+    "area": [
+      "Wayne County"
     ],
     "industries": {
       "624410": {
@@ -25875,6 +25868,9 @@
     "regions": [
       "MD"
     ],
+    "area": [
+      "Salisbury"
+    ],
     "industries": {
       "8121": {
         "words": [
@@ -25946,6 +25942,11 @@
     "country": "US",
     "regions": [
       "NJ"
+    ],
+    "area": [
+      "Camden County",
+      "Burlington County",
+      "Atlantic County"
     ],
     "industries": {
       "722511": {
@@ -26192,6 +26193,9 @@
     "regions": [
       "NY"
     ],
+    "area": [
+      "Albany County"
+    ],
     "industries": {
       "722511": {
         "words": [
@@ -26326,6 +26330,9 @@
     "regions": [
       "OH"
     ],
+    "area": [
+      "Beachwood"
+    ],
     "industries": {
       "722511": {
         "words": [
@@ -26438,6 +26445,9 @@
     "regions": [
       "WA"
     ],
+    "area": [
+      "Snohomish County"
+    ],
     "industries": {
       "722511": {
         "words": [
@@ -26535,6 +26545,9 @@
     "country": "US",
     "regions": [
       "OR"
+    ],
+    "area": [
+      "Clackamas County"
     ],
     "industries": {
       "111421": {
@@ -26765,6 +26778,9 @@
     "country": "CA",
     "regions": [
       "BC"
+    ],
+    "area": [
+      "Surrey"
     ],
     "industries": {
       "722511": {
@@ -29411,6 +29427,9 @@
     "country": "US",
     "regions": [
       "AZ"
+    ],
+    "area": [
+      "Scottsdale"
     ],
     "industries": {
       "99": {

@@ -5,27 +5,36 @@ report as the baseline; every later fresh run is compared against it. A failed r
 never replaces stored evidence, and every write is atomic, so an interrupted run
 leaves the previous baseline intact. Nothing here contacts the network beyond the
 research run itself, and nothing leaves this machine.
+
+A run in which a source answered in part adds its new and changed rows. What it left out stays as
+it was, so a part that is down for long does not repeat the same change on every run.
+
+A row that a bounded or partial run did not return stays in the state with its old citation, so its
+return is not reported as new. Only a run that covers the whole scope can remove a row.
 """
 
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime
+import json
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import BaseModel, Field, JsonValue, ValidationError
+from pydantic import BaseModel, Field, JsonValue, ValidationError, model_validator
 
 from pergamon.errors import InvalidOptions
 from pergamon.private_files import write_private
-from pergamon.questions import Changes, Digest, Fact, Row
+from pergamon.questions import Changes, Digest, Fact, Row, Snapshot
 from pergamon.research import Research
-from pergamon.tables import difference
+from pergamon.tables import difference, row_fingerprints
 from pergamon.workflow_models import WorkflowReport, WorkflowRequest
 from pergamon.workflows import run_workflow
 
 _REQUEST_ID = "watch"
 VERSION: Literal[1] = 1
+# The most rows that a snapshot can hold.
+_MOST_ROWS = 1_000
 
 
 class CitedValue(BaseModel, extra="forbid"):
@@ -82,7 +91,22 @@ class WatchResult(BaseModel, extra="forbid"):
     failures: list[SourceFailure] = Field(default_factory=list)
     preserved: bool = Field(
         default=False,
-        description="True when source failures kept the stored baseline untouched.",
+        description="True when source failures kept the stored baseline untouched. A source that "
+        "answered in part can still add new or changed rows, and then this is false.",
+    )
+    attempted_at: datetime | None = Field(
+        default=None, description="When this run began. It says nothing about what was read."
+    )
+    confirmed_at: datetime | None = Field(
+        default=None,
+        description="When a run last read every source whole. A run with a failed or partly "
+        "failed source never moves it, also when it stores new rows of the others. A baseline "
+        "that began with a source missing has the newest whole read that it holds, or any read.",
+    )
+    baseline_partial: bool = Field(
+        default=False,
+        description="A source had failed when the compared baseline was stored, so an added row "
+        "may be old.",
     )
 
 
@@ -90,6 +114,32 @@ class WatchState(BaseModel, extra="forbid"):
     version: Literal[1] = VERSION
     query_hash: Digest
     report: WorkflowReport
+    confirmed_at: datetime | None = Field(
+        default=None,
+        description="Set when the stored rows are newer than the last run that read every source "
+        "whole. Otherwise the report tells it.",
+    )
+
+    @model_validator(mode="before")
+    @classmethod
+    def _find_date(cls, state: Any) -> Any:
+        """An earlier version refuses a new field here and ignores one in a source. So the file
+        holds the date in its first source."""
+        match state:
+            case {"report": {"sources": [{"confirmed_at": found}, *_]}}:
+                return {"confirmed_at": found, **state}
+        return state
+
+    def for_file(self) -> str:
+        text = self.model_dump_json(exclude={"confirmed_at"})
+        if self.confirmed_at is None:
+            return text
+        state = json.loads(text)
+        state["report"]["sources"][0]["confirmed_at"] = self.confirmed_at.isoformat()
+        return json.dumps(state, ensure_ascii=False)
+
+    def confirmed(self) -> datetime | None:
+        return self.confirmed_at or _confirmed_at(self.report)
 
 
 def _same_fact(left: Fact, right: Fact) -> bool:
@@ -174,15 +224,84 @@ def compare_reports(prior: WorkflowReport, current: WorkflowReport) -> ReportDif
 
 
 def _failures(report: WorkflowReport) -> list[SourceFailure]:
-    return [
-        SourceFailure(
-            provider=source.call.provider,
-            capability=source.call.capability,
-            error=f"{source.error.code}: {source.error.message}",
+    failures = []
+    for source in report.sources:
+        if source.error is not None:
+            why = f"{source.error.code}: {source.error.message}"
+        elif source.provenance is not None and source.provenance.failed_reads:
+            why = "partial: some requests of this source failed. Its rows may be incomplete."
+        else:
+            continue
+        failures.append(
+            SourceFailure(
+                provider=source.call.provider, capability=source.call.capability, error=why
+            )
         )
-        for source in report.sources
-        if source.error is not None
-    ]
+    return failures
+
+
+def _confirmed_at(report: WorkflowReport) -> datetime | None:
+    read = [source.provenance for source in report.sources if source.provenance]
+    whole = [one for one in read if not one.failed_reads]
+    return max((one.fetched_at for one in whole or read), default=None)
+
+
+def _with_unobserved(
+    prior: WorkflowReport, current: WorkflowReport, unobserved: list[str], *, hole: bool = False
+) -> WorkflowReport:
+    """The new report plus the rows it could not check, each with its earlier citation.
+
+    After a read with a ``hole``, the same goes for the fields that a row lost.
+    """
+    missing = set(unobserved)
+    kept = [row for row in prior.rows if row.key in missing][: _MOST_ROWS - len(current.rows)]
+    if not kept and not hole:
+        return current
+    sources = list(current.sources)
+    places: dict[int, int] = {}
+    rows = [row.model_copy(deep=True) for row in kept]
+
+    def carry(row: Row) -> None:
+        """Let the cells of an earlier row cite their source at its new place."""
+        for cell in (*row.fields.values(), *(c for cells in row.conflicts.values() for c in cells)):
+            if cell.source not in places:
+                places[cell.source] = len(sources)
+                sources.append(prior.sources[cell.source])
+            cell.source = places[cell.source]
+
+    for row in rows:
+        carry(row)
+    read = [row.model_copy(deep=True) for row in current.rows]
+    if hole:
+        earlier = {row.key: row for row in prior.rows}
+        for row in read:
+            before = earlier.get(row.key)
+            if before is None or not before.fields.keys() - row.fields.keys():
+                continue
+            lost = before.model_copy(deep=True)
+            carry(lost)
+            row.gaps = {name: why for name, why in row.gaps.items() if name not in lost.fields}
+            row.fields = lost.fields | row.fields
+            row.links = lost.links | row.links
+            row.conflicts = lost.conflicts | row.conflicts
+    old, now = prior.coverage.possible_providers, current.coverage.possible_providers
+    providers = None if old is None or now is None else sorted({*old, *now})
+    merged = current.model_copy(
+        update={
+            "status": "partial",
+            "sources": sources,
+            "rows": [*read, *rows],
+            "coverage": current.coverage.model_copy(
+                update={"possible_providers": providers, "exhaustive": False}
+            ),
+        }
+    )
+    merged.snapshot = Snapshot(
+        query_hash=current.recipe.query_hash(),
+        entries=row_fingerprints(merged),
+        exhaustive=False,
+    )
+    return merged.revalidated()
 
 
 def _load_state(path: Path, recipe: WorkflowRequest) -> WatchState | None:
@@ -213,28 +332,46 @@ async def watch_once(service: Research, recipe: WorkflowRequest, path: Path) -> 
     """Run the recipe fresh, compare it to the stored baseline and keep the state current."""
     prior = await asyncio.to_thread(_load_state, path, recipe)
     request = recipe.model_copy(update={"preview": False, "fresh": True, "previous": None})
+    attempted_at = datetime.now(UTC)
     report = await run_workflow(service, request, _REQUEST_ID)
-    failures = _failures(report)
+    result = WatchResult(
+        baseline=False,
+        status=report.status,
+        failures=_failures(report),
+        attempted_at=attempted_at,
+        confirmed_at=prior.confirmed() if prior else None,
+        baseline_partial=bool(prior and _failures(prior.report)),
+    )
     if report.status == "failed" or report.snapshot is None:
         # A failed read never replaces a known-good baseline.
-        return WatchResult(
-            baseline=False,
-            preserved=prior is not None,
-            status=report.status,
-            failures=failures,
-        )
+        result.preserved = prior is not None
+        return result
+    if prior is not None:
+        diff = compare_reports(prior.report, report)
+        missing = sorted({*diff.changes.removed, *diff.changes.unobserved})
+        # A source that did not answer at all can hold what the others are matched with, so such a
+        # run stores nothing. One that answered in part adds what it did send.
+        hole = bool(result.failures) and not any(source.error for source in report.sources)
+        if hole:
+            report = await asyncio.to_thread(
+                _with_unobserved, prior.report, report, missing, hole=True
+            )
+            diff = compare_reports(prior.report, report)
+            left_out = len(missing) - len(diff.changes.unobserved)
+            diff.changes.unchanged -= left_out
+            diff.changes.unobserved = missing
+        result.changes, result.rows = diff.changes, diff.rows
+        if result.failures and not (hole and diff.rows):
+            result.preserved = True
+            return result
+        if not hole:
+            report = await asyncio.to_thread(
+                _with_unobserved, prior.report, report, diff.changes.unobserved
+            )
     state = WatchState(query_hash=report.recipe.query_hash(), report=report)
-    if prior is None:
-        await asyncio.to_thread(write_private, path, state.model_dump_json())
-        return WatchResult(baseline=True, status=report.status, failures=failures)
-    diff = compare_reports(prior.report, report)
-    if not failures:
-        await asyncio.to_thread(write_private, path, state.model_dump_json())
-    return WatchResult(
-        baseline=False,
-        preserved=bool(failures),
-        status=report.status,
-        changes=diff.changes,
-        rows=diff.rows,
-        failures=failures,
-    )
+    if prior is not None and result.failures:
+        state.confirmed_at = result.confirmed_at
+    await asyncio.to_thread(write_private, path, state.for_file())
+    result.baseline = prior is None
+    result.confirmed_at = state.confirmed()
+    return result

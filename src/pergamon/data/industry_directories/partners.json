@@ -1011,7 +1011,7 @@
       "license"
     ],
     "license": "Public Domain",
-    "limits": "Organizations that ask for donations in Colorado. About a third are based in other states. Those whose yearly filing is due but not yet late are missing for some months. The address can be that of an officer. Fundraisers under a person's own name are left out.",
+    "limits": "Organizations that ask for donations in Colorado. About a third are based in other states. Those whose yearly filing is due but not yet late are missing for some months. The address can be that of an officer. Fundraisers under a person's own name are left out. Revenue is for the year that ends on the day in year_ends. The column names no currency.",
     "counted": 13122,
     "counted_on": "2026-12-26"
   },

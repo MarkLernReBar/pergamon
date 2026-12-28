@@ -271,3 +271,44 @@ def test_lottery_options_reject_unknown_status() -> None:
 
     with pytest.raises(ValidationError):
         LotteryOptions.model_validate({"status": "Open'; --"})
+
+
+async def test_x8_homes_offered_are_not_homes_owned_or_managed(settings) -> None:
+    def answer(request: httpx.Request) -> httpx.Response:
+        path = request.url.path
+        if "arcgis" in request.url.host:
+            return httpx.Response(200, json=HUD_ROWS if path.endswith("/query") else HUD_META)
+        rows = LOTTERIES if "lottery_status" in str(request.url.params) else BUILDINGS
+        return httpx.Response(200, json=rows)
+
+    adapter, http = adapter_for(settings, answer)
+    homes = await call_adapter(adapter, "reo.search", {"state": "AL"})
+    lotteries = await call_adapter(adapter, "housing-lotteries.search", {"borough": "BK"})
+    await http.close()
+    assert "how many homes any company owns or manages" in " ".join(homes.data["limitations"])
+    assert homes.primitives[0].updated_at.date().isoformat() == "2026-10-23"
+    assert "not how many homes a developer owns" in " ".join(lotteries.data["limitations"])
+    assert "It offers 6 homes." in lotteries.primitives[0].summary
+
+
+async def test_x5_lotteries_are_kept_when_their_addresses_cannot_be_read(settings) -> None:
+    status = 403
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("vy5i-a666.json"):
+            return httpx.Response(200, json=LOTTERIES)
+        return httpx.Response(status, json=BUILDINGS)
+
+    adapter, http = adapter_for(settings, handler)
+    try:
+        result = await call_adapter(adapter, "housing-lotteries.search", {})
+        assert result.partial
+        assert [row["lottery_id"] for row in result.data["lotteries"]] == ["7752"]
+        assert result.data["lotteries"][0]["addresses"] == []
+        assert "addresses could not be read now" in result.data["limitations"][0]
+        status = 200
+        whole = await call_adapter(adapter, "housing-lotteries.search", {})
+        assert not whole.partial and whole.data["lotteries"][0]["addresses"]
+        assert "could not be read" not in " ".join(whole.data["limitations"])
+    finally:
+        await http.close()

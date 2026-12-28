@@ -125,12 +125,19 @@ export interface Page {
 
 export interface SourceProvenance {
   source_urls: string[];
+  /** When the publisher was read. A cache hit or a failed attempt never moves it. */
   fetched_at: string;
   upstream_status: number;
   license?: string;
   attribution?: string;
   cache_hit: boolean;
   parser_version: string;
+  /** Set when a file that was read earlier and held in memory helped to answer. */
+  oldest_read_at?: string;
+  /** Reads that failed. Above 0, missing rows are unknown and not absent. */
+  failed_reads?: number;
+  /** False when the same call cannot bring the missing part. The note says what it needs. */
+  retry_helps?: boolean;
 }
 
 export interface ErrorDetail {
@@ -166,6 +173,8 @@ export interface SourceResult {
   matched_records?: number;
   unsearched?: number;
   limitations?: string;
+  /** Fields that the source gave and that the shortened records leave out. */
+  not_shown?: { names: string[]; more?: number; read: string };
   excluded: number;
   /** A linked lookup failed even though the source returned some evidence. */
   incomplete?: boolean;

@@ -25,7 +25,14 @@ from pergamon.providers.france_market import (
     build_market_result,
     market_params,
 )
-from pergamon.providers.utils import as_object, optional_int
+from pergamon.providers.utils import (
+    as_object,
+    identified,
+    listed,
+    named_rows,
+    optional_int,
+    site_fields,
+)
 
 
 def _obj(value: JsonValue | None) -> dict[str, JsonValue]:
@@ -72,11 +79,34 @@ def _record(
         "status": status,
         "address": address,
         "location": location,
-        "website": website,
+        **site_fields(website, name, legal_name),
         "industry": industry,
         "record_url": record_url,
         "identifiers": {key: value for key, value in (identifiers or {}).items() if value},
     }
+
+
+_ATTRIBUTES = (
+    "status",
+    "status_note",
+    "legal_form",
+    "registration_date",
+    "web_page",
+    "website_text",
+    # Norway
+    "bankrupt_since",
+    "winding_up",
+    "winding_up_since",
+    "forced_dissolution",
+    "forced_dissolution_since",
+    "deleted_on",
+    # France
+    "establishments",
+    "establishments_open",
+    "head_office_status",
+    "head_office_closed_on",
+    "ceased_on",
+)
 
 
 def _organization(provider: str, record: dict[str, JsonValue]) -> Primitive:
@@ -91,7 +121,7 @@ def _organization(provider: str, record: dict[str, JsonValue]) -> Primitive:
     attributes: dict[str, JsonValue] = {
         key: value
         for key, value in record.items()
-        if key in ("status", "legal_form", "registration_date") and value is not None
+        if key in _ATTRIBUTES and value is not None
     }
     return Organization(
         id=primitive_id(provider, record.get("id")),
@@ -114,10 +144,12 @@ RecordBuilder = Callable[[dict[str, JsonValue]], dict[str, JsonValue]]
 
 
 def _records_and_primitives(
-    provider: str, rows: list[dict[str, JsonValue]], build: RecordBuilder
-) -> tuple[list[JsonValue], list[Primitive]]:
-    built = [build(row) for row in rows]
-    return list(built), [_organization(provider, record) for record in built]
+    provider: str, rows: list[JsonValue], build: RecordBuilder, *, context: str
+) -> tuple[list[JsonValue], list[Primitive], dict[str, JsonValue]]:
+    """The rows that carry their own ID, and a note when some do not."""
+    records = [build(row) for row in _objects(rows)]
+    built, note = named_rows(records, len(rows), "id", context=context)
+    return list(built), [_organization(provider, record) for record in built], note
 
 
 # --------------------------------------------------------------------------- France
@@ -149,8 +181,18 @@ def _france_record(row: dict[str, JsonValue]) -> dict[str, JsonValue]:
         part for part in (_text(siege, "code_postal"), _text(siege, "libelle_commune")) if part
     )
     status_code = string_value(row.get("etat_administratif"))
+    status = FRANCE_STATUS.get(status_code, status_code) if status_code else None
+    office_code = _text(siege, "etat_administratif")
+    sites_open = optional_int(row.get("nombre_etablissements_ouverts"))
+    note = None
+    if status == "active":
+        note = "active is the state of the company in the register, not of a site."
+        if sites_open == 0:
+            note += " None of its sites is open."
+        if office_code == "F":
+            note += " The head office in address is closed."
     industry = string_value(row.get("activite_principale"))
-    return _record(
+    record = _record(
         record_id=siren,
         name=name,
         legal_name=string_value(row.get("nom_raison_sociale")),
@@ -158,13 +200,21 @@ def _france_record(row: dict[str, JsonValue]) -> dict[str, JsonValue]:
         jurisdiction="FR",
         registration_date=string_value(row.get("date_creation")),
         legal_form=string_value(row.get("nature_juridique")),
-        status=FRANCE_STATUS.get(status_code, status_code) if status_code else None,
+        status=status,
         address=_text(siege, "adresse"),
         location=location or None,
         industry=industry,
         record_url=FRANCE_RECORD_URL.format(siren=siren),
         identifiers={"siren": siren, "siret": _text(siege, "siret"), "naf": industry},
     )
+    return record | {
+        "status_note": note,
+        "ceased_on": _text(row, "date_fermeture"),
+        "establishments": optional_int(row.get("nombre_etablissements")),
+        "establishments_open": sites_open,
+        "head_office_status": {"A": "open", "F": "closed"}.get(office_code or "", office_code),
+        "head_office_closed_on": _text(siege, "date_fermeture"),
+    }
 
 
 class FranceRechercheEntreprisesAdapter(SourceAdapter):
@@ -244,9 +294,17 @@ class FranceRechercheEntreprisesAdapter(SourceAdapter):
 
     async def _search(self, options: FranceSearchOptions) -> AdapterResult:
         payload, url = await self._query(options.query, options.limit, options.page)
-        rows = _objects(payload.get("results"))
-        records, primitives = _records_and_primitives(self.provider_id, rows, _france_record)
         total = optional_int(payload.get("total_results"))
+        context = "the French company register"
+        rows = listed(
+            payload.get("results"),
+            context=context,
+            total=total,
+            start=(options.page - 1) * options.limit,
+        )
+        records, primitives, note = _records_and_primitives(
+            self.provider_id, rows, _france_record, context=context
+        )
         total_pages = optional_int(payload.get("total_pages"))
         next_cursor = (
             str(options.page + 1)
@@ -259,6 +317,7 @@ class FranceRechercheEntreprisesAdapter(SourceAdapter):
                 "count": len(records),
                 "total": total,
                 "total_pages": total_pages,
+                **note,
             },
             source_urls=[url],
             page=Page(next_cursor=next_cursor, total=total),
@@ -267,7 +326,12 @@ class FranceRechercheEntreprisesAdapter(SourceAdapter):
 
     async def _get(self, options: FranceSirenOptions) -> AdapterResult:
         payload, url = await self._query(options.siren, 25, 1)
-        for row in _objects(payload.get("results")):
+        rows = listed(
+            payload.get("results"),
+            context="the French company register",
+            total=optional_int(payload.get("total_results")),
+        )
+        for row in _objects(rows):
             if string_value(row.get("siren")) == options.siren:
                 record = _france_record(row)
                 return AdapterResult(
@@ -313,11 +377,24 @@ def _brreg_record(entity: dict[str, JsonValue]) -> dict[str, JsonValue]:
     address, location = _join_address(_obj(entity.get("forretningsadresse")))
     form = _obj(entity.get("organisasjonsform"))
     industry = _obj(entity.get("naeringskode1"))
-    website = _text(entity, "hjemmeside")
-    if website and "://" not in website:
-        website = f"https://{website}"
     name = string_value(entity.get("navn")) or orgnr
-    return _record(
+    winding_up, forced = (
+        value if isinstance(value := entity.get(key), bool) else None
+        for key in ("underAvvikling", "underTvangsavviklingEllerTvangsopplosning")
+    )
+    deleted_on = _text(entity, "slettedato")
+    status = "bankrupt" if entity.get("konkurs") is True else "registered"
+    told = [
+        text
+        for text, applies in (
+            ("is being wound up", winding_up),
+            ("is in forced dissolution", forced),
+            (f"was deleted on {deleted_on}", deleted_on),
+        )
+        if applies
+    ]
+    note = f"The register also says that it {' and '.join(told)}." if told else None
+    record = _record(
         record_id=orgnr,
         name=name,
         legal_name=name,
@@ -325,10 +402,10 @@ def _brreg_record(entity: dict[str, JsonValue]) -> dict[str, JsonValue]:
         jurisdiction="NO",
         registration_date=_text(entity, "registreringsdatoEnhetsregisteret"),
         legal_form=_text(form, "beskrivelse"),
-        status="bankrupt" if entity.get("konkurs") is True else "registered",
+        status=status,
         address=address,
         location=location,
-        website=website,
+        website=_text(entity, "hjemmeside"),
         industry=_text(industry, "beskrivelse"),
         record_url=BRREG_RECORD_URL.format(orgnr=orgnr),
         identifiers={
@@ -337,6 +414,23 @@ def _brreg_record(entity: dict[str, JsonValue]) -> dict[str, JsonValue]:
             "legal_form_code": _text(form, "kode"),
         },
     )
+    return record | {
+        "status_note": note,
+        "bankrupt_since": _text(entity, "konkursdato"),
+        "winding_up": winding_up,
+        "winding_up_since": _text(entity, "underAvviklingDato"),
+        "forced_dissolution": forced,
+        # The register gives this date under the reason, such as no auditor or no accounts.
+        "forced_dissolution_since": min(
+            (
+                day
+                for key in entity
+                if key.startswith("tvang") and key.endswith("Dato") and (day := _text(entity, key))
+            ),
+            default=None,
+        ),
+        "deleted_on": deleted_on,
+    }
 
 
 class BrregAdapter(SourceAdapter):
@@ -392,12 +486,20 @@ class BrregAdapter(SourceAdapter):
         ensure_success(result, provider=self.provider_id)
         payload = as_object(result.json(), context="Brønnøysund response")
         meta = _obj(payload.get("page"))
-        rows = _objects(_obj(payload.get("_embedded")).get("enheter"))
         total = optional_int(meta.get("totalElements"))
         total_pages = optional_int(meta.get("totalPages"))
-        if not rows and total:
-            raise UpstreamError("Brønnøysund returned no entities for a non-empty result")
-        records, primitives = _records_and_primitives(self.provider_id, rows, _brreg_record)
+        context = "the Norwegian company register"
+        # The register leaves _embedded out when nothing fits. Its page block then says zero.
+        rows = listed(
+            _obj(payload.get("_embedded")).get("enheter"),
+            context=context,
+            total=total,
+            start=options.page * options.limit,
+            left_out_when_empty=True,
+        )
+        records, primitives, note = _records_and_primitives(
+            self.provider_id, rows, _brreg_record, context=context
+        )
         current = optional_int(meta.get("number"))
         page_number = options.page if current is None else current
         has_more = total_pages is not None and page_number + 1 < total_pages
@@ -408,6 +510,7 @@ class BrregAdapter(SourceAdapter):
                 "count": len(records),
                 "total": total,
                 "total_pages": total_pages,
+                **note,
             },
             source_urls=[result.url],
             page=Page(next_cursor=next_cursor, total=total),
@@ -422,7 +525,10 @@ class BrregAdapter(SourceAdapter):
         if result.status_code == 404:
             raise ResourceNotFound(f"Norwegian entity not found: organisasjonsnummer {orgnr}")
         ensure_success(result, provider=self.provider_id)
-        record = _brreg_record(as_object(result.json(), context="Brønnøysund entity"))
+        entity = as_object(result.json(), context="Brønnøysund entity")
+        record = _brreg_record(
+            identified(entity, "organisasjonsnummer", context="the Norwegian company record")
+        )
         return AdapterResult(
             data={"record": record},
             source_urls=[result.url],
@@ -632,7 +738,9 @@ class ProPublicaNonprofitsAdapter(SourceAdapter):
                 "ProPublica organizations could not be read, so this is not evidence that "
                 "nothing exists"
             )
-        records, primitives = _records_and_primitives(self.provider_id, rows, _nonprofit_record)
+        records, primitives, _ = _records_and_primitives(
+            self.provider_id, list(rows), _nonprofit_record, context="ProPublica organizations"
+        )
         next_cursor = str(options.page + 1) if len(found) == PROPUBLICA_PAGE_SIZE else None
         data: dict[str, JsonValue] = {"records": records, "count": len(records), "total": total}
         notes = []
@@ -814,16 +922,28 @@ class RorAdapter(SourceAdapter):
         result = await self._http.get(ROR_ORGS_URL, allowed_hosts=ROR_HOSTS, params=params)
         ensure_success(result, provider=self.provider_id)
         payload = as_object(result.json(), context="ROR search response")
-        rows = _objects(payload.get("items"))
-        records, primitives = _records_and_primitives(self.provider_id, rows, _ror_record)
+        reported_total = optional_int(payload.get("number_of_results"))
+        rows = listed(
+            payload.get("items"),
+            context="ROR",
+            total=reported_total,
+            start=(options.page - 1) * ROR_PAGE_SIZE,
+        )
+        records, primitives, note = _records_and_primitives(
+            self.provider_id, rows, _ror_record, context="ROR"
+        )
         # ROR ranks by relevance; number_of_results counts term matches across the corpus,
         # so it is reported verbatim rather than as a deterministic result total.
-        reported_total = optional_int(payload.get("number_of_results"))
         next_cursor = (
             str(options.page + 1) if len(rows) == ROR_PAGE_SIZE and options.page < 500 else None
         )
         return AdapterResult(
-            data={"records": records, "count": len(records), "reported_total": reported_total},
+            data={
+                "records": records,
+                "count": len(records),
+                "reported_total": reported_total,
+                **note,
+            },
             source_urls=[result.url],
             page=Page(next_cursor=next_cursor),
             primitives=primitives,
@@ -835,7 +955,8 @@ class RorAdapter(SourceAdapter):
         if result.status_code == 404:
             raise ResourceNotFound(f"ROR organization not found: {ror_id}")
         ensure_success(result, provider=self.provider_id)
-        record = _ror_record(as_object(result.json(), context="ROR organization"))
+        item = as_object(result.json(), context="ROR organization")
+        record = _ror_record(identified(item, "id", context="the ROR record"))
         return AdapterResult(
             data={"record": record},
             source_urls=[result.url],

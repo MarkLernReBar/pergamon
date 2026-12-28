@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import math
 import re
 import time
 from collections import Counter
@@ -39,7 +40,7 @@ from pergamon.errors import (
     UpstreamRateLimited,
     UpstreamResponseTooLarge,
 )
-from pergamon.http import HttpGateway, HttpResult
+from pergamon.http import HttpGateway, HttpResult, note_held, note_unread
 from pergamon.primitives import Entity, Observation, Primitive
 from pergamon.providers.base import SourceAdapter
 
@@ -189,6 +190,8 @@ _DEAD = frozenset({"dns", "tls", "connection_failed"})
 _OTHER_NAME_MAY_WORK = _DEAD | {"timeout", "not_found", "server_error"}
 # After one of these no more pages of the site are asked for.
 _STOPS = frozenset({"refused", "bot_check", "after_refusal", "time_limit", "wait"})
+# The page can answer another time, or answers other readers. An answer without it has a hole.
+_NOT_NOW = _DEAD | _STOPS | {"timeout", "server_error", "network_blocked"}
 # Reasons that leave no doubt about what the page offered.
 _SETTLED = frozenset({"not_found", "leaves_site"})
 
@@ -201,7 +204,12 @@ _CLAIM_NOTE = (
     "These are the company's own words and nobody checked them. A certificate claim is not a "
     "certificate. Look it up with the certifying body. The number is only what the sentence says. "
     "A bare number from 1900 to 2099 is read as a year. Unusual wording can be missed. A sentence "
-    "may name a person."
+    "may name a person. comparison keeps over, at least, up to and nearly apart. relation says "
+    "that the company owns, manages or leases what is counted, and scope names the one office or "
+    "place of the number. as_of is the day the sentence gives for it. Each of these is null if "
+    "the sentence does not clearly say it. Null means not stated and never no. Family owned "
+    "tells who owns the company and sets no relation. page_date is the day the page gives for "
+    "itself."
 )
 
 Category = Literal[
@@ -261,7 +269,9 @@ class SiteInput(BaseModel, extra="forbid", str_strip_whitespace=True):
         min_length=4,
         max_length=300,
         description="The company's own website, such as example.com. Reading starts at its home "
-        "page, so a path after the name is ignored.",
+        "page, so a path after the name is ignored. A company without a website cannot be read "
+        "here. Use industry-directories listings.search or state-company-registers for its public "
+        "record.",
     )
     max_pages: int = Field(
         default=5, ge=1, le=6, description="The most pages to read, home page included."
@@ -400,6 +410,8 @@ class _Page:
     scripted: list[str] = field(default_factory=list)
     # The lines of the page in order, with each row of a table on one line.
     lines: list[str] = field(default_factory=list)
+    # The newest day that the page gives for itself. Most pages give none.
+    dated: str | None = None
 
 
 _BREAK = "\x1e"
@@ -707,6 +719,16 @@ def _structured(soup: BeautifulSoup) -> list[dict[str, Any]]:
     return found
 
 
+def _page_date(soup: BeautifulSoup, data: list[dict[str, Any]]) -> str | None:
+    """When the publisher last changed the page, as its own data says."""
+    names = re.compile(r"^(?:article:(?:modified|published)_time|og:updated_time)$")
+    told = [tag.get("content") for tag in soup.find_all("meta", property=names)]
+    pages = [i for i in data if re.search(r"Page|Article|Posting", str(i.get("@type")))]
+    told += [item.get(key) for item in pages for key in ("dateModified", "datePublished")]
+    days = [d[0] for d in (re.match(r"(?:19|20)\d\d-\d\d-\d\d", str(t)) for t in told) if d]
+    return max((d for d in days if d <= datetime.now(UTC).date().isoformat()), default=None)
+
+
 # Where plugins that load late keep the address of a frame or a script.
 _SOURCES = ("src", "data-src", "data-lazy-src", "data-rocket-src", "data-litespeed-src")
 # Menus use javascript:void(0) and lead nowhere.
@@ -864,6 +886,7 @@ def _parse(result: HttpResult, sentences: bool) -> _Page:
         said += _ticked(soup)
         said += _description(soup)
         said += [_Said(alt, alt, "image label") for alt in dict.fromkeys(alts) if alt]
+    data = _structured(soup) if sentences else []
     return _Page(
         url=result.url,
         title=" ".join(soup.title.get_text().split())[:200] if soup.title else "",
@@ -873,9 +896,10 @@ def _parse(result: HttpResult, sentences: bool) -> _Page:
         text=" ".join(blocks)[:2000],
         said=said,
         refresh=_joined(start, move),
-        data=_structured(soup) if sentences else [],
+        data=data,
         scripted=scripted,
         lines=_text_blocks(soup, rows=True) if sentences else [],
+        dated=_page_date(soup, data) if sentences else None,
     )
 
 
@@ -1183,9 +1207,11 @@ class _Reader:
         secure = re.sub(r"^http://([^/:]+)(?::80)?", r"https://\1", target).split("#")[0]
         try:
             page = await self.open(secure)
-        except _Unread:
+        except _Unread as exc:
             self.root = before
             self.visit.pages.clear()
+            if exc.reason in _NOT_NOW:
+                self.visit.skip(secure, exc.reason)
             return None
         self.visit.moved_to = page.url.split("?")[0][:300]
         return page
@@ -1757,14 +1783,20 @@ _DIGITS = (
     r"|\d{1,9}(?:\.\d+)?)(?!\d|[,.]\d)"
 )
 _ANY_NUMBER = re.compile(rf"\d|{_SPELLED}|dozens|hundreds|thousands", re.IGNORECASE)
-_MORE = "more than|over|at least|above|exceeding|in excess of|upwards of"
-_LESS = "nearly|almost|close to|approaching|up to|under|fewer than|less than"
+_OVER = "more than|over|above|exceeding|in excess of|upwards of"
+_FLOOR = "at least|(?:a )?minimum of|(?:no|not) (?:fewer|less) than"
+_NEARLY = "nearly|almost|close to|approaching"
+_UNDER = "under|fewer than|less than"
+_CEILING = "up to|as many as|at most|(?:a )?maximum of|(?:no|not) more than"
+_MORE = f"{_FLOOR}|{_OVER}"
+_LESS = f"{_CEILING}|{_NEARLY}|{_UNDER}"
 _ABOUT = "about|around|approximately|approx\\.?|roughly|some|an estimated"
 _NUM = (
-    rf"(?:\b(?P<word>{_MORE}|{_LESS}|{_ABOUT}|between) )?(?<![\w$€£.,#/:'’–-])"
+    rf"(?:\b(?P<word>{_MORE}|{_LESS}|{_ABOUT}|between) )?(?P<mark>[<>]=?(?=\d)|[\u2264\u2265] ?)?"
+    r"(?<![\w$€£.,#/:'’–-])"
     rf"(?P<low>{_DIGITS}|{_SPELLED})(?P<scale>k\b|m\b| thousand\b| million\b| hundred\b| dozen\b)?"
-    r"(?P<plus> ?\+| plus\b| or more\b)?"
-    rf"(?: ?(?P<between>-|–|—|to\b|and\b) ?(?P<high>{_DIGITS}|{_SPELLED})(?P<plus2> ?\+)?)?"
+    r"(?P<plus> ?\+|[ -]plus\b| or more\b)?(?P<minus> or (?:fewer|less)\b)?"
+    rf"(?: ?(?P<between>-|–|—|(?:up )?to\b|and\b) ?(?P<high>{_DIGITS}|{_SPELLED})(?P<plus2> ?\+)?)?"
     r"(?: ?\(\d[\d,]*\))?(?: \(?and (?:growing|counting)\b\)?)?"
 )
 # A capital word after a number is taken as a make, such as 12 Haas machines, but not one of these.
@@ -2299,9 +2331,23 @@ _BUILT_THEN = re.compile(
     r"|and (?:then )?continued)\b",
     re.IGNORECASE,
 )
-# They began to close hundreds of stores.
+# They began to close hundreds of stores. We close our 14 shops on Sundays ends nothing.
 _ENDED = re.compile(
-    r"\b(?:clos(?:e|ed|ing)|sold|selling|shut|lost|demolish\w+)(?: down)?\W*$", re.IGNORECASE
+    r"\b(?:(?<!\bwe )close|clos(?:ed|ing)|sold|selling|shut|lost|demolish\w+)(?: down)?\W*$"
+    r"|\b(?:sold|lost|demolished|(?P<shut>closed|shut))(?: down| off)?"
+    r"(?: (?:all|of|our|its|the|these))+\W*$",
+    re.IGNORECASE,
+)
+_FOR_GOOD = re.compile(
+    r"\W*$|(?!.*(?<!never )reopen).*\b(?:permanent\w*|for good|forever|last|never|(?:19|20)\d\d)\b",
+    re.IGNORECASE,
+)
+_FOR_A_TIME = re.compile(
+    r"\b(?:early|today|tomorrow|tonight|for the (?:day|week|night|season|winter|summer)|reopen\w*"
+    r"|temporar\w+|weekends?|\w+days?|christmas|thanksgiving|easter|new year\w*|holidays?|noon"
+    r"|\d{1,2}(?::\d\d)? ?[ap]\.?m|\d{1,2}(?:st|nd|rd|th)"
+    r"|(?:jan|feb|mar|apr|may|june?|july?|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2})\b",
+    re.IGNORECASE,
 )
 _OVER_YEARS = re.compile(r"\W*(?:over|through|throughout) the (?:years|decades)\b", re.IGNORECASE)
 _HISTORY = re.compile(r"\b(?:history|timeline|milestones)\b", re.IGNORECASE)
@@ -2764,6 +2810,17 @@ _WHOLE_REGION = re.compile(
 )
 _OF_REGION = "The number is for one region, and another line of the site gives a larger number."
 _OF_REGIONS = "The number is for one region, and the pages read give none for the whole company."
+_OF_BRANCH = "The number is for one office, shop or other site and not for the whole company."
+_WITH_OTHERS = "The number counts a parent or sister company too and not this company alone."
+_TOGETHER = re.compile(
+    r"(?:\b(?:together|combined|along|jointly) with (?:our|its|the) (?:[\w-]+ ){0,2}?"
+    r"(?:parents?|sisters?|affiliates?|affiliated)\b(?:,? (?!(?:we|our|and)\b)[\w&.'\u2019-]+){0,5}"
+    r"|^\W*with (?:our|its) (?:parent|sister|affiliated?)s?(?: (?:company|companies|firms?))?"
+    r"(?: (?-i:[A-Z])[\w&.'\u2019-]*)*),? "
+    r"(?:we|(?:our|the) (?:group|family))(?: (?:now|also|currently|\w+ly))* [a-z]+"
+    r"(?:(?!\b(?:our|we|and)\b)[^.;,])*$",
+    re.IGNORECASE,
+)
 _OF_BRAND = (
     "The site belongs to an office of a brand or to the brand, and the number counts all its "
     "offices."
@@ -2808,6 +2865,7 @@ _SEARCH_TOTAL = (
 )
 _LINE_OF_LIST = "It stands in a list of machines and counts one line of it."
 _PART_OF_LIST = "The page lists only a part of the homes, such as those of one kind or place."
+_FREE_NOW = re.compile(r"(?:available|vacant|unoccupied|open|listed|advertised)\b", re.IGNORECASE)
 _TO_LET_NOW = (
     "It is a count of search results. On a site that lets by the month these are the homes that "
     "are free now, not all that the company manages."
@@ -2830,6 +2888,12 @@ _NOT_ITS_OWN = "The sentence does not say that the company itself holds it."
 _OTHER_NAME = "The page data gives this for another name than the one of the site."
 _NOT_OURS = "The sentence is about customers, suppliers, an offer or something else."
 _UNCLEAR = "The sentence does not say whose number this is."
+_HOMES = re.compile(
+    r"\b(?:apartment|rental|home|house|cond(?:o|ominium)|cabin|cottage|chalet|villa|townho(?:m|us)e"
+    r"|residential|(?:multi|single)[- ]?family)",
+    re.IGNORECASE,
+)
+_WHAT_KIND = "The sentence does not say whether these are homes."
 
 
 def _number(text: str, scale: str | None = None) -> float:
@@ -2863,15 +2927,299 @@ def _amount(found: re.Match[str]) -> tuple[int | None, int | None, str] | None:
         return None
     if high is not None:
         return int(low), None if found["plus2"] else int(high), "range"
-    if found["plus"] or re.fullmatch(_MORE, word):
+    mark = (found["mark"] or "")[:1]
+    if found["plus"] or mark in (">", "\u2265") or re.fullmatch(_MORE, word):
         return int(low), None, "at least"
-    if word and re.fullmatch(_LESS, word):
+    if found["minus"] or mark or (word and re.fullmatch(_LESS, word)):
         return None, int(low), "at most or nearly"
     return int(low), int(low), "about" if word else "exact"
 
 
+# How the page compares its number. bound puts over and at least into one word, and this does not.
+_COMPARISONS = {
+    "more than": _OVER,
+    "at least": _FLOOR,
+    "nearly": _NEARLY,
+    "less than": _UNDER,
+    "at most": _CEILING,
+}
+_COMPARED = {"at most or nearly": "at most"} | {
+    b: b for b in ("exact", "about", "at least", "range")
+}
+
+
+_MARKS = {">": "more than", "<": "less than", "\u2265": "at least", "\u2264": "at most"}
+_MARKS |= {">=": "at least", "<=": "at most"}
+
+
+def _comparison(found: re.Match[str], bound: str) -> str | None:
+    """more than for over 20, at least for 20+ and at most for up to 20."""
+    word = (found["word"] or "").lower()
+    if bound == "range":
+        return "at least" if found["plus2"] else "range"
+    if found["mark"]:
+        return _MARKS[found["mark"].strip()]
+    words = (name for name, pattern in _COMPARISONS.items() if word and re.fullmatch(pattern, word))
+    return next(words, _COMPARED.get(bound))
+
+
+# We have 20 trucks or more. The bound stands behind the thing.
+_BOUND_BEHIND = re.compile(
+    r" (?:or (?:(?P<more>more|over|above)|(?P<less>fewer|less|under)|so)|(?P<up>(?:and|or) up))\b"
+    r"(?=\W*$|[.,;:)]| (?:in|on|at|across|throughout|for|to|and|under|today|now)\b)",
+    re.IGNORECASE,
+)
+
+
+# As of March 2026, we run 8 shops.
+_MONTHS_OF_A_YEAR = "jan feb mar apr may jun jul aug sep oct nov dec".split()
+_DATE = (
+    r"(?:(?:the end of |year[- ]end )?(?:"
+    rf"(?:(?P<first>\d{{1,2}})(?:st|nd|rd|th)? (?:of )?)?(?P<month>{_MONTH})"
+    r"(?: (?P<day>\d{1,2})(?:st|nd|rd|th)?)?,? (?P<year>(?:19|20)\d\d)"
+    r"|(?P<number>\d{1,2})/(?P<date>\d{1,2})/(?P<then>(?:19|20)\d\d)|(?P<only>(?:19|20)\d\d))\b)"
+)
+_AS_OF = re.compile(rf"\bas of {_DATE}", re.IGNORECASE)
+# We employ 45 people worldwide as of March 2026. The words between may only name a place.
+_DATED_BEHIND = re.compile(
+    r"(?: (?:worldwide|nationwide|in total|(?:in|across|throughout) "
+    r"(?-i:[A-Z])[\w.-]*(?: (?-i:[A-Z])[\w.-]*)*))?"
+    rf" (?P<open>\()?as of {_DATE}(?=\W*$|[.,;:)]| (?:and|but)\b)",
+    re.IGNORECASE,
+)
+
+
+# Whether the company owns, manages or leases what it counts. An owned home is no managed one.
+_RELATIONS = {
+    "owned": r"own(?:s|ed)?",
+    "managed": r"manag(?:e|es|ed|ing)|under (?:our )?management|overs(?:ee|ees|aw|een|eeing)"
+    r"|look(?:s|ed|ing)? after|car(?:e|es|ed|ing) for",
+    "leased": r"leas(?:e|es|ed|ing)",
+}
+_DEED = (
+    rf"(?:{'|'.join(_RELATIONS.values())}|operat(?:e|es|ed|ing)|r[au]n(?:s|ning)?"
+    r"|maintain(?:s|ed|ing)?)"
+)
+_JOIN = r"(?:,? (?:and|or|&|and/or) |, | ?/ ?)"
+_ADVERB = (
+    r"(?:also|now|still|today|both|together|proudly|have|has|do|does"
+    r"|(?!(?:part|partial|joint|fami|supp|local|private|independent|cooperative|most|main|large"
+    r"|primari|near|virtual|practical|effective)ly\b)\w+ly)"
+)
+_GATHERED = r"(?:fleet|portfolio|collection|total|network|group|mix|chain|team|staff)"
+# What may stand between a verb and its number. We own our yard and run 28 trucks has more.
+_UP_TO_IT = (
+    rf"(?: (?:(?:an?|the|our|its) (?:[\w-]+ ){{0,4}}?{_GATHERED} (?:of|with|totaling)|all of"
+    rf"|{_MORE}|{_LESS}|{_ABOUT}|between|from|well|just|only|now|an?|the|our|its|all|these|another"
+    r"|exactly|new|modern|large|single|\w+ly))*[ (>=<\u2264\u2265]*$"
+)
+# From a verb to its number. We own nearly all of our 28 trucks has a word too many.
+_STRAIGHT = (
+    rf"(?: (?:an?|the|our|its) (?:[\w-]+ ){{0,4}}?{_GATHERED} (?:of|with|totaling))?"
+    r"(?: all(?: of)?)?(?: (?:the|our|its|these))?(?: (?:just|only|exactly|an?))?"
+    rf"(?: (?:{_MORE}|{_LESS}|{_ABOUT}|between))?"
+    r"[ (>=<\u2264\u2265]*$"
+)
+# Company-owned, and owned and leased. Owned and rented is a kind that the pattern leaves out.
+_HELD = r"(?:owned|leased|managed|operated|maintained)"
+_WAYS = rf"(?P<how>(?>{_HELD}(?:{_JOIN}(?:company[ -])?{_HELD})*))\b"
+_HELD_INSIDE = re.compile(
+    rf"(?:^(?:new |modern |additional )?|\b(?:company|corporate|wholly|fully)[ -]){_WAYS}"
+    rf"(?!,|/| (?:and|or|&|plus|as)\b)|(?: under management| managed)$|^professionally managed\b",
+    re.IGNORECASE,
+)
+_ALL_HELD = re.compile(
+    rf"(?: are|, all)(?: all| now| fully)*(?: company[ -]| corporate[ -]| ){_WAYS}(?: by us)?\W*$",
+    re.IGNORECASE,
+)
+# One word of these besides the verb itself, and nobody can say that all are owned or leased.
+_HOLDING = re.compile(
+    r"\b(?:(?:co-?)?own(?:s|ed|ing|er\w*)?|leas(?:e[sd]?|ing)|rent(?:s|ed|ing)?|financ\w+|franchis\w+"
+    r"|belong\w*|partner\w*|affiliat\w+|investors?|lenders?|joint\w*|venture|together|stakes?"
+    r"|shares?|interest|half|majority|most\w*|some|many|part(?:ly|s|ial\w*)?|with|through"
+    r"|of (?:them|these|those|which)|including|not|none|never|by (?!us\b))\b|n['\u2019]t\b|%",
+    re.IGNORECASE,
+)
+# We own 4 trucks and lease 26 trucks says how each number is held.
+_HOLD = "|".join(_RELATIONS.values())
+_COUNTED = (
+    r"\d[\d,]*\+? (?!(?:of|to|out|from|for|with|are|is|and)\b)[a-z-]+"
+    rf"(?: (?!(?:{_HOLD})\b)[a-z-]+){{0,2}}?"
+)
+_THEN_HOLDS = re.compile(rf",? and (?:we )?(?:{_HOLD}) {_COUNTED}", re.IGNORECASE)
+_HOLDS_FIRST = re.compile(
+    # We own and manage 300 homes and manage 900 homes does not say that all 900 are owned.
+    rf"(?P<kept>^\W*(?:(?!(?:and|or|operat\w+|r[au]n\w*|maintain\w*|{_HOLD})\b)[\w-]+ ){{1,3}})"
+    rf"(?:{_HOLD}) {_COUNTED},? and (?:we )?"
+    rf"(?=(?:{_HOLD}){_STRAIGHT})",
+    re.IGNORECASE,
+)
+_PLAIN_END = re.compile(
+    r"\W*$|,? (?:and|in|across|throughout|around|from|today|outright|nationwide|as of)\b",
+    re.IGNORECASE,
+)
+
+
+_OF_OTHERS = r"(?:sister|parent|holding|affiliated?|client|partner|subsidiary|franchis\w+)"
+_SITE_KIND = (
+    r"(?:offices?|branch(?:es)?|divisions?|regions?|campus(?:es)?|locations?|shops?|stores?"
+    r"|facilit(?:y|ies)|plants?|warehouses?|terminals?|depots?|yards?|garages?|clinics?"
+    r"|communit(?:y|ies))"
+)
+_HAS_THEM = (
+    r"(?:has|have|had|employs?|manages?|runs?|operates?|owns?|leases?|houses?|keeps?|includes?"
+    r"|holds?|maintains?|features?|offers?|boasts?|looks? after|cares? for|oversees?|is home to"
+    r"|contains?|uses?|staffs?)"
+)
+
+
+def _day(given: re.Match[str]) -> str:
+    """A written day, month or year as 2026-03-31 or a part of it."""
+    if given["only"]:
+        return given["only"]
+    year = given["year"] or given["then"]
+    if given["number"]:
+        month, day = int(given["number"]), int(given["date"])
+        if month <= 12 and day <= 12 and month != day:
+            return year  # 3/4/2026 is in March or in April
+        month, day = (day, month) if month > 12 else (month, day)
+    else:
+        month = _MONTHS_OF_A_YEAR.index(given["month"][:3].lower()) + 1
+        day = int(given["first"] or given["day"] or 0)
+    try:
+        return datetime(int(year), month, day or 1).strftime("%Y-%m-%d" if day else "%Y-%m")
+    except ValueError:
+        return year
+
+
+def _relation_of(how: str, topic: str) -> str | None:
+    """The relations that some verbs name. Own or run leaves it open."""
+    held = [name for name, words in _RELATIONS.items() if re.search(rf"\b(?:{words})\b", how, re.I)]
+    either = re.search(r"\bor\b|/", how)
+    if either and re.search(r"\b(?:operat|r[au]n|maintain)", how, re.IGNORECASE):
+        return None
+    if topic == "units_managed" and "leased" in held:
+        if either:
+            return None
+        held.remove("leased")  # A manager that leases homes lets them to tenants.
+    return (" or " if either else " and ").join(held) if 0 < len(held) < 3 else None
+
+
+# Our Dayton office manages 220 homes. The number is not one for the whole company.
+_CAPITALS = rf"(?!(?:{_MONTH}|We|Our|The)\b)[A-Z][\w.'\u2019-]*"
+_SITE = (
+    rf"(?:(?:{_CAPITALS},? (?:(?:and|&) )?){{1,4}}(?i:{_SITE_KIND})"
+    rf"|(?i:{_SITE_KIND}) in {_CAPITALS}(?: {_CAPITALS}){{0,2}})\b"
+)
+_ONE_SITE = re.compile(
+    rf"\b(?i:our|the|its) (?:[a-z][\w-]* ){{0,2}}?(?P<scope>{_SITE})"
+    rf"(?i:(?: (?:alone|now|currently|also|\w+ly))* {_HAS_THEM}{_UP_TO_IT})"
+)
+_AT_SITE = re.compile(
+    r"(?: (?:are |is )?(?:(?:report|reports|reporting|assigned)(?: \w+ly)? to"
+    r"|(?:(?:based|located|stationed|working|running|works?|operates?)(?: \w+ly)? )?"
+    r"(?:at|in|(?P<out>from|out of))))"
+    rf" (?:our|the) (?:[a-z][\w-]* ){{0,2}}?(?P<scope>{_SITE})"
+)
+_ALL_OVER = r"(?:in|across|throughout|around) (?:the )?"
+_PLACE_NAME = rf"{_CAPITALS}(?:(?:,? (?:and |& )?| ){_CAPITALS})*"
+# Winter Park and Three Rivers are towns. Winter Storage and Three States are none.
+_NOT_IN_A_NAME = (
+    r"(?!(?:States|Countries|Cities|Counties|Regions|Markets|Provinces|Continents|Major|Different"
+    r"|Storage|Service|Season|Use)\b)"
+)
+# Words with a capital that are no place, as in 120 Employees in Total.
+_NO_PLACE = (
+    rf"(?!(?:(?:Spring|Summer|Fall|Autumn|Winter|(?i:{_SPELLED}))\b(?!,? {_NOT_IN_A_NAME}[A-Z])"
+    r"|(?:Q\d|Addition|Total|Fact|House|Stock|Business|All"
+    r"|This|These|Each|Every|Any|Your|My|Their|Its|One|Over|More|Many|Multiple|Several|Various"
+    r"|Class|Real Estate|Use|Action|Motion|Transit|Storage|Reserve|Rotation|Person|Need"
+    r"|Operation|Production|Service(?! (?:and|&))|(?:Active|Daily|Full|Regular) (?:Service|Use)"
+    r"|(?:Good|Great|Excellent|Top|Perfect|Mint|Prime|Working|Running|Full)"
+    r" (?:Condition|Shape|Order|Repair|Operation|Swing|Standing)"
+    r"|(?i:(?:the )?(?:nation|country|world|globe|industry)))\b)"
+    r")"
+)
+_AT_PLACE = re.compile(
+    rf"\W*(?:(?:based|located|stationed) )?(?P<scope>{_ALL_OVER}{_NO_PLACE}{_PLACE_NAME})"
+)
+_IN_PLACE_WE = re.compile(
+    rf"\W*(?:(?i:at|in) (?i:our|the) (?:[a-z][\w-]* ){{0,2}}?(?P<site>{_SITE})"
+    rf"|(?P<scope>(?i:in|across|throughout) {_NO_PLACE}{_PLACE_NAME})),? "
+)
+# Each of our 6 shops has 8 bays, and 8 bays per shop.
+_AT_EACH = re.compile(
+    r"(?:^|[.;:,]|\band)\W*(?:each|every)\b(?! (?:(?:single|other|new) )?(?:days?|week|month|year"
+    r"|morning|evening|night|hour|time|season|quarter|spring|summer|fall|autumn|winter|harvest"
+    rf"|holiday|weekday|weekend|\w+day|{_MONTH})\b)[^.;,]*\b{_HAS_THEM}{_UP_TO_IT}",
+    re.IGNORECASE,
+)
+# Every driver is certified and we have 28 trucks. The number is not the one of each driver.
+_NEW_SPEAKER = re.compile(
+    r"\b(?:and|but|or|because|as|so|since|while|when|for|that)(?: \w+ly| now| today)?\W*$",
+    re.IGNORECASE,
+)
+# Each of the 22 stores we run employs 30 people. The number is still the one of each store.
+_WE_RUN_HAS = re.compile(rf"we(?: {_ADVERB})* (?:{_DEED}|serve) {_HAS_THEM}\b", re.IGNORECASE)
+_PART_OF_IT = re.compile(
+    r"\b(?:of|in|at|for|with|to|from|by|on|near|across|within|under|each|every)\W*$", re.IGNORECASE
+)
+_FOR_EACH = re.compile(
+    r"\W*(?:each(?=\W*$|[.,;])"
+    r"|(?:per|(?:at|in|for) (?:each|every(?: one)?)(?: of (?:our|the|its))?)"
+    rf" (?:[\w-]+ ){{0,2}}?{_SITE_KIND}\b)",
+    re.IGNORECASE,
+)
+# The franchise has 510 locations, and our group owns 11 of them.
+_SOME_OF_THEM = re.compile(
+    rf"\b(?:we|our [\w-]+|the [\w-]+)(?: {_ADVERB})* {_HAS_THEM}\b[^.;]{{0,30}}"
+    r"(?<!\ball)(?<!\beach) of (?:them|these|those|which)\b",
+    re.IGNORECASE,
+)
+# We manage community associations representing 12,000 homes.
+_IN_ASSOCIATIONS = re.compile(
+    r"\b(?:associations|HOAs|POAs)\b[^.;,\d]{0,20}\b(?:represent\w*|compris\w+|serv(?:e|ing)"
+    r"|cover\w*|contain\w*|with|of|total\w*|made up of|home to)(?: \w+){0,2}\W*$",
+    re.IGNORECASE,
+)
+_OF_ASSOCIATIONS = "The company manages associations, and the number counts the homes in them."
+_ONE_OF_MANY = "It is the number at each of several sites and not the total."
+# What links a company to another one, which then has its own number. A shop run by a small
+# company and a job with a part of a company speak of the company itself.
+_OWNER_LINK = (
+    r"(?:(?:owned|acquired|bought|controlled) by|belongs? to|(?:(?<!\bbe )(?<!become )part"
+    r"|divisions?|subsidiar(?:y|ies)|units?|members?|franchis(?:es?|ees?)|licensees?) of)"
+)
+_ANY_LINK = (
+    rf"(?:{_OWNER_LINK}|(?:backed|run|operated) by|affiliated with"
+    r"|(?:affiliates?|dealers?|agents?) (?:of|for))"
+)
+_A_FIRM = r"(?:compan(?:y|ies)|firm|group|brand|chain|network|organi[sz]ation|corporation|carrier)"
+_OF_OUR_OWN = re.compile(r"[^.;,]{0,30}\bof (?:our|its) own\b", re.IGNORECASE)
+# Our parent, Globex Freight, has 640 trucks. Our parent portal is no company.
+_KIN_FIRM = (
+    r"(?:(?:parent|sister|affiliated|holding) (?:compan(?:y|ies)|firms?|organi[sz]ations?"
+    r"|corporations?|groups?|brands?|business(?:es)?|entit(?:y|ies))|affiliates?|subsidiar(?:y|ies)"
+    r"|parent|sister(?: (?!and\b)[a-z-]+)?|(?:parent|affiliated) [a-z-]+(?=,? \(?(?-i:[A-Z]))"
+    r"|franchisees?|franchisors?|franchise (?:owners?|partners?)|dealers?|(?:sub-?)?contractors?"
+    r"|lenders?|landlords?|partner (?:companies|firms)"
+    # The members of a gym have 14 locations to choose from, and those are the gym's.
+    r"|(?<!family )(?<!board )(?<!faculty )(?<!founding )(?<!cast )(?<!union )"
+    r"members(?= (?:\w+ly )?(?:operate|own|run|employ|manage)\b))"
+)
+_VERB = rf"(?:{_HAS_THEM}|had|occup(?:y|ies)|serves?|served|is|are|was|were)"
+_OTHERS_OWN = re.compile(
+    r"\W*(?:(?:that|which|are|is|all|each) )*(?:owned by|belong(?:s|ing)? to)"
+    r" (?:(?:our|the|its|their|independent|individual|local|other|private|third[- ]party) )*"
+    r"(?:drivers|owner[- ]operators|(?:sub-?)?contractors|operators|franchisees|dealers|members"
+    r"|partners|clients|customers|investors|lenders?|lessors?|banks?|third part(?:y|ies)|others"
+    r"|leasing compan(?:y|ies))\b",
+    re.IGNORECASE,
+)
+
 _TO_USE = frozenset({"aircraft", "courts", "units_managed", "service_bays", "guest_rooms"})
 _SITES = frozenset({"locations", "hotels_managed", "units_managed", "guest_rooms"})
+_NOT_HELD_THINGS = frozenset({"employees", "technicians", "customers_served"})
 _NOT_A_NAME = re.compile(
     r"(?:the|of|and|for|city|county|new|north|south|east|west|york|jersey|mexico|carolina|dakota"
     r"|virginia|hampshire|angeles|francisco|diego|antonio|vegas|lake|valley|beach|bay|coast|island"
@@ -3319,6 +3667,82 @@ class _Claims:
             re.IGNORECASE,
         )
         self._own_name = re.compile(self._name, re.IGNORECASE)
+        firm = (
+            rf"(?:\bwe\b|\bI\b|{self._name}(?:,? (?:Inc|LLC)\b\.?)?"
+            rf"|\b(?:our|the|this) (?:(?!{_OF_OTHERS}\b)[\w-]+ ){{0,3}}?{_FIRM}\b)"
+        )
+        body = rf"\bour (?:(?!{_OF_OTHERS}\b)[\w-]+ ){{0,3}}?(?:{_BODY}|{_SITE_KIND})\b"
+        # Today we own 28 trucks. If somebody else stands before we, the verb is not ours alone.
+        self._holds = re.compile(
+            rf"(?:(?:^|[,:;] |^\W*(?:as of|in|today|now|currently)\b[^,;]{{0,40}}? )\W*"
+            rf"(?:{firm}|{body})(?: (?:also|now|still|today|currently|proudly))* "
+            rf"|^\W*(?=manag(?:es|ing)\b))(?P<how>(?:{_DEED}{_JOIN})*{_DEED}){_STRAIGHT}",
+            re.IGNORECASE,
+        )
+        has = rf"(?:{_VERB}|ran|operated|managed|owned|employed|leased)"
+        has = (
+            rf"(?:{firm}|{body}|\bit\b|\bthere\b)(?: and (?:its|our) subsidiaries)?"
+            rf"(?: {_ADVERB})* {has}(?:{_JOIN}{_DEED})*{_STRAIGHT}"
+        )
+        self._has = re.compile(rf"^\W*(?:all )?(?:of )?(?:our )?$|{has}", re.IGNORECASE)
+        self._dated = re.compile(
+            rf"(?:^|[.;:] |\b(?:and|but) )\W*(?:as of|in) {_DATE}(?:,? {has}|\W*$)", re.IGNORECASE
+        )
+        # Another company as the subject of the verb that holds the number.
+        us = rf"(?:us\b|ours\b|{self._name}|(?:the|our) {_FIRM}\b)"
+        other = rf"(?!{self._name})(?-i:[A-Z])[\w&.'\u2019-]*"
+        other = rf"(?:the )?{other}(?: (?:of |& ?)?{other})*(?:,? (?:Inc|LLC|Corp)\b\.?)?"
+        does = rf"(?: {_ADVERB})* {_VERB}{_UP_TO_IT}"
+        self._company_first = re.compile(
+            rf"(?:\bwe|{self._name}|\b(?:our|the) {_FIRM})(?:,|,? (?:and|or|&))?\W*$", re.IGNORECASE
+        )
+        self._kin_has = re.compile(
+            rf"(?:^|[.;:,(\u2013\u2014-] ?|\b(?:and|but|while|where|because|so|that|today|now) "
+            rf"|\b{_BODY} of |^\W*(?!{self._own.pattern}){other} (?:is|was|became) )\W*"
+            rf"(?P<who>(?!\w+ {self._name}(?!['\u2019]))"
+            rf"(?:(?:\b(?:our|its|the)|{self._name}['\u2019]s?)"
+            rf" (?:(?!team|staff|crew)[\w-]+ ){{0,2}}?{_KIN_FIRM}"
+            rf"|\ban? (?:sister|affiliated) {_A_FIRM}"
+            rf"|(?:an? )?(?:affiliate|subsidiary|(?:parent|sister)(?: {_A_FIRM})?)"
+            rf"(?= (?:of|to) {us}))"
+            rf"(?:['\u2019]s? {_BODY}| (?:of|to) {us})?)"
+            rf"(?:,? \(?{other}\)?)?(?:, (?:an?|all|based) [^.,;]{{1,60}})?[,)]*(?: whose {_BODY})?"
+            rf"(?:(?: (?:(?!\b(?:we|our|who|which|that)\b|{self._name})[^.,;]){{1,60}})?"
+            rf",? and(?: it)?)?{does}",
+            re.IGNORECASE,
+        )
+        other = rf"{other}(?: in \d{{4}})?"
+        a_firm = rf"(?:an?|(?<=, )the) (?:[\w'\u2019-]+ ){{0,5}}?{_A_FIRM}"
+        self._linked_has = re.compile(
+            # Owned by Globex, which has 640 trucks. A dealer of Globex that has 28 is itself.
+            rf"(?:\b{_OWNER_LINK} {a_firm},? (?:which|that)"
+            rf"|\b{_ANY_LINK} {other},? (?:which|{a_firm} (?:which|that))){does}"
+            # A franchise of a brand with 500 locations
+            rf"|\b{_OWNER_LINK} (?:{other}, )?{a_firm} with\W*(?:[\w-]+ ){{0,3}}$"
+            # Globex, which owns us, has 640 trucks.
+            rf"|(?:\bwhich|\bthe {_A_FIRM} that|(?-i:[A-Z])[\w&.'\u2019-]*,? (?:Inc|LLC|Corp|Group"
+            r"|Corporation|Company|Co|Holdings?|Brands?|Partners|Industries|Enterprises|Capital"
+            r"|Equity|International|Global)\b\.?) (?:owns?|acquired|bought|backs)"
+            rf" {us}(?: in \d{{4}})?,?(?: and)?{does}",
+            re.IGNORECASE,
+        )
+        # We trained 700 employees for local plants.
+        self._taught = re.compile(
+            rf"(?:\bwe|{self._name}|\b(?:our|the|this) (?:[\w-]+ )?(?:{_FIRM}|{_BODY}|trainers"
+            rf"|instructors))(?:['\u2019]ve| has| have)?(?: {_ADVERB})* (?:trained|certified"
+            r"|licensed|equipped|insured|taught)\W*$",
+            re.IGNORECASE,
+        )
+        self._franchise_has = re.compile(
+            rf"\b(?:the|this) (?:franchise|brand|chain|network|system)(?: {_ADVERB})* {_HAS_THEM}"
+            rf"{_UP_TO_IT}",
+            re.IGNORECASE,
+        )
+        self._firm_did = re.compile(
+            rf"{firm}(?: {_ADVERB})* (?:had|ran|operated|managed|owned|employed|leased|oversaw"
+            rf"|kept){_UP_TO_IT}",
+            re.IGNORECASE,
+        )
         # A site of rental homes or of hotels need not say so again beside each number.
         about = " ".join([*named, *(p.title for p in visit.pages[:1])])
         home = visit.pages[0].text if visit.pages else ""
@@ -3386,6 +3810,7 @@ class _Claims:
         self._leave_lists()
         self._leave_older()
         self._leave_brand_totals()
+        self._leave_branches()
         self._leave_regions()
         self._leave_directories()
         self._leave_lone_years()
@@ -3579,6 +4004,13 @@ class _Claims:
         for row in rows:
             row["status"], row["status_reason"] = "brand_total", _OF_BRAND
 
+    def _leave_branches(self) -> None:
+        """220 homes of our Dayton office are the homes of one office, whoever else has some."""
+        for row in self.rows:
+            if row["topic"] in _ONE_TRUTH | {"service_bays"} and row["status"] == "stated":
+                if re.match(rf"(?!from |in ).*\b{_SITE_KIND}\b", row["scope"] or "", re.I):
+                    row["status"], row["status_reason"] = "part", _OF_BRANCH
+
     def _leave_regions(self) -> None:
         """12,000 homes in one city are a part if the company says 40,000 in all."""
         for topic in _BODY_COUNTS:
@@ -3678,13 +4110,18 @@ class _Claims:
             "low": low,
             "high": high,
             "bound": bound,
+            "comparison": facts.get("comparison", _COMPARED.get(str(bound))),
             "unit": facts.get("unit"),
+            "relation": facts.get("relation"),
+            "scope": facts.get("scope"),
+            "as_of": self._as_of(said.text, *span),
             "standard": facts.get("standard"),
             "certificate_number": facts.get("certificate_number"),
             "quote": text,
             "quote_is_cut": cut,
             "found_in": said.where,
             "page_url": page.url,
+            "page_date": page.dated,
             "read_at": self.visit.read_at,
         }
         self.rows.append(row)
@@ -3809,8 +4246,22 @@ class _Claims:
             return "stated", None
         if _OF_THE_BRAND.match(after):
             return "mentions", _NOT_OURS
-        if _ENDED.search(before):
+        ended = _ENDED.search(before)
+        # We closed all of our 14 shops on Sunday. They are still there.
+        if ended and (
+            not ended["shut"] or _FOR_GOOD.match(after) or not _FOR_A_TIME.search(after)
+        ):
             return "mentions", _AT_ONCE
+        if self._other_has(before) and not _OF_OUR_OWN.match(after):
+            return "mentions", _NOT_OURS
+        if self._franchise_has.search(before) and _SOME_OF_THEM.search(after):
+            return "mentions", _NOT_OURS
+        if topic == "units_managed" and _IN_ASSOCIATIONS.search(before):
+            return "mentions", _OF_ASSOCIATIONS
+        if self._taught.search(before) and topic in _NOT_HELD_THINGS:
+            return "mentions", _AT_ONCE
+        if (self._at_each(before) or _FOR_EACH.match(after)) and topic != "facility_size":
+            return "mentions", _ONE_OF_MANY
         if _OVER_YEARS.match(after):
             return "past", "The sentence is about an earlier time or a total over time."
         if topic == "facility_size" and _PRESENT_HOME.search(before) and _IS_A_PLANT.match(after):
@@ -3852,6 +4303,8 @@ class _Claims:
             if _FROM_WHEN.match(before):
                 return "mentions", _UNCLEAR
             return "past", "The sentence is about an earlier time or a total over time."
+        if self._firm_did.search(before) and not _AS_OF.search(before):
+            return "past", "The sentence is about an earlier time or a total over time."
         this_year = datetime.now(UTC).year
         when = re.match(r"[^.;]{0,20}\b(?:in|by) (?:the end of )?((?:19|20)\d\d)\b", after)
         if not when and since and topic in _SITES:
@@ -3866,7 +4319,10 @@ class _Claims:
         if _OVER_TIME.match(after) and not (direct and _EVERY_DAY.match(after)):
             return "mentions", _AT_ONCE
         if topic == "units_managed" and _BY_OTHERS.search(text[start : end + 80]):
-            return "mentions", _NOT_OURS
+            # We manage 900 homes owned by our clients is what a manager does.
+            managed = self._relation(before, text[start:end], "", topic) == "managed"
+            if not (managed and _OTHERS_OWN.match(after)):
+                return "mentions", _NOT_OURS
         done = _DONE_TO.match(after) or _WORK_DONE.search(since) or _WORK_TOTAL.search(before)
         others = _OTHERS.search(before) or _OTHERS.search(_SERVES_YOU.sub("", after))
         clear = since or introduced
@@ -3879,6 +4335,39 @@ class _Claims:
             return "stated", None
         return "mentions", _AT_ONCE if self._own.search(before) else _UNCLEAR
 
+    def _at_each(self, before: str) -> bool:
+        """Whether a number is the one of each shop, crew or driver."""
+        each = _AT_EACH.search(before)
+        if not each:
+            return False
+        for own in self._own.finditer(before, each.start()):
+            ahead, word = before[: own.start()], own[0].lower()
+            if _WE_RUN_HAS.match(before, own.start()):
+                continue
+            if word in ("we", "i") or _NEW_SPEAKER.search(ahead):
+                return False
+            if word.startswith(("our ", "the ", "this ")) or word == "our":
+                if not _PART_OF_IT.search(ahead):
+                    return False
+        return True
+
+    def _other_has(self, before: str) -> bool:
+        """Whether another company is the subject of the verb that holds the next number."""
+        kin = self._kin_has.search(before)
+        # Example Company and its subsidiaries have one number together.
+        if kin and not self._company_first.search(before[: kin.start("who")]):
+            return True
+        return bool(self._linked_has.search(before))
+
+    def _as_of(self, text: str, start: int, end: int) -> str | None:
+        """The day that the clause of a number gives for it, if it is one of a few plain ones."""
+        before = text[:start]
+        behind = _DATED_BEHIND.match(text, end)
+        if behind and not behind["open"] and not self._has.search(before):
+            behind = None
+        given = self._dated.search(before) or behind
+        return _day(given) if given else None
+
     def _serves(self, text: str, start: int, end: int, topic: Topic) -> tuple[str, str | None]:
         """Whether the company says it serves this many customers, homes or pools now."""
         before, after = text[:start], text[end:]
@@ -3886,6 +4375,10 @@ class _Claims:
             return "mentions", "The sentence is a question or a condition."
         if _NO.search(before[-40:]):
             return "mentions", "The sentence says no or not."
+        if re.search(rf"(?<!our )\bown(?:s|ed)?{_UP_TO_IT}", before, re.IGNORECASE):
+            return "mentions", _UNCLEAR  # Our clients own 310 homes
+        if self._other_has(before):
+            return "mentions", _NOT_OURS
         if _PLANNED.search(before):
             return "planned", "The sentence is about a plan."
         if _EARLIER_WORK.search(before) or _A_PERSON.search(before):
@@ -4041,6 +4534,14 @@ class _Claims:
         ahead = text[: found.start("low")]
         if topic == "units_managed" and needs and self._has_units(page, said, found):
             needs = False
+        relation = None
+        if topic not in _NOT_HELD_THINGS:
+            relation = self._relation(ahead, unit, text[found.end("unit") :], topic)
+        # We own 300 homes needs no other word. The kind of 300 units or doors stays open.
+        unknown = needs and topic == "units_managed" and "owned" in (relation or "")
+        if unknown and (_HOMES.search(unit) or (noun.lower() == "properties")):
+            unknown = False
+            needs = noun.lower() == "properties" and self._lodging
         one = found.groupdict().get("one") and not said.listed
         # Our staff has grown to 45.
         grown = pattern is _GROUPS.get(topic) and " of" not in unit
@@ -4052,7 +4553,7 @@ class _Claims:
             or (one and amount[0] != 1)  # 45 truck drivers
             # 1 Homes is a name. One thing would stand in the singular.
             or (noun and not one and amount[:2] == (1, 1) and not said.listed)
-            or needs
+            or (needs and not unknown)
             # 2 spindle machines are one kind of machine, and 1 machine shop is a building.
             or (topic == "machines" and _KIND_OF_MACHINE.search(unit + text[found.end() :][:6]))
             or _LABEL_BEFORE.search(text[:start] if grown else ahead)
@@ -4063,9 +4564,25 @@ class _Claims:
             status: tuple[str, str | None] = ("mentions", _SPLIT)
             self._add(page, said, topic, status, found.span(), unit=unit)
             return
+        comparison = _comparison(found, amount[2])
+        behind = _BOUND_BEHIND.match(text, found.end())
+        if behind and amount[2] == "exact":
+            comparison = (
+                "at least"
+                if behind["more"] or behind["up"]
+                else "at most"
+                if behind["less"]
+                else "about"
+            )
+            low, high = amount[0], amount[1]
+            amount = {
+                "at least": (low, None, "at least"),
+                "at most": (None, high, "at most or nearly"),
+            }.get(comparison, (low, high, "about"))
         if amount[2] == "range" and re.search(r"\b(?:grew|grown|expanded)\b.*\bfrom $", ahead):
             # From 12 to 45 is a change, and 45 is what there is now.
             start, amount = found.start("high"), (amount[1], amount[1], "exact")
+            comparison = "exact"
         if grown:
             start = found.start("low")
         whose = self._serves if topic == "customers_served" else self._whose
@@ -4095,7 +4612,7 @@ class _Claims:
             joined = _MORE_PLANES.match(text, found.end())
             if joined and amount[0] is not None:
                 both = amount[0] + int(_number(joined["number"]))
-                amount, unit = (both, both, "exact"), "aircraft"
+                amount, unit, comparison = (both, both, "exact"), "aircraft", "exact"
         bare = status[0] == "stated" and not self._own.search(text)
         few = topic == "units_managed" and not _CARE_WORDS.search(text) and (amount[0] or 99) < 50
         if bare and few and amount[2] == "exact":
@@ -4108,13 +4625,80 @@ class _Claims:
             )
         if bare and topic in _SITES | {"trucks", "employees"} and amount[:2] == (1, 1):
             status, bare = ("mentions", _UNCLEAR), False  # One Lakeside Hotel, One Ocean Resort
-        most = re.fullmatch(r"up to|under|fewer than|less than", found["word"] or "", re.IGNORECASE)
+        # A minimum of 10 homes is more often a rule for others than a count.
+        rule = re.search(r"minimum|maximum", found["word"] or "", re.IGNORECASE)
+        if status[0] == "stated" and rule:
+            status, bare = ("mentions", _UNCLEAR), False
+        if unknown and status[0] == "stated":
+            status, bare = ("mentions", _WHAT_KIND), False
+        if status[0] == "stated" and topic == "units_managed" and _FREE_NOW.match(unit):
+            status, bare = ("mentions", _AT_ONCE), False
+        if status[0] == "stated" and _TOGETHER.search(ahead):
+            status, bare = ("brand_total", _WITH_OTHERS), False
+        most = re.fullmatch(f"{_CEILING}|{_UNDER}", found["word"] or "", re.IGNORECASE)
         if bare and (most or (amount[2] == "range" and not _LABELLED.fullmatch(said.quote))):
             status = "mentions", _UNCLEAR  # 51-200 employees can be a price plan
-        row = self._add(page, said, topic, status, found.span(), amount, unit=unit)
+        row = self._add(
+            page,
+            said,
+            topic,
+            status,
+            found.span(),
+            amount,
+            unit=unit,
+            comparison=comparison,
+            relation=relation,
+            scope=self._scope(ahead, text[found.end() :], topic),
+        )
         if row and bare:
             unit = unit.lower().rstrip("s")
             self._bare.setdefault((page.url, topic, unit), []).append(row)
+
+    def _relation(self, before: str, unit: str, after: str, topic: str) -> str | None:
+        """owned, managed or leased, if a plain sentence says so of exactly this number."""
+        if _THEN_HOLDS.match(after):
+            after = ""
+        if first := _HOLDS_FIRST.match(before):
+            before = first["kept"] + before[first.end() :]
+        inside = _HELD_INSIDE.search(unit)
+        if inside and re.match(r" by (?!us\b)", after):
+            return None
+        found = inside or (_ALL_HELD.match(after) if self._has.search(before) else None)
+        found = found or self._holds.search(before)
+        if not found:
+            return None
+        how = found["how"] or "managed"
+        relation = _relation_of(how, topic)
+        if relation in (None, "managed"):
+            return relation
+        if len(_HOLDING.findall(f"{before} {unit} {after}")) > len(_HOLDING.findall(how)):
+            return None
+        # We lease 28 trucks to contractors is the other side of a lease.
+        if "leased" in str(relation) and re.search(r"\b(?:to|out|for)\b", after):
+            return None
+        plain = found.re is not self._holds or _PLAIN_END.match(after)
+        return relation if plain else None
+
+    def _scope(self, before: str, after: str, topic: str) -> str | None:
+        """The one site, city or state for which the sentence gives its number."""
+        site = _ONE_SITE.search(before)
+        if site and (topic != "locations" or re.search(r"(?i)\b(?:division|region)", site[0])):
+            named = self._own_name.fullmatch(site["scope"].rpartition(" ")[0].rstrip(","))
+            if not named and not self._own.search(before[site.end("scope") :]):
+                return site["scope"]
+        if topic != "locations" and (at := _AT_SITE.match(after)):
+            return f"from {at['scope']}" if at["out"] else at["scope"]
+        # In Dayton we have 12 trucks, and so we do at our Dayton shop.
+        place = _IN_PLACE_WE.match(before)
+        if place:
+            does = rf"(?:{self._own.pattern})(?: \w+)?(?: {_ADVERB})* {_HAS_THEM}{_UP_TO_IT}"
+            place = place if re.match(does, before[place.end() :], re.IGNORECASE) else None
+        if place and place["site"]:
+            return place["site"] if topic != "locations" else None
+        place = place or _AT_PLACE.match(after)
+        if not place or _WHOLE_REGION.search(place["scope"]):
+            return None
+        return place["scope"].rstrip(".").replace("In ", "in ", 1)
 
     def _has_units(self, page: _Page, said: _Said, found: re.Match[str]) -> bool:
         """Whether 38,000 Globex homes, or homes beside 160 communities managed, are managed."""
@@ -4211,7 +4795,14 @@ class _Claims:
                 if self._somebody_has(text[: found.start()]):
                     status = "mentions", _NOT_THE_FIRM
                 self._add(
-                    page, said, "founded", status, found.span(), amount, unit="years in business"
+                    page,
+                    said,
+                    "founded",
+                    status,
+                    found.span(),
+                    amount,
+                    unit="years in business",
+                    comparison=_comparison(found, amount[2]),
                 )
             elif amount and self._for_years.fullmatch(text[: found.start()] + text[found.end() :]):
                 status = "mentions", _FOR_YEARS
@@ -4270,6 +4861,8 @@ class _Claims:
         if verb == "created" and not self._was_created.search(before):
             return other
         if verb == "born" and not self._was_born.search(before):
+            return other
+        if self._other_has(before):
             return other
         weak = verb in ("created", "started", "opened", "began", "launched", "born")
         how = _STARTED.fullmatch(gap) if weak else _FOUNDED_HOW.match(gap)
@@ -4511,6 +5104,8 @@ class _Claims:
         not_ours, unclear = ("mentions", _NOT_OURS), ("mentions", _NOT_ITS_OWN)
         if _CERTIFIED_PERSON.match(rest) or (named and _FOR_SALE.match(rest)):
             return not_ours
+        if self._other_has(before):
+            return not_ours
         owners = list(self._own.finditer(before))
         if owners and _USED_BY.search(before[: owners[-1].start()]):
             return not_ours
@@ -4699,27 +5294,109 @@ def _bounds(row: dict[str, Any]) -> tuple[float, float]:
     return low, high if high is not None else low * 1.5
 
 
+def _noun(row: dict[str, Any]) -> str:
+    """What a row counts. 14 units under management and 8 rental units are both units."""
+    unit = re.sub(r" (?:under management|managed|owned)$", "", str(row["unit"] or "").lower())
+    return unit.split()[-1].rstrip("s") if unit else ""
+
+
+_PART_RELATIONS = frozenset({"owned", "leased", "owned and managed", "owned and leased"})
+
+
+def _where(row: dict[str, Any]) -> frozenset[str]:
+    """The words of a scope. Dayton branch and branch in Dayton are one place."""
+    words = re.findall(r"[^\W_]+", str(row["scope"] or "").casefold())
+    return frozenset(words) - {"in", "the", "at", "from", "across", "throughout", "around", "and"}
+
+
+def _conflict(one: dict[str, Any], other: dict[str, Any]) -> bool:
+    """Whether two statements about one thing cannot both be true."""
+    if (one["page_url"], one["quote"]) == (other["page_url"], other["quote"]):
+        return False  # We own 8 stores and franchise 40 is one statement.
+    first, second = one["relation"], other["relation"]
+    (low, high), (least, most) = _bounds(one), _bounds(other)
+    if first != second and {first, second} <= {"owned", "managed", "leased"}:
+        return False  # It owns 300 homes and manages 900 for others.
+    here, there = _where(one), _where(other)
+    if here != there:
+        if here and there:
+            return False  # The Dayton shop has 12 trucks and the Columbus shop has 40.
+        # One site is a part of the company, so only a larger number there is wrong.
+        return low > most if here else least > high
+    if first != second:
+        # What it owns or leases is a part of what it has.
+        high = math.inf if first in _PART_RELATIONS else high
+        most = math.inf if second in _PART_RELATIONS else most
+    return max(low, least) > min(high, most)
+
+
 def _disagreements(topics: Iterable[str], rows: list[dict[str, Any]]) -> list[dict[str, JsonValue]]:
     """Statements about one thing that cannot all be true, with the page of each."""
     out: list[dict[str, JsonValue]] = []
     for topic in topics:
-        kinds: dict[str, list[dict[str, Any]]] = {}
+        # The whole company first, then each site that two sentences speak of.
+        kinds: dict[tuple[str, frozenset[str]], list[dict[str, Any]]] = {}
         for row in rows:
-            if topic not in _ONE_TRUTH or row["topic"] != topic or row["status"] != "stated":
+            place = _where(row)
+            told = row["status"] == "stated" or (row["status"] == "part" and place)
+            if topic not in _ONE_TRUTH or row["topic"] != topic or not told:
                 continue
             if row["low"] is not None or row["high"] is not None:
-                words = str(row["unit"]).split()
-                kinds.setdefault(words[-1].lower().rstrip("s") if words else "", []).append(row)
-        for told in kinds.values():
-            spans = [_bounds(row) for row in told]
-            if max(low for low, _ in spans) <= min(high for _, high in spans):
+                for key in dict.fromkeys((frozenset[str](), place)):
+                    kinds.setdefault((_noun(row), key), []).append(row)
+        for (_, place), held in kinds.items():
+            told_rows = [
+                row
+                for row in held
+                if any(
+                    _conflict(row, other)
+                    for other in held
+                    if place or not (_where(row) and _where(other))
+                )
+            ]
+            if not told_rows:
                 continue
             seen: dict[object, dict[str, JsonValue]] = {}
-            for row in told:
-                keys = ("low", "high", "bound", "unit", "quote", "page_url")
-                seen.setdefault((row["low"], row["high"]), {k: row[k] for k in keys})
+            for row in told_rows:
+                keys = (
+                    "low high bound comparison unit relation scope as_of quote page_url page_date"
+                )
+                seen.setdefault((row["low"], row["high"]), {k: row[k] for k in keys.split()})
             statements: list[JsonValue] = [*seen.values()]
-            out.append({"topic": topic, "statements": statements[:6]})
+            days = [row["as_of"] for row in told_rows]
+            out.append(
+                {
+                    "topic": topic,
+                    # Null if the statements are about the whole company.
+                    "scope": told_rows[0]["scope"] if place else None,
+                    "statements": statements[:6],
+                    # As of 2024 it had 14 and as of 2026 it has 8. Both can be true.
+                    "dates_differ": all(days) and len(set(days)) > 1,
+                }
+            )
+    return out
+
+
+_SHOWN_WITH_A_CLAIM = (
+    "status status_reason low high bound comparison unit relation scope as_of standard quote "
+    "page_date"
+).split()
+
+
+def _others(row: dict[str, Any], split: list[dict[str, JsonValue]]) -> list[JsonValue]:
+    """The other values that the site gives for the same thing, each with its page."""
+    keys = ("low", "high", "comparison", "unit", "as_of", "page_url", "page_date")
+    out: list[JsonValue] = []
+    for found in split:
+        told = cast("list[dict[str, Any]]", found["statements"])
+        mine = [
+            t
+            for t in told
+            if (t["low"], t["high"], _noun(t), _where(t))
+            == (row["low"], row["high"], _noun(row), _where(row))
+        ]
+        if found["topic"] == row["topic"] and row["status"] in ("stated", "part") and mine:
+            out += [{k: t[k] for k in keys} for t in told if t not in mine]
     return out
 
 
@@ -4729,9 +5406,12 @@ def _disagrees(found: dict[str, JsonValue]) -> str:
     numbers = [row["low"] if row["low"] is not None else row["high"] for row in rows]
     values = " and ".join(str(n) if year else f"{n:,}" for n in numbers)
     more = "A year after since can be the start in one area or trade. " if year else ""
+    where = f" ({found['scope']})" if found["scope"] else ""
+    if found["dates_differ"]:
+        more = "The sentences give different dates in as_of, so the number may have changed. "
     return (
-        f"The site disagrees with itself about {found['topic']}: it says {values}. {more}Give all "
-        "of them. disagreements holds the sentence and page of each."
+        f"The site disagrees with itself about {found['topic']}{where}: it says {values}. "
+        f"{more}Give all of them. disagreements holds the sentence and page of each."
     )
 
 
@@ -4741,8 +5421,7 @@ def _differs(topic: str, rows: list[dict[str, Any]]) -> str | None:
     for row in rows:
         number = row["low"] if row["low"] is not None else row["high"]
         if row["topic"] == topic and row["status"] == "stated" and number is not None:
-            words = str(row["unit"]).split()
-            counts.setdefault(words[-1].lower().rstrip("s") if words else "", {})[number] = None
+            counts.setdefault(_noun(row), {})[number] = None
     several = next((list(c) for c in counts.values() if len(c) > 1), None)
     if not several:
         return None
@@ -4914,6 +5593,7 @@ class CompanySitesAdapter(SourceAdapter):
         self._refused = {k: v for k, v in self._refused.items() if now - v[0] < _REMEMBER_REFUSAL}
         self._shut = {k: v for k, v in self._shut.items() if now - v[0] < _REMEMBER_REFUSAL}
         if root in self._refused:
+            note_held(datetime.fromisoformat(self._refused[root][1].read_at))
             return self._refused[root][1]
         reader = _Reader(self._http, domain, sentences, self._shut)
         visit = await reader.read(groups, max_pages, first, trust)
@@ -4961,11 +5641,15 @@ class CompanySitesAdapter(SourceAdapter):
         if not primitives:
             text = f"{visit.domain}: {data['status']}"
             primitives = [self._observation(visit, "status", text, str(data["status"]), None, {})]
+        for row in visit.unread:
+            if row["reason"] in _NOT_NOW:
+                note_unread()
         return AdapterResult(
             data=data,
             source_urls=list(dict.fromkeys(p.url for p in visit.pages)) or [visit.address],
             upstream_status=visit.http_status or 200,
             primitives=primitives,
+            partial=any(row["reason"] in _NOT_NOW for row in visit.unread),
         )
 
     def _observation(
@@ -5231,10 +5915,8 @@ class CompanySitesAdapter(SourceAdapter):
                 f"{visit.domain}: {row['quote']}"[:300],
                 row["low"] if row["low"] is not None else row["high"] or row["standard"],
                 row["page_url"],
-                {
-                    k: row[k]
-                    for k in ("status", "low", "high", "bound", "unit", "standard", "quote")
-                },
+                {k: row[k] for k in _SHOWN_WITH_A_CLAIM}
+                | ({"disagrees_with": others} if (others := _others(row, split)) else {}),
             )
             for number, row in enumerate(shown, 1)
             if row["status"] != "mentions"

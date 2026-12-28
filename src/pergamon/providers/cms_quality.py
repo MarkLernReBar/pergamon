@@ -19,7 +19,7 @@ import json
 import re
 from array import array
 from collections import Counter
-from collections.abc import Awaitable, Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, replace
 from importlib.resources import files
 from itertools import islice, pairwise, product
@@ -32,7 +32,7 @@ from pergamon.banks import US_STATES
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import InvalidOptions, UpstreamError
-from pergamon.http import HttpGateway, HttpResult, ensure_success
+from pergamon.http import HttpGateway, HttpResult, ensure_success, note_unread
 from pergamon.primitives import Organization, Person, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.bulk_files import Memory, free_memory, read_file
@@ -49,7 +49,7 @@ from pergamon.providers.cms_owners import (
     _words,
 )
 from pergamon.providers.health_records import practice_system, resolve_system
-from pergamon.providers.utils import as_list, as_object, optional_int
+from pergamon.providers.utils import as_list, as_object, if_read, optional_int
 
 HOST = "data.cms.gov"
 _API = f"https://{HOST}/data-api/v1"
@@ -1722,11 +1722,9 @@ class CmsQualityAdapter(SourceAdapter):
                     return {"file": name, "period": found[0]}
             return {"file": None, "period": None}
 
-        try:
-            return await self._memory.remember(f"released:{table.uuid}", build)
-        except UpstreamError:
-            # The rows are still good without a date, and the note says that it is missing.
-            return {"file": None, "period": None}
+        # The rows are still good without a date, and the note says that it is missing.
+        released = await if_read(self._memory.remember(f"released:{table.uuid}", build))
+        return released or {"file": None, "period": None}
 
     async def execute(
         self, capability_id: str, options: BaseModel, *, request_id: str
@@ -2011,7 +2009,7 @@ class CmsQualityAdapter(SourceAdapter):
                 sizes = [float(row[sort] or 0) for row in rows]
                 if any(a < b for a, b in pairwise(sizes)):
                     raise UpstreamError(f"CMS ignored the sort on {sort}")
-            practices = await self._practices_of([row["Rndrng_NPI"] for row in rows])
+            practices = await if_read(self._practices_of([row["Rndrng_NPI"] for row in rows]))
             released = await released_task
         finally:
             released_task.cancel()
@@ -2019,7 +2017,7 @@ class CmsQualityAdapter(SourceAdapter):
         items: list[Primitive] = []
         for row in rows:
             data = _clinician(row, options.include_details)
-            data["practices"] = practices.get(row["Rndrng_NPI"], [])
+            data["practices"] = None if practices is None else practices.get(row["Rndrng_NPI"], [])
             out.append(data)
             items.append(self._clinician_item(data))
         note = (
@@ -2027,6 +2025,8 @@ class CmsQualityAdapter(SourceAdapter):
             "practices lists the groups that bill for the person now, by Medicare enrollment. "
             f"The file has no phone. Look the NPI up in the NPI registry for one.{about_name}"
         )
+        if practices is None:
+            note += " The groups could not be read, so practices is empty here."
         if options.include_details:
             note += (
                 " In patients_with_condition_percent, 75 means 75 or more. Null means hidden "
@@ -2155,7 +2155,7 @@ class CmsQualityAdapter(SourceAdapter):
         }
         if data.get("kind") == "organization":
             return Organization(**shared, location=_line(data), industry=str(data["specialty"]))
-        groups = [str(as_object(group)["name"]) for group in as_list(data.get("practices", []))]
+        groups = [str(as_object(group)["name"]) for group in as_list(data.get("practices") or [])]
         return Person(**shared, roles=[str(data["specialty"])], affiliations=groups)
 
     # practices.search
@@ -2202,9 +2202,7 @@ class CmsQualityAdapter(SourceAdapter):
         if options.main_specialty_only and mixed:
             dropped = {pair[1].pac_id + pair[1].state for pair in mixed}
             fits = [pair for pair in fits if pair[1].pac_id + pair[1].state not in dropped]
-        sites = await self._if_there(
-            self._enrollment_file("Address", ("CITY_NAME", "STATE_CD", "ZIP_CD"))
-        )
+        sites = await if_read(self._enrollment_file("Address", ("CITY_NAME", "STATE_CD", "ZIP_CD")))
         if options.min_locations:
             if sites is None:
                 raise UpstreamError(
@@ -2250,15 +2248,19 @@ class CmsQualityAdapter(SourceAdapter):
             self._by_ids(_ENROLLED, ("ENRLMT_ID", "NPI", "MULTIPLE_NPI_FLAG"), "ENRLMT_ID", ids),
             self._everywhere(chosen),
         )
-        payments = await self._payments(chosen) if options.include_payments else {}
+        paid = await if_read(self._payments(chosen)) if options.include_payments else {}
+        payments = paid or {}
         if asked and not settings:
             try:
                 settings = await self._settings_of(chosen, names, asked, least)
-            except (UpstreamError, InvalidOptions):
+            except InvalidOptions:
                 settings = {}  # The note says that they are missing.
+            except UpstreamError:
+                note_unread()
+                settings = {}
         visits_released = await self._released(_SERVICES) if settings else None
         where = bool(asked or options.setting)
-        more = await self._if_there(self._enrollment_file("Additional NPIs", ("NPI",)))
+        more = await if_read(self._enrollment_file("Additional NPIs", ("NPI",)))
         npis: dict[str, list[Row]] = {}
         for row in enrolled:
             npis.setdefault(row["ENRLMT_ID"], []).append(row)
@@ -2282,6 +2284,8 @@ class CmsQualityAdapter(SourceAdapter):
             "main_specialty looks at doctors first when they are at least 10% of the practice. "
             "CMS gives no phone or street here. Look up a group_npi in the NPI registry for them."
         )
+        if paid is None:
+            note += " The payments could not be read, so medicare_payments is missing here."
         if any(as_object(row)["record_system"] for row in rows):
             note += (
                 " record_system is what one reporting group named, when that group holds at least "
@@ -2488,13 +2492,6 @@ class CmsQualityAdapter(SourceAdapter):
             where += _specialty_columns(asked, "Rndrng_Prvdr_Type")
         return {int(row["Rndrng_NPI"]) for row in await self._pull(_VOLUME, ("Rndrng_NPI",), where)}
 
-    async def _if_there(self, reading: Awaitable[_Rows]) -> _Rows | None:
-        """A file that only adds to the answer. The note says when it is missing."""
-        try:
-            return await reading
-        except UpstreamError:
-            return None
-
     async def _everywhere(self, practices: Sequence[_Practice]) -> dict[str, _Reach]:
         """The size of each practice in all states."""
         needed = ("Group PAC ID", *_GROUP_COLUMNS[1:])
@@ -2597,19 +2594,22 @@ class CmsQualityAdapter(SourceAdapter):
         chosen = people[options.offset : options.offset + options.limit]
         ids = [str(person["npi"]) for person in chosen]
         yearly, groups = await asyncio.gather(
-            self._volume(ids, _VOLUME_HEAD), self._practices_of(ids)
+            if_read(self._volume(ids, _VOLUME_HEAD)), if_read(self._practices_of(ids))
         )
-        volume = {row["Rndrng_NPI"]: row for row in yearly}
+        volume = {row["Rndrng_NPI"]: row for row in yearly or []}
         out: list[Json] = []
         items: list[Primitive] = []
         for person in chosen:
             npi = str(person["npi"])
             billed = _clinician(volume[npi], False) if npi in volume else {}
             specialties = sorted(kinds[npi])
+            mine = None if groups is None else groups.get(npi, [])
             data: Json = {
                 **{key: value for key, value in person.items() if key != "last_name"},
-                "practice_count": len({str(as_object(g)["pac_id"]) for g in groups.get(npi, [])}),
-                "practices": groups.get(npi, []),
+                "practice_count": None
+                if mine is None
+                else len({str(as_object(group)["pac_id"]) for group in mine}),
+                "practices": mine,
                 "specialty": specialties[0],
                 "specialties": list(specialties),
                 **{key: billed.get(key) for key in _MEMBER_VOLUME},
@@ -2627,6 +2627,10 @@ class CmsQualityAdapter(SourceAdapter):
             "person bills for, in all states. For the hospitals where they work, give these NPIs "
             "as npis to cms-hospital-affiliations affiliations.search."
         )
+        if yearly is None:
+            note += " The patients and payments could not be read, so they are empty here."
+        if groups is None:
+            note += " The other practices could not be read, so practices is empty here."
         if not rows:
             where_text = " in this state" if options.state else ""
             note = f"CMS has no practice with this pac_id{where_text}. {note}"

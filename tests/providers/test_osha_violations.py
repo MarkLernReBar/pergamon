@@ -11,6 +11,7 @@ import zipfile
 import httpx
 import pytest
 from conftest import call_adapter
+from old_calls import call
 from pydantic import ValidationError
 
 from pergamon.errors import (
@@ -205,7 +206,7 @@ async def test_an_earlier_date_reads_further_back_and_names_what_is_missing(sett
     assert "PERGAMON_DOL_API_KEY" in result.data["note"]
     with pytest.raises(ProviderNotConfigured, match="PERGAMON_DOL_API_KEY"):
         await call_adapter(adapter, SEARCH, {"state": "OH", "opened_to": "2015-01-01"})
-    with pytest.raises(ResourceNotFound, match="PERGAMON_DOL_API_KEY"):
+    with pytest.raises(ProviderNotConfigured, match="PERGAMON_DOL_API_KEY"):
         await call_adapter(adapter, GET, {"activity_nr": "900000009"})
 
 
@@ -559,3 +560,79 @@ def test_rule_names(standard, expected) -> None:
 def test_bad_options_stop_before_the_network(options) -> None:
     with pytest.raises(ValidationError):
         osha.InspectionSearch.model_validate(options)
+
+
+async def test_pin_old_fields_stay_beside_the_new_ones(settings) -> None:
+    result = await call_adapter(by_files(settings), SEARCH, {"state": "OH"})
+    assert (result.data["inspections_indexed"], result.data["violations_indexed"]) == (4, 3)
+    # Several parts of each file are read now, so no single part can be named.
+    assert result.data["inspection_chunk"] is None and result.data["violation_chunk"] is None
+    assert "inspection_chunk" in result.data["note"]
+    labels = [one.labels for one in result.primitives]
+    assert all({"osha_inspection", "statutory"} <= set(one) for one in labels)
+    assert [("has_violations" in one) for one in labels] == [True, False, False]
+
+
+OLD_SEARCH, OLD_GET = "osha-enforcement:inspections.search", "osha-enforcement:inspections.get"
+OLD_ROW = set(
+    "inspection_number company street city state zip owner naics employees_at_site opened closed "
+    "reason scope subject violations_known violations violations_by_type fines_usd "
+    "first_fines_usd record_url".split()
+)
+
+
+async def test_pin_the_old_provider_answers_from_the_files_without_a_key(settings) -> None:
+    blobs = files()
+    found = await call(
+        settings, lambda r: ranged(r, blobs), OLD_SEARCH, company="Acme Roofing", limit=2
+    )
+    first, second = found.data["inspections"]
+    assert set(first) >= OLD_ROW
+    assert first["inspection_number"] == "700000001" and first["employees_at_site"] is None
+    assert (first["violations"], first["fines_usd"], first["first_fines_usd"]) == (2, 4500.5, 18000)
+    assert (second["company"], second["employees_at_site"]) == ("ACME ROOFING OF TEXAS", "12")
+    assert found.data["count"] == 2 and found.data["more_may_follow"] is True
+    assert "never means a clean record" in found.data["incomplete"]
+    assert "fines_usd is what is due now" in found.data["note"]
+    assert "chunk" not in found.data["note"] and found.page.next_cursor == "2"
+    event = found.primitives[0]
+    assert (event.id, event.provider) == ("osha-enforcement:700000001", "osha-enforcement")
+    assert event.identifiers == {"inspection_number": "700000001"}
+    assert event.attributes["fines_usd"] == 4500.5
+
+    last = await call(
+        settings, lambda r: ranged(r, blobs), OLD_SEARCH, company="Acme Roofing", offset=2
+    )
+    assert [row["inspection_number"] for row in last.data["inspections"]] == ["700000005"]
+    assert "PERGAMON_DOL_API_KEY" in last.data["note"]  # Older years were asked and not read.
+    recent = await call(
+        settings, lambda r: ranged(r, blobs), OLD_SEARCH, state="oh", opened_from="2024-01-01"
+    )
+    assert recent.data["count"] == 3 and "PERGAMON_DOL_API_KEY" not in recent.data["note"]
+
+    one = await call(settings, lambda r: ranged(r, blobs), OLD_GET, inspection_number="700000001")
+    assert set(one.data["inspection"]) >= OLD_ROW
+    assert [v["fine_usd"] for v in one.data["violations"]] == [4500.5, None]
+
+
+async def test_pin_the_old_provider_goes_on_with_the_older_years(settings) -> None:
+    blobs = files()
+    asked: list[dict] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "data.dol.gov":
+            return ranged(request, blobs)
+        if "/inspection/" not in request.url.path:
+            return httpx.Response(204)
+        asked.append(dict(request.url.params))
+        row = {name.lower(): value for name, value in VISITS[0][0].items()}
+        return httpx.Response(200, json={"data": [row | {"open_date": "2014-05-01"}]})
+
+    keyed = settings.model_copy(update={"dol_api_key": KEY})
+    found = await call(keyed, handler, OLD_SEARCH, state="OH", offset=3, limit=3)
+    numbers = [row["inspection_number"] for row in found.data["inspections"]]
+    assert numbers == ["700000005", "900000009"]
+    assert (asked[0]["limit"], asked[0]["offset"]) == ("2", "0")
+    assert found.data["inspections"][1]["violations_known"] is False
+    assert found.data["more_may_follow"] is False and found.page.next_cursor is None
+    assert [one.id for one in found.primitives] == [f"osha-enforcement:{n}" for n in numbers]

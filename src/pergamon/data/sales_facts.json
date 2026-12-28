@@ -7,7 +7,9 @@
   "field_trade": "dumpsters?|roll[- ]?offs?|septic|porta\\w* (?:toilets?|pott(?:y|ies)|restrooms?)|portable (?:toilets?|restrooms?)|junk removal|waste|movers?|moving|storage|pools?|plumb\\w+|hvac|heating|air conditioning|electric(?:al|ian)|roof\\w*|pest control|landscap\\w+|lawn|clean(?:ing|ers?)|restoration|foundation repair|fenc(?:e|ing)|garage doors?|handyman|remodel\\w*|truck repair|auto repair|repair shops?|machine shops?|flight (?:schools?|academ(?:y|ies)|training)|property manag\\w+|landlords?|vacation rentals?|short[- ]term rentals?|hoas?|tennis|pickleball|racquet|gyms?|fitness|crossfit|flooring|cabinet\\w*|millwork",
   "revenue": "revenues?|annual sales|yearly sales|monthly sales|gross sales|net sales|sales volume|turnover",
   "ehr": "(?:electronic |digital )?(?:health|medical|patient) records?(?: systems?| software)?|ehrs?|emrs?",
-  "ehr_product": "epic|epiccare|cerner|oracle health|meditech|athena ?health|athenaone|eclinical ?works|ecw|nextgen(?: healthcare)?|modmed|modernizing medicine|medent|greenway(?: health)?|allscripts|veradigm|altera(?: digital health)?|trubridge|cpsi|medhost|practice fusion|kareo|tebra|raintree|netsmart|oncoemr|iknowmed"
+  "ehr_product": "epic|epiccare|cerner|oracle health|meditech|athena ?health|athenaone|eclinical ?works|ecw|nextgen(?: healthcare)?|modmed|modernizing medicine|medent|greenway(?: health)?|allscripts|veradigm|altera(?: digital health)?|trubridge|cpsi|medhost|practice fusion|kareo|tebra|raintree|netsmart|oncoemr|iknowmed",
+  "waste_trade": "septic|septage|grease(?: traps?)?|liquid waste|sewage|waste|garbage|trash|junk(?: removal)?|towing",
+  "vehicles": "trucks?|fleets?|vehicles?|power units|tractors?|drivers?|cdl|usdot|dot number"
  },
  "facts": [
   {
@@ -71,12 +73,12 @@
     "fmcsa-safer:carriers.get"
    ],
    "needs": null,
-   "limits": "US companies registered with FMCSA. Each company files its own counts, so check counts_filed. For movers set movers=true. For a franchise use any_name with the brand and include_total, which adds up the trucks of all its companies. Searches need no token, except by cargo or for inactive companies. Without a token the newest weeks are missing.",
+   "limits": "US companies registered with FMCSA. Each company files its own counts, so check counts_filed. The count is power units, which includes buses and leased trucks. For straight trucks a company owns set min_owned_straight_trucks, which needs a token or a local copy. For movers set movers=true. For a franchise use any_name with the brand and include_total, which adds up the power units of all its companies. Searches need no token, except by cargo, by owned straight trucks or for inactive companies. Without a token the newest weeks are missing.",
    "match": [
     "\\b(?:trucks?|semis?|tractor[- ]trailers?|fleets?|power units|box trucks|vans|coaches|buses|cdl|haulers?|carriers?|trucking|hazmat|usdot|dot number|freight)\\b",
     "\\b(?:compan\\w+|firms?|contractors?)\\b.*\\b(?:run|runs|operates?) (?:\\w+ )?\\d+ or more vehicles\\b"
    ],
-   "exclude": "\\b(?:recalls?|vin|bids?|tenders?|contracts?|complaints?|schedules?|routes?|mobile|wireless|cell|aircraft|vessels?|air|sold|auction|buying|sanction\\w*|insur\\w+|makes? and models?|software|hiring|recruit\\w*|emissions?|rules?|regulations?|federal register|papers?|museum|toy|my|order|deliver\\w*|right now|technicians?|mechanics?|(?:service )?bays|(?:truck|auto|diesel|fleet|trailer) (?:\\w+ )?(?:repair|service|parts)|authori[sz]ed|allowed to|(?:in)?active|lapsed|revoked|suspended|out of service|permits?|agent for|van lines?|airplanes?|planes?|jets?|helicopters?|(?:truck|fleet) (?:stops?|dealers?|dealerships?|wash\\w*|rentals?|parts|accessor\\w+|body|bodies|upfitters?))\\b"
+   "exclude": "\\b(?:recalls?|vin|bids?|tenders?|contracts?|complaints?|schedules?|routes?|mobile|wireless|cell|aircraft|vessels?|air|sold|auction|buying|sanction\\w*|insur\\w+|makes? and models?|software|hiring|recruit\\w*|emissions?|rules?|regulations?|federal register|papers?|museum|toy|my|order|deliver\\w*|right now|technicians?|mechanics?|(?:service )?bays|(?:truck|auto|diesel|fleet|trailer) (?:\\w+ )?(?:repair|service|parts)|authori[sz]ed|allowed to|(?:in)?active|lapsed|revoked|suspended|out of service|permits?|agent for|van lines?|airplanes?|planes?|jets?|helicopters?|(?:truck|fleet) (?:stops?|dealers?|dealerships?|wash\\w*|rentals?|parts|accessor\\w+|body|bodies|upfitters?))\\b|^(?!.*\\b{vehicles}\\b).*\\b{waste_trade} (?:(?!of|heat|bonds?)[\\w-]+ ){0,2}(?:haulers?|pumpers?|transporters?|carriers|collectors|compan(?:y|ies)|firms|contractors|operators)\\b.* (?:in|near|around|across) (?:the )?[a-z]"
   },
   {
    "id": "inactive_carriers",
@@ -193,6 +195,21 @@
     "^(?=.*\\basbestos\\b)(?=.*\\b(?:licen[cs]\\w*|certified|registered|accredited|expir\\w+)\\b)(?!.*\\b{state}\\b)"
    ],
    "exclude": "\\b(?:notif\\w+|permits?|jobs?|hiring|papers?|studies|lawsuits?|rules?|lead abatement)\\b"
+  },
+  {
+   "id": "waste_haulers",
+   "label": "Septic, grease and waste haulers and towing companies of a place",
+   "ask": "Septic haulers in Austin",
+   "routes": [
+    "industry-directories:listings.search",
+    "industry-directories:directories.find"
+   ],
+   "needs": null,
+   "limits": "Lists of the firms that a city or state lets haul or tow, and of some associations. Each covers one place, and a place without a readable list gets an answer that says so. They give no number of trucks. For that use fmcsa-fleets with any_name and the state.",
+   "match": [
+    "^(?!(?:how|does|do|is|are|has|have|when|where)\\b).*\\b{waste_trade} (?:(?!of|heat|bonds?)[\\w-]+ ){0,2}(?:haulers?|pumpers?|transporters?|carriers|collectors|compan(?:y|ies)|firms|contractors|operators)\\b.* (?:in|near|around|across) (?:the )?[a-z]"
+   ],
+   "exclude": "\\b(?:{vehicles}|{product}|permits?|violations?|fine[sd]?|inspections?|complaints?|hiring|jobs?|salar\\w+|bids?|tenders?|contracts?|awards?|revenue|funding|raised|acquir\\w+|insur\\w+|authority|revoked|suspended|inactive|software|this|my|news|papers?|studies|rules?|regulations?|laws?|sued|lawsuits?|lobby\\w*)\\b"
   },
   {
    "id": "trade_lists",
@@ -1308,7 +1325,7 @@
     "\\b(?:market siz\\w+|size of the market|total addressable|addressable market|business density|naics codes?)\\b",
     "\\b(?:zip codes?|counties|metros?|metro areas|states|territor(?:y|ies))\\b.*\\b(?:most|highest number of|densest)\\b.*\\b(?:business(?:es)?|compan(?:y|ies)|firms?|establishments?|shops?|stores?|restaurants?|offices?|dentists?|plumbers?|electricians?|contractors?|manufacturers?|agenc(?:y|ies)|salons?|gyms?|law firms|clinics?|bars|hotels?|warehouses?|roofers?|landscapers?|daycares?|dealers?(?:hips?)?|garages|bakeries|breweries|pharmacies|accountants|veterinarians|vets)\\b"
    ],
-   "exclude": "\\b(?:start(?:s|ed)?|surviv\\w*|each year|every year|does (?:this|the|a|our)|do we|this (?:company|chain|bank|group|firm)|employees does|own|licen[cs]\\w*|permits?|uk|france|french|canada|europe\\w*|publicly traded|federal agenc(?:y|ies)|trucks?|beds?|complain\\w*|fail\\w*|inspections?|filings?|hiring|(?:stores|locations|restaurants|shops|outlets|gyms|clubs|cafes|dealerships) do(?:es)? (?!(?:{state}|dallas|houston|chicago|denver|phoenix|austin|seattle|atlanta|boston|los angeles|miami)\\b))\\b"
+   "exclude": "\\b(?:start(?:s|ed)?|surviv\\w*|each year|every year|does (?:this|the|a|our)|do we|this (?:company|chain|bank|group|firm)|employees does|own|licen[cs]\\w*|permits?|uk|france|french|canada|europe\\w*|publicly traded|federal agenc(?:y|ies)|trucks?|beds?|complain\\w*|fail\\w*|inspections?|filings?|hiring|(?:stores|locations|restaurants|shops|outlets|gyms|clubs|cafes|dealerships) do(?:es)? (?!(?:{state}|dallas|houston|chicago|denver|phoenix|austin|seattle|atlanta|boston|los angeles|miami)\\b)|(?:registration|registry|entity|charter) (?:ids?|numbers?))\\b"
   },
   {
    "id": "market_growth",
@@ -1476,6 +1493,37 @@
     "\\b(?:hud|section 8|affordable|subsidi[sz]ed|multifamily)\\b.*\\b(?:property managers?|management (?:agents?|compan\\w+)|manag\\w+)\\b"
    ],
    "exclude": "\\b(?:permits?|violations?|inspections?|complaints?|licen[cs]\\w*(?! (?:does|do|hold|holds|in|for)\\b)|jobs?|hiring|software|papers?|sued|lawsuits?|my|hotels?|{product})\\b"
+  },
+  {
+   "id": "rental_owners",
+   "label": "Rental homes a landlord owns",
+   "ask": "How many apartments does this landlord own in Philadelphia",
+   "routes": [
+    "rental-managers:managers.search",
+    "rental-managers:managers.properties",
+    "company-site:claims.read"
+   ],
+   "needs": null,
+   "limits": "Set role to owner. Registers of Oregon, New York City, Nashville, New Orleans, Cleveland, Minneapolis, Washington DC, Bloomington (Indiana), Philadelphia and Denver name one. The owner is often a company set up for one building, so a count is a floor and one landlord can stand under many names. Homes a company owns and homes it manages are different counts. Landlords who are private people are left out and counted.",
+   "match": [
+    "\\bhow many (?:[\\w-]+ ){0,3}(?:apartments?|rentals|units|homes|doors|(?:apartment|rental) (?:buildings|properties|communities))\\b.*\\b(?:compan(?:y|ies)|firms?|landlords?|investors?|owners?|reits?)\\b.*\\bowns?\\b",
+    "\\b(?:who|landlords?|(?:which|what) (?:compan(?:y|ies)|firms?|owners?|investors?))\\b.*\\bowns? (?:the most|the largest|at least|over|more than|\\d[\\d,]*) (?:[\\w,-]+ ){0,3}(?:apartments|rentals|units|doors|rental (?:homes|properties))\\b"
+   ],
+   "exclude": "\\b(?:hotels?|hospitals?|nursing|health\\w*|power|storage|stores?|franchise\\w*|trucks?|permits?|violations?|complaints?|vacation|public housing|sold|shares?|stocks?|papers?|studies|my|{product})\\b"
+  },
+  {
+   "id": "advertised_rentals",
+   "label": "Rental homes a manager advertises now",
+   "ask": "How many rental listings does this property manager advertise",
+   "routes": [
+    "company-site:claims.read"
+   ],
+   "needs": null,
+   "limits": "The total that the search on the manager's own website shows, as a row marked listed. It counts what is on offer on that day. It is no number of homes managed or owned. Many sites show no total.",
+   "match": [
+    "^(?=.*\\b(?:how many|number of)\\b)(?=.*\\b(?:property manag\\w+|(?:rental|apartment) (?:manag\\w+|compan\\w+)|landlords?|leasing (?:office|compan\\w+))\\b)(?=.*\\b(?:rentals?|homes|houses|units|apartments|propert(?:y|ies)|listings)\\b).*\\b(?:listings?|lists?|listed|advertis(?:e|es|ed|ing))\\b"
+   ],
+   "exclude": "\\b(?:jobs?|hiring|spend\\w*|budget|papers?|studies|my|software|{product})\\b"
   },
   {
    "id": "property_manager_licences",
@@ -2042,6 +2090,21 @@
     "\\b(?:owns|owners?|who runs|principals?|registered agents?|contractors?|shops?|stores?|salons?)\\b.*\\b(?:connecticut|hartford|stamford|new haven|bridgeport|waterbury|norwalk|danbury)\\b"
    ],
    "exclude": "\\b(?:how many|licen[cs]\\w*|permits?|inspections?|hiring|jobs?|loans?|liens?|ucc|contracts?|bids?|trucks?|phone|schools?|weather|insurance company|insurer|as9100|certified|building|property|parcel\\w*|warehouses?|hospitals?|nursing|banks?)\\b"
+  },
+  {
+   "id": "company_numbers",
+   "label": "State registration number of a company",
+   "ask": "Find the registration number of a business in New York",
+   "routes": [
+    "state-company-registers:companies.search",
+    "state-company-registers:companies.get"
+   ],
+   "needs": null,
+   "limits": "New York, Oregon, Colorado, Texas, Iowa and Pennsylvania only, and Connecticut in connecticut-registry. Search by name to get the number, or give the number to companies.get. Several companies can share a name, so compare the address. A number means something only in its own state. Other states sell their register or have no open file, so ask that state's own search.",
+   "match": [
+    "^(?=.*\\b(?:compan(?:y|ies)|business(?:es)?|llcs?|corporations?|firms?|corporate)\\b).*\\b(?:registration|registry|entity|charter|sos|secretary of state|state (?:file|business|company)) (?:ids?|identifiers?|numbers?|no)\\b"
+   ],
+   "exclude": "\\b(?:connecticut|hartford|uk|british|united kingdom|england|scotland|wales|london|companies house|ireland|canad\\w+|ontario|australia\\w*|new zealand|france|french|german\\w*|ital\\w+|spain|spanish|dutch|netherlands|swiss|switzerland|norw\\w+|swed\\w+|danish|denmark|finland|finnish|polish|poland|india\\w*|china|chinese|japan\\w*|singapore|brazil\\w*|mexic\\w+|europe\\w*|eu|vat|gst|tax|ein|irs|dot|usdot|carriers?|trucks?|movers?|aircraft|airplanes?|planes?|jets?|helicopters?|vehicles?|cars?|boats?|vessels?|ships?|trade[- ]?marks?|patents?|copyrights?|domains?|fda|devices?|drugs?|food|epa|facilit\\w+|sec|cik|advis[eo]rs?|broker[- ]dealers?|charit\\w+|nonprofits?|banks?|licen[cs]\\w*|contractors?|rentals?|voters?|sam|uei|cage|duns|lei|export\\w*|import\\w*|papers?|studies)\\b"
   },
   {
    "id": "company_standing",

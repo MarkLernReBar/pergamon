@@ -34,10 +34,25 @@ from pergamon.errors import (
     UpstreamRateLimited,
     UpstreamRejected,
 )
-from pergamon.http import HttpGateway, HttpResult, ensure_success
+from pergamon.http import (
+    HttpGateway,
+    HttpResult,
+    ensure_success,
+    note_held,
+    note_unread,
+    replaceable,
+)
 from pergamon.primitives import Dataset, Organization, Primitive
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.lakehouse import FMCSA_FLEETS_PARQUET, query_fmcsa_fleets
+from pergamon.providers.lakehouse import (
+    FMCSA_EQUIPMENT,
+    FMCSA_EQUIPMENT_COLUMNS,
+    FMCSA_FLEETS_PARQUET,
+    fmcsa_fleets_hold_equipment,
+    note_local_copy,
+    query_fmcsa_fleets,
+)
+from pergamon.providers.nonapi import FLEET_MEASURES, POWER_UNITS_ONLY
 from pergamon.providers.portals import Publisher, publishers
 from pergamon.providers.table_query import (
     Filter,
@@ -178,6 +193,13 @@ _OPERATION = {
 }
 _MONTHS = ("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
 _COVER = {"1": "liability", "2": "cargo", "3": "bond", "4": "trust fund"}
+_USDOT_STATUS = {"A": "active", "I": "inactive", "P": "pending"}
+_IMPORT_FLEETS = "pergamon lakehouse import fmcsa-fleets --file FILE.csv --store DIR"
+_IMPORT_AGAIN = (
+    "This local copy has no counts by kind of vehicle. Download the full file again and run "
+    f"{_IMPORT_FLEETS}"
+)
+_ONE_COMPANY = "fmcsa-safer:carriers.get"
 _CANCELLED = "liability cancellation notice"
 # Companies write the same city in different ways.
 _CITY_WORDS = (
@@ -236,13 +258,44 @@ class CarrierSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
         description="City as filed. St, St. and Saint find each other, and so do Ft and Fort.",
     )
     zip_prefix: str | None = Field(default=None, pattern=r"^\d{3,5}$")
-    min_trucks: int | None = Field(default=None, ge=0, le=1_000_000)
-    max_trucks: int | None = Field(default=None, ge=0, le=1_000_000)
+    min_trucks: int | None = Field(
+        default=None,
+        ge=0,
+        le=1_000_000,
+        description=(
+            "Fewest power units. These are trucks, truck tractors, buses, vans and limousines "
+            "together, owned and leased. It does not prove a number of trucks or of owned "
+            "trucks. min_owned_straight_trucks does."
+        ),
+    )
+    max_trucks: int | None = Field(
+        default=None, ge=0, le=1_000_000, description="Most power units, counted as in min_trucks."
+    )
+    min_owned_straight_trucks: int | None = Field(
+        default=None,
+        le=1_000_000,
+        description=(
+            "Fewest straight trucks the company says it owns, such as box trucks and cargo vans, "
+            "without tractors or leased trucks. For over 20 set 21. Companies that left "
+            "this count blank are missing. Only in FMCSA's full register, which refuses most "
+            "requests without a token, or in a local copy."
+        ),
+    )
+    max_owned_straight_trucks: int | None = Field(
+        default=None,
+        le=1_000_000,
+        description=(
+            "Most straight trucks the company says it owns. Companies that left the count blank "
+            "are missing, so this cannot find companies that own none."
+        ),
+    )
     min_drivers: int | None = Field(
         default=None,
         ge=0,
         le=1_000_000,
-        description="Set this with min_trucks to skip most companies that mistyped their trucks.",
+        description=(
+            "Set this with min_trucks to skip most companies that mistyped their vehicles."
+        ),
     )
     cargo: Cargo | None = Field(
         default=None,
@@ -304,14 +357,14 @@ class CarrierSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
         default=False,
         description=(
             "Count every match with an extra, slower query. In the monthly table this also adds up "
-            "the trucks and counts the separate companies, as in a franchise."
+            "the power units and counts the separate companies, as in a franchise."
         ),
     )
     sort_by_trucks: bool = Field(
         default=False,
         description=(
-            "Largest fleets first. In the monthly table, counts that look like typing errors come "
-            "last."
+            "Most power units first. In the monthly table, counts that look like typing errors "
+            "come last."
         ),
     )
     limit: int = Field(default=20, ge=1, le=100)
@@ -328,12 +381,13 @@ class CarrierSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
                 self.city,
                 self.zip_prefix,
                 self.min_trucks,
+                self.min_owned_straight_trucks,
                 self.authority,
             )
         ):
             raise ValueError(
-                "Narrow the search with a name, any_name, dba_name, state, city, ZIP, min_trucks "
-                "or authority"
+                "Narrow the search with a name, any_name, dba_name, state, city, ZIP, min_trucks, "
+                "min_owned_straight_trucks or authority"
             )
         if self.movers:
             if not (self.state or self.city or self.zip_prefix):
@@ -349,6 +403,15 @@ class CarrierSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
             and self.min_trucks > self.max_trucks
         ):
             raise ValueError("min_trucks is larger than max_trucks")
+        least, most = self.min_owned_straight_trucks, self.max_owned_straight_trucks
+        if any(bound is not None and bound < 1 for bound in (least, most)):
+            raise ValueError(
+                "The register leaves owned straight trucks blank and does not write 0, and a "
+                "blank can also mean that the company did not say. So it cannot find companies "
+                "that own none. Start at 1"
+            )
+        if least is not None and most is not None and least > most:
+            raise ValueError("min_owned_straight_trucks is larger than max_owned_straight_trucks")
         if self.needs_monthly and self.needs_full:
             raise ValueError(
                 f"{self.needs_full} is only in FMCSA's full register. movers, authority, "
@@ -363,7 +426,16 @@ class CarrierSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
         """The option that only the full register can answer."""
         if self.cargo:
             return "cargo"
+        if self.min_owned_straight_trucks is not None:
+            return "min_owned_straight_trucks"
+        if self.max_owned_straight_trucks is not None:
+            return "max_owned_straight_trucks"
         return None if self.active_only else "active_only=false"
+
+    @property
+    def asks_owned(self) -> bool:
+        bounds = (self.min_owned_straight_trucks, self.max_owned_straight_trucks)
+        return any(bound is not None for bound in bounds)
 
     @property
     def needs_monthly(self) -> bool:
@@ -391,6 +463,12 @@ class CarrierSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
             add("power_units", "gte", self.min_trucks)
         if self.max_trucks is not None:
             add("power_units", "lte", self.max_trucks)
+        # A comparison leaves out blank cells, so a company that filed nothing never matches.
+        owned = FMCSA_EQUIPMENT["straight_trucks"]["owned"]
+        if self.min_owned_straight_trucks is not None:
+            add(owned, "gte", self.min_owned_straight_trucks)
+        if self.max_owned_straight_trucks is not None:
+            add(owned, "lte", self.max_owned_straight_trucks)
         if self.min_drivers is not None:
             add("total_drivers", "gte", self.min_drivers)
         if self.cargo:
@@ -587,30 +665,69 @@ def _day(value: JsonValue) -> str | None:
 
 
 def _count(value: JsonValue) -> int | None:
-    return int(value) if isinstance(value, str) and value.isdigit() else optional_int(value)
+    if isinstance(value, str):
+        return int(value) if re.fullmatch(r"\s*[0-9]+\s*", value) else None
+    return optional_int(value)
+
+
+def _filler(count: int | None, what: str) -> str | None:
+    # The largest real fleets file about 138,000 power units and 129,000 drivers.
+    if count and (count > 150_000 or 99_990 <= count <= 100_010):
+        return (
+            f"{count:,} {what} looks like a filler or typing error. Do not quote the count "
+            "without checking"
+        )
+    return None
 
 
 def _count_warning(trucks: int | None, drivers: int | None) -> str | None:
-    """Flag counts such as 100,001 trucks and 4 drivers, which small companies do file."""
-    for count, what in ((trucks, "trucks"), (drivers, "drivers")):
-        # The largest real fleets file about 138,000 trucks and 129,000 drivers.
-        if count and (count > 150_000 or 99_990 <= count <= 100_010):
-            return (
-                f"{count:,} {what} looks like a filler or typing error. Do not quote the count "
-                "without checking"
-            )
+    """Flag counts such as 100,001 power units and 4 drivers, which small companies do file."""
+    if found := _filler(trucks, "power units") or _filler(drivers, "drivers"):
+        return found
     if trucks is None or drivers is None:
         return None
     if drivers >= 10_000 and drivers > 100 * max(trucks, 1):
         return (
-            f"{drivers:,} drivers against a truck count of {trucks:,}. Likely a filing error. Do "
+            f"{drivers:,} drivers against {trucks:,} power units. Likely a filing error. Do "
             "not quote either count without checking"
         )
     if trucks < 30 or trucks <= 10 * max(drivers, 1):
         return None
     return (
-        f"{trucks:,} trucks for {drivers:,} drivers. Likely a filing error, unless the company "
-        "rents out vehicles. Do not quote the count without checking"
+        f"{trucks:,} power units for {drivers:,} drivers. Likely a filing error, unless the "
+        "company rents out vehicles. Do not quote the count without checking"
+    )
+
+
+def _equipment(row: dict[str, JsonValue]) -> dict[str, dict[str, int | None]]:
+    """The count of each kind of vehicle, by how the company holds it. Blank cells stay null."""
+    return {
+        kind: {way: _count(row.get(column)) for way, column in ways.items()}
+        for kind, ways in FMCSA_EQUIPMENT.items()
+    }
+
+
+def _filed(*kinds: dict[str, int | None]) -> int | None:
+    """What was filed for these kinds, added up. Null when every cell was blank."""
+    counts = [count for kind in kinds for count in kind.values() if count is not None]
+    return sum(counts) if counts else None
+
+
+def _equipment_warning(
+    equipment: dict[str, dict[str, int | None]], total_trucks: int | None
+) -> str | None:
+    """Flag typing errors in one kind of vehicle, and kinds that exceed the total of trucks."""
+    for kind, ways in equipment.items():
+        for way, count in ways.items():
+            if found := _filler(count, f"{way} {kind}".replace("_", " ")):
+                return found
+    trucks = _filed(equipment["straight_trucks"], equipment["truck_tractors"])
+    if trucks is None or total_trucks is None or trucks <= total_trucks:
+        return None
+    return (
+        f"The straight trucks and truck tractors add up to {trucks:,}, more than the total of "
+        f"{total_trucks:,} trucks, which appears to include both. Do not quote either count "
+        "without checking"
     )
 
 
@@ -621,7 +738,11 @@ def _last_years() -> str:
 
 
 def _sums(row: dict[str, JsonValue]) -> dict[str, int]:
-    """What the publisher added up over every match, not only this page."""
+    """What the publisher added up over every match, not only this page.
+
+    trucks_total and their_trucks are the first names of two sums of power units. They stay for
+    callers that read them.
+    """
     names = {
         "names": "separate_legal_names",
         "trucks": "trucks_total",
@@ -632,9 +753,14 @@ def _sums(row: dict[str, JsonValue]) -> dict[str, int]:
     held = {label: number for label, number in found.items() if number is not None}
     if len(held) < len(names):
         return {}
+    held["power_units_total"] = held["trucks_total"]
     phrase, trucks = _count(row.get("phrase")), _count(row.get("phrase_trucks"))
     if phrase is not None and trucks is not None:
-        held |= {"companies_with_the_whole_name": phrase, "their_trucks": trucks}
+        held |= {
+            "companies_with_the_whole_name": phrase,
+            "their_trucks": trucks,
+            "their_power_units": trucks,
+        }
     return held
 
 
@@ -659,36 +785,64 @@ def _word(value: JsonValue) -> str | None:
     return value.strip() or None if isinstance(value, str) else None
 
 
-def _full_facts(row: dict[str, JsonValue]) -> dict[str, JsonValue]:
-    """One row of the full register or of a local copy of it."""
+def _full_facts(row: dict[str, JsonValue], *, split: bool = True) -> dict[str, JsonValue]:
+    """One row of the full register or of a local copy of it.
+
+    ``split`` is false for a local copy from before the counts by kind of vehicle were kept.
+    """
     dot = str(row.get("dot_number") or "")
-    trucks = _count(row.get("power_units"))
+    units = _count(row.get("power_units"))
     drivers = _count(row.get("total_drivers"))
-    return {
+    status = _USDOT_STATUS.get(str(row.get("status_code")))
+    # TRUCK_UNITS seems to count tractors too, because far more companies fill it than file a
+    # straight truck. FMCSA's dictionary only says total number of trucks.
+    total_trucks = _count(row.get("truck_units"))
+    equipment = _equipment(row) if split else None
+    warning = _count_warning(units, drivers)
+    if equipment is None:
+        note = _IMPORT_AGAIN
+    else:
+        warning = warning or _equipment_warning(equipment, total_trucks)
+        note = (
+            "Null in equipment means that the company left it blank. It does not mean zero. "
+            "straight_trucks adds up only what was filed. "
+            if _filed(*equipment.values()) is not None
+            else "The public file holds no count by kind of vehicle for this company, so its "
+            "straight trucks and what it owns are unknown. The file leaves out hazmat tank "
+            "trucks, which the form counts apart. "
+        ) + "total_trucks appears to include truck tractors. FMCSA does not say so."
+    facts: dict[str, JsonValue] = {
         "legal_name": _word(row.get("legal_name")),
         "dba_name": _word(row.get("dba_name")),
         "usdot_number": dot,
         "address": _place(row, "phy_street", "phy_city", "phy_state", "phy_zip"),
         "phone": _word(row.get("phone")),
-        "power_units": trucks,
-        "count_warning": _count_warning(trucks, drivers),
-        "straight_trucks": _count(row.get("truck_units")),
+        "power_units": units,
+        "count_warning": warning,
+        "total_trucks": total_trucks,
+        "straight_trucks": _filed(equipment["straight_trucks"]) if equipment else None,
         "buses": _count(row.get("bus_units")),
+        "equipment": cast(JsonValue, equipment),
+        "counts_note": note,
         "drivers": drivers,
         "cdl_drivers": _count(row.get("total_cdl")),
         "operation": _word(row.get("classdef")),
-        "hazmat": row.get("hm_ind") == "Y",
+        "hazmat": {"Y": True, "N": False}.get(str(row.get("hm_ind"))),
         "organization_type": _word(row.get("business_org_desc")),
         "safety_rating": _word(row.get("safety_rating")),
         "annual_miles": _count(row.get("mcs150_mileage")),
         "annual_miles_year": _word(row.get("mcs150_mileage_year")),
         "registered": _day(row.get("add_date")),
         "counts_filed": _day(row.get("mcs150_date")),
-        "active": row.get("status_code") == "A",
+        "active": status == "active" if status else None,
+        "usdot_status": status,
         "company_officer_1": _word(row.get("company_officer_1")),
         "company_officer_2": _word(row.get("company_officer_2")),
         "record_url": _record_url(dot),
     }
+    if equipment is None:
+        facts["measures_not_given"] = ["straight_trucks", "equipment"]
+    return facts
 
 
 def _miles(row: dict[str, JsonValue], miles: str, year: str) -> tuple[int | None, str | None]:
@@ -702,7 +856,7 @@ def _miles(row: dict[str, JsonValue], miles: str, year: str) -> tuple[int | None
 def _monthly_facts(row: dict[str, JsonValue]) -> dict[str, JsonValue]:
     """One row of the monthly table. Fields it does not publish are left out, not blank."""
     dot = str(row.get("dot_number") or "")
-    trucks = _count(row.get("nbr_power_unit"))
+    units = _count(row.get("nbr_power_unit"))
     drivers = _count(row.get("driver_total"))
     miles, miles_year = _miles(row, "mcs150_mileage", "mcs150_mileage_year")
     recent, recent_year = _miles(row, "recent_mileage", "recent_mileage_year")
@@ -720,8 +874,10 @@ def _monthly_facts(row: dict[str, JsonValue]) -> dict[str, JsonValue]:
         "phone": _word(row.get("telephone")),
         "fax": _word(row.get("fax")),
         "email_filed_by_company": _word(row.get("email_address")),
-        "power_units": trucks,
-        "count_warning": _count_warning(trucks, drivers),
+        "power_units": units,
+        "count_warning": _count_warning(units, drivers),
+        "counts_note": POWER_UNITS_ONLY,
+        "measures_not_given": list(FLEET_MEASURES),
         "drivers": drivers,
         "operating_area": _AREA.get(str(row.get("carrier_operation"))),
         "private_fleet": _yes(row.get("private_only")),
@@ -806,7 +962,8 @@ class FmcsaCensusAdapter(SourceAdapter):
         "dot_number,legal_name,dba_name,phy_street,phy_city,phy_state,phy_zip,phone,"
         "truck_units,power_units,bus_units,total_drivers,total_cdl,classdef,hm_ind,"
         "business_org_desc,safety_rating,add_date,mcs150_date,mcs150_mileage,"
-        "mcs150_mileage_year,status_code,company_officer_1,company_officer_2"
+        "mcs150_mileage_year,status_code,company_officer_1,company_officer_2,"
+        + ",".join(FMCSA_EQUIPMENT_COLUMNS)
     )
 
     def __init__(self, settings: Settings, http: HttpGateway) -> None:
@@ -814,8 +971,8 @@ class FmcsaCensusAdapter(SourceAdapter):
         self._token = settings.socrata_app_token
         self._store = settings.lakehouse_dir
         self._wait = settings.slow_search_wait_seconds
-        self._searches: dict[str, tuple[float, asyncio.Task[AdapterResult]]] = {}
-        self._last_row: tuple[date, str] | None = None
+        self._searches: dict[str, tuple[float, asyncio.Task[tuple[datetime, AdapterResult]]]] = {}
+        self._last_row: tuple[datetime, str] | None = None
         super().__init__()
 
     def primitive_capabilities(self) -> set[str]:
@@ -826,9 +983,10 @@ class FmcsaCensusAdapter(SourceAdapter):
             id=self.provider_id,
             name="FMCSA Fleet Register",
             description=(
-                "Find US companies by truck and driver counts, state, city, operating authority, "
-                "cargo and registration date. Covers movers, haulers and businesses that run "
-                "their own trucks. Shows the authorities and insurance on file for one carrier."
+                "Find US companies by vehicle and driver counts, state, city, operating "
+                "authority, cargo and registration date. Covers movers, haulers and businesses "
+                "that run their own trucks. Shows the authorities and insurance on file for one "
+                "carrier."
             ),
             homepage=f"https://{self.host}/d/{self.dataset}",
             license="U.S. Government public data; fleet counts are reported by each company",
@@ -839,7 +997,9 @@ class FmcsaCensusAdapter(SourceAdapter):
                     summary=(
                         "Which movers, haulers or private fleets in a state run 5 to 20 trucks? "
                         "Find companies by trucks, drivers, place and operating authority, with "
-                        "address, phone and the email they filed."
+                        "address, phone and the email they filed. The count is power units, which "
+                        "includes buses and leased trucks. The full register also counts straight "
+                        "trucks, tractors and buses apart, owned or leased."
                     ),
                     input_model=CarrierSearch,
                 ),
@@ -854,7 +1014,15 @@ class FmcsaCensusAdapter(SourceAdapter):
             ),
         )
 
-    async def _read(self, params: dict[str, str | int]) -> HttpResult:
+    async def _read(self, params: dict[str, str | int], *, owned: bool = False) -> HttpResult:
+        """Rows of the full register. With ``owned`` the search asks for owned straight trucks,
+        which SAFER does not show, so no error may send the caller there."""
+        look_up = "" if owned else f", or look up one company with {_ONE_COMPANY}"
+        instead: dict[str, JsonValue] = (
+            {"other_sources": ["company-site:claims.read"]}
+            if owned
+            else {"one_company": _ONE_COMPANY}
+        )
         # The register refuses the older address even with a token.
         if self._token:
             try:
@@ -871,7 +1039,7 @@ class FmcsaCensusAdapter(SourceAdapter):
                 raise UpstreamError(
                     f"FMCSA did not answer within {_FLEET_TIMEOUT_SECONDS:.0f} seconds. Its "
                     "register is large. Import the file once with pergamon lakehouse for fast "
-                    "searches, or look up one company with fmcsa-safer:carriers.get"
+                    f"searches{look_up}"
                 ) from exc
         else:
             response = await self._http.get(
@@ -884,22 +1052,22 @@ class FmcsaCensusAdapter(SourceAdapter):
         except UpstreamRateLimited as exc:
             if self._token:
                 raise UpstreamRateLimited(
-                    "FMCSA accepted no more requests with your app token. Wait, or look up one "
-                    "company with fmcsa-safer:carriers.get",
+                    f"FMCSA accepted no more requests with your app token. Wait{look_up}",
                     retry_after=_wait_seconds(exc),
                     upstream_status=429,
+                    details=instead,
                 ) from exc
             raise UpstreamRateLimited(
                 "FMCSA's data portal is limiting anonymous requests. Set a free Socrata app "
-                "token in PERGAMON_SOCRATA_APP_TOKEN, import the file once with pergamon "
-                "lakehouse, or look up one company with fmcsa-safer:carriers.get",
+                "token in PERGAMON_SOCRATA_APP_TOKEN, or import the file once with pergamon "
+                f"lakehouse{look_up}",
                 retry_after=_wait_seconds(exc),
                 upstream_status=429,
                 details={
                     "free_token_help": _TOKEN_HELP,
                     "file": f"https://{self.host}/d/{self.dataset}",
-                    "import": "pergamon lakehouse import fmcsa-fleets --file FILE.csv --store DIR",
-                    "one_company": "fmcsa-safer:carriers.get",
+                    "import": _IMPORT_FLEETS,
+                    **instead,
                 },
             ) from exc
         except UpstreamRejected as exc:
@@ -920,18 +1088,30 @@ class FmcsaCensusAdapter(SourceAdapter):
             return await self._monthly(options)
         local = self._store / FMCSA_FLEETS_PARQUET if self._store else None
         if local and local.is_file():
+            split = await asyncio.to_thread(fmcsa_fleets_hold_equipment, local)
+            if options.asks_owned and not split:
+                raise InvalidOptions(
+                    f"{options.needs_full} cannot be answered. {_IMPORT_AGAIN}",
+                    details={
+                        "file": f"https://{self.host}/d/{self.dataset}",
+                        "import": _IMPORT_FLEETS,
+                    },
+                )
             condition, bound = options.build_duckdb_where()
             rows, matched = await asyncio.to_thread(
                 query_fmcsa_fleets, local, condition or "true", bound, options.limit, options.offset
             )
-            copied = datetime.fromtimestamp(local.stat().st_mtime, UTC).date().isoformat()
-            return self._result(options, cast(JsonValue, rows), matched, copied)
+            copied = note_local_copy(local)
+            return self._result(options, cast(JsonValue, rows), matched, copied, split=split)
         if not self._token and not options.needs_full:
             return await self._monthly(options)
         try:
-            if self._wait is None or not self._token:
-                return await self._live(options)
-            return await self._patiently(options, self._wait)
+            # When this register refuses, the monthly table answers whole. It is what a caller
+            # without a token always gets.
+            with replaceable():
+                if self._wait is None or not self._token:
+                    return await self._live(options)
+                return await self._patiently(options, self._wait)
         except UpstreamError as exc:
             if not isinstance(exc, UpstreamRateLimited) and exc.upstream_status not in (401, 403):
                 raise
@@ -972,13 +1152,14 @@ class FmcsaCensusAdapter(SourceAdapter):
             if held.done() and now - started > _KEEP_FINISHED_SECONDS:
                 del self._searches[old]
         key = options.model_dump_json()
-        if key not in self._searches:
+        earlier = key in self._searches
+        if not earlier:
             if sum(not held.done() for _, held in self._searches.values()) >= _MAX_RUNNING:
                 raise UpstreamError(
                     "Several fleet searches are still running. Collect one of those first",
                     headers={"Retry-After": "30"},
                 )
-            self._searches[key] = (now, asyncio.create_task(self._live(options)))
+            self._searches[key] = (now, asyncio.create_task(self._timed(options)))
         task = self._searches[key][1]
         done, _ = await asyncio.wait({task}, timeout=wait)
         if not done:
@@ -988,7 +1169,15 @@ class FmcsaCensusAdapter(SourceAdapter):
                 headers={"Retry-After": "30"},
             )
         self._searches.pop(key, None)
-        return task.result()
+        read_at, result = task.result()
+        if earlier:
+            note_held(read_at)
+        return result
+
+    async def _timed(self, options: CarrierSearch) -> tuple[datetime, AdapterResult]:
+        """A search and when it was read, because a later caller may collect it."""
+        result = await self._live(options)
+        return datetime.now(UTC), result
 
     async def _live(self, options: CarrierSearch) -> AdapterResult:
         where = options.build_soql_where()
@@ -997,22 +1186,31 @@ class FmcsaCensusAdapter(SourceAdapter):
             "$where": where,
             "$limit": options.limit,
             "$offset": options.offset,
+            # Without an order the portal may repeat or skip rows between pages. As text, the
+            # number would make it walk the whole table in that order.
+            "$order": "dot_number::number",
         }
         if options.sort_by_trucks:
             query_params["$order"] = soql_order("power_units", True, True) + ",dot_number"
         if options.include_total:
-            response, counted = await asyncio.gather(
-                self._read(query_params),
-                self._read({"$select": "count(*) as total", "$where": where}),
+            response, total = await asyncio.gather(
+                self._read(query_params, owned=options.asks_owned), self._live_total(where)
             )
-            totals = counted.json()
-            first = totals[0] if isinstance(totals, list) and totals else None
-            total = _count(_object(first).get("total"))
         else:
-            response = await self._read(query_params)
+            response = await self._read(query_params, owned=options.asks_owned)
             total = None
         day = _loaded(response)
         return self._result(options, response.json(), total, updated=day, loaded=day)
+
+    async def _live_total(self, where: str) -> int | None:
+        """How many companies match. Good rows are worth returning without it."""
+        try:
+            counted = await self._read({"$select": "count(*) as total", "$where": where})
+            totals = counted.json()
+        except UpstreamError:
+            return None
+        first = totals[0] if isinstance(totals, list) and totals else None
+        return _count(_object(first).get("total"))
 
     async def _rows(
         self, table: str, query: str, advice: str = "Ask again"
@@ -1054,16 +1252,16 @@ class FmcsaCensusAdapter(SourceAdapter):
         """The publisher's count and sums. Good rows are worth returning without them."""
         try:
             counted, _ = await self._rows(self.monthly, query, _NARROW)
-        except UpstreamRateLimited:
-            raise
         except UpstreamError:
             return {}
         return counted[0] if counted else {}
 
     async def _monthly_end(self) -> str | None:
         """The newest registration in the monthly table, which is weeks older than its load day."""
-        today = datetime.now(UTC).date()
-        if self._last_row and self._last_row[0] == today:
+        now = datetime.now(UTC)
+        today = now.date()
+        if self._last_row and self._last_row[0].date() == today:
+            note_held(self._last_row[0])
             return self._last_row[1]
         # Whole days are indexed. Parts of the text, or a sort by date, take 15 seconds.
         recent = [today - timedelta(days=back) for back in range(_LAST_ROW_DAYS)]
@@ -1075,10 +1273,11 @@ class FmcsaCensusAdapter(SourceAdapter):
                 )
         except (TimeoutError, UpstreamError):
             # The answer then says that this day could not be read.
+            note_unread()
             return None
         newest = max((d for row in rows if (d := _written_day(row.get("add_date")))), default=None)
         if newest:
-            self._last_row = (today, newest)
+            self._last_row = (now, newest)
         return newest
 
     async def _monthly(self, options: CarrierSearch, *, refused: str = "") -> AdapterResult:
@@ -1302,9 +1501,9 @@ class FmcsaCensusAdapter(SourceAdapter):
         held_by: dict[str, list[JsonValue]] | None = None,
         summed: dict[str, JsonValue] | None = None,
         monthly: bool = False,
+        split: bool = True,
         refused: str = "",
     ) -> AdapterResult:
-        read = _monthly_facts if monthly else _full_facts
         carriers: list[JsonValue] = []
         wanted = WantedName(options.name) if options.name else None
         items: list[Primitive] = []
@@ -1315,7 +1514,8 @@ class FmcsaCensusAdapter(SourceAdapter):
             )
         found = rows
         for raw in found:
-            facts = read(_object(raw))
+            row = _object(raw)
+            facts = _monthly_facts(row) if monthly else _full_facts(row, split=split)
             if not facts["usdot_number"] or not facts["legal_name"]:
                 continue
             if held_by is not None:
@@ -1351,9 +1551,28 @@ class FmcsaCensusAdapter(SourceAdapter):
         end = options.offset + len(found)
         more = len(found) == options.limit and (total is None or end < total)
         notes = [
-            "Each company files its own counts. Check counts_filed. Power units include "
-            "leased trucks. Local fleets outside FMCSA rules may be missing."
+            "Each company files its own counts. Check counts_filed. Power units are trucks, "
+            "truck tractors, buses, vans and limousines together, owned and leased. Local fleets "
+            "outside FMCSA rules may be missing."
         ]
+        not_given: list[JsonValue] = []
+        if monthly:
+            not_given = list(FLEET_MEASURES)
+        elif not split:
+            not_given = ["straight_trucks", "equipment"]
+            notes.append(f"{_IMPORT_AGAIN}.")
+        else:
+            notes.append(
+                "equipment counts each kind of vehicle, owned, term leased and trip leased. A "
+                "null there was left blank. It is unknown and not zero. Hazmat tank trucks have a "
+                "count on the form and none in this file. The register never leaves total_trucks "
+                "blank, so a 0 there can also mean that nothing was filed."
+            )
+        if options.asks_owned:
+            notes.append(
+                "This list holds only companies that filed how many straight trucks they own. A "
+                "company that left it blank is missing, even if it owns enough."
+            )
         if wanted:
             notes.append(CANDIDATE_NOTE)
         if doubtful:
@@ -1372,8 +1591,9 @@ class FmcsaCensusAdapter(SourceAdapter):
                     "load date. "
                 )
                 + f"FMCSA loaded it on {loaded or 'a date that could not be read'}. It has no "
-                "cargo, safety rating, officers or truck types. Emails and phones are what each "
-                "company filed, and some belong to one person."
+                "cargo, safety rating or officers. Its only vehicle count is power units, so it "
+                "cannot show how many are trucks or how many are owned. Emails and phones are "
+                "what each company filed, and some belong to one person."
             )
             if beyond or recent:
                 notes.append(
@@ -1385,20 +1605,43 @@ class FmcsaCensusAdapter(SourceAdapter):
                     + "An empty answer is not a no. FMCSA's full register is newer. It needs a "
                     "free token in PERGAMON_SOCRATA_APP_TOKEN and has no authority, interstate "
                     "or private fleet filter."
+                    + (
+                        " This search reads the monthly table even with a token, because of "
+                        "movers, authority, authority_status, interstate, private_fleet or "
+                        "monthly_table."
+                        if options.needs_monthly
+                        else ""
+                    )
                 )
         elif copied:
-            notes.append(f"From your local copy of FMCSA's full register, saved {copied}.")
+            notes.append(
+                f"From your local copy of FMCSA's full register, imported {copied}. The "
+                "publisher's file can be older than that."
+            )
         else:
             notes.append(
                 "From FMCSA's full register, last updated "
                 f"{updated or 'on a date that could not be read'}."
             )
         sums = _sums(summed or {}) if total else {}
+        if sums:
+            left_out = sums["doubtful_counts_left_out"]
+            notes.append(
+                "power_units_total adds up all matches"
+                + (
+                    f", without the {left_out:,} counts that look like filing errors"
+                    if left_out
+                    else ""
+                )
+                + ". One owner can hold several USDOT numbers and the register does not link "
+                "them, so it is not one company's fleet."
+            )
         if (whole := sums.get("companies_with_the_whole_name", 0)) > 1:
             notes.append(
                 f"{whole:,} companies carry the whole name, with "
-                f"{sums['their_trucks']:,} trucks together. In a franchise each owner files "
-                "apart, so no single count covers the brand."
+                f"{sums['their_power_units']:,} power units together"
+                + (", counted the same way" if sums["doubtful_counts_left_out"] else "")
+                + ". In a franchise each owner files apart, so no single count covers the brand."
             )
         if old := sums.get("counts_filed_over_two_years_ago"):
             notes.append(
@@ -1454,7 +1697,8 @@ class FmcsaCensusAdapter(SourceAdapter):
                 "The FMCSA register listed companies that could not be read, so this is not "
                 "evidence that no company matches"
             )
-        if options.include_total and total is None and not beyond:
+        untold = options.include_total and total is None and not beyond
+        if untold:
             notes.append("The total could not be read.")
         return AdapterResult(
             data={
@@ -1466,12 +1710,17 @@ class FmcsaCensusAdapter(SourceAdapter):
                 "data_date": updated,
                 "table_loaded": loaded,
                 "local_copy_imported": copied,
+                "measures_not_given": not_given,
                 "note": " ".join(notes),
             },
             primitives=items,
             source_urls=urls,
             # After a refusal the next page could come from the other table, so give no cursor.
             page=Page(total=total, next_cursor=str(end) if more and not refused else None),
+            # The monthly table cannot stand in for the newest weeks.
+            partial=bool(untold or beyond or recent),
+            # After a refusal the full register can answer the same call later.
+            retry_helps=bool(untold or refused or not (beyond or recent)),
         )
 
 
@@ -1604,12 +1853,14 @@ class OpenDataFinder(SourceAdapter):
             searches.insert(0 if leads else len(searches), general)
         own: dict[str, tuple[dict[str, JsonValue], Primitive]] = {}
         urls: list[str] = []
+        unread = ""
         everything = options.model_copy(update={"column": None})
         for query in searches:
             try:
                 response = await self._catalog(self.host, query, only=portals[0].host)
                 read = self._read(everything, response, only=portals[0].host)
             except UpstreamError:
+                unread = f"The own tables of {portals[0].name} could not be read in full. "
                 continue
             urls += read.source_urls
             found = map(as_object, as_list(as_object(read.data)["datasets"]) or [])
@@ -1619,6 +1870,9 @@ class OpenDataFinder(SourceAdapter):
                 pairs = [p for p in pairs if general in str(p[0]["title"]).casefold()][:3]
             for table, item in pairs:
                 own.setdefault(str(table["dataset_id"]), (table, item))
+        if unread:
+            result.partial = True
+            data["note"] = unread + str(data["note"])
         if not own:
             return result
         if options.column:
@@ -1730,6 +1984,7 @@ class OpenDataFinder(SourceAdapter):
             primitives=[item for _, item in kept],
             source_urls=[url for result in read for url in result.source_urls],
             upstream_status=200,
+            partial=True,  # The shared catalog covers more places than these portals.
         )
 
     def _read(

@@ -21,7 +21,7 @@ from pydantic import JsonValue
 
 from pergamon.contracts import Page
 from pergamon.errors import ResourceNotFound, UpstreamError
-from pergamon.http import HttpGateway, HttpResult, ensure_success
+from pergamon.http import HttpGateway, HttpResult, ensure_success, note_unread
 from pergamon.providers.hosted_boards import (
     HOSTED,
     HostedBoard,
@@ -89,6 +89,15 @@ def _place(ad: dict[str, JsonValue]) -> str:
     return "; ".join(filter(None, found))
 
 
+def _more(listed: Jobs) -> Jobs:
+    """The same ads, marked as a part of a list whose length is not known."""
+    listed[1].page = Page(next_cursor=str(len(listed[0])), total=None)
+    return listed
+
+
+_FEED_ADS = 20  # The most that a feed of SuccessFactors holds.
+
+
 class SuccessFactorsBoard(HostedBoard):
     """The careers site that SAP builds at the company's own address, such as jobs.example.com."""
 
@@ -149,7 +158,14 @@ class SuccessFactorsBoard(HostedBoard):
             rows.setdefault(path, (_text(link.get_text()), around))
         listed = soup.find(id=re.compile("^(?:searchresults|job-tile-list|noresults)$"))
         if not rows and listed is None:  # Some companies draw the list by script.
-            return await self._found(account, "")
+            fed = await self._found(account, "")
+            if board_behind(page.text, account.lower()) is None:
+                # Some other page came, such as a notice. An empty feed then proves nothing.
+                if not fed[0]:
+                    raise UpstreamError("The SuccessFactors site did not show its list of ads")
+                note_unread()
+                return _more(fed)
+            return _more(fed) if len(fed[0]) >= _FEED_ADS else fed
         jobs = []
         for path, (title, row) in rows.items():
             seen = {
@@ -172,7 +188,8 @@ class SuccessFactorsBoard(HostedBoard):
         counts = re.findall(r"\d[\d,.]*", label.get_text() if label else "")
         count = counts[-1] if counts else listed.get("aria-rowcount") if listed else None
         total = int(re.sub(r"\D", "", str(count)) or 0) if count else None
-        return _reply(jobs, page, total)
+        listed_ads = _reply(jobs, page, total)
+        return _more(listed_ads) if total is None and len(jobs) >= self.page_size else listed_ads
 
     async def job(self, account: str, number: str) -> Jobs:
         page = await self._get(account, number)

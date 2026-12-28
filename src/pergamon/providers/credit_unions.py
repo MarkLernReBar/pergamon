@@ -32,10 +32,11 @@ from pergamon.banks import US_STATES
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import InvalidOptions, ResourceNotFound, UpstreamError
-from pergamon.http import HttpGateway
+from pergamon.http import HttpGateway, note_unread
 from pergamon.primitives import Event, Organization, Person, Place, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.bulk_files import BulkFile, Memory, free_memory, read_file
+from pergamon.providers.utils import site_fields
 
 HOST = "ncua.gov"
 _FILES = f"https://{HOST}/files/publications/analysis/call-report-data-"
@@ -786,19 +787,24 @@ def _cut_site(row: Row) -> bool:
     return len(address) == 35 and not whole
 
 
-def _website(row: Row) -> str | None:
-    # A few give two addresses. The first one is used.
-    address = next(iter((row.get("ACCT_891") or "").split()), "").rstrip(",;")
-    if _cut_site(row) or "." not in _domain(address):
-        return None
-    scheme, found, rest = address.partition("://")
-    host, slash, path = (rest if found else address).partition("/")
-    return f"{scheme.lower() if found else 'https'}://{host.lower()}{slash}{path}"
+def _website(row: Row) -> dict[str, JsonValue]:
+    printed = _text(row.get("ACCT_891"))
+    cut = _cut_site(row)
+    site = site_fields(None if cut else printed)
+    return {
+        "website": site["website"],
+        "web_page": site["web_page"],
+        "website_as_published": printed if cut else site["website_text"],
+        "website_note": _SITE_NOTE if cut else None,
+    }
 
 
 def _has_site(row: Row, domain: str) -> bool:
     site = _domain(row.get("ACCT_891") or "")
-    return bool(site) and (site == domain or (_cut_site(row) and domain.startswith(site)))
+    read = _domain(str(_website(row)["website"] or ""))
+    return bool(site) and (
+        domain in (site, read) or (_cut_site(row) and domain.startswith(site))
+    )
 
 
 def _report_day(quarter: str) -> str:
@@ -1010,9 +1016,7 @@ def _identity(join: str, row: Row, trade_names: Sequence[str]) -> dict[str, Json
         "state": _text(row["STATE"]),
         "zip": _text(row.get("ZIP_CODE")),
         "phone": _phone(row.get("PHONE"), row.get("EXTENSION")),
-        "website": _website(row),
-        "website_as_published": _text(row.get("ACCT_891")) if _cut_site(row) else None,
-        "website_note": _SITE_NOTE if _cut_site(row) else None,
+        **_website(row),
         "chief_executive": _person(row, "CEO"),
         "contact_note": _SMALL_NOTE if _staff(row) == 0 else None,
         "year_opened": _number(row.get("YEAR_OPENED")) or None,
@@ -1434,7 +1438,11 @@ class CreditUnionAdapter(SourceAdapter):
 
         async def build() -> Table:
             archive = await self._archive(quarter)
-            return await asyncio.to_thread(archive.table, _TREND)
+            try:
+                return await asyncio.to_thread(archive.table, _TREND)
+            except (zipfile.BadZipFile, zlib.error) as error:
+                self._files = Memory()
+                raise UpstreamError(f"The NCUA sent a damaged file for {quarter}") from error
 
         return await self._room("tables", quarter, _KEPT_TABLES).remember(quarter, build)
 
@@ -1525,6 +1533,7 @@ class CreditUnionAdapter(SourceAdapter):
         except UpstreamError as error:
             if "growth" in " ".join((*options.model_fields_set, options.sort_by)):
                 raise
+            note_unread()
             before = {}
             note += f" The file of a year before could not be read, so growth is missing. {error}."
 
@@ -1680,6 +1689,7 @@ class CreditUnionAdapter(SourceAdapter):
         if len(wanted) < len(quarters):
             note += f" The files read here start with {_FIRST_QUARTER}, so the trend is shorter."
         if failed:
+            note_unread()
             note += f" These files could not be read: {', '.join(sorted(failed))}."
         if len(trend) < len(wanted) - len(set(failed) & set(wanted)):
             note += " It is not in every file of the trend, so it filed no report there."

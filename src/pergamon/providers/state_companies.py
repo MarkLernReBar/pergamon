@@ -60,7 +60,7 @@ from pergamon.errors import (
     UpstreamRateLimited,
     UpstreamRejected,
 )
-from pergamon.http import HttpGateway, ensure_success
+from pergamon.http import HttpGateway, ensure_success, note_unread
 from pergamon.primitives import Organization, Person, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.bulk_files import Memory
@@ -110,6 +110,14 @@ _HOSTS: dict[StateCode, str] = {
     "PA": "data.pa.gov",
 }
 ALLOWED_HOSTS = tuple(_HOSTS.values())
+_OFFICES: dict[StateCode, str] = {
+    "NY": "New York State Department of State",
+    "OR": "Oregon Secretary of State Corporation Division",
+    "CO": "Colorado Department of State",
+    "TX": "Texas Comptroller of Public Accounts",
+    "IA": "Iowa Secretary of State",
+    "PA": "Pennsylvania Department of State",
+}
 
 NY_FILINGS, NY_STATUS, NY_PLACES = "63wc-4exh", "3gg2-jgnp", "2tms-hftb"
 NY_STOCK, NY_RECENT = "kiwr-v7e8", "k4vb-judh"
@@ -318,6 +326,10 @@ _ALSO_NAMED = (
 _OFFICE_ELSEWHERE = (
     "This company fits by its address for legal papers. Its last known office is elsewhere."
 )
+_LOADED = (
+    "updated_at of a record is the day on which the state last changed the whole table, not the "
+    "day of its row."
+)
 _NO_OWNERS_YET = (
     "Oregon names new owners in one list for each month, and the posted lists do not hold this "
     "business. A list comes out a few weeks after its month ends, and a month can be missing."
@@ -333,47 +345,50 @@ _PA_LISTED = (
 )
 _DELINQUENT = "The company missed a yearly report. Many such companies no longer trade."
 
+_PEOPLE = "some lists that name people"
 _SAME = 1  # The same name, or one that differs only in its ending.
 
 _GAPS: dict[StateCode, str] = {
     "NY": (
-        "New York publishes no industry, phone or email. An LLC names no members or managers. A "
-        "corporation names only its chief executive, and only after its first two-year statement. "
-        "Many companies give no office, only an address for legal papers. Offices were last "
-        "published in 2021, so one can be old. An assumed name is published without the company "
-        "behind it. The filing addresses skip many companies registered from July 2021 to January "
-        "2023, so a name at one that has closed can be missing."
+        "New York publishes no industry, website, phone or email. An LLC names no members or "
+        "managers. A corporation names only its chief executive, and only after its first two-year "
+        "statement. Many companies give no office, only an address for legal papers. Offices were "
+        "last published in 2021, so one can be old. An assumed name is published without the "
+        "company behind it. The filing addresses skip many companies registered from July 2021 to "
+        "January 2023, so a name at one that has closed can be missing."
     ),
     "OR": (
         "Oregon publishes active businesses only, so a closed one is missing. It names members, "
         "managers and officers only for nonprofits and for businesses registered in about the "
         "last year. Those lists come out a few weeks after the month of registration, and a month "
-        "can be missing. It publishes no industry, phone or email."
+        "can be missing. It publishes no industry, website, phone or email."
     ),
     "CO": (
         "Colorado names only the registered agent of a company, not its owners or officers. For a "
-        "trade name it names the owner. It publishes no county, industry, phone or email. Some "
-        "companies from other states are only marked as other, so a search by kind misses them."
+        "trade name it names the owner. It publishes no county, industry, website, phone or "
+        "email. Some companies from other states are only marked as other, so a search by kind "
+        "misses them."
     ),
     "TX": (
         "The Texas list is the Comptroller's list of companies set up for franchise tax. It is not "
         "the register of the Secretary of State. Sole owners, most general partnerships and "
         "companies that ended their tax account are missing. It names no owner, officer or "
-        "registered agent, and no phone or email. The address is the one for tax mail. The "
-        "industry code is given for about one company in five. Active means that the Comptroller "
-        "lets the company do business. That is the usual proof of good standing for tax in Texas."
+        "registered agent, and no website, phone or email. The address is the one for tax mail. "
+        "The industry code is given for about one company in five. Active means that the "
+        "Comptroller lets the company do business. That is the usual proof of good standing for "
+        "tax in Texas."
     ),
     "IA": (
         "Iowa publishes active companies only, so a closed one is missing. It names only the "
-        "registered agent, not owners or officers. It publishes no county, industry, phone or "
-        "email. Sole owners and general partnerships do not have to register. The start date is "
-        "the one on which the registration took effect."
+        "registered agent, not owners or officers. It publishes no county, industry, website, "
+        "phone or email. Sole owners and general partnerships do not have to register. The start "
+        "date is the one on which the registration took effect."
     ),
     "PA": (
         "Pennsylvania publishes registered businesses only, so one that ended is missing, and it "
         "does not say whether a business is in good standing or still trades. Fictitious names, "
-        "registered agents, industry, phone and email are missing. Officers and governors are "
-        "named for about three rows in four, without the date on which they were named."
+        "registered agents, industry, website, phone and email are missing. Officers and governors "
+        "are named for about three rows in four, without the date on which they were named."
     ),
 }
 
@@ -971,8 +986,12 @@ def _new_york(
     )
 
 
-def _or_day(row: Row) -> date:
-    return date.fromisoformat(_text(row, "registry_date"))
+def _or_day(row: Row) -> date | None:
+    """The day a company registered, or nothing where Oregon gives none."""
+    try:
+        return date.fromisoformat(_text(row, "registry_date"))
+    except ValueError:
+        return None
 
 
 def _or_name(row: Row) -> tuple[str, bool]:
@@ -1006,7 +1025,8 @@ def _oregon(number: str, rows: Sequence[Row], extra: Sequence[Row], county: Row)
     kinds = _by(rows, "associated_name_type")
     more = _by(extra, "associated_name_type")
     first = rows[0]
-    recent = (datetime.now(UTC).date() - _or_day(first)).days < _OR_LISTED_DAYS
+    day = _or_day(first)
+    recent = day is not None and (datetime.now(UTC).date() - day).days < _OR_LISTED_DAYS
     office, mail, records = ((kinds.get(kind) or more.get(kind) or [{}])[0] for kind in _OR_PLACES)
     named = [row for kind in {**kinds, **more} for row in kinds.get(kind) or more[kind]]
     people = [row for row in named if _text(row, "associated_name_type") not in _OR_PLACES]
@@ -1267,6 +1287,7 @@ class _Found:
     total: int | None = 0
     notes: list[str] = field(default_factory=list)
     full: bool = False
+    more: bool = False  # Not counted, but a further page can hold more.
     ended: list[_Key] = field(default_factory=list)  # Left out of a search for active companies.
 
     def stop(self, note: str) -> None:
@@ -1315,6 +1336,45 @@ class _Portals:
         self._token = token
         self._iowa = iowa
         self.updated: dict[tuple[StateCode, str], str] = {}
+        self.unread: dict[StateCode, dict[str, str]] = {}  # What a state did not send, and why.
+
+    def miss(self, state: StateCode, what: str, error: PergamonError) -> None:
+        """A part could not be read. The rows stay, and the answer says what they lack."""
+        self.unread.setdefault(state, {})[what] = error.message
+        note_unread()
+
+    async def side(
+        self, state: StateCode, what: str, call: Awaitable[dict[str, list[Row]]]
+    ) -> dict[str, list[Row]]:
+        """Rows of a second table. Without them the companies of the first one still stand."""
+        try:
+            return await call
+        except PergamonError as exc:
+            self.miss(state, what, exc)
+            return {}
+
+    async def each(
+        self,
+        state: StateCode,
+        what: str,
+        calls: Iterable[Awaitable[list[Row]]],
+        found: _Found | None = None,
+    ) -> list[list[Row]]:
+        """Several reads for one answer. Those that fail are named, unless none answered."""
+        replies = await asyncio.gather(*calls, return_exceptions=True)
+        out: list[list[Row]] = []
+        for reply in replies:
+            if isinstance(reply, BaseException) and not isinstance(reply, PergamonError):
+                raise reply
+            out.append([] if isinstance(reply, BaseException) else reply)
+        errors = [reply for reply in replies if isinstance(reply, PergamonError)]
+        if errors and len(errors) == len(replies):
+            raise errors[0]
+        for error in errors:
+            self.miss(state, what, error)
+            if found:
+                found.full, found.total = True, None
+        return out
 
     async def query(self, state: StateCode, dataset: str, soql: str) -> list[Row]:
         host = _HOSTS[state]
@@ -1410,22 +1470,28 @@ class _Portals:
         rows = await self.of("CO", table.dataset, table.key, wanted)
         if table is TRADE_NAMES:
             return {key: _brand(key, found[0]) for key, found in rows.items()}
-        brands = await self.of("CO", TRADE_NAMES.dataset, "entityid", rows)
+        brands = await self.side(
+            "CO", "trade names", self.of("CO", TRADE_NAMES.dataset, "entityid", rows)
+        )
         return {key: _colorado(key, found[0], brands.get(key, [])) for key, found in rows.items()}
 
     async def _load_new_york(self, ids: Sequence[str], *, closed: bool = True) -> dict[str, Facts]:
         active, places, recent = await asyncio.gather(
             self.of("NY", ACTIVE.dataset, "dos_id", ids),
-            self.of("NY", NY_PLACES, "corpid_num", ids),
-            self.of("NY", NY_RECENT, "dos_id", ids),
+            self.side("NY", "addresses in filings", self.of("NY", NY_PLACES, "corpid_num", ids)),
+            self.side("NY", "newest filings", self.of("NY", NY_RECENT, "dos_id", ids)),
         )
         gone = [number for number in ids if closed and number not in active]
         foreign = [
             number for number, rows in active.items() if "FOREIGN" in _text(rows[0], "entity_type")
         ]
+        filings = self.of("NY", NY_FILINGS, "corpid_num", (*gone, *foreign))
         papers, statuses = await asyncio.gather(
-            self.of("NY", NY_FILINGS, "corpid_num", (*gone, *foreign)),
-            self.of("NY", NY_STATUS, "corpid_num", gone),
+            # Closed companies are only in the filings, so nothing stands without them.
+            self.side("NY", "filings", filings) if active else filings,
+            self.side(
+                "NY", "status of closed companies", self.of("NY", NY_STATUS, "corpid_num", gone)
+            ),
         )
         papers = {number: _own_filings(rows) for number, rows in papers.items()}
         return {
@@ -1444,20 +1510,27 @@ class _Portals:
     async def _load_oregon(self, ids: Sequence[str]) -> dict[str, Facts]:
         rows, counties = await asyncio.gather(
             self.of("OR", BUSINESSES.dataset, "registry_number", ids),
-            self.of("OR", OR_COUNTIES, "registry_number", ids),
+            self.side("OR", "counties", self.of("OR", OR_COUNTIES, "registry_number", ids)),
         )
         today = datetime.now(UTC).date()
         lists: dict[str, list[str]] = {}
         for number, found in rows.items():
             day = _or_day(found[0])
-            if (today - day).days < _OR_LISTED_DAYS:
+            if day and (today - day).days < _OR_LISTED_DAYS:
                 lists.setdefault(OR_MONTHS[day.month - 1], []).append(number)
-            if (today - day).days < 70:
+            if day and (today - day).days < 70:
                 lists.setdefault(OR_LAST_MONTH, []).append(number)
             if "NONPROFIT" in _text(found[0], "entity_type"):
                 lists.setdefault(OR_NONPROFITS, []).append(number)
         extras = await asyncio.gather(
-            *(self.of("OR", dataset, "registry_number", some) for dataset, some in lists.items())
+            *(
+                self.side(
+                    "OR",
+                    "owners and officers",
+                    self.of("OR", dataset, "registry_number", some),
+                )
+                for dataset, some in lists.items()
+            )
         )
         return {
             number: _oregon(
@@ -1541,7 +1614,8 @@ class _Portals:
         columns = [f"{table.key} as id", f"{table.name} as name", f"{table.day} as day"]
         if sorts:
             columns.append(f"{_STATUS_COLUMN[table.dataset]} as standing")
-        order = f"{table.day} desc,{table.key} desc"
+        # Companies without a date come last here too, or the pages would not fit together.
+        order = f"{table.day} desc null last,{table.key} desc"
         filters = [*conditions]
         searches = [""]
         if wanted and options.name and table is REGISTERED:
@@ -1576,12 +1650,17 @@ class _Portals:
         )
         count = f"count(distinct {table.key})" if table.many_rows else "count(*)"
         found = _Found()
-        replies, counted, old, offices = await asyncio.gather(
-            asyncio.gather(
-                *(
+        # A search for closed New York companies has nothing but the filings.
+        only_filings = options.status == "closed" and table is ACTIVE
+        read, counted, old, offices = await asyncio.gather(
+            self.each(
+                table.state,
+                "some spellings of the name",
+                (
                     self.query(table.state, table.dataset, f"{soql}{one} limit {rows_wanted}")
                     for one in searches
-                )
+                ),
+                found,
             ),
             _nothing()
             if checked
@@ -1594,7 +1673,16 @@ class _Portals:
             self._by_office(options, wanted, found)
             if table is ACTIVE and wanted and _placed(options)
             else _nothing(),
+            return_exceptions=True,
         )
+        if isinstance(read, BaseException):
+            raise read
+        if isinstance(old, BaseException) and only_filings:
+            raise old
+        replies = read
+        counted = self._or_nothing(table, "number of matches", counted, found)
+        old = self._or_nothing(table, _old_label(table), old, found)
+        offices = self._or_nothing(table, "offices of older companies", offices, found)
         keys: dict[str, _Key] = {}
         for row in (row for rows in (*replies, offices) for row in rows):
             key = _new_key(table, row)
@@ -1620,12 +1708,30 @@ class _Portals:
                 f"{_MAX_ROWS:,} were checked, so there is no total. Add a word or a date."
             )
         if wanted and old:
-            await self._add_old_names(table, asked, conditions, wanted, old, keys, found)
+            try:
+                await self._add_old_names(table, asked, conditions, wanted, old, keys, found)
+            except PergamonError as exc:
+                if only_filings:
+                    raise
+                self._or_nothing(table, _old_label(table), exc, found)
         for key in keys.values():
             (found.ended if key.ended and sorts else found.keys).append(key)
         if not found.full:
             found.total = len(found.keys) if checked else int(_text(counted[0], "total"))
+        found.more = not checked and len(replies[0]) == rows_wanted
         return found
+
+    def _or_nothing(
+        self, table: _Table, what: str, reply: list[Row] | BaseException, found: _Found
+    ) -> list[Row]:
+        """The rows of a read that only adds to the search, or none, and then there is no total."""
+        if not isinstance(reply, BaseException):
+            return reply
+        if not isinstance(reply, PergamonError):
+            raise reply
+        self.miss(table.state, what, reply)
+        found.full, found.total = True, None
+        return []
 
     async def _by_office(self, options: CompanySearch, wanted: _Wanted, found: _Found) -> list[Row]:
         """New York companies with this name whose last office is in the city or ZIP code asked.
@@ -1693,7 +1799,7 @@ class _Portals:
         replies: list[list[Row]] = []
         try:
             async with asyncio.timeout(_FILINGS_SECONDS):
-                replies = await asyncio.gather(*calls)
+                replies = await self.each(table.state, _old_label(table), calls, found)
         except TimeoutError:
             pass
         if not replies or any(len(rows) > _MAX_FILINGS for rows in replies):
@@ -1785,7 +1891,7 @@ class _Portals:
             hits, full = await self._people_pennsylvania(name, wanted)
         else:
             hits, full = await self._people_colorado(wanted)
-        found = _Found()
+        found = _Found(total=None if self.unread.get(state) else 0)
         forms = _city_forms(options.city) if options.city else set()
         for hit in hits:
             rank = wanted.rank(str(hit.party.get("name") or ""))
@@ -1816,8 +1922,10 @@ class _Portals:
             ACTIVE.dataset: _name_sql(listed, wanted),
         }
         forms = _search_forms(name, wanted)
-        replies = await asyncio.gather(
-            *(
+        replies = await self.each(
+            "NY",
+            _PEOPLE,
+            (
                 self.query(
                     "NY",
                     dataset,
@@ -1825,7 +1933,7 @@ class _Portals:
                 )
                 for dataset, where in filters.items()
                 for form in forms
-            )
+            ),
         )
         rows = sorted(
             (row for rows in replies[: len(forms)] for row in rows),
@@ -1861,13 +1969,15 @@ class _Portals:
             ("first_name", "last_name", "entity_of_record_name", "not_of_record_entity")
         )
         tables = (BUSINESSES.dataset, OR_NONPROFITS, OR_LAST_MONTH, *OR_MONTHS)
-        replies = await asyncio.gather(
-            *(
+        replies = await self.each(
+            "OR",
+            _PEOPLE,
+            (
                 self.query(
                     "OR", table, f"select * where {_name_sql(names, wanted)} limit {_MAX_ROWS}"
                 )
                 for table in tables
-            )
+            ),
         )
         hits = [
             _Hit(
@@ -1884,15 +1994,17 @@ class _Portals:
     async def _people_pennsylvania(self, name: str, wanted: _Wanted) -> tuple[list[_Hit], bool]:
         names = _joined_sql(("first_name", "middle_name", "last_name"))
         filters = _name_sql(names, wanted, marks=False)
-        replies = await asyncio.gather(
-            *(
+        replies = await self.each(
+            "PA",
+            _PEOPLE,
+            (
                 self.query(
                     "PA",
                     REGISTERED.dataset,
                     f"select * where {filters} search {_quote(form)} limit {_MAX_ROWS}",
                 )
                 for form in _search_forms(name, wanted)[:_PA_FORMS]
-            )
+            ),
         )
         hits = [
             _Hit(REGISTERED, number, "principal", _pa_party(row), _text(row, "creationdate"))
@@ -1919,15 +2031,17 @@ class _Portals:
     async def _people_colorado(self, wanted: _Wanted) -> tuple[list[_Hit], bool]:
         agent = _joined_sql(("agentfirstname", "agentlastname", "agentorganizationname"))
         owner = _joined_sql(("firstname", "lastname", "registrantorganization"))
-        agents, owners = await asyncio.gather(
-            *(
+        agents, owners = await self.each(
+            "CO",
+            _PEOPLE,
+            (
                 self.query(
                     "CO",
                     table.dataset,
                     f"select * where {_name_sql(names, wanted)} limit {_MAX_ROWS}",
                 )
                 for table, names in ((ENTITIES, agent), (TRADE_NAMES, owner))
-            )
+            ),
         )
         hits = [_Hit(ENTITIES, _text(row, "entityid"), "agent", _co_agent(row)) for row in agents]
         hits += [
@@ -1940,6 +2054,10 @@ class _Portals:
 def _new_key(table: _Table, row: Row) -> _Key:
     # Oregon gives the time of day too. Keeping it puts the pages in the order of the portal.
     return _Key(table, _text(row, "id"), _text(row, "name"), str(row.get("day") or ""))
+
+
+def _old_label(table: _Table) -> str:
+    return "former names and closed companies" if table is ACTIVE else "former names"
 
 
 async def _nothing() -> list[Row]:
@@ -2182,11 +2300,7 @@ class StateCompaniesAdapter(SourceAdapter):
                 "on their main tables. Oregon marks its list of last month as a US government "
                 "work. Texas, Iowa and Pennsylvania state none beside their lists."
             ),
-            attribution=(
-                "New York State Department of State, Oregon Secretary of State Corporation "
-                "Division, Colorado Department of State, Texas Comptroller of Public Accounts, "
-                "Iowa Secretary of State, Pennsylvania Department of State"
-            ),
+            attribution=", ".join(_OFFICES.values()),
             capabilities=(
                 CapabilityDescriptor(
                     id="companies.search",
@@ -2255,6 +2369,12 @@ class StateCompaniesAdapter(SourceAdapter):
                 }
                 rows.append({**facts, **_filled(extra)})
         notes = [widened] if widened and rows else []
+        ended = sum(len(one.ended) for one in found)
+        if options.name and options.status == "active" and ended and not widened:
+            notes.append(
+                "Closed or delinquent companies that hold these words and are left out: "
+                f"{ended:,}. Set status to any to see them."
+            )
         if left := unread_note(len(page) - len(rows), len(page), context="the company tables"):
             notes.append(str(left["note"]))
         if options.name and rows:
@@ -2262,6 +2382,8 @@ class StateCompaniesAdapter(SourceAdapter):
                 "The nearest names come first, and the newest company among equals. name_match "
                 "says how near. A name is a candidate and no proof, so check the address."
             )
+        if rows and any(portals.updated.values()):
+            notes.append(_LOADED)
         if _skips_trade_names(options) and {"OR", "CO"} & {*states}:
             notes.append("Trade names are left out. Set business_type to trade_name for them.")
         if "NY" in states and _placed(options):
@@ -2304,7 +2426,8 @@ class StateCompaniesAdapter(SourceAdapter):
             options,
             portals,
             hint,
-            [_organization(row) for row in rows],
+            [_organization(row, portals) for row in rows],
+            len(page),
         )
 
     @staticmethod
@@ -2348,20 +2471,22 @@ class StateCompaniesAdapter(SourceAdapter):
         for state in states:
             if not active and state not in failed and (reason := _tables(state, wider)[1]):
                 reasons.setdefault(state, []).append(reason)
+        looser = 0
         for one in ended:
-            one.keys = [
-                key
-                for key in one.keys
-                if (key.table.dataset, key.id) not in active and (key.rank <= _SAME or not active)
-            ]
+            fits = [key for key in one.keys if (key.table.dataset, key.id) not in active]
+            one.keys = [key for key in fits if key.rank <= _SAME or not active]
+            looser += len(fits) - len(one.keys)
             one.notes = []
             one.total = len(one.keys) if one.total is not None else None
         found += ended
         count = sum(len(one.keys) for one in ended)
         what = "has exactly this name" if active else "fits this name"
+        how = "have it" if active and looser else "fit"
+        told = f"{looser:,} more with a longer name are left out. Set status to any to see them. "
         return (
             f"No active company {what}, so companies of every status were searched too. {count} "
-            "that are closed or delinquent fit. Read status before you use a row."
+            f"that are closed or delinquent {how}. {told if looser else ''}"
+            "Read status before you use a row."
         )
 
     async def _records(
@@ -2372,12 +2497,25 @@ class StateCompaniesAdapter(SourceAdapter):
             if isinstance(key, _Hit) or key.facts is None:
                 number = key.company if isinstance(key, _Hit) else key.id
                 wanted.setdefault(key.table.dataset, (key.table, []))[1].append(number)
-        loaded = await asyncio.gather(*(portals.load(*one) for one in wanted.values()))
-        return {
-            (dataset, number): facts
-            for dataset, records in zip(wanted, loaded, strict=True)
-            for number, facts in records.items()
-        }
+        loaded = await asyncio.gather(
+            *(portals.load(*one) for one in wanted.values()), return_exceptions=True
+        )
+        held: dict[tuple[str, str], Facts] = {}
+        for (dataset, (table, _)), records in zip(wanted.items(), loaded, strict=True):
+            if isinstance(records, PergamonError):
+                # The search has already read who fits, so those stay with what it gave.
+                portals.miss(table.state, "full records", records)
+                held |= {
+                    (dataset, number): facts
+                    for key in keys
+                    if key.table is table and (facts := _brief(key))
+                    for number in (str(facts["business_id"]),)
+                }
+            elif isinstance(records, BaseException):
+                raise records
+            else:
+                held |= {(dataset, number): facts for number, facts in records.items()}
+        return held
 
     async def _people(self, portals: _Portals, options: PeopleSearch) -> AdapterResult:
         states = _states(options.state)
@@ -2406,7 +2544,9 @@ class StateCompaniesAdapter(SourceAdapter):
         rows: list[Facts] = []
         for hits in page:
             company = records.get((hits[0].table.dataset, hits[0].company))
-            main, *others = ({"role": role, **party} for role, party in _roles(hits, company))
+            # Without every filing nobody can say that a role was given to someone else.
+            whole = company if hits[0].table.state not in portals.unread else None
+            main, *others = ({"role": role, **party} for role, party in _roles(hits, whole))
             rows.append(_filled({**main, "other_entries": [*others], "company": company}))
         notes = [
             "Two people can share a name. Compare the addresses before you treat them as one. "
@@ -2425,6 +2565,7 @@ class StateCompaniesAdapter(SourceAdapter):
             portals,
             hint,
             [_party_item(row) for row in rows],
+            len(page),
         )
 
     def _answer(
@@ -2440,15 +2581,18 @@ class StateCompaniesAdapter(SourceAdapter):
         portals: _Portals,
         hint: str,
         items: Sequence[Primitive],
+        taken: int,
     ) -> AdapterResult:
         for state, reason in failed.items():
             reasons.setdefault(state, []).append(f"{_NAMES[state]} did not answer. {reason}")
+        unread = _unread(portals)
         whole = bool(found) and not failed and all(one.total is not None for one in found)
         total = sum(one.total or 0 for one in found) if whole else None
-        end = options.offset + len(rows)
+        # Rows that could not be read are passed too, or the next page would repeat the others.
+        end = options.offset + taken
         seen = sum(max(len(one.keys), one.total or 0) for one in found)
         notes = [*(note for one in found for note in one.notes), *notes]
-        more = bool(rows) and end < seen
+        more = bool(rows) and (end < seen or any(one.more and one.total is None for one in found))
         if more and end > _MAX_OFFSET:
             more = False
             notes.append(f"Paging stops after {_MAX_OFFSET:,} rows. Add a filter to see the rest.")
@@ -2460,7 +2604,20 @@ class StateCompaniesAdapter(SourceAdapter):
                     f"No {what} fits in the registers that answered. The others are under "
                     f"not_searched, so this is not evidence that none exists. {hint}"
                 )
+            elif unread:
+                empty = (
+                    f"No {what} fits in what could be read, so this is not evidence that none "
+                    f"exists. {hint}"
+                )
             notes.insert(0, "The offset is past the last match." if options.offset else empty)
+        if rows and failed:
+            silent = " and ".join(_NAMES[state] for state in failed)
+            notes.insert(
+                0,
+                f"{silent} did not answer, so this is not the full list. Its rows would stand "
+                "between these. Ask again before you read further pages.",
+            )
+        notes[:0] = unread.values()
         if not found:
             notes.insert(0, "No register can answer this. The reasons are under not_searched.")
         data: Facts = {
@@ -2468,6 +2625,8 @@ class StateCompaniesAdapter(SourceAdapter):
             "count": len(rows),
             "total": total,
             "not_searched": {state: " ".join(why) for state, why in reasons.items()},
+            **({"did_not_answer": [*failed]} if failed else {}),
+            **({"not_read": {**unread}} if unread else {}),
             "missing_by_state": {state: _GAPS[state] for state in states},
             "tables_updated": {
                 f"{_HOSTS[state]}/{dataset}": day
@@ -2480,7 +2639,9 @@ class StateCompaniesAdapter(SourceAdapter):
             primitives=[*items],
             source_urls=[_page_url(*table) for table in portals.updated],
             page=Page(total=total, next_cursor=str(end) if more else None),
-            cache_ttl_seconds=_CACHE_SECONDS,
+            cache_ttl_seconds=0 if failed or unread else _CACHE_SECONDS,
+            partial=bool(failed or unread),
+            attribution=_credit(portals),
         )
 
     async def _get(self, portals: _Portals, options: CompanyGet) -> AdapterResult:
@@ -2499,8 +2660,10 @@ class StateCompaniesAdapter(SourceAdapter):
             )
         if state == "NY":
             papers, stock = await asyncio.gather(
-                portals.of("NY", NY_FILINGS, "corpid_num", [number]),
-                portals.of("NY", NY_STOCK, "corpid_num", [number]),
+                portals.side("NY", "filings", portals.of("NY", NY_FILINGS, "corpid_num", [number])),
+                portals.side(
+                    "NY", "authorized stock", portals.of("NY", NY_STOCK, "corpid_num", [number])
+                ),
             )
             rows = sorted(_own_filings(papers.get(number, [])), key=_filed, reverse=True)
             facts["authorized_stock"] = _shares(stock.get(number, []))
@@ -2508,7 +2671,9 @@ class StateCompaniesAdapter(SourceAdapter):
             names = [_text(row, column) for row in rows for column in ("corp_name", "fict_name")]
             links = [NY_FILINGS]
         elif state == "CO":
-            history = await portals.of("CO", CO_HISTORY, "entityid", [number])
+            history = await portals.side(
+                "CO", "filings", portals.of("CO", CO_HISTORY, "entityid", [number])
+            )
             rows = sorted(
                 history.get(number, []), key=lambda row: _text(row, "receiveddate"), reverse=True
             )
@@ -2532,7 +2697,9 @@ class StateCompaniesAdapter(SourceAdapter):
         former = {" ".join(_words(name)): name for name in reversed(names)}
         facts["former_names"] = [name for key, name in former.items() if key not in current]
         facts["filings"] = [*filings[: options.filing_limit]]
-        facts["filing_count"] = len(filings) if links else None
+        unread = _unread(portals)
+        missed = "filings" in portals.unread.get(state, {})
+        facts["filing_count"] = len(filings) if links and not missed else None
         note = "" if facts.get("principals") else "The state names no officer or owner here. "
         if facts.get("principals_label"):
             note = f"{_NO_OWNERS_YET} "
@@ -2540,10 +2707,14 @@ class StateCompaniesAdapter(SourceAdapter):
             note += "Only the newest filings are shown. Raise filing_limit for more. "
         if not links:
             note += f"{_NAMES[state]} publishes no filing history here. "
+        if any(portals.updated.values()):
+            note += f"{_LOADED} "
+        note = " ".join((*unread.values(), note))
         company = _filled(facts)
         return AdapterResult(
             data={
                 "company": company,
+                **({"not_read": {**unread}} if unread else {}),
                 "missing_by_state": {state: _GAPS[state]},
                 "tables_updated": {
                     f"{_HOSTS[state]}/{dataset}": day
@@ -2551,11 +2722,30 @@ class StateCompaniesAdapter(SourceAdapter):
                 },
                 "note": f"{note}Fields without a value are left out.",
             },
-            primitives=[_organization(company)],
+            primitives=[_organization(company, portals)],
             source_urls=[str(facts["record_url"])]
             + [_page_url(state, dataset) for _, dataset in portals.updated],
-            cache_ttl_seconds=_CACHE_SECONDS,
+            cache_ttl_seconds=0 if unread else _CACHE_SECONDS,
+            partial=bool(unread),
+            attribution=_credit(portals),
         )
+
+
+def _unread(portals: _Portals) -> dict[str, str]:
+    """For each state the parts that it did not send. A field from there is unknown, not empty."""
+    return {
+        state: (
+            f"{_NAMES[state]} did not answer for {', '.join(parts)}. What these hold is unknown "
+            f"and not absent. Ask again. {' '.join(dict.fromkeys(parts.values()))}"
+        )
+        for state, parts in portals.unread.items()
+    }
+
+
+def _credit(portals: _Portals) -> str | None:
+    """The offices whose tables were read, in the order of the registers."""
+    read = {state for state, _ in portals.updated}
+    return ", ".join(office for state, office in _OFFICES.items() if state in read) or None
 
 
 async def _every(
@@ -2575,6 +2765,22 @@ async def _every(
     if failed and not found:
         _raise_first(replies)
     return found, failed
+
+
+def _brief(key: _Key | _Hit) -> Facts:
+    """What a search alone tells of a company whose full record could not be read."""
+    table = key.table
+    number = key.company if isinstance(key, _Hit) else key.id
+    link = IOWA_PAGE
+    if table is not IOWA:
+        link = _record_url(table.state, table.dataset, table.key, number)
+    facts: Facts = {"register_state": table.state, "business_id": number, "record_url": link}
+    if isinstance(key, _Key):
+        ending = _CO_ENDING.match(key.name)
+        facts |= {"name": ending[1] if ending else key.name, "registered": key.day[:10]}
+        facts["business_type"] = "TRADE NAME" if table is TRADE_NAMES else None
+        facts["status_since"] = _iso(ending[3]) if ending else None
+    return _filled(facts)
 
 
 def _raise_first(replies: Sequence[Any]) -> NoReturn:
@@ -2650,7 +2856,18 @@ def _moment(day: JsonValue) -> datetime | None:
     return datetime.fromisoformat(day).replace(tzinfo=UTC) if isinstance(day, str) else None
 
 
-def _organization(facts: Facts) -> Organization:
+def _table_day(facts: Facts, portals: _Portals) -> str | None:
+    """The day on which the state last changed the table behind this record."""
+    state, link = facts["register_state"], str(facts["record_url"])
+    for (one, dataset), day in portals.updated.items():
+        if one == state and day and (one == "IA" or f"/{dataset}." in link):
+            return day
+    return None
+
+
+def _organization(facts: Facts, portals: _Portals) -> Organization:
+    """A company as evidence. Its start is a fact in ``registered`` and not the age of the record,
+    so ``published_at`` stays empty and ``updated_at`` has the day of the table."""
     state, number, name = (str(facts[key]) for key in ("register_state", "business_id", "name"))
     address = cast("str | None", facts.get("address") or facts.get("mailing_address"))
     parts = [facts.get(key) for key in ("status", "business_type")]
@@ -2670,7 +2887,7 @@ def _organization(facts: Facts) -> Organization:
         jurisdiction=cast("str | None", facts.get("formation_place")),
         identifiers={f"{state.lower()}_business_id": number},
         url=str(facts["record_url"]),
-        published_at=_moment(facts.get("registered")),
+        updated_at=_moment(_table_day(facts, portals)),
         attributes=facts,
     )
 
@@ -2678,9 +2895,12 @@ def _organization(facts: Facts) -> Organization:
 def _party_item(facts: Facts) -> Primitive:
     company = as_object(facts.get("company", {}))
     name = str(facts["name"])
-    where = str(company.get("name") or "a company that is no longer listed")
-    role = str(facts.get("designation") or facts["role"]).replace("_", " ").capitalize()
     number, state = str(company.get("business_id") or ""), str(company.get("register_state") or "")
+    where = str(
+        company.get("name")
+        or (f"company {number} in {state}" if number else "a company that is no longer listed")
+    )
+    role = str(facts.get("designation") or facts["role"]).replace("_", " ").capitalize()
     shared = {
         "id": f"{PROVIDER}:{state}:{number}:{facts['role']}:{_name_key(name)}",
         "provider": PROVIDER,

@@ -321,7 +321,9 @@ def build_mcp_server(
         annotations=read,
         description=(
             "Execute a provider capability. Use search_capabilities to inspect the "
-            "capability input schema. Returns data, pagination, and source provenance."
+            "capability input schema. Returns data, pagination, and source provenance. "
+            "partial=true, or provenance.failed_reads above 0, means that a publisher could not be "
+            "read. What is missing is unknown, not absent. Repeat the call later."
         ),
     )
     async def execute(
@@ -593,6 +595,7 @@ def build_mcp_server(
             "plan for calls, or pass returned detail, related, next_calls or retry_calls "
             "in calls. Honor error.retry_after_seconds before retrying. "
             "match_title and match_description filter before limit. Use view='brief' to page. "
+            "not_shown names the fields that the records leave out. "
             "Use first_available only for alternatives. It stops on the first nonempty result."
         ),
     )

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from datetime import UTC, date, datetime
 from typing import Literal, Self, cast
 
@@ -20,7 +21,13 @@ from pergamon.primitive_utils import (
 )
 from pergamon.primitives import Document, Entity, Observation, Organization, Place, Primitive
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.utils import as_object, optional_int
+from pergamon.providers.utils import (
+    as_object,
+    listed,
+    optional_int,
+    site_fields,
+    unread_note,
+)
 
 FDIC_HOSTS = ("api.fdic.gov",)
 CFPB_HOSTS = ("www.consumerfinance.gov",)
@@ -38,7 +45,14 @@ _STAFF_NOTE = (
     "employees_as_of. It counts the bank and its subsidiaries, not its holding company."
 )
 _ALL_BANKS = 10_000  # The FDIC lists about 4,300 active banks.
-FDIC_LOCATION_FIELDS = "CERT,NAME,CITY,STALP,ZIP,ADDRESS,COUNTY,MAINOFF"
+FDIC_LOCATION_FIELDS = (
+    "CERT,NAME,CITY,STALP,ZIP,ADDRESS,COUNTY,MAINOFF,OFFNAME,OFFNUM,SERVTYPE_DESC,ESTYMD,ACQDATE,"
+    "RUNDATE"
+)
+_OFFICE_FACTS = (
+    "office_name", "office_number", "service_type", "office_established", "office_acquired",
+    "as_of",
+)
 FDIC_BRANCH_DEPOSIT_FIELDS = (
     "YEAR,CERT,RSSDID,NAMEFULL,NAMEHCR,RSSDHCR,UNINUMBR,BRNUM,NAMEBR,BKMO,BRSERTYP,"
     "ADDRESBR,CITYBR,STALPBR,ZIPBR,CNTYNAMB,STCNTYBR,SIMS_LATITUDE,SIMS_LONGITUDE,DEPSUMBR"
@@ -96,7 +110,7 @@ def _identifiers(*pairs: tuple[str, str | None]) -> dict[str, str]:
 
 
 def _report_day(value: JsonValue | None) -> str | None:
-    """The quarter end from 09/30/2026 or 20260930. The two FDIC tables write it differently."""
+    """The day from 09/30/2026 or 20260930. The FDIC tables write it differently."""
     text = text_value(value) or ""
     for form in ("%m/%d/%Y", "%Y%m%d"):
         try:
@@ -104,14 +118,6 @@ def _report_day(value: JsonValue | None) -> str | None:
         except ValueError:
             continue
     return None
-
-
-def _website(value: JsonValue | None) -> str | None:
-    host = text_value(value)
-    if host is None:
-        return None
-    host = host.removeprefix("https://").removeprefix("http://").strip("/")
-    return f"https://{host}" if host else None
 
 
 class EmptyCurrenciesOptions(BaseModel, extra="forbid"):
@@ -267,6 +273,7 @@ class FDICAdapter(SourceAdapter):
 
     def _institution(self, record: dict[str, JsonValue]) -> dict[str, JsonValue]:
         cert = optional_int(record.get("CERT"))
+        site = site_fields(record.get("WEBADDR"), record.get("NAME"))
         return {
             "cert": cert,
             "name": " ".join(str(record.get("NAME") or "").split()) or None,
@@ -275,7 +282,8 @@ class FDICAdapter(SourceAdapter):
             "state_name": text_value(record.get("STNAME")),
             "asset_thousand_usd": number_value(record.get("ASSET")),
             "active": record.get("ACTIVE") == 1,
-            "website": _website(record.get("WEBADDR")),
+            **site,
+            "website": str(site["website"]).rstrip("/") if site["website"] else None,
             "holding_company": text_value(record.get("NAMEHCR")),
             "rssd_id": text_value(record.get("FED_RSSD")),
             "holding_company_rssd_id": text_value(record.get("RSSDHCR")),
@@ -287,7 +295,10 @@ class FDICAdapter(SourceAdapter):
         }
 
     def _institution_primitive(
-        self, record: dict[str, JsonValue], certificate: str | None
+        self,
+        record: dict[str, JsonValue],
+        certificate: str | None,
+        name_match: JsonValue | None = None,
     ) -> Organization:
         institution = self._institution(record)
         cert = institution["cert"]
@@ -320,7 +331,17 @@ class FDICAdapter(SourceAdapter):
                     string_value(institution["holding_company_rssd_id"]),
                 ),
             ),
-            attributes=dict(record),
+            attributes={
+                **record,
+                "employees": institution["employees"],
+                "employees_as_of": institution["employees_as_of"],
+                **{
+                    key: institution[key]
+                    for key in ("web_page", "website_text")
+                    if institution[key]
+                },
+                **({"name_match": name_match} if name_match else {}),
+            },
         )
 
     def _rows(
@@ -454,7 +475,7 @@ class FDICAdapter(SourceAdapter):
             or options.min_employees is not None
             or options.max_employees is not None
         )
-        staff_note = _STAFF_NOTE
+        staff_note, staff_read = _STAFF_NOTE, True
         if options.name or by_staff:
             result, rows, note = await self._joined(options, params)
             if by_staff:
@@ -482,6 +503,7 @@ class FDICAdapter(SourceAdapter):
                 staff_note = await self._with_staff(rows)
             except UpstreamError as exc:
                 staff_note = f"The number of employees could not be read. {exc.message}"
+                staff_read = False
         institutions = [self._institution(row) for row in rows]
         if options.name:
             wanted = WantedName(options.name)
@@ -507,8 +529,12 @@ class FDICAdapter(SourceAdapter):
                 ),
                 total=total,
             ),
-            primitives=[self._institution_primitive(row, None) for row in rows],
+            primitives=[
+                self._institution_primitive(row, None, one.get("name_match"))
+                for row, one in zip(rows, institutions, strict=True)
+            ],
             cache_ttl_seconds=43_200,
+            partial=not staff_read,
         )
 
     async def _get_institution(self, options: FDICInstitutionOptions) -> AdapterResult:
@@ -524,10 +550,12 @@ class FDICAdapter(SourceAdapter):
         rows, _, _ = self._rows(result, context="FDIC institution", needs=("CERT", "NAME"))
         if not rows:
             raise ResourceNotFound(f"No FDIC institution for CERT {options.cert}")
+        staff_read = True
         try:
             staff_note = await self._with_staff(rows[:1])
         except UpstreamError as exc:
             staff_note = f"The number of employees could not be read. {exc.message}"
+            staff_read = False
         return AdapterResult(
             data={
                 "institution": self._institution(rows[0]),
@@ -538,6 +566,7 @@ class FDICAdapter(SourceAdapter):
             upstream_status=result.status_code,
             primitives=[self._institution_primitive(rows[0], str(options.cert))],
             cache_ttl_seconds=43_200,
+            partial=not staff_read,
         )
 
     async def _get_financials(self, options: FDICFinancialsOptions) -> AdapterResult:
@@ -642,6 +671,13 @@ class FDICAdapter(SourceAdapter):
                 "county": text_value(row.get("COUNTY")),
                 # The register flags the one office that is the institution's main office.
                 "main_office": optional_int(row.get("MAINOFF")) == 1,
+                # name is the bank. These are about the one office.
+                "office_name": text_value(row.get("OFFNAME")),
+                "office_number": optional_int(row.get("OFFNUM")),
+                "service_type": text_value(row.get("SERVTYPE_DESC")),
+                "office_established": _report_day(row.get("ESTYMD")),
+                "office_acquired": _report_day(row.get("ACQDATE")),
+                "as_of": _report_day(row.get("RUNDATE")),
             }
             for row in rows
         ]
@@ -663,6 +699,9 @@ class FDICAdapter(SourceAdapter):
                         ("fdic_cert", str(options.cert)), ("office_id", office)
                     ),
                     url=result.source_url(),
+                    attributes={
+                        key: branch[key] for key in _OFFICE_FACTS if branch[key] is not None
+                    },
                 )
                 for branch in locations
             ],
@@ -1226,12 +1265,23 @@ class TreasuryFiscalDataAdapter(SourceAdapter):
             total=total or rows,
         )
 
-    def _envelope(
-        self, *, payload: dict[str, JsonValue], records: list[JsonValue]
-    ) -> tuple[int, int]:
+    def _rows(
+        self, payload: dict[str, JsonValue], options: _TreasuryRange
+    ) -> tuple[list[dict[str, JsonValue]], int, dict[str, JsonValue]]:
+        """The rows of this page, the publisher's total and a note when some rows were skipped."""
         meta = as_dict(payload.get("meta")) or {}
-        total = optional_int(meta.get("total-count")) or optional_int(meta.get("count")) or 0
-        return len(records), total
+        total = optional_int(meta.get("total-count"))
+        if total is None:
+            total = optional_int(meta.get("count"))
+        rows = listed(
+            payload.get("data"),
+            context="Treasury Fiscal Data",
+            total=total,
+            start=(options.page_number - 1) * options.page_size,
+        )
+        kept = [row for entry in rows if (row := as_dict(entry)) and row.get("record_date")]
+        note = unread_note(len(rows) - len(kept), len(rows), context="Treasury Fiscal Data")
+        return kept, total or 0, note
 
     async def _debt(self, options: TreasuryDebtOptions) -> AdapterResult:
         result = await self._fetch(
@@ -1241,13 +1291,10 @@ class TreasuryFiscalDataAdapter(SourceAdapter):
             fields=("record_date,debt_held_public_amt,intragov_hold_amt,tot_pub_debt_out_amt"),
         )
         payload = as_object(result.json(), context="Treasury debt response")
-        raw_rows = as_list(payload.get("data")) or []
+        rows, total, note = self._rows(payload, options)
         records: list[JsonValue] = []
         primitives: list[Primitive] = []
-        for entry in raw_rows:
-            row = as_dict(entry)
-            if not row:
-                continue
+        for row in rows:
             record_date = text_value(row.get("record_date"))
             record: dict[str, JsonValue] = {
                 "record_date": record_date,
@@ -1268,7 +1315,7 @@ class TreasuryFiscalDataAdapter(SourceAdapter):
                     attributes=dict(row),
                 )
             )
-        count, total = self._envelope(payload=payload, records=records)
+        count = len(records)
         return AdapterResult(
             data={
                 "dataset": "debt_to_penny",
@@ -1276,6 +1323,7 @@ class TreasuryFiscalDataAdapter(SourceAdapter):
                 "count": count,
                 "total": total,
                 "currency": "USD",
+                **note,
             },
             source_urls=[result.source_url()],
             upstream_status=result.status_code,
@@ -1291,12 +1339,10 @@ class TreasuryFiscalDataAdapter(SourceAdapter):
             fields="record_date,security_type_desc,security_desc,avg_interest_rate_amt",
         )
         payload = as_object(result.json(), context="Treasury interest rate response")
+        rows, total, note = self._rows(payload, options)
         records: list[JsonValue] = []
         primitives: list[Primitive] = []
-        for entry in as_list(payload.get("data")) or []:
-            row = as_dict(entry)
-            if not row:
-                continue
+        for row in rows:
             record_date = text_value(row.get("record_date"))
             security = text_value(row.get("security_desc"))
             rate = number_value(row.get("avg_interest_rate_amt"))
@@ -1321,7 +1367,7 @@ class TreasuryFiscalDataAdapter(SourceAdapter):
                     attributes=dict(row),
                 )
             )
-        count, total = self._envelope(payload=payload, records=records)
+        count = len(records)
         return AdapterResult(
             data={
                 "dataset": "avg_interest_rates",
@@ -1329,6 +1375,7 @@ class TreasuryFiscalDataAdapter(SourceAdapter):
                 "count": count,
                 "total": total,
                 "rate_unit": "percent",
+                **note,
             },
             source_urls=[result.source_url()],
             upstream_status=result.status_code,
@@ -1352,12 +1399,10 @@ class TreasuryFiscalDataAdapter(SourceAdapter):
             ),
         )
         payload = as_object(result.json(), context="Treasury exchange rate response")
+        rows, total, note = self._rows(payload, options)
         records: list[JsonValue] = []
         primitives: list[Primitive] = []
-        for entry in as_list(payload.get("data")) or []:
-            row = as_dict(entry)
-            if not row:
-                continue
+        for row in rows:
             record_date = text_value(row.get("record_date"))
             currency = text_value(row.get("currency"))
             rate = number_value(row.get("exchange_rate"))
@@ -1392,7 +1437,7 @@ class TreasuryFiscalDataAdapter(SourceAdapter):
                     attributes=dict(row),
                 )
             )
-        count, total = self._envelope(payload=payload, records=records)
+        count = len(records)
         return AdapterResult(
             data={
                 "dataset": "rates_of_exchange",
@@ -1400,6 +1445,7 @@ class TreasuryFiscalDataAdapter(SourceAdapter):
                 "count": count,
                 "total": total,
                 "rate_unit": "foreign currency units per U.S. dollar",
+                **note,
             },
             source_urls=[result.source_url()],
             upstream_status=result.status_code,
@@ -1537,7 +1583,7 @@ class FrankfurterAdapter(SourceAdapter):
         )
         payload = as_object(result.json(), context="Frankfurter rates response")
         base = text_value(payload.get("base")) or options.base.upper()
-        rates = as_dict(payload.get("rates")) or {}
+        rates = as_object(payload.get("rates"), context="Frankfurter rates")
         observations, primitives = self._observations(rates, base=base)
         return AdapterResult(
             data={
@@ -1562,8 +1608,9 @@ class FrankfurterAdapter(SourceAdapter):
         result = await self._get("/latest", params)
         payload = as_object(result.json(), context="Frankfurter latest response")
         base = text_value(payload.get("base")) or options.base.upper()
-        day = text_value(payload.get("date")) or date.today().isoformat()
-        rates = as_dict(payload.get("rates")) or {}
+        rates = as_object(payload.get("rates"), context="Frankfurter rates")
+        if not (day := text_value(payload.get("date"))):
+            raise UpstreamError("Frankfurter gave rates without their date")
         observations, primitives = self._observations({day: rates}, base=base)
         return AdapterResult(
             data={
@@ -1585,8 +1632,10 @@ class FrankfurterAdapter(SourceAdapter):
         currencies: dict[str, str] = {}
         for code, name in payload.items():
             label = text_value(name)
-            if label:
+            if label and re.fullmatch(r"[A-Z]{3}", code):
                 currencies[code] = label
+        if not currencies:
+            raise UpstreamError("The answer of Frankfurter is not a list of currencies")
         return AdapterResult(
             data={"currencies": currencies, "count": len(currencies)},
             primitives=[

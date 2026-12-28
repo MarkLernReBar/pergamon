@@ -22,7 +22,8 @@ class CacheStore(Protocol):
 class MemoryCache:
     def __init__(self, *, max_entries: int = 10_000) -> None:
         self._max_entries = max_entries
-        self._values: dict[str, tuple[float, JsonValue]] = {}
+        # Text, as in Redis. A caller that changes what it got cannot change the kept answer.
+        self._values: dict[str, tuple[float, str]] = {}
 
     async def get(self, key: str) -> JsonValue | None:
         item = self._values.get(key)
@@ -32,7 +33,7 @@ class MemoryCache:
         if expires_at <= time.monotonic():
             self._values.pop(key, None)
             return None
-        return value
+        return cast(JsonValue, json.loads(value))
 
     async def set(self, key: str, value: JsonValue, ttl_seconds: int) -> None:
         if ttl_seconds <= 0:
@@ -44,7 +45,8 @@ class MemoryCache:
                 self._values.pop(expired_key, None)
             if len(self._values) >= self._max_entries:
                 self._values.pop(next(iter(self._values)))
-        self._values[key] = (time.monotonic() + ttl_seconds, value)
+        kept = json.dumps(value, separators=(",", ":"))
+        self._values[key] = (time.monotonic() + ttl_seconds, kept)
 
     async def close(self) -> None:
         self._values.clear()

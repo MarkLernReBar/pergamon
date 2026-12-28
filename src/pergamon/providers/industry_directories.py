@@ -32,10 +32,11 @@ from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import InvalidOptions, PergamonError, ResourceNotFound, UpstreamError
 from pergamon.http import HttpGateway
-from pergamon.primitive_utils import primitive_id
+from pergamon.primitive_utils import parse_datetime, primitive_id
 from pergamon.primitives import Dataset, Organization
 from pergamon.prospect_identity import _is_platform_host, _is_toll_free, host, phone
 from pergamon.providers.base import SourceAdapter
+from pergamon.providers.directories import company_site
 from pergamon.providers.industry_directory_entries import (
     TABLE_READERS,
     WEB_READERS,
@@ -68,6 +69,7 @@ from pergamon.providers.industry_directory_entries import (
 )
 from pergamon.providers.industry_directory_readers import (
     READERS,
+    ROW_UPDATED,
     AllOf,
     Batch,
     Node,
@@ -77,6 +79,7 @@ from pergamon.providers.industry_directory_readers import (
     Reader,
     Row,
     Token,
+    Uncounted,
     asked_parts,
     company_condition,
     dig,
@@ -89,6 +92,7 @@ from pergamon.providers.industry_directory_readers import (
     squeezed,
     table_parts,
 )
+from pergamon.providers.utils import named_after
 
 PROVIDER = "industry-directories"
 _MANY_TRADES = 40
@@ -118,6 +122,20 @@ _FILE_SECONDS = 150.0
 # Fields that a directory promises in `always` may be blank in some rows, but not in most.
 _ALWAYS_ROWS = 5
 _MOST_TRADES = 10
+
+# An older name of a size that said more than the column does, its name now, and what it counts. A
+# listing and its primitive keep both for a while. A short record shows the new one only.
+_OLD_SIZES = {
+    "trucks": (
+        "power_units",
+        "It counts trucks, tractors, buses, vans and limousines together, owned and leased.",
+    ),
+    "sales_usd": ("revenue", "The publisher names no currency or unit for it."),
+}
+# A size that is no size any more, the fact that holds it now, and why.
+_OLD_NEEDS = {
+    "size.revenue_2024": ("revenue_2024", "It is as published, because no unit is named for it."),
+}
 
 Listing = dict[str, JsonValue]
 
@@ -315,12 +333,31 @@ def _phone(text: str, country: str | None) -> str | None:
     return printed
 
 
-def _website(text: str) -> tuple[str | None, str | None]:
-    site = host(text)
-    if site is None:
-        return None, None
+def _runs(page: str, names: Sequence[str]) -> bool:
+    """Whether a company runs the platform of this front page. Google Plumbing does not."""
+    plain = (re.sub(r"[\W_]+", "", name.casefold()) for name in names)
+    label = (host(page) or "").split(".")[0]
+    ending = (
+        r"(?:com|org|net)?(?:llc|inc|ltd|limited|corp|corporation|co|company|plc|bv|gmbh|group"
+        r"|holdings?|pte|lp|sa|ag)*"
+    )
+    return any(
+        named_after(page, [name]) and re.fullmatch(re.escape(label) + ending, own)
+        for name, own in zip(names, plain, strict=True)
+    )
+
+
+def _website(
+    text: str, own_hosts: Sequence[str], names: Sequence[str]
+) -> tuple[str | None, str | None, str | None]:
+    """The company's own site, its domain, and a page on another site that is printed instead."""
     address = text if re.match(r"(?i)https?://", text) else f"https://{text.lstrip('/')}"
-    return address, None if _is_platform_host(site) else site
+    website, page = company_site(address, own_hosts)
+    if page and _runs(page, names):
+        return page, host(page), None
+    site = host(website) if website else None
+    # Many firms share the domain of a site builder, so it says nothing about which firm this is.
+    return website, None if site and _is_platform_host(site) else site, page
 
 
 def _size(text: str) -> JsonValue:
@@ -433,7 +470,9 @@ def build_listing(
         # The postal code names the state where the list has no column for it, or left it blank.
         found = region_of_postal(postal_code, entry.country)
         country, region = found if found and country in (None, found[0]) else (country, None)
-    website, domain = _website(one("website") or "")
+    website, domain, web_page = _website(
+        one("website") or "", (entry.host, entry.homepage), (*names, *trade)
+    )
     printed_email = one("email")
     email = company_email(printed_email, names[0], domain) if printed_email else None
     # The US and Canada share one code, so a list of both needs no country on the row.
@@ -448,6 +487,7 @@ def build_listing(
         "trade_name": trade[0] if trade and fold(trade[0]) != fold(names[0]) else None,
         "website": website,
         "domain": domain,
+        "web_page": web_page,
         "phone": _phone(one("phone") or "", dialed),
         "email": email,
         "address": {
@@ -475,8 +515,27 @@ def build_listing(
             if name.startswith("facts.") and (values := cells(name))
         },
         "source_url": one("source_url") or reader.row_url(entry, parts),
+        # When the portal wrote the row or the table. That is no day on which a fact was checked.
+        "row_updated_at": plain_text(row.get(ROW_UPDATED)),
+        "table_updated_at": reader.table_updated(entry),
     }
+    listing["size_note"] = " ".join(
+        f"size.{old} is the older name of size.{_OLD_SIZES[old][0]}. {_OLD_SIZES[old][1]}"
+        for old in _old_sizes(cast(dict[str, JsonValue], listing["size"]))
+    )
     return Built(cast(Listing, _filled(listing)), bool(printed_email and not email))
+
+
+def _old_sizes(size: Iterable[str]) -> list[str]:
+    """The older names among these sizes that stand beside their new ones."""
+    held = {*size}
+    return [old for old, (new, _) in _OLD_SIZES.items() if {old, new} <= held]
+
+
+def _asked_facts(needs: Iterable[str]) -> list[str]:
+    """The facts asked for, each once and under the name that a listing has now."""
+    names = map(fact_name, needs)
+    return list(dict.fromkeys(_OLD_NEEDS.get(name, (name,))[0] for name in names))
 
 
 def _filled(value: Any) -> Any:
@@ -522,20 +581,28 @@ def _fits(listing: Listing, asked: Question, unsent: Iterable[str]) -> str | Non
             if not has_fact(listing, part.removeprefix("needs ")):
                 return "missing_needed_fact"
         elif place and part == "city":
-            if same_name(address.get("city") or "") not in place.city_names:
+            if not address.get("city"):
+                return "no_place"
+            if same_name(address["city"]) not in place.city_names:
                 return "other_place"
         elif place and part == "county":
-            if fold_county(str(listing.get("county") or "")) != fold_county(place.county or ""):
+            if not listing.get("county"):
+                return "no_place"
+            if fold_county(str(listing["county"])) != fold_county(place.county or ""):
                 return "other_place"
         elif place and part == "postal_code":
-            if not squeezed(address.get(part) or "").startswith(squeezed(place.postal_code or "")):
+            if not address.get(part):
+                return "no_place"
+            if not squeezed(address[part]).startswith(squeezed(place.postal_code or "")):
                 return "other_place"
         elif place and part in ("region", "country"):
             held = address.get(part)
             same_region = place.region and address.get("region") == place.region
             if held is None and part == "country" and same_region:
                 continue
-            if (held or "").casefold() != (getattr(place, part) or "").casefold():
+            if not held:
+                return "no_place"
+            if held.casefold() != (getattr(place, part) or "").casefold():
                 return "other_place"
     return None
 
@@ -668,7 +735,8 @@ def add_possible_matches(listings: Sequence[Listing]) -> list[Listing]:
             for n in sorted(others)
             if _is_same_company(listings[index], listings[n], signs[index, n])
         ]
-        if added := _facts_of_others(listings[index], same):
+        unsure = _unsure_signs(listings, index, lines, phones) if same else set()
+        if added := _facts_of_others(listings[index], same, unsure):
             listings[index]["from_other_lists"] = added
     ordered: list[int] = []
     for index in range(len(listings)):
@@ -680,6 +748,37 @@ def add_possible_matches(listings: Sequence[Listing]) -> list[Listing]:
     return [listings[n] for n in ordered]
 
 
+def _unsure_signs(
+    listings: Sequence[Listing],
+    index: int,
+    lines: Sequence[str | None],
+    phones: Sequence[str | None],
+) -> set[str]:
+    """The signs of a row that do not tell which branch of its company it is about.
+
+    A phone does not when it stands at two streets. A website does not when the company has two
+    streets or two local phones. Only rows that can be in the same city count."""
+    here, names = listings[index], _exact_names(listings[index])
+    near = [
+        n
+        for n, row in enumerate(listings)
+        if not _other_city(here, row)
+        and (names & _exact_names(row) or _shares_a_sign(here, row, phones[index], phones[n]))
+    ]
+    local = {digits for n in near if (digits := phones[n]) and not _is_toll_free(digits)}
+    unsure = set()
+    if len(local) > 1 or len({lines[n] for n in near} - {None}) > 1:
+        unsure.add("domain")
+    if len({lines[n] for n in near if phones[n] == phones[index]} - {None}) > 1:
+        unsure.add("phone")
+    return unsure
+
+
+def _shares_a_sign(left: Listing, right: Listing, one: str | None, other: str | None) -> bool:
+    same_site = left.get("domain") is not None and left.get("domain") == right.get("domain")
+    return (same_site or (one is not None and one == other)) and _close_names(left, right)
+
+
 _ADDED_FACTS = ("phone", "website", "email", "street")
 
 
@@ -688,18 +787,19 @@ def _is_same_company(left: Listing, right: Listing, signs: Sequence[str]) -> boo
     one phone, street or website. A name in one city alone is not enough."""
     if left["directory"] == right["directory"] or not {"phone", "street", "domain"} & {*signs}:
         return False
+    return bool(_exact_names(left) & _exact_names(right))
 
-    def names(listing: Listing) -> set[frozenset[str]]:
-        given = (listing["name"], listing.get("trade_name"))
-        return {frozenset(words) for name in given if name and (words := _name_words(str(name)))}
 
-    return bool(names(left) & names(right))
+def _exact_names(listing: Listing) -> set[frozenset[str]]:
+    given = (listing["name"], listing.get("trade_name"))
+    return {frozenset(words) for name in given if name and (words := _name_words(str(name)))}
 
 
 def _facts_of_others(
-    listing: Listing, same: Sequence[tuple[Listing, Sequence[str]]]
+    listing: Listing, same: Sequence[tuple[Listing, Sequence[str]]], unsure: set[str]
 ) -> dict[str, JsonValue]:
-    """Ways to reach a company that only the other lists have. Two lists that differ give none."""
+    """Ways to reach a company that only the other lists have. Two lists that differ give none.
+    ``unsure`` are the signs that do not tell which branch this is."""
     added: dict[str, JsonValue] = {}
     line = _street_line(listing)
     for fact in _ADDED_FACTS:
@@ -707,11 +807,14 @@ def _facts_of_others(
             continue
         found: dict[str, dict[str, JsonValue]] = {}
         for other, signs in same:
-            # A branch in another street has its own phone. The website is the same.
+            # A branch in another street or city has its own phone. The website is the same.
             there = _street_line(other)
-            if not has_fact(other, fact) or (
-                fact != "website" and None not in (line, there) and line != there
-            ):
+            elsewhere = None not in (line, there) and line != there
+            # The same shop can be written with its suburb, so one street outweighs two cities.
+            elsewhere = elsewhere or ("street" not in signs and _other_city(listing, other))
+            # A phone or website of two branches does not tell which one the other row is about.
+            elsewhere = elsewhere or not {"phone", "street", "domain"} & {*signs} - unsure
+            if not has_fact(other, fact) or (fact != "website" and elsewhere):
                 continue
             value = other["address"] if fact == "street" else other[fact]
             # One value can be written in two ways.
@@ -726,11 +829,21 @@ def _facts_of_others(
     return added
 
 
+def _other_city(left: Listing, right: Listing) -> bool:
+    here, there = (
+        same_name(str(cast(dict[str, str], x.get("address") or {}).get("city") or ""))
+        for x in (left, right)
+    )
+    return bool(here and there) and here != there
+
+
 def _fullness(listing: Listing) -> tuple[int, int, int]:
     """Lowest for the row that says most: ways to reach the company, then size, then the rest."""
     contacts = sum(has_fact(listing, fact) for fact in ("phone", "website", "email", "street"))
     groups = (listing.get(name) for name in ("address", "license", "facts", "size"))
-    held = sum(len(group) for group in groups if isinstance(group, dict)) + len(listing)
+    said = listing.keys() - {"row_updated_at", "table_updated_at", "size_note"}
+    held = sum(len(group) for group in groups if isinstance(group, dict)) + len(said)
+    held -= len(_old_sizes(cast(dict[str, JsonValue], listing.get("size") or {})))
     return (-contacts, -has_fact(listing, "size"), -held)
 
 
@@ -780,6 +893,7 @@ class Read:
     where: str | None = None
     error: PergamonError | None = None
     skipped: str | None = None
+    uncounted: Uncounted | None = None
     personal_emails: int = 0
     late: bool = False
     clock: asyncio.Timeout | None = None
@@ -795,7 +909,10 @@ def _check_always(entry: Directory, built: Sequence[Listing]) -> None:
     if len(built) < _ALWAYS_ROWS:
         return
     for fact in entry.always:
-        missing = sum(not has_fact(listing, fact_name(fact)) for listing in built)
+        name = fact_name(fact)
+        # A page on another site shows that the column is still there.
+        shown = ("website", "web_page") if name == "website" else (name,)
+        missing = sum(not any(has_fact(listing, one) for one in shown) for listing in built)
         if missing > len(built) / 2:
             raise UpstreamError(
                 f"{entry.name} no longer gives {fact} for most companies. The layout changed, so "
@@ -854,6 +971,7 @@ async def _collect(read: Read, reader: Reader, want: int, most: int) -> None:
         read.rough = any(not part.startswith("needs ") for part in read.checked_here)
         if not state.begun:
             state.begun, state.total, state.people = True, batch.total, batch.people
+            read.uncounted = batch.uncounted
         before = len(read.listings)
         _take(read, reader, batch, goal, seen)
         # A table with many rows for one company needs larger pages to show as many companies.
@@ -890,6 +1008,8 @@ def _take(read: Read, reader: Reader, batch: Batch, goal: int, seen: set[str]) -
     # The publisher knows if a cell is filled, not if it holds a usable phone or mailbox.
     needs = {f"needs {need}" for need in read.question.needs}
     unsent = sorted((_unsent(entry, read.question, batch) | needs) - checks.keys())
+    # A fact is missed only on a row that fits in every other way.
+    unsent.sort(key=lambda part: part.startswith("needs "))
     for (token, row), item, firm in zip(batch.rows, built, firms, strict=True):
         if len(read.listings) >= goal:
             state.token = token
@@ -959,6 +1079,7 @@ _LEFT_OUT = {
     "other_industry": "another trade",
     "other_name": "another name",
     "other_place": "another place",
+    "no_place": "no place on the row",
     "missing_needed_fact": "without a fact you asked for",
     "repeated": "the same row again",
 }
@@ -990,6 +1111,8 @@ def _report(read: Read) -> dict[str, JsonValue]:
     report: dict[str, JsonValue] = {
         "id": entry.id,
         "name": entry.name,
+        "publisher": entry.publisher,
+        "homepage": entry.homepage,
         "status": status,
         "trades": cast(JsonValue, [ind.label for ind in read.industries.values()][:_MOST_TRADES]),
         "wider_trade": _wider_note(read),
@@ -1135,6 +1258,7 @@ class IndustryDirectoriesAdapter(SourceAdapter):
             data["cannot_answer"] = dict(sorted(unfit.items())[:_MOST_NAMED])
             data["cannot_answer_count"] = len(unfit)
         notes = _notes(reads, spare, unfit, near, listings, cursor)
+        notes += _old_name_notes(reads, options.needs)
         if options.industry and not options.directories:
             asked, place = asked_industry(options.industry), reads[0].question.place
             needs = reads[0].question.needs
@@ -1161,6 +1285,7 @@ class IndustryDirectoriesAdapter(SourceAdapter):
         if notes:
             data["notes"] = cast(JsonValue, notes)
         used = [read.entry for read in reads if read.urls]
+        given = {read.entry.id: read.entry for read in reads}
         lost = any(read.left_out["missing_needed_fact"] for read in reads)
         alone = len(reads) == 1 and not (reads[0].rough or lost or spare)
         total = reads[0].state.total if alone else None
@@ -1168,10 +1293,12 @@ class IndustryDirectoriesAdapter(SourceAdapter):
             data=data,
             source_urls=list(dict.fromkeys(url for read in reads for url in read.urls)),
             page=Page(next_cursor=cursor, total=total),
-            primitives=[_organization(listing) for listing in listings],
+            primitives=[_organization(row, given[str(row["directory"])]) for row in listings],
             license=_joined(entry.license for entry in used),
             attribution=_joined(entry.publisher for entry in used),
             cache_ttl_seconds=0 if failed else None,
+            # A count that is too slow every time is no failure. Asking again brings no more.
+            partial=bool(failed) or any(read.uncounted is Uncounted.FAILED for read in reads),
         )
 
     def _chosen(
@@ -1182,7 +1309,7 @@ class IndustryDirectoriesAdapter(SourceAdapter):
         entries = self._entries()
         place = parse_place(options.place) if options.place else None
         asked = asked_industry(options.industry) if options.industry else None
-        needs = tuple(dict.fromkeys(fact_name(need) for need in options.needs))
+        needs = tuple(_asked_facts(options.needs))
         words = tuple(re.findall(r"[\w'\u2019&.-]*\w", options.query or ""))
         spare: list[Directory] = []
         unfit: dict[str, str] = {}
@@ -1386,7 +1513,7 @@ class IndustryDirectoriesAdapter(SourceAdapter):
         return AdapterResult(
             data=data,
             source_urls=[batch.url],
-            primitives=[_organization(listing)],
+            primitives=[_organization(listing, entry)],
             license=entry.license,
             attribution=entry.publisher,
         )
@@ -1765,6 +1892,30 @@ def _contact_notes(
     return notes
 
 
+def _old_name_notes(reads: Sequence[Read], needs: Iterable[str]) -> list[str]:
+    """Where a fact was asked for by its older name, and which lists have it under a new one."""
+    held = {
+        read.entry.id: {name.removeprefix("size.") for name in read.entry.facts["rows"]}
+        for read in reads
+        if read.reads
+    }
+    notes = []
+    for need in map(fact_name, needs):
+        if need in _OLD_NEEDS:
+            old, (new, why) = need, _OLD_NEEDS[need]
+            lists, now = [name for name, facts in held.items() if new in facts], f"facts.{new}"
+        elif (old := need.removeprefix("size.")) in _OLD_SIZES:
+            new, why = _OLD_SIZES[old]
+            # Another list can have a count of its own under this name.
+            lists = [name for name, facts in held.items() if old in _old_sizes(facts)]
+            now = f"size.{new}"
+        else:
+            continue
+        if lists:
+            notes.append(f"In {', '.join(lists)}, {old} was checked on {now}. {why}")
+    return list(dict.fromkeys(notes))
+
+
 def _notes(
     reads: Sequence[Read],
     spare: Sequence[Directory],
@@ -1803,6 +1954,40 @@ def _notes(
         found = {str(cast(dict[str, str], x.get("address") or {}).get("region")) for x in listings}
         if place.country is None or len(found) > 1:
             notes.append(f"{place.city} can be in more than one state. Add the state or country.")
+    if pages := sum(bool(listing.get("web_page")) for listing in listings):
+        notes.append(
+            f"{pages} rows have web_page: a page on a social network, a review site, a marketplace "
+            "or the publisher's own site. It can be the only page of the company. It is not in "
+            "website, because it does not show that the company has a site of its own."
+        )
+    if uncounted := [read.entry.id for read in reads if read.uncounted]:
+        notes.append(
+            f"{', '.join(uncounted)} did not count its rows, so how many fit is unknown. The rows "
+            "shown were read well."
+        )
+    wanted = ", ".join(reads[0].question.needs)
+    if lacking := sum(read.left_out["missing_needed_fact"] for read in reads):
+        fits = "row fits otherwise and lacks" if lacking == 1 else "rows fit otherwise and lack"
+        notes.append(
+            f"{lacking} {fits} a fact you asked for ({wanted}). Leave needs out to see such rows."
+            + (
+                " A page on another site is not counted as a website. It is in web_page."
+                if "website" in wanted
+                else ""
+            )
+        )
+    elif wanted and not listings and not cursor:
+        notes.append(f"A company without {wanted} was not looked for. Leave needs out to see it.")
+    if unplaced := sum(read.left_out["no_place"] for read in reads):
+        notes.append(
+            f"{unplaced} rows were left out because they give no place to check. Such a company "
+            "can still be in the place you asked for."
+        )
+    if not listings and cursor:
+        notes.append(
+            "No row on this page fits, and there is more to read. This is not evidence that no "
+            "such company is listed."
+        )
     if not listings and not cursor:
         notes.append(
             "No row fits. That does not prove that no such company exists. Try other words or a "
@@ -1831,14 +2016,23 @@ def _joined(texts: Iterable[str | None]) -> str | None:
     return "; ".join(dict.fromkeys(text for text in texts if text)) or None
 
 
-def _organization(listing: Listing) -> Organization:
+_NOT_IN_ATTRIBUTES = frozenset(
+    ("id", "name", "website", "source_url", "industries", "row_updated_at")
+)
+
+
+def _organization(listing: Listing, entry: Directory) -> Organization:
     address = cast(dict[str, str], listing.get("address") or {})
     held = cast(dict[str, str], listing.get("license") or {})
     trades = cast(list[dict[str, str]], listing.get("industries") or [])
     name = str(listing["name"])
     parts = (address.get(part) for part in ("street", "city", "region", "postal_code", "country"))
     location = ", ".join(part for part in parts if part)
-    shown = {"id", "name", "website", "source_url", "industries", "address"}
+    kept = {key: value for key, value in listing.items() if key not in _NOT_IN_ATTRIBUTES}
+    if older := _old_sizes(cast(dict[str, JsonValue], listing.get("size") or {})):
+        # A short record leaves these names out.
+        kept["older_sizes"] = cast(JsonValue, older)
+    said = {"directory_name": entry.name, "publisher": entry.publisher, "homepage": entry.homepage}
     return Organization(
         id=primitive_id(PROVIDER, str(listing["id"])),
         provider=PROVIDER,
@@ -1852,7 +2046,8 @@ def _organization(listing: Listing) -> Organization:
         },
         industry=trades[0]["words"] if trades else None,
         location=location or None,
-        attributes={key: value for key, value in listing.items() if key not in shown},
+        updated_at=parse_datetime(listing.get("row_updated_at")),
+        attributes={**said, **kept},
     )
 
 
@@ -1883,7 +2078,7 @@ def find(entries: Mapping[str, Directory], options: FindOptions) -> AdapterResul
     """Directories that fit, readable ones first. Everything comes from local files."""
     asked = asked_industry(options.industry) if options.industry else None
     place = parse_place(options.place) if options.place else None
-    needs = [fact_name(need) for need in options.needs]
+    needs = _asked_facts(options.needs)
     words = (options.query or "").casefold().split()
 
     def named(*texts: str) -> bool:

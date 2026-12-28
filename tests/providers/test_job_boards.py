@@ -8,10 +8,12 @@ from typing import Any
 import httpx
 import pytest
 from conftest import call_adapter
+from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
+from pergamon.app import create_app
 from pergamon.errors import InvalidOptions, ResourceNotFound, UpstreamError
-from pergamon.http import HttpGateway
+from pergamon.http import HttpGateway, count_reads
 from pergamon.providers import company_sites
 from pergamon.providers.job_tools import _read_address, build_adapters
 
@@ -355,3 +357,198 @@ async def test_a_board_that_does_not_answer_is_named(settings) -> None:
     found = await _ask(settings, _site(CAREERS | {"/careers": ""}, busy), FIND, {"company": HOME})
     assert found.data["boards"] == []
     assert "Greenhouse did not answer" in found.data["note"]
+
+
+def _fails(kind: str, request: httpx.Request) -> httpx.Response:
+    if kind == "timeout":
+        raise httpx.ReadTimeout("late", request=request)
+    if kind == "reset":
+        raise httpx.ReadError("reset", request=request)
+    return httpx.Response(int(kind), text="Down")
+
+
+@pytest.mark.parametrize("kind", ["503", "500", "timeout", "reset"])
+@pytest.mark.parametrize("deep", [False, True])
+def test_a_careers_page_that_does_not_answer_is_no_missing_board(
+    settings, kind: str, deep: bool
+) -> None:
+    """X5 and X7. The page that names the board is down, right behind the home page or one later."""
+    down = [True]
+    board = '<a href="https://jobs.ashbyhq.com/bramblewick">Open jobs</a>'
+    pages = {**CAREERS, "/careers": board}
+    if deep:
+        pages |= {"/careers": '<a href="/careers/jobs">See open jobs</a>', "/careers/jobs": board}
+    last = "/careers/jobs" if deep else "/careers"
+    site = _site(pages, _ashby(f"{SPLUNK}<p>Write to jobs@{HOME}.</p>"))
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if down[0] and request.url.path == last:
+            return _fails(kind, request)
+        if down[0] and request.url.host == "api.ashbyhq.com":
+            return httpx.Response(404)
+        return site(request)
+
+    app = create_app(settings, http_transport=httpx.MockTransport(handler), resolve_dns=False)
+    call = {"provider": "job-ad-tools", "capability": FIND, "options": {"company": HOME}}
+    with TestClient(app) as client:
+        reply = client.post("/v1/scrape", json=call).json()
+        assert reply["data"]["boards"] == [] and reply["provenance"]["failed_reads"] > 0
+        assert f"https://{HOME}{last} was not read because" in reply["data"]["note"]
+        assert "No careers page was found" not in reply["data"]["note"]
+        error = client.post("/v1/scrape", json=call | {"capability": MENTIONED}).json()["error"]
+        assert error["code"] == "upstream_error" and error["retryable"] is True
+        down[0] = False
+        reply = client.post("/v1/scrape", json=call).json()
+        assert reply["data"]["count"] == 1 and reply["provenance"]["cache_hit"] is False
+        assert reply["provenance"]["failed_reads"] == 0
+        # A good answer outlives a later read that fails.
+        down[0] = True
+        worse = client.post("/v1/scrape", json=call | {"cache_ttl_seconds": 0}).json()
+        assert worse["data"]["count"] == 0
+        assert client.post("/v1/scrape", json=call).json()["data"]["count"] == 1
+
+
+async def test_a_guessed_site_that_does_not_exist_leaves_no_hole(settings) -> None:
+    """Most companies have no careers.example.com, so a whole answer must not carry a mark."""
+    asked: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        asked.append(request.url.host)
+        if request.url.host in (f"careers.{HOME}", f"jobs.{HOME}"):
+            raise httpx.ConnectError("no such name", request=request)
+        return _site({"/": "<p>We build boats.</p>"})(request)
+
+    app = create_app(settings, http_transport=httpx.MockTransport(handler), resolve_dns=False)
+    call = {"provider": "job-ad-tools", "capability": FIND, "options": {"company": HOME}}
+    with TestClient(app) as client:
+        reply = client.post("/v1/scrape", json=call).json()
+    assert f"careers.{HOME}" in asked
+    assert reply["provenance"]["failed_reads"] == 0
+    assert "No careers page was found" in reply["data"]["note"]
+
+
+CAREERS_SITE = f"careers.{HOME}"
+
+
+@pytest.mark.parametrize("kind", ["503", "timeout", "403", "too_large"])
+def test_a_home_page_that_does_not_answer_is_no_missing_board(
+    settings, monkeypatch, kind: str
+) -> None:
+    """X5. A careers site at a guessed address answers and names no board. The home page is the one
+    that would lead to it."""
+    monkeypatch.setattr(company_sites, "_MAX_BYTES", 5_000)
+    down = [True]
+    site = _site(
+        {"/": '<a href="https://jobs.ashbyhq.com/bramblewick">Jobs</a>'},
+        lambda request: _page("") if request.url.host == CAREERS_SITE else httpx.Response(404),
+    )
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if down[0] and request.url.host.removeprefix("www.") == HOME:
+            return _page("x" * 9_000) if kind == "too_large" else _fails(kind, request)
+        return site(request)
+
+    app = create_app(settings, http_transport=httpx.MockTransport(handler), resolve_dns=False)
+    call = {"provider": "job-ad-tools", "capability": FIND, "options": {"company": HOME}}
+    with TestClient(app) as client:
+        reply = client.post("/v1/scrape", json=call).json()
+        assert reply["data"]["careers_page"] == f"https://{CAREERS_SITE}/"
+        assert reply["data"]["boards"] == [] and reply["provenance"]["failed_reads"] > 0
+        assert f"https://{HOME}/ was not read because" in reply["data"]["note"]
+        records = client.post("/v1/records", json={"calls": [call]}).json()
+        assert records["status"] != "empty" and records["sources"][0]["incomplete"] is True
+        error = client.post("/v1/scrape", json=call | {"capability": MENTIONED}).json()["error"]
+        assert error["code"] == "upstream_error"
+        assert error["retryable"] is (kind != "too_large")
+        down[0] = False
+        reply = client.post("/v1/scrape", json=call).json()
+    assert reply["provenance"]["cache_hit"] is False
+    if kind != "403":  # A refusal is respected for an hour, and it still counts as a failed read.
+        assert reply["data"]["count"] == 1 and reply["provenance"]["failed_reads"] == 0
+    else:
+        assert reply["provenance"]["failed_reads"] > 0
+
+
+@pytest.mark.parametrize("home", ["script", "missing", "parked"])
+async def test_a_home_page_that_answered_leaves_no_hole(settings, home: str) -> None:
+    """The careers page was read and the home page said what it has, so nothing is left to try."""
+    pages = {
+        "script": '<html><body><div id="root"></div><script src="/a.js"></script></body></html>',
+        "parked": "<html><title>For sale</title><body>This domain is for sale.</body></html>",
+    }
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == CAREERS_SITE:
+            return _page("")
+        if request.url.host.removeprefix("www.") == HOME and home in pages:
+            if request.url.path == "/":
+                return httpx.Response(200, html=pages[home])
+        return httpx.Response(404)
+
+    with count_reads() as reads:
+        found = await _ask(settings, handler, FIND, {"company": HOME})
+    assert found.data["careers_page"] == f"https://{CAREERS_SITE}/"
+    assert found.data["count"] == 0 and not reads.failed
+
+
+async def test_a_system_found_without_the_home_page_is_an_answer(settings) -> None:
+    link = '<a href="https://careers-bramblewick.icims.com/jobs/search">Open positions</a>'
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == CAREERS_SITE:
+            return _page(link)
+        return httpx.Response(403 if request.url.path == "/" else 404)
+
+    with count_reads() as reads:
+        found = await _ask(settings, handler, FIND, {"company": HOME})
+    assert found.data["other_systems"][0]["system"] == "iCIMS" and not reads.failed
+    assert f"https://{HOME}/ was not read because" in found.data["note"]
+
+
+@pytest.mark.parametrize("kind", ["large", "text", "loop"])
+async def test_a_linked_careers_page_that_cannot_be_read_is_no_missing_board(
+    settings, monkeypatch, kind: str
+) -> None:
+    """X5. The page exists and was not read, and the same call would fail again."""
+    monkeypatch.setattr(company_sites, "_MAX_BYTES", 5_000)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path != "/careers":
+            return _site(CAREERS)(request)
+        if kind == "large":
+            return _page("x" * 9_000)
+        if kind == "loop":
+            return httpx.Response(302, headers={"location": str(request.url)})
+        return httpx.Response(200, content=b"%PDF", headers={"content-type": "application/pdf"})
+
+    with count_reads() as reads:
+        found = await _ask(settings, handler, FIND, {"company": HOME})
+        assert found.data["count"] == 0 and reads.failed
+    with pytest.raises(UpstreamError, match="/careers was not read because") as error:
+        await _ask(settings, handler, MENTIONED, {"company": HOME})
+    assert error.value.retryable is False
+
+
+async def test_a_linked_form_is_named_and_not_opened(settings) -> None:
+    asked: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        asked.append(request.url.path)
+        return _site({"/": '<a href="/files/form.pdf">Employment application</a>'})(request)
+
+    with count_reads() as reads:
+        found = await _ask(settings, handler, FIND, {"company": HOME})
+    assert "/files/form.pdf" not in asked and not reads.failed
+    assert "/files/form.pdf was not read because documents" in found.data["note"]
+
+
+async def test_careers_pages_past_the_page_limit_are_named(settings) -> None:
+    """X6. The page that names the board is linked, and the search ends before it."""
+    names = "abcdefghi"
+    pages = {f"/careers/{name}": "" for name in names}
+    pages["/"] = "".join(f'<a href="/careers/{name}">Careers {name}</a>' for name in names)
+    pages["/careers/h"] = '<a href="https://jobs.ashbyhq.com/bramblewick">Open jobs</a>'
+    found = await _ask(settings, _site(pages), FIND, {"company": HOME})
+    assert found.data["count"] == 0 and len(found.data["pages_read"]) == 7
+    left = f"https://{HOME}/careers/g, https://{HOME}/careers/h, https://{HOME}/careers/i were not"
+    assert f"{left} read because the page limit was reached" in found.data["note"]

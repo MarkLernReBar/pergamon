@@ -38,7 +38,8 @@ from pypdf.generic import (
 )
 
 from pergamon.errors import UpstreamError
-from pergamon.http import HttpGateway, HttpResult, ensure_success
+from pergamon.http import HttpGateway, HttpResult, ensure_success, note_unread
+from pergamon.providers.utils import if_read
 
 PROVIDER = "warn-notices"
 _PAGES = 12  # The most pages of one list that is split over many.
@@ -434,7 +435,12 @@ def _by_year(
         for year in range(end.year, start.year - 1, -1):
             try:
                 result = await fetch(http, address(year), large=True)
+                rows = parse(result, year)
             except UpstreamError as exc:
+                if exc.upstream_status != 404 and pages:
+                    note_unread()
+                    notes.append(f"The list of {state} for {year} could not be read just now.")
+                    continue
                 if exc.upstream_status != 404 or (year == start.year and not pages):
                     raise
                 if pages:
@@ -443,7 +449,6 @@ def _by_year(
                 # The list of a new year appears with its first notice.
                 notes.append(f"{state} had no list for {year}.")
                 continue
-            rows = parse(result, year)
             # The file of a year can repeat all rows of the year before.
             pages.append((result.url, [r for r in rows if frozenset(r.items()) not in seen]))
             seen.update(frozenset(row.items()) for row in rows)
@@ -524,13 +529,18 @@ async def _texas(http: HttpGateway, start: date, end: date) -> Listing:
     try:
         found = await read(http, max(start, _TX_FIRST), end)
     except UpstreamError:
+        note_unread()  # The table is behind the files.
         found = await _texas_table(http, start, end)
         found.note = "The Texas files did not open, so the state's open data table was read."
         return found
     if start < _TX_FIRST:
-        older = await _texas_table(http, start, date(2019, 12, 31))
-        found.notices += older.notices
-        found.urls += older.urls
+        older = await if_read(_texas_table(http, start, date(2019, 12, 31)))
+        if older:
+            found.notices += older.notices
+            found.urls += older.urls
+        else:
+            said = "The Texas notices before 2020 could not be read just now."
+            found.note = f"{found.note} {said}" if found.note else said
     return found
 
 
@@ -749,7 +759,13 @@ async def _florida(http: HttpGateway, start: date, end: date) -> Listing:
                 "Search Florida for those years alone."
             )
             break
-        pages += [(page.url, rows) for page, rows in await whole(year)]
+        try:
+            pages += [(page.url, rows) for page, rows in await whole(year)]
+        except UpstreamError:
+            if not pages:
+                raise
+            note_unread()
+            note = f"Florida's list for {year} could not be read just now."
     return _listing("FL", pages, note)
 
 
@@ -1417,6 +1433,7 @@ async def _iowa(http: HttpGateway, start: date, end: date) -> Listing:
             else:
                 pages[1][1].append(row)
     except UpstreamError:
+        note_unread()
         note = "Iowa's log of first notices did not open, so notices amended later can be missing."
     for row in (row for _, each in pages for row in each):
         if row["action"].startswith("Amendment"):
@@ -1566,18 +1583,21 @@ _NC_COLUMNS = {
 async def _north_carolina(http: HttpGateway, start: date, end: date) -> Listing:
     """Only the current year is a table. Older years are PDF files."""
     pages: list[tuple[str, list[Row]]] = []
+    unread = ""
     years = {end.year, max(start.year, end.year - 1)}
     for year in sorted(years, reverse=True):
         try:
             page = await fetch(http, _NC.format(year), large=True)
+            pages.append((page.url, html_rows("North Carolina", page, _NC_COLUMNS)))
         except UpstreamError as exc:
-            if exc.upstream_status != 404 or (year == min(years) and not pages):
+            if exc.upstream_status != 404 and pages:
+                note_unread()
+                unread = f"The North Carolina list for {year} could not be read just now."
+            elif exc.upstream_status != 404 or (year == min(years) and not pages):
                 raise
-            continue
-        pages.append((page.url, html_rows("North Carolina", page, _NC_COLUMNS)))
-    found = _listing("NC", pages)
+    found = _listing("NC", pages, unread or None)
     first = min((n.notice_date for n in found.notices if n.notice_date), default=None)
-    if first and start < first:
+    if first and start < first and not unread:
         found.note = (
             f"The North Carolina table starts on {first.isoformat()}. Older years are PDF files, "
             "which are not read."

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import math
 import re
+import unicodedata
 from typing import Literal
 
 from pergamon.questions import Link, Row
@@ -179,12 +180,32 @@ _LEGAL_SUFFIXES = frozenset(
 _PARENTHETICAL = re.compile(r"\(([^()]+)\)\s*$")
 
 
+def _ending(tokens: list[str]) -> int:
+    """How many words the legal form at the end takes. L.L.C. is read as three letters."""
+    if tokens and tokens[-1] in _LEGAL_SUFFIXES:
+        return 1
+    for size in (4, 3, 2):
+        letters = tokens[-size:]
+        if (
+            len(tokens) > size
+            and all(len(letter) == 1 for letter in letters)
+            and "".join(letters) in _LEGAL_SUFFIXES
+        ):
+            return size
+    return 0
+
+
 def canonical_tokens(name: str) -> tuple[str, ...]:
-    """Tokenize an organization name, dropping punctuation and legal-form words."""
-    text = name.casefold().replace("&", " and ")
-    tokens = [token for token in re.split(r"[^a-z0-9]+", text) if token]
-    while tokens and tokens[-1] in _LEGAL_SUFFIXES:
-        tokens.pop()
+    """Tokenize an organization name, dropping punctuation and legal-form words.
+
+    An accent does not make another word, so Peña is also Pena. Letters of every script count,
+    because two names that differ only in such letters are two names.
+    """
+    plain = re.sub("[\u0300-\u036f]", "", unicodedata.normalize("NFD", name))
+    text = unicodedata.normalize("NFC", plain).casefold()
+    tokens = [token for token in re.split(r"[\W_]+", text.replace("&", " and ")) if token]
+    while size := _ending(tokens):
+        del tokens[-size:]
     return tuple(tokens)
 
 

@@ -867,6 +867,16 @@ async def test_unknown_initials(ask):
     assert "spell them out" in (await ask("filings.search", name="qxz")).data["note"]
 
 
+async def test_x1_a_page_on_another_site_is_no_website_of_a_nonprofit(ask, bucket):
+    page = "www.facebook.com/oakexample"
+    bucket.returns = {k: v.replace("www.oak.example.org", page) for k, v in bucket.returns.items()}
+    result = await ask("organizations.get", ein=OAK)
+    row = result.data["organizations"][0]
+    assert (row["website"], row["web_page"], row["website_text"]) == (None, page, None)
+    organization = next(item for item in result.primitives if item.kind == "organization")
+    assert (organization.website, organization.attributes["web_page"]) == (None, page)
+
+
 async def test_website_from_an_older_return(ask, bucket):
     old = row(FIR, OAK_OLD, "990", 2021, "2021-12-31", "FIR", site="http://WWW.Fir.example.org/a")
     bucket.index = index_of(row(FIR, FIR_NOW, "990", 2024, "2024-12-31", "FIR"), older=[old])
@@ -1210,6 +1220,28 @@ async def test_facilities(ask, bucket):
     assert result.primitives[0].address == "4 Care Way, Waco, TX 76701"
     scans = await one(ask, bucket, "facilities.list", "990", PLAIN, extra, query="scans")
     assert names(scans, "facilities") == ["Oak Imaging"]
+
+
+async def test_x1_a_page_on_another_site_is_no_website_of_a_hospital(ask, bucket):
+    page = "https://www.facebook.com/oakhospital"
+    extra = block(
+        "IRS990ScheduleH",
+        *(
+            block(
+                "HospitalFacilitiesGrp",
+                block("BusinessName", BusinessNameLine1Txt="Oak Hospital"),
+                WebsiteAddressTxt=site,
+            )
+            for site in (page, "www.oak.example.org", "N/A")
+        ),
+    )
+    result = await one(ask, bucket, "facilities.list", "990", PLAIN, extra)
+    keys = ("website", "web_page", "website_text")
+    assert [tuple(row[key] for key in keys) for row in result.data["facilities"]] == [
+        (None, page, None),
+        ("www.oak.example.org", None, None),
+        (None, None, None),
+    ]
 
 
 async def test_program_revenue_and_principal_officer(ask, bucket):

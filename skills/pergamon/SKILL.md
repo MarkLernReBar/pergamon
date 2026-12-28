@@ -19,7 +19,7 @@ not an open proxy; it executes only registered provider capabilities.
 | A cited table on a supported topic | `research(topic="agent", query=task)` |
 | Any other subject | `search_capabilities`, or one guide from `pergamon://skills` |
 
-`execute` returns full rows and numbers. `read_records` shortens records for citations.
+`execute` returns full rows and numbers. `read_records` shortens records for citations. `not_shown` names the fields that it leaves out, and `execute` with the same options returns them. `retry_calls` also lists sources that were read only in part.
 `pergamon://facts` and `pergamon facts "QUESTION"` list company facts, their limits and known gaps.
 
 ## Ask for a table

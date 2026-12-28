@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import asyncio
 import re
-from collections.abc import Callable, Coroutine, Iterable, Mapping, Sequence
+from collections.abc import Awaitable, Callable, Coroutine, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from typing import Any, Literal, cast
@@ -29,7 +29,7 @@ from pergamon.company_names import sql_text as _quote
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import InvalidOptions, PergamonError, UpstreamError
-from pergamon.http import HttpGateway
+from pergamon.http import HttpGateway, note_unread
 from pergamon.primitives import Filing
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.connecticut_registry import LIENS as _CT_LIENS
@@ -260,7 +260,15 @@ class StateUccSearchInput(BaseModel, extra="forbid", str_strip_whitespace=True):
         default=None, description="Lien first filed on or before this date."
     )
     limit: int = Field(default=20, ge=1, le=100, description="Liens to return.")
-    offset: int = Field(default=0, ge=0, le=10_000, description="Liens to skip, for paging.")
+    offset: int = Field(
+        default=0,
+        ge=0,
+        le=10_000,
+        description=(
+            f"Liens to skip, for paging. Without state, offset and limit together reach the first "
+            f"{_MAX_MERGED} liens. Set state to page further."
+        ),
+    )
 
     @field_validator("state", mode="before")
     @classmethod
@@ -310,6 +318,7 @@ class _Found:
     total: int | None
     coverage: str
     tables: tuple[str, ...]
+    unread: Mapping[str, str] = field(default_factory=dict)  # What did not come, and why.
 
 
 class _Wanted:
@@ -448,6 +457,18 @@ class StateUccLiensAdapter(SourceAdapter):
         )
         return [row for part in parts for row in part]
 
+    @staticmethod
+    async def _extra(
+        unread: dict[str, str], what: str, call: Awaitable[list[Row] | None]
+    ) -> list[Row]:
+        """Rows that only add to liens already found. The liens stay when these do not come."""
+        try:
+            return await call or []
+        except PergamonError as exc:
+            unread[what] = exc.message
+            note_unread()
+            return []
+
     # Colorado
 
     async def _co_parties(
@@ -569,11 +590,14 @@ class StateUccLiensAdapter(SourceAdapter):
                 fits.append((rank, lien))
         page = wanted.in_order(fits)[: wanted.need]
         files = [_text(row, "fileid") for lien in page for row in lien.filings]
+        unread: dict[str, str] = {}
         if not both:
-            for row in await self._of("CO", _CO_SECURED, "fileid", files):
+            lenders_of = self._of("CO", _CO_SECURED, "fileid", files)
+            for row in await self._extra(unread, "secured parties", lenders_of):
                 lien_of[_text(row, "fileid")].secured.append(row)
         collateral: dict[str, list[str]] = {}
-        for row in await self._of("CO", _CO_COLLATERAL, "fileid", files):
+        pledged = self._of("CO", _CO_COLLATERAL, "fileid", files)
+        for row in await self._extra(unread, "collateral", pledged):
             if _text(row, "recordstatus") == "active":
                 parts = (
                     _text(row, "collateraldescription"),
@@ -587,6 +611,7 @@ class StateUccLiensAdapter(SourceAdapter):
             "UCC filings, federal tax liens and state liens since the 1960s, updated daily."
             + _cut_note(cut),
             (_CO_FILINGS, _CO_DEBTORS, _CO_SECURED, _CO_COLLATERAL),
+            unread,
         )
 
     # Oregon
@@ -617,6 +642,7 @@ class StateUccLiensAdapter(SourceAdapter):
             side = lien.debtors if _text(row, "party_type") == "DB" else lien.secured
             side.append(row)
         rows: list[Row] = []
+        unread: dict[str, str] = {}
         cut = False
         if not wanted.debtor and not (wanted.city and not wanted.secured):
             number = (options.file_number or "").upper()
@@ -642,7 +668,11 @@ class StateUccLiensAdapter(SourceAdapter):
             cut = len(rows) == _MAX_ROWS
         else:
             later = [number for number, lien in liens.items() if not lien.filed]
-            rows = await self._of("OR", _OR_SECURED, "filenumber", later)
+            older = self._of("OR", _OR_SECURED, "filenumber", later)
+            if options.filed_from or options.filed_to or wanted.secured or options.file_number:
+                rows = await older  # These filters cannot be decided without them.
+            else:
+                rows = await self._extra(unread, "first filings of older liens", older)
         for row in rows:
             number = _text(row, "filenumber").partition("-")[0]
             lien = liens.setdefault(number, _Lien(number, ""))
@@ -681,10 +711,14 @@ class StateUccLiensAdapter(SourceAdapter):
         if cut:
             coverage += f" Only the newest {_MAX_ROWS:,} rows were read."
         return _Found(
-            [_oregon_record(lien) for lien in wanted.in_order(fits)[: wanted.need]],
+            [
+                _oregon_record(lien, whole=not unread)
+                for lien in wanted.in_order(fits)[: wanted.need]
+            ],
             None if cut else len(fits),
             coverage,
             (_OR_FILINGS, _OR_SECURED),
+            unread,
         )
 
     # Connecticut
@@ -814,8 +848,10 @@ class StateUccLiensAdapter(SourceAdapter):
             ):
                 fits.append((rank, lien))
         page = wanted.in_order(fits)[: wanted.need]
+        unread: dict[str, str] = {}
         if not later_read:
-            await self._ny_later_filings({lien.number: lien for lien in page}, filings)
+            more = self._ny_later_filings({lien.number: lien for lien in page}, filings)
+            await self._extra(unread, "later filings, such as terminations", more)
         coverage = (
             "Fixture filings, loans on co-ops and federal liens recorded with the city, updated "
             "monthly, without Staten Island and without lapse dates. Liens on the other property "
@@ -828,6 +864,7 @@ class StateUccLiensAdapter(SourceAdapter):
             None if cut else len(fits),
             coverage + _cut_note(cut),
             (_NY_FILINGS, _NY_PARTIES, _NY_REFERENCES),
+            unread,
         )
 
     async def _ny_first_filings(self, filings: dict[str, Row]) -> dict[str, _Lien]:
@@ -956,9 +993,31 @@ class StateUccLiensAdapter(SourceAdapter):
         total = sum(known) if len(known) == len(totals) and not errors else None
         # Each register gives as many liens as this page needs, so a full page can have a next one.
         more = bool(window) and (end < total if total is not None else len(window) == options.limit)
+        stops = more and options.state is None and end + options.limit > _MAX_MERGED
         note = _NOTE
         if options.debtor and records:
             note = "The nearest debtor name comes first, and the newest among equals. " + note
+        if options.filed_from or options.filed_to:
+            note = (
+                "filed_from and filed_to look at the day a lien was first filed. A later "
+                "amendment, renewal or termination on these days does not count. " + note
+            )
+        if stops:
+            note = (
+                f"More liens fit. The next page would pass the first {_MAX_MERGED}, which needs a "
+                "state. Set state to page further. " + note
+            )
+        unread: dict[str, str] = {
+            state: (
+                f"{_OFFICES[state]} did not answer for {', '.join(one.unread)}. What these hold "
+                "is unknown and not absent. Ask again. "
+                + " ".join(dict.fromkeys(one.unread.values()))
+            )
+            for state, one in found.items()
+            if one.unread
+        }
+        if unread:
+            note = " ".join((*unread.values(), note))
         if errors:
             note = f"{', '.join(errors)} could not be read, so nothing is known there. " + note
         data: Facts = {
@@ -972,6 +1031,8 @@ class StateUccLiensAdapter(SourceAdapter):
         }
         if errors:
             data["state_errors"] = dict(errors)
+        if unread:
+            data["not_read"] = {**unread}
         return AdapterResult(
             data=data,
             source_urls=[
@@ -979,14 +1040,15 @@ class StateUccLiensAdapter(SourceAdapter):
                 for state, one in found.items()
                 for table in one.tables
             ],
-            page=Page(next_cursor=str(end) if more else None, total=total),
+            page=Page(next_cursor=str(end) if more and not stops else None, total=total),
             primitives=[self._filing(record) for record in window],
             license=(
                 "Public records of the Colorado, Oregon, and Connecticut Secretaries of State "
                 "and the New York City Department of Finance."
             ),
             attribution="; ".join(_OFFICES[state] for state in found),
-            cache_ttl_seconds=0 if errors else _CACHE_SECONDS,
+            cache_ttl_seconds=0 if errors or unread else _CACHE_SECONDS,
+            partial=bool(errors or unread),
         )
 
     def _filing(self, record: Facts) -> Filing:
@@ -1013,7 +1075,7 @@ class StateUccLiensAdapter(SourceAdapter):
             identifiers={"ucc_filing_number": number},
             published_at=filed,
             entity_name=debtor,
-            form_type=str(record.get("filing_type") or "UCC"),
+            form_type=str(record.get("filing_type_name") or record.get("filing_type") or "UCC"),
             filed_at=filed,
             period_end=_moment(record.get("lapse_date")),
             accession_number=number,
@@ -1071,6 +1133,7 @@ def _colorado_record(lien: _Lien, collateral: Sequence[str]) -> Facts:
             "master_document_id": lien.number,
             "file_id": _text(first, "fileid"),
             "filing_type": _text(first, "documenttype"),
+            "transaction_type": _text(first, "transactiontype"),
             "filed_date": lien.filed,
             "filed_label": "The first filing is not in the table. This is the oldest one that is."
             if _text(first, "transactionid") != lien.number
@@ -1100,6 +1163,7 @@ def _colorado_record(lien: _Lien, collateral: Sequence[str]) -> Facts:
                     {
                         "filing_number": _text(row, "transactionid"),
                         "document": _text(row, "documenttype"),
+                        "transaction_type": _text(row, "transactiontype"),
                         "filed": _text(row, "filingdate"),
                     }
                 )
@@ -1119,7 +1183,7 @@ def _oregon_lenders(lien: _Lien) -> list[str]:
     return _unique(_text(row, "secured_party") or _text(row, "entity") for row in lien.secured)
 
 
-def _oregon_record(lien: _Lien) -> Facts:
+def _oregon_record(lien: _Lien, *, whole: bool) -> Facts:
     companies = [row for row in lien.debtors if row.get("entity_type") == "ORG"]
     company = companies[0] if companies else {}
     lender = lien.secured[0] if lien.secured else {}
@@ -1130,6 +1194,7 @@ def _oregon_record(lien: _Lien) -> Facts:
             {
                 "filing_number": number,
                 "document": _text(row, "file_type"),
+                "transaction_type": _text(row, "file_type"),
                 "filed": _text(row, "filing_date"),
             }
         )
@@ -1148,9 +1213,13 @@ def _oregon_record(lien: _Lien) -> Facts:
         "OR",
         lien.number,
         {
+            "original_file_number": lien.number if lien.filings else None,
             "filing_type": _text(rows[0], "lien_type") or _text(rows[0], "lt_cd"),
+            "transaction_type": filings.get(lien.number, {}).get("transaction_type"),
             "filed_date": lien.filed,
-            "filed_label": "" if lien.filed else "Oregon's tables do not hold the first filing.",
+            "filed_label": ""
+            if lien.filed or not whole
+            else "Oregon's tables do not hold the first filing.",
             "lapse_date": lapse,
             "lapse_label": _lapse_label("", lapse, "The state gives no lapse date."),
             "debtors": _oregon_debtors(lien),
@@ -1177,11 +1246,13 @@ def _connecticut_record(rows: Sequence[Row], facts: Facts) -> Facts:
     companies = [party for party in parties if party.get("party_type") == "organization"]
     lenders = [as_object(party) for party in as_list(facts.get("secured_parties") or [])]
     row = next((row for row in rows if _text(row, "debtor_nm_bus")), {})
+    filings = [as_object(filing) for filing in as_list(facts.get("filings") or [])]
     return _record(
         "CT",
         str(facts["lien_number"]),
         {
             "filing_type": facts.get("lien_type_code"),
+            "transaction_type": filings[0].get("document") if filings else None,
             "lien_type": facts.get("lien_type"),
             "status": facts.get("status"),
             "filed_date": facts.get("filed"),
@@ -1194,8 +1265,15 @@ def _connecticut_record(rows: Sequence[Row], facts: Facts) -> Facts:
             "debtor_address": companies[0].get("address") if companies else None,
             "secured_parties": _unique(str(party["name"]) for party in lenders),
             "filings": [
-                _filled({key: filing.get(key) for key in ("filing_number", "document", "filed")})
-                for filing in map(as_object, as_list(facts.get("filings") or []))
+                _filled(
+                    {
+                        "filing_number": filing.get("filing_number"),
+                        "document": filing.get("document"),
+                        "transaction_type": filing.get("document"),
+                        "filed": filing.get("filed"),
+                    }
+                )
+                for filing in filings
             ],
             "record_url": facts["record_url"],
         },
@@ -1241,8 +1319,9 @@ def _ny_record(lien: _Lien, *, broad: bool) -> Facts:
         _text(first, "crfn") or _text(first, "file_nbr") or lien.number,
         {
             "document_id": lien.number,
-            "filing_type": (_NY_FIRST | _NY_LATER).get(kind, kind),
+            "filing_type": kind,
             "filing_type_code": kind,
+            "filing_type_name": (_NY_FIRST | _NY_LATER).get(kind, kind),
             "ucc_collateral_code": collateral,
             "collateral": _NY_COLLATERAL.get(collateral),
             "filed_date": lien.filed,

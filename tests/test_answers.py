@@ -10,6 +10,8 @@ from decimal import Decimal
 
 import pytest
 from pydantic import JsonValue, ValidationError
+from test_agent_sessions import local
+from test_prospect import INPUTS, TASK, directory
 
 from pergamon.answers import (
     ANSWER_PAGE_SIZE,
@@ -759,3 +761,45 @@ def test_answers_over_a_large_report_without_snapshot() -> None:
     assert spot.prior_funding_records == 1
     assert spot.documents == 6
     assert answer_csv(report).count("\n") == 141
+
+
+def test_a_wide_row_keeps_what_matters_and_names_the_rest() -> None:
+    """The place in the alphabet does not decide what is shown. A long value may still matter."""
+    dims: dict[str, JsonValue] = {"unit": "homes", "relation": "managed", "quote": "q" * 360}
+    facts: dict[str, JsonValue] = {
+        "zebra": "z",
+        "note": "n" * 300,
+        **{f"a{number:02}": "x" * 200 for number in range(30)},
+        "website": "https://example.org/",
+        "dimensions": dims,
+        "contact.1.name": "y" * 300,
+    }
+    record = Record(id="wide", kind="entity", title="Wide", facts=facts)
+    recipe: dict[str, JsonValue] = {
+        "workflow": "monitor",
+        "inputs": {"calls": [{"provider": PROVIDER, "capability": "records.query", "options": {}}]},
+    }
+    [row] = answers(_report(recipe, [record_row(0, record)], [_source([record])])).rows
+    assert row.facts["website"] and row.facts["dimensions"] == dims and row.facts["zebra"] == "z"
+    assert len(json.dumps(row.facts)) < 3_200
+    left = facts.keys() - row.facts.keys()
+    assert row.not_shown and "note" in row.not_shown.names
+    assert len(row.not_shown.names) + (row.not_shown.more or 0) == len(left) - 1
+    # An answer about one person must not name the fields of the others.
+    assert "contact.1.name" in left and "contact" not in row.not_shown.model_dump_json()
+    assert "detail" in row.not_shown.read
+
+
+def test_an_answer_about_one_person_names_each_company_field_that_it_takes_away(
+    settings, tmp_path
+) -> None:
+    settings.session_dir = tmp_path
+    with local(settings, directory) as client:
+        ordinary = client.agent({"query": TASK, "preview": False})
+        row = client.agent(ordinary.citation).detail.rows[0]
+        inputs = {**INPUTS, "person_name": row.fields["contact.1.name"].value}
+        asked = {"query": "workflow prospect", "inputs": inputs, "preview": False}
+        [shown] = client.agent(asked).result.rows
+    company = {name for name in row.fields if not name.startswith("contact.")}
+    assert "phone" in company and "phone" not in shown.facts
+    assert {*shown.not_shown.names} == company - shown.facts.keys() - {"id", "title", "url"}

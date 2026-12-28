@@ -10,8 +10,9 @@ import re
 import socket
 import ssl
 import time
-from collections.abc import AsyncIterator, Mapping
-from contextlib import asynccontextmanager
+from collections.abc import AsyncIterator, Iterator, Mapping
+from contextlib import asynccontextmanager, contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
@@ -53,6 +54,110 @@ _PUBLISHER_INTERVALS = {
 }
 
 
+@dataclass(slots=True)
+class Reads:
+    """What one answer got from publishers: requests they answered, requests that failed after every
+    retry, and the oldest file that was read before and is still held in memory.
+
+    ``replied`` also counts a final no, such as 404 or 403. It tells when the publisher was read
+    and not that it gave data. ``asked`` says that a request was tried at all."""
+
+    answered: int = 0
+    failed: int = 0
+    replied: int = 0
+    asked: bool = False
+    held_since: datetime | None = None
+
+    def hold(self, read_at: datetime) -> None:
+        if self.held_since is None or read_at < self.held_since:
+            self.held_since = read_at
+
+    def add(self, inner: Reads, *, failed: int) -> None:
+        """Take over what the work inside counted."""
+        self.answered += inner.answered
+        self.failed += failed
+        self.replied += inner.replied
+        self.asked |= inner.asked
+        if inner.held_since is not None:
+            self.hold(inner.held_since)
+
+
+_READS: ContextVar[Reads | None] = ContextVar("pergamon_reads", default=None)
+
+
+@contextmanager
+def count_reads() -> Iterator[Reads]:
+    """Count the publisher reads of the work inside, also in the tasks that it starts."""
+    outer = _READS.get()
+    reads = Reads()
+    token = _READS.set(reads)
+    try:
+        yield reads
+    finally:
+        _READS.reset(token)
+        if outer is not None:
+            outer.add(reads, failed=reads.failed)
+
+
+def note_held(read_at: datetime) -> None:
+    """Say that a value read from its publisher at this time, and held since, helps to answer."""
+    if (reads := _READS.get()) is not None:
+        reads.hold(read_at)
+
+
+def note_unread() -> None:
+    """Say that a part of the answer could not be read. For an adapter that catches the error and
+    answers without that part. Such an answer is partial and never kept, so the same call can
+    complete it.
+
+    ``HttpGateway.request`` counts a failure by itself. A refusal such as 403, and a request that
+    an adapter sends without it, count only when the adapter says so."""
+    _note_failed()
+
+
+@contextmanager
+def replaceable() -> Iterator[None]:
+    """Read here first when another address or method gives the same answer.
+
+    If the block raises, its failed requests do not count, because the other way counts its own.
+    Put only the first try inside, with its status check.
+    """
+    outer = _READS.get()
+    reads = Reads()
+    token = _READS.set(reads)
+    replaced = False
+    try:
+        yield
+    except UpstreamError:
+        replaced = True
+        raise
+    finally:
+        _READS.reset(token)
+        if outer is not None:
+            outer.add(reads, failed=0 if replaced else reads.failed)
+
+
+def _note_failed() -> None:
+    if (reads := _READS.get()) is not None:
+        reads.failed += 1
+
+
+def _note_asked() -> None:
+    if (reads := _READS.get()) is not None:
+        reads.asked = True
+
+
+def _note_answered(result: HttpResult) -> HttpResult:
+    """Count a reply that brought something. A redirect, a refusal and an error brought nothing.
+
+    A refusal or a missing page is still what the publisher says now."""
+    status = result.status_code
+    if (reads := _READS.get()) is not None:
+        reads.answered += 200 <= status < 300
+        reads.replied += status < 500 and status not in {*_REDIRECT_STATUSES, 408, 425, 429}
+    return result
+
+
 def _publisher(host: str) -> str:
     if publisher := sec_access.publisher(host):
         return publisher
@@ -77,6 +182,11 @@ class HttpResult:
         try:
             return cast(JsonValue, json.loads(self.text))
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            # The status of an error page already said that nothing came.
+            if self.status_code < 400 and (reads := _READS.get()) is not None:
+                reads.failed += 1
+                reads.answered = max(0, reads.answered - 1)
+                reads.replied = max(0, reads.replied - 1)
             raise UpstreamError(
                 "Upstream returned invalid JSON",
                 upstream_status=self.status_code,
@@ -252,9 +362,11 @@ class HttpGateway:
         timeout_seconds: float | None = None,
         max_bytes: int | None = None,
     ) -> HttpResult:
+        """Send one request. A failure here can still be repaired, so only ``request`` counts it."""
         limit = max_bytes or self._settings.max_response_bytes
         ensure_allowed_url(url, allowed_hosts)
         host = urlsplit(url).hostname or ""
+        _note_asked()
         await self._check_dns(host)
         request_headers = dict(headers or {})
         if sec_access.is_sec_host(host):
@@ -315,12 +427,14 @@ class HttpGateway:
                     response.status_code, content
                 ):
                     self._record_cooldown(publisher, sec_access.BLOCK_SECONDS)
-                return HttpResult(
-                    url=str(response.url),
-                    status_code=response.status_code,
-                    headers={key.lower(): value for key, value in response.headers.items()},
-                    content=content,
-                    encoding=response.charset_encoding or "utf-8",
+                return _note_answered(
+                    HttpResult(
+                        url=str(response.url),
+                        status_code=response.status_code,
+                        headers={key.lower(): value for key, value in response.headers.items()},
+                        content=content,
+                        encoding=response.charset_encoding or "utf-8",
+                    )
                 )
             finally:
                 await response.aclose()
@@ -362,6 +476,7 @@ class HttpGateway:
 
         ensure_allowed_url(url, allowed_hosts)
         host = urlsplit(url).hostname or ""
+        _note_asked()
         await self._check_dns(host)
         request_headers = dict(headers or {})
         if sec_access.is_sec_host(host):
@@ -408,12 +523,14 @@ class HttpGateway:
         content = response.content or b""
         if len(content) > self._settings.max_response_bytes:
             raise UpstreamResponseTooLarge("Upstream response exceeds the size limit")
-        return HttpResult(
-            url=str(response.url),
-            status_code=response.status_code,
-            headers={key.lower(): value for key, value in response.headers.items()},
-            content=content,
-            encoding=getattr(response, "encoding", None) or "utf-8",
+        return _note_answered(
+            HttpResult(
+                url=str(response.url),
+                status_code=response.status_code,
+                headers={key.lower(): value for key, value in response.headers.items()},
+                content=content,
+                encoding=getattr(response, "encoding", None) or "utf-8",
+            )
         )
 
     async def request(
@@ -430,6 +547,44 @@ class HttpGateway:
         timeout_seconds: float | None = None,
         browser: bool = False,
         max_bytes: int | None = None,
+    ) -> HttpResult:
+        """Read one address with bounded retries. A failure counts for the answer it is part of."""
+        try:
+            result = await self._request(
+                method,
+                url,
+                allowed_hosts=allowed_hosts,
+                params=params,
+                headers=headers,
+                json_body=json_body,
+                form_body=form_body,
+                max_redirects=max_redirects,
+                timeout_seconds=timeout_seconds,
+                browser=browser,
+                max_bytes=max_bytes,
+            )
+        except UpstreamError as exc:
+            if exc.retryable or isinstance(exc, NetworkRefused):
+                _note_failed()
+            raise
+        if result.status_code in _TRANSIENT_STATUSES:
+            _note_failed()
+        return result
+
+    async def _request(
+        self,
+        method: str,
+        url: str,
+        *,
+        allowed_hosts: tuple[str, ...],
+        params: Mapping[str, str | int | float | bool | None] | None,
+        headers: Mapping[str, str] | None,
+        json_body: JsonValue | None,
+        form_body: Mapping[str, str] | str | None,
+        max_redirects: int,
+        timeout_seconds: float | None,
+        browser: bool,
+        max_bytes: int | None,
     ) -> HttpResult:
         current_method = method.upper()
         current_url = url
@@ -488,6 +643,12 @@ class HttpGateway:
                         raise UpstreamError(f"Upstream request failed: {host} {what}") from exc
                     await asyncio.sleep(self._retry_delay(attempt))
                     continue
+                except httpx.DecodingError as exc:
+                    # The body does not fit the compression that the publisher names.
+                    host = urlsplit(current_url).hostname or ""
+                    raise UpstreamError(
+                        f"Upstream request failed: the answer of {host} could not be read"
+                    ) from exc
                 if result.status_code not in _TRANSIENT_STATUSES or attempt + 1 >= attempts:
                     break
                 wait_seconds: float | None = None
@@ -598,6 +759,7 @@ class HttpGateway:
             raise UnsafeUpstreamURL("Only secure WebSocket upstream URLs are allowed")
         ensure_allowed_url("https://" + url.removeprefix("wss://"), allowed_hosts)
         host = urlsplit(url).hostname or ""
+        _note_asked()
         await self._check_dns(host)
         cookies = httpx.Request("GET", "https://" + url.removeprefix("wss://"))
         self._client.cookies.set_cookie_header(cookies)
@@ -613,16 +775,24 @@ class HttpGateway:
                     max_size=self._settings.max_response_bytes,
                 )
             except InvalidStatus as exc:
+                if exc.response.status_code in _TRANSIENT_STATUSES:
+                    _note_failed()
                 status = exc.response.status_code
                 kind = UpstreamRejected if 400 <= status < 500 else UpstreamError
                 raise kind(f"{host} returned HTTP {status}", upstream_status=status) from exc
             except ProxyError as exc:
+                _note_failed()
                 raise _network_refused(host) from exc
             except (OSError, TimeoutError, WebSocketException) as exc:
+                _note_failed()
                 raise UpstreamError(f"Upstream request failed: {host} opened no channel") from exc
+        if (reads := _READS.get()) is not None:
+            reads.answered += 1
+            reads.replied += 1
         try:
             yield socket_
         except (OSError, TimeoutError, WebSocketException) as exc:
+            _note_failed()
             raise UpstreamError(f"Upstream request failed: {host} closed the channel") from exc
         finally:
             await socket_.close()

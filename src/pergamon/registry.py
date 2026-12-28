@@ -83,6 +83,13 @@ class ProviderRegistry:
             for capability in adapter.descriptor.capabilities
         }
 
+        # An operation that moved still runs under its old ID, but a search finds the new one.
+        self._retired = frozenset(
+            f"{adapter.provider_id}:{capability}"
+            for adapter in self._adapters.values()
+            for capability in getattr(adapter, "retired_operations", ())
+        )
+
         # Build normalized names once. The registry now includes many independent
         # publishers that share a capability name, so avoid rescanning every schema.
         self._provider_names: dict[str, set[str]] = {}
@@ -118,6 +125,14 @@ class ProviderRegistry:
                     f"Unknown configured {field}", details={"choices": list[JsonValue](aliases)}
                 )
         return adapter, options
+
+    def _offered(self, adapter: SourceAdapter) -> list[CapabilityDescriptor]:
+        """The operations of a provider without those that moved."""
+        return [
+            capability
+            for capability in adapter.descriptor.capabilities
+            if f"{adapter.provider_id}:{capability.id}" not in self._retired
+        ]
 
     def exact_capability(self, task: str) -> tuple[str, str] | None:
         return self._capability_keys.get(task.lower())
@@ -164,7 +179,7 @@ class ProviderRegistry:
     @cached_property
     def _domains(self) -> dict[str, list[str]]:
         hosts: dict[str, list[str]] = {}
-        for adapter in self.all():
+        for adapter in filter(self._offered, self.all()):
             host = urlsplit(adapter.descriptor.homepage).hostname
             for name in (host, *adapter.discovery_hosts):
                 if name:
@@ -211,7 +226,14 @@ class ProviderRegistry:
             # no subject to rank; keep the legacy literal scan so those queries
             # still list what they can see.
             return self._legacy_search(query, limit)
-        ordered.sort(key=lambda item: (-item[0], item[2].name.casefold()))
+        # With the same score, a provider whose operations all moved comes last.
+        ordered.sort(
+            key=lambda item: (
+                -item[0],
+                not self._offered(self._adapters[item[1]]),
+                item[2].name.casefold(),
+            )
+        )
         return [summary for _, _, summary in ordered[:limit]]
 
     def search_capabilities(self, query: str, *, limit: int = 20) -> list[CapabilityMatch]:
@@ -287,12 +309,12 @@ class ProviderRegistry:
         # Prefer an explicitly named source. For tied scores search before asking for an ID.
         words = set(normalize(query).split())
 
-        def priority(item: tuple[float, str]) -> tuple[float, bool, str]:
+        def priority(item: tuple[float, str]) -> tuple[float, bool, bool, str]:
             score, key = item
             provider, capability = self._capability_keys[key]
             if provider in words:
                 score *= 1.25
-            return -score, capability.endswith(".get"), key
+            return -score, key in self._retired, capability.endswith(".get"), key
 
         ordered.sort(key=priority)
         # Open data questions are scored by position, so a score there tells no distance.
@@ -381,8 +403,8 @@ class ProviderRegistry:
     def _provider_documents(self, *, portals: bool = False) -> list[Document]:
         documents: list[Document] = []
         for adapter in self.all():
-            descriptor = adapter.descriptor
-            if descriptor.id.startswith("portal-") != portals:
+            descriptor, offered = adapter.descriptor, self._offered(adapter)
+            if descriptor.id.startswith("portal-") != portals or not offered:
                 continue
             documents.append(
                 build_document(
@@ -393,11 +415,11 @@ class ProviderRegistry:
                         (PROVIDER_WEIGHTS["description"], [descriptor.description]),
                         (
                             PROVIDER_WEIGHTS["capability_id"],
-                            [capability.id for capability in descriptor.capabilities],
+                            [capability.id for capability in offered],
                         ),
                         (
                             PROVIDER_WEIGHTS["capability_summary"],
-                            [capability.summary for capability in descriptor.capabilities],
+                            [capability.summary for capability in offered],
                         ),
                     ],
                 )
@@ -410,7 +432,7 @@ class ProviderRegistry:
             descriptor = adapter.descriptor
             if descriptor.id.startswith("portal-"):
                 continue
-            for capability in descriptor.capabilities:
+            for capability in self._offered(adapter):
                 key = f"{adapter.provider_id}:{capability.id}"
                 documents.append(
                     build_document(
@@ -501,7 +523,7 @@ class ProviderRegistry:
         needle = query.casefold().strip()
         matches: list[tuple[str, str]] = []
         for adapter in self.all():
-            for capability in adapter.descriptor.capabilities:
+            for capability in self._offered(adapter):
                 if needle and not (
                     needle in capability.id.casefold()
                     or needle in capability.summary.casefold()

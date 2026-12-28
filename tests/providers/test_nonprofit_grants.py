@@ -217,6 +217,36 @@ async def test_who_gave_to_one_receiver(tmp_path):
     assert names == {"Birch Food Bank Inc", "BIRCH FOODBANK", "FIR CLUB OF DAYTON", "Rowan Pantry"}
 
 
+@pytest.mark.parametrize("turned", [False, True])
+async def test_one_row_for_many_grants_does_not_depend_on_the_order_of_the_file(
+    tmp_path, monkeypatch, turned
+):
+    """Three spellings of one receiver are equally common, and two grants are equally large."""
+    named = [
+        gift("20240002", 2024, "Willow Shelter Inc", "500", PURPOSE=None, ADDR_CITY="Dayton"),
+        gift("20240002", 2024, "WILLOW SHELTER", "500", PURPOSE="Beds", ADDR_CITY="DAYTON"),
+        gift("20240002", 2024, "The Willow Shelter", "100", PURPOSE="Food", ADDR_CITY="Kettering"),
+    ]
+    older = [gift("20230001", 2023, "A Willow Shelter", "400", PURPOSE="Heat")]
+    lists = dict(LISTS)
+    for (key, (columns, _)), rows in zip(LISTS.items(), (named, older), strict=False):
+        lists[key] = (columns, rows[::-1] if turned else rows)
+    monkeypatch.setitem(globals(), "LISTS", lists)
+    receivers, givers = await ask(
+        Bucket(tmp_path),
+        None,
+        {"receiver": "Willow Shelter", "group_by": "receiver"},
+        {"receiver": "Willow Shelter", "group_by": "giver"},
+    )
+    # The newest return first, then the largest grant, then the text.
+    top = receivers["receivers"][0]
+    assert (top["receiver"], top["city"], top["amount"]) == ("Willow Shelter Inc", "Dayton", 1100)
+    # The largest grant names no purpose. The purpose of another grant would be wrong.
+    (giver,) = givers["givers"]
+    assert (giver["largest_grant"], giver["largest_to"]) == (500, "Willow Shelter Inc")
+    assert "largest_purpose" not in giver
+
+
 @pytest.mark.parametrize(
     ("options", "expected"),
     [

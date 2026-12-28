@@ -23,11 +23,11 @@ from typing import Any, cast
 from pydantic import BaseModel, Field, JsonValue, field_validator, model_validator
 
 from pergamon.banks import STATE_CODES, US_STATES
-from pergamon.company_names import CANDIDATE_NOTE, WantedName, name_words
+from pergamon.company_names import CANDIDATE_NOTE, MATCHES, WantedName, name_words
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import UpstreamError
-from pergamon.http import HttpGateway, ensure_success
+from pergamon.http import HttpGateway, ensure_success, note_unread
 from pergamon.primitives import Observation, Organization, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.bulk_files import Memory
@@ -251,6 +251,18 @@ def _candidates(
     return found
 
 
+def _own_reason(candidates: list[dict[str, JsonValue]] | None) -> JsonValue:
+    """The reason of the newest recall whose firm has the plant's name and stands in its city."""
+    return next(
+        (
+            one["recall_reason"]
+            for one in candidates or []
+            if one["name_match"] in MATCHES[:2] and one["firm_place"] == "same city"
+        ),
+        None,
+    )
+
+
 class FoodPlantInspectionsAdapter(SourceAdapter):
     """Search the plants that USDA FSIS inspects."""
 
@@ -349,7 +361,8 @@ class FoodPlantInspectionsAdapter(SourceAdapter):
                 notes.append(
                     "recalls are the FDA food recalls of every firm with these words in its name, "
                     "in any state. recall_candidates ties them to a plant by name only, so check "
-                    "the firm and place before you say that a plant had a recall. USDA runs the "
+                    "the firm and place before you say that a plant had a recall. recall_reason is "
+                    "filled only for a firm of the plant's name in its city. USDA runs the "
                     "recalls of meat, poultry and egg products, and those are not here."
                 )
                 if recall_total is not None and recall_total > len(recalls):
@@ -358,6 +371,7 @@ class FoodPlantInspectionsAdapter(SourceAdapter):
                         "Use openfda recalls.search for the rest."
                     )
             except UpstreamError as exc:
+                note_unread()
                 notes.append(
                     f"The FDA recalls could not be read, so they are unknown. {exc.message}"
                 )
@@ -389,6 +403,7 @@ class FoodPlantInspectionsAdapter(SourceAdapter):
         primitives: list[Primitive] = []
         for plant in matched[options.offset : options.offset + options.limit]:
             candidates = None if recalls is None else _candidates(plant, recalls)
+            reason = _own_reason(candidates)
             hq = ", ".join(part for part in (plant.city, plant.state, plant.zip_code) if part)
             records.append(
                 {
@@ -405,6 +420,7 @@ class FoodPlantInspectionsAdapter(SourceAdapter):
                     "activities": list(plant.activities),
                     "grant_date": plant.grant_date,
                     "size": plant.size,
+                    "recall_reason": reason,
                     "recall_candidate_count": None if candidates is None else len(candidates),
                     "recall_candidates": cast(
                         JsonValue, None if candidates is None else candidates[:_CANDIDATES_SHOWN]
@@ -431,6 +447,7 @@ class FoodPlantInspectionsAdapter(SourceAdapter):
                         "size": plant.size,
                         "phone": plant.phone,
                         "dbas": list(plant.dbas),
+                        "recall_reason": reason,
                     },
                 )
             )
@@ -449,6 +466,7 @@ class FoodPlantInspectionsAdapter(SourceAdapter):
                 "recall_count": None if recalls is None else recall_total,
                 "note": " ".join(notes),
                 "establishments": cast(JsonValue, records),
+                "recalls_checked": recalls is not None,
                 "recalls": cast(JsonValue, None if recalls is None else shown),
             },
             source_urls=source_urls,

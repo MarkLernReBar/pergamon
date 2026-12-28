@@ -697,10 +697,11 @@
       "address.city": "phy_city",
       "address.region": "phy_state",
       "address.postal_code": "phy_zip",
+      "size.power_units": "nbr_power_unit",
       "size.trucks": "nbr_power_unit",
       "size.drivers": "driver_total"
     },
-    "limits": "Only firms that registered trucks with the US DOT and updated the entry this year or in the two years before. The trade comes from words in the legal name, so firms without such a word are missing and a few names mislead, such as earth movers under movers. Truck and driver counts are the firm's own. An address can be the owner's home. A question without a state takes about 30 seconds.",
+    "limits": "Only firms that registered vehicles with the US DOT and updated the entry this year or in the two years before. The trade comes from words in the legal name, so firms without such a word are missing and a few names mislead, such as earth movers under movers. Each firm counts its own drivers and power units. Power units are trucks, tractors, buses, vans and limousines, owned and leased. An address can be the owner's home. A question without a state takes about 30 seconds.",
     "active_words": {
       "mcs150_date": [
         "*-{yy-2}",
@@ -915,10 +916,11 @@
       "address.city": "phy_city",
       "address.region": "phy_state",
       "address.postal_code": "phy_zip",
+      "size.power_units": "nbr_power_unit",
       "size.trucks": "nbr_power_unit",
       "size.drivers": "driver_total"
     },
-    "limits": "Only firms that registered trucks with the US DOT and updated the entry this year or in the two years before. The trade comes from words in the legal name, so firms without such a word are missing and a few names mislead, such as earth movers under movers. Truck and driver counts are the firm's own. An address can be the owner's home. A question without a state takes about 30 seconds.",
+    "limits": "Only firms that registered vehicles with the US DOT and updated the entry this year or in the two years before. The trade comes from words in the legal name, so firms without such a word are missing and a few names mislead, such as earth movers under movers. Each firm counts its own drivers and power units. Power units are trucks, tractors, buses, vans and limousines, owned and leased. An address can be the owner's home. A question without a state takes about 30 seconds.",
     "active_words": {
       "mcs150_date": [
         "*-{yy-2}",
@@ -1238,10 +1240,11 @@
       "address.city": "phy_city",
       "address.region": "phy_state",
       "address.postal_code": "phy_zip",
+      "size.power_units": "nbr_power_unit",
       "size.trucks": "nbr_power_unit",
       "size.drivers": "driver_total"
     },
-    "limits": "Only firms that registered trucks with the US DOT and updated the entry this year or in the two years before. The trade comes from words in the legal name, so firms without such a word are missing and a few names mislead, such as earth movers under movers. Truck and driver counts are the firm's own. An address can be the owner's home. A question without a state takes about 30 seconds.",
+    "limits": "Only firms that registered vehicles with the US DOT and updated the entry this year or in the two years before. The trade comes from words in the legal name, so firms without such a word are missing and a few names mislead, such as earth movers under movers. Each firm counts its own drivers and power units. Power units are trucks, tractors, buses, vans and limousines, owned and leased. An address can be the owner's home. A question without a state takes about 30 seconds.",
     "active_words": {
       "mcs150_date": [
         "*-{yy-2}",
@@ -1520,10 +1523,11 @@
       "address.city": "phy_city",
       "address.region": "phy_state",
       "address.postal_code": "phy_zip",
+      "size.power_units": "nbr_power_unit",
       "size.trucks": "nbr_power_unit",
       "size.drivers": "driver_total"
     },
-    "limits": "Only firms that registered trucks with the US DOT and updated the entry this year or in the two years before. The trade comes from words in the legal name, so firms without such a word are missing. The words were checked on Texas sales tax permits, not on this table, and some names mislead. Truck and driver counts are the firm's own. An address can be the owner's home. A question without a state takes about 30 seconds.",
+    "limits": "Only firms that registered vehicles with the US DOT and updated the entry this year or in the two years before. The trade comes from words in the legal name, so firms without such a word are missing. The words were checked on Texas sales tax permits, not on this table, and some names mislead. Each firm counts its own drivers and power units. Power units are trucks, tractors, buses, vans and limousines, owned and leased. An address can be the owner's home. A question without a state takes about 30 seconds.",
     "active_words": {
       "mcs150_date": [
         "*-{yy-2}",
@@ -1716,10 +1720,11 @@
       "address.city": "phy_city",
       "address.region": "phy_state",
       "address.postal_code": "phy_zip",
+      "size.power_units": "nbr_power_unit",
       "size.trucks": "nbr_power_unit",
       "size.drivers": "driver_total"
     },
-    "limits": "Only firms that registered trucks with the US DOT and updated the entry this year or in the two years before. The trade comes from words in the legal name, so firms without such a word are missing. The words were checked on Texas sales tax permits, not on this table, and some names mislead. Truck and driver counts are the firm's own. An address can be the owner's home. A question without a state takes about 30 seconds.",
+    "limits": "Only firms that registered vehicles with the US DOT and updated the entry this year or in the two years before. The trade comes from words in the legal name, so firms without such a word are missing. The words were checked on Texas sales tax permits, not on this table, and some names mislead. Each firm counts its own drivers and power units. Power units are trucks, tractors, buses, vans and limousines, owned and leased. An address can be the owner's home. A question without a state takes about 30 seconds.",
     "active_words": {
       "mcs150_date": [
         "*-{yy-2}",

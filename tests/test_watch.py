@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import stat
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -242,3 +243,44 @@ async def test_partial_failure_does_not_make_a_recovered_record_look_new(runs, t
     assert result.preserved and result.failures and result.changes.unobserved == ["b"]
     after = await run_once(runs, path)
     assert after.changes.unchanged == 2 and not after.changes.added
+
+
+def with_gap(report: WorkflowReport, *, minutes: int = 5) -> WorkflowReport:
+    """The same report, from a source that lost some of its requests."""
+    [source] = report.sources
+    source.provenance = PROVENANCE.model_copy(
+        update={"failed_reads": 1, "fetched_at": FETCHED + timedelta(minutes=minutes)}
+    )
+    report.status = "partial"
+    return report
+
+
+async def test_a_partial_read_adds_rows_and_keeps_the_last_whole_read(runs, tmp_path):
+    one, two = record("a", "One"), record("b", "Two")
+    runs.push(full_report([one]), with_gap(full_report([one, two])), failed_report())
+    runs.push(full_report([one, two]))
+    path = tmp_path / "state.json"
+    await run_once(runs, path)
+    part = await run_once(runs, path)
+    assert part.changes.added == ["b"] and not part.preserved
+    # An earlier version takes the same file. It refuses only a new field of the state itself.
+    held = json.loads(path.read_text(encoding="utf-8"))
+    assert held.keys() == {"version", "query_hash", "report"}
+    assert held["report"].keys() <= WorkflowReport.model_fields.keys()
+    down = await run_once(runs, path)
+    assert down.baseline_partial and down.confirmed_at == FETCHED, "Only the first read was whole"
+    assert not (await run_once(runs, path)).changes.added
+
+
+async def test_a_source_that_did_not_answer_stores_nothing(runs, tmp_path):
+    """The rows of the other sources can be matched with it, so they do not count as new."""
+    one, two = record("a", "One"), record("b", "Two")
+    half = full_report([one, two])
+    half.status = "partial"
+    half.sources.extend(failed_report().sources)
+    runs.push(full_report([one]), half)
+    path = tmp_path / "state.json"
+    await run_once(runs, path)
+    kept = path.read_bytes()
+    result = await run_once(runs, path)
+    assert result.preserved and path.read_bytes() == kept

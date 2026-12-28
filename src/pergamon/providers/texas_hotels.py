@@ -15,12 +15,12 @@ import json
 import re
 from collections import defaultdict
 from dataclasses import astuple, dataclass
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from weakref import WeakKeyDictionary
 
 from pergamon.errors import InvalidOptions, UpstreamError
-from pergamon.http import HttpGateway, ensure_success
+from pergamon.http import HttpGateway, ensure_success, note_held
 from pergamon.providers.bulk_files import DiskCache, Memory, free_memory
 from pergamon.providers.rental_managers import _kind as _name_kind
 
@@ -133,7 +133,7 @@ def parse(rows: list[Any], updated: str) -> HotelPermits:
 class TexasHotels:
     def __init__(self) -> None:
         self._memory = Memory(_TTL_SECONDS)
-        self._names: dict[str, tuple[str, str] | None] = {}
+        self._names: dict[str, tuple[datetime, tuple[str, str] | None]] = {}
 
     async def permits(
         self, http: HttpGateway, token: str | None, disk: DiskCache | None = None
@@ -184,17 +184,22 @@ class TexasHotels:
         self, http: HttpGateway, token: str | None, taxpayers: set[str]
     ) -> dict[str, tuple[str, str]]:
         """The company behind each number, with the town of its office."""
+        old = datetime.now(UTC) - timedelta(seconds=_TTL_SECONDS)
+        self._names = {number: held for number, held in self._names.items() if held[0] > old}
         wanted = sorted(taxpayers - self._names.keys())
+        for number in taxpayers & self._names.keys():
+            note_held(self._names[number][0])
         try:
             async with asyncio.timeout(_NAMES_SECONDS):
                 for at in range(0, len(wanted), _NAMES_AT_ONCE):
                     some = wanted[at : at + _NAMES_AT_ONCE]
                     where = f"taxpayer_number in({_quoted(some)})"
                     found = await self._companies(http, token, where)
-                    self._names |= {number: found.get(number) for number in some}
+                    read_at = datetime.now(UTC)
+                    self._names |= {number: (read_at, found.get(number)) for number in some}
         except TimeoutError as error:
             raise UpstreamError("Texas did not name the taxpayers in time") from error
-        return {number: name for number in taxpayers if (name := self._names[number])}
+        return {number: name for number in taxpayers if (name := self._names[number][1])}
 
     async def owned_by(
         self, http: HttpGateway, token: str | None, words: frozenset[str]

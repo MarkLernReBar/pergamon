@@ -29,11 +29,12 @@ from pergamon.banks import STATE_CODES, US_STATES
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import InvalidOptions, ResourceNotFound, UpstreamError
-from pergamon.http import HttpGateway, ensure_success
+from pergamon.http import HttpGateway, ensure_success, note_unread
 from pergamon.primitives import Organization, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.bulk_files import Memory
 from pergamon.providers.greenchill import GreenChill, GreenChillStores
+from pergamon.providers.utils import if_read
 
 _HOSTS = ("echodata.epa.gov", "data.epa.gov")
 _ECHO = "https://echodata.epa.gov/echo"
@@ -1239,18 +1240,22 @@ class EpaFacilitiesAdapter(SourceAdapter):
                 f"{_FACTS}/{path}", allowed_hosts=_HOSTS, timeout_seconds=_TIMEOUT_SECONDS
             )
             ensure_success(result, provider="EPA Envirofacts")
+            await asyncio.to_thread(rows, result.text)  # A page of another kind is not kept.
             return result.text
 
-        def read(text: str) -> list[Any]:
-            if not text.strip():
-                return []
+        def rows(text: str) -> csv.DictReader[str]:
             reader = csv.DictReader(io.StringIO(text))
+            if not text.strip():
+                return reader
             missing = _NEEDED[path.split("/")[0].split(".")[-1]] - set(reader.fieldnames or ())
             if missing:
                 raise UpstreamError(
                     f"EPA Envirofacts no longer sends these columns: {', '.join(sorted(missing))}"
                 )
-            return [row for row in reader if keep(row)]
+            return reader
+
+        def read(text: str) -> list[Any]:
+            return [row for row in rows(text) if keep(row)]
 
         # A path such as tri.name lists a few IDs. Only whole tables are worth keeping.
         listed = "." in path.split("/")[0]
@@ -1707,6 +1712,7 @@ class EpaFacilitiesAdapter(SourceAdapter):
                         }
                     )
         except UpstreamError as exc:
+            note_unread()
             notes.append(f"The contacts could not be read in full. {exc.message}. Try again.")
         if not plants and not systems:
             notes.append(
@@ -1773,6 +1779,7 @@ class EpaFacilitiesAdapter(SourceAdapter):
         shown = found[options.offset : options.offset + options.limit]
         forms: list[Any] = []
         coded: list[Any] = []
+        titles: dict[str, str] | None = {}
         if shown:
             ids = ",".join(row["tri_facility_id"] for row in shown)
             paths = (
@@ -1784,7 +1791,7 @@ class EpaFacilitiesAdapter(SourceAdapter):
             forms, coded = await asyncio.gather(
                 *(self._table(path, lambda _: True) for path in paths)
             )
-            titles = await self._industries()
+            titles = await if_read(self._industries())
         facts: list[Row] = []
         for row in shown:
             mine = [form for form in forms if form["tri_facility_id"] == row["tri_facility_id"]]
@@ -1794,7 +1801,8 @@ class EpaFacilitiesAdapter(SourceAdapter):
                 | {
                     "reporting_year": int(row["reporting_year"]),
                     "industries": [
-                        {"code": code, "name": titles.get(code)} for code in sorted(set(own))
+                        {"code": code, "name": (titles or {}).get(code)}
+                        for code in sorted(set(own))
                     ],
                     "chemicals_reported": cast(
                         "JsonValue",
@@ -1808,6 +1816,8 @@ class EpaFacilitiesAdapter(SourceAdapter):
             _TRI_NOTE,
             f"Names, titles, phones and emails are as reported for {year}.",
         ]
+        if titles is None:
+            notes.append("The names of the industry codes could not be read just now.")
         if not facts:
             notes.append(
                 f"offset {options.offset} is past the last match."
@@ -1856,10 +1866,13 @@ class EpaFacilitiesAdapter(SourceAdapter):
                 and (not options.has_email or bool(row["email_addr"]))
             )
 
+        served_places = self._table(paths[1], lambda _: True)
         found, area_rows = await asyncio.gather(
-            self._table(paths[0], fits), self._table(paths[1], lambda _: True)
+            self._table(paths[0], fits),
+            # A search by place needs this table. Otherwise it only adds to the rows.
+            served_places if options.city or options.county else if_read(served_places),
         )
-        areas = {row["pwsid"]: row for row in area_rows}
+        areas = {row["pwsid"]: row for row in area_rows or []}
         if options.city or options.county:
             served = ((row, areas.get(row["pwsid"], {})) for row in found)
             found = [
@@ -1876,6 +1889,8 @@ class EpaFacilitiesAdapter(SourceAdapter):
             _WATER_NOTE,
             "Pass water_system_id to facilities.get for violations and inspections.",
         ]
+        if area_rows is None:
+            notes.append("The places that each system serves could not be read just now.")
         if options.city:
             notes.append(
                 "A system fits the city if it serves it or if its office is there. Many systems "

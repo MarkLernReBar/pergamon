@@ -32,11 +32,12 @@ from pydantic import BaseModel, Field, JsonValue, model_validator
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import InvalidOptions, ResourceNotFound, UpstreamError
-from pergamon.http import HttpGateway, HttpResult, ensure_success
+from pergamon.http import HttpGateway, HttpResult, ensure_success, note_unread
 from pergamon.primitives import Organization, Primitive, Product
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.bulk_files import Memory
-from pergamon.providers.utils import as_list, as_object
+from pergamon.providers.directories import company_site
+from pergamon.providers.utils import as_list, as_object, identified, named_after
 
 HOST = "api.wordpress.org"
 _PLUGINS = f"https://{HOST}/plugins/info/1.2/"
@@ -261,6 +262,18 @@ def _number(value: JsonValue) -> int:
         return 0
 
 
+def _count(value: JsonValue) -> int | None:
+    """A published number, or None where the publisher gives none. That is not zero."""
+    known = isinstance(value, int | float | str) and not isinstance(value, bool)
+    return _number(value) if known and re.fullmatch(r"\d+(?:\.\d+)?", str(value)) else None
+
+
+def _sum(counts: Iterable[int | None]) -> int | None:
+    """The sum, or None when one of the numbers is unknown."""
+    held = [*counts]
+    return None if None in held else sum(filter(None, held))
+
+
 def _some(value: JsonValue) -> str | None:
     """Text without HTML marks. WordPress sends false, an empty text or # for nothing."""
     if not isinstance(value, str):
@@ -287,6 +300,17 @@ def _items(value: JsonValue) -> Facts:
     return value if isinstance(value, dict) else {}
 
 
+def _counts(value: JsonValue) -> Facts:
+    """Numbers by day or by version. A brand new plugin has none."""
+    counts = _items(value)
+    if not isinstance(value, dict | list) or any(
+        isinstance(count, bool | dict | list) or not str(count).replace(".", "").isdigit()
+        for count in counts.values()
+    ):
+        raise UpstreamError("WordPress.org sent a count that is no number")
+    return counts
+
+
 def _soup(html: JsonValue) -> BeautifulSoup:
     text = html if isinstance(html, str) else ""
     # A bare & is text. The parser would read &currency_code in a link as a currency sign.
@@ -301,15 +325,20 @@ def _plain(html: JsonValue) -> str | None:
     return "\n".join(line for line in lines if line) or None
 
 
-def _site(link: JsonValue) -> str | None:
-    """The maker's own domain, or nothing for a page on a site that many people share."""
+def _site(row: Row) -> str | None:
+    """The maker's own domain, or nothing for a page on a site that many people share.
+
+    A site that many people share is still the own site of the company with its name.
+    """
+    link = row.get("homepage")
     try:
         host = (urlsplit(str(link or "")).hostname or "").removeprefix("www.")
     except ValueError:
         return None
     shared = r"(?:^|\.)(?:wordpress\.(?:org|com)|github\.(?:com|io)|gitlab\.com|google\.com"
     shared += r"|(?:facebook|twitter|x|linkedin|youtube|paypal|instagram)\.com)$"
-    return host if "." in host and not re.search(shared, host) else None
+    own = company_site(link)[0] or named_after(host, [_maker_name(row)])
+    return host if own and "." in host and not re.search(shared, host) else None
 
 
 def _username(row: Row) -> str:
@@ -333,13 +362,14 @@ def _model(row: Row) -> str:
     return _some(row.get("business_model")) or "not_stated"
 
 
-def _open_threads(row: Row) -> int:
-    return max(
-        0, _number(row.get("support_threads")) - _number(row.get("support_threads_resolved"))
-    )
+def _open_threads(row: Row) -> int | None:
+    asked, solved = _count(row.get("support_threads")), _count(row.get("support_threads_resolved"))
+    return None if asked is None or solved is None else max(0, asked - solved)
 
 
-def _band(installs: int) -> str:
+def _band(installs: int | None) -> str | None:
+    if installs is None:
+        return None
     return f"{installs:,}+" if installs >= 10 else "fewer than 10"
 
 
@@ -351,19 +381,19 @@ def _common(row: Row) -> Facts:
     """What plugins and themes both publish."""
     updated = _day(row.get("last_updated"))
     days = (_today() - date.fromisoformat(updated)).days if updated else None
-    installs = _number(row.get("active_installs"))
+    installs = _count(row.get("active_installs"))
     return {
         "name": _some(row.get("name")),
         "slug": row.get("slug"),
         "active_installs": installs,
         "installs_band": _band(installs),
         "rating": _rating(row),
-        "ratings_count": _number(row.get("num_ratings")),
+        "ratings_count": _count(row.get("num_ratings")),
         "last_updated": updated,
         "days_since_update": days,
         "possibly_abandoned": days is not None and days >= _STALE_DAYS,
         "business_model": _model(row),
-        "downloads_all_time": _number(row.get("downloaded")),
+        "downloads_all_time": _count(row.get("downloaded")),
         "version": _some(row.get("version")),
         "requires_wordpress": _some(row.get("requires")),
         "requires_php": _some(row.get("requires_php")),
@@ -380,11 +410,11 @@ def _plugin(row: Row) -> Facts:
         "maker_username": _username(row) or None,
         "maker_profile_url": _link(row.get("author_profile")),
         "website": _link(row.get("homepage")),
-        "website_domain": _site(row.get("homepage")),
+        "website_domain": _site(row),
         "summary": _some(row.get("short_description")),
-        "ratings_by_stars": {stars: _number(ratings.get(stars)) for stars in "54321"},
-        "support_threads": _number(row.get("support_threads")),
-        "support_threads_resolved": _number(row.get("support_threads_resolved")),
+        "ratings_by_stars": {stars: _count(ratings.get(stars)) for stars in "54321"},
+        "support_threads": _count(row.get("support_threads")),
+        "support_threads_resolved": _count(row.get("support_threads_resolved")),
         "open_support_threads": _open_threads(row),
         "added": _day(row.get("added")),
         "tested_up_to_wordpress": _some(row.get("tested")),
@@ -411,14 +441,15 @@ def _theme(row: Row) -> Facts:
 
 
 def _passes(row: Row, options: _Filters) -> bool:
-    installs = _number(row.get("active_installs"))
+    installs, threads = _count(row.get("active_installs")), _open_threads(row)
     updated, added = _day(row.get("last_updated")) or "", _day(row.get("added")) or ""
     return (
-        (options.min_installs is None or installs >= options.min_installs)
-        and (options.max_installs is None or installs <= options.max_installs)
+        (options.min_installs is None or (installs or 0) >= options.min_installs)
+        and (options.max_installs is None or (installs or 0) <= options.max_installs)
+        and (installs is not None or options.min_installs is options.max_installs is None)
         and (options.business_model is None or _model(row) == options.business_model)
         and (options.min_rating is None or (_rating(row) or -1) >= options.min_rating)
-        and (options.min_open_threads is None or _open_threads(row) >= options.min_open_threads)
+        and (options.min_open_threads is None or (threads or 0) >= options.min_open_threads)
         and (options.updated_since is None or updated >= options.updated_since.isoformat())
         and (
             options.not_updated_since is None
@@ -489,7 +520,7 @@ _ORDERS: dict[str, Callable[[Row], tuple[object, ...]]] = {
     "recently_updated": lambda r: (-_ordinal(r.get("last_updated")),),
     "longest_without_update": lambda r: (_ordinal(r.get("last_updated")) or 9**9,),
     "rating": lambda r: (-(_rating(r) or 0), -_number(r.get("num_ratings"))),
-    "open_threads": lambda r: (-_open_threads(r),),
+    "open_threads": lambda r: (-(_open_threads(r) or 0),),
 }
 _MAKER_ORDERS = {
     "installs": "total_installs",
@@ -618,8 +649,8 @@ def _makers(rows: Iterable[Row]) -> dict[str, list[Row]]:
     return grouped
 
 
-def _installs(rows: Iterable[Row]) -> int:
-    return sum(_number(row.get("active_installs")) for row in rows)
+def _installs(rows: Iterable[Row]) -> int | None:
+    return _sum(_count(row.get("active_installs")) for row in rows)
 
 
 def _common_name(rows: Sequence[Row]) -> str | None:
@@ -631,7 +662,7 @@ def _common_name(rows: Sequence[Row]) -> str | None:
 
 
 def _maker(username: str, rows: Sequence[Row]) -> Facts:
-    sites = Counter(site for row in rows if (site := _site(row.get("homepage"))))
+    sites = Counter(site for row in rows if (site := _site(row)))
     total = _installs(rows)
     rated = [row for row in rows if _number(row.get("num_ratings"))]
     votes = sum(_number(row.get("num_ratings")) for row in rated)
@@ -650,8 +681,8 @@ def _maker(username: str, rows: Sequence[Row]) -> Facts:
         "total_installs_band": _band(total),
         "average_rating": round(points / votes / 20, 1) if votes else None,
         "ratings_count": votes,
-        "support_threads": sum(_number(row.get("support_threads")) for row in rows),
-        "open_support_threads": sum(_open_threads(row) for row in rows),
+        "support_threads": _sum(_count(row.get("support_threads")) for row in rows),
+        "open_support_threads": _sum(_open_threads(row) for row in rows),
         "commercial_plugins": sum(_model(row) == "commercial" for row in rows),
         "possibly_abandoned_plugins": len(stale),
         "last_updated": max(days, default=None),
@@ -733,24 +764,47 @@ class WordPressPluginsAdapter(SourceAdapter):
             return await self._get(options)
         return await self._maker_get(cast(MakerGet, options))
 
-    async def _fetch(self, url: str, params: dict[str, str | int]) -> HttpResult:
-        """One read, kept for half an hour so that a second page does not ask again."""
+    async def _fetch(
+        self,
+        url: str,
+        params: dict[str, str | int],
+        check: Callable[[JsonValue], object],
+        *,
+        gone: bool = False,
+    ) -> HttpResult:
+        """One read, kept for half an hour so that a second page does not ask again.
+
+        An answer that fails ``check`` is not kept. With ``gone``, HTTP 404 is an answer.
+        """
 
         async def read() -> HttpResult:
             self._reads += 1
             result = await self._http.get(
                 url, params=params, allowed_hosts=(HOST,), timeout_seconds=_TIMEOUT_SECONDS
             )
-            if result.status_code != 404:
+            if gone and result.status_code == 404:
+                body = as_object(result.json(), context="WordPress.org answer")
+                identified(body, "error", context="the WordPress.org answer")
+            else:
                 ensure_success(result, provider="WordPress.org")
+                check(result.json())
             return result
 
         return await self._memory.remember(f"{url} {params}", read)
 
-    async def _object(self, url: str, params: dict[str, str | int]) -> tuple[Facts, str]:
-        result = await self._fetch(url, params)
-        ensure_success(result, provider="WordPress.org")
-        return as_object(result.json(), context="WordPress.org answer"), result.source_url()
+    async def _object(
+        self,
+        url: str,
+        params: dict[str, str | int],
+        check: Callable[[Facts], object] = lambda _: None,
+    ) -> tuple[Facts, str]:
+        def read(value: JsonValue) -> Facts:
+            body = as_object(value, context="WordPress.org answer")
+            check(body)
+            return body
+
+        result = await self._fetch(url, params, read)
+        return read(result.json()), result.source_url()
 
     async def _list(
         self,
@@ -775,17 +829,22 @@ class WordPressPluginsAdapter(SourceAdapter):
         )
         params |= {f"request[fields][{name}]": 0 for name in unused.split()}
         listing, seen, kept = _Listing(), set[str](), 0
+
+        def parts(body: Facts) -> tuple[Facts, list[JsonValue]]:
+            info = as_object(body.get("info"), context="WordPress.org list")
+            return info, as_list(body.get(kind), context="WordPress.org list")
+
         for page in range(1, most + 1):
             body, url = await self._object(
-                _PLUGINS if kind == "plugins" else _THEMES, {**params, "request[page]": page}
+                _PLUGINS if kind == "plugins" else _THEMES, {**params, "request[page]": page}, parts
             )
-            info = as_object(body.get("info"), context="WordPress.org list")
-            rows = as_list(body.get(kind), context="WordPress.org list")
+            info, rows = parts(body)
             listing.total = _number(info.get("results"))
             listing.capped = words and listing.total >= _WORD_CEILING
             listing.urls.append(url)
             for item in rows:
-                row = as_object(item, context="WordPress.org row")
+                context = "a row of the WordPress.org list"
+                row = identified(as_object(item, context=context), "slug", context=context)
                 if str(row.get("slug")) not in seen:
                     seen.add(str(row.get("slug")))
                     listing.rows.append(row)
@@ -803,7 +862,13 @@ class WordPressPluginsAdapter(SourceAdapter):
 
     async def _tags(self) -> dict[str, int]:
         """The thousand most used tags and how many plugins carry each."""
-        body, _ = await self._object(_PLUGINS, {"action": "hot_tags", "request[number]": 1000})
+
+        def check(body: Facts) -> None:
+            for facts in body.values():
+                as_object(facts, context="WordPress.org tag")
+
+        asked: dict[str, str | int] = {"action": "hot_tags", "request[number]": 1000}
+        body, _ = await self._object(_PLUGINS, asked, check)
         return {tag: _number(_items(facts).get("count")) for tag, facts in body.items()}
 
     async def _candidates(
@@ -832,6 +897,7 @@ class WordPressPluginsAdapter(SourceAdapter):
             try:
                 tags = await self._tags()
             except UpstreamError:
+                note_unread()
                 tags = {}
                 notes.append("The list of similar tags could not be read.")
 
@@ -939,19 +1005,19 @@ class WordPressPluginsAdapter(SourceAdapter):
         """Downloads by day for about six months, or nothing when the counter fails."""
         url = f"{_STATS}downloads.php"
         try:
-            result = await self._fetch(url, {"slug": slug, "limit": 180})
-            ensure_success(result, provider="WordPress.org")
-            return _items(result.json()), result.source_url()
+            result = await self._fetch(url, {"slug": slug, "limit": 180}, _counts)
+            return _counts(result.json()), result.source_url()
         except UpstreamError:
+            note_unread()
             return None, f"{url}?slug={slug}&limit=180"
 
     async def _versions(self, slug: str) -> tuple[dict[str, JsonValue] | None, str]:
         url = f"{_STATS}{slug}"
         try:
-            result = await self._fetch(url, {})
-            ensure_success(result, provider="WordPress.org")
-            return _items(result.json()), result.source_url()
+            result = await self._fetch(url, {}, _counts)
+            return _counts(result.json()), result.source_url()
         except UpstreamError:
+            note_unread()
             return None, url
 
     async def _info(self, slug: str) -> tuple[Row, str] | None:
@@ -964,7 +1030,16 @@ class WordPressPluginsAdapter(SourceAdapter):
             "request[fields][language_packs]": 1,
             "request[fields][short_description]": 1,
         }
-        result = await self._fetch(_PLUGINS, params)
+
+        def check(value: JsonValue) -> None:
+            body = as_object(value, context="WordPress.org plugin")
+            if body.get("closed"):
+                return
+            identified(body, "slug", context="the WordPress.org plugin record")
+            if _count(body.get("active_installs")) is None:
+                raise UpstreamError("The WordPress.org plugin record has no active_installs")
+
+        result = await self._fetch(_PLUGINS, params, check, gone=True)
         body = as_object(result.json(), context="WordPress.org plugin")
         if result.status_code == 404 and not body.get("closed"):
             return None
@@ -1129,7 +1204,7 @@ class WordPressPluginsAdapter(SourceAdapter):
                 makers.append(facts)
         column = _MAKER_ORDERS[options.sort]
         none = "" if column == "last_updated" else 0
-        makers.sort(key=lambda m: (m[column] or none, m["total_installs"]), reverse=True)
+        makers.sort(key=lambda m: (m[column] or none, m["total_installs"] or 0), reverse=True)
         end = options.offset + options.limit
         shown = makers[options.offset : end]
         if not listing.complete:
@@ -1190,7 +1265,7 @@ class WordPressPluginsAdapter(SourceAdapter):
             if _key(username) in {_key(typed), wanted} or any(
                 _maker_key(_maker_name(row) or "") == wanted for row in unique
             ):
-                fits[username] = _installs(unique)
+                fits[username] = _installs(unique) or 0
         for guess, listing in listings.items():
             if listing.rows:  # This account only contributes to plugins of others.
                 fits.setdefault(guess, -1)
@@ -1220,6 +1295,7 @@ class WordPressPluginsAdapter(SourceAdapter):
         notes = [] if maker.listing.complete else [maker.listing.cut_note]
         urls = list(maker.listing.urls)
         themes: list[Facts] = []
+        unread = False
         try:
             found = await self._list({"author": maker.username}, kind="themes")
             themes = [_theme(row) for row in found.rows]
@@ -1227,6 +1303,8 @@ class WordPressPluginsAdapter(SourceAdapter):
             if not found.done:
                 notes.append(f"Only {len(themes):,} of {found.total:,} themes were read.")
         except UpstreamError:
+            note_unread()
+            unread = True
             notes.append("The maker's themes could not be read.")
         owned = sorted(maker.owned, key=_ORDERS["installs"])
         helped = [row for row in maker.listing.rows if _username(row) != maker.username]
@@ -1251,8 +1329,10 @@ class WordPressPluginsAdapter(SourceAdapter):
                 {str(t["maker_website"]) for t in themes if t["maker_website"]}
             ),
             "plugins": [_plugin(row) for row in owned[: options.limit]],
-            "themes_count": len(themes),
-            "theme_installs": sum(_number(theme["active_installs"]) for theme in themes),
+            "themes_count": None if unread else len(themes),
+            "theme_installs": None
+            if unread
+            else _sum(_count(theme["active_installs"]) for theme in themes),
             "themes": themes[: options.limit],
             "contributes_to_count": len(helped),
             "contributes_to": [
@@ -1299,8 +1379,9 @@ class WordPressPluginsAdapter(SourceAdapter):
             title=name,
             name=name,
             summary=(
-                f"{facts['plugins_count']} WordPress plugins with {facts['total_installs_band']} "
-                "installs. A maker may be one person."
+                f"{facts['plugins_count']} WordPress plugins with "
+                f"{facts['total_installs_band'] or 'an unknown number of'} installs. "
+                "A maker may be one person."
             ),
             website=f"https://{sites[0]}" if sites else None,
             url=str(facts["profile_url"]),

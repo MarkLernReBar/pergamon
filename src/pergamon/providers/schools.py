@@ -38,7 +38,7 @@ from pergamon.providers.pilot_degrees import (
 )
 from pergamon.providers.pilot_degrees import PilotCollege, PilotDegrees, PilotList, match
 from pergamon.providers.school_learners import LearnerFile, LearnerFiles, Learners
-from pergamon.providers.utils import as_list, as_object
+from pergamon.providers.utils import as_list, as_object, if_read, site_fields, web_address
 
 HOST = "educationdata.urban.org"
 ALLOWED_HOSTS = (HOST,)
@@ -455,14 +455,12 @@ def _school_year(year: int) -> str:
 def _phone(text: str) -> str | None:
     """A phone number. Colleges put an extension right behind the ten digits."""
     digits = re.sub(r"\D", "", text)
+    if len(digits) > 10 and digits[0] == "1":  # The country code. No area code starts with 1.
+        digits = digits[1:]
     if len(digits) < 10:
         return text or None
     extension = f" ext. {digits[10:]}" if len(digits) > 10 else ""
     return f"({digits[:3]}) {digits[3:6]}-{digits[6:10]}{extension}"
-
-
-def _website(text: str) -> str | None:
-    return text if not text or "://" in text else f"https://{text}"
 
 
 def _address(row: Row, place: str) -> str | None:
@@ -888,15 +886,19 @@ class SchoolsAdapter(SourceAdapter):
 
     async def _start(self) -> _Call:
         """The newest year of every file, and the version of the portal that the credit names."""
-        (files, _), (changes, _) = await asyncio.gather(
-            *(self._page(path, {}, _INDEX_SECONDS) for path in ("api-endpoints/", "api-changes/"))
+        (files, _), changes = await asyncio.gather(
+            self._page("api-endpoints/", {}, _INDEX_SECONDS),
+            if_read(self._page("api-changes/", {}, _INDEX_SECONDS)),  # Only for the credit.
         )
         years = {}
         for file in files:
             listed = re.findall(r"\b(?:19|20)\d\d\b", _text(file, "years_available"))
             if listed:
                 years[_text(file, "endpoint_url").removeprefix("/api/v1/")] = max(map(int, listed))
-        newest = max(changes, key=lambda change: _number(change.get("order")) or 0, default={})
+        if changes is None:
+            note = "The version of the source could not be read, so the credit leaves it out. "
+            return _Call(years, notes=[note])
+        newest = max(changes[0], key=lambda change: _number(change.get("order")) or 0, default={})
         return _Call(years, _text(newest, "version"))
 
     async def _newest(
@@ -969,6 +971,7 @@ class SchoolsAdapter(SourceAdapter):
             page=Page(total=total, next_cursor=str(end) if found and end < total else None),
             attribution=credit,
             cache_ttl_seconds=0 if call.partial else _CACHE_SECONDS,
+            partial=call.partial,
         )
 
     def _organization(self, facts: Facts, kind: str) -> Organization:
@@ -1290,6 +1293,7 @@ class SchoolsAdapter(SourceAdapter):
             source_urls=list(dict.fromkeys(call.urls)),
             attribution=call.credit(_CCD, _CRDC, _SAIPE),
             cache_ttl_seconds=0 if call.partial else _CACHE_SECONDS,
+            partial=call.partial,
         )
 
     async def _poverty_of(self, call: _Call, key: str) -> _Table:
@@ -2088,7 +2092,7 @@ def _technology(rows: Sequence[Row], year: int) -> Facts:
 
 def _college(row: Row, year: int) -> Facts:
     facts = _facts(row, _FIELDS["college"])
-    pages: Facts = {n: _website(str(facts.pop(n))) for n in [*facts] if n.endswith("_page")}
+    pages: Facts = {n: web_address(str(facts.pop(n))) for n in [*facts] if n.endswith("_page")}
     code, title = _text(row, "zip"), _text(row, "chief_admin_title")
     street = ", ".join(filter(None, (_text(row, "address"), _text(row, "city"))))
     aliases: list[JsonValue] = [a.strip() for a in _text(row, "inst_alias").split("|") if a.strip()]
@@ -2110,7 +2114,7 @@ def _college(row: Row, year: int) -> Facts:
                 ),
                 "phone_label": _OWNER_LABEL if "OWNER" in title.upper() else None,
                 **facts,
-                "website": _website(_text(row, "url_school")),
+                **site_fields(_text(row, "url_school")),
                 "address": f"{street}, {_text(row, 'state_abbr')} {code}".strip(" ,"),
                 "pages": pages,
                 "record_url": _link(COLLEGES.format(year=year), {"unitid": _text(row, "unitid")}),

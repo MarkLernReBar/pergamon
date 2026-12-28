@@ -286,6 +286,15 @@ def test_platform_host_is_never_a_firm_domain() -> None:
     assert "platform or directory page" in result.reason
 
 
+@pytest.mark.parametrize("host", ["localsearch.com", "local.yahoo.com", "allbiz.com"])
+def test_a_page_in_a_business_directory_is_no_website_of_a_firm(host: str) -> None:
+    listed = row(name="Acme Plumbing", website=f"https://www.{host}/a", city="Chicago", state="IL")
+    other = row(name="Acme Plumbing", website=f"https://{host}/b", city="Chicago", state="IL")
+    result = compare_listings(listed, other)
+    assert result.status == "unresolved"
+    assert "platform or directory page" in result.reason
+
+
 def test_shared_toll_free_number_does_not_identify_a_site() -> None:
     result = compare_listings(
         row(name="Midwest Hotels", phone="+1 800 555 0199", city="Chicago", state="IL"),

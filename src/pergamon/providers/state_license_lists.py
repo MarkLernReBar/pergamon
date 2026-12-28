@@ -25,6 +25,7 @@ from pergamon.contracts import AdapterResult, Page
 from pergamon.errors import PergamonError, UpstreamError
 from pergamon.http import HttpGateway, HttpResult, ensure_success
 from pergamon.primitives import Organization
+from pergamon.prospect_identity import phone
 from pergamon.providers.bulk_files import Memory
 
 _TIMEOUT_SECONDS = 60.0
@@ -33,25 +34,21 @@ Facts = dict[str, JsonValue]
 STATE_NAMES = {code: name.title() for name, code in US_STATES.items()}
 
 
-class LicenseSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
-    """Options that every trade shares."""
+class LicenseFilters(BaseModel, extra="forbid", str_strip_whitespace=True):
+    """Where, which number and when. Every trade shares these."""
 
     state: str | list[str] | None = Field(
         default=None,
         description="State that gave the license, or a list. Leave it out for every state read.",
     )
-    company_name: str | None = Field(
-        default=None, min_length=2, max_length=120, description="Name or trade name."
-    )
     license_number: str | None = Field(
         default=None,
-        min_length=2,
+        min_length=1,
         max_length=40,
         description="License number, or another number that the state shows with it.",
     )
     city: str | None = Field(default=None, min_length=2, max_length=60)
     county: str | None = Field(default=None, min_length=2, max_length=60)
-    active_only: bool = False
     issued_from: date | None = Field(
         default=None, description="First licensed on or after this day. Not every state says when."
     )
@@ -79,12 +76,25 @@ class LicenseSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
 
     @model_validator(mode="after")
     def check_words(self) -> Self:
-        if self.company_name and not name_words(self.company_name):
-            raise ValueError("The company name has no letters or digits")
         for label in ("license_number", "city", "county"):
             text = getattr(self, label)
             if text and not re.search(r"[^\W_]", text):
                 raise ValueError(f"{label} needs a letter or a digit")
+        return self
+
+
+class LicenseSearch(LicenseFilters, extra="forbid", str_strip_whitespace=True):
+    """Options of one search."""
+
+    company_name: str | None = Field(
+        default=None, min_length=2, max_length=120, description="Name or trade name."
+    )
+    active_only: bool = False
+
+    @model_validator(mode="after")
+    def check_name(self) -> Self:
+        if self.company_name and not name_words(self.company_name):
+            raise ValueError("The company name has no letters or digits")
         return self
 
 
@@ -145,9 +155,7 @@ def iso_day(value: Any) -> str | None:
 
 
 def phone_number(value: Any) -> str:
-    digits = re.sub(r"\D", "", clean_text(value))
-    if len(digits) == 11 and digits[0] == "1":
-        digits = digits[1:]
+    digits = phone(clean_text(value)) or ""
     return f"{digits[:3]}-{digits[3:6]}-{digits[6:]}" if len(digits) == 10 else ""
 
 
@@ -268,8 +276,10 @@ def _number(text: str) -> str:
 
 def _nearest(asked: str, held: set[str]) -> set[str]:
     """The value that was asked for, or where none is the same every one that holds it."""
-    if asked in held:
-        return {asked}
+    return {asked} if asked in held else _holding(asked, held)
+
+
+def _holding(asked: str, held: set[str]) -> set[str]:
     return {one for one in held if asked and asked in one}
 
 
@@ -298,7 +308,7 @@ class LicenseLists:
         states = cast(list[str], options.state) or [*have]
         missing: dict[str, str] = {}
         read: list[tuple[LicenseList, Read]] = []
-        errors: list[PergamonError] = []
+        errors: dict[str, PergamonError] = {}
         for state in states:
             if state not in have:
                 missing[state] = self._trade.closed.get(
@@ -311,9 +321,9 @@ class LicenseLists:
                 read.append((have[state], await self._read(have[state])))
             except PergamonError as exc:
                 missing[state] = f"{STATE_NAMES[state]} did not answer. {exc.message}"
-                errors.append(exc)
+                errors[state] = exc
         if errors and not read:
-            raise errors[0]
+            raise next(iter(errors.values()))
         if not options.state:
             missing |= self._trade.closed
 
@@ -322,7 +332,7 @@ class LicenseLists:
         rows = [
             {
                 "licensing_state": one.state,
-                **{key: value for key, value in row.items() if key != "status_stated"},
+                **row,
                 "status": _status(row, today),
                 "agency": one.agency,
                 "source_url": one.page,
@@ -331,11 +341,18 @@ class LicenseLists:
             for row in listed.rows
         ]
         cities = numbers = None
+        longer: list[str] = []
         if options.city:
-            cities = _nearest(_plain(options.city), {_plain(row.get("city")) for row in rows})
+            every = {_plain(row.get("city")) for row in rows}
+            cities = _nearest(_plain(options.city), every)
+            if len(cities) == 1 and (more := len(_holding(_plain(options.city), every)) - 1) > 0:
+                longer.append(f"{more:,} longer city names hold {options.city}")
         if options.license_number:
             every = set().union(*map(_numbers, rows))
             numbers = _nearest(_number(options.license_number), every)
+            more = len(_holding(_number(options.license_number), every)) - 1
+            if len(numbers) == 1 and more > 0:
+                longer.append(f"{more:,} longer numbers hold {options.license_number}")
 
         def fits(row: Facts) -> bool:
             if cities is not None and _plain(row.get("city")) not in cities:
@@ -375,6 +392,7 @@ class LicenseLists:
         page = found[options.offset : options.offset + options.limit]
         end = options.offset + len(page)
         total = len(found) if read else None
+        told: Facts = {state: error.message for state, error in errors.items()}
         return AdapterResult(
             data={
                 self._trade.rows: cast(JsonValue, page),
@@ -387,13 +405,15 @@ class LicenseLists:
                     for one, held in read
                 },
                 "not_searched": cast(JsonValue, missing),
-                "note": self._note(options, words, read, page, ended),
+                **({"state_errors": told} if told else {}),
+                "note": self._note(options, words, read, page, ended, longer),
             },
             primitives=[self._organization(row) for row in page],
             source_urls=[one.page for one, _ in read],
             page=Page(total=total, next_cursor=str(end) if end < len(found) and page else None),
             license="State records. Each state sets its own terms",
             attribution="; ".join(one.agency for one, _ in read) or "State licensing offices",
+            partial=bool(errors),
         )
 
     @staticmethod
@@ -403,6 +423,7 @@ class LicenseLists:
         read: Sequence[tuple[LicenseList, Read]],
         page: Sequence[Facts],
         ended: int,
+        longer: Sequence[str],
     ) -> str:
         if not read:
             return "No list could be searched. See not_searched, and do not read this as a no."
@@ -418,6 +439,7 @@ class LicenseLists:
                 if options.active_only
                 else f"{ended:,} of the licenses that fit are not active and stand last."
             )
+        parts += [f"{one} and are left out, because one is exactly the same." for one in longer]
         parts.append(
             "status is Active when the state calls the license active, or gives none and the last "
             "day has not passed. Licenses of single workers are left out."

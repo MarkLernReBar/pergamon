@@ -25,9 +25,18 @@ from typing import Any, TypeVar, cast
 
 from pergamon.config import Settings
 from pergamon.errors import UpstreamError, UpstreamResponseTooLarge
-from pergamon.http import HttpGateway, HttpResult, ensure_success
+from pergamon.http import (
+    HttpGateway,
+    HttpResult,
+    count_reads,
+    ensure_success,
+    note_held,
+    note_unread,
+)
 
 DEFAULT_TTL_SECONDS = 86_400.0
+# How long a value with a missing part is kept before the publisher is asked for all of it again.
+_HOLE_SECONDS = 300.0
 PIECE_BYTES = 20_000_000
 _CONTENT_RANGE = re.compile(r"bytes (\d+)-(\d+)/(\d+)")
 
@@ -197,19 +206,40 @@ class Memory:
     def __init__(self, ttl_seconds: float = DEFAULT_TTL_SECONDS) -> None:
         self._ttl = ttl_seconds
         self._kept: dict[str, tuple[float, Any]] = {}
+        self._read_at: dict[str, datetime] = {}
+        self._holes: set[str] = set()
         self._locks: dict[str, asyncio.Lock] = {}
 
     async def remember(self, key: str, build: Callable[[], Awaitable[T]]) -> T:
-        """Return the kept value for ``key``, or build it once. A failure is not kept."""
+        """Return the kept value for ``key``, or build it once. A failed build is not kept.
+
+        A value that was built although one of its reads failed is kept for a few minutes only, so
+        that one missing file does not send every caller for all the others again. Each answer
+        made from it is marked as one with an unread part.
+        """
         async with self._locks.setdefault(key, asyncio.Lock()):
             kept = self._kept.get(key)
             if kept is not None and kept[0] > time.monotonic():
+                note_held(self._read_at[key])
+                if key in self._holes:
+                    note_unread()
                 return cast(T, kept[1])
-            value = await build()
+            with count_reads() as reads:
+                value = await build()
+            if reads.failed and not reads.answered:
+                return value  # Nothing good was read that a new try would ask for again.
             now = time.monotonic()
             # Keys can hold a day or a company, so old values must not pile up in a server.
             self._kept = {name: held for name, held in self._kept.items() if held[0] > now}
-            self._kept[key] = (now + self._ttl, value)
+            ttl = min(self._ttl, _HOLE_SECONDS) if reads.failed else self._ttl
+            self._kept[key] = (now + ttl, value)
+            self._read_at = {name: at for name, at in self._read_at.items() if name in self._kept}
+            # A value made from a file that was already held is as old as that file.
+            self._read_at[key] = reads.held_since or datetime.now(UTC)
+            self._holes &= self._kept.keys()
+            self._holes.discard(key)
+            if reads.failed:
+                self._holes.add(key)
             return value
 
 
@@ -231,7 +261,11 @@ class DiskCache:
     def read(self, url: str) -> bytes | None:
         path = self._path(url)
         try:
-            return zlib.decompress(path.read_bytes()) if path and path.is_file() else None
+            if path is None or not path.is_file():
+                return None
+            content = zlib.decompress(path.read_bytes())
+            note_held(datetime.fromtimestamp(path.stat().st_mtime, UTC))
+            return content
         except (OSError, zlib.error):
             return None  # A damaged copy is read again from the publisher.
 

@@ -129,6 +129,24 @@ async def test_tdlr_takes_a_trade_in_words() -> None:
     await http.close()
 
 
+async def test_x1_a_texas_license_row_links_to_the_publisher() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, text=_tdlr_html())
+
+    http = HttpGateway(
+        Settings(_env_file=None), transport=httpx.MockTransport(handler), resolve_dns=False
+    )
+    result = await TexasTDLRAdapter(http).execute(
+        "licenses.search", TDLRLicenseOptions(license_type="AIRREF"), request_id="test"
+    )
+    await http.close()
+    rows = result.data["licenses"]
+    assert rows and all(
+        row["detail_url"].startswith("https://www.tdlr.texas.gov/LicenseSearch/") for row in rows
+    )
+    assert [str(one.url) for one in result.primitives] == [row["detail_url"] for row in rows]
+
+
 def test_tdlr_reads_the_total_above_the_first_page() -> None:
     row = (
         '<tr><td><a href="SearchResultDetail.asp?1=X">EC - 1</a></td><td>01/01/2027</td>'
@@ -386,21 +404,21 @@ def test_counterparty_workflow_links_a_corresponding_name_and_marks_other_partie
     assert "do not correspond" in other_party["links"]["carrier"]["reason"]
 
 
-def _tdlr_html() -> str:
+_LICENSES = [
+    ("TACLA00001392C", "SMITH, JOHN (DAIKIN COMFORT TECHNOLOGIES NA INC)"),
+    ("TACLA00002910C", "JONES, AMY (DAIKIN APPLIED AMERICAS INC)"),
+    ("TACLA00010991C", "BROWN, LEE (ACME HEATING LLC)"),
+]
+
+
+def _tdlr_html(licenses: list[tuple[str, str]] = _LICENSES) -> str:
     row = (
         "<tr><td>{number}</td><td>05/30/2027</td><td>{name}</td><td>DALLAS</td>"
         "<td>75201</td><td>DALLAS</td><td>214-555-0100</td>"
         '<td><a href="SearchResultDetail.asp?LIC={number}">detail</a></td></tr>'
     )
-    rows = "".join(
-        row.format(number=number, name=name)
-        for number, name in (
-            ("TACLA00001392C", "SMITH, JOHN (DAIKIN COMFORT TECHNOLOGIES NA INC)"),
-            ("TACLA00002910C", "JONES, AMY (DAIKIN APPLIED AMERICAS INC)"),
-            ("TACLA00010991C", "BROWN, LEE (ACME HEATING LLC)"),
-        )
-    )
-    return f"<html><body>3 Records Found<table>{rows}</table></body></html>"
+    rows = "".join(row.format(number=number, name=name) for number, name in licenses)
+    return f"<html><body>{len(licenses)} Records Found<table>{rows}</table></body></html>"
 
 
 _COMPTROLLER_ROWS = [
@@ -439,6 +457,63 @@ def test_growth_workflow_keeps_distinct_firms_and_name_leads_separate() -> None:
     assert not tesla["links"] and not brown["links"]
     assert any("several distinct names" in note for note in report["coverage"]["limitations"])
     assert report["status"] == "partial"
+
+
+def _growth(licenses: list[tuple[str, str]], accounts: list[tuple[str, str]]) -> dict[str, dict]:
+    """Each row of the workflow by its license number or taxpayer ID."""
+    clear_snapshot_cache()
+    held = [{"taxpayerId": number, "name": name} for number, name in accounts]
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "www.tdlr.texas.gov":
+            return httpx.Response(200, text=_tdlr_html(licenses))
+        return httpx.Response(200, json={"success": True, "data": held})
+
+    report = _run(
+        handler,
+        {"workflow": "growth-signals", "inputs": {"license_type": "AIRREF", "name": "Example"}},
+    )
+    found = {}
+    for row in report["rows"]:
+        ids = row["fields"]["identifiers"]["value"]
+        found[ids.get("taxpayer_id") or ids["license_number"]] = row
+    assert len(found) == len(licenses) + len(accounts)
+    return found
+
+
+@pytest.mark.parametrize("order", [1, -1])
+def test_growth_workflow_links_every_license_of_one_employer(order: int) -> None:
+    licenses = [
+        ("TACLA00000001C", "SMITH, JOHN (EXAMPLE COOLING LLC)"),
+        ("TACLA00000002C", "JONES, AMY (EXAMPLE COOLING LLC)"),
+    ][::order]
+    rows = _growth(licenses, [("32000000001", "EXAMPLE COOLING LLC")])
+    for number, _ in licenses:
+        row = rows[number]
+        assert row["links"]["comptroller"]["status"] == "unresolved"
+        assert row["fields"]["comptroller.identifiers"]["value"]["taxpayer_id"] == "32000000001"
+        assert "identity" not in row["gaps"]
+    # Two licenses fit the account, so it names their number and takes the fields of neither.
+    account = rows["32000000001"]
+    assert not account["links"] and not any(key.startswith("tdlr.") for key in account["fields"])
+    assert "2 TDLR licenses carry this name" in account["gaps"]["identity"]
+
+
+@pytest.mark.parametrize("order", [1, -1])
+def test_growth_workflow_does_not_choose_between_two_accounts_of_one_name(order: int) -> None:
+    accounts = [
+        ("32000000001", "EXAMPLE COOLING LLC"),
+        ("32000000002", "EXAMPLE COOLING INC"),
+    ][::order]
+    rows = _growth([("TACLA00000001C", "SMITH, JOHN (EXAMPLE COOLING LLC)")], accounts)
+    held = rows["TACLA00000001C"]
+    assert not held["links"] and not any(key.startswith("comptroller.") for key in held["fields"])
+    assert "2 franchise-tax accounts carry this name" in held["gaps"]["identity"]
+    # The license names one employer, so it cannot be put on both accounts.
+    for number, _ in accounts:
+        assert not rows[number]["links"]
+        assert "A TDLR license carries this name" in rows[number]["gaps"]["identity"]
+        assert "so does another franchise-tax account" in rows[number]["gaps"]["identity"]
 
 
 # ---------------------------------------------------------------------------

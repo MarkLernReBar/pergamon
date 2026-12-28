@@ -29,7 +29,7 @@ from pydantic import BaseModel, Field, JsonValue, field_validator, model_validat
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import InvalidOptions, ResourceNotFound, UpstreamError
-from pergamon.http import HttpGateway, ensure_success
+from pergamon.http import HttpGateway, ensure_success, note_unread
 from pergamon.primitives import Document
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.bulk_files import Memory
@@ -1336,7 +1336,7 @@ class FederalGrantsAdapter(SourceAdapter):
         )
 
     async def _records(self, hits: Sequence[Raw], options: OpportunitySearch) -> list[Raw | None]:
-        """Open each row. One that fails is None, and a failure of all of them is an error."""
+        """Open each row. One that fails is None. A test of the amount needs one that opens."""
         if not (options.details or options.by_amount):
             return [None] * len(hits)
         replies = await asyncio.gather(
@@ -1344,8 +1344,11 @@ class FederalGrantsAdapter(SourceAdapter):
         )
         errors = [reply for reply in replies if isinstance(reply, BaseException)]
         for error in errors:
-            if len(errors) == len(replies) or not isinstance(error, UpstreamError):
+            if not isinstance(error, UpstreamError):
                 raise error
+            if options.by_amount and len(errors) == len(replies):
+                raise error
+            note_unread()
         return [None if isinstance(reply, BaseException) else reply for reply in replies]
 
     @staticmethod

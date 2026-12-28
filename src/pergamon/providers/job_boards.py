@@ -17,10 +17,13 @@ from urllib.parse import urlsplit
 
 from pydantic import JsonValue
 
-from pergamon.errors import InvalidOptions
+from pergamon.errors import InvalidOptions, UpstreamError, UpstreamRejected
 from pergamon.http import HttpGateway, HttpResult
 from pergamon.providers.company_sites import (
+    _DEAD,
     _DOMAIN,
+    _FILE,
+    _NOT_NOW,
     _REASONS,
     _SHARED_SITES,
     _host_of,
@@ -96,6 +99,10 @@ _AD = re.compile(
 _OTHERS = tuple((re.compile(pattern), name) for pattern, name in _OTHER_SYSTEMS)
 
 
+# The page answered, and this is what it says. No later read would tell more.
+_ANSWERED = frozenset({"moved", "parked", "placeholder", "not_found", "script_only", "empty_page"})
+
+
 @dataclass(frozen=True, slots=True)
 class Board:
     board: str
@@ -112,7 +119,13 @@ class FoundBoards:
     others: dict[str, str] = field(default_factory=dict)  # A system no reader covers, and its link.
     pages: list[str] = field(default_factory=list)
     careers: str | None = None
-    trouble: str | None = None
+    trouble: str | None = None  # Why a page that may name the board could not be read.
+    passing: bool = False  # That page may answer another time.
+    home: str | None = None  # Why the home page was not read.
+    # Other pages that may name a board and were not read, and why.
+    unread: dict[str, str] = field(default_factory=dict)
+    # Boards that did not answer when they were asked for the company's name.
+    silent: list[str] = field(default_factory=list)
 
     def note(self) -> str:
         if self.boards:
@@ -122,9 +135,28 @@ class FoundBoards:
             careers = f" Its careers page is {self.careers}." if self.careers else ""
             return (
                 f"The company takes applications on {named}, and no list of ads can be read there."
-                f"{careers}"
+                f"{careers}{self._left()}"
             )
         return self.note_on_site()
+
+    def _left(self) -> str:
+        why: dict[str, list[str]] = {}
+        if self.home not in (None, "parked", "placeholder", "not_found"):
+            why[str(self.home)] = [f"https://{self.domain}/"]
+        for url, reason in self.unread.items():
+            why.setdefault(reason, []).append(url[:300])
+        said = ""
+        for reason, urls in why.items():
+            more = f" and {len(urls) - 3} more" if len(urls) > 3 else ""
+            said += (
+                f" {', '.join(urls[:3])}{more} {'was' if len(urls) == 1 else 'were'} not read "
+                f"because {_REASONS[reason]}, so a board named there is possible."
+            )
+        return said
+
+    def unknown(self, said: str) -> UpstreamError:
+        """The error for a board that may stand where the read failed."""
+        return UpstreamError(said) if self.passing or self.silent else UpstreamRejected(said)
 
     def note_on_site(self) -> str:
         if self.trouble and not self.pages:
@@ -132,8 +164,10 @@ class FoundBoards:
         if self.careers:
             return (
                 f"The careers page {self.careers} names no known job board. The company may list "
-                "its jobs on its own page or load them by script."
+                f"its jobs on its own page or load them by script.{self._left()}"
             )
+        if self.unread or self.home:
+            return f"No careers page of {self.domain} was read.{self._left()}"
         return f"No careers page was found from the home page of {self.domain}."
 
 
@@ -254,6 +288,8 @@ class _Search:
         self._seen: set[str] = set()
         self._queue: list[str] = []
         self._ads = 0
+        self._guessed: set[str] = set()  # Addresses that no page names. Most do not exist.
+        self._missed: list[str] = []  # Why pages that may name a board could not be read.
         self._shut: set[str] = set()  # Hosts that refused a page. None is asked again.
 
     def _take(self, page: _Page) -> None:
@@ -269,7 +305,12 @@ class _Search:
         if len(found.pages) > 1 or self._careers_host(page.url):
             found.careers = found.careers or page.url
             _boards_in_source(page, reader.source, self._read_address, found)
-        deeper = _next_pages(page, reader.root, self._seen)
+        deeper = []
+        for url in _next_pages(page, reader.root, self._seen):
+            if _FILE.search(urlsplit(url).path):
+                found.unread[url] = "document"
+            else:
+                deeper.append(url)
         self._queue = [*deeper, *(url for url in self._queue if url not in deeper)]
         if "phenom" in reader.source and (start := _PHENOM.match(page.url)):
             # These sites draw the link to the list by script. The list names the board.
@@ -307,18 +348,26 @@ class _Search:
             elif exc.reason in ("script_only", "empty_page"):
                 # The page shows nothing without its scripts, but its source may name the board.
                 self._take(_Page(reader.address, "", "", [], 0, "", [], None, []))
-            elif exc.reason in ("refused", "bot_check", "wait"):
-                self._shut.add(_host_of(url))
-                found.trouble = _REASONS[exc.reason]
+            elif exc.reason != "not_found":
+                if exc.reason in ("refused", "bot_check", "wait"):
+                    self._shut.add(_host_of(url))
+                guessed = url in self._guessed
+                # A guessed site that leads nowhere says only that there is no such site.
+                if not guessed or url.endswith("/careers") or exc.reason in _NOT_NOW - _DEAD:
+                    self._miss(url, exc.reason, linked=not guessed)
             return
         self._take(page)
+
+    def _miss(self, url: str, reason: str, *, linked: bool = True) -> None:
+        self.found.unread[url] = reason
+        if reason in _NOT_NOW or (linked and reason not in _ANSWERED):
+            self._missed.append(reason)
 
     async def run(self) -> FoundBoards:
         found, reader = self.found, self._reader
         page = await reader.home()
         if page is None:
-            reason = reader.visit.reason or "connection_failed"
-            found.trouble = _REASONS.get(reason, reason)
+            found.home = reader.visit.reason or "connection_failed"
             self._shut |= {reader.root, f"www.{reader.root}"}
             page = reader.visit.pages[0] if reader.visit.pages else None
         if page:
@@ -329,7 +378,9 @@ class _Search:
         guesses = [f"https://{host}/careers"] if host else []
         guesses += [f"https://{name}.{reader.root}/" for name in ("careers", "jobs")]
         while not found.boards and len(found.pages) < _PAGES:
-            self._queue = [url for url in self._queue if _host_of(url) not in self._shut]
+            for url in [url for url in self._queue if _host_of(url) in self._shut]:
+                self._queue.remove(url)
+                self._miss(url, "after_refusal")
             if not self._queue:
                 if found.others or not guesses:
                     break
@@ -337,9 +388,19 @@ class _Search:
                 if guess.rstrip("/") in self._seen or (found.careers and "/careers" in guess[8:]):
                     continue
                 self._queue = [guess]
+                self._guessed.add(guess)
             await self._open(self._queue.pop(0))
-        if found.boards or found.careers:
-            found.trouble = found.trouble if not found.pages else None
+        if found.boards:
+            return found  # What was found makes every other page needless.
+        if len(found.pages) >= _PAGES:
+            found.unread |= dict.fromkeys(self._queue, "page_limit")
+        # The home page is needless only when a careers page was read and the home page answered.
+        answered = found.careers and (page or found.home in _ANSWERED)
+        if found.home and not (found.others or answered):
+            self._missed.insert(0, found.home)
+        if self._missed:
+            found.trouble = _REASONS[self._missed[0]]
+            found.passing = any(reason in _NOT_NOW for reason in self._missed)
         return found
 
 

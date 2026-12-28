@@ -792,6 +792,20 @@ def _whole(row: Row, column: str) -> int:
         raise UpstreamError(f"The publisher sent a row without a number in {column}") from error
 
 
+def _size_in_words(facts: Facts) -> str | None:
+    """What the number counts, its limit and its date, for a reader who sees no other field."""
+    low, high, what = facts.get("count_from"), facts.get("count_to"), facts.get("counts")
+    day = f", as of {facts['as_of']}" if facts.get("as_of") else ""
+    if isinstance(count := facts.get("count"), int):
+        limit = "At least " if facts["count_is"] == "floor" else ""
+        doubt = "" if limit else f" This count {facts['count_is']}."
+        return f"{limit}{count:,} {what}{day}.{doubt}"
+    if isinstance(low, int):
+        size = f"{low:,} to {high:,}" if isinstance(high, int) else f"{low:,} or more"
+        return f"{size} {what}{day}."
+    return cast("str | None", facts.get("count_reason"))
+
+
 def _hours(row: Row) -> float:
     try:
         return float(row.get("regular") or 0) + float(row.get("overtime") or 0)
@@ -956,6 +970,14 @@ class EmployerRegistersAdapter(SourceAdapter):
             return cast(_Year, await memory.remember("employers", build))
         except UpstreamRejected as error:
             if error.upstream_status == 404:
+                newest = _newest_year()
+                # Only the publisher can be at fault for a year that is read without being asked.
+                if year in (newest, newest - 1):
+                    raise UpstreamError(
+                        f"The Labor Department gave no files for plan year {year}, which should be "
+                        "there. Try again later, or set plan_year to "
+                        f"{newest if year < newest else year - 1}"
+                    ) from error
                 raise InvalidOptions(
                     f"The Labor Department has no files for plan year {year}. Try {_newest_year()}"
                 ) from error
@@ -1284,6 +1306,7 @@ class EmployerRegistersAdapter(SourceAdapter):
                 provider=self.provider_id,
                 title=str(facts["employer"]),
                 name=str(facts["employer"]),
+                summary=_size_in_words(facts),
                 industry=cast("str | None", facts.get("industry")),
                 location=", ".join(str(facts[k]) for k in ("city", "state") if facts.get(k))
                 or None,

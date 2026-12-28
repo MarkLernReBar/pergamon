@@ -8,6 +8,7 @@ record shape plus typed primitives, so callers can merge providers on
 
 from __future__ import annotations
 
+import re
 from datetime import date, datetime
 from itertools import product
 from typing import cast
@@ -368,20 +369,85 @@ def _names(item: JsonValue, key: str) -> list[JsonValue]:
     ]
 
 
+_ROLES = {
+    "Importers": "importer",
+    "Manufacturers": "manufacturer",
+    "Distributors": "distributor",
+    "Retailers": "retailer",
+}
+
+
+def _units(text: str) -> int | None:
+    """The number of units, when the text holds one number and nothing that changes it."""
+    found = re.fullmatch(
+        r"(?i)(?:about |approximately )?(\d{1,3}(?:,\d{3})+|\d+)( million)?( units)?\.?", text
+    ) or re.fullmatch(r"(?i)(?:about |approximately )?(\d+\.\d+)( million)( units)?\.?", text)
+    if not found:
+        return None
+    number = float(found[1].replace(",", ""))
+    return round(number * 1_000_000) if found[2] else int(number)
+
+
+def _recalled(row: dict[str, JsonValue]) -> dict[str, JsonValue]:
+    """How many units, as printed. A recall of several products can print a text for each."""
+    products = _records(_list(row.get("Products")))
+    whole = _text(row, "NumberOfUnits")
+    printed = [(_text(product, "Name"), _text(product, "NumberOfUnits")) for product in products]
+    text = whole or (printed[0][1] if len(printed) == 1 else None)
+    return {
+        "units_as_printed": text,
+        "units": _units(text) if text else None,
+        "units_by_product": [
+            {
+                "product": name,
+                "units_as_printed": units,
+                "units": _units(units) if units else None,
+            }
+            for name, units in printed
+        ]
+        if len(printed) > (0 if whole else 1) and any(units for _, units in printed)
+        else [],
+    }
+
+
+def _firms(row: dict[str, JsonValue]) -> list[JsonValue]:
+    """Every company that the recall names, with its role."""
+    named = dict.fromkeys(
+        (str(name), role) for key, role in _ROLES.items() for name in _names(row.get(key), "Name")
+    )
+    return [{"name": name, "role": role} for name, role in named]
+
+
+def _list(value: JsonValue) -> list[JsonValue]:
+    return value if isinstance(value, list) else []
+
+
 def _cpsc_record(row: dict[str, JsonValue]) -> dict[str, JsonValue] | None:
     recall_id = int_value(row.get("RecallID"))
     if recall_id is None:
         return None
     description = _text(row, "Description") or ""
     title = _text(row, "Title") or (description[:120] or f"Recall {row.get('RecallNumber')}")
+    firms = _firms(row)
+    # Retailers are often printed as a sentence about where the product was sold.
+    companies = _names(row.get("Companies"), "Name") or [
+        *dict.fromkeys(
+            str(firm["name"])
+            for firm in firms
+            if isinstance(firm, dict) and firm["role"] != "retailer"
+        )
+    ]
     return {
         "id": recall_id,
         "recall_number": _text(row, "RecallNumber"),
         "title": title,
         "recall_date": _text(row, "RecallDate"),
+        "last_published": _text(row, "LastPublishDate"),
         "description": description,
         "url": _text(row, "URL"),
-        "companies": _names(row.get("Companies"), "Name"),
+        "companies": companies,
+        "firms": firms,
+        **_recalled(row),
         "hazards": _names(row.get("Hazards"), "Name"),
         "products": _names(row.get("Products"), "Name"),
     }
@@ -391,7 +457,9 @@ def _cpsc_primitives(records: list[dict[str, JsonValue]]) -> list[Primitive]:
     primitives: list[Primitive] = []
     for record in records:
         companies = record.get("companies")
-        organizer = str(companies[0]) if isinstance(companies, list) and companies else None
+        # With roles, the record does not say which of the firms runs the recall.
+        alone = isinstance(companies, list) and companies and not record["firms"]
+        organizer = str(companies[0]) if alone else None  # type: ignore[index]
         primitives.append(
             Event(
                 id=primitive_id("cpsc", "recall", record.get("id")),

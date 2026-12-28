@@ -181,6 +181,54 @@ async def test_organization_filters(ask) -> None:
     assert "1 organizations without a yearly report" in tested.data["note"]
 
 
+async def test_x4_a_report_without_the_number_is_said_to_be_untested(ask, files) -> None:
+    """HRSA withholds some numbers. Such an organization is not one that does not fit."""
+    hidden = {"org_id": "050003", "grant": "H80CS00003", "patients": "--", "switched": "No"}
+    name = module._REPORT.format(kind="H80", year=YEAR)
+    files[name] = report("H80", [*AWARDEES, hidden])
+    said = "1 organizations with a report could not be tested"
+    for options in (
+        {"min_patients": 1}, {"max_patients": 100}, {"min_limited_english_percent": 1},
+        {"record_system": "epic"},
+    ):  # fmt: skip
+        result = await ask("organizations.search", **options)
+        assert "050003" not in [one["organization_id"] for one in result.data["organizations"]]
+        assert said in result.data["note"], options
+    # Another test already rules it out, or it is not in the asked state, or nothing was asked.
+    for options in (
+        {"min_patients": 1, "switched_record_system": True}, {"min_patients": 1, "state": "OH"},
+        {},
+    ):  # fmt: skip
+        result = await ask("organizations.search", **options)
+        assert "could not be tested" not in result.data["note"], options
+
+
+async def test_x1_a_page_on_another_site_is_no_website_of_a_health_center(ask, files) -> None:
+    def clinic(name: str, website: str) -> dict[str, str]:
+        return site("050001", "H80CS00001", "EXAMPLE FAMILY HEALTH, INC", name, website=website)
+
+    page = "www.facebook.com/examplehealth"
+    rows = [clinic("A", "-"), clinic("B", page), clinic("C", "www.example.org")]
+    files[module._SITES] = table(module._SITE_COLUMNS, rows)
+    result = await ask("sites.search", state="OH")
+    found = [(one["website"], one["web_page"]) for one in result.data["sites"]]
+    assert found == [(None, None), (None, page), ("www.example.org", None)]
+    result = await ask("organizations.search", state="OH")
+    assert result.data["organizations"][0]["website"] == "www.example.org"
+    assert result.primitives[0].website == "www.example.org"
+
+
+async def test_x1_a_health_center_with_only_a_page_on_another_site(ask, files) -> None:
+    page = "www.facebook.com/examplehealth"
+    rows = [site("050001", "H80CS00001", "EXAMPLE FAMILY HEALTH, INC", "A", website=page)]
+    files[module._SITES] = table(module._SITE_COLUMNS, rows)
+    result = await ask("organizations.search", state="OH")
+    [one] = result.data["organizations"]
+    assert (one["website"], one["web_page"], one["website_text"]) == (None, page, None)
+    assert result.primitives[0].website is None
+    assert result.primitives[0].attributes["web_page"] == page
+
+
 async def test_last_years_report_until_the_new_one_is_out(ask, files) -> None:
     for kind, rows in (("H80", AWARDEES), ("LAL", ALIKES)):
         del files[module._REPORT.format(kind=kind, year=YEAR)]
@@ -254,3 +302,17 @@ async def test_foreign_grant_file_is_an_error(ask, files) -> None:
 async def test_bad_options(ask, capability: str, options: dict[str, object]) -> None:
     with pytest.raises(ValidationError):
         await ask(capability, **options)
+
+
+async def test_x8_sites_organizations_and_staff_are_counted_apart(ask) -> None:
+    """X8 on another pair. A site can be a van or an office, and it is no bed and no doctor."""
+    result = await ask("organizations.search", query="example family")
+    (row,) = result.data["organizations"]
+    assert row["clinics"] == 2
+    assert row["clinics_by_use"] == {"Service Site": 2}
+    assert row["clinics_by_location_type"] == {"Permanent": 2}
+    assert "mobile vans" in result.data["note"]
+    (item,) = result.primitives
+    assert item.summary == f"2 active sites on 2026-12-25, 2,000 patients in {YEAR}"
+    assert item.attributes["hidden"] == ["interpreters_fte", "staff_fte"]
+    assert item.attributes["sites_as_of"] == "2026-12-25"

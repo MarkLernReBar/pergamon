@@ -27,7 +27,12 @@ from pergamon.errors import ProviderNotConfigured, ResourceNotFound, UpstreamErr
 from pergamon.http import HttpGateway
 from pergamon.primitives import Organization, Primitive
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.lakehouse import HRSA_340B_PARQUET, _import_duckdb, _sql_path
+from pergamon.providers.lakehouse import (
+    HRSA_340B_PARQUET,
+    _import_duckdb,
+    _sql_path,
+    note_local_copy,
+)
 
 _REPORTS = "https://340bopais.hrsa.gov/reports"
 _CHUNK = 1 << 20
@@ -475,7 +480,11 @@ class DrugDiscountAdapter(SourceAdapter):
             )
             for row in found
         ]
-        common: Json = {"list_date": newest or None, "days_old": _age(newest)}
+        common: Json = {
+            "list_date": newest or None,
+            "days_old": _age(newest),
+            "local_copy_imported": note_local_copy(local),
+        }
         if isinstance(options, EntityGet):
             if not rows:
                 raise ResourceNotFound(f"The 340B list has no ID {options.id_340b}")

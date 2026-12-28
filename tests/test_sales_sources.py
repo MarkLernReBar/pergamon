@@ -198,7 +198,7 @@ async def test_carriers_search_builds_a_bounded_query(settings) -> None:
         assert "`add_date` >= '20260101'" in where
         assert "contains(upper(`legal_name`),'PLUMBING')" in where
         assert "contains(upper(`dba_name`),'PLUMBING')" in where
-        assert "$order" not in request.url.params
+        assert request.url.params["$order"] == "dot_number::number"
         assert "email_address" not in request.url.params["$select"]
         assert "company_officer_1" in request.url.params["$select"]
         assert "company_officer_2" in request.url.params["$select"]
@@ -340,14 +340,13 @@ async def test_carriers_search_sends_the_token_to_the_version_that_accepts_it(se
         assert request.url.path == "/api/v3/views/az4n-8mr2/query.json"
         assert request.headers["x-app-token"] == "free-token"
         query = json.loads(request.content)["query"]
-        assert "ORDER BY" not in query
         assert "count(*)" not in query
         assert "email_address" not in query.lower()
         assert "company_officer_1" in query
         assert "company_officer_2" in query
         assert query.endswith(
             "WHERE `status_code` = 'A' AND `phy_state` = 'OH' AND `power_units`::number >= 10 "
-            "LIMIT 5 OFFSET 5"
+            "ORDER BY dot_number::number LIMIT 5 OFFSET 5"
         )
         row = {
             "dot_number": "7",

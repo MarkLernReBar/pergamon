@@ -625,7 +625,7 @@
       "street",
       "city"
     ],
-    "limits": "Many are fire departments or volunteer squads, and the street is often a post box. No phone, website or email.",
+    "limits": "Many are fire departments or volunteer squads, and the street is often a post box. No phone, website or email. The transports column names no year.",
     "counted": 73,
     "counted_on": "2026-12-26"
   },
@@ -1197,7 +1197,7 @@
       "street",
       "city"
     ],
-    "limits": "Licenses in March 2026. A firm with several kinds of license has several rows. Organic registrations are left out. No phone, website or email.",
+    "limits": "Licenses in March 2026. A firm with several kinds of license has several rows. Organic registrations are left out. No phone, website or email. The column behind building_square_feet is only called Footage.",
     "counted": 14754,
     "counted_on": "2026-12-26"
   },
@@ -3106,7 +3106,7 @@
       "street",
       "city"
     ],
-    "limits": "Hospitals in 2026. No email.",
+    "limits": "Hospitals in 2026. No email. Beds are the approved ones.",
     "counted": 68,
     "counted_on": "2026-12-26"
   },
@@ -3291,7 +3291,7 @@
       "street",
       "city"
     ],
-    "limits": "Centers only, from a state list of 2023 that was published in 2024. Group and family homes are left out because they carry the names of people, and so are a few centers. No phone, website or email.",
+    "limits": "Centers only, from a state list of 2023 that was published in 2024. Group and family homes are left out because they carry the names of people, and so are a few centers. No phone, website or email. children_under_6 is an average of the licensed capacity, not a count of children.",
     "counted": 322,
     "counted_on": "2026-12-26"
   },
@@ -3352,7 +3352,7 @@
       "street",
       "city"
     ],
-    "limits": "Centers with a license in 2025. Homes are left out. An email shows only when it is a general mailbox. No website.",
+    "limits": "Centers with a license in 2025. Homes are left out. An email shows only when it is a general mailbox. No website. Size is the number of children allowed, not the number enrolled.",
     "counted": 799,
     "counted_on": "2026-12-26"
   },
@@ -4074,7 +4074,7 @@
       "street",
       "city"
     ],
-    "limits": "Homes that take Medicare or Medicaid in late 2025. No website or email.",
+    "limits": "Homes that take Medicare or Medicaid in late 2025. No website or email. Beds are the certified ones.",
     "counted": 80,
     "counted_on": "2026-12-26"
   },

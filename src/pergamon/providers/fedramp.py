@@ -23,7 +23,7 @@ import json
 import re
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Iterator, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from itertools import accumulate
 from typing import Any, Literal, cast
@@ -40,7 +40,7 @@ from pergamon.errors import (
     UpstreamError,
     UpstreamRejected,
 )
-from pergamon.http import HttpGateway
+from pergamon.http import HttpGateway, note_unread
 from pergamon.primitives import Organization, Primitive, Product
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.bulk_files import BulkFile, Memory, read_file
@@ -350,6 +350,12 @@ class _Catalog:
     tables: dict[str, tuple[str, list[dict[str, Any]]]]
     older_agencies: dict[str, dict[str, Any]]
     assessors: dict[str, dict[str, Any]]
+    # Why the older file, which is there, could not be read this time.
+    older_unread: str = ""
+
+    @property
+    def lost(self) -> str:
+        return "This call could not read" if self.older_unread else "FedRAMP no longer serves"
 
     def expired(self, letter: _Letter) -> bool:
         return not letter.undated and (letter.expires or "") < self.exported
@@ -660,8 +666,6 @@ def _older_letters(
     delisted: set[str],
 ) -> tuple[dict[str, list[_Letter]], dict[str, set[str]]]:
     """Letters from the older file by product, and the agency names today's list lacks."""
-    _need(firsts, ("id", "parent", "sub", "ato_date", "exp_date"), _OLDER)
-    _need(reuses, ("id", "parent", "sub", "sub_id", "ato_date", "exp_date"), _OLDER)
     grouped: dict[tuple[str, str], list[tuple[str, str | None]]] = defaultdict(list)
     unmatched: dict[str, set[str]] = defaultdict(set)
     for row in [*firsts, *reuses]:
@@ -882,6 +886,9 @@ def _read_older(file: BulkFile) -> tuple[dict[str, list[dict[str, Any]]], str]:
         ("id", "csp", "cso", "impact_level", "small_business", "leveraged_systems"),
         _OLDER,
     )
+    letter = ("id", "parent", "sub", "ato_date", "exp_date")
+    _need(tables.get("AtoMapping", []), letter, _OLDER)
+    _need(tables.get("ReuseMapping", []), (*letter, "sub_id"), _OLDER)
     changed = _day(_dict(payload.get("meta")).get("last_change"))
     if not changed:
         raise UpstreamError(f"FedRAMP changed {_OLDER}. The last_change date is missing")
@@ -1114,21 +1121,25 @@ class FedrampMarketplaceAdapter(SourceAdapter):
             max_bytes=_MAX_FILE_BYTES,
         )
 
-    async def _older_file(self) -> BulkFile | None:
+    async def _older_file(self) -> tuple[BulkFile | None, str]:
+        """The older file, or why it is there and could not be read."""
         try:
-            return await self._file(_OLDER)
-        except UpstreamRejected as exc:
-            if exc.upstream_status in (404, 410):
-                return None
-            raise
+            file = await self._file(_OLDER)
+            await asyncio.to_thread(_read_older, file)
+        except UpstreamError as exc:
+            if isinstance(exc, UpstreamRejected) and exc.upstream_status in (404, 410):
+                return None, ""
+            note_unread()
+            return None, exc.message
+        return file, ""
 
     async def _fetch(self) -> _Catalog:
         names = (_LISTINGS, _STATUSES, _LETTERS, _AGENCIES)
-        older, *daily = await asyncio.gather(
-            self._older_file(), *(self._file(name) for name in names)
+        (older, unread), daily = await asyncio.gather(
+            self._older_file(), asyncio.gather(*(self._file(name) for name in names))
         )
-        files = {name: cast(BulkFile, file) for name, file in zip(names, daily, strict=True)}
-        return await asyncio.to_thread(_build, files, older)
+        catalog = await asyncio.to_thread(_build, dict(zip(names, daily, strict=True)), older)
+        return replace(catalog, older_unread=unread)
 
     async def execute(
         self, capability_id: str, options: BaseModel, *, request_id: str
@@ -1158,6 +1169,12 @@ class FedrampMarketplaceAdapter(SourceAdapter):
             f"FedRAMP exported these records on {catalog.exported}. They may have changed since."
         )
         names = [_LISTINGS, _STATUSES, _LETTERS, _AGENCIES, *([_OLDER] if catalog.older else [])]
+        if catalog.older_unread:
+            notes = [
+                *notes,
+                "Agency letters that are only in FedRAMP's older file are missing. The error was: "
+                f"{catalog.older_unread.rstrip('.')}.",
+            ]
         return AdapterResult(
             data={
                 **data,
@@ -1196,7 +1213,7 @@ class FedrampMarketplaceAdapter(SourceAdapter):
                 notes.append("Some agency letters are only in that older file.")
         else:
             notes.append(
-                "FedRAMP no longer serves the file with impact level, small business status and "
+                f"{catalog.lost} the file with impact level, small business status and "
                 "links between products, so those are null."
             )
         if any("impact_level_before_new_class" in item.facts for item in items):
@@ -1273,7 +1290,7 @@ class FedrampMarketplaceAdapter(SourceAdapter):
     def _search_products(self, catalog: _Catalog, options: ProductSearch) -> AdapterResult:
         if catalog.older is None and (options.impact_level or options.small_business is not None):
             raise UpstreamError(
-                "FedRAMP no longer serves the file with impact level and small business status. "
+                f"{catalog.lost} the file with impact level and small business status. "
                 "Search without those filters, or use certification_class"
             )
         notes: list[str] = []
@@ -1592,7 +1609,7 @@ class FedrampMarketplaceAdapter(SourceAdapter):
     def _search_assessors(self, catalog: _Catalog, options: AssessorSearch) -> AdapterResult:
         if catalog.older is None:
             raise UpstreamError(
-                "FedRAMP no longer serves the file with its audit firms. products.search with "
+                f"{catalog.lost} the file with the audit firms. products.search with "
                 "assessor still finds the products that name a firm"
             )
         firms = [row for key, row in catalog.assessors.items() if key == str(row.get("id"))]
@@ -1745,6 +1762,11 @@ class FedrampMarketplaceAdapter(SourceAdapter):
         asked = options.fedramp_id.upper()
         item = catalog.products.get(asked)
         if item is None:
+            if catalog.older_unread:
+                raise UpstreamError(
+                    f"The daily files name no product {options.fedramp_id}, and this call could "
+                    "not read the older file, which has more. Try again"
+                )
             near = catalog.related(asked)
             raise ResourceNotFound(
                 f"FedRAMP's files name no product {options.fedramp_id}. "

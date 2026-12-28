@@ -86,7 +86,8 @@ def test_a_value_cannot_close_its_quotes() -> None:
         offset=0,
     )
     assert sql == (
-        'SELECT * FROM "res-1" WHERE "a"" OR 1=1 --" = \'x\'\' OR 1=1 --\' LIMIT 5 OFFSET 0'
+        'SELECT * FROM "res-1" WHERE "a"" OR 1=1 --" = \'x\'\' OR 1=1 --\' '
+        'ORDER BY "_id" LIMIT 5 OFFSET 0'
     )
 
 
@@ -134,7 +135,7 @@ async def test_socrata_rows_filter_sort_and_count(settings) -> None:
     )
     rows, count = seen
     assert rows.url.params["$where"] == "`sqft`::number >= 200000" == count.url.params["$where"]
-    assert rows.url.params["$order"] == "`sqft`::number DESC NULL LAST"
+    assert rows.url.params["$order"] == "`sqft`::number DESC NULL LAST,:id"
     assert rows.url.params["$select"] == "`owner`,`sqft`"
     assert rows.headers["x-app-token"] == "free-token"
     assert "free-token" not in str(rows.url)
@@ -343,7 +344,9 @@ async def test_socrata_falls_back_to_version_3_when_the_older_address_refuses(se
         if request.method == "GET":
             return httpx.Response(429, json={"message": "Too many requests"})
         assert request.url.path == "/api/v3/views/abcd-1234/query.json"
-        assert json.loads(request.content)["query"] == "SELECT * WHERE `state` = 'OH' LIMIT 5"
+        assert json.loads(request.content)["query"] == (
+            "SELECT * WHERE `state` = 'OH' ORDER BY :id LIMIT 5"
+        )
         return httpx.Response(200, json=[{"state": "OH"}])
 
     query = RowQuery(dataset_id="abcd-1234", filters=[_filter("state", "eq", "OH")])

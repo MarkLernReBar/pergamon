@@ -32,10 +32,11 @@ from pergamon.form_adv_lists import (
     parse_list,
 )
 from pergamon.form_adv_reports import FundType, KnownTypes, Report, parse_report, type_rows
-from pergamon.http import HttpGateway, ensure_success
+from pergamon.http import HttpGateway, ensure_success, note_unread
 from pergamon.primitives import Organization, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.bulk_files import Memory, free_memory, read_file
+from pergamon.providers.utils import if_read
 
 HOST = "reports.adviserinfo.sec.gov"
 _LISTS = f"https://{HOST}/reports/CompilationReports"
@@ -161,10 +162,10 @@ class SecFormAdvSearchInput(BaseModel, extra="forbid", str_strip_whitespace=True
         ):
             if least is not None and most is not None and least > most:
                 raise ValueError("The minimum is above the maximum")
-        if self.firm_type == "ERA" and (self.by_assets or self.min_fund_share):
+        if self.firm_type == "ERA" and self.min_fund_share:
             raise ValueError(
-                "Exempt reporting advisers file no total of assets. Leave out the asset filters "
-                "and read their funds with advisers.funds"
+                "Exempt reporting advisers file no total of assets, so none has a share in "
+                "funds. Leave out min_fund_share and read their funds with advisers.funds"
             )
         return self
 
@@ -519,6 +520,8 @@ class SecFormAdvAdapter(SourceAdapter):
             "advisers_checked": at - options.offset,
             "candidates_not_opened_yet": len(found) - at,
         }
+        if stopped or unread:
+            note_unread()
         if stopped:
             data["stopped"] = stopped.message
         if unread:
@@ -528,7 +531,8 @@ class SecFormAdvAdapter(SourceAdapter):
     async def _funds(self, options: AdviserFunds) -> AdapterResult:
         crd = options.crd_number or await self._number(options.company_name or "")
         report, url = await self._report(crd)
-        listed = await self._listed(crd)
+        entry = await if_read(self._listed(crd))
+        listed = entry[0] if entry else None
         shown = report.funds[options.offset : options.offset + options.limit]
         after = options.offset + len(shown)
         facts = listed.facts() if listed else cast(Facts, {"crd_number": crd})
@@ -541,6 +545,11 @@ class SecFormAdvAdapter(SourceAdapter):
         ]
         if unsized := sum(fund.gross_assets is None for fund in report.funds):
             notes.append(f"{unsized} funds state no size, so the totals leave them out.")
+        if entry is None:
+            notes.append(
+                "The entry of this adviser in the SEC's lists could not be read just now, so its "
+                "name and size are missing."
+            )
         if not report.funds:
             notes.append(
                 "This report lists no private fund. Funds that another adviser of the same group "
@@ -576,12 +585,13 @@ class SecFormAdvAdapter(SourceAdapter):
             ),
         )
 
-    async def _listed(self, crd: str) -> Adviser | None:
+    async def _listed(self, crd: str) -> tuple[Adviser | None]:
+        """The adviser in the SEC's lists, or (None,) when they do not hold it."""
         for register in FILES:
             for row in (await self._list(register)).advisers:
                 if row.crd == crd:
-                    return row
-        return None
+                    return (row,)
+        return (None,)
 
     async def _number(self, name: str) -> str:
         """The CRD number of the one adviser with this name."""

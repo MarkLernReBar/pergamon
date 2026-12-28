@@ -34,6 +34,7 @@ from pergamon.providers import connecticut_registry as connecticut
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.connecticut_registry import _in, _town_sql
 from pergamon.providers.state_companies import (
+    _OFFICES,
     ACTIVE,
     CO_HISTORY,
     ENTITIES,
@@ -54,6 +55,7 @@ from pergamon.providers.state_companies import (
     _some_letters,
     _squeezed_sql,
     _text,
+    _unread,
 )
 
 CAPABILITY = "events.search"
@@ -832,6 +834,7 @@ class StateEventsAdapter(StateCompaniesAdapter):
         more = bool(page) and end < seen and end <= _MAX_OFFSET
         last = f" to {options.filed_to}" if options.filed_to else ""
         notes = [f"Filings from {options.first}{last}.", *(n for one in found for n in one.notes)]
+        notes[:0] = _unread(reader.portals).values()
         if not found:
             notes.append("No register can answer this. The reasons are under not_searched.")
         elif not rows:
@@ -869,6 +872,13 @@ class StateEventsAdapter(StateCompaniesAdapter):
             source_urls=[f"https://{table.replace('/', '/d/')}" for table in updated],
             page=Page(total=total, next_cursor=str(end) if more else None),
             cache_ttl_seconds=_CACHE_SECONDS,
+            partial=bool(failed or reader.portals.unread),
+            attribution=", ".join(
+                "Connecticut Secretary of the State" if state == "CT" else _OFFICES[state]
+                for state in options.states
+                if state not in not_searched
+            )
+            or None,
         )
 
 

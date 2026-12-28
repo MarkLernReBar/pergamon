@@ -2083,7 +2083,7 @@
       "city",
       "beds"
     ],
-    "limits": "Homes for three or four adults. Only homes whose operator is a company are shown, so homes held by a person are left out. No website or email.",
+    "limits": "Homes for three or four adults. Only homes whose operator is a company are shown, so homes held by a person are left out. No website or email. Beds are the capacity of the home.",
     "counted": 2091,
     "counted_on": "2026-12-26"
   },
@@ -2179,7 +2179,7 @@
       "city",
       "children"
     ],
-    "limits": "Renewed every day by the state. Care in a private home and programs outside Wisconsin are left out. No email or website.",
+    "limits": "Renewed every day by the state. Care in a private home and programs outside Wisconsin are left out. No email or website. Size is the number of children allowed, not the number enrolled.",
     "counted": 2550,
     "counted_on": "2026-12-26"
   },
@@ -3291,7 +3291,7 @@
       "city",
       "state"
     ],
-    "limits": "Each row is one licensed fund, so a manager can have several. Some funds no longer make new investments. The phone is the one for investors. No street or website.",
+    "limits": "Each row is one licensed fund, so a manager can have several. Some funds no longer make new investments. The phone is the one for investors. No street or website. The fund size column names no currency. US dollars is our reading.",
     "counted": 376,
     "counted_on": "2026-12-26"
   },

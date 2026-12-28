@@ -608,3 +608,35 @@ async def test_new_york_narrows_the_query_to_the_company_and_city(settings: Sett
     await _call(settings, _payrolls(weeks, seen), NEW_YORK, **options)
     assert "like '%SAMPLE%'" in seen[0] and "like '%PAVING%'" in seen[0]
     assert "starts_with(upper(project_city), 'ALBANY,')" in seen[0]
+
+
+async def test_x4_the_short_record_keeps_the_floor_or_the_range(settings: Settings) -> None:
+    result = await _call(settings, _files(), PLANS, company="copper kettle mfg")
+    assert result.primitives[0].summary == (
+        "At least 180 active participants in the employer's largest benefit plan, as of 2025-12-31."
+    )
+    facts = {"count_from": 100, "count_to": 499, "counts": "employees", "as_of": "2026-11-01"}
+    said = employer_registers._size_in_words
+    assert said(facts) == "100 to 499 employees, as of 2026-11-01."
+    assert said(facts | {"count_to": None}) == "100 or more employees, as of 2026-11-01."
+    assert said({"count_reason": "The employer left the number blank."}) == (
+        "The employer left the number blank."
+    )
+
+
+@pytest.mark.parametrize(
+    ("options", "other"), [({}, 2024), ({"plan_year": 2025}, 2024), ({"plan_year": 2024}, 2025)]
+)
+async def test_a_missing_file_of_a_published_year_is_not_the_callers_fault(
+    settings: Settings, options: dict[str, Any], other: int
+) -> None:
+    """X5. Nobody asked for the year, and the year that just failed is no advice."""
+
+    def gone(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(404)
+
+    with pytest.raises(UpstreamError, match=f"later, or set plan_year to {other}") as caught:
+        await _call(settings, gone, PLANS, company="copper kettle mfg", **options)
+    assert caught.value.retryable
+    with pytest.raises(InvalidOptions, match="no files for plan year 2031. Try 2025"):
+        await _call(settings, gone, PLANS, company="copper kettle mfg", plan_year=2031)

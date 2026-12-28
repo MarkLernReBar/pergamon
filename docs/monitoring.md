@@ -12,11 +12,12 @@ The recipe file is the portable request document that `pergamon workflow --recip
 
 ## What a comparison reports
 
-Each poll prints one JSON line. A publisher error preserves the previous baseline even when some sources succeed, so recovery alone cannot create a new match. Other changes can repeat until a successful poll saves the new baseline.
+Each poll prints one JSON line. A publisher error preserves the previous baseline even when some sources succeed, so recovery alone cannot create a new match. After such an error, other changes can repeat until a successful poll saves the new baseline. When a source answered only in part, the rows it did send are compared and stored. Rows and fields it left out stay with their old citation, and none is reported as removed.
 
 - **Baseline.** The first run for a state file stores the report and says so. There is nothing to compare yet.
 - **Added, changed, removed, unobserved.** Row keys sorted into the same conservative buckets a [refresh](agent-workflows.md) uses. A row missing from a bounded or incomplete window is *unobserved*, never removed; removal is claimed only when the checked scope is exhaustive.
 - **Exact old and new values.** For every changed row, each moved field carries both values with its citation: provider, capability, record ID, field path, confidence, source URLs and retrieval time. Added rows report their new fields; removed rows report the old fields they had. The reason for each row is the list of fields that are new or changed, or `gaps`, `links` or `conflicts` when only those row attributes moved.
+- **Attempted and confirmed.** `attempted_at` is when a run asked. `confirmed_at` moves only when every source answered whole. A run in which one source failed in part can store changes of the others, and then it stays. After a run with failed reads, no row is reported as removed. `baseline_partial` marks a baseline that began with a source missing.
 - **Failures.** Every failed source call with its provider, capability and error reason, including runs that still returned rows.
 
 ## State handling

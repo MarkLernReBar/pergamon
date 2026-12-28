@@ -27,6 +27,7 @@ from pydantic import BaseModel, Field, JsonValue, model_validator
 
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, ProviderDescriptor
 from pergamon.errors import ProviderNotConfigured, UpstreamError
+from pergamon.http import note_held
 from pergamon.primitives import Organization, Place, Primitive
 from pergamon.providers.base import SourceAdapter
 
@@ -40,6 +41,27 @@ OSHA_ITA_PARQUET = "osha_ita.parquet"
 FMCSA_FLEETS_PARQUET = "fmcsa_fleets.parquet"
 FAA_AIRCRAFT_PARQUET = "faa_aircraft.parquet"
 HRSA_340B_PARQUET = "hrsa_340b.parquet"
+# The register's count of each kind of vehicle, by how the company holds it. A blank cell was not
+# filed. The filing form has two more columns for hazmat cargo tanks, which the file leaves out.
+FMCSA_EQUIPMENT: dict[str, dict[str, str]] = {
+    kind: {"owned": f"own{code}", "term_leased": f"trm{code}", "trip_leased": f"trp{code}"}
+    for kind, code in {
+        "straight_trucks": "truck",
+        "truck_tractors": "tract",
+        "trailers": "trail",
+        "motor_coaches": "coach",
+        "school_buses_1_8": "school_1_8",
+        "school_buses_9_15": "school_9_15",
+        "school_buses_16_plus": "school_16",
+        "vans_1_8": "van_1_8",
+        "vans_9_15": "van_9_15",
+        "vans_16_plus": "bus_16",
+        "limousines_1_8": "limo_1_8",
+        "limousines_9_15": "limo_9_15",
+        "limousines_16_plus": "limo_16",
+    }.items()
+}
+FMCSA_EQUIPMENT_COLUMNS = [column for kind in FMCSA_EQUIPMENT.values() for column in kind.values()]
 FMCSA_FLEET_COLUMNS = (
     "dot_number legal_name dba_name phy_street phy_city phy_state phy_zip phone truck_units "
     "power_units bus_units total_drivers total_cdl classdef hm_ind business_org_desc "
@@ -49,7 +71,7 @@ FMCSA_FLEET_COLUMNS = (
     "crgo_livestock crgo_grainfeed crgo_coalcoke crgo_meat crgo_garbage crgo_usmail crgo_chem "
     "crgo_drybulk crgo_coldfood crgo_beverages crgo_paperprod crgo_utility crgo_farmsupp "
     "crgo_construct crgo_waterwell"
-).split()
+).split() + FMCSA_EQUIPMENT_COLUMNS
 _FAA_COLUMNS = {
     "master": {
         "nnumber": "n_number",
@@ -128,6 +150,21 @@ def _require_store_file(lakehouse_dir: Path | None, filename: str, import_hint: 
             f"Local lakehouse file not found: {path}. Import it first with: {import_hint}"
         )
     return path
+
+
+def note_local_copy(path: Path) -> str:
+    """The day a local file was imported. The answer then carries that time and not today's.
+
+    An import writes the file, so its time on disk is the time of the import. The publisher's own
+    date is not in the file.
+    """
+    imported = datetime.fromtimestamp(path.stat().st_mtime, UTC)
+    note_held(imported)
+    return imported.date().isoformat()
+
+
+def _copy_note(imported: str) -> str:
+    return f"From a local file written on {imported}. The publisher's file can be older than that."
 
 
 class BBoxPlacesInput(BaseModel, extra="forbid", str_strip_whitespace=True):
@@ -456,7 +493,11 @@ class FoursquarePlacesAdapter(SourceAdapter):
     def primitive_capabilities(self) -> set[str]:
         return {"places.search"}
 
-    def _run_query(self, options: FoursquarePlacesInput) -> tuple[list[dict[str, Any]], str]:
+    def _run_query(
+        self, options: FoursquarePlacesInput
+    ) -> tuple[list[dict[str, Any]], str, list[Path]]:
+        """The rows, where they came from, and the local files among that."""
+        local: list[Path] = []
         local_dir = self._lakehouse_dir / "foursquare" if self._lakehouse_dir is not None else None
         if self._parquet_override:
             duckdb = _import_duckdb()
@@ -466,6 +507,7 @@ class FoursquarePlacesAdapter(SourceAdapter):
             duckdb = _import_duckdb()
             con = duckdb.connect()
             source = str(local_dir / "*.parquet")
+            local = sorted(local_dir.glob("*.parquet"))
         else:
             con = _connect_httpfs()
             source = FOURSQUARE_DEFAULT_GLOB
@@ -499,7 +541,7 @@ class FoursquarePlacesAdapter(SourceAdapter):
             cursor = con.execute(sql, params)
             cols = [desc[0] for desc in cursor.description]
             rows = [dict(zip(cols, rec, strict=True)) for rec in cursor.fetchall()]
-            return rows, source
+            return rows, source, local
         except Exception as exc:
             msg = str(exc)
             if "401" in msg or "Unauthorized" in msg:
@@ -518,7 +560,9 @@ class FoursquarePlacesAdapter(SourceAdapter):
     ) -> AdapterResult:
         if capability_id != "places.search" or not isinstance(options, FoursquarePlacesInput):
             raise UpstreamError("Expected places.search with FoursquarePlacesInput")
-        rows, source = await asyncio.to_thread(self._run_query, options)
+        rows, source, local = await asyncio.to_thread(self._run_query, options)
+        # The oldest file says how old the answer can be.
+        copied = min(map(note_local_copy, local), default=None)
         primitives: list[Primitive] = []
         records_out: list[dict[str, JsonValue]] = []
         for row in rows:
@@ -578,6 +622,7 @@ class FoursquarePlacesAdapter(SourceAdapter):
                 "count": len(records_out),
                 "verification_tier": "published_exact",
                 "places": records_out,
+                **({"local_copy_imported": copied, "note": _copy_note(copied)} if copied else {}),
             },
             source_urls=[source],
             upstream_status=200,
@@ -623,7 +668,7 @@ class DolForm5500Adapter(SourceAdapter):
             "pergamon lakehouse import form5500 --file <f_5500.csv-or-zip>",
         )
 
-    def _run_query(self, options: Form5500SearchInput) -> tuple[list[dict[str, Any]], str]:
+    def _run_query(self, options: Form5500SearchInput) -> tuple[list[dict[str, Any]], Path]:
         path = _require_store_file(
             self._lakehouse_dir,
             FORM5500_PARQUET,
@@ -660,7 +705,7 @@ class DolForm5500Adapter(SourceAdapter):
             cursor = con.execute(sql, params)
             cols = [desc[0] for desc in cursor.description]
             rows = [dict(zip(cols, rec, strict=True)) for rec in cursor.fetchall()]
-            return rows, path.as_uri()
+            return rows, path
         except Exception as exc:
             raise UpstreamError(f"DOL Form 5500 query failed: {exc}") from exc
         finally:
@@ -671,7 +716,8 @@ class DolForm5500Adapter(SourceAdapter):
     ) -> AdapterResult:
         if capability_id != "plans.search" or not isinstance(options, Form5500SearchInput):
             raise UpstreamError("Expected plans.search with Form5500SearchInput")
-        rows, source_uri = await asyncio.to_thread(self._run_query, options)
+        rows, path = await asyncio.to_thread(self._run_query, options)
+        copied = note_local_copy(path)
         primitives: list[Primitive] = []
         out: list[dict[str, JsonValue]] = []
         for idx, row in enumerate(rows):
@@ -730,8 +776,10 @@ class DolForm5500Adapter(SourceAdapter):
                 "count": len(out),
                 "verification_tier": "statutory",
                 "plans": out,
+                "local_copy_imported": copied,
+                "note": _copy_note(copied),
             },
-            source_urls=[source_uri],
+            source_urls=[path.resolve().as_uri()],
             upstream_status=200,
         )
 
@@ -775,7 +823,7 @@ class OshaItaAdapter(SourceAdapter):
             "pergamon lakehouse import osha-ita --file <ita_summary.csv>",
         )
 
-    def _run_query(self, options: OshaItaSearchInput) -> tuple[list[dict[str, Any]], str]:
+    def _run_query(self, options: OshaItaSearchInput) -> tuple[list[dict[str, Any]], Path]:
         path = _require_store_file(
             self._lakehouse_dir,
             OSHA_ITA_PARQUET,
@@ -816,7 +864,7 @@ class OshaItaAdapter(SourceAdapter):
             cursor = con.execute(sql, params)
             cols = [desc[0] for desc in cursor.description]
             rows = [dict(zip(cols, rec, strict=True)) for rec in cursor.fetchall()]
-            return rows, path.as_uri()
+            return rows, path
         except Exception as exc:
             raise UpstreamError(f"OSHA ITA query failed: {exc}") from exc
         finally:
@@ -827,7 +875,8 @@ class OshaItaAdapter(SourceAdapter):
     ) -> AdapterResult:
         if capability_id != "establishments.search" or not isinstance(options, OshaItaSearchInput):
             raise UpstreamError("Expected establishments.search with OshaItaSearchInput")
-        rows, source_uri = await asyncio.to_thread(self._run_query, options)
+        rows, path = await asyncio.to_thread(self._run_query, options)
+        copied = note_local_copy(path)
         primitives: list[Primitive] = []
         out: list[dict[str, JsonValue]] = []
         for idx, row in enumerate(rows):
@@ -895,13 +944,14 @@ class OshaItaAdapter(SourceAdapter):
                 "count": len(out),
                 "verification_tier": "statutory",
                 "establishments": out,
+                "local_copy_imported": copied,
                 "note": (
                     "Each row is one site, with the yearly average of its employees. Only larger "
                     "sites and some industries must file. This file holds injuries and no OSHA "
-                    "inspections, violations or fines."
+                    f"inspections, violations or fines. {_copy_note(copied)}"
                 ),
             },
-            source_urls=[source_uri],
+            source_urls=[path.resolve().as_uri()],
             upstream_status=200,
         )
 
@@ -1039,8 +1089,11 @@ def import_fmcsa_fleets(source_file: Path, store_dir: Path) -> dict[str, JsonVal
         # Officer names and email addresses in the file are left out of the local copy.
         keep = [c for c in FMCSA_FLEET_COLUMNS if c in present]
         picked = ", ".join(f'nullif(trim("{present[c]}"), \'\') AS "{c}"' for c in keep)
+        # A missing equipment column stays missing, so it never looks like a blank filing.
         absent = ", ".join(
-            f'NULL::VARCHAR AS "{c}"' for c in FMCSA_FLEET_COLUMNS if c not in present
+            f'NULL::VARCHAR AS "{c}"'
+            for c in FMCSA_FLEET_COLUMNS
+            if c not in present and c not in FMCSA_EQUIPMENT_COLUMNS
         )
         columns = f"{picked}, {absent}" if absent else picked
         con.execute(
@@ -1056,6 +1109,16 @@ def import_fmcsa_fleets(source_file: Path, store_dir: Path) -> dict[str, JsonVal
             "row_count": int(count_row[0]) if count_row else 0,
             "imported_at": datetime.now(UTC).isoformat(),
         }
+    finally:
+        con.close()
+
+
+def fmcsa_fleets_hold_equipment(path: Path) -> bool:
+    """Whether the local copy has the counts by kind of vehicle. Older copies do not."""
+    con = _import_duckdb().connect()
+    try:
+        columns = con.execute("DESCRIBE SELECT * FROM read_parquet(?)", [str(path)]).fetchall()
+        return set(FMCSA_EQUIPMENT_COLUMNS) <= {row[0] for row in columns}
     finally:
         con.close()
 
@@ -1191,7 +1254,12 @@ def lakehouse_status(store_dir: Path | None) -> dict[str, JsonValue]:
         p = store_dir / name
         if not p.is_file():
             return {"present": False, "path": str(p), "size_bytes": 0}
-        return {"present": True, "path": str(p), "size_bytes": p.stat().st_size}
+        return {
+            "present": True,
+            "path": str(p),
+            "size_bytes": p.stat().st_size,
+            "imported_at": datetime.fromtimestamp(p.stat().st_mtime, UTC).isoformat(),
+        }
 
     return {
         "duckdb_installed": duckdb_installed,

@@ -3425,7 +3425,7 @@
       "license"
     ],
     "license": "CC BY 4.0",
-    "limits": "Sites with large fuel tanks. Not every one is a gas station, and some belong to factories. The parent holds the permit. No phone or website.",
+    "limits": "Sites with large fuel tanks. Not every one is a gas station, and some belong to factories. The parent holds the permit. No phone or website. The capacity column names no unit. Litres is our reading.",
     "counted": 5618,
     "counted_on": "2026-12-25"
   },
@@ -4035,7 +4035,7 @@
       "phone"
     ],
     "license": "CC BY 4.0",
-    "limits": "No website. People who look after children at home are not in the table.",
+    "limits": "No website. People who look after children at home are not in the table. The licensed_children size is the number of places, not of children who attend.",
     "counted": 3814,
     "counted_on": "2026-12-25"
   },
@@ -4089,7 +4089,7 @@
       "phone"
     ],
     "license": "CC BY 4.0",
-    "limits": "Nonprofit offices that manage home child care. The people who offer it are not in the table.",
+    "limits": "Nonprofit offices that manage home child care. The people who offer it are not in the table. The children size is the number of places, not of children who attend.",
     "counted": 160,
     "counted_on": "2026-12-25"
   },
@@ -4850,7 +4850,7 @@
       "street"
     ],
     "license": "CC BY 4.0",
-    "limits": "Sites that reported for the newest year, which was 2025 in December 2026, which must emit a lot to be on the list. The street line also holds the town and postal code. No phone or website.",
+    "limits": "Sites that reported for the newest year, which was 2025 in December 2026, which must emit a lot to be on the list. The street line also holds the town and postal code. No phone or website. The emissions column names no unit. Tonnes of CO2 equivalent is our reading.",
     "counted": 290,
     "counted_on": "2026-12-26"
   },
@@ -10118,7 +10118,7 @@
       "city"
     ],
     "license": "Licence Ouverte 2.0",
-    "limits": "Only sites that got ADEME money. Some are not open yet, so read the status. No phone or website.",
+    "limits": "Only sites that got ADEME money. Some are not open yet, so read the status. No phone or website. The dispensing column names no unit. Kilograms a day is our reading.",
     "counted": 83,
     "counted_on": "2026-12-25"
   },
@@ -10165,7 +10165,7 @@
       "name",
       "city"
     ],
-    "limits": "One row for each plant, under the name of its developer. Plants with no developer in the table are left out. No phone or website.",
+    "limits": "One row for each plant, under the name of its developer. Plants with no developer in the table are left out. No phone or website. The power column names no unit. Megawatts is our reading.",
     "counted": 268,
     "counted_on": "2026-12-25"
   },
@@ -10215,7 +10215,7 @@
       "name",
       "city"
     ],
-    "limits": "The table is from September 2025. The parent is the operator. Networks still being built and networks without an ID are left out. No phone or website.",
+    "limits": "The table is from September 2025. The parent is the operator. Networks still being built and networks without an ID are left out. No phone or website. The power column names no unit. Megawatts is our reading.",
     "counted": 790,
     "counted_on": "2026-12-25",
     "not_searchable": [

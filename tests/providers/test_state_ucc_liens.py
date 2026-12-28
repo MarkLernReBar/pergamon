@@ -253,6 +253,8 @@ class Portals:
         found = re.fullmatch(r"/resource/([a-z0-9-]+)\.json", request.url.path)
         assert found
         self.asked.append((found[1], request.url.params["$query"]))
+        if found[1] in self.down:
+            return self.down[found[1]]
         source = f'"{found[1]}"'
         for step in request.url.params["$query"].replace(":id", "rid").split(" |> "):
             head, *rest = re.split(r" (where|order by|group by|limit) ", f"{step} ", maxsplit=1)
@@ -462,3 +464,87 @@ def test_input_validation(options: dict[str, Any]) -> None:
 def test_a_state_can_be_written_out() -> None:
     assert StateUccSearchInput(state="New York City", debtor="Acme").state == "NY"
     assert StateUccSearchInput(state="or", debtor="Acme").state == "OR"
+
+
+async def test_pin_the_kind_of_a_filing_stays(portals: Portals) -> None:
+    """One lien is one row now. The old kind stands on it and on each of its filings."""
+    result = await ask(portals, state="CO", debtor="Oak Street Millwork")
+    for lien in result.data["filings"]:
+        assert lien["transaction_type"] == "Initial Filing"
+        kinds = [one["transaction_type"] for one in lien["filings"]]
+        assert kinds == ["Initial Filing", "Amendment"]
+    (lien,) = (await ask(portals, state="CT", debtor="Elm Excavating")).data["filings"]
+    assert lien["transaction_type"]
+    (lien,) = (await ask(portals, state="OR", debtor="Maple Farms")).data["filings"]
+    assert "transaction_type" in lien
+    lien = (await ask(portals, state="NY", debtor="Birch Builders")).data["filings"][0]
+    assert lien["filing_type"] == "INIT"
+    assert lien["filing_type_name"] == "UCC financing statement"
+
+
+async def test_pin_a_date_filter_says_which_day_counts(portals: Portals) -> None:
+    result = await ask(portals, state="CO", city="Denver", filed_from="2026-01-01")
+    assert "first filed" in result.data["note"]
+
+
+async def test_pin_x5_a_failed_register_makes_the_answer_partial(portals: Portals) -> None:
+    portals.down["data.oregon.gov"] = httpx.Response(503)
+    result = await ask(portals, debtor="Maple")
+    assert result.partial is True and result.data["total"] is None
+
+
+async def test_x6_paging_every_state_ends_before_a_page_that_is_refused(
+    portals: Portals, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Saved calls that page without a state met an error. The limit is now said in advance."""
+    schema = module.StateUccSearchInput.model_json_schema()["properties"]
+    assert "Set state to page further" in schema["offset"]["description"]
+    monkeypatch.setattr(module, "_MAX_MERGED", 4)
+    first = await ask(portals, secured_party="Sample Tractor", limit=2)
+    assert first.page.next_cursor == "2" and "needs a state" not in first.data["note"]
+    second = await ask(portals, secured_party="Sample Tractor", limit=2, offset=2)
+    assert second.data["total"] == 5 and second.page.next_cursor is None
+    assert "needs a state" in second.data["note"]
+
+
+@pytest.mark.parametrize(
+    ("table", "options", "missing"),
+    [
+        (module._CO_COLLATERAL, {"state": "CO", "debtor": "Oak Street Millwork"}, "collateral"),
+        (module._CO_SECURED, {"state": "CO", "debtor": "Oak Street Millwork"}, "secured parties"),
+        (module._NY_REFERENCES, {"state": "NY", "debtor": "Cedar Realty"}, "terminations"),
+        (module._OR_SECURED, {"state": "OR", "debtor": "Maple Bakery"}, "first filings"),
+    ],
+)
+async def test_x5_a_second_table_that_fails_keeps_the_liens(
+    portals: Portals, table: str, options: dict[str, Any], missing: str
+) -> None:
+    """The liens were found. Only what the failed table adds is unknown."""
+    before = await ask(portals, **options)
+    portals.down[table] = httpx.Response(403, text="Forbidden")
+    result = await ask(portals, **options)
+    assert before.data["count"] and set(numbers(before)) <= set(numbers(result))
+    [told] = result.data["not_read"].values()
+    assert missing in told and told in result.data["note"]
+    assert result.partial and result.cache_ttl_seconds == 0 and "state_errors" not in result.data
+    assert "do not hold the first filing" not in str(result.data["filings"])
+
+
+async def test_an_oregon_lien_without_its_first_filing_gives_no_original_number(
+    portals: Portals,
+) -> None:
+    """The list of lenders gives only a file number, which can be of a later filing."""
+    asked = {"state": "OR", "secured_party": "Sample Tractor", "filed_to": "2021-01-01"}
+    (lien,) = (await ask(portals, **asked)).data["filings"]
+    assert lien["filing_number"] and "original_file_number" not in lien
+    (lien,) = (await ask(portals, state="OR", debtor="Maple Farms")).data["filings"]
+    assert lien["original_file_number"] == lien["filing_number"] == "700"
+
+
+async def test_a_date_filter_needs_the_older_first_filings(portals: Portals) -> None:
+    """Without them nobody knows the day of an older lien, so there is no answer and no 'none'."""
+    asked = {"state": "OR", "debtor": "Maple Bakery", "filed_to": "2022-01-01"}
+    assert numbers(await ask(portals, **asked)) == ["500"]
+    portals.down[module._OR_SECURED] = httpx.Response(403, text="Forbidden")
+    with pytest.raises(UpstreamError):
+        await ask(portals, **asked)

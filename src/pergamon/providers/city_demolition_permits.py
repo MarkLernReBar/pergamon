@@ -996,6 +996,7 @@ class CityDemolitionPermitsAdapter(SourceAdapter):
                 ),
             },
             source_urls=source_urls or [feeds[0].portal_url],
+            partial=bool(errors),
             page=Page(next_cursor=next_cursor),
             primitives=primitives,
             license="Public open data of each participating state, county and city agency.",

@@ -749,10 +749,17 @@ async def test_without_the_older_file_only_its_facts_go_missing(settings: Settin
 
 
 @pytest.mark.parametrize("status", [403, 500])
-async def test_a_broken_older_file_is_an_error(settings: Settings, status: int) -> None:
+async def test_a_broken_older_file_leaves_the_daily_ones(settings: Settings, status: int) -> None:
+    """X5: the products of the daily files stay, and no file is said to have ended."""
     adapter, _ = _adapter(settings, missing=(status, OLDER))
-    with pytest.raises(UpstreamError, match=str(status)):
-        await call_adapter(adapter, "products.search", {"query": "okta"})
+    result = await call_adapter(adapter, "products.search", {"query": "okta"})
+    (row,) = result.data["products"]
+    assert row["impact_level"] is None and row["agency_count"] == 2
+    assert "This call could not read the file with impact level" in result.data["note"]
+    assert "no longer serves" not in result.data["note"] and str(status) in result.data["note"]
+    # A product that no daily file names can be in the older one, so it is not said to be missing.
+    with pytest.raises(UpstreamError, match="could not read the older file"):
+        await call_adapter(adapter, "products.get", {"fedramp_id": "FR9999999999"})
 
 
 @pytest.mark.parametrize(
@@ -765,8 +772,6 @@ async def test_a_broken_older_file_is_an_error(settings: Settings, status: int) 
         (STATUSES, "to_status"),
         (LETTERS, "is_active"),
         (AGENCIES, "abbreviation"),
-        (OLDER, "impact_level"),
-        (OLDER, "ato_date"),
         (AGENCIES, "export_timestamp"),
         (LETTERS, "atos"),
     ],
@@ -778,6 +783,15 @@ async def test_a_renamed_column_is_named(settings: Settings, name: str, column: 
     with pytest.raises(UpstreamError, match=column) as caught:
         await call_adapter(adapter, "products.search", {"query": "okta"})
     assert name in caught.value.message
+
+
+@pytest.mark.parametrize("column", ["impact_level", "ato_date"])
+async def test_a_renamed_column_of_the_older_file_is_named(settings: Settings, column: str) -> None:
+    files = copy.deepcopy(_files())
+    files[OLDER] = json.loads(json.dumps(files[OLDER]).replace(f'"{column}"', '"renamed"'))
+    adapter, _ = _adapter(settings, files)
+    result = await call_adapter(adapter, "products.search", {"query": "okta"})
+    assert result.data["products"] and column in result.data["note"]
 
 
 async def test_renamed_statuses_do_not_look_like_an_empty_market(settings: Settings) -> None:

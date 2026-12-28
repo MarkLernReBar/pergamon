@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import httpx
 import pytest
+from fastapi.testclient import TestClient
 
+from pergamon.app import create_app
 from pergamon.errors import UpstreamError, UpstreamRejected
 from pergamon.http import HttpGateway
 from pergamon.providers.allbiz import (
@@ -241,3 +244,57 @@ async def test_a_contact_list_that_cannot_be_read_is_not_empty(settings, contact
     )
     assert result.data["contacts"] == []
     assert note in result.data["note"] if note else "note" not in result.data
+
+
+_FIRST, _NEW = "http://www.example.com", "www.example.com"
+
+
+@pytest.mark.parametrize(
+    ("printed", "website", "note"),
+    [
+        (f"{_FIRST} http://www.example.net", _FIRST, "More is printed"),
+        (f"{_NEW};www.example.net", _NEW, "More is printed"),
+        (f"{_NEW} (new site)", _NEW, "More is printed"),
+        (f"#1 plumber {_NEW}", _NEW, "More is printed"),
+        ("office@example.com", None, "A website is printed"),
+        ("ask at the desk", None, "A website is printed"),
+        (f"//{_NEW}", _NEW, None),
+        (_NEW, _NEW, None),
+        ("N/A", None, None),
+        ("-", None, None),
+    ],
+)
+def test_every_part_of_a_printed_website_is_kept(
+    settings, printed: str, website: str | None, note: str | None
+) -> None:
+    """X7. A business that prints a website must not look like one without a website."""
+    pages = {
+        "/search": (FIXTURES / "allbiz_search.html").read_text(),
+        "": (FIXTURES / "allbiz_profile.html").read_text(),
+    }
+    pages["/search"] = pages["/search"].replace(">magticket.com<", f">{printed}<")
+    pages[""], changed = re.subn(
+        r'(\\"website\\":\\")[^"\\]*', lambda found: found[1] + printed, pages[""]
+    )
+    assert changed and printed in pages["/search"]
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, text=pages.get(request.url.path, pages[""]))
+
+    app = create_app(settings, http_transport=httpx.MockTransport(handler), resolve_dns=False)
+    with TestClient(app) as client:
+        search = {"provider": "allbiz", "capability": "businesses.search"}
+        listed = client.post("/v1/scrape", json=search | {"options": {"query": "tickets"}}).json()
+        row = listed["data"]["businesses"][0]
+        page = {"url": f"https://www.allbiz.com/business/{row['slug']}"}
+        call = {"provider": "allbiz", "capability": "profiles.get", "options": page}
+        record = client.post("/v1/scrape", json=call).json()["data"]["business"]
+        short = client.post("/v1/records", json={"calls": [call]}).json()["sources"]
+    text = printed if note else None
+    for each in (row, record):
+        assert (each["website"], each["website_text"]) == (website, text)
+    assert (f"listings: {note}" in listed["data"].get("note", "")) is bool(note)
+    assert (record["website_note"] or "").startswith(note or "")
+    shown = json.dumps(short)
+    for value in filter(None, (website, text, record["website_note"])):
+        assert json.dumps(value) in shown

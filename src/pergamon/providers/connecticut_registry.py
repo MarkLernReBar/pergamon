@@ -40,7 +40,7 @@ from pergamon.errors import (
 from pergamon.http import HttpGateway, HttpResult, ensure_success
 from pergamon.primitives import Filing, Organization, Person, Primitive
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.utils import as_list, as_object
+from pergamon.providers.utils import as_list, as_object, if_read
 
 HOST = "data.ct.gov"
 _TIMEOUT_SECONDS = 45.0
@@ -1220,11 +1220,11 @@ class ConnecticutRegistryAdapter(SourceAdapter):
                 raise _unread(f"no rows although it counts {total:,}")
         keys = [_text(row, "id") for row in reply.rows]
         tables = [BUSINESSES, *([NAMES] if options.name else [])]
-        principals: list[Row] = []
-        agents: list[Row] = []
+        listed: tuple[list[Row], list[Row]] | None = None
         if options.include_details and keys:
-            principals, agents = await self._people(keys)
+            listed = await if_read(self._people(keys))
             tables += [PRINCIPALS, AGENTS]
+        principals, agents = listed or ([], [])
         runs, serves = _by(principals, "business_id"), _by(agents, "business_key")
         found: list[Facts] = []
         for key, row in zip(keys, reply.rows, strict=True):
@@ -1232,7 +1232,7 @@ class ConnecticutRegistryAdapter(SourceAdapter):
             facts = _business(row, [*people[0], *people[1]])
             if key in old:
                 facts["former_name_that_fits"] = old[key]
-            if options.include_details:
+            if listed:
                 facts["principals"] = _unique(
                     _official(one, options.include_home_addresses) for one in people[0]
                 )
@@ -1249,6 +1249,8 @@ class ConnecticutRegistryAdapter(SourceAdapter):
             )
         if not options.include_details and found:
             note += "Set include_details to true for principals and agents. "
+        elif found and not listed:
+            note += "The principals and agents could not be read just now. "
         items = [self._organization(facts) for facts in found]
         return self._list(
             "businesses", found, items, total, options, reply, note + _COMPANY_NOTE, tables
@@ -1296,25 +1298,40 @@ class ConnecticutRegistryAdapter(SourceAdapter):
             )
         row = reply.rows[0]
         key = _text(row, "id")
-        (principals, agents), names, filings = await asyncio.gather(
-            self._people([key]),
-            self._of(NAMES, "unique_key", [key], "name_change_date desc"),
-            self._of(FILINGS, "account", [key], "filing_date desc"),
+        listed, names, filings = await asyncio.gather(
+            if_read(self._people([key])),
+            if_read(self._of(NAMES, "unique_key", [key], "name_change_date desc")),
+            if_read(self._of(FILINGS, "account", [key], "filing_date desc")),
         )
-        # The portal puts an empty date first. It belongs with the oldest filings.
-        filings = sorted(filings, key=lambda filing: _text(filing, "filing_date"), reverse=True)
+        principals, agents = listed or ([], [])
         facts = _business(row, [*principals, *agents])
         people = _unique(_official(one, options.include_home_addresses) for one in principals)
-        shown = [_filled(_facts(filing, _FILING_FIELDS)) for filing in filings]
+        # The portal puts an empty date first. It belongs with the oldest filings.
+        shown = [
+            _filled(_facts(filing, _FILING_FIELDS))
+            for filing in sorted(
+                filings or [], key=lambda filing: _text(filing, "filing_date"), reverse=True
+            )
+        ]
+        # A part that could not be read is null. An empty list means that the registry has none.
         facts |= {
-            "principals": people,
-            "agents": _unique(_official(one, options.include_home_addresses) for one in agents),
-            "name_changes": _unique(_filled(_facts(name, _NAME_FIELDS)) for name in names),
-            "filings": [*shown[: options.filing_limit]],
-            "filing_count": len(shown),
+            "principals": people if listed else None,
+            "agents": _unique(_official(one, options.include_home_addresses) for one in agents)
+            if listed
+            else None,
+            "name_changes": None
+            if names is None
+            else _unique(_filled(_facts(name, _NAME_FIELDS)) for name in names),
+            "filings": None if filings is None else [*shown[: options.filing_limit]],
+            "filing_count": None if filings is None else len(shown),
         }
-        note = "" if people else "The registry lists no principal for this company. "
-        if not agents:
+        parts = {"principals and agents": listed, "name changes": names, "filings": filings}
+        note = ""
+        if unread := [what for what, part in parts.items() if part is None]:
+            note = f"These could not be read just now: {', '.join(unread)}. "
+        if listed and not people:
+            note += "The registry lists no principal for this company. "
+        if listed and not agents:
             note += "It lists no agent. "
         if len(shown) > options.filing_limit:
             note += "Only the newest filings are shown. Raise filing_limit for more. "

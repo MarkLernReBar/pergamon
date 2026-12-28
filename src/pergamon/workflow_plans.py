@@ -177,6 +177,43 @@ def _board_reference(reference: list[RecordCall], fields: dict[str, JsonValue]) 
     return True
 
 
+# What a caller can add behind a place, as in "in Dayton, OH with at least 20 trucks". Only words
+# that are clearly a condition count. Anything else stays a part of the place.
+_NUMBER = (
+    r"(?:\d[\d,.]*\+?|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty"
+    r"|forty|fifty|(?:a |one )?hundred)"
+)
+_COUNTED_THING = (
+    # 8 Mile Road, 1500 Van Ness Ave and 100 Office Park Dr are places.
+    r"(?:trucks?|vans|van(?! (?:Ness|Nuys|Buren|(?-i:[A-Z])))|vehicles?|buses|drivers?|employees?"
+    r"|staff|people|workers?|locations?|stores?|offices?(?! (?:park|way|center|plaza))|years?"
+    r"|stars?|reviews?|miles|miles? radius|units?|homes?|crews?|million|billion)"
+)
+_CONDITION = re.compile(
+    r"(?<=[^\s,;(-])(?:[\s,;(]|(?<=\s)- )+"
+    r"(?:(?:and|but|not|no|no longer|still|now|currently|actively|is|are|preferably|ideally|highly"
+    r"|top|best|well|fully|family|locally|independently|privately|newly|recently|wom[ae]n"
+    r"|veteran|minority) )*"
+    r"(?:(?:with(?:out|in)?|that|who|which|whose|where the|having|hiring|using|employing|offering"
+    r"|running(?! (?:springs|water))"
+    r"|specializing|founded|established|opened|started|since|licensed|certified|accredited"
+    r"|rated|owned|except|excluding|in business|open (?:on|now|at|until|late|24)|at (?:least|most)"
+    r"|(?:more|less|fewer) than|\w+-owned)\b"
+    rf"|(?:(?:over|under|up to|around|about|near|between|from|a minimum of|minimum) |[<>]=? ?)?"
+    rf"(?:\$\d|{_NUMBER}(?: ?(?:to|and|-|\u2013) ?{_NUMBER})?"
+    rf"(?: (?:or (?:more|fewer|less)|plus))? {_COUNTED_THING}\b)"
+    r"|\d+-mile radius\b"
+    r"|(?:over|under|up to|[<>]=?) ?\$?\d)",
+    re.IGNORECASE,
+)
+_WANTED = re.compile(
+    r"\W*(?:with|including|and)(?: (?:the|their|and|or|a|company|business|contact|phone|email"
+    r"|e-mail|web ?site|address|street|owner|name|number|detail|info(?:rmation)?|url)"
+    r"s?(?:es)?,?)+\W*",
+    re.IGNORECASE,
+)
+
+
 def _prospecting(task: str, inputs: dict[str, JsonValue]) -> dict[str, JsonValue] | None:
     """Select only explicit business searches. General place and job queries stay separate."""
     text = task.strip().rstrip("?.")
@@ -220,7 +257,12 @@ def _prospecting(task: str, inputs: dict[str, JsonValue]) -> dict[str, JsonValue
         mode = "market"
     fields = {"query": query.strip(' "“”'), "mode": mode}
     if location:
-        fields["location"] = location.strip()
+        location, rest = location.strip(), ""
+        if found := _CONDITION.search(location):
+            location, rest = location[: found.start()], location[found.start() :]
+        fields["location"] = location
+        if rest and mode == "market" and not _WANTED.fullmatch(rest):
+            fields["condition"] = rest.strip(" ,.;()-")
     return {**fields, **inputs}
 
 
@@ -287,6 +329,12 @@ def propose(
     if not info:
         return None
     result = WorkflowPlan(name=name, scope=info.scope, status="clarify")
+    if name == "prospect" and "condition" in inputs:
+        result.problems.append(
+            f"the condition '{inputs['condition']}', which the business directories cannot check,"
+        )
+        result.input_schema = info.input_schema
+        return result
     if name == "prospect" and inputs.get("mode") in ("new_licenses", "moves"):
         result.required.extend(k for k in ("start_date","end_date") if not inputs.get(k))
     if need_phrase and not inputs.get("description"):

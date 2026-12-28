@@ -10,28 +10,61 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Mapping
-from typing import Any, cast
-from urllib.parse import urlsplit
+from collections import Counter
+from collections.abc import Iterable, Mapping
+from typing import Any, Protocol, cast
+from urllib.parse import parse_qs, urlsplit
 
 from bs4 import BeautifulSoup, Tag
 from pydantic import BaseModel, Field, JsonValue, field_validator
 
-from pergamon.contracts import AdapterResult, CapabilityDescriptor, ProviderDescriptor
+from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import UpstreamError, UpstreamRejected
-from pergamon.http import HttpGateway, HttpResult, ensure_success
+from pergamon.http import HttpGateway, HttpResult, ensure_success, replaceable
 from pergamon.primitive_utils import primitive_id
 from pergamon.primitives import Organization, Person, Primitive
+from pergamon.prospect_identity import _is_platform_host, host
 from pergamon.providers.base import SourceAdapter
+from pergamon.providers.utils import site_fields
 
 _YELLOWPAGES_HOSTS = ("www.yellowpages.com", "yellowpages.com")
+_LAST_PAGE = 50
 _BBB_HOSTS = ("www.bbb.org", "bbb.org")
 # Yellow Pages builds a page at these addresses for a business and links to it as the website.
 _YP_OWN_PAGES = re.compile(r"(?:^|\.)(?:yellowpages|localsearch)\.com$")
+_BBB_OWN_PAGES = re.compile(r"(?:^|\.)bbb\.org$")
+# A link inside the directory itself, a mail link or a telephone link leads to no website.
+_NO_SITE_LINK = re.compile(r"/(?!/)|[#?]|(?:javascript|mailto|tel):", re.IGNORECASE)
 _YP_NO_WEBSITE = (
     "The website link of this listing leads to a page that Yellow Pages made itself, not to a "
     "site of the business, so website is empty. directory_page holds the link. Such a page can "
     "also be about another business."
+)
+_NO_ADDRESS = (
+    "A website is printed, but its text is not one full web address, so website is empty. "
+    "website_text holds the text."
+)
+_MORE_TEXT = (
+    "More is printed than one web address. website is the first site in it, and website_text holds "
+    "all of it."
+)
+_DIRECTORY_SITES = ("allbiz.com", "bbb.org", "localsearch.com", "yellowpages.com")
+# A shop or a small firm often has its only site under its own name at one of these.
+_SITE_BUILDERS = (
+    "blogspot.com",
+    "business.site",
+    "godaddysites.com",
+    "myshopify.com",
+    "square.site",
+    "squarespace.com",
+    "webflow.io",
+    "weebly.com",
+    "wixsite.com",
+    "wordpress.com",
+)
+# These give each firm a path of its own instead of a name in front.
+_SITE_PATHS = re.compile(
+    r"(?:sites\.google\.com/(?:view|site|a)|squareup\.com/store)/[^/]", re.IGNORECASE
 )
 _YP_PATH = re.compile(r"^/[A-Za-z0-9._~%-]+/mip/[A-Za-z0-9][A-Za-z0-9._~%-]*/?$")
 _BBB_PATH = re.compile(
@@ -99,6 +132,116 @@ def skipped_note(skipped: int, what: str = "listings on this page") -> dict[str,
     return {"note": f"{skipped} {what} could not be read and are left out."} if skipped else {}
 
 
+def company_site(
+    printed: object, own_hosts: Iterable[str] = ()
+) -> tuple[str | None, str | None]:
+    """The company's own site and, apart from it, a page about the company on another site.
+
+    A review site, a social network, a map or a business directory is no site of the company. Nor is
+    a page of the directory that prints the link. Pass its hosts in ``own_hosts``.
+    """
+    text = _text(printed)
+    site = host(text) if text else None
+    # A mail address is no site, although its domain can be read like one.
+    if text is None or site is None or "@" in text.partition("://")[2].partition("/")[0] or (
+        "://" not in text and "@" in text.partition("/")[0]
+    ):
+        return None, None
+    if _is_under(site, _SITE_BUILDERS) and site not in _SITE_BUILDERS:
+        return text, None
+    if _SITE_PATHS.match(site + urlsplit(text if "://" in text else f"//{text}").path):
+        return text, None
+    listed = site in {host(name) for name in own_hosts} or _is_under(site, _DIRECTORY_SITES)
+    return (None, text) if listed or _is_platform_host(site) else (text, None)
+
+
+def website_note(fields: Mapping[str, Any]) -> str | None:
+    """What to know when the printed website is anything but one plain address."""
+    if not fields["website_text"]:
+        return None
+    return _MORE_TEXT if fields["website"] else _NO_ADDRESS
+
+
+def website_texts_note(rows: list[dict[str, Any]]) -> list[str]:
+    notes = Counter(filter(None, map(website_note, rows)))
+    return [f"{count} of {len(rows)} listings: {note}" for note, count in notes.items()]
+
+
+def _linked_site(
+    links: Iterable[object], name: str | None, own_pages: re.Pattern[str]
+) -> tuple[dict[str, JsonValue], str | None]:
+    """The first link to a site of the company, or else what the other links hold.
+
+    The second value is a page that the directory itself made, when no site was found.
+    """
+    kept: dict[str, JsonValue] = dict.fromkeys(("website", "web_page", "website_text"))
+    made = None
+    for link in links:
+        text = _text(link)
+        if text is None or _NO_SITE_LINK.match(text):
+            continue
+        if own_pages.search(host(text) or ""):
+            made = made or text
+            continue
+        fields = site_fields(text, name)
+        if fields["website"]:
+            return fields, None
+        kept = {key: kept[key] or value for key, value in fields.items()}
+    return kept, made
+
+
+def _is_under(site: str, names: Iterable[str]) -> bool:
+    return any(site == name or site.endswith(f".{name}") for name in names)
+
+
+class _PageOptions(Protocol):
+    limit: int
+    page: int
+
+
+def more_pages(
+    html: str, name: str, asked: _PageOptions, most: int, read: int, total: int | None = None
+) -> tuple[str | None, bool, list[str]]:
+    """The next page if there is one, whether rows of this page were cut, and what to tell.
+
+    The page itself must link to the next one. The count of a page without any such links tells
+    it too: every page before this one showed at least as many listings, except on the last page.
+    Then the next page is empty.
+    """
+    page = asked.page
+    if asked.limit < read:
+        return None, True, [
+            f"This {name} page holds {read} listings and limit kept {asked.limit}. Raise limit, to "
+            f"{most} at most, before you ask for the next page. That page does not repeat the "
+            "others."
+        ]
+    soup = BeautifulSoup(html, "html.parser")
+    links = [urlsplit(str(link.get("href"))) for link in soup.select("a[href]")]
+    numbers = {
+        number
+        for link in links
+        if link.path in ("", "/search") and (held := parse_qs(link.query))
+        for number in (*held.get("page", ()), *held.get("p", ()))
+    }
+    counted = total is not None and 0 < read * page < total
+    more = str(page + 1) in numbers or (counted and (page == 1 or not numbers))
+    if not more:
+        if total is not None and read < total:
+            return None, False, [
+                f"{name} counts {total:,} results. This page shows {read} of them."
+            ]
+        return None, False, []
+    if page >= _LAST_PAGE:
+        return None, False, [f"{name} has more pages. No page after {page} can be asked."]
+    return str(page + 1), False, [f"{name} has more pages. This is page {page} only."]
+
+
+def joined_note(told: Iterable[str], *others: Mapping[str, JsonValue]) -> dict[str, JsonValue]:
+    """One note of everything that a reader must know, or nothing."""
+    texts = [str(other["note"]) for other in others if other.get("note")]
+    return {"note": " ".join([*texts, *told])} if texts or [*told] else {}
+
+
 def _coordinate(value: object) -> float | None:
     if isinstance(value, (int, float)):
         return float(value)
@@ -159,19 +302,6 @@ def _is_business_ld(item: dict[str, Any]) -> bool:
     )
 
 
-_BBB_SOCIAL_HOSTS = (
-    "facebook.com",
-    "instagram.com",
-    "linkedin.com",
-    "twitter.com",
-    "x.com",
-    "youtube.com",
-    "pinterest.com",
-    "tiktok.com",
-    "yelp.com",
-)
-
-
 def _is_challenge(result: HttpResult) -> bool:
     text = result.text.casefold()
     if result.header("cf-mitigated") is not None:
@@ -199,16 +329,25 @@ async def _read(
     warmup_url: str | None = None,
     browser: bool = False,
 ) -> HttpResult:
-    result = await http.get(url, allowed_hosts=hosts, params=params, browser=browser)
-    if _is_challenge(result) and warmup_url is not None:
-        warm = await http.get(warmup_url, allowed_hosts=hosts, browser=browser)
-        if not _is_challenge(warm):
-            result = await http.get(url, allowed_hosts=hosts, params=params, browser=browser)
-    if _is_challenge(result):
-        raise UpstreamRejected(
-            f"{provider} returned a Cloudflare challenge; the page could not be read",
-            upstream_status=result.status_code or 403,
-        )
+    async def read() -> HttpResult:
+        result = await http.get(url, allowed_hosts=hosts, params=params, browser=browser)
+        if _is_challenge(result):
+            raise UpstreamRejected(
+                f"{provider} returned a Cloudflare challenge; the page could not be read",
+                upstream_status=result.status_code or 403,
+            )
+        return result
+
+    if warmup_url is None:
+        result = await read()
+    else:
+        try:
+            with replaceable():
+                result = await read()
+        except UpstreamRejected:
+            if _is_challenge(await http.get(warmup_url, allowed_hosts=hosts, browser=browser)):
+                raise
+            result = await read()
     ensure_success(result, provider=provider)
     return result
 
@@ -320,14 +459,6 @@ def _bbb_profile_url(href: str) -> str | None:
     return "https://www.bbb.org" + path.rstrip("/")
 
 
-def _yp_website(address: object) -> tuple[str | None, str | None]:
-    """The business's own site and, apart from it, a page that the directory made."""
-    if not isinstance(address, str) or not address.startswith(("http://", "https://")):
-        return None, None
-    made = _YP_OWN_PAGES.search((urlsplit(address).hostname or "").lower())
-    return (None, address) if made else (address, None)
-
-
 def _parse_yp_search(html: str) -> tuple[list[dict[str, Any]], int]:
     """Return the readable listings and how many could not be read."""
     soup = BeautifulSoup(html, "html.parser")
@@ -349,7 +480,9 @@ def _parse_yp_search(html: str) -> tuple[list[dict[str, Any]], int]:
             card.select_one(".phone")
         )
         website_tag = card.select_one("a.track-visit-website")
-        website, directory_page = _yp_website(website_tag and website_tag.get("href"))
+        site, directory_page = _linked_site(
+            [website_tag and website_tag.get("href")], name, _YP_OWN_PAGES
+        )
         categories = [
             text
             for tag in card.select(".categories a")
@@ -375,7 +508,7 @@ def _parse_yp_search(html: str) -> tuple[list[dict[str, Any]], int]:
                 "name": name,
                 "address": address,
                 "phone": phone,
-                "website": website,
+                **site,
                 "directory_page": directory_page,
                 "categories": categories,
                 "years_in_business": years,
@@ -461,22 +594,21 @@ def _parse_yp_profile(html: str, url: str) -> dict[str, Any]:
             value = _text(href.removeprefix("mailto:"))
             if value and value not in emails:
                 emails.append(value)
-    website, directory_page = _yp_website(website)
-    if not website:
-        site_tag = soup.select_one("a.track-visit-website")
-        website, made = _yp_website(site_tag and site_tag.get("href"))
-        directory_page = directory_page or made
+    site_tag = soup.select_one("a.track-visit-website")
+    fields, directory_page = _linked_site(
+        [website, site_tag and site_tag.get("href")], name, _YP_OWN_PAGES
+    )
     social_links: list[dict[str, str]] = []
     for link in soup.select("a[href]"):
         href = link.get("href")
         if not isinstance(href, str):
             continue
-        host = urlsplit(href).hostname or ""
+        site = urlsplit(href).hostname or ""
         if any(
-            host.endswith(domain)
+            site.endswith(domain)
             for domain in ("facebook.com", "instagram.com", "twitter.com", "x.com", "yelp.com")
         ) and all(item["url"] != href for item in social_links):
-            social_links.append({"label": host, "url": href})
+            social_links.append({"label": site, "url": href})
     return {
         "slug": _yp_slug(url),
         "name": name,
@@ -495,9 +627,12 @@ def _parse_yp_profile(html: str, url: str) -> dict[str, Any]:
         "phone": phones[0] if phones else None,
         "phones": phones,
         "emails": emails,
-        "website": website,
-        "directory_page": None if website else directory_page,
-        "website_note": None if website or not directory_page else _YP_NO_WEBSITE,
+        **fields,
+        "directory_page": directory_page,
+        "website_note": " ".join(
+            filter(None, (directory_page and _YP_NO_WEBSITE, website_note(fields)))
+        )
+        or None,
         "description": description,
         "categories": categories,
         "hours": hours,
@@ -566,8 +701,11 @@ class YellowPagesAdapter(SourceAdapter):
                 hosts=_YELLOWPAGES_HOSTS,
                 params=params,
             )
-            records, skipped = _parse_yp_search(result.text)
-            records = records[: search.limit]
+            found, skipped = _parse_yp_search(result.text)
+            records = found[: search.limit]
+            following, cut, told = more_pages(
+                result.text, "Yellow Pages", search, 30, len(found)
+            )
             made = sum(bool(row["directory_page"]) for row in records)
             primitives: list[Primitive] = []
             for row in records:
@@ -588,7 +726,9 @@ class YellowPagesAdapter(SourceAdapter):
                         "reviews",
                         "address",
                         "website",
+                        "website_text",
                         "directory_page",
+                        "web_page",
                     )
                     and value is not None
                 }
@@ -626,10 +766,14 @@ class YellowPagesAdapter(SourceAdapter):
                             if made
                             else {}
                         ),
-                        **skipped_note(skipped),
+                        **({"truncated": True, "on_this_page": len(found)} if cut else {}),
+                        **joined_note(
+                            [*told, *website_texts_note(records)], skipped_note(skipped)
+                        ),
                     },
                 ),
                 source_urls=[result.url],
+                page=Page(next_cursor=following) if following else None,
                 primitives=primitives,
                 cache_ttl_seconds=86400,
             )
@@ -758,33 +902,24 @@ def _bbb_employee_contacts(business: dict[str, Any]) -> list[dict[str, Any]]:
     return contacts
 
 
-def _external_bbb_website(value: object) -> str | None:
-    candidate = _text(value)
-    if not candidate or not candidate.startswith(("http://", "https://")):
-        return None
-    host = (urlsplit(candidate).hostname or "").casefold().rstrip(".")
-    if not host or host == "bbb.org" or host.endswith(".bbb.org"):
-        return None
-    return candidate
-
-
-def _extract_bbb_website(soup: BeautifulSoup, business: dict[str, Any]) -> str | None:
-    for link in soup.find_all("a", href=True):
-        label = _clean_text(link)
-        if not label or label.casefold() not in {"visit website", "business website"}:
-            continue
-        if website := _external_bbb_website(link.get("href")):
-            return website
-    if website := _external_bbb_website(business.get("url")):
-        return website
-    for raw in _strings(business.get("sameAs")):
-        candidate = _external_bbb_website(raw)
-        if not candidate:
-            continue
-        host = (urlsplit(candidate).hostname or "").casefold().rstrip(".")
-        if not any(host == dom or host.endswith("." + dom) for dom in _BBB_SOCIAL_HOSTS):
-            return candidate
-    return None
+def _bbb_website(soup: BeautifulSoup, business: dict[str, Any]) -> dict[str, JsonValue]:
+    """The company's own site, or else the page on another site that its link leads to."""
+    links = [
+        link.get("href")
+        for link in soup.find_all("a", href=True)
+        if (_clean_text(link) or "").casefold() in {"visit website", "business website"}
+    ]
+    name = _text(business.get("name"))
+    fields, _ = _linked_site([*links, business.get("url")], name, _BBB_OWN_PAGES)
+    if fields["website"]:
+        return fields
+    # Other text here can be the name of an account.
+    also = [raw for raw in _strings(business.get("sameAs")) if re.match("https?://", raw)]
+    found, _ = _linked_site(also, name, _BBB_OWN_PAGES)
+    if found["website"]:
+        return found
+    # social_links holds these too, so a page on another site needs no second place.
+    return {**fields, "website_text": fields["website_text"] or found["website_text"]}
 
 
 def _parse_bbb_profile(html: str, url: str) -> tuple[dict[str, Any], list[dict[str, Any]], int]:
@@ -832,7 +967,7 @@ def _parse_bbb_profile(html: str, url: str) -> tuple[dict[str, Any], list[dict[s
         for link in _strings(business.get("sameAs"))
         if link.startswith(("http://", "https://"))
     ]
-    website = _extract_bbb_website(BeautifulSoup(html, "html.parser"), business)
+    site = _bbb_website(BeautifulSoup(html, "html.parser"), business)
     founding = _text(business.get("foundingDate"))
     record: dict[str, Any] = {
         "slug": _bbb_slug(url),
@@ -851,7 +986,8 @@ def _parse_bbb_profile(html: str, url: str) -> tuple[dict[str, Any], list[dict[s
         "latitude": _coordinate(lat),
         "longitude": _coordinate(lng),
         "phone": _text(business.get("telephone")),
-        "website": website,
+        **site,
+        "website_note": website_note(site),
         "description": _text(business.get("description")),
         "founding_date": founding,
         "categories": categories,
@@ -928,8 +1064,9 @@ class BBBAdapter(SourceAdapter):
                 params=params,
                 warmup_url="https://www.bbb.org/",
             )
-            records, skipped = _parse_bbb_search(result.text)
-            records = records[: search.limit]
+            found, skipped = _parse_bbb_search(result.text)
+            records = found[: search.limit]
+            following, cut, told = more_pages(result.text, "BBB", search, 25, len(found))
             primitives: list[Primitive] = []
             for row in records:
                 name = str(row["name"])
@@ -974,10 +1111,12 @@ class BBBAdapter(SourceAdapter):
                         "page": search.page,
                         "businesses": records,
                         "count": len(records),
-                        **skipped_note(skipped),
+                        **({"truncated": True, "on_this_page": len(found)} if cut else {}),
+                        **joined_note(told, skipped_note(skipped)),
                     },
                 ),
                 source_urls=[result.url],
+                page=Page(next_cursor=following) if following else None,
                 primitives=primitives,
                 cache_ttl_seconds=86400,
             )

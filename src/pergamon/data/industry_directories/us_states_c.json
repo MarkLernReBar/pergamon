@@ -3657,7 +3657,7 @@
       "city"
     ],
     "license": "Public Domain",
-    "limits": "Large farms that need a permit. About one in 15 keeps dairy cattle, hogs or horses, not chickens. Farms named only after a person are left out.",
+    "limits": "Large farms that need a permit. About one in 15 keeps dairy cattle, hogs or horses, not chickens. Farms named only after a person are left out. Acres are the land that the farm controls.",
     "counted": 403,
     "counted_on": "2026-12-25"
   },

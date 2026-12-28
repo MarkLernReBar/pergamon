@@ -32,7 +32,7 @@ from pergamon.banks import US_STATES
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import InvalidOptions, UpstreamError, UpstreamRateLimited, UpstreamRejected
-from pergamon.http import HttpGateway, HttpResult, ensure_success
+from pergamon.http import HttpGateway, HttpResult, ensure_success, note_held, note_unread
 from pergamon.primitives import Organization, Primitive
 from pergamon.providers.base import SourceAdapter
 
@@ -933,7 +933,7 @@ class LobbyingAdapter(SourceAdapter):
         super().__init__()
         self._http = http
         self._sent: deque[float] = deque()
-        self._pages: OrderedDict[str, tuple[float, HttpResult]] = OrderedDict()
+        self._pages: OrderedDict[str, tuple[float, datetime, HttpResult]] = OrderedDict()
         self._turn = asyncio.Lock()
 
     def describe(self) -> ProviderDescriptor:
@@ -998,7 +998,8 @@ class LobbyingAdapter(SourceAdapter):
         async with self._turn:
             kept = self._pages.get(key)
             if kept and kept[0] > time.monotonic():
-                return kept[1]
+                note_held(kept[1])
+                return kept[2]
             now = time.monotonic()
             while self._sent and self._sent[0] <= now - 60:
                 self._sent.popleft()
@@ -1020,7 +1021,10 @@ class LobbyingAdapter(SourceAdapter):
                 timeout_seconds=_TIMEOUT_SECONDS,
             )
             ensure_success(result, provider="LDA.gov")
-            self._pages[key] = (time.monotonic() + _KEPT_SECONDS, result)
+            page = result.json()
+            if not isinstance(page, dict) or not isinstance(page.get("results"), list):
+                raise UpstreamError("LDA.gov changed the form of its answer")
+            self._pages[key] = (time.monotonic() + _KEPT_SECONDS, datetime.now(UTC), result)
             while len(self._pages) > _KEPT_PAGES:
                 self._pages.popitem(last=False)
             return result
@@ -1054,7 +1058,10 @@ class LobbyingAdapter(SourceAdapter):
                         seen.add(row["filing_uuid"])
                         read.reports.append(row)
             except (KeyError, TypeError, ValueError) as error:
-                raise UpstreamError("LDA.gov changed the form of its answer") from error
+                changed = UpstreamError("LDA.gov changed the form of its answer")
+                if number == 1:
+                    raise changed from error
+                return read.stop(_why(changed))
             read.rows_read += len(rows)
             if not more:
                 return read
@@ -1522,7 +1529,11 @@ class LobbyingAdapter(SourceAdapter):
             try:
                 result = await self._page(path, {option: words}, budget)
             except UpstreamError:
-                return f"No {kind} called {name} has a report for {period}."
+                note_unread()
+                return (
+                    f"No {kind} called {name} has a report for {period}. The register of other "
+                    "periods could not be read just now."
+                )
             rows = cast("dict[str, Any]", _plain(result.json())).get("results", [])
             listed = [row["name"] for row in rows if _tier(name, row["name"]) < 3]
             if listed:
@@ -1671,6 +1682,7 @@ class LobbyingAdapter(SourceAdapter):
         page: Page,
         whole: bool = True,
     ) -> AdapterResult:
+        cut = bool(read.stopped or read.spellings_unread)
         return AdapterResult(
             data={
                 **data,
@@ -1684,7 +1696,8 @@ class LobbyingAdapter(SourceAdapter):
             primitives=primitives,
             page=page,
             # A repeated call reads further, so a partial answer is not kept.
-            cache_ttl_seconds=0 if read.stopped or read.spellings_unread else None,
+            cache_ttl_seconds=0 if cut else None,
+            partial=cut and read.stopped != "enough",
         )
 
 

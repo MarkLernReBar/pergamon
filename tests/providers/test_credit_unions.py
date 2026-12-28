@@ -357,6 +357,7 @@ async def test_search_returns_the_newest_facts_with_growth(settings: Settings) -
         "zip": "76701",
         "phone": "254-555-0100",
         "website": "http://www.oaktreefcu.example",
+        "web_page": None,
         "website_as_published": None,
         "website_note": None,
         "chief_executive": "Pat2 Placeholder",
@@ -614,6 +615,29 @@ async def test_placeholders_are_no_facts(settings: Settings) -> None:
     whole = unit(41, 4002, "WHOLE", A891="http://www.wholeaddresscreditun.com")
     row = (await ask(settings, SEARCH, Site(q2026_09=archive([whole], [])))).data["institutions"][0]
     assert (row["website"], row["website_as_published"]) == (whole["A891"], None)
+
+
+async def test_x1_a_page_on_another_site_is_no_website_of_a_credit_union(
+    settings: Settings,
+) -> None:
+    both = "facebook.com/samplecu www.sample.example"
+    printed = ("www.facebook.com/placeholdercu", both, "n.a.", "desk@other.example")
+    units = [unit(40 + n, 4001 + n, f"PLACE{n}", A891=text) for n, text in enumerate(printed)]
+    site = Site(q2026_09=archive(units, []))
+    found = {}
+    for n in range(4):
+        result = await ask(settings, GET, site, charter_number=4001 + n, trend_points=1)
+        one = result.data["institution"]
+        assert result.primitives[0].website == one["website"]
+        found[n] = (one["website"], one["web_page"], one["website_as_published"])
+    assert found == {
+        0: (None, "https://www.facebook.com/placeholdercu", None),
+        1: ("https://www.sample.example", None, both),
+        2: (None, None, None),
+        3: (None, None, "desk@other.example"),
+    }
+    result = await ask(settings, GET, site, website="sample.example", trend_points=1)
+    assert result.data["institution"]["charter_number"] == 4002
 
 
 async def test_get_shows_the_sites_of_vendors(settings: Settings) -> None:

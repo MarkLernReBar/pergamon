@@ -31,9 +31,14 @@ from pergamon.errors import (
 from pergamon.http import HttpGateway, HttpResult, ensure_success
 from pergamon.primitives import Event, Organization, Primitive
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.lakehouse import FAA_AIRCRAFT_PARQUET, query_faa_aircraft, query_faa_owners
+from pergamon.providers.lakehouse import (
+    FAA_AIRCRAFT_PARQUET,
+    note_local_copy,
+    query_faa_aircraft,
+    query_faa_owners,
+)
 from pergamon.providers.table_query import Filter, duckdb_where
-from pergamon.providers.utils import as_list, as_object
+from pergamon.providers.utils import as_list, as_object, site_fields
 
 Row = dict[str, JsonValue]
 _STATE = r"^[A-Za-z]{2}$"
@@ -1056,7 +1061,7 @@ class FaaAircraftAdapter(SourceAdapter):
                 )
             )
         end = options.offset + len(rows)
-        imported = datetime.fromtimestamp(local.stat().st_mtime, UTC).date().isoformat()
+        imported = note_local_copy(local)
         return AdapterResult(
             data={
                 label: cast(JsonValue, rows),
@@ -1370,7 +1375,12 @@ def _contractor(row: Row) -> Row | None:
         "registered": _text(registration.get("registrationDate")),
         "registration_expires": _text(registration.get("registrationExpirationDate")),
         "excluded_from_contracts": registration.get("exclusionStatusFlag") == "Y",
-        "website": _text(_object(core.get("entityInformation")).get("entityURL")),
+        **site_fields(
+            _object(core.get("entityInformation")).get("entityURL"),
+            name,
+            registration.get("dbaName"),
+            add_scheme=False,
+        ),
         "address": _address(address.get("addressLine1"), place),
         "primary_naics": _text(goods.get("primaryNaics")),
         "business_types": [

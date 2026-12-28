@@ -695,9 +695,13 @@ async def test_one_failed_row_is_kept_and_named(adapter: Any, publisher: Publish
     assert _ids(result) == ["1", "2"]
     assert "Details of 1 row could not be read" in result.data["note"]
     assert result.cache_ttl_seconds == 0
+    # The listing itself was read, so it stays when no detail page opens.
     publisher.broken = {1, 2}
+    result = await call_adapter(adapter, SEARCH, {})
+    assert _ids(result) == ["1", "2"]
+    assert "Details of 2 rows could not be read" in result.data["note"]
     with pytest.raises(UpstreamError, match="could not read this opportunity"):
-        await call_adapter(adapter, SEARCH, {})
+        await call_adapter(adapter, SEARCH, {"min_award": 100})
 
 
 async def test_amount_filter_with_an_unread_row(adapter: Any, publisher: Publisher) -> None:

@@ -788,7 +788,7 @@
       "region",
       "website"
     ],
-    "limits": "Only profiles that were changed since January 2023 are read, because older ones are often closed firms. The site calls them suppliers, but nearly all are contractors, and it does not say which few sell equipment. Employees and 2025 kilowatts are there only for firms in the 2026 ranking.",
+    "limits": "Only profiles that were changed since January 2023 are read, because older ones are often closed firms. The site calls them suppliers, but nearly all are contractors, and it does not say which few sell equipment. Employees and 2025 kilowatts are there only for firms in the 2026 ranking. The site's field names for 2025 and all-time totals say mw, and kilowatts is our reading of the numbers.",
     "counted": 653,
     "counted_on": "2026-12-26"
   },

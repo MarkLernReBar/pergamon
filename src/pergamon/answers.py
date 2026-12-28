@@ -31,7 +31,7 @@ from pergamon.exports import ExportRejected, ExportStatus, cited_rows, result_st
 from pergamon.primitives import PrimitiveKind
 from pergamon.questions import Coverage, Fact, Row
 from pergamon.registry import ProviderRegistry
-from pergamon.research import Record, SourceResult
+from pergamon.research import NotShown, Record, SourceResult, name_left_out
 from pergamon.tables import _csv_text, csv_lines
 from pergamon.workflow_models import Erate, Prospect, WorkflowReport
 
@@ -83,11 +83,34 @@ _WORKFLOW_FACTS: dict[str, tuple[str, ...]] = {
     ),
 }
 _GENERIC_FACTS = ("identifiers", "kind", "published_at", "updated_at")
+# What a wrong reading would cost most: where the company is on the web, whether the record still
+# holds, and what its numbers count. ``dimensions`` has the unit, relation, scope and dates of one.
+_FIRST_FACTS = (
+    "website",
+    "web_page",
+    "status",
+    "license_status",
+    "status_label",
+    "usdot_status",
+    "metric",
+    "value",
+    "dimensions",
+    "observed_at",
+    "equipment",
+    "counts_note",
+    "counts_filed",
+    "role",
+    "count_is",
+    "expiration_date",
+    "effective_date",
+    "as_of",
+)
 _GENERIC_SKIP = frozenset(
     {"id", "title", "url", "summary", "description", "description_match", "entity_type", "labels"}
 )
-_FACT_LIMIT = 10
 _FACT_CHARS = 240
+# For all facts of one row. A first fact may be longer than the others, up to all of it.
+_ROW_CHARS = 3_000
 
 # Follow-up reads stay bounded: one answer never carries an unbounded action list.
 _ACTION_LIMIT = 6
@@ -157,6 +180,9 @@ class AnswerRow(BaseModel, extra="forbid"):
     facts: dict[str, JsonValue] = Field(
         default_factory=dict,
         description="A bounded set of cited values. This is not the full record; use detail().",
+    )
+    not_shown: NotShown | None = Field(
+        default=None, description="Fields that the saved row has and that facts leave out."
     )
     directories: list[str] | None = None
     directory_preview: DirectoryPreview | None = None
@@ -282,11 +308,12 @@ def _money(value: JsonValue) -> Decimal | None:
     return amount if amount.is_finite() else None
 
 
+def _size(value: JsonValue) -> int:
+    return len(json.dumps(value, ensure_ascii=False))
+
+
 def _short(value: JsonValue) -> bool:
-    try:
-        return len(json.dumps(value, ensure_ascii=False)) <= _FACT_CHARS
-    except (TypeError, ValueError):
-        return False
+    return _size(value) <= _FACT_CHARS
 
 
 def _gaps(entries: list[tuple[Row, str]]) -> dict[str, str]:
@@ -404,16 +431,34 @@ def _facts(row: Row, workflow: str) -> dict[str, JsonValue]:
             and (name == "description_match" or _short(cell.value))
         ):
             facts[name] = cell.value
-    if len(facts) < _FACT_LIMIT:
-        for name in sorted(row.fields):
-            if name in facts or name in _GENERIC_SKIP:
-                continue
-            cell = row.fields[name]
-            if _short(cell.value):
-                facts[name] = cell.value
-            if len(facts) >= _FACT_LIMIT:
-                break
+    room = _ROW_CHARS - _size(facts)
+    # The others follow in the order of their record, which starts with what it is about.
+    for name in dict.fromkeys((*_FIRST_FACTS, *row.fields)):
+        cell = row.fields.get(name)
+        if cell is None or name in facts or name in _GENERIC_SKIP:
+            continue
+        if name not in _FIRST_FACTS and not _short(cell.value):
+            continue
+        if (size := _size({name: cell.value})) <= room:
+            facts[name] = cell.value
+            room -= size
     return facts
+
+
+def left_out(row: Row, facts: dict[str, JsonValue]) -> NotShown | None:
+    """Name what a row has and its answer does not show, so that it never reads as unknown.
+
+    ``listed_people`` counts the contacts. Their fields are not named, because an answer about one
+    person must not mention the others.
+    """
+    names = [
+        name
+        for name in row.fields
+        if name not in facts
+        and name not in ("id", "title", "url")
+        and not name.startswith("contact.")
+    ]
+    return name_left_out(names, "part=detail with the key of this row returns them.")
 
 
 def _shared_bens(groups: list[_Group]) -> dict[str, int]:
@@ -586,6 +631,7 @@ def _erate_answer(group: _Group, shared: dict[str, int], project: _Project) -> A
         name=_text(primary.fields.get("billed_entity_name")),
         url=_url_of(primary.fields.get("form_pdf")),
         facts=facts,
+        not_shown=left_out(primary, facts),
         providers=sorted(providers),
         prior_cost_usd=f"{total:.2f}" if priced else None,
         records_without_usable_cost=frn_count - priced,
@@ -625,6 +671,7 @@ def _company_answer(group: _Group, project: _Project) -> AnswerRow:
         name=_text(primary.fields.get("legal_name")) or _text(primary.fields.get("title")),
         url=_text(primary.fields.get("url")),
         facts=facts,
+        not_shown=left_out(primary, facts),
         actions=actions,
         provenance=provenance,
         flags=_row_flags(entries),
@@ -642,6 +689,10 @@ def _prospect_answer(row: Row, recipe: Prospect, project: _Project) -> AnswerRow
         "account_number",
         "legal_name",
         "website",
+        "web_page",
+        "status",
+        "license_status",
+        "expiration_date",
         "phone",
         "emails",
         "employee_range",
@@ -668,6 +719,7 @@ def _prospect_answer(row: Row, recipe: Prospect, project: _Project) -> AnswerRow
         name=name,
         url=_text(row.fields.get("url")),
         facts=facts,
+        not_shown=left_out(row, facts),
         directories=directories,
         directory_preview=follow,
         listed_people=sum(k.startswith("contact.") and k.endswith(".name") for k in row.fields),
@@ -696,11 +748,13 @@ def _prospect_totals(rows: list[Row], answers: list[AnswerRow]) -> ProspectTotal
 
 def _record_answer(row: Row, workflow: str, project: _Project) -> AnswerRow:
     provenance, actions = project.support([(row, "")])
+    facts = _facts(row, workflow)
     return AnswerRow(
         key=row.key,
         name=_text(row.fields.get("title")),
         url=_text(row.fields.get("url")),
-        facts=_facts(row, workflow),
+        facts=facts,
+        not_shown=left_out(row, facts),
         actions=actions,
         provenance=provenance,
         flags=_row_flags([(row, "")]),

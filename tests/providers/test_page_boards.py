@@ -9,7 +9,7 @@ import pytest
 from conftest import call_adapter
 
 from pergamon.errors import InvalidOptions, ResourceNotFound, UpstreamError
-from pergamon.http import HttpGateway
+from pergamon.http import HttpGateway, count_reads
 from pergamon.providers import company_sites
 from pergamon.providers.job_tools import _read_address, build_adapters
 
@@ -162,7 +162,126 @@ async def test_successfactors_tiles_give_the_count(settings) -> None:
     assert result.data["ads_open"] == 434
 
 
+@pytest.mark.parametrize("feed", ["empty", "ads"])
+async def test_another_page_in_place_of_successfactors_is_no_empty_board(settings, feed) -> None:
+    """X5. A notice that comes with 200 does not show that the company has no open ads."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/search/":
+            return _html("<p>We are working on this site. Please come back later.</p>")
+        if feed == "ads" and not request.url.params.get("keywords"):
+            item = _item("Welder (Dayton, Ohio, US, 45402)", "Welder/12", "You weld.")
+            return httpx.Response(200, text=f"<rss><channel>{item}</channel></rss>")
+        return _successfactors(request)
+
+    asked = {"board": "successfactors", "account": "jobs.bramblewick.example.com"}
+    with count_reads() as reads:
+        if feed == "empty":
+            with pytest.raises(UpstreamError, match="did not show its list of ads"):
+                await _ask(settings, handler, "tools.mentioned", **asked)
+        else:  # The feed proves some ads, and the count of the list is still missing.
+            result = await _ask(settings, handler, "tools.mentioned", **asked)
+            assert result.data["ads_read"] == 1 and result.data["ads_open"] is None
+            assert "Every open ad was read" not in result.data["note"]
+            assert reads.failed
+
+
+async def test_a_successfactors_list_drawn_by_script_can_be_empty(settings) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/search/":
+            return _html('<script src="/platform/js/j2w/min/j2w.core.min.js"></script>')
+        return _successfactors(request)
+
+    with count_reads() as reads:
+        result = await _ask(
+            settings,
+            handler,
+            "tools.mentioned",
+            board="successfactors",
+            account="jobs.bramblewick.example.com",
+        )
+    assert result.data["ads_open"] == 0 and not reads.failed
+
+
+@pytest.mark.parametrize("page", ["script", "notice", "rows"])
+async def test_a_full_successfactors_page_is_not_every_ad(settings, page) -> None:
+    """X6. A full page without a count can be the start of a longer list, so the site is searched.
+    A feed holds the newest twenty ads, and a page of the list holds twenty-five."""
+    feed = "".join(
+        _item(f"Welder {n} (Dayton, Ohio, US, 45402)", f"Welder/{n}", "You weld.")
+        for n in range(20)
+    )
+    shown = {
+        "script": '<script src="/platform/js/j2w/min/j2w.core.min.js"></script>',
+        "notice": "<p>We are working on this site. Please come back later.</p>",
+        "rows": '<table id="searchresults">'
+        + "".join(
+            f'<tr class="data-row"><td><a class="jobTitle-link" href="/job/Welder/12/{n}/">'
+            "Welder</a></td></tr>"
+            for n in range(25)
+        )
+        + "</table>",
+    }
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/search/":
+            return _html(shown[page])
+        if request.url.path == "/services/rss/job/" and not request.url.params.get("keywords"):
+            return httpx.Response(200, text=f"<rss><channel>{feed}</channel></rss>")
+        if request.url.path.startswith("/job/Welder/12/"):
+            return _successfactors(httpx.Request("GET", f"https://{HOME}/job/Welder/12/"))
+        return _successfactors(request)
+
+    with count_reads() as reads:
+        result = await _ask(
+            settings,
+            handler,
+            "tools.mentioned",
+            board="successfactors",
+            account="jobs.bramblewick.example.com",
+            products=["Splunk"],
+        )
+    assert [row["product"] for row in result.data["products"]] == ["Splunk"]
+    assert result.data["ads_open"] is None and result.data["read_every_ad"] is False
+    assert "Every open ad was read" not in result.data["note"]
+    assert bool(reads.failed) is (page == "notice")
+
+
 # The smaller boards
+
+
+def _teamtailor(first: int, last: int) -> httpx.Response:
+    items = "".join(
+        f"<item><title>Welder</title><link>https://x/jobs/{n}-welder</link>"
+        f"<description>{'You use Splunk.' if n == 130 else 'You weld.'}</description></item>"
+        for n in range(first, last)
+    )
+    return httpx.Response(200, text=f"<rss><channel>{items}</channel></rss>")
+
+
+@pytest.mark.parametrize("kind", ["two_pages", "exact", "endless", "repeats", "fails"])
+async def test_a_board_without_a_count_is_read_page_by_page(settings, kind) -> None:
+    """X6. A full first page does not show that there is no second one."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        page = int(request.url.params["page"]) - 1
+        if page and kind == "fails":
+            return httpx.Response(500)
+        if page and kind == "repeats":
+            page = 0
+        most = {"two_pages": 140, "exact": 100}.get(kind, 10_000)
+        return _teamtailor(page * 100, max(page * 100, min((page + 1) * 100, most)))
+
+    result = await _ask(
+        settings, handler, "tools.mentioned", account="bramblewick.teamtailor.com"
+    )
+    counted = {"two_pages": 140, "exact": 100}.get(kind)
+    assert result.data["ads_open"] == counted
+    assert ("Every open ad was read" in result.data["note"]) is bool(counted)
+    assert result.data["ads_read"] == (
+        counted or {"endless": 500, "repeats": 100, "fails": 100}[kind]
+    )
+
 
 
 async def test_teamtailor_feed_is_read_whole(settings) -> None:

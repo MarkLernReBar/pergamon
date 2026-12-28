@@ -11,16 +11,21 @@ import pytest
 from conftest import call_adapter
 from pydantic import ValidationError
 
+from pergamon.cache import MemoryCache
 from pergamon.config import Settings
+from pergamon.contracts import ExecuteRequest
 from pergamon.errors import (
     ResourceNotFound,
     UpstreamError,
     UpstreamRateLimited,
     UpstreamRejected,
 )
+from pergamon.gateway import Gateway
 from pergamon.http import HttpGateway
 from pergamon.providers import state_companies as module
 from pergamon.providers.state_companies import build_adapters
+from pergamon.registry import ProviderRegistry
+from pergamon.research import RecordCall, RecordsRequest, Research
 
 SEARCH, GET, PEOPLE = "companies.search", "companies.get", "principals.search"
 NY, OR, CO = "data.ny.gov", "data.oregon.gov", "data.colorado.gov"
@@ -579,9 +584,11 @@ class Portal:
         self.requests.append(request)
         found = re.fullmatch(r"/resource/([a-z0-9-]+)\.json", request.url.path)
         assert found and request.url.host == HOSTS[found[1]]
-        if request.url.host in self.broken:
-            return self.broken[request.url.host]
         table, soql = found[1], request.url.params["$query"]
+        # A whole portal can fail, one table, or one kind of read, such as the full rows of a table.
+        for broken, reply in self.broken.items():
+            if broken in f"{request.url.host} {table} {soql}":
+                return reply
         assert " limit " in soql or "count(" in soql or "group by cityzip" in soql
         source = f'"{table}"'
         if search := re.search(r" search ('(?:[^']|'')*')", soql):
@@ -590,6 +597,10 @@ class Portal:
             source = f"(select rowid,* from {source} where hit({words},{search[1]}))"
         head, *rest = re.split(r" (?=where |order by |group by |limit )", soql, maxsplit=1)
         sql = f"{head} from {source} {rest[0] if rest else ''}".replace(":id", "rowid")
+        # The portals put blank cells first in descending order, unless the query says null last.
+        sql = re.sub(r"\bdesc\b(?! null)", "desc nulls first", sql).replace(
+            "null last", "nulls last"
+        )
         cursor = self.db.execute(sql)
         names = [column[0] for column in cursor.description]
         rows = [
@@ -654,7 +665,9 @@ async def test_newest_companies_of_every_state_come_first(portal):
     item = result.primitives[1]
     assert (item.id, item.name) == ("state-company-registers:NY:101", "OAK STREET BAKERY LLC")
     assert item.identifiers == {"ny_business_id": "101"}
-    assert item.published_at.date().isoformat() == "2026-12-01"
+    # The start of a company is no publication date. The table was last changed on Dec 24.
+    assert item.published_at is None and item.attributes["registered"] == "2026-12-01"
+    assert item.updated_at.date().isoformat() == "2026-12-24"
     assert item.headquarters is None and item.location == "1 Example Ave, Brooklyn, NY, 11201"
     assert "Registered 2026-12-01" in item.summary
 
@@ -667,6 +680,26 @@ async def test_pages_join_without_a_gap(portal):
     assert last.page.next_cursor is None
     past = await ask(portal, SEARCH, offset=50)
     assert "offset is past the last match" in past.data["note"]
+
+
+@pytest.mark.parametrize("state", ["NY", "OR", "CO", ["NY", "OR", "CO"]])
+async def test_x6_companies_without_a_day_do_not_break_the_pages(portal, state):
+    portal.add("n9v6-gdp6", *(ny(n, f"UNDATED {n} LLC", "2020-01-01") for n in range(180, 184)))
+    portal.add("tckn-sxa6", *(oregon(n, f"BLANK {n} LLC", "", OFFICE) for n in range(380, 384)))
+    portal.add("4ykn-tg5h", *(co(n, f"Dateless {n} LLC", "2020-01-01") for n in range(480, 484)))
+    for table, column, first in (
+        ("n9v6-gdp6", "initial_dos_filing_date", 180),
+        ("tckn-sxa6", "registry_date", 380),
+        ("4ykn-tg5h", "entityformdate", 480),
+    ):
+        key = module._TABLES[{180: "NY", 380: "OR", 480: "CO"}[first]][0].key
+        portal.db.execute(f'update "{table}" set {column} = null where {key} >= "{first}"')
+    whole = await ask(portal, SEARCH, state=state, limit=100)
+    total = whole.data["total"]
+    pages = [await ids(portal, state=state, limit=3, offset=at) for at in range(0, total, 3)]
+    found = [number for page in pages for number in page]
+    assert len(found) == len({*found}) == total
+    assert found == [row["business_id"] for row in whole.data["companies"]]
 
 
 @pytest.mark.parametrize(
@@ -1223,6 +1256,34 @@ async def test_a_company_that_merged_in_is_no_former_name(portal):
         assert await ids(portal, name=name, state="CO") == []
 
 
+@pytest.mark.parametrize("day", [None, "", "not on file"])
+async def test_x5_one_oregon_business_without_a_day_does_not_stop_the_answer(portal, day):
+    portal.add("tckn-sxa6", oregon(330, "DAYLESS LLC", "", OFFICE) | {"registry_date": day})
+    result = await ask(portal, SEARCH, name="dayless", state=["NY", "OR", "CO"])
+    [row] = result.data["companies"]
+    assert (row["business_id"], row["status"]) == ("330", "Active")
+    assert "principals_label" not in row and not result.partial
+    company = await one(portal, "OR", 330)
+    assert company["name"] == "DAYLESS LLC" and company.get("registered") == (day or None)
+
+
+async def test_x7_the_day_of_a_table_is_not_said_to_be_the_day_of_a_row(portal):
+    """The state loads the whole table every day, also when a row is years old."""
+    search = await ask(portal, SEARCH, name="oak street bakery", state="NY")
+    record = await ask(portal, GET, state="NY", business_id="101")
+    for result in (search, record):
+        assert result.primitives[0].updated_at.date().isoformat() == "2026-12-24"
+        assert "changed the whole table, not the day of its row" in result.data["note"]
+    nothing = await ask(portal, SEARCH, name="nobody has this name", state="NY")
+    assert "updated_at" not in nothing.data["note"]
+    for capability, options in (
+        (SEARCH, {"state": "NY", "name": "oak street bakery"}),
+        (GET, {"state": "NY", "business_id": "101"}),
+    ):
+        _, short, _ = await through_the_gateway(portal, capability, **options)
+        assert "changed the whole table" in str(short.sources[0].limitations)
+
+
 async def test_a_new_oregon_business_waits_for_its_owners(portal):
     portal.add(
         "tckn-sxa6",
@@ -1705,3 +1766,239 @@ async def test_no_match_next_to_a_register_that_failed_is_not_a_clear_no(portal)
     assert result.data["not_searched"].keys() == {"NY", "OR"}
     assert "did not answer" in result.data["not_searched"]["NY"]
     assert "fits in the registers that answered" in result.data["note"]
+
+
+async def test_x6_a_register_that_failed_makes_the_answer_partial(portal):
+    """Rows of one state came, so nothing looks wrong unless the answer says it."""
+    portal.broken[NY] = httpx.Response(403, text="Forbidden")
+    result = await ask(portal, SEARCH, name="aspen tile")
+    assert result.data["companies"] and result.data["did_not_answer"] == ["NY"]
+    assert "New York did not answer, so this is not the full list" in result.data["note"]
+    # A kept answer would go on hiding the state after it is back.
+    assert result.cache_ttl_seconds == 0
+    settings = Settings(_env_file=None, min_host_interval_seconds=0)
+    http = HttpGateway(settings, transport=httpx.MockTransport(portal), resolve_dns=False)
+    registry = ProviderRegistry(build_adapters(settings, http))
+    gateway = Gateway(settings=settings, registry=registry, http=http, cache=MemoryCache())
+    call = RecordCall(
+        provider="state-company-registers",
+        capability=SEARCH,
+        options={"name": "aspen tile", "state": ["NY", "OR", "CO"]},
+    )
+    request = RecordsRequest(calls=[call])
+    read = await Research(registry, gateway, 10).read(request, "test")
+    assert read.status == "partial" and "New York did not answer" in read.sources[0].limitations
+    portal.broken.clear()
+    read = await Research(registry, gateway, 10).read(request, "test")
+    assert read.status == "complete"
+
+
+async def test_x6_a_row_that_was_not_read_is_not_asked_twice(portal, monkeypatch):
+    """The next page starts after every row of this one, readable or not."""
+    first = await ask(portal, SEARCH, limit=3)
+    second = await ask(portal, SEARCH, limit=3, offset=3)
+    lost = first.data["companies"][1]["business_id"]
+    load = module.StateCompaniesAdapter._records
+
+    async def without_one(self, portals, keys):
+        held = await load(self, portals, keys)
+        return {key: facts for key, facts in held.items() if key[1] != lost}
+
+    monkeypatch.setattr(module.StateCompaniesAdapter, "_records", without_one)
+    short = await ask(portal, SEARCH, limit=3)
+    assert len(short.data["companies"]) == 2 and "1 of 3 rows" in short.data["note"]
+    assert short.page.next_cursor == "3"
+    again = await ask(portal, SEARCH, limit=3, offset=int(short.page.next_cursor))
+    assert again.data["companies"] == second.data["companies"]
+
+
+async def test_x1_a_company_without_a_website_keeps_its_register_facts(portal):
+    """A state register gives no website. Its rows still name the source of every fact."""
+    result = await ask(portal, SEARCH, name="fir roofing", state="OR")
+    [company] = result.data["companies"]
+    assert company["business_id"] == "301" and company["registered"] == "2026-11-10"
+    assert company["record_url"].startswith("https://")
+    assert "PORTLAND" in company["address"]
+    [item] = result.primitives
+    assert item.website is None and item.url == company["record_url"]
+    assert "301" in item.identifiers.values()
+
+
+# A part that fails does not take the rest with it
+
+
+DOWN = [
+    httpx.Response(500, text="Down"),
+    httpx.Response(403, text="Forbidden"),
+    httpx.Response(200, text="<html>Try later</html>"),
+]
+
+
+async def through_the_gateway(portal: Portal, capability: str, **options: Any) -> Any:
+    """The full answer, the short records, and the full answer once the portal is well again."""
+    settings = Settings(_env_file=None, min_host_interval_seconds=0)
+    http = HttpGateway(settings, transport=httpx.MockTransport(portal), resolve_dns=False)
+    registry = ProviderRegistry(build_adapters(settings, http))
+    gateway = Gateway(settings=settings, registry=registry, http=http, cache=MemoryCache())
+    call = {"provider": "state-company-registers", "capability": capability, "options": options}
+    try:
+        whole = await gateway.execute(ExecuteRequest(**call), request_id="test")
+        request = RecordsRequest(calls=[RecordCall(**call)])
+        short = await Research(registry, gateway, 10).read(request, "test")
+        portal.broken.clear()
+        healed = await gateway.execute(ExecuteRequest(**call), request_id="test")
+    finally:
+        await http.close()
+    return whole, short, healed
+
+
+@pytest.mark.parametrize("reply", DOWN)
+@pytest.mark.parametrize(
+    ("broken", "options", "missing"),
+    [
+        ("u7sb-g482 select * where", {"state": "CO", "name": "aspen tile"}, "trade names"),
+        ("casm-dbbj", {"state": "CO", "name": "aspen tile"}, "former names"),
+        ("4ykn-tg5h select *", {"state": "CO", "name": "aspen tile"}, "full records"),
+        ("4ykn-tg5h select count", {"state": "CO"}, "number of matches"),
+        ("2tms-hftb", {"state": "NY", "name": "oak street bakery"}, "addresses in filings"),
+        ("63wc-4exh", {"state": "NY", "name": "oak street bakery"}, "former names"),
+        ("k4vb-judh", {"state": "NY", "name": "oak street bakery"}, "newest filings"),
+        ("6g49-bcrm", {"state": "OR", "name": "fir roofing"}, "counties"),
+        ("esjy-u4fc", {"state": "OR", "name": "fir roofing"}, "owners and officers"),
+    ],
+)
+async def test_x5_a_second_table_that_fails_keeps_the_companies(
+    portal, reply, broken, options, missing
+):
+    """The main table answered. What the other table holds is unknown, and the answer says so."""
+    before = await ask(portal, SEARCH, **options)
+    portal.broken[broken] = reply
+    whole, short, healed = await through_the_gateway(portal, SEARCH, **options)
+    numbers = [row["business_id"] for row in before.data["companies"]]
+    assert numbers and [row["business_id"] for row in whole.data["companies"]] == numbers
+    assert missing in whole.data["not_read"][options["state"]]
+    assert "unknown and not absent" in whole.data["note"]
+    assert "did_not_answer" not in whole.data and options["state"] not in whole.data["not_searched"]
+    assert whole.partial and short.status == "partial"
+    assert len(short.sources[0].records) == len(numbers)
+    # The answer was not kept, so the same call is whole once the table is back.
+    assert not healed.partial and healed.data == before.data
+
+
+async def test_x5_one_register_without_full_records_keeps_the_other(portal):
+    portal.broken["4ykn-tg5h select *"] = httpx.Response(403, text="Forbidden")
+    result = await ask(portal, SEARCH, name="aspen tile")
+    rows = {row["business_id"]: row for row in result.data["companies"]}
+    assert rows["401"]["name"] and rows["401"]["registered"] and "status" not in rows["401"]
+    assert rows["401"]["record_url"].endswith("4ykn-tg5h.json?entityid=401")
+
+
+async def test_x5_a_company_is_not_unknown_because_its_filings_failed(portal):
+    portal.broken["casm-dbbj"] = httpx.Response(500, text="Down")
+    result = await ask(portal, GET, state="CO", business_id="401")
+    company = result.data["company"]
+    assert company["status"] == "Good Standing" and "filing_count" not in company
+    assert "filings" in result.data["not_read"]["CO"] and result.partial
+    # A closed New York company is only in the filings, so this stays an error and no clear no.
+    portal.broken = {"63wc-4exh": httpx.Response(403, text="Forbidden")}
+    closed = await ask(portal, SEARCH, name="birch", state="NY", status="any")
+    assert closed.partial and "closed companies" in closed.data["not_read"]["NY"]
+    with pytest.raises(UpstreamError) as error:
+        await ask(portal, GET, state="NY", business_id="999999")
+    assert not isinstance(error.value, ResourceNotFound)
+    with pytest.raises(UpstreamError):
+        await ask(portal, SEARCH, name="birch", state="NY", status="closed")
+
+
+async def test_x5_people_stay_when_a_list_or_their_companies_fail(portal):
+    before = await ask(portal, PEOPLE, name="jane sample")
+    names = [(row["name"], row["role"]) for row in before.data["people"]]
+    for broken in ("n9v6-gdp6 select * where dos_id", "8kyv-b2kw", "u7sb-g482"):
+        portal.broken = {broken: httpx.Response(403, text="Forbidden")}
+        result = await ask(portal, PEOPLE, name="jane sample")
+        assert result.partial and result.data["people"], broken
+        assert result.data["total"] is None or broken.startswith("n9v6")
+        assert "did_not_answer" not in result.data
+    portal.broken = {"n9v6-gdp6 select * where dos_id": httpx.Response(403, text="Forbidden")}
+    result = await ask(portal, PEOPLE, name="jane sample")
+    assert [(row["name"], row["role"]) for row in result.data["people"]] == names
+    [first, *_] = [row for row in result.data["people"] if row["company"]["register_state"] == "NY"]
+    assert first["company"]["business_id"] and "role_label" not in first
+    assert not any("no longer listed" in (item.summary or "") for item in result.primitives)
+
+
+# What was left out, and who said it
+
+
+async def test_x1_closed_companies_that_fit_less_well_are_counted(portal):
+    """Two companies have a longer name than was asked for, and one of them is delinquent."""
+    portal.add("4ykn-tg5h", co(406, "Larch Sample Services LLC", "2014-01-06"))
+    portal.add("4ykn-tg5h", co(407, "Larch Sample of Utah LLC", "2000-01-06", "Delinquent"))
+    result = await ask(portal, SEARCH, state="CO", name="Larch Sample")
+    assert [row["business_id"] for row in result.data["companies"]] == ["406"]
+    assert (
+        "0 that are closed or delinquent have it. 1 more with a longer name"
+        in (result.data["note"])
+    )
+    every = await ask(portal, SEARCH, state="CO", name="Larch Sample", status="any")
+    assert {row["business_id"] for row in every.data["companies"]} == {"406", "407"}
+    # With an active company of the name the closed ones are told too.
+    portal.add("4ykn-tg5h", co(408, "Larch Sample LLC", "2015-01-06"))
+    result = await ask(portal, SEARCH, state="CO", name="Larch Sample")
+    assert "hold these words and are left out: 1. Set status to any" in result.data["note"]
+
+
+async def test_x1_an_answer_credits_only_the_registers_it_read(portal):
+    result = await ask(portal, SEARCH, state="CO", name="aspen tile")
+    assert result.attribution == "Colorado Department of State"
+    both = await ask(portal, SEARCH, state=["NY", "CO"], name="aspen tile")
+    assert both.attribution == ("New York State Department of State, Colorado Department of State")
+    company = await ask(portal, GET, state="CO", business_id="401")
+    assert company.attribution == "Colorado Department of State"
+
+
+@pytest.mark.parametrize("state", ["NY", "OR", "CO", "TX", "IA", "PA"])
+def test_x1_every_register_says_that_it_has_no_website(state):
+    assert "website" in module._GAPS[state]
+
+
+async def test_an_empty_answer_with_an_unread_table_proves_nothing(portal):
+    portal.broken["casm-dbbj"] = httpx.Response(403, text="Forbidden")
+    result = await ask(portal, SEARCH, name="willow zinc", state="CO")
+    assert result.data["companies"] == [] and result.partial
+    assert "fits in what could be read, so this is not evidence" in result.data["note"]
+    portal.broken.clear()
+    result = await ask(portal, SEARCH, name="willow zinc", state="CO")
+    assert not result.partial and "what could be read" not in result.data["note"]
+
+
+async def test_a_page_goes_on_when_the_number_of_matches_did_not_come(portal):
+    whole = await ask(portal, SEARCH, state="CO", limit=10)
+    assert whole.data["total"] > 1
+    portal.broken["4ykn-tg5h select count"] = httpx.Response(403, text="Forbidden")
+    first = await ask(portal, SEARCH, state="CO", limit=1)
+    assert first.data["total"] is None and first.page.next_cursor == "1"
+    second = await ask(portal, SEARCH, state="CO", limit=1, offset=1)
+    found = [row["business_id"] for one in (first, second) for row in one.data["companies"]]
+    assert found == [row["business_id"] for row in whole.data["companies"][:2]]
+
+
+async def test_closed_companies_need_their_filings(portal):
+    """A search for closed New York companies has nothing else, so a gap is an error."""
+    asked = {"name": "birch", "state": "NY", "status": "closed"}
+    assert await ids(portal, **asked)
+    portal.broken["63wc-4exh select * where corpid_num"] = httpx.Response(403, text="Forbidden")
+    with pytest.raises(UpstreamError):
+        await ask(portal, SEARCH, **asked)
+
+
+async def test_a_search_by_street_gives_no_total_when_one_spelling_did_not_come(portal):
+    for number, street in ((410, "ONE SAMPLE PLAZA"), (411, "1 Sample Plaza")):
+        portal.add("4ykn-tg5h", co(number, "Tower LLC", "2020-01-01", principaladdress1=street))
+    whole = await ask(portal, SEARCH, street="1 Sample Plaza", state="CO")
+    assert whole.data["total"] == 2 and not whole.partial
+    portal.broken["search 'ONE SAMPLE"] = httpx.Response(403, text="Forbidden")
+    result = await ask(portal, SEARCH, street="1 Sample Plaza", state="CO")
+    assert [row["business_id"] for row in result.data["companies"]] == ["411"]
+    assert result.data["total"] is None and result.partial
+    assert "some spellings of the name" in str(result.data["not_read"])

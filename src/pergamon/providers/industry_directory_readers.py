@@ -25,11 +25,12 @@ import zipfile
 import zlib
 from abc import ABC, abstractmethod
 from bisect import bisect_right
-from collections.abc import Callable, Coroutine, Iterable, Iterator, Mapping, Sequence
-from contextlib import contextmanager, suppress
+from collections.abc import Awaitable, Callable, Coroutine, Iterable, Iterator, Mapping, Sequence
+from contextlib import contextmanager, nullcontext, suppress
 from copy import copy
 from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime, timedelta
+from enum import Enum
 from functools import lru_cache
 from itertools import groupby, islice, pairwise, product, takewhile
 from typing import Any, Literal, TypeVar, cast
@@ -55,7 +56,14 @@ from pergamon.errors import (
     UpstreamError,
     UpstreamRateLimited,
 )
-from pergamon.http import HttpGateway, HttpResult, ensure_success
+from pergamon.http import (
+    HttpGateway,
+    HttpResult,
+    ensure_success,
+    note_held,
+    note_unread,
+    replaceable,
+)
 from pergamon.providers.bulk_files import Memory, read_file
 from pergamon.providers.industry_directory_entries import (
     LETTERS,
@@ -107,6 +115,8 @@ T = TypeVar("T")
 Row = dict[str, JsonValue]
 # Where to go on. Each reader has its own form, and only that reader reads it.
 Token = list[JsonValue]
+# Socrata keeps the time of the last write of every row under this name.
+ROW_UPDATED = ":updated_at"
 
 # Ordinary web pages are read one at a time on a host, with this pause between them.
 PAGE_SECONDS = 2.0
@@ -372,6 +382,13 @@ class Question:
     ends: float | None = field(default=None, compare=False, repr=False)
 
 
+class Uncounted(Enum):
+    """Why the publisher did not say how many rows fit, although the rows were read well."""
+
+    FAILED = "failed"
+    TOO_SLOW = "too slow"
+
+
 @dataclass(frozen=True)
 class Batch:
     """One reply of a publisher. Each row knows its own position."""
@@ -385,6 +402,7 @@ class Batch:
     unsent: frozenset[str] = frozenset()
     where: str | None = None
     newest: str | None = None
+    uncounted: Uncounted | None = None
 
 
 def place_forms(place: Place, part: str) -> list[str]:
@@ -612,6 +630,10 @@ class Reader(ABC):
         """A public address of one row."""
         return entry.homepage
 
+    def table_updated(self, entry: Directory) -> str | None:
+        """When the whole table changed last, if the publisher tells it without another request."""
+        return None
+
     async def _get(
         self,
         entry: Directory,
@@ -666,10 +688,42 @@ def _reason(result: HttpResult) -> str | None:
     return " ".join(text.split("; position:")[0].split())[:200] if isinstance(text, str) else None
 
 
+async def _beside_rows(entry: Directory, count: Awaitable[T], rows: Sequence[Row]) -> T | Uncounted:
+    """A count that is asked for beside the rows, or why there is none. The rows are still
+    good. Without rows the count is the only sign that nothing fits, so then it must not fail."""
+    try:
+        return await count
+    except TimeoutError as exc:
+        # A large table needs too long every time, so asking again brings nothing more.
+        if not rows:
+            raise UpstreamError(
+                f"{entry.name} sent no rows and did not count in time, so this is not evidence "
+                "that no company fits"
+            ) from exc
+        return Uncounted.TOO_SLOW
+    except (UpstreamError, InvalidOptions):
+        if not rows:
+            raise
+        note_unread()
+        return Uncounted.FAILED
+
+
 def _objects(value: JsonValue | None, entry: Directory) -> list[Row]:
     if not isinstance(value, list) or not all(isinstance(row, dict) for row in value):
         raise UpstreamError(f"{entry.name} sent an answer without rows, so it could not be read")
     return cast(list[Row], value)
+
+
+def _asked_rows(value: JsonValue | None, entry: Directory) -> list[Row]:
+    """Rows with the columns that were asked for. Rows with other columns only are a message or
+    another table, and no evidence that nothing fits. A row of nothing but blanks can lack all."""
+    rows = _objects(value, entry)
+    given = {name for row in rows for name in row}
+    asked = {name for source in entry.sources for name in (source, source.split(".")[0])}
+    # A portal can add columns of its own, such as :id and _score.
+    if given.isdisjoint(asked) and any(not name.startswith((":", "_")) for name in given):
+        raise UpstreamError(f"{entry.name} sent rows without its columns. The layout changed.")
+    return rows
 
 
 def _whole(value: JsonValue | None, entry: Directory) -> int:
@@ -751,22 +805,17 @@ class SqlReader(Reader):
         where = " AND ".join(text for text in (base, people) if text)
         rows, url = await self._rows(entry, where, offset, want)
         total = left_out = None
+        uncounted: Uncounted | None = None
         # Fewer rows than wanted are all of them, so a slow table needs no second question.
         whole = self.sends_all_it_can and 0 < len(rows) < want and not (people or entry.repeats)
         if token is None and not asked.key and whole:
             total = size = len(rows)
         elif token is None and not asked.key:
-            line = await self._count(entry, self._counts(entry, people), base, asked.ends)
-            if line is None and not rows:
-                raise UpstreamError(
-                    f"{entry.name} sent no rows and did not count in time, so this is not evidence "
-                    "that no company fits"
-                )
-            if line is not None:
-                total = _whole(line.get("total"), entry)
-                if people:
-                    found = _whole(line.get("companies"), entry) if total else 0
-                    total, left_out = found, max(0, total - found)
+            counted = await _beside_rows(entry, self._count(entry, people, base, asked.ends), rows)
+            if isinstance(counted, Uncounted):
+                uncounted = counted
+            else:
+                total, left_out = counted
             size = None if entry.repeats else total
         _agree(entry, size if token else total, offset, rows)
         end = offset + len(rows)
@@ -778,18 +827,21 @@ class SqlReader(Reader):
             total=total,
             people=left_out,
             newest=newest,
+            uncounted=uncounted,
         )
 
     async def _count(
-        self, entry: Directory, pick: str, where: str, ends: float | None
-    ) -> Row | None:
-        """The count, or nothing when a large table needs too long. The rows are still good."""
+        self, entry: Directory, people: str | None, where: str, ends: float | None
+    ) -> tuple[int, int | None]:
+        """How many rows are companies, and how many are people."""
         left = _COUNT_SECONDS if ends is None else ends - time.monotonic() - 1
-        try:
-            async with asyncio.timeout(max(0, min(left, _COUNT_SECONDS))):
-                return await self._line(entry, pick, where)
-        except TimeoutError:
-            return None
+        async with asyncio.timeout(max(0, min(left, _COUNT_SECONDS))):
+            line = await self._line(entry, self._counts(entry, people), where)
+        total = _whole(line.get("total"), entry)
+        if not people:
+            return total, None
+        found = _whole(line.get("companies"), entry) if total else 0
+        return found, max(0, total - found)
 
     async def _copies(self, entry: Directory, where: str) -> list[tuple[str | None, int]]:
         name = self._name(str(entry.newest))
@@ -822,12 +874,17 @@ class SqlReader(Reader):
 
 
 class Socrata(SqlReader):
+    def __init__(self, settings: Settings, http: HttpGateway) -> None:
+        super().__init__(settings, http)
+        # Views that do not know when a row was written.
+        self._undated: set[str] = set()
+
     async def _rows(
         self, entry: Directory, where: str, offset: int, want: int
     ) -> tuple[list[Row], str]:
-        columns = dict.fromkeys(source.split(".")[0] for source in entry.sources)
+        columns = soql_select(dict.fromkeys(source.split(".")[0] for source in entry.sources))
         params: dict[str, str | int] = {
-            "$select": soql_select(columns),
+            "$select": f"{columns},{ROW_UPDATED}",
             "$order": ",".join(
                 [*(soql_order(c.source[0], False, False) for c in entry.key_column), ":id"]
             ),
@@ -837,8 +894,16 @@ class Socrata(SqlReader):
             params["$offset"] = offset
         if where:
             params["$where"] = where
-        result = await self._query(entry, params)
-        return _objects(result.json(), entry), result.url
+        if entry.id not in self._undated:
+            try:
+                result = await self._query(entry, params)
+                return _asked_rows(result.json(), entry), result.url
+            except UpstreamError as exc:
+                if exc.upstream_status != 400 or ROW_UPDATED not in exc.message:
+                    raise
+                self._undated.add(entry.id)
+        result = await self._query(entry, params | {"$select": columns})
+        return _asked_rows(result.json(), entry), result.url
 
     async def _line(self, entry: Directory, pick: str, where: str) -> Row:
         params: dict[str, str | int] = {"$select": pick}
@@ -875,27 +940,32 @@ class Socrata(SqlReader):
         # The same setting that other Socrata sources use.
         token = self._settings.socrata_app_token
         headers = {"X-App-Token": token} if token else None
-        result = await self._http.get(
-            f"{entry.base}/resource/{entry.dataset}.json",
-            params=params,
-            headers=headers,
-            allowed_hosts=(entry.host,),
-            timeout_seconds=_TABLE_SECONDS,
-        )
-        if result.status_code == 429 and token:
+        try:
+            # With a token the newer address gives the same answer.
+            with replaceable() if token else nullcontext():
+                result = await self._http.get(
+                    f"{entry.base}/resource/{entry.dataset}.json",
+                    params=params,
+                    headers=headers,
+                    allowed_hosts=(entry.host,),
+                    timeout_seconds=_TABLE_SECONDS,
+                )
+                if result.status_code == 429:
+                    raise UpstreamRateLimited(
+                        f"{entry.host} is limiting anonymous requests. Wait, or set a free Socrata "
+                        "app token in PERGAMON_SOCRATA_APP_TOKEN",
+                        upstream_status=429,
+                        details={"free_token_help": _TOKEN_HELP},
+                    )
+        except UpstreamRateLimited:
+            if not token:
+                raise
             result = await self._http.post_json(
                 f"{entry.base}/api/v3/views/{entry.dataset}/query.json",
                 json_body=soda3_body(params),
                 headers=headers,
                 allowed_hosts=(entry.host,),
                 timeout_seconds=SODA3_TIMEOUT_SECONDS,
-            )
-        if result.status_code == 429 and not token:
-            raise UpstreamRateLimited(
-                f"{entry.host} is limiting anonymous requests. Wait, or set a free Socrata app "
-                "token in PERGAMON_SOCRATA_APP_TOKEN",
-                upstream_status=429,
-                details={"free_token_help": _TOKEN_HELP},
             )
         succeed(result, entry)
         return result
@@ -958,7 +1028,7 @@ class Ckan(SqlReader):
         result = await self._run(
             entry, f"SELECT {fields}", where, f" ORDER BY {order} LIMIT {want} OFFSET {offset}"
         )
-        return self._held(result, entry), result.url
+        return _asked_rows(self._reply(result, entry).get("records"), entry), result.url
 
     async def _line(self, entry: Directory, pick: str, where: str) -> Row:
         rows = self._held(await self._run(entry, f"SELECT {pick}", where, ""), entry)
@@ -1019,7 +1089,7 @@ class Ckan(SqlReader):
             params["filters"] = ckan_exact(exact) or "{}"
         result = await self._get(entry, f"{entry.base}/api/3/action/datastore_search", params)
         held = self._reply(result, entry)
-        rows, total = _objects(held.get("records"), entry), _whole(held.get("total"), entry)
+        rows, total = _asked_rows(held.get("records"), entry), _whole(held.get("total"), entry)
         _agree(entry, total, offset, rows)
         batch = _offset_batch(rows, offset, size, total, url=result.url, unsent=frozenset(unsent))
         return replace(
@@ -1125,15 +1195,28 @@ class Opendatasoft(Reader):
         result = await self._get(entry, url, params)
         reply = result.json()
         held = reply if isinstance(reply, dict) else {}
-        rows, total = _objects(held.get("results"), entry), _whole(held.get("total_count"), entry)
-        left_out = None
+        rows = _asked_rows(held.get("results"), entry)
+        total = _whole(held.get("total_count"), entry)
+        left_out: int | None = None
+        uncounted: Uncounted | None = None
         if people and token is None:
-            everyone = await self._get(entry, url, {"limit": 0} | ({"where": base} if base else {}))
-            counted = everyone.json()
-            line = counted.get("total_count") if isinstance(counted, dict) else None
-            left_out = max(0, _whole(line, entry) - total)
+
+            async def everyone() -> int:
+                asking: dict[str, str | int] = {"limit": 0} | ({"where": base} if base else {})
+                counted = (await self._get(entry, url, asking)).json()
+                line = counted.get("total_count") if isinstance(counted, dict) else None
+                return _whole(line, entry)
+
+            whole = await _beside_rows(entry, everyone(), rows)
+            if isinstance(whole, Uncounted):
+                uncounted = whole
+            else:
+                left_out = max(0, whole - total)
         _agree(entry, total, offset, rows)
-        return _offset_batch(rows, offset, want, total, url=result.url, people=left_out)
+        return replace(
+            _offset_batch(rows, offset, want, total, url=result.url, people=left_out),
+            uncounted=uncounted,
+        )
 
     def _sql(self, node: Node) -> str:
         return compiled(node, self._leaf, (" and ", " or "))
@@ -1170,6 +1253,10 @@ class ArcGis(SqlReader):
         super().__init__(settings, http)
         self._layers = Memory(900.0)
         self._types: dict[str, dict[str, str]] = {}
+        self._edited: dict[str, str | None] = {}
+
+    def table_updated(self, entry: Directory) -> str | None:
+        return self._edited.get(entry.id)
 
     async def read(
         self, entry: Directory, asked: Question, token: Token | None, want: int
@@ -1206,7 +1293,7 @@ class ArcGis(SqlReader):
     async def _layer(self, entry: Directory) -> int:
         """Learn the types of the columns, and how many rows the service gives at once."""
 
-        async def load() -> tuple[dict[str, str], int]:
+        async def load() -> tuple[dict[str, str], int, str | None]:
             layer = await self._ask(entry, f"{entry.base}/{entry.dataset}", {})
             listed = layer.get("fields")
             types = {
@@ -1221,9 +1308,16 @@ class ArcGis(SqlReader):
                     f"{entry.name} no longer has the column {lost[0]!r}. The layout changed."
                 )
             most = layer.get("maxRecordCount")
-            return types, most if isinstance(most, int) and most > 0 else 1000
+            held = layer.get("editingInfo")
+            edits = held if isinstance(held, dict) else {}
+            # The last change of the rows. Older services know only the last change of anything.
+            edited = edits.get("dataLastEditDate") or edits.get("lastEditDate")
+            known = type(edited) is int and 0 < edited < 1e14
+            moment = _moment(cast(int, edited)).isoformat() if known else None
+            return types, most if isinstance(most, int) and most > 0 else 1000, moment
 
-        self._types[entry.id], most = await self._layers.remember(entry.id, load)
+        held = await self._layers.remember(entry.id, load)
+        self._types[entry.id], most, self._edited[entry.id] = held
         return most
 
     async def _ask(self, entry: Directory, url: str, params: Mapping[str, str | int]) -> Row:
@@ -1272,7 +1366,7 @@ class ArcGis(SqlReader):
         """Days come as milliseconds since 1970."""
         types = self._types[entry.id]
         return {
-            name: datetime.fromtimestamp(value / 1000, UTC).date().isoformat()
+            name: _moment(value).date().isoformat()
             if types.get(name) == "esriFieldTypeDate" and isinstance(value, (int, float))
             else value
             for name, value in row.items()
@@ -1316,6 +1410,10 @@ class ArcGis(SqlReader):
     def _sql(self, entry: Directory, node: Node) -> str:
         types = self._types.get(entry.id, {})
         return compiled(node, lambda leaf: _arc_leaf(leaf, types), (" AND ", " OR "))
+
+
+def _moment(milliseconds: float) -> datetime:
+    return datetime.fromtimestamp(milliseconds / 1000, UTC)
 
 
 def _said(error: Row) -> str:
@@ -1406,17 +1504,24 @@ class DataFair(Reader):
         result = await self._get(entry, url, params)
         reply = result.json()
         held = reply if isinstance(reply, dict) else {}
-        rows = _objects(held.get("results"), entry)
+        rows = _asked_rows(held.get("results"), entry)
         # Only the first page has a count.
         total = _whole(held.get("total"), entry) if not after else None
         _agree(entry, total, 0, rows)
-        left_out = None
+        left_out: int | None = None
+        uncounted: Uncounted | None = None
         if people and token is None:
-            everyone = (
-                await self._get(entry, url, {"size": 0} | ({"qs": base} if base else {}))
-            ).json()
-            line = everyone.get("total") if isinstance(everyone, dict) else None
-            left_out = max(0, _whole(line, entry) - (total or 0))
+
+            async def everyone() -> int:
+                asking: dict[str, str | int] = {"size": 0} | ({"qs": base} if base else {})
+                counted = (await self._get(entry, url, asking)).json()
+                return _whole(counted.get("total") if isinstance(counted, dict) else None, entry)
+
+            whole = await _beside_rows(entry, everyone(), rows)
+            if isinstance(whole, Uncounted):
+                uncounted = whole
+            else:
+                left_out = max(0, whole - (total or 0))
         link = held.get("next")
         found = parse_qs(urlsplit(link).query).get("after") if isinstance(link, str) else None
         return Batch(
@@ -1426,6 +1531,7 @@ class DataFair(Reader):
             people=left_out,
             url=result.url,
             newest=asked.newest,
+            uncounted=uncounted,
         )
 
     async def _copies(self, entry: Directory, where: str) -> list[tuple[str | None, int]]:
@@ -1512,7 +1618,7 @@ class Dkan(Reader):
         result = await self._get(entry, f"{entry.base}/datastore/query/{entry.dataset}/0", params)
         reply = result.json()
         held = reply if isinstance(reply, dict) else {}
-        rows, total = _objects(held.get("results"), entry), _whole(held.get("count"), entry)
+        rows, total = _asked_rows(held.get("results"), entry), _whole(held.get("count"), entry)
         _agree(entry, total, offset, rows)
         return _offset_batch(rows, offset, size, total, url=result.url, unsent=frozenset(unsent))
 
@@ -3288,7 +3394,10 @@ class WebReader(Reader):
             self._pages = {k: held for k, held in self._pages.items() if held[0] > now}
             if key in self._pages:
                 asked.sent = True
-                return self._pages[key][1]
+                until, page = self._pages[key]
+                age = timedelta(seconds=_PAGE_MEMORY_SECONDS - (until - now))
+                note_held(datetime.now(UTC) - age)
+                return page
             if (wait := self._next_at.get(entry.host, now) - now) > 0:
                 await asyncio.sleep(wait)
             asked.sent = True

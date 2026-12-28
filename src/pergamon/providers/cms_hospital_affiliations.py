@@ -546,7 +546,9 @@ class CmsHospitalAffiliationsAdapter(SourceAdapter):
             identifiers = {"npi": npi}
             if "ind_pac_id" in record:
                 identifiers["cms_pac_id"] = str(record["ind_pac_id"])
-            key = f"{self.provider_id}:clinician:{npi}:{ccn}:{kind.replace(' ', '-').lower()}"
+            key = f"{self.provider_id}:clinician:{npi}:{ccn}"
+            if kind != "Hospital":  # A unit can share the number of the hospital it is part of.
+                key += f":{kind.replace(' ', '-').lower()}"
             items[key] = Person(
                 id=key,
                 provider=self.provider_id,

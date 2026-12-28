@@ -32,7 +32,7 @@ from pergamon.banks import US_STATES
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import PergamonError, UpstreamError
-from pergamon.http import HttpGateway
+from pergamon.http import HttpGateway, note_unread
 from pergamon.intents.locations import _COUNTRY_ALIAS, _COUNTRY_NAMES
 from pergamon.primitives import Observation, Organization, Person, Primitive
 from pergamon.providers.base import SourceAdapter
@@ -1531,6 +1531,8 @@ class TaxPreparersAdapter(SourceAdapter):
         # Without any state file the international one alone would look like no preparers.
         if {*slugs} <= {*failed, "international"}:
             raise next(answer for answer in answers if isinstance(answer, PergamonError))
+        if failed:
+            note_unread()
         notes = [f"The IRS did not return the files for {', '.join(failed)}."] if failed else []
         notes.append(
             f"Read from {len(slugs) - len(failed)} files on the IRS page. Counts are not adjusted "

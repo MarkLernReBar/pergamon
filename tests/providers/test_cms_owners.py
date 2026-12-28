@@ -1298,18 +1298,18 @@ async def test_nursing_homes_have_no_file_of_extra_addresses(cms, settings):
         (None, "no longer lists"),
     ],
 )
-async def test_a_changed_file_is_an_error(agencies, settings, content, message):
+async def test_a_changed_extra_file_leaves_the_rows(agencies, settings, content, message):
+    """X5: the extra NPIs are null and named. A search by NPI needs the file, so it fails."""
     agencies.files.pop(HHA_NPIS)
     if content is not None:
         agencies.files[HHA_NPIS] = content
+    hha = {"facility_type": "home_health_agency", "include_details": True}
+    result = await facilities(agencies, settings, state="TX", **hha)
+    assert result.data["facilities"]
+    assert {row["other_npis"] for row in result.data["facilities"]} == {None}
+    assert "The file of extra NPIs could not be read" in result.data["note"]
     with pytest.raises(UpstreamError, match=message):
-        await facilities(
-            agencies,
-            settings,
-            facility_type="home_health_agency",
-            state="TX",
-            include_details=True,
-        )
+        await facilities(agencies, settings, npi="1999999992", **hha)
 
 
 HOSPICE_ZIP, HOSPICE_NPIS = "Hospice_CHOW_2026.09.29.zip", "Hospice_Additional_NPIs_2026.09.29.csv"

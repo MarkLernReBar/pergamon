@@ -248,7 +248,9 @@ class JobSites:
                 read.append(cast(_Found, reply))
         if not read:
             raise errors[0]
-        return self._answer(options, sites, read, silent)
+        result = self._answer(options, sites, read, silent)
+        result.partial = bool(silent)
+        return result
 
     def _answer(
         self,

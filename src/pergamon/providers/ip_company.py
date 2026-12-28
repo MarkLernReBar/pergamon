@@ -11,16 +11,16 @@ import asyncio
 import ipaddress
 import re
 from datetime import UTC, datetime
-from typing import Literal
+from typing import Literal, cast
 
 from pydantic import BaseModel, Field, JsonValue, field_validator
 
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, ProviderDescriptor
 from pergamon.errors import PergamonError, UpstreamError
-from pergamon.http import HttpGateway, ensure_success
+from pergamon.http import HttpGateway, ensure_success, note_unread
 from pergamon.primitives import Observation, Organization, Primitive
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.utils import as_list, as_object
+from pergamon.providers.utils import as_list, as_object, if_read, site_fields
 
 NetworkClass = Literal["enterprise", "hosting_cloud", "isp_residential", "education_gov", "unknown"]
 
@@ -190,6 +190,13 @@ class IpCompanyAdapter(SourceAdapter):
         ensure_success(result, provider=self.provider_id)
         return as_object(result.json()), result.url
 
+    async def _host_names(self, url: str) -> tuple[list[str], str]:
+        payload, source = await self._get_json(url)
+        names = as_list(as_object(payload.get("data")).get("result"))
+        return [
+            name.strip().lower() for name in names if isinstance(name, str) and name.strip()
+        ], source
+
     async def execute(
         self, capability_id: str, options: BaseModel, *, request_id: str
     ) -> AdapterResult:
@@ -200,15 +207,14 @@ class IpCompanyAdapter(SourceAdapter):
         whois_url = f"https://stat.ripe.net/data/whois/data.json?resource={ip}"
         rdns_url = f"https://stat.ripe.net/data/reverse-dns-ip/data.json?resource={ip}"
 
-        (net_payload, net_src), (whois_payload, whois_src), (rdns_payload, rdns_src) = (
-            await asyncio.gather(
-                self._get_json(net_url),
-                self._get_json(whois_url),
-                self._get_json(rdns_url),
-            )
+        (net_payload, net_src), (whois_payload, whois_src), rdns = await asyncio.gather(
+            self._get_json(net_url),
+            self._get_json(whois_url),
+            if_read(self._host_names(rdns_url)),
         )
+        rdns_hosts = rdns[0] if rdns else []
 
-        source_urls = [net_src, whois_src, rdns_src]
+        source_urls = [net_src, whois_src, rdns[1] if rdns else rdns_url]
 
         net_data = as_object(net_payload.get("data"))
         asns = [str(a) for a in as_list(net_data.get("asns")) if isinstance(a, (str, int))]
@@ -226,15 +232,9 @@ class IpCompanyAdapter(SourceAdapter):
         net_name = whois_fields.get("netname")
         country = whois_fields.get("country")
 
-        rdns_data = as_object(rdns_payload.get("data"))
-        rdns_hosts = [
-            str(h).strip().lower()
-            for h in as_list(rdns_data.get("result"))
-            if isinstance(h, str) and h.strip()
-        ]
-
         peering_name: str | None = None
         peering_website: str | None = None
+        names: list[JsonValue] = []
         peering_error: PergamonError | None = None
         if asns:
             asn_num = re.sub(r"^AS", "", asns[0], flags=re.I)
@@ -249,11 +249,13 @@ class IpCompanyAdapter(SourceAdapter):
                         name_val = first.get("name")
                         if isinstance(name_val, str) and name_val.strip():
                             peering_name = name_val.strip()
+                        names = [first.get(key) for key in ("name", "aka", "name_long")]
                         web_val = first.get("website")
                         if isinstance(web_val, str) and web_val.strip():
                             peering_website = web_val.strip()
                 except PergamonError as exc:
                     peering_error = exc
+                    note_unread()
 
         org_name = peering_name or whois_org
         if org_name is None and peering_error is not None:
@@ -261,6 +263,7 @@ class IpCompanyAdapter(SourceAdapter):
                 "PeeringDB could not be read and WHOIS names no organization, so this is not "
                 "evidence that the address has no owner"
             ) from peering_error
+        site = site_fields(peering_website, *names, whois_org, add_scheme=False)
         network_class = classify_network(org_name, net_name)
         now = datetime.now(UTC)
 
@@ -272,7 +275,7 @@ class IpCompanyAdapter(SourceAdapter):
                     id=f"{self.provider_id}:ip:{ip}",
                     title=org_name,
                     name=org_name,
-                    website=peering_website,
+                    website=cast("str | None", site["website"]),
                     jurisdiction=country,
                     url=whois_src,
                     identifiers={
@@ -285,6 +288,7 @@ class IpCompanyAdapter(SourceAdapter):
                         "network_class": network_class,
                         "net_name": net_name,
                         "rdns_sample": rdns_hosts[:10],
+                        **{k: site[k] for k in ("web_page", "website_text") if site[k]},
                         "verification_tier": "protocol_verified",
                     },
                 )
@@ -305,31 +309,32 @@ class IpCompanyAdapter(SourceAdapter):
                     "prefix": prefix_str,
                     "asns": asns,
                     "network_class": network_class,
-                    "website": peering_website,
-                    "rdns_count": len(rdns_hosts),
+                    **site,
+                    "rdns_count": len(rdns_hosts) if rdns else None,
                     "verification_tier": "protocol_verified",
                 },
             )
         )
 
+        notes = []
+        if peering_error:
+            notes.append("PeeringDB could not be read, so a missing website is not proof.")
+        if rdns is None:
+            notes.append("The host names could not be read, so rdns_hosts is null.")
         return AdapterResult(
             primitives=primitives,
             data={
                 "ip": ip,
                 "organization": org_name,
-                "website": peering_website,
+                **site,
                 "network_class": network_class,
                 "asns": asns,
                 "prefix": prefix_str,
                 "net_name": net_name,
                 "country": country,
-                "rdns_hosts": rdns_hosts[:20],
+                "rdns_hosts": rdns_hosts[:20] if rdns else None,
                 "verification_tier": "protocol_verified",
-                **(
-                    {"note": "PeeringDB could not be read, so a missing website is not proof."}
-                    if peering_error
-                    else {}
-                ),
+                **({"note": " ".join(notes)} if notes else {}),
             },
             source_urls=source_urls,
             upstream_status=200,

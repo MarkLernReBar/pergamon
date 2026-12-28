@@ -11,6 +11,7 @@ from typing import Any
 import httpx
 import pytest
 from conftest import call_adapter
+from old_calls import call
 from pydantic import ValidationError
 from pypdf import PdfWriter
 from pypdf.generic import (
@@ -27,7 +28,9 @@ from pergamon.contracts import AdapterResult
 from pergamon.errors import InvalidOptions, ResourceNotFound, UpstreamError, UpstreamRateLimited
 from pergamon.form_adv_reports import FUND_TYPES, parse_report
 from pergamon.http import HttpGateway
+from pergamon.providers.factory import build_adapters
 from pergamon.providers.sec_form_adv import HOST, SecFormAdvAdapter
+from pergamon.registry import ProviderRegistry
 
 INDEX = {
     "files": [
@@ -315,7 +318,7 @@ def test_two_marked_buttons_leave_the_type_open() -> None:
     [
         ("advisers.search", {"min_aum": 5, "max_aum": 1}),
         ("advisers.search", {"state": "ZZ"}),
-        ("advisers.search", {"firm_type": "ERA", "min_aum": 5}),
+        ("advisers.search", {"firm_type": "ERA", "min_fund_share": 5}),
         ("advisers.funds", {}),
         ("advisers.funds", {"company_name": "Acme", "crd_number": "11"}),
     ],
@@ -423,3 +426,41 @@ async def test_callers_share_one_read_and_one_may_give_up(settings: Settings) ->
     finally:
         await http.close()
     assert [one.data["total_matches"] for one in found] == [1, 1] and len(asked) == 2
+
+
+def publisher(request: httpx.Request) -> httpx.Response:
+    name = request.url.path.rsplit("/", 1)[-1]
+    if name.endswith("manifest.json"):
+        return httpx.Response(200, json=INDEX)
+    if name.startswith("IA_FIRM_SEC"):
+        return httpx.Response(200, content=feed(FIRMS))
+    if name.startswith("IA_FIRM_STATE"):
+        return httpx.Response(200, content=feed(STATE_FIRMS, "IAPDFirmStateReport"))
+    assert name == "11.pdf"
+    return httpx.Response(200, content=ACME)
+
+
+async def test_pin_an_exempt_adviser_with_an_asset_range_is_answered(settings: Settings) -> None:
+    result = await ask(settings, "advisers.search", firm_type="ERA", min_aum=5)
+    data: Any = result.data
+    assert data["advisers"] == [] and data["left_out_without_total"] == 1
+    assert "ERA" in data["note"]
+
+
+async def test_pin_the_old_adviser_operations(settings: Settings) -> None:
+    found = await call(settings, publisher, "iapd:advisers.search", min_assets=1_000_000_000)
+    (row,) = found.data["advisers"]
+    assert (row["name"], row["assets_managed_usd"]) == ("Elm Wealth Inc", 2_000_000_000)
+    assert (row["status"], row["filed_on"]) == ("registered", "2026-03-30")
+    assert found.data["advisers_found"] == 1 and found.data["register"] == "sec"
+    assert not any("aum" in note for note in found.data["notes"])
+    (item,) = found.primitives
+    assert item.provider == "iapd" and item.id == "iapd:12"
+    funds = await call(settings, publisher, "iapd:advisers.funds", crd_number="11")
+    assert [row["name"] for row in funds.data["funds"]] == [
+        "Acme Buyout Fund I LP",
+        "Acme Venture (II) LP",
+    ]
+    # The operations of the same provider that never moved are still there.
+    listed = ProviderRegistry(build_adapters(settings, HttpGateway(settings)))
+    assert "firms.search" in {one.id for one in listed.get("iapd").describe().capabilities}

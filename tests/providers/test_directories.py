@@ -5,7 +5,10 @@ from pathlib import Path
 
 import httpx
 import pytest
+from conftest import call_adapter
+from fastapi.testclient import TestClient
 
+from pergamon.app import create_app
 from pergamon.errors import UpstreamError, UpstreamRejected
 from pergamon.http import HttpGateway
 from pergamon.providers.directories import (
@@ -439,3 +442,106 @@ async def test_yellow_pages_is_asked_with_an_ordinary_request(
         await adapter(http).execute("businesses.search", options, request_id="test")
     await http.close()
     assert asked == [imitates]
+
+
+_FIRST = "http://www.example.com"
+_INSIDE = ("/austin-tx/mip/example-2", "#", "javascript:void(0)", "mailto:office@example.com")
+
+
+@pytest.mark.parametrize(
+    ("printed", "website", "note"),
+    [
+        (f"{_FIRST} http://www.example.net", _FIRST, "More is printed"),
+        ("www.example.com (new site)", "https://www.example.com", "More is printed"),
+        ("http://ask at the desk", None, "A website is printed"),
+        ("//www.example.com", "https://www.example.com", None),
+        (_FIRST, _FIRST, None),
+        *((link, None, None) for link in _INSIDE),
+        ("http://", None, None),
+    ],
+)
+def test_every_part_of_a_printed_website_is_kept(
+    settings, printed: str, website: str | None, note: str | None
+) -> None:
+    """X7. A business that prints a website must not look like one without a website."""
+    link = f'<a class="track-visit-website" href="{printed}">Website</a>'
+    business = {"@type": "LocalBusiness", "name": "Example 1", "url": printed}
+    data = f'<script type="application/ld+json">{json.dumps(business)}</script>'
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        page = _yp_card(1, printed) + _yp_card(2, None) if request.url.path == "/search" else data
+        return httpx.Response(200, text=page + (link if request.url.path != "/search" else ""))
+
+    app = create_app(settings, http_transport=httpx.MockTransport(handler), resolve_dns=False)
+    text = printed if note else None
+    calls = [
+        ("yellowpages", "https://www.yellowpages.com/austin-tx/mip/example-1"),
+        ("bbb", "https://www.bbb.org/us/tx/austin/profile/floors/example-1-0825-1000"),
+    ]
+    with TestClient(app) as client:
+        search = {"provider": "yellowpages", "capability": "businesses.search"}
+        listed = client.post("/v1/scrape", json=search | {"options": {"query": "floors"}}).json()
+        row, empty = listed["data"]["businesses"]
+        assert (row["website"], row["website_text"]) == (website, text)
+        assert empty["website"] is None and empty["website_text"] is None
+        assert (f"1 of 2 listings: {note}" in listed["data"].get("note", "")) is bool(note)
+        for provider, url in calls:
+            call = {"provider": provider, "capability": "profiles.get", "options": {"url": url}}
+            record = client.post("/v1/scrape", json=call).json()["data"]["business"]
+            assert (record["website"], record["website_text"]) == (website, text)
+            assert (record["website_note"] or "").startswith(note or "")
+            short = client.post("/v1/records", json={"calls": [call]}).json()["sources"]
+            shown = json.dumps(short)
+            for value in filter(None, (website, text, record["website_note"])):
+                assert json.dumps(value) in shown
+
+
+async def test_the_page_of_a_directory_is_the_site_of_the_company_that_runs_it(settings) -> None:
+    """Yelp itself has the front page of Yelp as its website. A shop has a page there."""
+    link = '<a class="track-visit-website" href="{0}">Website</a><a href="{0}">Visit Website</a>'
+    for name, address, field in (
+        ("Yelp Inc", "https://www.yelp.com/", "website"),
+        ("Example Floors", "https://www.yelp.com/biz/example-floors", "web_page"),
+    ):
+        data = json.dumps({"@type": "LocalBusiness", "name": name})
+        page = f'<script type="application/ld+json">{data}</script>{link.format(address)}'
+        answer = httpx.MockTransport(lambda _, page=page: httpx.Response(200, text=page))
+        http = HttpGateway(settings, transport=answer, resolve_dns=False)
+        for adapter, url in (
+            (YellowPagesAdapter, "https://www.yellowpages.com/austin-tx/mip/example-1"),
+            (BBBAdapter, "https://www.bbb.org/us/tx/austin/profile/floors/example-1-0825-1000"),
+        ):
+            read = await call_adapter(adapter(http), "profiles.get", {"url": url})
+            site = {key: read.data["business"][key] for key in ("website", "web_page")}
+            assert site == {"website": None, "web_page": None} | {field: address}
+        await http.close()
+
+
+@pytest.mark.parametrize("status", [403, 429, 503])
+async def test_a_page_read_after_a_challenge_is_whole(settings, monkeypatch, status: int) -> None:
+    """The homepage solves the challenge. If it does not, the answer is an error."""
+    business = json.dumps({"@type": "LocalBusiness", "name": "Example Cafe"})
+    page = f'<script type="application/ld+json">{business}</script>'
+    warm = False
+    solves = True
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal warm
+        warm = warm or (solves and request.url.path == "/")
+        if warm:
+            return httpx.Response(200, text=page)
+        return httpx.Response(status, text="Just a moment", headers={"cf-mitigated": "challenge"})
+
+    async def at_once(delay: float) -> None:
+        return None
+
+    monkeypatch.setattr("pergamon.http.asyncio.sleep", at_once)
+    app = create_app(settings, http_transport=httpx.MockTransport(handler), resolve_dns=False)
+    url = "https://www.bbb.org/us/tx/austin/profile/cafe/example-1"
+    call = {"provider": "bbb", "capability": "profiles.get", "options": {"url": url}}
+    with TestClient(app) as client:
+        answer = client.post("/v1/scrape", json=call).json()
+        assert answer["data"]["business"]["name"] == "Example Cafe"
+        assert (answer["partial"], answer["provenance"]["failed_reads"]) == (False, 0)
+        warm = solves = False
+        assert client.post("/v1/scrape", json=call | {"cache_ttl_seconds": 0}).status_code >= 400

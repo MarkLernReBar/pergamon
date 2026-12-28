@@ -34,7 +34,7 @@ from pergamon.errors import UpstreamError
 from pergamon.http import HttpGateway, ensure_success
 from pergamon.primitives import Filing, Organization, Primitive
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.utils import as_list, as_object
+from pergamon.providers.utils import as_list, as_object, if_read
 
 HOST = "www.bodacc.fr"
 ALLOWED_HOSTS = (HOST,)
@@ -192,6 +192,7 @@ _NO_NUMBER = (
 )
 _BUYER_ONLY = "address of the buyer"
 _MANAGERS = "As printed. A change notice says who came and who left. Can name private persons."
+_NO_DAY = "The day of the newest issue could not be read just now. "
 _NOTE = (
     "The courts write the notices and the gazette prints them. Fields without a value are left "
     "out. Labels in English are ours and the French text decides. Managers and sole traders are "
@@ -1185,7 +1186,7 @@ class FranceNoticesAdapter(SourceAdapter):
             if towns.others:
                 extra["other_towns_left_out"] = towns.listed(towns.others)
             if towns.others and not towns.mine:
-                return self._answer(options, [], 0, await self._latest(), extra, note)
+                return self._answer(options, [], 0, await if_read(self._latest()), extra, note)
         if options.postal_code:
             codes = (options.postal_code,)
         reply, latest = await asyncio.gather(
@@ -1195,7 +1196,7 @@ class FranceNoticesAdapter(SourceAdapter):
                 limit=options.limit,
                 offset=options.offset,
             ),
-            self._latest(),
+            if_read(self._latest()),
         )
         total = _total(reply)
         rows = [as_object(row) for row in as_list(reply["results"])]
@@ -1296,7 +1297,7 @@ class FranceNoticesAdapter(SourceAdapter):
         options: NoticeSearch,
         notices: Sequence[Facts],
         total: int,
-        latest: str,
+        latest: str | None,
         extra: Facts,
         note: str,
         *,
@@ -1311,7 +1312,7 @@ class FranceNoticesAdapter(SourceAdapter):
             "total": total,
             **extra,
             "data_through": latest,
-            "note": note + _NOTE,
+            "note": note + ("" if latest else _NO_DAY) + _NOTE,
         }
         return AdapterResult(
             data=data,
@@ -1342,15 +1343,20 @@ class FranceNoticesAdapter(SourceAdapter):
                 limit=options.limit,
                 offset=options.offset,
             ),
-            self._rows(
-                select="familleavis, count(*) as n, min(dateparution) as a, max(dateparution) as b",
-                where=_where(mine),
-                group_by="familleavis",
-                limit=20,
+            if_read(
+                self._rows(
+                    select="familleavis, count(*) as n, min(dateparution) as a, "
+                    "max(dateparution) as b",
+                    where=_where(mine),
+                    group_by="familleavis",
+                    limit=20,
+                )
             ),
-            self._latest(),
+            if_read(self._latest()),
         )
         total = _total(reply)
+        if kinds is None and not total:
+            raise _unread()  # Without the counts, no notice of these kinds is no answer.
         notices = [_notice(as_object(row)) for row in as_list(reply["results"])]
         later = {
             str(as_object(notice["earlier_notice"]).get("notice_id")): notice
@@ -1369,18 +1375,22 @@ class FranceNoticesAdapter(SourceAdapter):
                 notice[f"{word}_by"] = after["notice_id"]
                 notice["summary"] = f"{notice['summary']}. {word.capitalize()} by a later notice"
         company = self._company(options, notices)
-        company["notices_by_kind"] = [
-            {
-                "kind": "sold or merger"
-                if row["familleavis"] == "vente"
-                else _KINDS.get(_say(row["familleavis"]), _UNREADABLE)[0],
-                "kind_fr": row["familleavis"],
-                "count": row["n"],
-                "first": _say(row["a"])[:10],
-                "last": _say(row["b"])[:10],
-            }
-            for row in sorted(kinds, key=lambda row: _say(row["b"]), reverse=True)
-        ]
+        company["notices_by_kind"] = (
+            None
+            if kinds is None
+            else [
+                {
+                    "kind": "sold or merger"
+                    if row["familleavis"] == "vente"
+                    else _KINDS.get(_say(row["familleavis"]), _UNREADABLE)[0],
+                    "kind_fr": row["familleavis"],
+                    "count": row["n"],
+                    "first": _say(row["a"])[:10],
+                    "last": _say(row["b"])[:10],
+                }
+                for row in sorted(kinds, key=lambda row: _say(row["b"]), reverse=True)
+            ]
+        )
         end = options.offset + len(notices)
         data: Facts = {
             "company": company,
@@ -1388,7 +1398,9 @@ class FranceNoticesAdapter(SourceAdapter):
             "count": len(notices),
             "total": total,
             "data_through": latest,
-            "note": self._company_note(options, bool(kinds), len(notices), total)
+            "note": self._company_note(options, kinds != [], len(notices), total)
+            + ("The counts by kind could not be read just now. " if kinds is None else "")
+            + ("" if latest else _NO_DAY)
             + _NO_NUMBER
             + _NOTE,
         }

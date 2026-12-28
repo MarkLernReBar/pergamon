@@ -31,7 +31,7 @@ from pydantic import BaseModel, Field, JsonValue, field_validator, model_validat
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import InvalidOptions, UpstreamError
-from pergamon.http import HttpGateway, HttpResult, ensure_success
+from pergamon.http import HttpGateway, HttpResult, ensure_success, note_held
 from pergamon.primitives import Organization, Place, Primitive
 from pergamon.providers import florida_lodging, rental_licences, rental_registers
 from pergamon.providers.base import SourceAdapter
@@ -90,6 +90,8 @@ class _Register(NamedTuple):
     covers: str
     roles: dict[str, str]
     license: str
+    # Which homes the units of a property are, where a reader could take them for others.
+    units_mean: str = ""
 
 
 REGISTERS: dict[str, _Register] = {
@@ -122,6 +124,7 @@ REGISTERS: dict[str, _Register] = {
             "building, so one landlord can be spread over many names.",
         },
         "NYC Open Data Terms of Use. https://opendata.cityofnewyork.us/overview/#termsofuse",
+        "units are apartments. rooms are single rooms and are not part of units.",
     ),
     "seattle": _Register(
         "Seattle Rental Property Registration",
@@ -221,6 +224,8 @@ REGISTERS: dict[str, _Register] = {
         "of a property, with or without help.",
         {"manager": "Named as the management agent of the property."},
         "U.S. Government public data.",
+        "units are all homes of a property, with or without rent help. assisted_units is the part "
+        "that has it.",
     ),
     "minneapolis": _Register(
         "Minneapolis rental licences",
@@ -314,6 +319,12 @@ REGISTERS: dict[str, _Register] = {
 _NAME_FIELDS = frozenset(
     "listed_as property_name owner owner_on_tax_roll agent registered_agent trading_name".split()
 )
+# In these registers property_name is the name of a building. A small one is often named after its
+# owner, who can be a person.
+_NAMED_BUILDINGS = frozenset(
+    "hud-multifamily los-angeles-affordable chicago-affordable florida-apartments".split()
+)
+_FEWEST_UNITS_TO_NAME = 5
 _BOROUGHS = ("MANHATTAN", "BRONX", "BROOKLYN", "QUEENS", "STATEN ISLAND")
 _WHOLE = {
     "oregon": ("OREGON", "OR"),
@@ -444,6 +455,10 @@ _FLOOR_NOTE = (
     "Every count is a floor. It covers only this register, so a manager can run more homes that "
     "are not in it. It is never a company total."
 )
+_OWNER_NOTE = (
+    "The names here are owners. The key manager repeats the owner in each row, and nothing here "
+    "says who manages the homes."
+)
 _NAME_NOTE = (
     "Managers are grouped by the words of their name. Case, punctuation, and, and endings such as "
     "LLC do not matter. Two companies can share a name and one company can use several, so each "
@@ -455,7 +470,14 @@ _PEOPLE_NOTE = (
     "are a person or a company. Names are sorted by their words, so a company named like a person "
     "may be left out and a rare name may be kept."
 )
-_MISSING_NOTE = "units_missing_for counts properties without a published unit count."
+_MISSING_NOTE = (
+    "units_missing_for counts properties without a published unit count or with a count of 0. "
+    "units_in_register is null when no property has one. That does not mean 0 homes."
+)
+_SHARED_NOTE = (
+    "units_not_split_for counts those of them whose published count also covers homes outside this "
+    "area, so it cannot be split by place."
+)
 
 
 class _Where(BaseModel, extra="forbid", str_strip_whitespace=True, frozen=True):
@@ -587,12 +609,21 @@ class ManagerProperties(_Where, frozen=True):
 
 
 class _Count(NamedTuple):
-    """``counted`` is the number of properties with a published unit count."""
+    """``counted`` is the number of properties with a unit count that can be used.
+
+    ``shared`` is the number of the others whose published count also covers homes elsewhere.
+    """
 
     properties: int = 0
     units: int = 0
     counted: int = 0
     rooms: int = 0
+    shared: int = 0
+
+    @property
+    def is_part(self) -> bool:
+        """Whether the units can be more than what is known."""
+        return self.counted < self.properties
 
 
 def _sum(counts: Iterable[_Count]) -> _Count:
@@ -606,6 +637,7 @@ def _published(count: _Count) -> Facts:
         "units_in_register": count.units if count.counted else None,
         **({"rooms_in_register": count.rooms} if count.rooms else {}),
         **({"units_missing_for": missing} if missing else {}),
+        **({"units_not_split_for": count.shared} if count.shared else {}),
     }
 
 
@@ -618,6 +650,10 @@ class _Read:
     people: set[str] = field(default_factory=set)
     left_out: dict[str, list[_Count]] = field(default_factory=lambda: defaultdict(list))
     rows: dict[str, list[Row]] = field(default_factory=dict)
+    # How many sites a project has, also outside the place.
+    sites: dict[str, int] = field(default_factory=dict)
+    # What could not be read now, in words.
+    unread: list[str] = field(default_factory=list)
     listed: dict[str, Holding] = field(default_factory=dict)
     # Other names of the same companies, such as a trading name, and what each one is.
     others: dict[str, set[str]] = field(default_factory=lambda: defaultdict(set))
@@ -651,9 +687,12 @@ class _Manager:
     refs: set[str]
     count: _Count
 
-    def facts(self) -> Facts:
+    def facts(self, role: Role) -> Facts:
         return {
             "manager": self.names[0][0],
+            **({"owner": self.names[0][0]} if role == "owner" else {}),
+            "role": role,
+            "count_is": "a floor",
             **_published(self.count),
             "listed_as": [{"name": name, **_published(count)} for name, count in self.names[:10]],
             **({"more_spellings": len(self.names) - 10} if len(self.names) > 10 else {}),
@@ -666,8 +705,8 @@ class _Manager:
             return {}
         kinds: dict[str, int] = defaultdict(int)
         for holding in held:
-            if holding.kind:
-                kinds[f"{holding.kind}_licences"] += holding.units or 0
+            if holding.kind and holding.units:
+                kinds[f"{holding.kind}_licences"] += holding.units
         firms = [
             other.name
             for holding in held
@@ -828,7 +867,8 @@ class RentalManagersAdapter(SourceAdapter):
 
     def __init__(self, http: HttpGateway) -> None:
         self._http = http
-        self._kept: OrderedDict[str, tuple[float, HttpResult]] = OrderedDict()
+        # Until when an answer is good, when it was read, and the answer.
+        self._kept: OrderedDict[str, tuple[float, datetime, HttpResult]] = OrderedDict()
         self._memory = Memory(_KEPT_SECONDS)
         super().__init__()
 
@@ -897,27 +937,30 @@ class RentalManagersAdapter(SourceAdapter):
 
     async def _search(self, options: ManagerSearch) -> AdapterResult:
         read = await self._read(options)
-        limits: tuple[tuple[int | None, int | None, Callable[[_Count], int | None]], ...] = (
-            (options.min_units, options.max_units, lambda c: c.units if c.counted else None),
-            (options.min_properties, options.max_properties, lambda c: c.properties),
-        )
 
-        def fits(count: _Count) -> bool:
-            for least, most, value in limits:
-                number = value(count)
-                if (least or most) and number is None:
-                    return False
-                if number is not None and not (least or 0) <= number <= (most or number):
-                    return False
-            return True
+        def within(number: int, least: int | None, most: int | None) -> bool:
+            return (least or 0) <= number <= (most or number)
 
+        by_units = bool(options.min_units or options.max_units)
         everyone = _managers(read)
-        found = [manager for manager in everyone if fits(manager.count)]
+        found = []
+        unknown = too_few = at_most = 0
+        for manager in everyone:
+            count = manager.count
+            if not within(count.properties, options.min_properties, options.max_properties):
+                continue
+            if by_units and not count.counted:
+                unknown += 1
+            elif within(count.units, options.min_units, options.max_units):
+                found.append(manager)
+                at_most += bool(options.max_units) and count.is_part
+            elif count.is_part and count.units < (options.min_units or 0):
+                too_few += 1
         first, second = (1, 0) if options.sort == "units" else (0, 1)
         found.sort(key=lambda m: (-m.count[first], -m.count[second], m.names[0][0]))
         shown = found[options.offset : options.offset + options.limit]
         managers = [
-            {"rank": rank, **manager.facts(), **manager.more(read)}
+            {"rank": rank, **manager.facts(options.role), **manager.more(read)}
             for rank, manager in enumerate(shown, options.offset + 1)
         ]
         return self._result(
@@ -927,12 +970,40 @@ class RentalManagersAdapter(SourceAdapter):
                 "managers": cast(JsonValue, managers),
                 "managers_found": len(found),
                 "managers_in_area": len(everyone),
+                **({"managers_without_units_left_out": unknown} if unknown else {}),
+                **({"managers_with_partial_units_left_out": too_few} if too_few else {}),
+                **({"managers_with_partial_units_kept": at_most} if at_most else {}),
                 "left_out": self._left_out(read),
             },
-            [_NAME_NOTE, _PEOPLE_NOTE],
-            [self._organization(options, manager) for manager in shown],
+            [
+                *self._unit_filter_notes(unknown, too_few, at_most),
+                _NAME_NOTE,
+                _PEOPLE_NOTE,
+            ],
+            [self._organization(options, read, manager) for manager in shown],
             len(found),
         )
+
+    @staticmethod
+    def _unit_filter_notes(unknown: int, too_few: int, at_most: int) -> list[str]:
+        """What min_units and max_units could not judge, as some properties have no unit count."""
+        notes = []
+        if unknown:
+            notes.append(
+                f"{unknown} managers have no unit count that can be used. min_units and max_units "
+                "leave them out, and they may fit. Use min_properties for them."
+            )
+        if too_few:
+            notes.append(
+                f"{too_few} managers have a unit count for some of their properties only, and it "
+                "is below min_units. They are left out, and they may fit."
+            )
+        if at_most:
+            notes.append(
+                f"{at_most} of the managers found have a unit count for some of their properties "
+                "only, so they may be above max_units. units_missing_for marks them."
+            )
+        return notes
 
     async def _licences(self, options: LicenceSearch) -> AdapterResult:
         register = rental_licences.REGISTERS[options.state]
@@ -979,8 +1050,12 @@ class RentalManagersAdapter(SourceAdapter):
                     name=row.name,
                     industry="Real estate",
                     url=row.record_url,
-                    summary=f"{row.kind}, {row.status}, {register.publisher}.",
-                    attributes=facts,
+                    summary=(
+                        f"{row.kind}, {row.status}, {register.publisher}. "
+                        + ("" if current(row, today) else "This licence is not current. ")
+                        + "It does not show that the firm manages rentals, or how many."
+                    ),
+                    attributes={**facts, "licensing_state": options.state},
                 )
                 for row, facts in zip(shown, rows, strict=True)
             ],
@@ -1020,7 +1095,20 @@ class RentalManagersAdapter(SourceAdapter):
                 f"{options.manager!r} fits {len(found)} managers. Use more words of the name."
             )
         chosen = same or found
-        rows = await self._rows(options, read, chosen)
+        try:
+            rows, listed = await self._rows(options, read, chosen), True
+        except UpstreamError:
+            if options.offset:
+                raise  # Without the buildings a later page has nothing to give.
+            rows, listed = [], False
+            read.unread.append(
+                "The buildings could not be read now, so properties is empty. The counts are "
+                "whole. Try the same call again."
+            )
+        if options.role == "owner":
+            for row in rows:
+                row["owner"] = row.get("manager")
+        withheld = sum("names_withheld" in row for row in rows)
         people = sum(matches(name) for name in read.people)
         total = _sum(read.counts[ref] for ref in {ref for m in chosen for ref in m.refs})
         candidates = [
@@ -1028,12 +1116,17 @@ class RentalManagersAdapter(SourceAdapter):
                 "match": "same name" if manager.key == key else "name holds these words",
                 "properties_listed_below": manager in chosen,
                 **self._named_as(read, manager),
-                **manager.facts(),
+                **manager.facts(options.role),
                 **manager.more(read),
             }
             for manager in found[:_MOST_CANDIDATES]
         ]
-        notes = [_NAME_NOTE]
+        notes = [*read.unread, _NAME_NOTE]
+        if withheld:
+            notes.append(
+                f"At {withheld} of the properties shown, names are left out, as they are or may be "
+                "those of private people. names_withheld says which."
+            )
         if people:
             notes.append(
                 f"{people} names with these words are left out, as they are or may be private "
@@ -1046,7 +1139,7 @@ class RentalManagersAdapter(SourceAdapter):
             )
         elif len(found) > len(same) > 0:
             notes.append("properties covers the same name only. Ask again for another candidate.")
-        return self._result(
+        result = self._result(
             options,
             read,
             {
@@ -1058,11 +1151,22 @@ class RentalManagersAdapter(SourceAdapter):
             },
             notes,
             [
-                *(self._organization(options, manager) for manager in chosen),
-                *(self._place(options, row) for row in rows),
+                *(
+                    self._organization(
+                        options,
+                        read,
+                        manager,
+                        "same name" if manager.key == key else "name holds these words",
+                    )
+                    for manager in chosen
+                ),
+                *(self._place(options, read, row) for row in rows),
             ],
             total.properties,
         )
+        if not listed:  # The next page would skip the buildings of this one.
+            result.page = Page(total=total.properties)
+        return result
 
     @staticmethod
     def _named_as(read: _Read, manager: _Manager) -> Facts:
@@ -1090,8 +1194,11 @@ class RentalManagersAdapter(SourceAdapter):
         query = f"select {chosen} {rest}"
         if "limit" not in rest:
             query += f" limit {_MOST_ROWS}"
-        ends, result = self._kept.get(url + query, (0.0, None))
-        if result is None or ends < time.monotonic():
+        kept = self._kept.get(url + query)
+        if kept is not None and kept[0] >= time.monotonic():
+            ends, read_at, result = kept
+            note_held(read_at)
+        else:
             ends = time.monotonic() + _KEPT_SECONDS
             result = await self._http.get(
                 url,
@@ -1100,11 +1207,12 @@ class RentalManagersAdapter(SourceAdapter):
                 timeout_seconds=_TIMEOUT_SECONDS,
             )
             ensure_success(result, provider=self.provider_id)
+            read_at = datetime.now(UTC)
         rows = await asyncio.to_thread(_parse, result, list(columns))
         if not rows and not may_be_empty:
             raise UpstreamError("The publisher sent an empty table where rows are always listed")
         if keep:
-            self._kept[url + query] = (ends, result)
+            self._kept[url + query] = (ends, read_at, result)
             while len(self._kept) > _KEPT_TABLES:
                 self._kept.popitem(last=False)
         read.urls.append(result.url)
@@ -1140,8 +1248,12 @@ class RentalManagersAdapter(SourceAdapter):
         for holding in found.held:
             if options.licence and holding.kind != options.licence:
                 continue
+            known = holding.properties if holding.counted is None else holding.counted
             count = _Count(
-                holding.properties, holding.units or 0, holding.properties if holding.units else 0
+                holding.properties,
+                holding.units or 0,
+                known if holding.units else 0,
+                shared=holding.properties if holding.shared else 0,
             )
             if holding.lapsed:
                 read.left_out[holding.lapsed].append(count)
@@ -1199,16 +1311,21 @@ class RentalManagersAdapter(SourceAdapter):
                 projects[json.dumps(site)].append(row)
             elif inside(row):
                 units = _number(row["total_units"])
-                read.left_out["not_finished"].append(_Count(1, units, 1))
+                read.left_out["not_finished"].append(_Count(1, units, int(units > 0)))
         named: dict[str, dict[str, str]] = {}
         for ref, held in projects.items():
             here = [row for row in held if inside(row)]
             if not here:
                 continue
             sites = len({(row["address"], row["city"]) for row in here})
+            units = _number(held[0]["total_units"])
             # The units of a project that is partly elsewhere cannot be split.
-            known = held[0]["total_units"] if len(here) == len(held) else ""
-            read.counts[ref] = _Count(sites, _number(known), sites if known else 0)
+            read.counts[ref] = (
+                _Count(sites, units, sites if units else 0)
+                if len(here) == len(held)
+                else _Count(sites, shared=sites if units else 0)
+            )
+            read.sites[ref] = len({(row["address"], row["city"]) for row in held})
             read.rows[ref] = here
             named[ref] = {held[0]["name"]: _kind(held[0]["name"])}
         read.share(named)
@@ -1369,25 +1486,36 @@ class RentalManagersAdapter(SourceAdapter):
             rows = await self._new_york_rows(options, read, window, managers)
         else:
             rows = [
-                {
-                    "manager": managers[ref],
-                    # A small rental is often named after its owner, who can be a person.
-                    **{
-                        name: value
-                        for name, value in row.items()
-                        if name not in _NAME_FIELDS or _kind(str(value)) == "company"
-                    },
-                }
+                {"manager": managers[ref], **self._without_people(options.registry, row)}
                 for ref in window
                 for row in read.listed[ref].rows()
             ]
         return rows[options.offset - skipped : wanted - skipped]
 
     @staticmethod
+    def _without_people(registry: str, row: Facts) -> Facts:
+        """A row without the names that are or may be those of private people, which it lists."""
+        units = row.get("units")
+        building = registry in _NAMED_BUILDINGS and (
+            isinstance(units, int) and units >= _FEWEST_UNITS_TO_NAME
+        )
+        withheld = [
+            name
+            for name, value in row.items()
+            if name in _NAME_FIELDS
+            and not (building and name == "property_name")
+            and _kind(str(value)) != "company"
+        ]
+        shown = {name: value for name, value in row.items() if name not in withheld}
+        return shown | ({"names_withheld": cast(JsonValue, withheld)} if withheld else {})
+
+    @staticmethod
     def _oregon_rows(read: _Read, refs: list[str], managers: Mapping[str, str]) -> list[Facts]:
         rows: list[Facts] = []
         for ref in refs:
             sites = {(row["address"], row["city"]): row for row in read.rows[ref]}
+            every = read.sites[ref]
+            elsewhere = ", some outside this area" if every > len(sites) else ""
             for row in sites.values():
                 kind = row["property_type"]
                 rows.append(
@@ -1400,10 +1528,10 @@ class RentalManagersAdapter(SourceAdapter):
                             "city": row["city"].title(),
                             "zip_code": row["zip_code"],
                             "county": row["county"].title(),
-                            "units": _number(row["total_units"]),
+                            "units": _number(row["total_units"]) or None,
                             "units_are_for": (
-                                f"All {len(sites)} sites of {row['property_name']} together"
-                                if len(sites) > 1
+                                f"All {every} sites of {row['property_name']} together{elsewhere}"
+                                if every > 1
                                 else None
                             ),
                             "property_type": kind if re.match("[A-Z][a-zA-Z]", kind) else None,
@@ -1426,6 +1554,25 @@ class RentalManagersAdapter(SourceAdapter):
             "legalstories dobbuildingclass"
         ).split()
         ids = ", ".join(refs)
+
+        async def terms() -> list[list[str]]:
+            try:
+                return await self._table(
+                    NEW_YORK,
+                    _REGISTRATIONS,
+                    {
+                        "registrationid": "registrationid",
+                        "registrationenddate": "max(registrationenddate)",
+                    },
+                    f"where registrationid in ({ids}) group by registrationid",
+                    read,
+                )
+            except UpstreamError:
+                read.unread.append(
+                    "registered_until could not be read now. Try the same call again."
+                )
+                return []
+
         buildings, ends = await asyncio.gather(
             self._table(
                 NEW_YORK,
@@ -1435,16 +1582,7 @@ class RentalManagersAdapter(SourceAdapter):
                 "order by legalclassa desc, buildingid",
                 read,
             ),
-            self._table(
-                NEW_YORK,
-                _REGISTRATIONS,
-                {
-                    "registrationid": "registrationid",
-                    "registrationenddate": "max(registrationenddate)",
-                },
-                f"where registrationid in ({ids}) group by registrationid",
-                read,
-            ),
+            terms(),
         )
         until = {ref: day[:10] for ref, day in ends}
         places = {ref: number for number, ref in enumerate(refs)}
@@ -1496,14 +1634,17 @@ class RentalManagersAdapter(SourceAdapter):
             row = dict(zip(fields, held, strict=True))
             units = _number(row["rentalhousingunits"])
             contact = row["propertycontactname"]
+            # A small rental is often named after its owner.
+            named = units >= _FEWEST_UNITS_TO_NAME
+            withheld = ["property_name"] if row["propertyname"] and not named else None
             link = re.search(r"https://services\.seattle\.gov/[^\s)]+", row["link"])
             rows.append(
                 _filled(
                     {
                         "manager": managers.get(contact),
                         "listed_as": self._seattle_contact(contact)[0],
-                        # A small rental is often named after its owner.
-                        "property_name": row["propertyname"] if units >= 5 else None,
+                        "property_name": row["propertyname"] if named else None,
+                        "names_withheld": cast(JsonValue, withheld),
                         "address": row["originaladdress1"],
                         "city": "Seattle",
                         "zip_code": row["originalzip"],
@@ -1538,10 +1679,37 @@ class RentalManagersAdapter(SourceAdapter):
             if name in read.left_out
         }
 
-    def _organization(self, options: _Where, manager: _Manager) -> Primitive:
+    @staticmethod
+    def _scope(options: _Where, read: _Read) -> tuple[str, Facts, datetime | None]:
+        """What a count covers, in words and as facts, and the oldest date of its tables."""
+        register = REGISTERS[options.registry]
+        parts = [options.place, options.zip_code and f"ZIP code {options.zip_code}"]
+        words = f"{register.name}{''.join(f', {part}' for part in parts if part)}"
+        if options.licence:
+            words += f", {options.licence} licences only"
+        days = [day for day in read.updated.values() if isinstance(day, str)]
+        facts: Facts = {
+            "role": options.role,
+            "register": register.name,
+            "place": options.place,
+            "zip_code": options.zip_code,
+            "licence": options.licence,
+        }
+        return words, facts, datetime.fromisoformat(f"{min(days)}T00:00:00Z") if days else None
+
+    def _organization(
+        self, options: _Where, read: _Read, manager: _Manager, match: str = ""
+    ) -> Primitive:
         name = manager.names[0][0]
         register = REGISTERS[options.registry]
-        facts = _published(manager.count)
+        words, scope, updated = self._scope(options, read)
+        count = manager.count
+        units = "no published unit count"
+        if count.counted:
+            units = f"{count.units} units"
+            units += f" at {count.counted} of them" if count.is_part else ""
+        elif count.shared:
+            units = "a unit count that cannot be split by place"
         return Organization(
             id=f"{self.provider_id}:{options.registry}:{manager.key.lower()}",
             provider=self.provider_id,
@@ -1549,20 +1717,36 @@ class RentalManagersAdapter(SourceAdapter):
             name=name,
             industry="Property management" if options.role == "manager" else "Rental housing",
             url=register.page,
+            updated_at=updated,
             summary=(
-                f"{manager.count.properties} properties in the {register.name}. "
-                f"{register.roles[options.role].split('.')[0]}. This count is a floor."
+                f"{count.properties} properties with {units} in the {words}. This count is a floor "
+                f"and not a company total. {register.roles[options.role].split('.')[0]}."
             ),
-            attributes=facts,
+            attributes=_filled(scope)
+            | _published(count)
+            | {"count_is": "a floor"}
+            | ({"match": match} if match else {}),
         )
 
-    def _place(self, options: _Where, row: Facts) -> Primitive:
+    def _place(self, options: _Where, read: _Read, row: Facts) -> Primitive:
         locality = row.get("borough") or row.get("city")
         address = ", ".join(
             str(part) for part in (row.get("address"), locality, row.get("zip_code")) if part
         )
         name = str(row.get("property_name") or address)
         record = row.get("building_id") or row.get("registration_id") or address
+        # The rows keep the key manager for both roles. Here an owner is never called one.
+        named: Facts = {options.role: row.get("manager")}
+        _, scope, updated = self._scope(options, read)
+        keys = (
+            "units units_are_for units_on_licence assisted_units rooms property_type state "
+            "registered_until names_withheld"
+        ).split()
+        units, assisted, summary = row.get("units"), row.get("assisted_units"), None
+        if several := row.get("units_are_for"):
+            summary = f"{units} units. {several}."
+        elif units and assisted:
+            summary = f"{units} units in all, and {assisted} of them have rent help."
         return Place(
             id=f"{self.provider_id}:{options.registry}:{record}",
             provider=self.provider_id,
@@ -1571,7 +1755,11 @@ class RentalManagersAdapter(SourceAdapter):
             address=address or None,
             place_type="rental property",
             url=str(row.get("record_url") or REGISTERS[options.registry].page),
-            attributes={key: row[key] for key in ("manager", "units", "rooms") if key in row},
+            updated_at=updated,
+            summary=summary,
+            attributes={key: scope[key] for key in ("role", "register")}
+            | _filled(named)
+            | {key: row[key] for key in keys if key in row},
         )
 
     def _result(
@@ -1585,22 +1773,29 @@ class RentalManagersAdapter(SourceAdapter):
     ) -> AdapterResult:
         register = REGISTERS[options.registry]
         after = options.offset + options.limit
+        first = [_FLOOR_NOTE, register.units_mean] if register.units_mean else [_FLOOR_NOTE]
+        owners = [_OWNER_NOTE] if options.role == "owner" else []
+        shared = any(count.shared for count in read.counts.values())
         return AdapterResult(
             data={
                 "register": register.name,
                 "place": options.place,
                 "zip_code": options.zip_code,
+                **({"licence": options.licence} if options.licence else {}),
                 "role": options.role,
                 "role_means": register.roles[options.role],
                 "counts_are": "a floor",
                 **data,
                 "covers": register.covers,
-                "note": " ".join([_FLOOR_NOTE, *notes, _MISSING_NOTE]),
+                "note": " ".join(
+                    [*first, *owners, *notes, _MISSING_NOTE, *([_SHARED_NOTE] if shared else [])]
+                ),
                 "publisher_updated": read.updated,
             },
             source_urls=read.urls,
             primitives=primitives,
             page=Page(next_cursor=str(after) if after < total else None, total=total),
+            partial=bool(read.unread),
             license=register.license,
             attribution=register.publisher,
         )

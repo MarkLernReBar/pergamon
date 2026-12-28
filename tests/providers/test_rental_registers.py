@@ -276,6 +276,14 @@ async def test_a_los_angeles_project_total_is_counted_once(settings: Settings) -
     assert first["units_are_for"] == "All 2 sites of the project together"
 
 
+async def test_x8_a_total_of_sites_in_several_places_is_marked(settings: Settings) -> None:
+    data = await ask(settings, "search", "los-angeles-affordable", zip_code="90002")
+    (row,) = data["managers"]
+    assert row["units_in_register"] is None
+    assert (row["units_missing_for"], row["units_not_split_for"]) == (1, 1)
+    assert "cannot be split by place" in data["note"]
+
+
 async def test_chicago_filters_on_a_community_area(settings: Settings) -> None:
     data = await ask(settings, "search", "chicago-affordable")
     assert counts(data) == [("Acme Homes Inc.", 2, 60)]
@@ -327,3 +335,17 @@ async def test_options_a_register_cannot_answer_are_refused(
 ) -> None:
     with pytest.raises(ValidationError):
         await ask(settings, "search", registry, **options)
+
+
+async def test_x8_sites_without_a_count_are_not_counted_as_known(settings: Settings) -> None:
+    def answer(request: httpx.Request) -> httpx.Response:
+        lines = socrata(request).text.splitlines()
+        # A second site of the project that counts its sites, with a blank count.
+        blank = next(line for line in lines if line.startswith("10-2")).replace(",25,", ",,")
+        text = "\n".join([*lines, blank.replace("1 SAMPLE ST", "9 SAMPLE ST")])
+        return httpx.Response(200, text=text, headers={"content-type": "text/csv"})
+
+    data = await ask(settings, "search", "los-angeles-affordable", answer)
+    (row,) = data["managers"]
+    assert (row["properties_in_register"], row["units_in_register"]) == (4, 65)
+    assert row["units_missing_for"] == 1

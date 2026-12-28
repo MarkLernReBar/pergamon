@@ -1833,16 +1833,18 @@ async def collect(run: Run, route: Route) -> list[Row]:
             "number. Other same-name registrations without an LEI cannot be ruled out."
         )
         row = rows[0]
+        _, number = _BRIDGE[route.calls[0].provider]
+        row.fields[number] = selected[0].fact("identifiers." + number)
         row.fields["lei"] = bridged.fact("identifiers.lei")
         row.fields["lei_name"] = bridged.fact("title")
         row.links["registration"] = Link(
             status="match",
             reason="The LEI record and the register record carry the same registration number.",
-            fields=["title", "identifiers", "lei", "lei_name"],
+            fields=["title", number, "lei", "lei_name"],
         )
-        for fact in row.fields.values():
-            if fact.record_id == selected[0].record.id:
-                fact.confidence = "corroborated"
+        # The LEI record repeats the name and this one number. Other codes in ``identifiers``,
+        # such as an industry or an establishment, have the register as their only source.
+        row.fields["title"].confidence = row.fields[number].confidence = "corroborated"
     if len(rows) > 1 or not exact:
         for row in rows:
             for fact in row.fields.values():

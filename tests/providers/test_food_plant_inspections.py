@@ -197,6 +197,7 @@ async def test_recalls_that_cannot_be_read_are_unknown_and_not_none(settings: Se
         # The name fits without its comma and dot.
         assert data["total_matches"] == 1 and data["establishments"][0]["name_match"] == "same"
         assert data["recall_count"] is None and data["recalls"] is None
+        assert data["recalls_checked"] is False
         assert "they are unknown" in data["note"]
 
 
@@ -232,3 +233,30 @@ async def test_food_plant_rejects_unreadable_fsis_reply(settings: Settings, json
             await call_adapter(adapter, "establishments.search", {"state": "NE"})
     finally:
         await http.close()
+
+
+async def test_pin_a_recall_reason_belongs_to_the_plant_or_stays_empty(settings: Settings) -> None:
+    """The old field held the reason of any recall that the words of the search found."""
+    plant = OPENFDA_RECALL_JSON["results"][0]
+    own = await ask(
+        settings, httpx.Response(200, json=OPENFDA_RECALL_JSON), company_name="Elmbrook"
+    )
+    assert own["establishments"][0]["recall_reason"] == plant["reason_for_recall"]
+    assert own["recalls_checked"] is True
+    other = {"meta": {"results": {"total": 1}}, "results": [recall("Elmbrook Candy", "PA", "F-1")]}
+    data = await ask(settings, httpx.Response(200, json=other), company_name="Elmbrook")
+    assert "recall_reason" in data["establishments"][0]
+    assert data["establishments"][0]["recall_reason"] is None
+    assert "recall_reason" in data["note"]
+
+
+async def test_a_recall_in_another_city_gives_the_plant_no_reason(settings: Settings) -> None:
+    """The company has the plant's name and state. The recall can still be of its other plant."""
+    other = {
+        "meta": {"results": {"total": 1}},
+        "results": [recall("Elmbrook Foods, Inc.", "NE", "F-1")],
+    }
+    data = await ask(settings, httpx.Response(200, json=other), company_name="Elmbrook")
+    plant = data["establishments"][0]
+    assert plant["recall_reason"] is None
+    assert "same state" in str(plant)

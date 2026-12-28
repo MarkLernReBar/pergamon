@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field, JsonValue
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, ProviderDescriptor
 from pergamon.errors import UpstreamError
-from pergamon.http import HttpGateway, ensure_success
+from pergamon.http import HttpGateway, ensure_success, note_unread
 from pergamon.primitives import Filing, Link, Observation, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.utils import as_list, as_object
@@ -276,6 +276,7 @@ class SecFormDAdapter(SourceAdapter):
             return result.url, parse_form_d(result.content)
         except UpstreamError as exc:
             # One unreadable filing should not hide the rest of the list.
+            note_unread()
             return None, {"details_error": exc.message}
 
     async def execute(

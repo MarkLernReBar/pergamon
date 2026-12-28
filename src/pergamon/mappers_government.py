@@ -289,6 +289,7 @@ def _award(provider: str, record: dict[str, JsonValue]) -> Award:
     amount_value = (
         float(amount) if isinstance(amount, (int, float)) and not isinstance(amount, bool) else None
     )
+    changed = string_value(period.get("last_modified_date"))
     agency = string_value(record.get("Awarding Agency")) or string_value(
         record.get("awarding_agency")
     )
@@ -335,7 +336,7 @@ def _award(provider: str, record: dict[str, JsonValue]) -> Award:
             }.items()
             if value
         },
-        attributes=dict(record),
+        attributes={**record, **({"last_modified_date": changed} if changed else {})},
     )
 
 
@@ -344,7 +345,10 @@ def usaspending_awards(
 ) -> list[Primitive]:
     payload = _require_dict(data, "USAspending data")
     if capability == "awards.get":
-        return [_award(provider, _require_dict(payload.get("award"), "USAspending award"))]
+        award = _award(provider, _require_dict(payload.get("award"), "USAspending award"))
+        if changes := as_list(payload.get("modifications")):
+            award.attributes["modifications"] = changes
+        return [award]
     awards = _require_list(payload.get("awards"), "USAspending awards")
     return [_award(provider, _require_dict(item, "USAspending award")) for item in awards]
 
@@ -611,6 +615,17 @@ def _gleif_organization(provider: str, record: dict[str, JsonValue]) -> Organiza
         fields["alternative_legal_names"] = [*aliases]
     registration = as_dict(attributes.get("registration")) or {}
     status = string_value(entity.get("status"))
+    # A branch carries the name of its head office, and an active entity can have a lapsed LEI.
+    for key, value in {
+        "entity_category": entity.get("category"),
+        "entity_status": status,
+        "registration_status": registration.get("status"),
+        "last_updated": registration.get("lastUpdateDate"),
+    }.items():
+        if text := string_value(value):
+            fields[key] = text
+    if "head-office" in (as_dict(record.get("relationships")) or {}):
+        fields["has_head_office_record"] = True
     jurisdiction = string_value(entity.get("jurisdiction"))
     identifiers = {"lei": lei} if lei else {}
     registration_number = string_value(entity.get("registeredAs"))
@@ -636,6 +651,7 @@ def _gleif_organization(provider: str, record: dict[str, JsonValue]) -> Organiza
         identifiers=identifiers,
         labels=[value for value in (status, jurisdiction) if value],
         published_at=parse_datetime(registration.get("initialRegistrationDate")),
+        updated_at=parse_datetime(registration.get("lastUpdateDate")),
         attributes=fields,
     )
 

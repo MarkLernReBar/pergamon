@@ -429,6 +429,7 @@
       "size.children": "total_capacity",
       "facts.capacity": "capacity_description",
       "facts.opened": "facility_opened_date",
+      "facts.additional_address": "additional_address",
       "source_url": "additional_information.url"
     },
     "active": [
@@ -458,7 +459,7 @@
       "city",
       "license"
     ],
-    "limits": "Day care in a family home is left out. For New York City this list has only after school programs. Its day care centers are in nyc-child-care-centers. Some rows show an end date that has passed, though the publisher counts them as current.",
+    "limits": "Day care in a family home is left out. For New York City this list has only after school programs. Its day care centers are in nyc-child-care-centers. Some rows show an end date that has passed, though the publisher counts them as current. Size is the number of children allowed, not the number enrolled.",
     "counted": 4870,
     "counted_on": "2026-12-25"
   },
@@ -2195,7 +2196,7 @@
       "city",
       "license"
     ],
-    "limits": "The name is that of the mine. The permit holder is not shown, as it can be a person. Town mines are in the list too. Some active mines show an end date that has passed.",
+    "limits": "The name is that of the mine. The permit holder is not shown, as it can be a person. Town mines are in the list too. Some active mines show an end date that has passed. Acres are those approved for the life of the mine, not those mined now.",
     "counted": 1634,
     "counted_on": "2026-12-25"
   },
@@ -4191,7 +4192,7 @@
       "license"
     ],
     "license": "Public Domain",
-    "limits": "Centers with a city health permit. Day care in a family home is not in this list. The city field holds the borough.",
+    "limits": "Centers with a city health permit. Day care in a family home is not in this list. The city field holds the borough. Size is the number of children allowed, not the number enrolled.",
     "counted": 2752,
     "counted_on": "2026-12-25"
   },
@@ -6603,7 +6604,7 @@
       "name",
       "city"
     ],
-    "limits": "Figures are for the city budget year 2025. The city field holds the borough. No phone or website.",
+    "limits": "Figures are for the city budget year 2025. The city field holds the borough. No phone or website. The money columns name no currency.",
     "counted": 77,
     "counted_on": "2026-12-25"
   },

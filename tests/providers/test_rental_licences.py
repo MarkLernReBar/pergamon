@@ -199,3 +199,17 @@ def test_a_delinquent_or_denied_licence_is_not_current(status: str, current: boo
         record_url="",
     )
     assert rental_licences.is_current(licence, "2026-12-26") is current
+
+
+async def test_x8_a_licence_is_not_a_count_of_homes(settings: Settings) -> None:
+    http = HttpGateway(settings, transport=httpx.MockTransport(virginia), resolve_dns=False)
+    try:
+        result = await call_adapter(
+            RentalManagersAdapter(http), "licences.search", {"state": "VA", "name": "Acme"}
+        )
+    finally:
+        await http.close()
+    for item in result.primitives:
+        assert "does not show that the firm manages rentals, or how many" in item.summary
+        assert ("not current" in item.summary) is not item.attributes["current"]
+    assert {item.attributes["current"] for item in result.primitives} == {True, False}

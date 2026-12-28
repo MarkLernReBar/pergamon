@@ -18,12 +18,34 @@ class Page(BaseModel):
 
 class SourceProvenance(BaseModel):
     source_urls: list[str]
-    fetched_at: datetime
+    fetched_at: datetime = Field(
+        description="When the publisher was read, also when it said that it has no such record. A "
+        "cache hit or a failed attempt never moves it. An answer from held data has the time of "
+        "an earlier read. A list that Pergamon itself keeps, and an answer that only says that "
+        "the publisher could not be read, have the time of the answer."
+    )
     upstream_status: int = Field(ge=100, le=599)
     license: str | None = None
     attribution: str | None = None
     cache_hit: bool = False
     parser_version: str = "1"
+    oldest_read_at: datetime | None = Field(
+        default=None,
+        description="Set when a file that was read earlier and held in memory helped to answer. "
+        "The time of the oldest such read.",
+    )
+    failed_reads: int = Field(
+        default=0,
+        ge=0,
+        description="Reads of this answer that failed and that no other address made good. Above 0 "
+        "means that something is missing. More reads than this can have failed. The same call can "
+        "bring more once the publisher is back.",
+    )
+    retry_helps: bool = Field(
+        default=True,
+        description="False when the same call cannot bring the part that is missing from a partial "
+        "answer, because it needs a setting or another call. The note says which.",
+    )
 
 
 class CapabilityDescriptor(BaseModel):
@@ -96,6 +118,12 @@ class ExecuteResponse(BaseModel):
     primitives: list[Primitive] = Field(default_factory=list)
     provenance: SourceProvenance
     page: Page | None = None
+    partial: bool = Field(
+        default=False,
+        description="A part that this answer needs could not be read now. It is true whenever "
+        "failed_reads is above 0. What is here is good. What is missing is unknown, not absent. "
+        "The same call can complete it later.",
+    )
 
 
 class AdapterResult(BaseModel):
@@ -106,7 +134,22 @@ class AdapterResult(BaseModel):
     primitives: list[Primitive] = Field(default_factory=list)
     license: str | None = None
     attribution: str | None = None
-    cache_ttl_seconds: int | None = Field(default=None, ge=0, le=604_800)
+    cache_ttl_seconds: int | None = Field(
+        default=None,
+        ge=0,
+        le=604_800,
+        description="How long the answer stays good. A caller can ask for another time. With 0 it "
+        "is never kept, whatever the caller asks.",
+    )
+    partial: bool = Field(
+        default=False,
+        description="A source that this answer needs could not be read now. Never kept.",
+    )
+    retry_helps: bool = Field(
+        default=True,
+        description="Set it to False beside partial when the missing part needs a setting or "
+        "another call. A note of the answer must say which.",
+    )
 
 
 class ErrorDetail(BaseModel):

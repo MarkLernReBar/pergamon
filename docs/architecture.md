@@ -73,8 +73,14 @@ The DNS check is defense in depth, not a complete egress boundary. A production 
 - Optional: Redis via `PERGAMON_REDIS_URL`.
 - Cache key: SHA-256 of canonical provider, capability, and options JSON.
 - TTL: request override, then adapter suggestion, then `PERGAMON_DEFAULT_CACHE_TTL_SECONDS`, capped by `PERGAMON_MAX_CACHE_TTL_SECONDS`.
-- `cache_ttl_seconds: 0` bypasses cache reads and writes.
+- `cache_ttl_seconds: 0` reads the source and stores nothing. If that read was whole, an older kept answer for the same call is dropped.
 - Cache failures are surfaced as `cache_unavailable`; they are not silently treated as an empty cache.
+
+- A partial answer is never kept, whatever lifetime the caller asks for. `partial` or `provenance.failed_reads` marks it, so the same call can complete it once the source is back.
+- A file that an adapter holds in memory with one part missing is kept for 5 minutes at most. Every answer from it is marked, and until then the same call sends no new request.
+- An answer that needed no publisher request has the time of an earlier read in `fetched_at`.
+- A caller without a lifetime never gets an answer older than the source suggests.
+- Identical calls that wait together share one read. Each gets its own copy of the answer, also when a part is missing, or the same error. A later call asks again. A call with `cache_ttl_seconds: 0` always makes its own read. A cancelled caller ends only its own wait.
 
 A cache hit keeps the original `fetched_at` and source URLs and sets `provenance.cache_hit = true`.
 

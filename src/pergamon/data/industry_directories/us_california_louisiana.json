@@ -472,7 +472,7 @@
     ],
     "counted": 1224,
     "counted_on": "2026-12-26",
-    "limits": "Only facilities in the Medi-Cal assisted living program, so most care homes of the state are missing. An owner is shown only when its name has a company word. The number is the national provider number, not the license. No website or email."
+    "limits": "Only facilities in the Medi-Cal assisted living program, so most care homes of the state are missing. An owner is shown only when its name has a company word. The number is the national provider number, not the license. No website or email. Beds are the licensed capacity."
   },
   {
     "id": "ca-residential-mental-health-programs",

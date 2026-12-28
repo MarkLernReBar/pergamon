@@ -2959,7 +2959,7 @@
       "name",
       "city"
     ],
-    "limits": "Warehouses with a federal license. No phone, street or website. A company has a row for each site.",
+    "limits": "Warehouses with a federal license. No phone, street or website. A company has a row for each site. The unit of the storage capacity is in capacity_unit.",
     "counted": 114,
     "counted_on": "2026-12-26"
   },

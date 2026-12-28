@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Awaitable, Callable
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from html import unescape
 from importlib.resources import files
 from typing import Any, Literal, cast
@@ -22,12 +22,18 @@ from pydantic import BaseModel, Field, JsonValue, model_validator
 from pergamon.company_names import CANDIDATE_NOTE, MATCHES, WantedName, bare_name, spellings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import InvalidOptions, ResourceNotFound, UpstreamError
-from pergamon.http import HttpGateway, HttpResult, ensure_success
+from pergamon.http import HttpGateway, HttpResult, ensure_success, note_held
 from pergamon.primitive_utils import primitive_id
 from pergamon.primitives import Entity, Event, Organization, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.snapshots import load_csv_snapshot
 from pergamon.providers.utils import as_object, optional_int
+
+_TDLR = "https://www.tdlr.texas.gov/LicenseSearch/"
+
+
+def _detail_url(href: str) -> str | None:
+    return urljoin(_TDLR, href) if href else None
 
 
 def _clean(value: str) -> str:
@@ -240,7 +246,7 @@ class TexasTDLRAdapter(SourceAdapter):
                     "zip": texts[4],
                     "county": texts[5],
                     "phone": texts[6],
-                    "detail_url": href,
+                    "detail_url": _detail_url(href),
                 }
             )
         text = _visible_text(html)
@@ -283,7 +289,7 @@ class TexasTDLRAdapter(SourceAdapter):
             "phone": "",
             "status": value("License Status"),
             "first_issued": value("Original License Issue Date"),
-            "detail_url": url.rsplit("/", 1)[1],
+            "detail_url": _detail_url(url.rsplit("/", 1)[1]),
         }
 
     async def execute(
@@ -341,12 +347,7 @@ class TexasTDLRAdapter(SourceAdapter):
         for row in limited:
             license_number = str(row["license_number"])
             name = str(row["name"]) or license_number
-            detail_url = str(row.get("detail_url") or "")
-            url = (
-                urljoin("https://www.tdlr.texas.gov/LicenseSearch/", detail_url)
-                if detail_url
-                else None
-            )
+            url = cast("str | None", row["detail_url"])
             primitives.append(
                 Entity(
                     id=primitive_id(self.provider_id, license_number),
@@ -561,6 +562,15 @@ _SAFER_FIELDS = {
 }
 
 
+# What sources with only one vehicle count cannot tell, by its name in fmcsa-fleets.
+FLEET_MEASURES = ("total_trucks", "straight_trucks", "buses", "equipment")
+POWER_UNITS_ONLY = (
+    "power_units counts trucks, truck tractors, buses, vans and limousines together, owned and "
+    "leased. This source does not split them, so it cannot show how many are trucks or how many "
+    "are owned."
+)
+
+
 class FmcsaCarrierOptions(BaseModel, extra="forbid"):
     query: str = Field(min_length=1, max_length=60)
     kind: Literal["USDOT", "MC_MX", "NAME"] = "USDOT"
@@ -582,7 +592,8 @@ class FmcsaSaferAdapter(SourceAdapter):
             name="FMCSA SAFER Carrier Snapshot",
             description=(
                 "Read a motor carrier company snapshot from FMCSA SAFER by USDOT number, "
-                "MC/MX number or legal name."
+                "MC/MX number or legal name. Its only vehicle count is power units, owned and "
+                "leased together."
             ),
             homepage="https://safer.fmcsa.dot.gov/CompanySnapshot.aspx",
             license=(
@@ -636,6 +647,8 @@ class FmcsaSaferAdapter(SourceAdapter):
         if values.get("Legal Name") and numbered:
             fields: dict[str, JsonValue] = {"query": raw_query}
             fields.update({key: values.get(label, "") for key, label in _SAFER_FIELDS.items()})
+            fields["counts_note"] = POWER_UNITS_ONLY
+            fields["measures_not_given"] = list(FLEET_MEASURES)
             return fields, [key for key, label in _SAFER_FIELDS.items() if label not in values]
         text = _visible_text(html)
         asked = f"{kind} {raw_query}"
@@ -1009,7 +1022,7 @@ STORM_COLUMNS = (
     "WFO",
 )
 _STORM_INDEX: dict[int, str] = {}
-_STORM_INDEX_AT: float = 0.0
+_STORM_INDEX_AT = datetime.min.replace(tzinfo=UTC)
 
 
 class StormEventOptions(BaseModel, extra="forbid"):
@@ -1050,10 +1063,10 @@ class NoaaStormEventsAdapter(SourceAdapter):
 
     async def _file_url(self, year: int) -> str:
         global _STORM_INDEX_AT
-        import time
-
-        now = time.monotonic()
-        if not _STORM_INDEX or now - _STORM_INDEX_AT > 86_400:
+        now = datetime.now(UTC)
+        if _STORM_INDEX and now - _STORM_INDEX_AT < timedelta(days=1):
+            note_held(_STORM_INDEX_AT)
+        else:
             result = await self._http.get(STORM_DIR, allowed_hosts=STORM_HOSTS, timeout_seconds=30)
             ensure_success(result, provider=self.provider_id)
             candidates: dict[int, tuple[str, str]] = {}

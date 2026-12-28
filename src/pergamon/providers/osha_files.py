@@ -26,7 +26,8 @@ import threading
 import time
 from collections import deque
 from collections.abc import Callable, Iterator, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
+from datetime import UTC, datetime
 from operator import itemgetter
 from typing import Literal
 
@@ -34,7 +35,7 @@ from pydantic import JsonValue
 
 from pergamon.config import Settings
 from pergamon.errors import UpstreamError
-from pergamon.http import HttpGateway, HttpResult, ensure_success
+from pergamon.http import HttpGateway, HttpResult, ensure_success, note_held
 
 HOST = "data.dol.gov"
 INSPECTIONS_URL = f"https://{HOST}/data-catalog/OSHA/inspection/OSHA_inspection.zip"
@@ -478,6 +479,7 @@ class Held:
     read_from: int
     covered: Covered
     until: float
+    read_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
 
 class OshaFiles:
@@ -493,6 +495,7 @@ class OshaFiles:
         """The table with every inspection opened since ``RECENT`` or ``OLDER``."""
         held = self._fresh(first)
         if held:
+            note_held(held.read_at)
             return held
         task = self._running.get(first)
         if task is None or task.done():
@@ -513,6 +516,7 @@ class OshaFiles:
             if held is None and (kept := self._fresh(RECENT)):
                 with contextlib.suppress(_Replaced):
                     held = await self._go_back(kept)
+                    note_held(held.read_at)
             self._held = held or await self._read(first)
             return self._held
 

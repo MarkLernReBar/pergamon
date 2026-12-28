@@ -217,3 +217,11 @@ def test_input_validation(options: dict[str, Any]) -> None:
         AffiliationSearchInput(**options)
     parsed = AffiliationSearchInput(state="Ohio", facility_ccn="36t180")
     assert (parsed.state, parsed.facility_ccn) == ("OH", "36T180")
+
+
+async def test_pin_a_hospital_row_keeps_its_old_id() -> None:
+    result = await ask(Cms(), npi=ANN)
+    held = [item.id for item in result.primitives if item.kind == "person"]
+    assert sum(one.endswith(f":clinician:{ANN}:360901") for one in held) == 1
+    # The same number can stand for two kinds of place, so the others say which.
+    assert sum(one.count(":") > 3 for one in held) == 2

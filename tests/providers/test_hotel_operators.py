@@ -164,6 +164,20 @@ async def test_nothing_before_the_at_sign_is_returned(adapter) -> None:
         assert "jane" not in text
 
 
+async def test_x1_a_page_on_another_site_is_no_website_of_a_hotel(adapter, publisher) -> None:
+    page = "https://www.facebook.com/exampleinn"
+    publisher.files[RUNS[0], "sonesta"] = file(
+        [hotel(31, "k@birchlodging.com", website=page), hotel(32, "k@birchlodging.com")]
+    )
+    result = await call_adapter(adapter, "operators.hotels", {"operator": "birchlodging.com"})
+    rows = {row["name"]: (row["website"], row["web_page"]) for row in result.data["hotels"]}
+    assert rows["Hotel 31"] == (None, page)
+    assert rows["Hotel 32"] == ("https://hotels.example.com/32", None)
+    places = {item.title: item for item in result.primitives if item.kind == "place"}
+    assert places["Hotel 31"].url == page
+    assert places["Hotel 31"].attributes["web_page"] == page
+
+
 async def test_coverage_counts_what_was_left_out(adapter) -> None:
     marriott = (await call_adapter(adapter, "operators.search", {})).data["coverage"][0]
     assert marriott["hotels"] == 9
@@ -409,3 +423,11 @@ async def test_a_hotel_asked_as_an_operator_is_sent_to_the_hotel_search(adapter)
     assert "hotels.search" in result.data["notes"][0]
     result = await call_adapter(adapter, "operators.hotels", {"operator": "Globex Lodging"})
     assert "reads as a hotel" not in " ".join(result.data["notes"])
+
+
+async def test_x8_the_hotels_of_one_state_are_not_the_operators_total(adapter) -> None:
+    result = await call_adapter(adapter, "operators.search", {"state": "TX"})
+    row = next(r for r in result.data["operators"] if r["operator_domain"] == "maplehotels.com")
+    assert (row["hotels"], row["hotels_in_country"], row["count_is"]) == (1, 4, "a floor")
+    item = next(p for p in result.primitives if p.title == "maplehotels.com")
+    assert "At least 1 branded hotels of those asked for, out of 4," in item.summary

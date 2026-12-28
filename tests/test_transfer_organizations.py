@@ -8,9 +8,13 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+import httpx
 import pytest
+from fastapi.testclient import TestClient
 
 from pergamon import registration
+from pergamon.app import create_app
+from pergamon.config import Settings
 from pergamon.intents import call
 from pergamon.intents.organizations import (
     OrganizationRoute,
@@ -319,3 +323,93 @@ async def test_two_lei_records_of_the_name_do_not_choose_one() -> None:
 async def test_an_lei_record_from_another_jurisdiction_is_not_a_bridge() -> None:
     run = StubRun(_pages(_lei("NO", "RA000473", "974760673")))
     assert len(await collect(run, _route())) == 2
+
+
+FRANCE = {
+    "siren": "732829320",
+    "nom_complet": "QUAYTRADE GROUP",
+    "nom_raison_sociale": "QUAYTRADE GROUP",
+    "etat_administratif": "A",
+    "activite_principale": "70.10Z",
+    "siege": {
+        "siret": "73282932000011",
+        "adresse": "2 RUE EXEMPLE 69001 LYON",
+        "code_postal": "69001",
+        "libelle_commune": "LYON",
+    },
+}
+NORWAY = {
+    "organisasjonsnummer": "974760673",
+    "navn": "QUAYTRADE GROUP",
+    "organisasjonsform": {"kode": "AS", "beskrivelse": "Aksjeselskap"},
+    "naeringskode1": {"kode": "70.100", "beskrivelse": "Hovedkontor"},
+    "forretningsadresse": {"adresse": ["Eksempelveien 2"], "poststed": "OSLO"},
+}
+
+
+def _publisher(request: httpx.Request) -> httpx.Response:
+    """Two companies of one name in each register, and one LEI record with a number of each."""
+    path, asked = request.url.path, request.url.params
+    if request.url.host == "recherche-entreprises.api.gouv.fr":
+        rows = [FRANCE] if asked["q"] == FRANCE["siren"] else [FRANCE | {"siren": "111111118"}]
+        rows = [*rows, FRANCE][: 1 if asked["q"] == FRANCE["siren"] else 2]
+        return httpx.Response(200, json={"results": rows, "total_results": len(rows)})
+    if request.url.host == "data.brreg.no":
+        if path.endswith("974760673"):
+            return httpx.Response(200, json=NORWAY)
+        both = [NORWAY | {"organisasjonsnummer": "923609016"}, NORWAY]
+        return httpx.Response(
+            200, json={"_embedded": {"enheter": both}, "page": {"totalElements": 2}}
+        )
+    assert request.url.host == "api.gleif.org"
+    held = [("FR", "RA000189", "732829320", "9"), ("NO", "RA000473", "974760673", "8")]
+    data = [
+        {
+            "id": digit * 20,
+            "attributes": {
+                "lei": digit * 20,
+                "entity": {
+                    "jurisdiction": country,
+                    "legalName": {"name": "Quaytrade Group"},
+                    "registeredAs": number,
+                    "registeredAt": {"id": authority},
+                    "status": "INACTIVE",
+                    "legalAddress": {"addressLines": ["9 Other Street"], "country": country},
+                },
+            },
+        }
+        for country, authority, number, digit in held
+    ]
+    return httpx.Response(200, json={"data": data, "meta": {"pagination": {"total": 2}}})
+
+
+@pytest.mark.parametrize(
+    ("register", "key", "number"),
+    [
+        ("French company register", "siren", "732829320"),
+        ("Norwegian company register", "organisation_number", "974760673"),
+    ],
+)
+def test_an_lei_record_confirms_only_the_name_and_the_number_it_repeats(
+    settings: Settings, register: str, key: str, number: str
+) -> None:
+    app = create_app(
+        settings.model_copy(update={"enable_ask": True}),
+        http_transport=httpx.MockTransport(_publisher),
+        resolve_dns=False,
+    )
+    question = f"At what address is Quaytrade Group registered, according to the {register}?"
+    with TestClient(app) as client:
+        report = client.post("/v1/ask", json={"question": question}).raise_for_status().json()
+    [row] = report["rows"]
+    fields = row["fields"]
+    # The LEI record gives another address and status. The register is the only source of its own,
+    # and of the other codes that stand beside the number.
+    assert {name for name, cell in fields.items() if cell["confidence"] == "corroborated"} == {
+        "title",
+        key,
+    }
+    assert (fields[key]["value"], fields[key]["path"]) == (number, f"identifiers.{key}")
+    assert len(fields["identifiers"]["value"]) > 1 and fields["identifiers"]["value"][key] == number
+    assert {"status", "legal_form", "industry", "location"} & set(fields)
+    assert row["links"]["registration"]["fields"] == ["title", key, "lei", "lei_name"]

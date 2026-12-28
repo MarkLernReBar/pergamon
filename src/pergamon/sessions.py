@@ -62,12 +62,15 @@ class Session(BaseModel, extra="forbid"):
             raise InvalidOptions("Compare only the same original query and limits.")
 
         current = self.report()
+        sources = [source for page in self.pages for source in page.sources]
         return compare_entries(
             row_fingerprints(before.report()),
             row_fingerprints(current),
             exhaustive=(
                 current.status in ("complete", "empty")
                 and current.coverage.exhaustive
+                # A row that could not be read is unknown. It is not gone.
+                and not any(one.provenance and one.provenance.failed_reads for one in sources)
                 and next_request(self.pages) is None
             ),
         )

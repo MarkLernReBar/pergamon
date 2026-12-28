@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from typing import Literal, cast
 from urllib.parse import quote, urlsplit
 
@@ -8,10 +9,32 @@ from pydantic import BaseModel, Field, JsonValue
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import InvalidOptions, ResourceNotFound, UpstreamError
-from pergamon.http import HttpGateway, HttpResult, ensure_allowed_url, ensure_success
+from pergamon.http import (
+    HttpGateway,
+    HttpResult,
+    count_reads,
+    ensure_allowed_url,
+    ensure_success,
+)
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.table_query import SODA3_TIMEOUT_SECONDS, soda3_body
+from pergamon.providers.table_query import (
+    SOCRATA_ROW_ID,
+    SODA3_TIMEOUT_SECONDS,
+    next_offset,
+    soda3_body,
+    window_note,
+)
 from pergamon.providers.utils import as_list, as_object, identified, optional_int
+
+# The last position that each option takes. No page after it is offered.
+_LAST_HIT = 10_000
+_LAST_ROW = 1_000_000
+_LAST_OCCURRENCE = 100_000
+_LAST_PAGE = 1_000
+# Names, system names such as :updated_at, * and :*. An expression can be a total, which has no
+# row ID to sort by.
+_PLAIN_COLUMN = r"\s*(?::?\*|`?:?\w+`?)\s*"
+_PLAIN_COLUMNS = re.compile(rf"{_PLAIN_COLUMN}(?:,{_PLAIN_COLUMN})*")
 
 
 class SocrataQueryOptions(BaseModel):
@@ -180,7 +203,6 @@ class SocrataAdapter(SourceAdapter):
     async def _query(self, options: SocrataQueryOptions) -> AdapterResult:
         base, hosts = self._site(options.site)
         token = self._settings.socrata_app_token
-        headers = {"X-App-Token": token} if token else None
         params: dict[str, str | int | float | bool | None] = {
             "$limit": options.limit,
             "$offset": options.offset,
@@ -191,36 +213,69 @@ class SocrataAdapter(SourceAdapter):
             params["$where"] = options.where
         if options.order:
             params["$order"] = options.order
-        dataset_key = (base, options.dataset_id)
-        if token and dataset_key in self._soda3_datasets:
-            result = await self._query_soda3(base, options.dataset_id, hosts, params, token)
-        else:
-            result = await self._http.get(
-                f"{base}/resource/{options.dataset_id}.json",
-                allowed_hosts=hosts,
-                params=params,
-                headers=headers,
-            )
-            # Some Socrata portals (e.g. data.transportation.gov) reject SODA 2 with 403/429
-            # even when an app token is supplied; fall back to SODA 3 POST /api/v3/views/...
-            if result.status_code in {403, 429} and token:
-                result = await self._query_soda3(base, options.dataset_id, hosts, params, token)
-                if 200 <= result.status_code < 300:
-                    self._soda3_datasets.add(dataset_key)
+        elif not options.select or _PLAIN_COLUMNS.fullmatch(options.select):
+            # Pages of a table without an order can repeat one row and skip another.
+            params["$order"] = SOCRATA_ROW_ID
+        result = await self._rows(base, options.dataset_id, hosts, params, token)
+        unnumbered = (
+            result.status_code == 400 and not options.order and SOCRATA_ROW_ID in result.text
+        )
+        if unnumbered and params.pop("$order", None):
+            # Some views have no row ID, so their pages have no fixed order.
+            result = await self._rows(base, options.dataset_id, hosts, params, token)
         ensure_success(result, provider=self.provider_id)
         records = as_list(result.json(), context="Socrata records")
-        next_cursor = str(options.offset + options.limit) if len(records) == options.limit else None
+        next_cursor = next_offset(options.offset, len(records), None, options.limit, _LAST_ROW)
+        note = window_note(options.offset, len(records), None, next_cursor, _LAST_ROW)
+        if next_cursor and "$order" not in params:
+            note = {
+                "note": "The order of these rows is not fixed, so pages can repeat a row and leave "
+                "another one out. Set order to a column without repeated values before you read "
+                "several pages."
+            }
         return AdapterResult(
             data={
                 "site": options.site,
                 "dataset_id": options.dataset_id,
                 "records": records,
                 "count": len(records),
+                **note,
             },
             source_urls=[result.url],
             page=Page(next_cursor=next_cursor, total=None),
             attribution=f"Socrata site: {options.site}",
         )
+
+    async def _rows(
+        self,
+        base: str,
+        dataset_id: str,
+        hosts: tuple[str, ...],
+        params: dict[str, str | int | float | bool | None],
+        token: str | None,
+    ) -> HttpResult:
+        headers = {"X-App-Token": token} if token else None
+        dataset_key = (base, dataset_id)
+        if token and dataset_key in self._soda3_datasets:
+            result = await self._query_soda3(base, dataset_id, hosts, params, token)
+        else:
+            with count_reads() as tried:
+                result = await self._http.get(
+                    f"{base}/resource/{dataset_id}.json",
+                    allowed_hosts=hosts,
+                    params=params,
+                    headers=headers,
+                )
+                # Some Socrata portals (e.g. data.transportation.gov) reject SODA 2 with 403/429
+                # even when an app token is supplied; fall back to SODA 3 POST /api/v3/views/...
+                refused = result.status_code in {403, 429}
+                if refused and token:
+                    tried.failed = 0  # The other address gives the same rows and counts for itself.
+            if refused and token:
+                result = await self._query_soda3(base, dataset_id, hosts, params, token)
+                if 200 <= result.status_code < 300:
+                    self._soda3_datasets.add(dataset_key)
+        return result
 
     async def _query_soda3(
         self,
@@ -263,15 +318,14 @@ class SocrataAdapter(SourceAdapter):
         payload = as_object(result.json(), context="Socrata catalog")
         results = as_list(payload.get("results"), context="Socrata catalog results")
         total = optional_int(payload.get("resultSetSize"))
-        next_cursor = None
-        if total is not None and options.offset + len(results) < total:
-            next_cursor = str(options.offset + options.limit)
+        next_cursor = next_offset(options.offset, len(results), total, options.limit, _LAST_HIT)
         return AdapterResult(
             data={
                 "site": options.site,
                 "datasets": results,
                 "count": len(results),
                 "total": total,
+                **window_note(options.offset, len(results), total, next_cursor, _LAST_HIT),
             },
             source_urls=[result.url],
             page=Page(next_cursor=next_cursor, total=total),
@@ -366,15 +420,14 @@ class CKANAdapter(SourceAdapter):
         )
         packages = as_list(result.get("results"), context="CKAN packages")
         total = optional_int(result.get("count"))
-        next_cursor = None
-        if total is not None and options.start + len(packages) < total:
-            next_cursor = str(options.start + options.rows)
+        next_cursor = next_offset(options.start, len(packages), total, options.rows, _LAST_HIT)
         return AdapterResult(
             data={
                 "site": options.site,
                 "packages": packages,
                 "count": len(packages),
                 "total": total,
+                **window_note(options.start, len(packages), total, next_cursor, _LAST_HIT),
             },
             source_urls=[url],
             page=Page(next_cursor=next_cursor, total=total),
@@ -400,9 +453,7 @@ class CKANAdapter(SourceAdapter):
         result, url = await self._action(options.site, "datastore_search", params)
         records = as_list(result.get("records"), context="CKAN DataStore records")
         total = optional_int(result.get("total"))
-        next_cursor = None
-        if total is not None and options.offset + len(records) < total:
-            next_cursor = str(options.offset + options.limit)
+        next_cursor = next_offset(options.offset, len(records), total, options.limit, _LAST_ROW)
         return AdapterResult(
             data={
                 "site": options.site,
@@ -410,6 +461,7 @@ class CKANAdapter(SourceAdapter):
                 "records": records,
                 "count": len(records),
                 "total": total,
+                **window_note(options.offset, len(records), total, next_cursor, _LAST_ROW),
             },
             source_urls=[url],
             page=Page(next_cursor=next_cursor, total=total),
@@ -491,9 +543,8 @@ class OpenFoodFactsAdapter(SourceAdapter):
         payload = as_object(result.json(), context="Open Food Facts search")
         products = as_list(payload.get("products"), context="Open Food Facts products")
         total = optional_int(payload.get("count"))
-        next_cursor = None
-        if total is not None and options.page * options.page_size < total:
-            next_cursor = str(options.page + 1)
+        more = bool(products) and total is not None and options.page * options.page_size < total
+        next_cursor = str(options.page + 1) if more and options.page < _LAST_PAGE else None
         return AdapterResult(
             data={
                 "query": options.query,
@@ -570,10 +621,16 @@ class GBIFAdapter(SourceAdapter):
         payload = as_object(result.json(), context="GBIF species search")
         results = as_list(payload.get("results"), context="GBIF species")
         total = optional_int(payload.get("count"))
+        next_cursor = next_offset(options.offset, len(results), total, options.limit, _LAST_HIT)
         return AdapterResult(
-            data={"results": results, "count": len(results), "total": total},
+            data={
+                "results": results,
+                "count": len(results),
+                "total": total,
+                **window_note(options.offset, len(results), total, next_cursor, _LAST_HIT),
+            },
             source_urls=[result.url],
-            page=Page(next_cursor=None, total=total),
+            page=Page(next_cursor=next_cursor, total=total),
             attribution="Global Biodiversity Information Facility",
         )
 
@@ -611,11 +668,16 @@ class GBIFAdapter(SourceAdapter):
         results = as_list(payload.get("results"), context="GBIF occurrence results")
         total = optional_int(payload.get("count"))
         end_of_records = payload.get("endOfRecords")
-        next_cursor = None
-        if end_of_records is False:
-            next_cursor = str(options.offset + options.limit)
+        end = options.offset + len(results)
+        more = end_of_records is False and bool(results)
+        next_cursor = str(end) if more and end <= _LAST_OCCURRENCE else None
         return AdapterResult(
-            data={"results": results, "count": len(results), "total": total},
+            data={
+                "results": results,
+                "count": len(results),
+                "total": total,
+                **window_note(options.offset, len(results), total, next_cursor, _LAST_OCCURRENCE),
+            },
             source_urls=[result.url],
             page=Page(next_cursor=next_cursor, total=total),
             attribution="Global Biodiversity Information Facility",
@@ -819,7 +881,7 @@ class DataCiteAdapter(SourceAdapter):
         total = optional_int(meta.get("total"))
         total_pages = optional_int(meta.get("totalPages"))
         next_cursor = None
-        if total_pages is not None and options.page < total_pages:
+        if total_pages is not None and options.page < min(total_pages, _LAST_PAGE):
             next_cursor = str(options.page + 1)
         return AdapterResult(
             data={"records": records, "count": len(records), "total": total},
@@ -897,9 +959,8 @@ class ZenodoAdapter(SourceAdapter):
         total = optional_int(total_raw)
         if total is None and isinstance(total_raw, dict):
             total = optional_int(total_raw.get("value"))
-        next_cursor = None
-        if total is not None and options.page * options.size < total:
-            next_cursor = str(options.page + 1)
+        more = bool(records) and total is not None and options.page * options.size < total
+        next_cursor = str(options.page + 1) if more and options.page < _LAST_PAGE else None
         return AdapterResult(
             data={"records": records, "count": len(records), "total": total},
             source_urls=[result.url],

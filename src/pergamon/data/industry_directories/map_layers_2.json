@@ -3021,7 +3021,7 @@
       "name",
       "street"
     ],
-    "limits": "About 25 cities around Los Angeles, from data of 2024. Bought business data, so workers, sales and size are estimates. The street has no house number. No phone, website or email.",
+    "limits": "About 25 cities around Los Angeles, from data of 2024. Bought business data, so workers, sales and size are estimates. The street has no house number. No phone, website or email. The sales column names no currency or unit.",
     "counted": 1801,
     "counted_on": "2026-12-26"
   },
@@ -3066,7 +3066,7 @@
       "name",
       "street"
     ],
-    "limits": "As of May 2024. The street has no house number. Bought business data, so workers, sales and size are estimates. A hotel can be on it twice. No phone, website or email.",
+    "limits": "As of May 2024. The street has no house number. Bought business data, so workers, sales and size are estimates. A hotel can be on it twice. No phone, website or email. The sales column names no currency or unit.",
     "counted": 422,
     "counted_on": "2026-12-26"
   },
@@ -4244,7 +4244,7 @@
     "always": [
       "name"
     ],
-    "limits": "From the survey of 2023, published in 2026. One in six mills has no address. Mills listed only by the name of a person are left out, and some may have closed. No phone, website or email.",
+    "limits": "From the survey of 2023, published in 2026. One in six mills has no address. Mills listed only by the name of a person are left out, and some may have closed. No phone, website or email. The table does not say what a ton is or that the tons are for one year. Both are our reading.",
     "counted": 220,
     "counted_on": "2026-12-26",
     "company_words": {
@@ -7967,7 +7967,7 @@
       "city",
       "phone"
     ],
-    "limits": "Open homes as the county maps them. No date for each row. No email.",
+    "limits": "Open homes as the county maps them. No date for each row. No email. Beds are the capacity.",
     "counted": 54,
     "counted_on": "2026-12-26"
   },
@@ -8027,7 +8027,7 @@
       "city",
       "phone"
     ],
-    "limits": "As the county maps them, without a date for each row. Many of them are small homes with six beds. No email.",
+    "limits": "As the county maps them, without a date for each row. Many of them are small homes with six beds. No email. Beds are the capacity.",
     "counted": 293,
     "counted_on": "2026-12-26"
   },
@@ -8194,7 +8194,8 @@
       "services": "Brief_description_of_Atlanta_services_or_operations",
       "size.employees_atlanta": "Current_number_of_FULLTIME_employees_working_in_the_20county_metro_ATLANTA_area__as_of_July_1_",
       "size.employees": "Current_number_of_FULLTIME_employees_COMPANYWIDE__as_of_July_1_",
-      "size.revenue_2024": "Total_Companywide_Revenue_Volume_2024",
+      "facts.revenue_2024": "Total_Companywide_Revenue_Volume_2024",
+      "facts.footnote": "Footnotes",
       "facts.headquarters": "Headquarters__city_state_or_country_if_int_l_"
     },
     "repeats": true,
@@ -8206,7 +8207,7 @@
       "phone",
       "website"
     ],
-    "limits": "150 firms with the most full time workers in the 20 counties around Atlanta. The numbers are what each firm said for July 2025, and it seems to come from a business newspaper. No trade code and no email.",
+    "limits": "150 firms with the most full time workers in the 20 counties around Atlanta. Both staff counts are full time workers only, as each firm said for July 2025. The revenue of 2024 is shown as published. Its column names no unit, and some rows seem to use another unit than the rest, so do not compare them. A footnote can change what a number means. It seems to come from a business newspaper. No trade code and no email.",
     "counted": 150,
     "counted_on": "2026-12-26"
   },
@@ -8705,7 +8706,7 @@
       "name",
       "street"
     ],
-    "limits": "The 100 largest work sites of 2026, with schools and hospitals. Bought business data, so workers, sales and size are estimates. The street has no house number. No phone, website or email.",
+    "limits": "The 100 largest work sites of 2026, with schools and hospitals. Bought business data, so workers, sales and size are estimates. The street has no house number. No phone, website or email. The sales column names no currency or unit.",
     "counted": 96,
     "counted_on": "2026-12-26"
   },
@@ -8877,7 +8878,7 @@
       "city",
       "phone"
     ],
-    "limits": "As of August 2025. The operator is a person and is left out. Family homes are not on it. No website or email.",
+    "limits": "As of August 2025. The operator is a person and is left out. Family homes are not on it. No website or email. Size is the number of children allowed, not the number enrolled.",
     "counted": 1597,
     "counted_on": "2026-12-26"
   },
@@ -8918,7 +8919,7 @@
       "name",
       "website"
     ],
-    "limits": "About 235 firms in ten counties around Greenville, as of October 2025. It has makers, distributors and some store chains, and it does not say which. No street, city, phone or email.",
+    "limits": "About 235 firms in ten counties around Greenville, as of October 2025. It has makers, distributors and some store chains, and it does not say which. No street, city, phone or email. Employees are those in the Upstate region only.",
     "counted": 359,
     "counted_on": "2026-12-26"
   },
@@ -11651,7 +11652,7 @@
       "street",
       "city"
     ],
-    "limits": "As of May 2024. Bought business data, so workers are estimates and a trade can be wrong. Six in ten have a website. No phone or email.",
+    "limits": "As of May 2024. Bought business data, so workers are estimates and a trade can be wrong. Six in ten have a website. No phone or email. Workers are those of this site only.",
     "counted": 281,
     "counted_on": "2026-12-26"
   },
@@ -14206,7 +14207,7 @@
       "street",
       "phone"
     ],
-    "limits": "Small firms certified by the county, as of January 2025, so some certificates have ended. Number of workers is what the firm said. The contact and mobile phone are left out.",
+    "limits": "Small firms certified by the county, as of January 2025, so some certificates have ended. Number of workers is what the firm said. The contact and mobile phone are left out. The employees size counts full time workers only, and part time ones stand apart.",
     "counted": 1094,
     "counted_on": "2026-12-26"
   },
@@ -23650,7 +23651,7 @@
       "street",
       "city"
     ],
-    "limits": "About 1,400 sites of 340 firms, last changed in July 2024. Some terminals have since been sold. The website is that of the firm. No phone, email or postal code.",
+    "limits": "About 1,400 sites of 340 firms, last changed in July 2024. Some terminals have since been sold. The website is that of the firm. No phone, email or postal code. The capacity column names no unit. Barrels is our reading.",
     "counted": 1401,
     "counted_on": "2026-12-26"
   },
@@ -24568,7 +24569,7 @@
       "street",
       "city"
     ],
-    "limits": "About 143 sites of 47 firms, as of March 2026. Capacity is an estimate. No phone, website, email or postal code.",
+    "limits": "About 143 sites of 47 firms, as of March 2026. Capacity is an estimate. No phone, website, email or postal code. The capacity column names no unit. Bushels is our reading.",
     "counted": 143,
     "counted_on": "2026-12-26"
   },
@@ -25685,7 +25686,7 @@
       "city",
       "website"
     ],
-    "limits": "As of May 2024. Bought business data, so workers are estimates and a trade can be wrong. A plastics or metal shop on it may not serve car makers. No phone or email.",
+    "limits": "As of May 2024. Bought business data, so workers are estimates and a trade can be wrong. A plastics or metal shop on it may not serve car makers. No phone or email. Workers are those of this site only.",
     "counted": 899,
     "counted_on": "2026-12-26"
   },
@@ -26198,7 +26199,7 @@
       "street",
       "city"
     ],
-    "limits": "The 112 largest work sites of 2026. Bought business data, so workers, sales and floor space are estimates. Hospitals, universities and public bodies are on it. The street has no house number. No phone, website or email.",
+    "limits": "The 112 largest work sites of 2026. Bought business data, so workers, sales and floor space are estimates. Hospitals, universities and public bodies are on it. The street has no house number. No phone, website or email. The sales column names no currency or unit.",
     "counted": 105,
     "counted_on": "2026-12-26"
   },
@@ -27158,7 +27159,7 @@
       "name",
       "website"
     ],
-    "limits": "About 260 sites in ten counties, as of October 2025. Many are suppliers that also serve other trades. No street, city, phone or email.",
+    "limits": "About 260 sites in ten counties, as of October 2025. Many are suppliers that also serve other trades. No street, city, phone or email. Employees are those in the Upstate region only.",
     "counted": 260,
     "counted_on": "2026-12-26"
   }

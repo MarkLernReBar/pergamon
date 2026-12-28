@@ -6720,7 +6720,7 @@
       "name",
       "street"
     ],
-    "limits": "No phone or website. Many small groups use the address of an officer or a post box. Revenue is from the last tax form and is often blank.",
+    "limits": "No phone or website. Many small groups use the address of an officer or a post box. Revenue is from the last tax form and is often blank. The money columns name no currency. US dollars is our reading, as on the tax form.",
     "counted": 1320,
     "counted_on": "2026-12-26"
   },

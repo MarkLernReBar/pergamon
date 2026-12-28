@@ -176,6 +176,7 @@ async def test_upstream_error_is_raised(settings) -> None:
         await call_adapter(BusinessLicensesAdapter(http), "contractors.washington", {"query": "X"})
     await http.close()
 
+
 async def test_business_name_keeps_its_apostrophe(settings) -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         assert request.url.params["$where"].endswith("like '%OBRIEN%')")
@@ -203,6 +204,7 @@ async def test_an_expired_license_does_not_hide_the_active_one(settings) -> None
         "contractorlicensenumber": "SAMPLE*222BB",
         "businessname": "SAMPLE CONSTR, CO.",
         "contractorlicensestatus": "ACTIVE",
+        "licenseexpirationdate": "2099-01-11T00:00:00.000",
     }
     other = active | {
         "contractorlicensenumber": "SAMPLE*333CC",
@@ -237,3 +239,39 @@ async def test_an_expired_license_does_not_hide_the_active_one(settings) -> None
     assert first["other_registrations"] == 1
     assert first["others_of_this_business"][0]["status"] == "EXPIRED"
     assert result.data["note"].startswith("2 licenses have this name but for its ending, 1 of")
+    # A shortened record keeps how near the name is and the number of the license.
+    assert result.primitives[0].attributes["name_match"] == "same_but_ending_or_short_form"
+    assert result.primitives[0].attributes["license_number"] == "SAMPLE*222BB"
+
+
+async def test_x7_a_license_past_its_last_day_is_not_counted_as_active(settings) -> None:
+    """L&I can still say ACTIVE for a license whose last day is over."""
+    late = OLD | {"contractorlicensestatus": "ACTIVE", "statuscode": "A"}
+    http = _gateway(settings, lambda _: httpx.Response(200, json=[late, NEW]))
+    try:
+        result = await call_adapter(
+            BusinessLicensesAdapter(http), "contractors.washington", {"query": "A & J Electric"}
+        )
+    finally:
+        await http.close()
+    numbers = [row["license_number"] for row in result.data["licenses"]]
+    assert numbers[0] == NEW["contractorlicensenumber"] and len(numbers) == 2
+    assert "1 of them active and not past expiration_date" in result.data["note"]
+
+
+async def test_a_license_past_its_last_day_stands_after_a_valid_one(settings) -> None:
+    """The state can still call it active. Its name fits the question better all the same."""
+    ended = NEW | {"licenseexpirationdate": "2024-11-10T00:00:00.000"}
+    valid = NEW | {"contractorlicensenumber": "JELECLL111AA", "businessname": "A & J Electric LLC"}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json=[ended, valid])
+
+    http = _gateway(settings, handler)
+    result = await call_adapter(
+        BusinessLicensesAdapter(http), "contractors.washington", {"query": "A & J Electric"}
+    )
+    await http.close()
+    licenses = result.data["licenses"]
+    assert [row["license_number"] for row in licenses] == ["JELECLL111AA", "JELECJE825QH"]
+    assert licenses[0]["name_match"] != licenses[1]["name_match"]

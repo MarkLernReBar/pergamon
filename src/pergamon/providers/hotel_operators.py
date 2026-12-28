@@ -24,11 +24,11 @@ import json
 import math
 import re
 from collections import Counter, defaultdict
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Awaitable, Callable, Iterable, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta
 from functools import lru_cache
-from typing import Any, Literal, cast
+from typing import Any, Literal, TypeVar, cast
 
 from pydantic import BaseModel, Field, JsonValue, field_validator, model_validator
 
@@ -36,7 +36,7 @@ from pergamon.banks import US_STATES
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import InvalidOptions, UpstreamError
-from pergamon.http import HttpGateway, HttpResult, ensure_success
+from pergamon.http import HttpGateway, HttpResult, ensure_success, note_unread
 from pergamon.primitives import Observation, Organization, Place, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.bulk_files import DiskCache, Memory, free_memory
@@ -75,7 +75,8 @@ from pergamon.providers.store_locations import (
 from pergamon.providers.texas_hotels import LICENSE as _TEXAS_LICENSE
 from pergamon.providers.texas_hotels import PAGE as _TEXAS_PAGE
 from pergamon.providers.texas_hotels import PUBLISHER as _TEXAS_PUBLISHER
-from pergamon.providers.texas_hotels import HotelPermits, may_be_a_person, texas_hotels
+from pergamon.providers.texas_hotels import may_be_a_person, texas_hotels
+from pergamon.providers.utils import site_fields
 
 _LIST_HOST = "data.alltheplaces.xyz"
 _FILE_HOST = "alltheplaces-data.openaddresses.io"
@@ -203,6 +204,7 @@ _FIND_NOTE = (
 )
 
 Kind = Literal["operator", "webmail", "brand", "none"]
+T = TypeVar("T")
 
 
 def _country_code(value: str) -> str:
@@ -354,6 +356,9 @@ class _Crawl:
     older_hotels: int = 0
     # US states where the list stops at the same round number of hotels.
     capped: frozenset[str] = frozenset()
+    # Why the list, or the older list that fills its holes, could not be read now.
+    unread: UpstreamError | None = None
+    older_unread: bool = False
 
     @property
     def url(self) -> str:
@@ -369,6 +374,14 @@ class _Crawl:
 class _Data:
     hotels: tuple[_Hotel, ...]
     crawls: tuple[_Crawl, ...]
+
+    @property
+    def unread(self) -> UpstreamError | None:
+        return next((crawl.unread for crawl in self.crawls if crawl.unread), None)
+
+    @property
+    def partial(self) -> bool:
+        return any(crawl.unread or crawl.older_unread for crawl in self.crawls)
 
 
 def _file_url(run: str, crawler: str) -> str:
@@ -574,7 +587,7 @@ def _hotel_row(hotel: _Hotel) -> dict[str, JsonValue]:
         "zip": hotel.zip,
         "country": hotel.country,
         "phone": hotel.phone,
-        "website": hotel.website,
+        **site_fields(hotel.website, add_scheme=False),
         "latitude": hotel.latitude,
         "longitude": hotel.longitude,
         "crawl_date": hotel.run[:10],
@@ -617,6 +630,31 @@ def _in_place(hotels: Iterable[_Hotel], asked: _Where) -> list[_Hotel]:
 
 async def _nothing() -> None:
     return None
+
+
+async def _or_error(work: Awaitable[T]) -> T | UpstreamError:
+    try:
+        return await work
+    except UpstreamError as error:
+        return error
+
+
+def _unread_notes(crawls: Iterable[_Crawl]) -> list[str]:
+    crawls = list(crawls)
+    return [
+        *(
+            f"The {crawl.chain} list could not be read now, so its hotels are missing. Try the "
+            "same call again."
+            for crawl in crawls
+            if crawl.unread
+        ),
+        *(
+            f"An older {crawl.chain} list, which has hotels that the newest one lost, could not be "
+            "read now. Try the same call again."
+            for crawl in crawls
+            if crawl.older_unread
+        ),
+    ]
 
 
 def _older_note(crawl: _Crawl) -> str:
@@ -710,9 +748,9 @@ class HotelOperatorsAdapter(SourceAdapter):
         self, capability_id: str, options: BaseModel, *, request_id: str
     ) -> AdapterResult:
         if isinstance(options, OperatorSearch):
-            return self._search(await self._hotels(), options)
+            return self._search(await self._hotels(options.chain), options)
         if isinstance(options, OperatorHotels):
-            return self._list(await self._hotels(), options)
+            return self._list(await self._hotels(options.chain), options)
         if isinstance(options, PlannedHotels):
             return await self._planned(options)
         if isinstance(options, HotelSearch):
@@ -812,7 +850,13 @@ class HotelOperatorsAdapter(SourceAdapter):
             usual = list(counts)[_RECENT_RUNS + back] if back is not None else ""
             if not usual or (read and counts[usual] <= _LOST * counts[read[1].run]):
                 return read or ([], _Crawl(chain))
-            older = await self._best(chain, {usual: counts[usual]})
+            try:
+                older = await self._best(chain, {usual: counts[usual]})
+            except UpstreamError:
+                if read is None:
+                    raise
+                note_unread()
+                return read[0], replace(read[1], older_unread=True)
         if older is None or read is None:
             return older or read or ([], _Crawl(chain))
         (new, crawl), (old, _) = read, older
@@ -829,22 +873,44 @@ class HotelOperatorsAdapter(SourceAdapter):
             capped=crawl.capped | older[1].capped,
         )
 
-    async def _lists(self, chains: Iterable[str]) -> list[tuple[list[_Hotel], _Crawl]]:
+    async def _lists(self, chains: Iterable[str]) -> _Data:
+        """The lists of some chains. Each is kept by itself, so only one that failed is read again.
+
+        A list that cannot be read does not take the others away.
+        """
         series = await self._series()
-        return await asyncio.gather(*(self._chain(chain, series) for chain in chains))
 
-    async def _hotels(self) -> _Data:
-        async def build() -> _Data:
-            read = await self._lists(_CHAINS)
-            free_memory()
-            if not any(crawl.emails for _, crawl in read):
-                raise UpstreamError(f"{_PROVIDER} no longer sends hotel emails that can be read")
-            return _Data(
-                tuple(hotel for hotels, _ in read for hotel in hotels),
-                tuple(crawl for _, crawl in read),
+        async def one(chain: str) -> tuple[list[_Hotel], _Crawl]:
+            async def build() -> tuple[list[_Hotel], _Crawl]:
+                hotels, crawl = await self._chain(chain, series)
+                free_memory()
+                if chain in _SILENT:  # Only the search of US hotels uses these.
+                    hotels = [hotel for hotel in hotels if hotel.country == "US"]
+                return hotels, crawl
+
+            try:
+                return await self._memory.remember(f"list {chain}", build)
+            except UpstreamError as error:
+                note_unread()
+                return [], _Crawl(chain, unread=error)
+
+        read = await asyncio.gather(*map(one, chains))
+        return _Data(
+            tuple(hotel for hotels, _ in read for hotel in hotels),
+            tuple(crawl for _, crawl in read),
+        )
+
+    async def _hotels(self, needed: Chain | None = None) -> _Data:
+        """The chains with emails. An error when none can be read, or not the one that is needed."""
+        data = await self._lists(_CHAINS)
+        if not any(crawl.emails for crawl in data.crawls):
+            raise data.unread or UpstreamError(
+                f"{_PROVIDER} no longer sends hotel emails that can be read"
             )
-
-        return await self._memory.remember("hotels", build)
+        for crawl in data.crawls:
+            if crawl.unread and crawl.chain == needed:
+                raise crawl.unread
+        return data
 
     @staticmethod
     def _chains(data: _Data, country: str) -> list[dict[str, JsonValue]]:
@@ -879,9 +945,11 @@ class HotelOperatorsAdapter(SourceAdapter):
 
     @staticmethod
     def _gaps(data: _Data, country: str, state: str | None = None) -> list[str]:
-        notes = []
+        notes = _unread_notes(data.crawls)
         here = [hotel.state.casefold() for hotel in data.hotels if hotel.country == country]
-        if not here:
+        if data.unread:
+            pass  # The place can be in the list that is missing.
+        elif not here:
             notes.append(f"These chains list no hotel in {country}. Check the country code.")
         elif state and state.casefold() not in here:
             names = ", ".join(
@@ -889,6 +957,8 @@ class HotelOperatorsAdapter(SourceAdapter):
             )
             notes.append(f"These chains list no hotel in {state}. Regions as published: {names}.")
         for crawl in data.crawls:
+            if crawl.unread:
+                continue
             if not crawl.run:
                 notes.append(
                     f"No crawl of {crawl.chain} in the last {_BACK_DAYS} days has a file, so its "
@@ -927,17 +997,21 @@ class HotelOperatorsAdapter(SourceAdapter):
             source_urls=[*(url for crawl in data.crawls for url in crawl.urls), _HISTORY],
             page=page,
             primitives=primitives,
+            partial=data.partial,
             cache_ttl_seconds=_TTL_SECONDS,
         )
 
     def _organization(self, row: dict[str, JsonValue], data: _Data) -> Organization:
         domain = str(row["operator_domain"])
+        every = row.get("hotels_in_country", row["hotels"])
+        # A state, chain or brand was asked for, so the first number is only a part.
+        part = f" of those asked for, out of {every}," if every != row["hotels"] else ""
         return Organization(
             id=f"{self.provider_id}:operator:{domain}",
             provider=self.provider_id,
             title=domain,
             name=domain,
-            summary=f"At least {row['hotels']} branded hotels use an email on {domain}.",
+            summary=f"At least {row['hotels']} branded hotels{part} use an email on {domain}.",
             identifiers={"domain": domain},
             updated_at=self._read_on(data),
             attributes=row,
@@ -960,6 +1034,8 @@ class HotelOperatorsAdapter(SourceAdapter):
                 b for b in brands if brand in _compact(b)
             }
             if not wanted:
+                if data.unread:
+                    raise data.unread  # The brand can be in the list that is missing.
                 known = ", ".join(sorted(brands))
                 raise InvalidOptions(f"No hotel here has the brand {asked.brand}. Brands: {known}")
             fits = [hotel for hotel in fits if hotel.brand in wanted]
@@ -987,7 +1063,7 @@ class HotelOperatorsAdapter(SourceAdapter):
         shown = rows[asked.offset : asked.offset + asked.limit]
         notes = [
             _FLOOR_NOTE,
-            self._seen(here),
+            self._seen(here, data),
             _DOMAIN_NOTE,
             _SILENT_NOTE,
             _ROOMS_NOTE,
@@ -1050,7 +1126,7 @@ class HotelOperatorsAdapter(SourceAdapter):
         here = [hotel for hotel in data.hotels if hotel.country == asked.country]
         notes = [
             _FLOOR_NOTE,
-            self._seen(here),
+            self._seen(here, data),
             _DOMAIN_NOTE,
             _SILENT_NOTE,
             _ROOMS_NOTE,
@@ -1100,10 +1176,12 @@ class HotelOperatorsAdapter(SourceAdapter):
         )
 
     @staticmethod
-    def _seen(hotels: Sequence[_Hotel]) -> str:
+    def _seen(hotels: Sequence[_Hotel], data: _Data) -> str:
         shown = sum(hotel.kind == "operator" for hotel in hotels)
+        read = [crawl.chain for crawl in data.crawls if not crawl.unread]
+        who = "The three chains list" if len(read) == len(_CHAINS) else f"{' and '.join(read)} list"
         return (
-            f"The three chains list {len(hotels):,} hotels in this country and {shown:,} of them "
+            f"{who} {len(hotels):,} hotels in this country and {shown:,} of them "
             "show an operator's domain. Hotels of all other chains and independent hotels are not "
             "counted."
         )
@@ -1120,23 +1198,7 @@ class HotelOperatorsAdapter(SourceAdapter):
     async def _quiet(self) -> _Data:
         """The chains that publish no email. Their lists still give name, brand and address."""
 
-        async def build() -> _Data:
-            series = await self._series()
-
-            async def one(chain: str) -> tuple[list[_Hotel], _Crawl]:
-                try:
-                    return await self._chain(chain, series)
-                except UpstreamError:
-                    return [], _Crawl(chain)
-
-            read = await asyncio.gather(*map(one, _SILENT))
-            free_memory()
-            return _Data(
-                tuple(hotel for hotels, _ in read for hotel in hotels if hotel.country == "US"),
-                tuple(crawl for _, crawl in read),
-            )
-
-        return await self._memory.remember("quiet", build)
+        return await self._lists(_SILENT)
 
     async def _find(self, asked: HotelSearch) -> AdapterResult:
         # The other chains give no rooms and no owner, so only a register can add those.
@@ -1144,20 +1206,25 @@ class HotelOperatorsAdapter(SourceAdapter):
         taxed = asked.state in (None, "TX")
         all_chains = licensed or taxed or not (asked.min_rooms or asked.max_rooms or asked.owner)
         texas = texas_hotels(self._http)
-
-        async def permit_file() -> HotelPermits | UpstreamError | None:
-            try:
-                return await texas.permits(self._http, self._token, self._disk) if taxed else None
-            except UpstreamError as error:
-                return error
-
-        data, quiet, register, permits = await asyncio.gather(
-            self._hotels(),
-            self._quiet() if all_chains else _nothing(),
-            read_florida_lodging(self._http) if licensed else _nothing(),
-            permit_file(),
+        lists, others, lodging_file, permit_file = await asyncio.gather(
+            _or_error(self._hotels()),
+            _or_error(self._quiet() if all_chains else _nothing()),
+            _or_error(read_florida_lodging(self._http) if licensed else _nothing()),
+            _or_error(texas.permits(self._http, self._token, self._disk) if taxed else _nothing()),
         )
+        read = (lists, others, lodging_file, permit_file)
+        failed = [one for one in read if isinstance(one, UpstreamError)]
+        data = None if isinstance(lists, UpstreamError) else lists
+        quiet = None if isinstance(others, UpstreamError) else others
+        register = None if isinstance(lodging_file, UpstreamError) else lodging_file
+        permits = None if isinstance(permit_file, UpstreamError) else permit_file
+        # The register of the state that is asked for has most of its hotels.
+        if failed and (asked.state in OWNER_REGISTERS and not (register or permits)):
+            raise failed[-1]
+        if data is None and not (register or permits):
+            raise failed[0]
         parts = [part for part in (data, quiet) if part]
+        partial = bool(failed) or any(part.partial for part in parts)
         listings = [
             Listing(
                 source=f"{hotel.chain} hotel list read by {_PROVIDER}",
@@ -1179,8 +1246,23 @@ class HotelOperatorsAdapter(SourceAdapter):
             for hotel in part.hotels
             if hotel.country == "US"
         ]
-        notes: list[str] = []
-        chains = chains_asked(listings, asked)
+        notes = _unread_notes(crawl for part in parts for crawl in part.crawls)
+        for one_part, what in (
+            (lists, f"hotel lists of {', '.join(_CHAINS)}"),
+            (others, "hotel lists of the other chains"),
+            (lodging_file, "lodging licences of Florida"),
+            (permit_file, "hotel tax permits of Texas"),
+        ):
+            if isinstance(one_part, UpstreamError):
+                notes.append(f"The {what} could not be read now.")
+        try:
+            chains = chains_asked(listings, asked)
+        except InvalidOptions as error:
+            for source in (lists, others):
+                unread = source.unread if isinstance(source, _Data) else source
+                if unread:
+                    raise unread from error  # The brand can be in the list that is missing.
+            raise
         holes = [
             gap
             for gap in gaps(
@@ -1197,11 +1279,7 @@ class HotelOperatorsAdapter(SourceAdapter):
                 if lodging.rank in HOTELS
             ]
         private = 0
-        if isinstance(permits, UpstreamError):
-            if asked.state:
-                raise permits
-            notes.append("The hotel tax permits of Texas could not be read now.")
-        elif permits:
+        if permits:
             private = permits.private
             owned: dict[str, tuple[str, str]] = {}
             try:
@@ -1210,6 +1288,7 @@ class HotelOperatorsAdapter(SourceAdapter):
             except (UpstreamError, InvalidOptions) as error:
                 if asked.state:
                     raise
+                partial = partial or isinstance(error, UpstreamError)
                 notes.append(f"Hotels in Texas are not in this answer. {error.message}.")
             for permit in permits.permits:
                 one = texas_listing(permit, permits.updated, _TEXAS_PAGE)
@@ -1225,11 +1304,13 @@ class HotelOperatorsAdapter(SourceAdapter):
                     source["source"] == MAP for one in found for source in cast(Any, one["sources"])
                 )
             except UpstreamError:
+                partial = True
                 notes.append("OpenStreetMap, the second source for such hotels, did not answer.")
         shown = found[asked.offset : asked.offset + asked.limit]
         try:
             await self._name_owners(shown)
         except UpstreamError:
+            partial = True
             notes.append(
                 "Texas did not give the names of the taxpayers in time, so licence_holder is empty "
                 "for some hotels there. The same search often has them a minute later."
@@ -1285,7 +1366,7 @@ class HotelOperatorsAdapter(SourceAdapter):
                 f"{without} hotels in this area fit but publish no room count, so min_rooms or "
                 "max_rooms leaves them out."
             )
-        if quiet is None:
+        if not all_chains:
             notes.append(
                 "Only Marriott, IHG and Sonesta were read, as the other chains give neither rooms "
                 "nor an owner."
@@ -1298,7 +1379,7 @@ class HotelOperatorsAdapter(SourceAdapter):
             "the Texas hotel tax. It is the owner, a tenant or the operator, and often a company "
             "set up for one hotel.",
         ]
-        if permits and not isinstance(permits, UpstreamError):
+        if permits:
             notes.append(
                 "In Texas licence_holder is null when the taxpayer is not an active company in the "
                 "state's franchise tax list. permit_starts is the day this company began to file. "
@@ -1311,7 +1392,12 @@ class HotelOperatorsAdapter(SourceAdapter):
                     else ""
                 )
             )
-        missing = [crawl.chain for part in parts for crawl in part.crawls if not crawl.run]
+        missing = [
+            crawl.chain
+            for part in parts
+            for crawl in part.crawls
+            if not crawl.run and not crawl.unread
+        ]
         if missing:
             notes.append(f"No recent list could be read for {', '.join(missing)}.")
         end = min(asked.offset + asked.limit, len(found))
@@ -1334,6 +1420,7 @@ class HotelOperatorsAdapter(SourceAdapter):
                 f"{_LICENSE} Florida lodging licences are a Florida public record. {_TEXAS_LICENSE}"
                 f"{f' {MAP_LICENSE}' if mapped else ''}"
             ),
+            partial=partial,
             attribution=f"All the Places; {_FLORIDA_PUBLISHER}; {_TEXAS_PUBLISHER}"
             + ("; OpenStreetMap contributors" if mapped else ""),
             cache_ttl_seconds=_TTL_SECONDS,
@@ -1377,6 +1464,7 @@ class HotelOperatorsAdapter(SourceAdapter):
             },
             source_urls=urls,
             page=Page(total=len(found)),
+            partial=bool(failed),
             primitives=[self._site(one) for one in shown],
             license="Building permits are public records of each city.",
             attribution="Open data of the cities of New York, Chicago, Los Angeles, Austin and "
@@ -1415,6 +1503,7 @@ class HotelOperatorsAdapter(SourceAdapter):
         )
 
     def _place(self, hotel: _Hotel) -> Place:
+        row = _hotel_row(hotel)
         parts = (hotel.street, hotel.city, hotel.state, hotel.zip, hotel.country)
         return Place(
             id=f"{self.provider_id}:hotel:{hotel.id}",
@@ -1425,9 +1514,9 @@ class HotelOperatorsAdapter(SourceAdapter):
             longitude=hotel.longitude,
             address=", ".join(part for part in parts if part),
             place_type="hotel",
-            url=hotel.website,
+            url=cast("str | None", row["website"] or row["web_page"]),
             updated_at=datetime.fromisoformat(f"{hotel.run[:10]}T00:00:00+00:00"),
-            attributes=_hotel_row(hotel),
+            attributes=row,
         )
 
     async def _sample(self, name: str, crawler: str, runs: Sequence[str]) -> dict[str, JsonValue]:
@@ -1459,13 +1548,20 @@ class HotelOperatorsAdapter(SourceAdapter):
         }
 
     async def _coverage(self, data: _Data, asked: ChainCoverage) -> AdapterResult:
-        async def build() -> list[dict[str, JsonValue]]:
-            runs = await self._runs()
-            rows = await asyncio.gather(*(self._sample(*pair, runs) for pair in _SILENT.items()))
-            return list(rows)
+        runs = tuple(await self._series())
+        unread: list[str] = []
+
+        async def one(chain: str, crawler: str) -> dict[str, JsonValue]:
+            try:
+                return await self._memory.remember(
+                    f"sample {chain}", lambda: self._sample(chain, crawler, runs)
+                )
+            except UpstreamError:
+                unread.append(chain)
+                return await self._sample(chain, crawler, ())
 
         read = self._chains(data, asked.country)
-        checked = await self._memory.remember("samples", build)
+        checked = await asyncio.gather(*(one(*pair) for pair in _SILENT.items()))
         notes = [
             *self._gaps(data, asked.country),
             "chains_read counts every hotel of the chain in the country. chains_checked reads "
@@ -1474,6 +1570,8 @@ class HotelOperatorsAdapter(SourceAdapter):
             "publishes_hotel_emails is null when none of the last "
             f"{_RECENT_RUNS} crawls could be read. Many chains block or fail the crawler.",
         ]
+        if unread:
+            notes.insert(0, f"These chains could not be checked now: {', '.join(sorted(unread))}.")
         if fresh := [str(row["chain"]) for row in checked if row["publishes_hotel_emails"]]:
             notes.append(
                 f"{', '.join(fresh)} now publishes hotel emails. operators.search does not read "
@@ -1494,6 +1592,7 @@ class HotelOperatorsAdapter(SourceAdapter):
                 _HISTORY,
             ],
             page=Page(total=len(rows)),
+            partial=data.partial or bool(unread),
             primitives=[
                 Observation(
                     id=f"{self.provider_id}:chain:{row['chain']}",

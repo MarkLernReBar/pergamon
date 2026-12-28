@@ -20,7 +20,7 @@ from pergamon.providers.fda_foods import companies as recalling_companies
 from pergamon.providers.fda_foods import condition as food_condition
 from pergamon.providers.fda_foods import matched_by as food_match
 from pergamon.providers.federal_suppliers import find_agency
-from pergamon.providers.utils import as_list, as_object, optional_int
+from pergamon.providers.utils import as_list, as_object, identified, optional_int
 from pergamon.sec_access import require_contact
 from pergamon.sec_filings import (
     older_filing_count,
@@ -132,8 +132,10 @@ class ClinicalTrialsAdapter(SourceAdapter):
         if result.status_code == 404:
             raise ResourceNotFound(f"ClinicalTrials.gov study not found: {nct_id}")
         ensure_success(result, provider=self.provider_id)
+        study = as_object(result.json(), context="ClinicalTrials.gov study")
+        identified(study, "protocolSection", context="the ClinicalTrials.gov study")
         return AdapterResult(
-            data={"study": as_object(result.json(), context="ClinicalTrials.gov study")},
+            data={"study": study},
             source_urls=[result.url],
             attribution="ClinicalTrials.gov / U.S. National Library of Medicine",
         )
@@ -527,8 +529,10 @@ class FederalRegisterAdapter(SourceAdapter):
                 f"Federal Register document not found: {options.document_number}"
             )
         ensure_success(result, provider=self.provider_id)
+        document = as_object(result.json(), context="Federal Register document")
+        identified(document, "document_number", context="the Federal Register document")
         return AdapterResult(
-            data={"document": as_object(result.json(), context="Federal Register document")},
+            data={"document": document},
             source_urls=[result.url],
             attribution="Office of the Federal Register / NARA",
         )
@@ -687,6 +691,11 @@ class USAspendingSearchOptions(BaseModel):
 
 class USAspendingAwardOptions(BaseModel):
     award_id: str = Field(min_length=3, max_length=200)
+    include_modifications: bool = Field(
+        default=False,
+        description="true adds the newest 100 published modifications of the award, each with its "
+        "date, kind, description and change of the obligation. Number 0 is the first signing.",
+    )
 
 
 _ACTIVE_DAYS = 5 * 365
@@ -754,6 +763,12 @@ def _with_match(row: JsonValue, asked: list[WantedName]) -> JsonValue:
     name = str(award.get("Recipient Name") or "")
     ranks = [match for one in asked if (match := one.match(name))]
     return {**award, "name_match": min(ranks, key=MATCHES.index) if ranks else _LISTED_OTHERWISE}
+
+
+_MODIFICATIONS_SHOWN = 100
+_AWARD_NOTE = (
+    "total_obligation is the amount on file now. It counts every modification so far."
+)
 
 
 class USAspendingAdapter(SourceAdapter):
@@ -910,7 +925,12 @@ class USAspendingAdapter(SourceAdapter):
                 sort=options.sort,
                 order=options.order,
             )
-        total = await self._count(filters) if options.include_total else None
+        total, uncounted = None, ""
+        if options.include_total:
+            try:
+                total = await self._count(filters)
+            except UpstreamError as error:
+                uncounted = f"The total could not be read. {error.message}"
         data: dict[str, JsonValue] = {
             "awards": [_award_row(row) for row in results],
             "count": len(results),
@@ -926,11 +946,14 @@ class USAspendingAdapter(SourceAdapter):
                 "These awards were first made in the dates asked. The Department of Defense "
                 "publishes its awards 90 days late, so its newest ones are missing."
             )
+        if uncounted:
+            data["note"] = " ".join(str(one) for one in (data.get("note"), uncounted) if one)
         return AdapterResult(
             data=data,
             source_urls=[result.url],
             page=Page(next_cursor=str(options.page + 1) if more else None, total=total),
             attribution="USAspending.gov / U.S. Department of the Treasury",
+            partial=bool(uncounted),
         )
 
     async def _ending(
@@ -998,11 +1021,61 @@ class USAspendingAdapter(SourceAdapter):
         if result.status_code == 404:
             raise ResourceNotFound(f"USAspending award not found: {options.award_id}")
         ensure_success(result, provider=self.provider_id)
+        award = as_object(result.json(), context="USAspending award")
+        numbers = ("generated_unique_award_id", "id", "piid", "fain", "uri")
+        identified(award, *numbers, context="the USAspending award")
+        data: dict[str, JsonValue] = {"award": award}
+        unread = False
+        if options.include_modifications:
+            try:
+                data["modifications"], more = await self._modifications(
+                    str(award.get("generated_unique_award_id") or options.award_id)
+                )
+                said = "Older modifications are not listed." if more else ""
+            except UpstreamError as error:
+                data["modifications"], unread = None, True
+                said = f"The modifications could not be read. {error.message}"
+        else:
+            said = (
+                "Modifications, such as an early end, are not listed here. Set "
+                "include_modifications to true to read them."
+            )
+        data["note"] = f"{_AWARD_NOTE} {said}".strip()
         return AdapterResult(
-            data={"award": as_object(result.json(), context="USAspending award")},
+            data=data,
             source_urls=[result.url],
             attribution="USAspending.gov / U.S. Department of the Treasury",
+            partial=unread,
         )
+
+    async def _modifications(self, award_id: str) -> tuple[list[JsonValue], bool]:
+        """The newest modifications of one award, and whether there are more.
+
+        https://github.com/fedspendingtransparency/usaspending-api, contract v2/transactions
+        """
+        body: dict[str, JsonValue] = {
+            "award_id": award_id,
+            "page": 1,
+            "limit": _MODIFICATIONS_SHOWN,
+            "sort": "action_date",
+            "order": "desc",
+        }
+        payload = as_object(await self._read("transactions/", body), context="USAspending changes")
+        rows = as_list(payload.get("results"), context="USAspending modifications")
+        page = as_object(payload.get("page_metadata"), context="USAspending page")
+        found: list[JsonValue] = []
+        for raw in rows:
+            row = as_object(raw, context="USAspending modification")
+            found.append(
+                {
+                    "number": row.get("modification_number"),
+                    "date": row.get("action_date"),
+                    "action": row.get("action_type_description"),
+                    "obligation_change_usd": row.get("federal_action_obligation"),
+                    "description": row.get("description"),
+                }
+            )
+        return found, page.get("hasNext") is True
 
 
 class NPISearchOptions(BaseModel):

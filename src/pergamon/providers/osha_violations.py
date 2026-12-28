@@ -20,12 +20,18 @@ from pydantic import BaseModel, Field, JsonValue, field_validator, model_validat
 from pergamon.banks import STATE_CODES, US_STATES
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
-from pergamon.errors import PergamonError, ResourceNotFound, UpstreamError
-from pergamon.http import HttpGateway
+from pergamon.errors import (
+    PergamonError,
+    ProviderNotConfigured,
+    ResourceNotFound,
+    UpstreamError,
+)
+from pergamon.http import HttpGateway, note_unread
 from pergamon.primitives import Event, Primitive
 from pergamon.providers import osha_api, osha_files
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.osha_files import INSPECTIONS_URL, OLDER, RECENT, VIOLATIONS_URL, Json
+from pergamon.providers.utils import if_read
 
 PROVIDER = "osha-violations"
 _PORTAL = "https://data.dol.gov/datasets"
@@ -46,9 +52,13 @@ _API_GAPS = (
     "Inspections before 2016 come from the Labor Department's API. In December 2026 its copy "
     "lacked about a quarter of them, so an empty answer proves nothing."
 )
-_NO_KEY = (
+NO_KEY = (
     "Inspections before 2016 were not read. They need a free key from "
     "https://data.dol.gov/registration in PERGAMON_DOL_API_KEY."
+)
+CHUNK_NOTE = (
+    "inspection_chunk and violation_chunk are always empty now, because several parts of each file "
+    "are read."
 )
 _ENDINGS = frozenset("INC LLC LLP LP LTD CORP CORPORATION CO INCORPORATED".split())
 _TERRITORIES = {
@@ -374,7 +384,12 @@ def _event(row: Json) -> Event:
         location=", ".join(str(row[k]) for k in ("street", "city", "state") if row[k]) or None,
         organizer="Occupational Safety and Health Administration",
         identifiers={"osha_activity_nr": str(row["activity_nr"])},
-        labels=["osha_inspection", str(row["case_status"])],
+        labels=[
+            "osha_inspection",
+            str(row["case_status"]),
+            "statutory",
+            *(["has_violations"] if row["violation_count"] else []),
+        ],
         attributes=row,
     )
 
@@ -387,6 +402,16 @@ def _covers(held: osha_files.Held) -> Json:
         "file_date": covered.file_date,
         "inspections_by_year": cast(JsonValue, covered.by_year),
         "violations_indexed": covered.violations,
+    }
+
+
+def _indexed(held: osha_files.Held | None) -> Json:
+    """Fields of an earlier version, for callers that still read them."""
+    return {
+        "inspection_chunk": None,
+        "violation_chunk": None,
+        "inspections_indexed": held.covered.inspections if held else None,
+        "violations_indexed": held.covered.violations if held else None,
     }
 
 
@@ -483,11 +508,12 @@ class OshaViolationsAdapter(SourceAdapter):
         told = held.table.violations([cast(int, row["activity_nr"]) for row in rows])
         by_number = {number: _violations(cited, []) for number, cited in told.items()}
         found = [_inspection(row, by_number.get(str(row["activity_nr"]))) for row in rows]
-        notes = [_FINES, *_thin(held)]
+        notes = [_FINES, *_thin(held), CHUNK_NOTE]
         older: list[Json] = []
         extra: Json = {}
-        if before and not self._api.ready:
-            notes.append(_NO_KEY)
+        keyless = before and not self._api.ready
+        if keyless:
+            notes.append(NO_KEY)
         elif before and not options.offset:
             notes.append(_API_GAPS)
             try:
@@ -497,6 +523,7 @@ class OshaViolationsAdapter(SourceAdapter):
                 }  # fmt: skip
                 notes.append("Set opened_to to 2015-12-31 to page through the older ones.")
             except PergamonError as exc:
+                note_unread()
                 notes.append(f"The years before 2016 could not be read. {exc.message}")
         elif since == RECENT and options.opened_from is None:
             notes.append("Only inspections since 2021 were searched. Set opened_from for older.")
@@ -510,12 +537,15 @@ class OshaViolationsAdapter(SourceAdapter):
                 "inspections": cast(JsonValue, found),
                 **extra,
                 "covers": _covers(held),
+                **_indexed(held),
                 "not_a_clean_record": _NOT_CLEAN,
                 "note": " ".join(notes),
             },
             source_urls=[INSPECTIONS_URL, VIOLATIONS_URL, *([_PORTAL] if older else [])],
             primitives=cast(list[Primitive], [_event(row) for row in (*found, *older)]),
             page=Page(next_cursor=str(following) if following < total else None, total=total),
+            partial=keyless,
+            retry_helps=not keyless,
         )
 
     @staticmethod
@@ -564,7 +594,12 @@ class OshaViolationsAdapter(SourceAdapter):
 
     async def _only_older(self, options: InspectionSearch) -> AdapterResult:
         found, more = await self._older(options)
-        notes = [_FINES, _API_GAPS, "The newest come first, and the API gives no total."]
+        notes = [
+            _FINES,
+            _API_GAPS,
+            CHUNK_NOTE,
+            "The newest come first, and the API gives no total.",
+        ]
         if options.violations_only or options.min_penalty:
             notes.append("A page can hold fewer rows, because the fines are checked after it.")
         return AdapterResult(
@@ -575,6 +610,7 @@ class OshaViolationsAdapter(SourceAdapter):
                 "returned_count": len(found),
                 "inspections": cast(JsonValue, found),
                 "more_may_follow": more,
+                **_indexed(None),
                 "not_a_clean_record": _NOT_CLEAN,
                 "note": " ".join(notes),
             },
@@ -590,10 +626,19 @@ class OshaViolationsAdapter(SourceAdapter):
         history: list[Json] = []
         notes = ["fine_usd is what is due now. Deleted violations are left out."]
         if row:
+            whole: osha_files.Held | None = held
             if str(row["open_date"]) < RECENT:
-                held = await self._files.since(OLDER)
+                whole = await if_read(self._files.since(OLDER))
+            if whole:
+                held = whole
                 row = held.table.inspection(int(number)) or row
-            rows = held.table.violations([int(number)]).get(number)
+                rows = held.table.violations([int(number)]).get(number)
+            else:
+                rows = None
+                notes.append(
+                    "The file of violations could not be read back to that year just now, so the "
+                    "violations and fines are not known."
+                )
             urls = [INSPECTIONS_URL, VIOLATIONS_URL]
             notes += _thin(held)
             if rows and self._api.ready:
@@ -601,7 +646,10 @@ class OshaViolationsAdapter(SourceAdapter):
                     history = (await self._api.history([number])).get(number, [])
                     urls.append(_PORTAL)
                 except PergamonError as exc:
+                    note_unread()
                     notes.append(f"The history of the case could not be read. {exc.message}")
+            elif rows:
+                notes.append("The history of the case was not read. It needs PERGAMON_DOL_API_KEY.")
             # The file is newer than the API, so the history adds steps and no violations.
             listed = {str(one.get("citation_id")) for one in rows or []}
             history = [step for step in history if str(step.get("citation_id")) in listed]
@@ -611,14 +659,18 @@ class OshaViolationsAdapter(SourceAdapter):
                 raise ResourceNotFound(
                     f"The Labor Department's open data has no inspection {number}"
                 )
-            rows = (await self._api.violations([number])).get(number)
-            history = (await self._api.history([number])).get(number, [])
+            told = await if_read(self._api.violations([number]))
+            past = await if_read(self._api.history([number]))
+            rows, history = (told or {}).get(number), (past or {}).get(number, [])
             urls = [_PORTAL]
             notes.append(_API_GAPS)
+            if told is None or past is None:
+                what = "violations" if told is None else "history of the case"
+                notes.append(f"The {what} could not be read just now.")
         else:
-            raise ResourceNotFound(
+            raise ProviderNotConfigured(
                 f"No inspection {number} opened since 2016 is in the Labor Department's file. "
-                f"{_NO_KEY}"
+                f"{NO_KEY}"
             )
         known = _violations(rows or [], history) if rows is not None or history else None
         found = _inspection(row, known)

@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 
 from pergamon.errors import UpstreamError
-from pergamon.http import HttpGateway, ensure_success
+from pergamon.http import HttpGateway, ensure_success, note_held
 
 DEFAULT_TTL_SECONDS = 86_400.0
 MAX_ROWS = 250_000
@@ -58,12 +58,14 @@ async def load_csv_snapshot(
     now = time.monotonic()
     cached = _CACHE.get(url)
     if cached is not None and cached[0] > now:
+        note_held(cached[1].fetched_at)
         return cached[1]
     lock = _LOCKS.setdefault(url, asyncio.Lock())
     async with lock:
         now = time.monotonic()
         cached = _CACHE.get(url)
         if cached is not None and cached[0] > now:
+            note_held(cached[1].fetched_at)
             return cached[1]
         result = await http.get(
             url,

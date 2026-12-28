@@ -383,6 +383,22 @@ function parseProvenance(value: unknown, path: string): SourceProvenance {
   if (attribution !== undefined) {
     provenance.attribution = attribution;
   }
+  const oldest = maybeAt(source["oldest_read_at"], `${path}.oldest_read_at`, (item, itemPath) =>
+    stringAt(item, itemPath, { min: 1 }),
+  );
+  if (oldest !== undefined) {
+    provenance.oldest_read_at = oldest;
+  }
+  const failed = maybeAt(source["failed_reads"], `${path}.failed_reads`, (item, itemPath) =>
+    intAt(item, itemPath, { min: 0 }),
+  );
+  if (failed !== undefined) {
+    provenance.failed_reads = failed;
+  }
+  const helps = maybeAt(source["retry_helps"], `${path}.retry_helps`, boolAt);
+  if (helps !== undefined) {
+    provenance.retry_helps = helps;
+  }
   return provenance;
 }
 
@@ -463,6 +479,22 @@ function parseSourceResult(value: unknown, path: string): SourceResult {
   );
   if (limitations !== undefined) {
     result.limitations = limitations;
+  }
+  const notShown = maybeAt(source["not_shown"], `${path}.not_shown`, (item, itemPath) => {
+    const left = objectAt(item, itemPath);
+    const more = maybeAt(left["more"], `${itemPath}.more`, (count, countPath) =>
+      intAt(count, countPath, { min: 0 }),
+    );
+    return {
+      names: listAt(left["names"], `${itemPath}.names`, (name, namePath) =>
+        stringAt(name, namePath),
+      ),
+      read: stringAt(left["read"], `${itemPath}.read`),
+      ...(more === undefined ? {} : { more }),
+    };
+  });
+  if (notShown !== undefined) {
+    result.not_shown = notShown;
   }
   if (source["scope"] !== undefined && source["scope"] !== null) {
     result.scope = literalAt(source["scope"], `${path}.scope`, SOURCE_SCOPES);

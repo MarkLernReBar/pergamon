@@ -38,7 +38,7 @@ from pergamon.errors import (
     UpstreamError,
     UpstreamResponseTooLarge,
 )
-from pergamon.http import HttpGateway, HttpResult
+from pergamon.http import HttpGateway, HttpResult, note_unread
 from pergamon.primitive_utils import parse_datetime, string_value
 from pergamon.primitives import JobPosting, Observation, Primitive
 from pergamon.providers.base import SourceAdapter
@@ -1439,12 +1439,16 @@ class JobToolsAdapter(SourceAdapter):
         }
         found = await find_boards(self._http, site, _read_address, self._refused)
         if found.boards or found.others:
+            if found.trouble:
+                note_unread()
             return found, found.note()
         label = site.removeprefix("www.").split(".")[0]
         named, how = await self._by_name(label, site.removeprefix("www."))
-        found.boards, found.unsure = named.boards, named.unsure
+        found.boards, found.unsure, found.silent = named.boards, named.unsure, named.silent
+        if found.trouble and not found.boards:
+            note_unread()
         if found.trouble and not (found.pages or found.boards or found.unsure):
-            raise UpstreamError(
+            raise found.unknown(
                 f"{found.note_on_site()} This says nothing about its job board. If you know the "
                 "address of the board, give it as account."
             )
@@ -1492,21 +1496,23 @@ class JobToolsAdapter(SourceAdapter):
         tried = await asyncio.gather(
             *(one(board, account) for account in accounts for board in _BOARD_HOMES)
         )
-        found = FoundBoards(site or name)
+        found = FoundBoards(site or name, silent=silent)
         found.boards = [each[0] for each in tried if each and each[1]]
+        quiet = ""
+        if silent:
+            note_unread()
+            quiet = f" {' and '.join(silent)} did not answer, so a board there is possible."
         if site:
             if found.boards:
-                return found, f"A board named {accounts[0]} has ads that name {site}."
+                return found, f"A board named {accounts[0]} has ads that name {site}.{quiet}"
             found.unsure = [each[0] for each in tried if each]
             named = " and ".join(f"{b.board} ({b.account})" for b in found.unsure)
             return found, (
                 f"A board of that name is on {named}, but its ads do not name {site}. It may "
                 "belong to another company. "
-                "Check the company and then give board and account."
+                f"Check the company and then give board and account.{quiet}"
                 if named
-                else f"{' and '.join(silent)} did not answer, so a board there is possible."
-                if silent
-                else ""
+                else quiet.strip()
             )
         if not found.boards and silent:
             raise UpstreamError(
@@ -1520,7 +1526,7 @@ class JobToolsAdapter(SourceAdapter):
             )
         return found, (
             f"The board was picked by the name {accounts[0]} alone. Another company can have that "
-            "name, so check the company in the ads or give the website."
+            f"name, so check the company in the ads or give the website.{quiet}"
         )
 
     async def _boards(self, options: BoardsFind) -> AdapterResult:
@@ -1560,7 +1566,10 @@ class JobToolsAdapter(SourceAdapter):
             return *_board_and_account(options), None, ""
         found, how = await self._find(options.company)
         if not found.boards:
-            raise ResourceNotFound(f"No job board to read was found for {options.company}. {how}")
+            said = f"No job board to read was found for {options.company}. {how}"
+            if (found.silent or found.trouble) and not found.others:
+                raise found.unknown(said)
+            raise ResourceNotFound(said)
         if site_name(options.company) is None and len(found.boards) > 1:
             named = ", ".join(f"{b.board} {b.account}" for b in found.boards)
             raise InvalidOptions(
@@ -1649,6 +1658,7 @@ class JobToolsAdapter(SourceAdapter):
             )
             for page in pages:
                 if isinstance(page, PergamonError) and read.ads:
+                    note_unread()
                     read.notes.append(f"Lever stopped after {len(read.ads)} ads. {page.message}.")
                     return read
                 if isinstance(page, BaseException):
@@ -1685,6 +1695,7 @@ class JobToolsAdapter(SourceAdapter):
             except PergamonError as exc:
                 if not page:
                     raise
+                note_unread()
                 read.notes.append(f"The list of ads stopped after {len(rows)}. {exc.message}.")
                 break
             rows += jobs
@@ -1717,21 +1728,34 @@ class JobToolsAdapter(SourceAdapter):
         rows: dict[str, JobPosting] = {}
         found: Counter[str] = Counter()
         for page in range(_LISTING_PAGES):
-            jobs, result = await self._jobs(
-                board, "jobs.list", account=account, offset=page * reader.page_size
-            )
+            try:
+                jobs, result = await self._jobs(
+                    board, "jobs.list", account=account, offset=page * reader.page_size
+                )
+            except PergamonError as exc:
+                if not rows:
+                    raise
+                note_unread()
+                read.notes.append(f"The list of ads stopped after {len(rows)}. {exc.message}.")
+                read.more = read.total is None
+                break
             read.urls += result.source_urls
             read.total = (result.page.total if result.page else None) or read.total
+            known = len(rows)
             rows |= {str(job.attributes["id"]): job for job in jobs}
             read.more = bool(result.page and result.page.next_cursor)
-            if len(jobs) < reader.page_size or (
-                not read.more and len(rows) >= (read.total or len(rows))
-            ):
+            if len(jobs) < reader.page_size:
+                break
+            if len(rows) == known:  # The same page came again.
+                read.more = read.total is None
+                break
+            if not read.more and read.total is not None and len(rows) >= read.total:
                 break
             if reader.searches:  # A search finds the ads worth opening on the later pages.
                 break
         else:
             if read.total is None:
+                read.more = True
                 read.notes.append(f"The board has more ads than the {len(rows)} that were listed.")
         read.total = max(read.total or 0, len(rows))
         if reader.searches and (read.more or len(rows) < read.total):
@@ -1743,6 +1767,7 @@ class JobToolsAdapter(SourceAdapter):
             answered = set()
             for word, reply in zip(searched, tried, strict=True):
                 if isinstance(reply, PergamonError):
+                    note_unread()
                     read.notes.append(f"{reader.name} did not answer the search for {word}.")
                     continue
                 if isinstance(reply, BaseException):
@@ -1798,6 +1823,7 @@ class JobToolsAdapter(SourceAdapter):
         read.total = newest[1].page.total if newest[1].page else None
         failed = [w for w, s in zip(words, searches, strict=True) if isinstance(s, PergamonError)]
         if failed:
+            note_unread()
             read.notes.append(f"Workday did not answer the search for {', '.join(failed)}.")
         if skipped:
             read.notes.append(
@@ -1875,7 +1901,12 @@ class JobToolsAdapter(SourceAdapter):
                 + (f" Set skip_ads to {done} to try the next ones." if done < len(calls) else "")
             )
         if errors:
+            # An ad that is gone has closed since. Any other one was not read.
+            if not all(map(_gone, errors)):
+                note_unread()
             read.notes.append(f"{_ads(len(errors))} could not be opened. {errors[0].message}.")
+        if slow or last < len(tasks):
+            note_unread()
         if slow:
             titles = ", ".join(batch[n][0].title for n in slow[:5])
             read.notes.append(

@@ -1348,7 +1348,6 @@ _MORE_NUMBERS += [
         ("trucks", "mentions", 2, "2 trucks and 4 movers for a 5 bedroom house"),
         ("units_managed", "stated", 3500, "We provide property management for 3,500 homes."),
         ("units_managed", "stated", 45, "We manage 45 communities in Ohio."),
-        ("units_managed", "mentions", 20, "We manage properties with 20 units or more."),
         ("units_managed", "mentions", 25, "We manage a community with 25 homes."),
         ("units_managed", "mentions", 1200, "We manage pest control at 1,200 apartments."),
         ("locations", "mentions", 200, "Our beer is served in 200 restaurants."),
@@ -1361,6 +1360,14 @@ _MORE_NUMBERS += [
     ]
 ]
 _MORE_NUMBERS += [("machines", "3 - Our Machines", _NOTHING)]
+_MORE_NUMBERS += [
+    ("units_managed", "We manage properties with 20 units or more.", [("mentions", 20, None)]),
+    ("trucks", "We run 20 trucks or fewer.", [("stated", None, 20)]),
+    ("trucks", "We have 20-plus trucks.", [("stated", 20, None)]),
+    ("trucks", "We run 15 up to 25 trucks.", [("stated", 15, 25)]),
+    ("trucks", "We have 12 trucks and more on the way.", [("stated", 12, 12)]),
+    ("customers_served", "Our clients own 310 homes.", [("mentions", 310, 310)]),
+]
 
 
 @pytest.mark.parametrize(("topic", "line", "rows"), _MORE_NUMBERS)
@@ -2427,6 +2434,40 @@ async def test_the_name_of_the_company_is_no_count(settings: Settings) -> None:
     assert await claims(settings, line, "customers_served", head=head) == []
 
 
+@pytest.mark.parametrize(
+    ("topic", "sentence", "relation", "as_of"),
+    [
+        # A manager that leases homes lets them to tenants.
+        ("units_managed", "We manage and lease 1,200 rental homes.", "managed", None),
+        # Leasing trucks can be an offer to others.
+        ("trucks", "Leasing 28 trucks since 1990.", None, None),
+        # To operate is no relation, so the sentence does not say that all are owned.
+        ("trucks", "We own or operate 28 trucks.", None, None),
+        ("trucks", "We have 28 trucks managed by a partner.", None, None),
+        # The day belongs to the prices and not to the count.
+        ("units_managed", "We manage 350 homes and prices are as of March 2026.", "managed", None),
+        ("units_managed", "We manage 350 homes as of March 2026.", "managed", "2026-03"),
+    ],
+)
+async def test_a_number_gets_only_the_relation_and_day_of_its_own_words(
+    settings: Settings, topic: str, sentence: str, relation: str | None, as_of: str | None
+) -> None:
+    [row] = await claims(settings, f"<p>{sentence}</p>", topic)
+    assert (row["relation"], row["as_of"]) == (relation, as_of)
+
+
+async def test_the_service_bays_of_one_shop_are_a_part(settings: Settings) -> None:
+    [row] = await claims(settings, "<p>Our Dayton shop has 12 service bays.</p>", "service_bays")
+    assert (row["status"], row["low"]) == ("part", 12)
+
+
+async def test_owned_and_managed_homes_are_two_numbers(settings: Settings) -> None:
+    body = "<p>We own 900 rental homes.</p><p>We manage 300 rental homes for other owners.</p>"
+    data, _ = await ask(settings, page(body), CLAIMS, topics=["units_managed"])
+    assert [row["low"] for row in data["claims"]] == [900, 300]
+    assert data["disagreements"] == []
+
+
 async def test_numbers_of_a_history_are_not_of_today(settings: Settings) -> None:
     site = {
         "/": page("", nav=link("/history", "Our history")),
@@ -2437,3 +2478,36 @@ async def test_numbers_of_a_history_are_not_of_today(settings: Settings) -> None
     }
     data, _ = await ask(settings, site, CLAIMS, topics=["locations"])
     assert data["claims"] and all(r["status"] != "stated" for r in data["claims"])
+
+
+async def test_x5_a_new_address_that_fails_now_leaves_a_hole(settings: Settings) -> None:
+    """The company moved to another domain, and that one did not answer this time."""
+    old = {"/": Reply(301, headers={"location": "https://acmeplumbing.com/"})}
+    broken = Web(
+        {"acmeplumbing.example": old, "acmeplumbing.com": {"/": httpx.ReadTimeout("late")}}
+    )
+    result = await call_adapter(
+        adapter_for(broken, settings), CLAIMS, {"domain": "acmeplumbing.example"}
+    )
+    assert (result.data["status"], result.partial) == ("moved", True)
+    # Another company at the new address is a finished answer.
+    other = {"/": Reply(301, headers={"location": "https://globex.com/"})}
+    result = await call_adapter(
+        adapter_for(Web({"acmeplumbing.example": other}), settings),
+        CLAIMS,
+        {"domain": "acmeplumbing.example"},
+    )
+    assert (result.data["status"], result.partial) == ("moved", False)
+
+
+async def test_a_minimum_of_homes_is_a_rule_and_not_a_count(settings: Settings) -> None:
+    said = "<p>We manage {} 100 rental homes.</p>"
+    (rule,) = await claims(settings, said.format("a minimum of"), "units_managed")
+    (count,) = await claims(settings, said.format("at least"), "units_managed")
+    assert (rule["status"], count["status"]) == ("mentions", "stated")
+
+
+def test_the_input_says_where_a_company_without_a_website_is_found() -> None:
+    said = str(company_sites.SiteInput.model_json_schema()["properties"]["domain"]["description"])
+    assert "company without a website cannot be read" in said
+    assert "listings.search" in said and "state-company-registers" in said

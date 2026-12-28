@@ -31412,7 +31412,7 @@
     "operations": [
       {
         "id": "carriers.search",
-        "summary": "Which movers, haulers or private fleets in a state run 5 to 20 trucks? Find companies by trucks, drivers, place and operating authority, with address, phone and the email they filed.",
+        "summary": "Which movers, haulers or private fleets in a state run 5 to 20 trucks? Find companies by trucks, drivers, place and operating authority, with address, phone and the email they filed. The count is power units, which includes buses and leased trucks. The full register also counts straight trucks, tractors and buses apart, owned or leased.",
         "required": [],
         "optional": [
           "name",
@@ -31423,6 +31423,8 @@
           "zip_prefix",
           "min_trucks",
           "max_trucks",
+          "min_owned_straight_trucks",
+          "max_owned_straight_trucks",
           "min_drivers",
           "cargo",
           "hazmat",
@@ -33138,7 +33140,7 @@
       },
       {
         "id": "lei-records.parents",
-        "summary": "Get the direct and ultimate accounting-consolidation parent of one LEI, each as a parent LEI or a reporting exception. Not beneficial ownership; a role with neither is unknown.",
+        "summary": "Get the direct and ultimate accounting-consolidation parent of one LEI, each as a parent LEI or a reporting exception, and the head office of a branch. Not beneficial ownership; a role with neither is unknown.",
         "required": [
           "lei"
         ],
@@ -47203,7 +47205,8 @@
         "optional": [
           "limit",
           "offset",
-          "industry"
+          "industry",
+          "any_status"
         ],
         "example": {
           "site": "chicago",
@@ -47271,18 +47274,44 @@
         "required": [],
         "optional": [
           "state",
-          "company_name",
           "license_number",
           "city",
           "county",
-          "active_only",
           "issued_from",
           "expires_to",
           "limit",
           "offset",
+          "company_name",
+          "active_only",
           "work"
         ],
         "example": {
+          "state": "FL",
+          "city": "Tampa",
+          "limit": 3
+        }
+      },
+      {
+        "id": "trade_licenses.search",
+        "summary": "Old ID, kept for saved calls. Use business-licenses:pest_control_licenses.search instead. For asbestos use asbestos-contractors:contractors.search. State licenses of asbestos and pest control companies.",
+        "required": [
+          "trade"
+        ],
+        "optional": [
+          "state",
+          "license_number",
+          "city",
+          "county",
+          "issued_from",
+          "expires_to",
+          "limit",
+          "offset",
+          "company",
+          "work",
+          "status"
+        ],
+        "example": {
+          "trade": "pest_control",
           "state": "FL",
           "city": "Tampa",
           "limit": 3
@@ -65581,6 +65610,50 @@
     ]
   },
   {
+    "id": "osha-enforcement",
+    "name": "OSHA inspections and fines (old ID)",
+    "category": "Business & contacts",
+    "website": "https://data.dol.gov/datasets",
+    "license": "US government work",
+    "credit": "US Department of Labor, Occupational Safety and Health Administration",
+    "operations": [
+      {
+        "id": "inspections.search",
+        "summary": "Old ID, kept for saved calls. Use osha-violations:inspections.search instead. OSHA inspections by company, place, trade and date, the newest first.",
+        "required": [],
+        "optional": [
+          "company",
+          "state",
+          "city",
+          "zip_code",
+          "naics",
+          "reason",
+          "opened_from",
+          "opened_to",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "state": "OH",
+          "naics": "238",
+          "opened_from": "2024-01-01",
+          "limit": 3
+        }
+      },
+      {
+        "id": "inspections.get",
+        "summary": "Old ID, kept for saved calls. Use osha-violations:inspections.get instead. One OSHA inspection with its violations.",
+        "required": [
+          "inspection_number"
+        ],
+        "optional": [],
+        "example": {
+          "inspection_number": "306953084"
+        }
+      }
+    ]
+  },
+  {
     "id": "osha-ita",
     "name": "OSHA ITA Establishment Headcounts (Local Lakehouse)",
     "category": "Business & contacts",
@@ -82697,6 +82770,26 @@
           "checked_on": "2026-12-13",
           "report": "benchmarks/0.5/sec-unconfigured.json"
         }
+      },
+      {
+        "id": "companies.by_revenue",
+        "summary": "Old ID, kept for saved calls. Use sec-revenue-screens:companies.search instead. Public companies by annual revenue.",
+        "required": [],
+        "optional": [
+          "min_revenue_usd",
+          "max_revenue_usd",
+          "year",
+          "state",
+          "listed_only",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "min_revenue_usd": 2000000000,
+          "max_revenue_usd": 3000000000,
+          "year": 2025,
+          "limit": 5
+        }
       }
     ]
   },
@@ -82982,6 +83075,49 @@
           "kind": "publisher",
           "checked_on": "2026-12-14",
           "report": "verification/adapters-20261214T184500000000.jsonl"
+        }
+      },
+      {
+        "id": "advisers.search",
+        "summary": "Old ID, kept for saved calls. Use sec-form-adv:advisers.search instead. Investment advisers by name, place, employees and assets.",
+        "required": [],
+        "optional": [
+          "registry",
+          "name",
+          "state",
+          "city",
+          "status",
+          "min_assets",
+          "max_assets",
+          "min_employees",
+          "max_employees",
+          "min_fund_share",
+          "fund_type",
+          "sort",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "state": "OH",
+          "min_assets": 500000000,
+          "max_assets": 5000000000,
+          "min_fund_share": 90,
+          "limit": 5
+        }
+      },
+      {
+        "id": "advisers.funds",
+        "summary": "Old ID, kept for saved calls. Use sec-form-adv:advisers.funds instead. The private funds of one investment adviser.",
+        "required": [],
+        "optional": [
+          "crd_number",
+          "name",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "crd_number": "285154",
+          "limit": 5
         }
       }
     ]
@@ -85213,6 +85349,50 @@
     ]
   },
   {
+    "id": "layoff-notices",
+    "name": "State layoff notices (old ID)",
+    "category": "Business & contacts",
+    "website": "https://www.dol.gov/agencies/eta/layoffs/warn",
+    "license": "Public records of each state. The state's own terms apply.",
+    "credit": "The labor or workforce agency of the state in each row",
+    "operations": [
+      {
+        "id": "notices.search",
+        "summary": "Old ID, kept for saved calls. Use warn-notices:layoffs.search instead. Layoff and plant closing notices (WARN) that employers sent to a state.",
+        "required": [],
+        "optional": [
+          "states",
+          "company",
+          "place",
+          "industry",
+          "action",
+          "min_workers",
+          "notice_from",
+          "notice_to",
+          "effective_from",
+          "effective_to",
+          "limit",
+          "offset"
+        ],
+        "example": {
+          "states": [
+            "TX",
+            "Virginia"
+          ],
+          "min_workers": 100,
+          "limit": 5
+        }
+      },
+      {
+        "id": "states.list",
+        "summary": "Old ID, kept for saved calls. Use warn-notices:states.list instead. States whose layoff notices can be read.",
+        "required": [],
+        "optional": [],
+        "example": {}
+      }
+    ]
+  },
+  {
     "id": "warn-notices",
     "name": "State layoff notices (WARN)",
     "category": "Business & contacts",
@@ -85271,15 +85451,15 @@
         "required": [],
         "optional": [
           "state",
-          "company_name",
           "license_number",
           "city",
           "county",
-          "active_only",
           "issued_from",
           "expires_to",
           "limit",
-          "offset"
+          "offset",
+          "company_name",
+          "active_only"
         ],
         "example": {
           "active_only": true,
@@ -92406,7 +92586,9 @@
         "required": [
           "award_id"
         ],
-        "optional": [],
+        "optional": [
+          "include_modifications"
+        ],
         "example": {
           "award_id": "CONT_AWD_NNG07HW20C_8000_-NONE-_-NONE-"
         },

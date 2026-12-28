@@ -19,7 +19,12 @@ from pydantic import (
 )
 
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
-from pergamon.errors import InvalidOptions, PrimitiveMappingError, ProviderNotConfigured
+from pergamon.errors import (
+    InvalidOptions,
+    PrimitiveMappingError,
+    ProviderNotConfigured,
+    UpstreamError,
+)
 from pergamon.http import HttpGateway, ensure_allowed_url, ensure_success
 from pergamon.primitive_utils import as_dict, as_list, int_value, stable_id, string_value
 from pergamon.primitives import PRIMITIVE_ADAPTER, Primitive, PrimitiveKind
@@ -55,6 +60,9 @@ class ManifestResponse(BaseModel):
     data: JsonValue = Field(default_factory=lambda: cast(JsonValue, {"$path": "$"}))
     total_path: str | None = None
     next_path: str | NumberedPages | None = None
+    empty_object: bool = Field(
+        default=False, description="The publisher sends {} when nothing matches."
+    )
 
 
 class ManifestPrimitive(BaseModel):
@@ -251,6 +259,27 @@ def _resolve_path(value: JsonValue | None, path: str) -> JsonValue | None:
         else:
             return None
     return current
+
+
+def _has_path(value: JsonValue, path: str) -> bool:
+    """True when the payload names this path, also when its value is null."""
+    parent, _, last = path.rpartition(".")
+    holder = _resolve_path(value, parent)
+    if isinstance(holder, dict):
+        return last in holder
+    return isinstance(holder, list) and last.isdigit()
+
+
+def _template_paths(template: JsonValue) -> set[str]:
+    """Every field of the reply that a response template reads."""
+    if isinstance(template, dict):
+        path = template.get("$path")
+        if set(template) == {"$path"} and isinstance(path, str):
+            return {path}
+        return set().union(*(_template_paths(value) for value in template.values()))
+    if isinstance(template, list):
+        return set().union(*(_template_paths(value) for value in template))
+    return set()
 
 
 def _resolve_response_template(
@@ -478,6 +507,9 @@ class DeclarativeAdapter(SourceAdapter):
             )
         ensure_success(result, provider=self.provider_id)
         payload = result.json()
+        if payload == {} and capability.response.empty_object and capability.primitive:
+            payload = {capability.primitive.items_path: []}
+        self._check_shape(capability, payload)
         data = _resolve_response_template(
             capability.response.data,
             payload,
@@ -541,6 +573,34 @@ class DeclarativeAdapter(SourceAdapter):
             license=self._manifest.license,
             attribution=self._manifest.attribution,
         )
+
+    def _check_shape(self, capability: ManifestCapability, payload: JsonValue) -> None:
+        """Tell an empty result from a reply of another shape, such as a notice that the API moved.
+
+        A reply that names none of the fields this source always sends is not an answer. Neither is
+        a count of matches or a next page without the list. A page past the end sends its empty
+        list along.
+        """
+        paths = _template_paths(capability.response.data)
+        paths.add(capability.response.total_path or "$")
+        paging = capability.response.next_path
+        paths |= {paging.current, paging.count} if isinstance(paging, NumberedPages) else set()
+        listed = True
+        if capability.primitive is not None:
+            paths.add(capability.primitive.items_path)
+            listed = _resolve_path(payload, capability.primitive.items_path) is not None
+        total = capability.response.total_path
+        more = bool(total and int_value(_resolve_path(payload, total))) or (
+            isinstance(paging, str) and bool(_resolve_path(payload, paging))
+        )
+        named = paths - {"", "$"}
+        if (more and not listed) or (
+            named and not any(_has_path(payload, path) for path in named)
+        ):
+            raise UpstreamError(
+                f"{self.provider_id} sent a reply without the fields this source reads. The "
+                "publisher may have changed its format, so this is not an empty result.",
+            )
 
     def _render_path(self, path_template: str, options: dict[str, JsonValue]) -> str:
         def replace(match: re.Match[str]) -> str:

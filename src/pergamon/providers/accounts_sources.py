@@ -23,7 +23,15 @@ from pergamon.http import HttpGateway, ensure_success
 from pergamon.primitive_utils import primitive_id, string_value
 from pergamon.primitives import Organization, Primitive
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.utils import as_list, as_object, optional_int
+from pergamon.providers.utils import (
+    as_list,
+    as_object,
+    identified,
+    listed,
+    named_rows,
+    optional_int,
+    site_fields,
+)
 
 
 def _obj(value: JsonValue | None) -> dict[str, JsonValue]:
@@ -93,7 +101,7 @@ def _record(
         "status": status,
         "address": address,
         "location": location,
-        "website": website,
+        **site_fields(website, name, legal_name),
         "industry": industry,
         "record_url": record_url,
         "identifiers": {key: value for key, value in (identifiers or {}).items() if value},
@@ -112,7 +120,9 @@ def _organization(provider: str, record: dict[str, JsonValue]) -> Primitive:
     attributes: dict[str, JsonValue] = {
         key: value
         for key, value in record.items()
-        if key in ("status", "legal_form", "registration_date") and value
+        if key
+        in ("status", "legal_form", "registration_date", "web_page", "website_text", "proceedings")
+        and value
     }
     return Organization(
         id=primitive_id(provider, record.get("id")),
@@ -233,7 +243,8 @@ class BrasilApiAdapter(SourceAdapter):
             if result.status_code == 404:
                 raise ResourceNotFound(f"Brazilian company not found: CNPJ {cnpj}")
             ensure_success(result, provider=self.provider_id)
-            record = _brasil_record(as_object(result.json(), context="BrasilAPI CNPJ response"))
+            payload = as_object(result.json(), context="BrasilAPI CNPJ response")
+            record = _brasil_record(identified(payload, "cnpj", context="the BrasilAPI record"))
             return _single(record, result.url, self.provider_id)
         raise UpstreamError(f"Unsupported capability: {capability_id}")
 
@@ -290,7 +301,7 @@ def _prh_record(row: dict[str, JsonValue]) -> dict[str, JsonValue]:
     name = _prh_current_text(names, business_id) or business_id
     address, location = _prh_address(_objects(row.get("addresses")))
     industry_code = _text(_obj(row.get("mainBusinessLine")), "type")
-    return _record(
+    record = _record(
         record_id=business_id,
         name=name,
         legal_name=name,
@@ -308,6 +319,13 @@ def _prh_record(row: dict[str, JsonValue]) -> dict[str, JsonValue]:
         record_url="",
         identifiers={"business_id": business_id, "industry_code": industry_code},
     )
+    # Such as a bankruptcy or a liquidation that is still open, under the register's own code.
+    proceedings: list[JsonValue] = [
+        {"code": code, "since": _text(one, "registrationDate")}
+        for one in _objects(row.get("companySituations"))
+        if (code := _text(one, "type")) and not one.get("endDate")
+    ]
+    return record | {"proceedings": proceedings}
 
 
 class PrhAdapter(SourceAdapter):
@@ -353,11 +371,23 @@ class PrhAdapter(SourceAdapter):
         )
         ensure_success(result, provider=self.provider_id)
         payload = as_object(result.json(), context="PRH YTJ response")
-        rows = _objects(payload.get("companies"))[: parsed.limit]
-        records = [_prh_record(row) for row in rows]
         total = optional_int(payload.get("totalResults"))
+        rows = listed(
+            payload.get("companies"), context="the Finnish company register", total=total
+        )[: parsed.limit]
+        records, note = named_rows(
+            [_prh_record(row) for row in _objects(rows)],
+            len(rows),
+            "id",
+            context="the Finnish company register",
+        )
         return AdapterResult(
-            data={"records": records, "count": len(records), "reported_total": total},
+            data={
+                "records": cast(JsonValue, records),
+                "count": len(records),
+                "reported_total": total,
+                **note,
+            },
             source_urls=[result.url],
             page=Page(total=total),
             primitives=[_organization(self.provider_id, record) for record in records],
@@ -698,7 +728,12 @@ class FindThatCharityAdapter(SourceAdapter):
         if result.status_code == 404:
             raise ResourceNotFound(f"UK charity not found: orgid {orgid}")
         ensure_success(result, provider=self.provider_id)
-        payload = as_object(result.json(), context="findthatcharity response")
+        payload = identified(
+            as_object(result.json(), context="findthatcharity response"),
+            "name",
+            "charityNumber",
+            context="the charity record",
+        )
         record = _findthatcharity_record(payload, orgid)
         return _single(record, result.url, self.provider_id)
 

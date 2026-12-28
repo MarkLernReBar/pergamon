@@ -558,6 +558,14 @@ async def test_poverty_may_fail(settings: Settings) -> None:
         await ask(settings, DISTRICTS, site, state="OH", sort_by="child_poverty")
 
 
+async def test_a_district_without_one_of_its_files_is_incomplete(settings: Settings) -> None:
+    site = Site()
+    site.broken = {"internet-access": 403}
+    result = await ask(settings, "districts.get", site, district_id="3900001")
+    assert result.data["district"]["name"] and "technology" not in result.data["district"]
+    assert "internet and devices did not answer" in result.data["note"] and result.partial
+
+
 async def test_the_directory_may_not_fail(settings: Settings) -> None:
     site = Site()
     site.broken = {"ccd/directory": 400}
@@ -1106,6 +1114,34 @@ async def test_a_file_that_already_has_places_is_enough(settings: Settings) -> N
 
 
 # Colleges
+
+
+@pytest.mark.parametrize(
+    ("printed", "facts"),
+    [
+        ("www.example.edu", {"website": "https://www.example.edu"}),
+        ("HTTPS:/WWW.EXAMPLE.EDU/a", {"website": "https://www.example.edu/a"}),
+        ("www.facebook.com/exampleu", {"web_page": "https://www.facebook.com/exampleu"}),
+        (
+            "www.example.edu; www.example.org",
+            {
+                "website": "https://www.example.edu",
+                "website_text": "www.example.edu; www.example.org",
+            },
+        ),
+        ("none", {}),
+        ("ask the office", {"website_text": "ask the office"}),
+        ("", {}),
+    ],
+)
+def test_x1_college_website_is_one_address_of_the_college(printed: str, facts: dict) -> None:
+    row = {"unitid": 1, "inst_name": "Example College", "url_school": printed}
+    row["url_application"] = "www.example.edu/apply now"
+    one = schools._college(row, 2024)
+    keys = ("website", "web_page", "website_text")
+    assert {key: one[key] for key in keys if key in one} == facts
+    # A link that is no plain address stays as it is printed.
+    assert "www.example.edu/apply now" in one["pages"].values()
 
 
 async def test_a_college(settings: Settings) -> None:

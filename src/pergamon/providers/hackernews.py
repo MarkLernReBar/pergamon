@@ -9,7 +9,14 @@ from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, Provid
 from pergamon.errors import ResourceNotFound, UpstreamError
 from pergamon.http import HttpGateway, ensure_success
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.utils import as_list, as_object, identified, optional_int, unread_note
+from pergamon.providers.utils import (
+    as_list,
+    as_object,
+    identified,
+    if_read,
+    optional_int,
+    unread_note,
+)
 
 HN_HOSTS = ("hacker-news.firebaseio.com", "hn.algolia.com")
 
@@ -107,7 +114,9 @@ class HackerNewsAdapter(SourceAdapter):
         for value in ids:
             if isinstance(value, int) and not isinstance(value, bool):
                 item_ids.append(value)
-        fetched = await asyncio.gather(*(self._fetch_item(item_id) for item_id in item_ids))
+        fetched = await asyncio.gather(
+            *(if_read(self._fetch_item(item_id)) for item_id in item_ids)
+        )
         items = [pair for pair in fetched if pair is not None]
         return AdapterResult(
             data={
@@ -130,9 +139,10 @@ class HackerNewsAdapter(SourceAdapter):
             return None
         ensure_success(result, provider=self.provider_id)
         payload = result.json()
-        if not isinstance(payload, dict) or not payload.get("id"):
+        if payload is None:  # The answer for an item that was removed.
             return None
-        return payload, result.url
+        item = as_object(payload, context="Hacker News item")
+        return identified(item, "id", context="Hacker News item"), result.url
 
     async def _get_item(self, options: ItemOptions) -> AdapterResult:
         payload, url, status = await self._get_json(

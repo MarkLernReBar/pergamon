@@ -5,12 +5,21 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass
-from itertools import zip_longest
+from itertools import combinations, zip_longest
+from urllib.parse import urlsplit
 
 from pergamon import prospect_signals
 from pergamon.associations import canonical_tokens, same_organization_name, state_code_for_name
 from pergamon.errors import InvalidOptions
-from pergamon.prospect_identity import ListingRecord, compare_listings, host, phone
+from pergamon.prospect_identity import (
+    Listed,
+    ListingRecord,
+    _is_platform_host,
+    compare_listings,
+    host,
+    phone,
+    site_groups,
+)
 from pergamon.questions import Fact, Investigation, Link, Row
 from pergamon.research import Record, RecordCall
 from pergamon.run import Pick, TableRun
@@ -20,6 +29,9 @@ _Work = TableRun[WorkflowReport]
 _DIRECTORIES = ("allbiz", "bbb", "yellowpages")
 _COMPANY_FIELDS = (
     "website",
+    "web_page",
+    "website_text",
+    "website_note",
     "phone",
     "emails",
     "industry",
@@ -43,6 +55,7 @@ _COMPANY_FIELDS = (
 )
 _CONTACT_FIELDS = ("roles", "emails", "phones", "email", "phone", "url")
 _EVENTS = {"new_licenses", "moves"}
+_OTHERS_SHOWN = 5
 
 
 def columns(request: Prospect) -> tuple[str, ...]:
@@ -177,14 +190,35 @@ def _compatible(group: list[_Listing], entry: _Listing) -> bool:
 
 
 def _groups(entries: Iterable[_Listing]) -> list[list[_Listing]]:
-    sites: list[list[_Listing]] = []
-    for entry in entries:
-        fits = [site for site in sites if _compatible(site, entry)]
-        if len(fits) == 1:
-            fits[0].append(entry)
-        else:
-            sites.append([entry])
-    return sites
+    """One group for each site. The order of the listings decides the order of the groups only."""
+    held = list(entries)
+    found = site_groups(
+        [Listed(e.provider, e.company.record.id, _identity(e.company.record)) for e in held]
+    )
+    return [
+        sorted((held[i] for i in group), key=lambda e: _DIRECTORIES.index(e.provider))
+        for group in found
+    ]
+
+
+def _others(sites: list[list[_Listing]]) -> dict[str, str]:
+    """For each site the listings that fit it and were still not joined with it."""
+    near: dict[str, set[str]] = {}
+    for left, right in combinations(sites, 2):
+        for a in left:
+            for b in right:
+                one, other = a.company.record, b.company.record
+                if compare_listings(_identity(one), _identity(other)).status == "match":
+                    near.setdefault(left[0].company.record.id, set()).add(other.id)
+                    near.setdefault(right[0].company.record.id, set()).add(one.id)
+    return {
+        key: "Listings that fit this one but are kept apart: "
+        + ", ".join(sorted(ids)[:_OTHERS_SHOWN])
+        + (f" and {len(ids) - _OTHERS_SHOWN} more" if len(ids) > _OTHERS_SHOWN else "")
+        + ". They come from the same directory, or not all of them fit each other. "
+        "This is no second confirmation."
+        for key, ids in near.items()
+    }
 
 
 def _cards(run: _Work, picks: list[Pick], f: ProspectInputs) -> list[_Listing]:
@@ -291,11 +325,19 @@ async def _profiles(run: _Work, request: Prospect, entries: list[_Listing]) -> l
     return [e for e in entries if _location(e.company.record, request.inputs.location) is not False]
 
 
+def _site(address: str) -> str | None:
+    """What tells one website from another. Many firms share the host of a site builder."""
+    name = host(address)
+    if name is None or not _is_platform_host(name):
+        return name
+    return name + urlsplit(address if "://" in address else f"//{address}").path.rstrip("/")
+
+
 def _agrees(key: str, left: Fact, right: Fact) -> bool:
     if left.value == right.value:
         return True
     if isinstance(left.value, str) and isinstance(right.value, str) and key in ("phone", "website"):
-        normalize = phone if key == "phone" else host
+        normalize = phone if key == "phone" else _site
         a, b = normalize(left.value), normalize(right.value)
         return bool(a and a == b)
     return False
@@ -377,7 +419,9 @@ def _row(site: list[_Listing], f: ProspectInputs) -> Row:
                     keys.extend((site[0].provider + "." + name, provider + "." + name))
             row.links[provider] = Link(status=decision.status, reason=decision.reason, fields=keys)
         if e.profile is None:
-            row.gaps[provider] = "Profile unavailable. Only the search listing is cited."
+            row.gaps[provider] = (
+                "Profile unavailable or not read. Only the search listing is cited."
+            )
         clipped = [k for k in company.shortened if k in _COMPANY_FIELDS]
         if clipped:
             row.gaps[provider + ".shortened"] = "Clipped fields: " + ", ".join(clipped)
@@ -400,11 +444,10 @@ def _row(site: list[_Listing], f: ProspectInputs) -> Row:
 
 
 def _anchors(site: list[_Listing], f: ProspectInputs) -> bool:
-    for key, hint, normalize in (("phone", f.phone, phone), ("website", f.website, host)):
-        if not hint:
-            continue
-        matches = {clean for e in site if (clean := normalize(_text(e.company.record, key)))}
-        if matches != {normalize(hint)}:
+    """One listing gives the known phone or website. Another value beside it is no contradiction,
+    because one site can print several. It stays in conflicts."""
+    for key, hint, normalize in (("phone", f.phone, phone), ("website", f.website, _site)):
+        if hint and all(normalize(_text(e.company.record, key)) != normalize(hint) for e in site):
             return False
     return True
 
@@ -414,6 +457,7 @@ async def rows(run: _Work, request: Prospect, groups: list[list[Pick]]) -> list[
     if f.mode in _EVENTS:
         return await prospect_signals.rows(run, groups)
     cards = [_cards(run, picks, f) for picks in groups]
+    everything = [e for batch in cards for e in batch]
     if f.mode == "market":
         mixed = [e for group in zip_longest(*cards) for e in group if e is not None]
         selected = _groups(mixed)[: request.limit]
@@ -422,7 +466,17 @@ async def rows(run: _Work, request: Prospect, groups: list[list[Pick]]) -> list[
     else:
         entries = [e for batch in cards for e in batch[: request.limit]]
     profiles = await _profiles(run, request, entries)
-    sites = _groups(profiles)
+    # A listing that was not selected can still show that another one fits two places.
+    chosen = {e.card.record.id for e in entries}
+    unread = [e for e in everything if e.card.record.id not in chosen]
+    if unread:
+        run.note(
+            f"{len(unread)} more listings on the search pages were compared by their search card "
+            "only. Raise the limit to read their profiles."
+        )
+    held = _groups([*profiles, *unread])
+    others = _others(held)
+    sites = [site for site in held if any(e.card.record.id in chosen for e in site)]
     accepted = [site for site in sites if _anchors(site, f)]
     if len(accepted) < len(sites):
         run.note("Listings failing the supplied website or phone check remain in source evidence.")
@@ -437,4 +491,8 @@ async def rows(run: _Work, request: Prospect, groups: list[list[Pick]]) -> list[
         run.note("More candidate locations than requested. Review the source records.")
     if not accepted:
         run.note("No listing confirmed the supplied criteria in the checked directory windows.")
-    return [_row(site, f) for site in accepted[: request.limit]]
+    result = [_row(site, f) for site in accepted[: request.limit]]
+    for row in result:
+        if note := others.get(row.key):
+            row.gaps["other_listings"] = note
+    return result

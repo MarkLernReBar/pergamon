@@ -2518,6 +2518,12 @@
               }
             ]
           },
+          "partial": {
+            "default": false,
+            "description": "A part that this answer needs could not be read now. It is true whenever failed_reads is above 0. What is here is good. What is missing is unknown, not absent. The same call can complete it later.",
+            "title": "Partial",
+            "type": "boolean"
+          },
           "primitives": {
             "items": {
               "discriminator": {
@@ -3993,6 +3999,40 @@
           "source"
         ],
         "title": "NotCoveredMatch",
+        "type": "object"
+      },
+      "NotShown": {
+        "properties": {
+          "more": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many further names are not listed.",
+            "title": "More"
+          },
+          "names": {
+            "description": "Names only. A field that the limitations name is first.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Names",
+            "type": "array"
+          },
+          "read": {
+            "default": "execute with the same provider, capability and options returns them.",
+            "title": "Read",
+            "type": "string"
+          }
+        },
+        "required": [
+          "names"
+        ],
+        "title": "NotShown",
         "type": "object"
       },
       "Objective": {
@@ -6454,7 +6494,15 @@
             "title": "Cache Hit",
             "type": "boolean"
           },
+          "failed_reads": {
+            "default": 0,
+            "description": "Reads of this answer that failed and that no other address made good. Above 0 means that something is missing. More reads than this can have failed. The same call can bring more once the publisher is back.",
+            "minimum": 0.0,
+            "title": "Failed Reads",
+            "type": "integer"
+          },
           "fetched_at": {
+            "description": "When the publisher was read, also when it said that it has no such record. A cache hit or a failed attempt never moves it. An answer from held data has the time of an earlier read. A list that Pergamon itself keeps, and an answer that only says that the publisher could not be read, have the time of the answer.",
             "format": "date-time",
             "title": "Fetched At",
             "type": "string"
@@ -6470,10 +6518,29 @@
             ],
             "title": "License"
           },
+          "oldest_read_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when a file that was read earlier and held in memory helped to answer. The time of the oldest such read.",
+            "title": "Oldest Read At"
+          },
           "parser_version": {
             "default": "1",
             "title": "Parser Version",
             "type": "string"
+          },
+          "retry_helps": {
+            "default": true,
+            "description": "False when the same call cannot bring the part that is missing from a partial answer, because it needs a setting or another call. The note says which.",
+            "title": "Retry Helps",
+            "type": "boolean"
           },
           "source_urls": {
             "items": {
@@ -6564,6 +6631,17 @@
                 "type": "null"
               }
             ]
+          },
+          "not_shown": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NotShown"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fields that the source gave for these records and that they leave out. A field that stands beside the rows is listed only if the limitations name it."
           },
           "page": {
             "anyOf": [

@@ -13,7 +13,7 @@ from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, Provid
 from pergamon.errors import ResourceNotFound, UpstreamError
 from pergamon.http import HttpGateway, ensure_success
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.utils import as_list, as_object, optional_int, unread_note
+from pergamon.providers.utils import as_list, as_object, if_read, optional_int, unread_note
 
 ATOM_NS = {
     "atom": "http://www.w3.org/2005/Atom",
@@ -120,17 +120,12 @@ class PubMedAdapter(SourceAdapter):
         note: dict[str, JsonValue] = {}
         source_urls = [search.url]
         if ids:
-            summary = await self._http.get(
-                "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi",
-                allowed_hosts=("eutils.ncbi.nlm.nih.gov",),
-                params={"db": "pubmed", "id": ",".join(ids), "retmode": "json"},
-            )
-            ensure_success(summary, provider=self.provider_id)
-            source_urls.append(summary.url)
-            summary_payload = as_object(summary.json(), context="PubMed summary")
-            result = as_object(summary_payload.get("result"), context="PubMed summary result")
-            summaries = [result[pmid] for pmid in ids if pmid in result]
-            note = unread_note(len(ids) - len(summaries), len(ids), context="the PubMed summaries")
+            read = await if_read(self._summaries(ids))
+            if read:
+                summaries, note, url = read
+                source_urls.append(url)
+            else:
+                note = {"note": "The summaries could not be read just now. ids has every ID."}
         next_cursor = None
         if total is not None and options.offset + len(ids) < total:
             next_cursor = str(options.offset + options.limit)
@@ -147,6 +142,31 @@ class PubMedAdapter(SourceAdapter):
             attribution="U.S. National Library of Medicine",
         )
 
+    async def _summaries(self, ids: list[str]) -> tuple[list[JsonValue], dict[str, JsonValue], str]:
+        summary = await self._http.get(
+            "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi",
+            allowed_hosts=("eutils.ncbi.nlm.nih.gov",),
+            params={"db": "pubmed", "id": ",".join(ids), "retmode": "json"},
+        )
+        ensure_success(summary, provider=self.provider_id)
+        payload = as_object(summary.json(), context="PubMed summary")
+        result = as_object(payload.get("result"), context="PubMed summary result")
+        rows = [result[pmid] for pmid in ids if pmid in result]
+        note = unread_note(len(ids) - len(rows), len(ids), context="the PubMed summaries")
+        return rows, note, summary.url
+
+    async def _abstract(self, pmid: str) -> tuple[str, str]:
+        result = await self._http.get(
+            "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi",
+            allowed_hosts=("eutils.ncbi.nlm.nih.gov",),
+            params={"db": "pubmed", "id": pmid, "rettype": "abstract", "retmode": "text"},
+        )
+        ensure_success(result, provider=self.provider_id)
+        # The abstract is plain text. A web page or a JSON message in its place is not one.
+        if not result.text.strip() or result.text.lstrip()[0] in "<{":
+            raise UpstreamError("PubMed sent no abstract")
+        return result.text, result.url
+
     async def _get(self, options: PubMedGetOptions) -> AdapterResult:
         summary_url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi"
         abstract_url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi"
@@ -156,32 +176,22 @@ class PubMedAdapter(SourceAdapter):
                 allowed_hosts=("eutils.ncbi.nlm.nih.gov",),
                 params={"db": "pubmed", "id": options.pmid, "retmode": "json"},
             ),
-            self._http.get(
-                abstract_url,
-                allowed_hosts=("eutils.ncbi.nlm.nih.gov",),
-                params={
-                    "db": "pubmed",
-                    "id": options.pmid,
-                    "rettype": "abstract",
-                    "retmode": "text",
-                },
-            ),
+            if_read(self._abstract(options.pmid)),
         )
         ensure_success(summary, provider=self.provider_id)
-        ensure_success(abstract, provider=self.provider_id)
         summary_payload = as_object(summary.json(), context="PubMed summary")
         result = as_object(summary_payload.get("result"), context="PubMed summary result")
         record = result.get(options.pmid)
         if record is None:
             as_list(result.get("uids"), context="PubMed summary IDs")
             raise ResourceNotFound(f"PubMed record not found: {options.pmid}")
-        data: dict[str, JsonValue] = {"summary": record, "abstract": abstract.text}
-        # The abstract is plain text. A web page or a JSON message in its place is not one.
-        if not abstract.text.strip() or abstract.text.lstrip()[0] in "<{":
-            data |= {"abstract": None, "note": "The abstract could not be read."}
+        text, abstract_source = abstract or (None, abstract_url)
+        data: dict[str, JsonValue] = {"summary": record, "abstract": text}
+        if abstract is None:
+            data["note"] = "The abstract could not be read."
         return AdapterResult(
             data=data,
-            source_urls=[summary.url, abstract.url],
+            source_urls=[summary.url, abstract_source],
             upstream_status=summary.status_code,
             attribution="U.S. National Library of Medicine",
         )

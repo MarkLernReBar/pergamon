@@ -14,6 +14,7 @@ from pydantic import ValidationError
 from pergamon.errors import UpstreamError, UpstreamRateLimited
 from pergamon.http import HttpGateway
 from pergamon.providers import sales_sources
+from pergamon.providers.nonapi import POWER_UNITS_ONLY
 from pergamon.providers.sales_sources import CarrierSearch, FmcsaCensusAdapter
 
 MONTHLY = "/resource/kjg3-diqy.json"
@@ -198,6 +199,8 @@ async def test_without_a_token_the_monthly_table_answers(settings) -> None:
         "email_filed_by_company": "OFFICE@EXAMPLE.ORG",
         "power_units": 12,
         "count_warning": None,
+        "counts_note": POWER_UNITS_ONLY,
+        "measures_not_given": ["total_trucks", "straight_trucks", "buses", "equipment"],
         "drivers": 15,
         "operating_area": "interstate",
         "private_fleet": False,
@@ -420,6 +423,7 @@ async def test_a_local_copy_is_used_unless_the_monthly_table_is_asked_for(
     (tmp_path / sales_sources.FMCSA_FLEETS_PARQUET).write_bytes(b"")
     row = {"dot_number": "900002", "legal_name": "EXAMPLE HAULING LLC"}
     monkeypatch.setattr(sales_sources, "query_fmcsa_fleets", lambda *_: ([row], 1))
+    monkeypatch.setattr(sales_sources, "fmcsa_fleets_hold_equipment", lambda _: True)
     local = settings.model_copy(update={"lakehouse_dir": tmp_path})
     portal = Portal({MONTHLY: [MOVER]})
     result = await _call(local, portal, {"state": "TX"})
@@ -787,7 +791,7 @@ async def test_totals_add_up_a_trade_name(settings) -> None:
     assert (data["total"], data["trucks_total"], data["separate_legal_names"]) == (9, 70, 8)
     assert (data["companies_with_the_whole_name"], data["their_trucks"]) == (5, 60)
     assert data["doubtful_counts_left_out"] == 1
-    assert "5 companies carry the whole name, with 60 trucks together" in data["note"]
+    assert "5 companies carry the whole name, with 60 power units together" in data["note"]
     assert "3 of all matches last filed" in data["note"]
 
 

@@ -65,6 +65,13 @@ class UpstreamRejected(UpstreamError):
     retryable = False
 
 
+class DeadlineExceeded(UpstreamError):
+    """The time for this source ran out before it answered. Nothing is known about the record."""
+
+    status_code = 504
+    code = "deadline_exceeded"
+
+
 class NetworkRefused(UpstreamError):
     """A proxy or firewall on the caller's side refused the host. The publisher never answered."""
 

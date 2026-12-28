@@ -429,8 +429,8 @@ def _licences(text: str) -> Route | None:
         }
         return _route(
             [_call("business-licenses", "businesses.search", options)],
-            f"{name} records in the {_SITE_LABEL[site]} register; one row is one licensed "
-            "premises, so a chain appears once per address",
+            f"{name} records in the {_SITE_LABEL[site]} register; one row is one entry of the "
+            "register, which in Chicago is one term of a license",
             kind="licenses",
             subject=name,
             limit=limit,

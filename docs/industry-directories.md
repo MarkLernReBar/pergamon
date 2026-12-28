@@ -29,6 +29,12 @@ pergamon call industry-directories listings.search --options '{"industry": "elec
 
 ## What to check in a reply
 
+- `website` is a site of the company. A page on a known social network, review site, marketplace or
+  directory, or on the publisher's own site, is in `web_page`. It can be the only page the company has.
+  A platform that Pergamon does not know can still be in `website`.
+- `publisher` and `homepage` name who publishes the list and where. Cite them with the `id` of the row.
+- `left_out` counts rows that did not fit. "no place on the row" means that the list prints no place
+  there, so the firm may still be in your place.
 - `limits` says what a list leaves out. Read it before you quote a total.
 - `people_left_out` counts rows for people. They are never shown. A name in the order of a phone book,
   such as "Example, Jane A", counts as a person in every list.
@@ -39,8 +45,9 @@ pergamon call industry-directories listings.search --options '{"industry": "elec
   a name in one city, and nothing speaks against it. They stand side by side, the fullest row first.
 - `from_other_lists` shows a phone, website, email or address that the row itself lacks and another list of
   the same answer has. Both must give the same name and one phone, street or website. A name in one
-  city is not enough, and if two lists give different values, none is shown. `listing` names the row that says so
-  and `matched_on` what the two rows share. Cite that row for the fact.
+  city is not enough, and if two lists give different values, none is shown. When a
+  company shows two streets or two local phones in one city, a shared website alone lends no phone, email
+  or address. Look at the rows in `possible_matches` then. `listing` names the row that says so and `matched_on` what the two rows share. Cite that row for the fact.
 - `related_directories` names lists of a nearby trade, such as gyms for tennis clubs, a group of
   personal services that is called hair salons for cemeteries, or HVAC
   contractors for plumbers when a list of plumbers is there. They are not read. Pass one in `directories` to read it.
@@ -68,7 +75,10 @@ pergamon call industry-directories listings.search --options '{"industry": "elec
   loading after that, so the next question can find it ready. Name that list alone, and it gets 150
   seconds. It stays in memory for 15 minutes.
 - `complete` is true only when every fitting list was read to its end.
-- No `publisher_total` means that the publisher gave no count, or not in time.
+- No `publisher_total` means that the publisher gave no count, not in time, or that the count failed.
+  The rows are still good.
+- `row_updated_at` is when the portal last wrote the row. `table_updated_at` is when the map layer last
+  changed. Neither is a day on which a fact was checked.
 - One company can be in several lists, so do not add the counts together.
 
 ## Add a list
@@ -258,7 +268,9 @@ as `name_column`.
 The listing fields are `website`, `phone`, `email`, `address.street`, `address.city`,
 `address.region`, `address.postal_code`, `address.country`, `county`, `services`, `license.number`,
 `license.type`, `license.status`, `license.issued`, `license.expires`, `parent`, `manager` and
-`source_url`. Sizes are `size.NAME`, such as `size.employees` or `size.beds`. Anything else useful is
+`source_url`. Sizes are `size.NAME`, such as `size.employees` or `size.beds`. Name a size
+by what its column says. If the column names no unit, currency or year, say so in `limits`. Do not call a
+count of power units trucks. Anything else useful is
 `facts.NAME`.
 
 A column is text, a list that is joined with a space, or an object:

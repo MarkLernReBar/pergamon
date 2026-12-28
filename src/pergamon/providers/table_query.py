@@ -411,6 +411,37 @@ def ckan_exact(filters: Iterable[Filter]) -> str | None:
     return json.dumps(exact, ensure_ascii=False)
 
 
+# Without an order a portal can send one row on two pages and another one on none. Every table has
+# a row number under these names.
+SOCRATA_ROW_ID = ":id"
+CKAN_ROW_ID = '"_id"'
+
+
+def next_offset(offset: int, sent: int, total: int | None, asked: int, most: int) -> str | None:
+    """Where the next page starts, or nothing when the list ends or no option reaches further.
+
+    A portal can send fewer rows than asked and still hold more, and its count can be too high.
+    """
+    end = offset + sent
+    more = end < total if total is not None else sent >= asked
+    return str(end) if sent and more and end <= most else None
+
+
+def window_note(
+    offset: int, sent: int, total: int | None, following: str | None, most: int
+) -> dict[str, JsonValue]:
+    """What a reader must know past the end of the list, or at the end of what can be paged."""
+    if not sent and offset:
+        held = f" There are {total:,} in all." if total is not None else ""
+        return {"note": f"This offset is past the last row, so the page is empty.{held}"}
+    if sent and total is not None and following is None and offset + sent < total:
+        return {
+            "note": f"Paging stops after {most:,} results and {total:,} fit. Narrow the search to "
+            "see the rest."
+        }
+    return {}
+
+
 def ckan_sql(
     resource_id: str,
     filters: Iterable[Filter],
@@ -430,7 +461,9 @@ def ckan_sql(
         sql += f" WHERE {where}"
     if order_by:
         direction = "DESC" if descending else "ASC"
-        sql += f" ORDER BY {_pg_identifier(order_by)} {direction} NULLS LAST"
+        sql += f" ORDER BY {_pg_identifier(order_by)} {direction} NULLS LAST,{CKAN_ROW_ID}"
+    else:
+        sql += f" ORDER BY {CKAN_ROW_ID}"
     return f"{sql} LIMIT {limit} OFFSET {offset}"
 
 

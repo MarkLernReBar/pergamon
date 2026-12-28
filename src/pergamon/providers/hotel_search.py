@@ -20,9 +20,11 @@ from pydantic import BaseModel, Field, JsonValue, field_validator, model_validat
 
 from pergamon.banks import US_STATES
 from pergamon.errors import InvalidOptions
+from pergamon.prospect_identity import phone
 from pergamon.providers.florida_lodging import RANKS, LodgingLicense
 from pergamon.providers.rental_managers import _kind as _name_kind
 from pergamon.providers.texas_hotels import HotelPermit, is_new
+from pergamon.providers.utils import site_fields
 
 FLORIDA = "Florida lodging licence"
 # States with a public file that gives the rooms of every licensed hotel.
@@ -177,8 +179,7 @@ class Listing:
 
 
 def phone_digits(text: str) -> str:
-    digits = re.sub(r"\D", "", text)
-    digits = digits[1:] if len(digits) == 11 and digits.startswith("1") else digits
+    digits = phone(text) or ""
     return digits if len(digits) == 10 else ""
 
 
@@ -349,6 +350,12 @@ def _fits(group: Sequence[Listing], asked: HotelSearch, brands: frozenset[str]) 
     return True
 
 
+def _site(group: Sequence[Listing]) -> dict[str, JsonValue]:
+    """The first website that a source of the hotel prints, or else a page on another site."""
+    read = [site_fields(one.website, add_scheme=False) for one in group]
+    return next((one for key in read[0] for one in read if one[key]), read[0])
+
+
 def row(group: Sequence[Listing]) -> dict[str, JsonValue]:
     """One hotel. Its own chain's words come first and the licence fills the gaps."""
     first = group[0]
@@ -383,7 +390,7 @@ def row(group: Sequence[Listing]) -> dict[str, JsonValue]:
         "state": first.state,
         "zip": first.zip,
         "phone": next((one.phone for one in group if one.phone), None),
-        "website": next((one.website for one in group if one.website), None),
+        **_site(group),
         "sources": [
             {"source": one.source, "as_of": one.as_of, "url": one.source_url} for one in group
         ],

@@ -6,12 +6,17 @@ site exposes the same `businesses.search` capability over SoQL `$where`
 name matching and returns business-only fields — names, license or registry
 identifiers, premises address, industry, status — with no individual owner,
 contact, or consumer data selected.
+
+A status is the word or code of the publisher. It says nothing about the term of a license, so a
+row also carries the last day where the register gives one, and ``in_force`` puts the two together.
 """
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from typing import Literal, cast
 from urllib.parse import quote
 
@@ -29,7 +34,7 @@ from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, Provid
 from pergamon.errors import UpstreamError
 from pergamon.http import HttpGateway, HttpResult, ensure_success
 from pergamon.primitive_utils import primitive_id, string_value
-from pergamon.primitives import Organization
+from pergamon.primitives import Organization, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.business_sources import _organization, _record
 from pergamon.providers.permit_contractors import CAPABILITY as CONTRACTOR_PERMITS
@@ -57,6 +62,13 @@ class BusinessesSearchOptions(BaseModel, extra="forbid"):
     limit: int = Field(default=25, ge=1, le=200)
     offset: int = Field(default=0, ge=0, le=10_000)
     industry: str | None = Field(default=None, min_length=1, max_length=80)
+    any_status: bool = Field(
+        default=False,
+        description=(
+            "true also returns the rows that Chicago, New York and Colorado hold with another "
+            "status, such as revoked or delinquent ones. Without it they are only counted."
+        ),
+    )
 
     @model_validator(mode="after")
     def check_filters(self) -> BusinessesSearchOptions:
@@ -113,7 +125,21 @@ class _SiteSpec:
     columns: tuple[str, ...]
     name_column: str
     build: Callable[[dict[str, JsonValue]], dict[str, JsonValue]]
-    status_filter: str | None = None
+    # What the register says about its rows, and what it leaves open.
+    note: str
+    licenses: bool = True
+    license_column: str | None = None
+    status_column: str | None = None
+    # Only rows with this status are returned, unless the caller asks for every status.
+    searched_status: str | None = None
+    # A license with one of these is in force until its last day, and with one of those it is not.
+    live: tuple[str, ...] = ()
+    ended: tuple[str, ...] = ()
+    meanings: Mapping[str, str] = field(default_factory=dict)
+    first_day: str | None = None
+    last_day: str | None = None
+    last_day_name: str = "expiration_date"
+    changed_column: str | None = None
     industry_column: str | None = None
     # Another column with a name of the business, such as its legal or its trade name.
     other_name_column: str | None = None
@@ -137,6 +163,50 @@ def _day(row: dict[str, JsonValue], key: str) -> str | None:
     return value
 
 
+_TERM_FACTS = (
+    "license_number",
+    "license_status",
+    "status_label",
+    "effective_date",
+    "status_changed_on",
+    "in_force",
+    "last_inspected_on",
+    "name_match",
+)
+
+
+def _is_past(spec: _SiteSpec, row: dict[str, JsonValue]) -> bool:
+    last = _day(row, spec.last_day) if spec.last_day else None
+    return bool(last) and str(last) < datetime.now(UTC).date().isoformat()
+
+
+def _in_force(spec: _SiteSpec, row: dict[str, JsonValue]) -> bool | None:
+    """Whether status and dates together say so. None where the register does not settle it."""
+    status = _pick(row, spec.status_column) if spec.status_column else None
+    first = _day(row, spec.first_day) if spec.first_day else None
+    if status in spec.ended or _is_past(spec, row):
+        return False
+    if first and first > datetime.now(UTC).date().isoformat():
+        return False
+    dated = spec.last_day and _day(row, spec.last_day)
+    return True if dated and (status in spec.live or not spec.status_column) else None
+
+
+def _term(spec: _SiteSpec, row: dict[str, JsonValue]) -> dict[str, JsonValue]:
+    """The license and its term, as far as the register gives them."""
+    status = _pick(row, spec.status_column) if spec.status_column else None
+    facts: dict[str, JsonValue] = {
+        "license_number": _pick(row, spec.license_column) if spec.license_column else None,
+        "license_status": status if spec.licenses else None,
+        "status_label": spec.meanings.get(status or ""),
+        "effective_date": _day(row, spec.first_day) if spec.first_day else None,
+        spec.last_day_name: _day(row, spec.last_day) if spec.last_day else None,
+        "status_changed_on": _day(row, spec.changed_column) if spec.changed_column else None,
+        "in_force": _in_force(spec, row),
+    }
+    return {name: value for name, value in facts.items() if value is not None}
+
+
 def _chicago(row: dict[str, JsonValue]) -> dict[str, JsonValue]:
     return _record(
         record_id=_pick(row, "license_id") or "",
@@ -152,6 +222,8 @@ def _chicago(row: dict[str, JsonValue]) -> dict[str, JsonValue]:
         industry=_pick(row, "license_description"),
         identifiers={
             "license_id": _pick(row, "license_id"),
+            "license_number": _pick(row, "license_number"),
+            "site_number": _pick(row, "site_number"),
             "account_number": _pick(row, "account_number"),
         },
     )
@@ -291,7 +363,7 @@ def _austin(row: dict[str, JsonValue]) -> dict[str, JsonValue]:
             "facility_id": _pick(row, "facility_id"),
             "inspection_id": _pick(row, "inspectionid"),
         },
-    )
+    ) | {"last_inspected_on": _day(row, "inspection_date")}
 
 
 _SITES: tuple[_SiteSpec, ...] = (
@@ -303,7 +375,9 @@ _SITES: tuple[_SiteSpec, ...] = (
         title="Business Licenses - City of Chicago",
         columns=(
             "license_id",
+            "license_number",
             "account_number",
+            "site_number",
             "legal_name",
             "doing_business_as_name",
             "address",
@@ -312,12 +386,32 @@ _SITES: tuple[_SiteSpec, ...] = (
             "zip_code",
             "license_description",
             "license_status",
+            "license_status_change_date",
             "license_start_date",
+            "expiration_date",
         ),
         name_column="doing_business_as_name",
         other_name_column="legal_name",
         build=_chicago,
-        status_filter='license_status="AAI"',
+        note=(
+            "AAI says that Chicago issued the license, not that the license still runs. Each row "
+            "is one term of a license and not one business. registration_number is the city's ID "
+            "of that term and changes with a renewal, and license_number stays the same."
+        ),
+        license_column="license_number",
+        status_column="license_status",
+        searched_status="AAI",
+        live=("AAI",),
+        ended=("AAC", "REV"),
+        meanings={
+            "AAI": "The license was issued.",
+            "AAC": "The license was cancelled.",
+            "REV": "The license was revoked.",
+            "REA": "The revocation of the license was appealed.",
+        },
+        first_day="license_start_date",
+        last_day="expiration_date",
+        changed_column="license_status_change_date",
         industry_column="license_description",
     ),
     _SiteSpec(
@@ -335,6 +429,7 @@ _SITES: tuple[_SiteSpec, ...] = (
             "license_type",
             "license_status",
             "license_creation_date",
+            "lic_expir_dd",
             "address_building",
             "address_street_name",
             "address_city",
@@ -344,7 +439,13 @@ _SITES: tuple[_SiteSpec, ...] = (
         name_column="business_name",
         other_name_column="dba_trade_name",
         build=_new_york,
-        status_filter='license_status="Active"',
+        note="A license that is Ready for Renewal runs until its expiration_date.",
+        license_column="license_nbr",
+        status_column="license_status",
+        searched_status="Active",
+        live=("Active", "Ready for Renewal"),
+        meanings={"Ready for Renewal": "The city takes renewals before the term ends."},
+        last_day="lic_expir_dd",
         industry_column="business_category",
     ),
     _SiteSpec(
@@ -362,9 +463,16 @@ _SITES: tuple[_SiteSpec, ...] = (
             "naics",
             "primary_naics_description",
             "location_start_date",
+            "location_end_date",
         ),
         name_column="business_name",
         build=_los_angeles,
+        note=(
+            "Los Angeles lists businesses with an active tax registration and gives no license "
+            "status. Firms that closed without telling the city are still in the list."
+        ),
+        last_day="location_end_date",
+        last_day_name="location_end_date",
         industry_column="primary_naics_description",
     ),
     _SiteSpec(
@@ -389,6 +497,7 @@ _SITES: tuple[_SiteSpec, ...] = (
         name_column="trade_name",
         other_name_column="business_legal_name",
         build=_seattle,
+        note="Seattle lists active tax certificates and gives neither a status nor a last day.",
         industry_column="naics_description",
     ),
     _SiteSpec(
@@ -408,6 +517,11 @@ _SITES: tuple[_SiteSpec, ...] = (
         ),
         name_column="tradename",
         build=_calgary,
+        note=(
+            "license_status is the city's own word for the license. No last day is read, so this "
+            "does not show whether a license still runs."
+        ),
+        status_column="jobstatusdesc",
         industry_column="licencetypes",
     ),
     _SiteSpec(
@@ -426,7 +540,13 @@ _SITES: tuple[_SiteSpec, ...] = (
         ),
         name_column="entityname",
         build=_colorado,
-        status_filter='entitystatus="Good Standing"',
+        note=(
+            "These are companies in the state register and not licenses. status is their standing "
+            "with the state, which has no last day."
+        ),
+        licenses=False,
+        status_column="entitystatus",
+        searched_status="Good Standing",
     ),
     _SiteSpec(
         key="delaware",
@@ -450,6 +570,10 @@ _SITES: tuple[_SiteSpec, ...] = (
         name_column="business_name",
         other_name_column="trade_name",
         build=_delaware,
+        note="Delaware gives the days of the current license and no status.",
+        license_column="license_number",
+        first_day="current_license_valid_from",
+        last_day="current_license_valid_to",
         industry_column="category",
     ),
     _SiteSpec(
@@ -462,6 +586,10 @@ _SITES: tuple[_SiteSpec, ...] = (
         name_column="businessname",
         other_name_column="legalname",
         build=_washington,
+        note=(
+            "This Washington table gives no status and no date, so it does not show whether a "
+            "business still trades."
+        ),
     ),
     _SiteSpec(
         key="austin",
@@ -480,6 +608,10 @@ _SITES: tuple[_SiteSpec, ...] = (
         ),
         name_column="restaurant_name",
         build=_austin,
+        note=(
+            "Austin lists food places that were inspected and gives no license status. A place can "
+            "have closed after last_inspected_on."
+        ),
         dedupe_key="facility_id",
         dedupe_date_column="inspection_date",
     ),
@@ -587,9 +719,7 @@ def _wa_license(row: dict[str, JsonValue]) -> tuple[dict[str, JsonValue], Organi
         jurisdiction="Washington, United States",
         industry=_pick(row, "contractorlicensetypecodedesc"),
         attributes={
-            key: value
-            for key, value in present.items()
-            if key not in ("license_number", "business_name", "ubi")
+            key: value for key, value in present.items() if key not in ("business_name", "ubi")
         },
     )
     return {**present, "record_url": url}, organization
@@ -597,6 +727,12 @@ def _wa_license(row: dict[str, JsonValue]) -> tuple[dict[str, JsonValue], Organi
 
 # Names that hold the letters asked for. More than this is a search for a trade, not for a company.
 _MOST_NAMES = 5_000
+
+
+def _wa_active(fields: Mapping[str, JsonValue]) -> bool:
+    """Whether L&I calls a license active and its last day has not passed."""
+    last = str(fields.get("expiration_date") or "9999")
+    return fields.get("status") == "ACTIVE" and last >= datetime.now(UTC).date().isoformat()
 
 
 def _wa_registration(fields: Mapping[str, JsonValue]) -> dict[str, JsonValue]:
@@ -621,13 +757,19 @@ def _name_columns(spec: _SiteSpec) -> list[str]:
 
 def _build_where(spec: _SiteSpec, wanted: WantedName, industry: str | None) -> str:
     clauses = [wanted.sql(*_name_columns(spec))]
-    if spec.status_filter:
-        clauses.append(spec.status_filter)
     if industry is not None:
         if spec.industry_column is None:
             raise UpstreamError(f"Site '{spec.key}' does not support an industry filter")
         clauses.append(f"upper({spec.industry_column}) like upper('%{_like_literal(industry)}%')")
     return " and ".join(clauses)
+
+
+def _license_primitive(provider: str, spec: _SiteSpec, record: dict[str, JsonValue]) -> Primitive:
+    """The shared organization, with the facts of the license and how near the name is."""
+    item = _organization(provider, {**record, "id": f"{spec.key}:{record['id']}"})
+    names = (*_TERM_FACTS, spec.last_day_name)
+    more = {name: record[name] for name in names if record.get(name) is not None}
+    return item.model_copy(update={"attributes": {**item.attributes, **more}})
 
 
 class BusinessLicensesAdapter(SourceAdapter):
@@ -696,13 +838,18 @@ class BusinessLicensesAdapter(SourceAdapter):
         spec = _SITES_BY_KEY[options.site]
         wanted = WantedName(options.query)
         where = _build_where(spec, wanted, options.industry)
+        asked = spec.searched_status
         result = await self._http.get(
             f"https://{spec.host}/resource/{spec.dataset}.json",
             allowed_hosts=(spec.host,),
             params={
                 "$select": ",".join(spec.columns),
                 "$where": where,
-                "$order": ":id",
+                # Every status is read, so that the rows left out can be told. The ones asked for
+                # come first and are not pushed out of a full answer.
+                "$order": f"({spec.status_column} = {sql_text(asked)}) desc, :id"
+                if asked
+                else ":id",
                 "$limit": _MOST_NAMES,
             },
         )
@@ -716,24 +863,50 @@ class BusinessLicensesAdapter(SourceAdapter):
             for row in rows
             if (match := wanted.match(*(_pick(row, column) for column in _name_columns(spec))))
         ]
-        near.sort(key=lambda one: MATCHES.index(one[0]))
+        left_out: Counter[str] = Counter()
+        cut = len(payload) == _MOST_NAMES
+        whole = not cut
+        if asked and spec.status_column:
+            others = [_pick(row, spec.status_column) or "not given" for row in rows]
+            # A full answer that ends in another status holds every row with the one asked for.
+            whole = not cut or (not options.any_status and others[-1] not in (asked, "not given"))
+            if not options.any_status:
+                kept = [one for one in near if _pick(one[1], spec.status_column) == asked]
+                left_out.update(
+                    status
+                    for _, row in near
+                    if (status := _pick(row, spec.status_column) or "not given") != asked
+                )
+                near = kept
+        # A license that has ended stands behind the ones with an equally near name.
+        near.sort(key=lambda one: (MATCHES.index(one[0]), _in_force(spec, one[1]) is False))
+        past = sum(_is_past(spec, row) for _, row in near)
         end = min(options.offset + options.limit, len(near))
         records: list[dict[str, JsonValue]] = [
-            {**spec.build(row), "name_match": match} for match, row in near[options.offset : end]
+            {**spec.build(row), **_term(spec, row), "name_match": match}
+            for match, row in near[options.offset : end]
         ]
         for record in records:
             if not record.get("id"):
                 raise UpstreamError("Missing establishment identifier")
-        primitives = [
-            _organization(self.provider_id, {**record, "id": f"{spec.key}:{record['id']}"})
-            for record in records
-        ]
-        cut = len(payload) == _MOST_NAMES
-        note = CANDIDATE_NOTE
-        if spec.status_filter:
-            note = f"Only active licenses are searched. {note}"
+        primitives = [_license_primitive(self.provider_id, spec, record) for record in records]
+        parts = []
         if cut:
-            note = f"Only the first {_MOST_NAMES:,} names were read. Add a word. {note}"
+            parts.append(f"Only the first {_MOST_NAMES:,} names were read. Add a word.")
+        if asked and not options.any_status:
+            parts.append(f"Only rows with status {asked} are returned.")
+        if left_out:
+            told = ", ".join(f"{count:,} {status}" for status, count in left_out.most_common())
+            parts.append(
+                f"{'At least ' if cut else ''}{left_out.total():,} more that fit have another "
+                f"status and are left out: {told}. Set any_status to true to see them."
+            )
+        if past:
+            parts.append(
+                f"{past:,} of the {len(near):,} rows that fit are past {spec.last_day_name}, so "
+                "they have ended."
+            )
+        note = " ".join((*parts, spec.note, CANDIDATE_NOTE))
         return AdapterResult(
             data={
                 "site": spec.key,
@@ -741,13 +914,16 @@ class BusinessLicensesAdapter(SourceAdapter):
                 "query": options.query,
                 "industry": options.industry,
                 "count": len(records),
-                "total": None if cut else len(near),
+                "total": len(near) if whole else None,
+                **({"past_last_day_in_total": past} if spec.last_day else {}),
+                **({"left_out_by_status": dict(left_out)} if asked else {}),
+                **({"status_meanings": dict(spec.meanings)} if spec.meanings else {}),
                 "records": cast(JsonValue, records),
                 "note": note,
             },
             source_urls=[result.url],
             page=Page(
-                total=None if cut else len(near),
+                total=len(near) if whole else None,
                 next_cursor=str(end) if options.offset < end < len(near) else None,
             ),
             primitives=primitives,
@@ -797,15 +973,16 @@ class BusinessLicensesAdapter(SourceAdapter):
             ):
                 raise UpstreamError("Washington returned a different license type")
         if wanted:
-            for fields, _ in found:
-                fields["name_match"] = wanted.match(str(fields["business_name"]))
+            for fields, item in found:
+                fields["name_match"] = match = wanted.match(str(fields["business_name"]))
+                item.attributes["name_match"] = match
             found = [one for one in found if one[0]["name_match"]]
             # A company can hold an expired license next to one that is active.
             found.sort(key=lambda one: str(one[0].get("expiration_date") or ""), reverse=True)
             found.sort(
                 key=lambda one: (
                     MATCHES.index(cast(NameMatch, one[0]["name_match"])) > 1,
-                    one[0].get("status") != "ACTIVE",
+                    not _wa_active(one[0]),
                     MATCHES.index(cast(NameMatch, one[0]["name_match"])),
                 )
             )
@@ -825,16 +1002,17 @@ class BusinessLicensesAdapter(SourceAdapter):
                 for one in by_business.get(str(fields.get("ubi")), [])
                 if one["license_number"] != fields["license_number"]
             ]
-            others.sort(key=lambda one: one.get("status") != "ACTIVE")
+            others.sort(key=lambda one: not _wa_active(one))
             fields["other_registrations"] = len(others)
             fields["others_of_this_business"] = cast(JsonValue, others[:10])
         near = [one for one, _ in found if one.get("name_match") in MATCHES[:2]]
         end = options.offset + len(page)
         note = "other_registrations counts the other licenses under the same UBI number."
         if wanted:
-            active = sum(one.get("status") == "ACTIVE" for one in near)
+            active = sum(map(_wa_active, near))
             note = (
-                f"{len(near)} licenses have this name but for its ending, {active} of them active. "
+                f"{len(near)} licenses have this name but for its ending, {active} of them active "
+                "and not past expiration_date. "
                 f"{len(found) - len(near)} more hold the words. {note} {CANDIDATE_NOTE}"
             )
         if cut:

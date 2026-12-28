@@ -413,6 +413,7 @@ async def test_seattle_properties_hide_the_names_of_small_rentals(harbor: Publis
     assert large["property_name"] == "The Example"
     assert large["record_url"].endswith("altId=001-1")
     assert "property_name" not in small and small["manager"] == "Harbor O'Example LLC"
+    assert small["names_withheld"] == ["property_name"] and "names_withheld" not in large
     assert "Jane" not in str(result.data)
     assert "'Harbor O''Example LLC , Harbor O''Example LLC'" in harbor.asked[-1][1]
     assert (result.page.total, result.page.next_cursor) == (3, "2")
@@ -571,3 +572,79 @@ async def test_an_unclear_name_needs_a_clear_company_with_that_name(settings: Se
     assert row["units_in_register"] == 30
     assert "Ostrava" not in str(result.data)
     assert result.data["left_out"]["unclear_name"]["units_in_register"] == 30
+
+
+async def test_x8_an_owner_is_not_called_the_manager(city: Publisher) -> None:
+    options = {"registry": "new-york-city", "manager": "birchline"}
+    managed = await city.ask("managers.properties", **options)
+    owned = await city.ask("managers.properties", **options, role="owner")
+    for result, role, other in ((managed, "manager", "owner"), (owned, "owner", "manager")):
+        assert {row["role"] for row in result.data["candidates"]} == {role}
+        homes = [item for item in result.primitives if item.kind == "place"]
+        assert homes and all(item.attributes["role"] == role for item in homes)
+        assert all(role in item.attributes and other not in item.attributes for item in homes)
+        assert all(row[role] == row["manager"] for row in result.data["properties"])
+        assert all(row[role] == row["manager"] for row in result.data["candidates"])
+        assert not any("owner" in row for row in managed.data["properties"])
+    ranked = await city.ask("managers.search", registry="new-york-city", role="owner")
+    assert all(row["owner"] == row["manager"] for row in ranked.data["managers"])
+    assert "nothing here says who manages" in owned.data["note"]
+    assert "nothing here says who manages" not in managed.data["note"]
+
+
+async def test_a_failed_read_of_the_buildings_keeps_the_counts(settings: Settings) -> None:
+    """X5. The counts were read well, so a refusal of the second read cannot erase them."""
+    dates, buildings = 403, 200
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        query = request.url.params["$query"]
+        if "max(registrationenddate)" in query and dates != 200:
+            return httpx.Response(dates)
+        if "buildingid" in query and buildings != 200:
+            return httpx.Response(buildings)
+        return publisher.reply(request)
+
+    publisher = Publisher(settings, new_york)
+    http = HttpGateway(settings, transport=httpx.MockTransport(answer), resolve_dns=False)
+    adapter = RentalManagersAdapter(http)
+    options = {"registry": "new-york-city", "manager": "Acme Heights Management"}
+
+    async def ask(**more: object) -> Any:
+        return await call_adapter(adapter, "managers.properties", {**options, **more})
+
+    try:
+        undated = await ask()
+        assert undated.partial and len(undated.data["properties"]) == 4
+        assert not any("registered_until" in row for row in undated.data["properties"])
+        assert "registered_until could not be read now" in undated.data["note"]
+
+        dates, buildings = 200, 403
+        counted = await ask(limit=2)
+        assert counted.partial and counted.data["properties"] == []
+        assert counted.data["candidates"][0]["units_in_register"] == 46
+        assert counted.data["properties_found"] == 4 and counted.page.next_cursor is None
+        assert "The buildings could not be read now" in counted.data["note"]
+        # A later page has nothing but buildings.
+        with pytest.raises(UpstreamError):
+            await ask(offset=2)
+
+        buildings = 200
+        whole = await ask()
+        assert not whole.partial and len(whole.data["properties"]) == 4
+        assert whole.data["properties"][0]["registered_until"] == "2099-09-01"
+    finally:
+        await http.close()
+        await publisher.http.close()
+
+
+async def test_zero_homes_in_the_oregon_register_are_unknown(settings: Settings) -> None:
+    rows = [
+        oregon_row("Fernhollow Management, Inc.", "Alder", "Exampleville", 30),
+        oregon_row("Fernhollow Management, Inc.", "Birch", "Exampleville", 0),
+    ]
+    publisher = Publisher(settings, lambda table, query: rows)
+    result = await publisher.ask(
+        "managers.properties", registry="oregon", manager="Fernhollow Management"
+    )
+    held = {row["property_name"]: row.get("units") for row in result.data["properties"]}
+    assert held == {"Alder": 30, "Birch": None}

@@ -317,8 +317,10 @@ class UscgVesselsAdapter(SourceAdapter):
         named = bool(options.vessel_name or options.official_number)
         kinds = services if len(services) == 1 or (services and not named) else [""]
         rows = [row for kind in kinds for row in await self._ask(options, flag, kind)]
+        replies = len(kinds)
         if not rows and flag and (known := await self._country(flag)) != flag:
             rows = [row for kind in kinds for row in await self._ask(options, known, kind)]
+            replies += len(kinds)
         wanted = {_plain(name) for name in services}
         fits = [
             row
@@ -373,6 +375,8 @@ class UscgVesselsAdapter(SourceAdapter):
                 "vessels": [*window],
                 "count": len(window),
                 "total": len(fits),
+                "has_more_pages": bool(window) and end < len(fits),
+                "pages_fetched": replies,
                 "vessels_by_status": dict(statuses.most_common()),
                 "vessels_by_service": dict(kinds_found.most_common()),
                 "note": " ".join(notes),

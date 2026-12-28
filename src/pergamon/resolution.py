@@ -1510,6 +1510,23 @@ _JURISDICTION_COUNTRY_CODES: frozenset[str] = frozenset(
 )
 
 
+# Every written name of a place with its key, the longest name first.
+_PLACE_PHRASES: tuple[tuple[tuple[str, ...], str], ...] = tuple(
+    sorted(
+        (
+            (("washington", "dc"), "state:dc"),
+            (("washington", "d", "c"), "state:dc"),
+            *((phrase, f"country:{code}") for phrase, code in _COUNTRY_PHRASES),
+            *((phrase, f"state_br:{code}") for phrase, code in _BR_STATE_PHRASES),
+            *((phrase, f"state:{code}") for phrase, code in _US_STATE_PHRASES),
+            *((phrase, f"province:{code}") for phrase, code in _CA_PROVINCE_PHRASES),
+        ),
+        key=lambda item: len(item[0]),
+        reverse=True,
+    )
+)
+
+
 @dataclass(frozen=True)
 class _Jurisdiction:
     keys: frozenset[str]
@@ -1528,25 +1545,25 @@ def _parse_jurisdiction(raw: str | None) -> _Jurisdiction:
     tokens = text.split()
     keys: set[str] = set()
 
-    for phrase, code in _COUNTRY_PHRASES:
-        if _contains_phrase(tokens, phrase):
-            keys.add(f"country:{code}")
+    # The longest name of a place wins, so West Virginia is not also Virginia.
+    free = list(tokens)
+    for phrase, key in _PLACE_PHRASES:
+        length = len(phrase)
+        for index in range(len(free) - length + 1):
+            if tuple(free[index : index + length]) == phrase:
+                keys.add(key)
+                free[index : index + length] = [""] * length
+
     for token in tokens:
         if token in _JURISDICTION_COUNTRY_CODES:
             keys.add(f"country:{token}")
 
     brazil_context = "country:br" in keys
 
-    for phrase, code in _BR_STATE_PHRASES:
-        if _contains_phrase(tokens, phrase):
-            keys.add(f"state_br:{code}")
     for token in tokens:
         if token in _BR_STATE_CODES and (brazil_context or token in _BR_UNIQUE_CODES):
             keys.add(f"state_br:{token}")
 
-    for phrase, code in _US_STATE_PHRASES:
-        if _contains_phrase(tokens, phrase):
-            keys.add(f"state:{code}")
     for token in tokens:
         if token in _US_STATE_CODES:
             if brazil_context and token in _BR_STATE_CODES:
@@ -1554,9 +1571,6 @@ def _parse_jurisdiction(raw: str | None) -> _Jurisdiction:
             else:
                 keys.add(f"state:{token}")
 
-    for phrase, code in _CA_PROVINCE_PHRASES:
-        if _contains_phrase(tokens, phrase):
-            keys.add(f"province:{code}")
     for token in tokens:
         if token in _CA_PROVINCE_CODES:
             if brazil_context and token in _BR_STATE_CODES:

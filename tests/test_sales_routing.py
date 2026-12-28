@@ -21,7 +21,13 @@ from pergamon.http import HttpGateway
 from pergamon.planning import PlanRequest, build_plan
 from pergamon.providers.factory import build_adapters
 from pergamon.registry import ProviderRegistry
-from pergamon.sales_facts import fact_map, fact_routes, matching_gaps, other_routes
+from pergamon.sales_facts import (
+    fact_map,
+    fact_routes,
+    matching_facts,
+    matching_gaps,
+    other_routes,
+)
 
 SALES = Path(__file__).resolve().parents[1] / "scripts/acceptance/sales"
 
@@ -178,3 +184,96 @@ async def test_a_refused_host_names_other_sources_of_the_fact(settings) -> None:
         "fmcsa-safer:carriers.get"
     )
     await http.close()
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "how many straight trucks does a company own",
+        "companies that own box trucks not leased",
+        "trucks a company leases",
+    ],
+)
+def test_x3_owned_trucks_reach_sources_that_can_count_them(registry, question: str) -> None:
+    """The list of operating authorities holds power units only, so it stays out of the way."""
+    top = _top(registry, question)
+    assert top[0] == "fmcsa-fleets:carriers.search"
+    assert "company-site:claims.read" in top and "fmcsa-fleets:carriers.authority" not in top
+
+
+@pytest.mark.parametrize(
+    ("question", "first"),
+    [
+        # A trade in a place is a list, also when the trade drives trucks.
+        ("septic haulers in Austin", "industry-directories:listings.search"),
+        ("grease trap haulers in Austin", "industry-directories:listings.search"),
+        ("waste haulers in Austin Texas", "industry-directories:listings.search"),
+        ("Which liquid waste haulers work in Fort Worth", "industry-directories:listings.search"),
+        ("junk removal companies near Austin", "industry-directories:listings.search"),
+        ("towing companies in Austin", "industry-directories:listings.search"),
+        # Their trucks are still in the fleet register.
+        ("septic haulers in Texas with 10 or more trucks", "fmcsa-fleets:carriers.search"),
+        ("How many drivers do waste haulers in Ohio have", "fmcsa-fleets:carriers.search"),
+        ("livestock haulers in Nebraska", "fmcsa-fleets:carriers.search"),
+    ],
+)
+def test_x6_a_hauling_trade_in_a_place_reaches_its_list(registry, question, first) -> None:
+    assert _top(registry, question)[0] == first
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "find the registration number of a business in New York",
+        "state registration ID of a company in New York",
+        "company registration number in a state register",
+        "What is the secretary of state number of this LLC",
+        "Look up the entity number for a corporation in Colorado",
+    ],
+)
+def test_x1_a_registration_number_reaches_the_state_registers(registry, question: str) -> None:
+    assert _top(registry, question)[0] == "state-company-registers:companies.search"
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "UK company registration number of a bakery",
+        "registration number of a company aircraft",
+        "FDA registration number of a device company",
+        "trademark registration number of this company",
+        "VAT registration number of a German company",
+    ],
+)
+def test_x1_other_registration_numbers_stay_out_of_the_state_registers(question: str) -> None:
+    assert "state-company-registers:companies.search" not in fact_routes(question)
+
+
+@pytest.mark.parametrize(
+    ("question", "routes"),
+    [
+        ("how many apartments does a company own", "rental-managers:managers.search"),
+        ("which landlords own the most units in Seattle", "rental-managers:managers.search"),
+        (
+            "how many rental listings does a property manager advertise",
+            "company-site:claims.read",
+        ),
+        ("how many units does a property manager manage", "company-site:claims.read"),
+    ],
+)
+def test_x8_owned_listed_and_managed_homes_each_have_a_source(registry, question, routes) -> None:
+    assert fact_routes(question)[0] == routes == _top(registry, question)[0]
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "waste of money companies in the news",
+        "waste heat recovery companies in Germany",
+        "junk bond issuers in the energy sector",
+        "towing violations in Chicago",
+        "solid waste contracts in Florida",
+    ],
+)
+def test_x6_other_uses_of_the_words_stay_out_of_the_haulers(question: str) -> None:
+    assert "waste_haulers" not in {fact.id for fact in matching_facts(question)}

@@ -193,3 +193,10 @@ def test_input_validation(options: dict[str, Any]) -> None:
     with pytest.raises(ValidationError):
         VesselSearchInput(**options)
     assert VesselSearchInput(flag="UNITED STATES", build_year=2020).build_year == 2020
+
+
+async def test_pin_old_paging_fields_stay() -> None:
+    page = await ask(Service(), vessel_name="example", limit=2)
+    assert page.data["has_more_pages"] is True and page.data["pages_fetched"] >= 1
+    last = await ask(Service(), vessel_name="example", limit=2, offset=2)
+    assert last.data["has_more_pages"] is False

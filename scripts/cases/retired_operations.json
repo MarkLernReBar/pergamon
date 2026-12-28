@@ -1,0 +1,65 @@
+[
+  {
+    "provider": "layoff-notices",
+    "capability": "notices.search",
+    "options": {
+      "states": [
+        "TX",
+        "Virginia"
+      ],
+      "min_workers": 100,
+      "limit": 5
+    }
+  },
+  {
+    "provider": "layoff-notices",
+    "capability": "states.list",
+    "options": {}
+  },
+  {
+    "provider": "osha-enforcement",
+    "capability": "inspections.search",
+    "options": {
+      "state": "OH",
+      "naics": "238",
+      "opened_from": "2024-01-01",
+      "limit": 3
+    }
+  },
+  {
+    "provider": "osha-enforcement",
+    "capability": "inspections.get",
+    "options": {
+      "inspection_number": "306953084"
+    }
+  },
+  {
+    "provider": "iapd",
+    "capability": "advisers.search",
+    "options": {
+      "state": "OH",
+      "min_assets": 500000000,
+      "max_assets": 5000000000,
+      "min_fund_share": 90,
+      "limit": 5
+    }
+  },
+  {
+    "provider": "iapd",
+    "capability": "advisers.funds",
+    "options": {
+      "crd_number": "285154",
+      "limit": 5
+    }
+  },
+  {
+    "provider": "business-licenses",
+    "capability": "trade_licenses.search",
+    "options": {
+      "trade": "pest_control",
+      "state": "FL",
+      "city": "Tampa",
+      "limit": 3
+    }
+  }
+]

@@ -44,12 +44,18 @@ from pydantic import (
 from pergamon.banks import STATE_CODES, US_STATES
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
-from pergamon.errors import InvalidOptions, UpstreamError, UpstreamResponseTooLarge
-from pergamon.http import HttpGateway, HttpResult, ensure_success
+from pergamon.errors import (
+    InvalidOptions,
+    ResourceNotFound,
+    UpstreamError,
+    UpstreamResponseTooLarge,
+)
+from pergamon.http import HttpGateway, HttpResult, ensure_success, note_unread
 from pergamon.intents.locations import _COUNTRY_ALIAS, _COUNTRY_NAMES
 from pergamon.primitives import Observation, Organization, Place, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.bulk_files import DiskCache, Memory, free_memory
+from pergamon.providers.utils import if_read, site_fields
 
 _LIST_HOST = "data.alltheplaces.xyz"
 _FILE_HOST = "alltheplaces-data.openaddresses.io"
@@ -1215,7 +1221,7 @@ def _facts(feature: dict[str, Any], source: _Source) -> dict[str, JsonValue]:
         "place_read_from": read_from,
         "phone": tags.get("phone"),
         "email": tags.get("email"),
-        "website": website,
+        **site_fields(website, tags.get("brand"), tags.get("name"), add_scheme=False),
         "hours": tags.get("opening_hours"),
         "opened_on": tags.get("start_date"),
         "opening_date": tags.get("opening_date"),
@@ -1327,6 +1333,9 @@ def _by(rows: Iterable[dict[str, JsonValue]], name: str) -> dict[str, JsonValue]
     return dict(Counter(str(row[name] or "not stated") for row in rows).most_common())
 
 
+_NO_PLACE = "holds none of the places that the crawl counted"
+
+
 class StoreLocationsAdapter(SourceAdapter):
     provider_id = "all-the-places"
     discovery_hosts = _HOSTS
@@ -1433,6 +1442,8 @@ class StoreLocationsAdapter(SourceAdapter):
             return held
         result = await self._get(url, max_bytes)
         if result is not None and result.content:
+            if result.content.lstrip()[:1] not in (b"{", b"["):
+                raise UpstreamError("All the Places sent a page that is no data file")
             await asyncio.to_thread(self._disk.write, url, result.content)
         return result.content if result else None
 
@@ -1451,7 +1462,9 @@ class StoreLocationsAdapter(SourceAdapter):
 
     async def _labels(self) -> dict[str, _Label]:
         result = await self._get(_LABELS, 60_000_000)
-        return await asyncio.to_thread(_read_labels, result.content) if result else {}
+        if result is None:
+            raise UpstreamError("The list of other brand names is not there")
+        return await asyncio.to_thread(_read_labels, result.content)
 
     async def _catalog(self, every: tuple[str, ...], *, recent: bool = True) -> _Catalog:
         runs = every[:_RECENT_RUNS]
@@ -1499,27 +1512,35 @@ class StoreLocationsAdapter(SourceAdapter):
             except (UpstreamError, ValueError, KeyError):
                 pass
             if not labels:
+                note_unread()
                 gaps.append(
                     "The list of categories could not be read. Types of chain are matched on "
                     "short descriptions only."
                 )
-            tables = await asyncio.gather(*map(table, runs))
+            tables = await asyncio.gather(*(if_read(table(run)) for run in runs))
             found = [(run, rows) for run, rows in zip(runs, tables, strict=True) if rows]
             if not found:
                 raise UpstreamError("All the Places posted no readable count file")
             if len(found) < len(runs):
                 lost = [run[:10] for run, rows in zip(runs, tables, strict=True) if not rows]
-                gaps.append(f"The count file of crawl {', '.join(lost)} is empty and was skipped.")
+                gaps.append(
+                    f"The count file of crawl {', '.join(lost)} is empty or could not be read, so "
+                    "it was skipped."
+                )
             if not recent:
                 self._kept_bytes += _CATALOG_BYTES  # Dropped with the files when many are kept.
             kept = [run for run, _ in found]
             read = [rows for _, rows in found]
-            sizes = list(await asyncio.gather(*map(crawlers, kept)))
+            counted = await asyncio.gather(*(if_read(crawlers(run)) for run in kept))
+            if None in counted:
+                gaps.append("The size of each crawler could not be read for every crawl.")
+            sizes = [size or {} for size in counted]
             older: dict[str, int] = {}
             if recent and len(every) > _RECENT_RUNS:
                 try:
                     more, extra, older = await back(sizes, read)
                 except UpstreamError:
+                    note_unread()
                     gaps.append("Older crawls could not be read, so more chains may be missing.")
                 else:
                     kept += more
@@ -1763,15 +1784,19 @@ class StoreLocationsAdapter(SourceAdapter):
                 facts["matched_on"] = ("name", "other_name", "start_of_name", "part_of_name",
                                        "start_of_query", "similar_spelling")[tier]  # fmt: skip
             rows.append(facts)
+            known = (
+                f"{size:,} locations in {options.country}"
+                if size
+                else "The number of locations by country is not known"
+            )
+            _, stated = self._stated_by(brand, size, options.country)
             items.append(
                 Organization(
                     id=f"{self.provider_id}:brand:{brand.code or brand.name}",
                     provider=self.provider_id,
                     title=brand.name,
                     name=brand.name,
-                    summary=f"{size:,} locations in {options.country}"
-                    if size
-                    else "The number of locations by country is not known",
+                    summary=". ".join(filter(None, [known, stated])),
                     description=brand.description,
                     industry=", ".join(brand.categories) or None,
                     url=_wikidata(brand),
@@ -1821,6 +1846,7 @@ class StoreLocationsAdapter(SourceAdapter):
         self, catalog: _Catalog, brand: _Brand, size: int, country: str
     ) -> dict[str, JsonValue]:
         sources = _sources(brand, country, catalog.runs, unknown=not size)
+        stated, other = self._stated_by(brand, size, country)
         return {
             "brand": brand.name,
             "wikidata_id": brand.code,
@@ -1830,8 +1856,29 @@ class StoreLocationsAdapter(SourceAdapter):
             **self._listed(sources),
             "country": country,
             "crawl_dates": cast("list[JsonValue]", sorted({s.run[:10] for s in sources})),
-            "has_warnings": bool(self._doubts(brand, catalog.runs, sources)),
+            **({"stated_by_chain": stated} if stated else {}),
+            "has_warnings": bool(self._doubts(brand, catalog.runs, sources) or other),
         }
+
+    @staticmethod
+    def _stated_by(
+        brand: _Brand, size: int, country: str
+    ) -> tuple[dict[str, JsonValue] | None, str]:
+        """The number the chain gives itself, and a sentence if it is not the one crawled."""
+        stated = _stated().get(_key(brand.name)) if country == "US" and size else None
+        if not stated:
+            return None, ""
+        number = cast("int", stated["stores"])
+        said = f"The chain itself states {number:,} stores ({stated['covers']}, {stated['as_of']})"
+        if size < _FEWER_THAN_STATED * number:
+            return stated, f"{said}, so stores are missing here."
+        # More than 600 stores fits 650 of them.
+        if number < _FEWER_THAN_STATED * size and "more than" not in str(stated["covers"]):
+            return stated, (
+                f"{said}, fewer than the {size:,} crawled. The crawl may list closed stores or "
+                "other places too. Give both numbers."
+            )
+        return stated, ""
 
     def _brand_facts(
         self, catalog: _Catalog, brand: _Brand, size: int, country: str
@@ -1855,12 +1902,9 @@ class StoreLocationsAdapter(SourceAdapter):
                 f"{lists[0].crawler} and {lists[1].crawler} may list the same stores, so only "
                 "the larger is counted. Use brands.counts for a count without doubles."
             )
-        stated = _stated().get(_key(brand.name)) if country == "US" and size else None
-        if stated and size < _FEWER_THAN_STATED * cast("int", stated["stores"]):
-            warnings.append(
-                f"The chain itself states {stated['stores']:,} stores ({stated['covers']}, "
-                f"{stated['as_of']}), so stores are missing here."
-            )
+        stated, other = self._stated_by(brand, size, country)
+        if other:
+            warnings.append(other)
         used = {source.crawler for source in sources}
         shown = [*range(catalog.recent), *sorted({at for at in brand.older.values()})]
         others: Counter[str] = Counter()
@@ -1939,17 +1983,34 @@ class StoreLocationsAdapter(SourceAdapter):
             except UpstreamResponseTooLarge:
                 return "is too large to read here. Set country to one country to try another crawl"
             if content is None:
-                return "is gone"
+                raise ResourceNotFound("is gone")  # Not kept, so a later call asks again.
+            if content and b'"FeatureCollection"' not in content[:200]:
+                raise UpstreamError(f"All the Places sent no list of places at {url}")
+            if source.count and b'"Feature"' not in content:
+                raise ResourceNotFound(_NO_PLACE)
             packed = await asyncio.to_thread(zlib.compress, content, 1)
             self._kept_bytes += len(packed)
             return packed
 
-        return await self._files.remember(url, read)
+        try:
+            return await self._files.remember(url, read)
+        except ResourceNotFound as exc:
+            return exc.message
 
     async def _rows(
-        self, catalog: _Catalog, brand: _Brand, country: str, *, doubts: bool = True
+        self,
+        catalog: _Catalog,
+        brand: _Brand,
+        country: str,
+        *,
+        doubts: bool = True,
+        whole: bool = False,
     ) -> _Found:
-        """Every row of a brand in a country from its crawlers, without doubles between them."""
+        """Every row of a brand in a country from its crawlers, without doubles between them.
+
+        With ``whole``, one file without its places is an error, as in a comparison of two crawls.
+        Every store of that file would look opened or closed.
+        """
         sources = _sources(brand, country, catalog.runs, unknown=True)
         notes = self._doubts(brand, catalog.runs, sources) if doubts else []
         if len(sources) > _MOST_CRAWLERS:
@@ -1959,25 +2020,48 @@ class StoreLocationsAdapter(SourceAdapter):
                 f"read, which leaves out {left:,} places. Set country to see one country in full."
             )
             sources = sources[:_MOST_CRAWLERS]
-        files = await asyncio.gather(*map(self._file, sources))
+        files = await asyncio.gather(*map(self._file, sources), return_exceptions=True)
+        errors = [file for file in files if isinstance(file, BaseException)]
+        for error in errors:
+            if whole or len(errors) == len(files) or not isinstance(error, UpstreamError):
+                raise error
+            note_unread()
         rows: list[dict[str, JsonValue]] = []
         others: Counter[str] = Counter()
         seen = _Stores()
         crawls: list[JsonValue] = []
         doubles = 0
         for source, packed in zip(sources, files, strict=True):
-            if isinstance(packed, str):
+            if isinstance(packed, BaseException):
                 notes.append(
-                    f"The places of {source.crawler} are missing. Its file from {source.run[:10]} "
-                    f"{packed}."
+                    f"The places of {source.crawler} are missing. Its file could not be read just "
+                    "now."
                 )
                 continue
-            read, away, whole, time = await asyncio.to_thread(
-                _parse, packed, brand, country, source
-            )
-            others += away
+            fault = packed if isinstance(packed, str) else None
+            if isinstance(packed, bytes):
+                read, away, ended, time = await asyncio.to_thread(
+                    _parse, packed, brand, country, source
+                )
+                others += away
+                if source.count and not read and not away:
+                    fault = _NO_PLACE  # Such as a file that stops before the first of the brand.
+            if fault:
+                if whole:
+                    large = fault.startswith("is too large")
+                    raise (UpstreamResponseTooLarge if large else UpstreamError)(
+                        f"The two crawls cannot be compared. The file of {source.crawler} from "
+                        f"{source.run[:10]} {fault}. Try another date in since, or try again later."
+                    )
+                if fault == _NO_PLACE:
+                    note_unread()
+                notes.append(
+                    f"The places of {source.crawler} are missing. Its file from {source.run[:10]} "
+                    f"{fault}."
+                )
+                continue
             # A file with one place in fifty changes no answer.
-            if not whole and len(read) * 50 >= len(rows):
+            if not ended and len(read) * 50 >= len(rows):
                 notes.append(
                     f"The file of {source.crawler} from {source.run[:10]} stops early, so stores "
                     "are missing."
@@ -1994,9 +2078,11 @@ class StoreLocationsAdapter(SourceAdapter):
                     "crawl_date": source.run[:10],
                     "store_finder_read_at": time,
                     "locations": len(read),
-                    "file_is_whole": whole,
+                    "file_is_whole": ended,
                 }
             )
+        if sources and not crawls:
+            note_unread()  # Without any file, no place is no finding.
         if doubles:
             notes.append(f"Places listed by two crawlers and counted once: {doubles:,}.")
         if lost := others.pop("", 0):
@@ -2144,7 +2230,7 @@ class StoreLocationsAdapter(SourceAdapter):
             longitude=cast("float | None", row["longitude"]),
             address=", ".join(str(part) for part in parts if part) or None,
             place_type=str(row["kind"]),
-            url=cast("str | None", row["website"]),
+            url=cast("str | None", row["website"] or row["web_page"]),
             labels=[label] if label else [],
             updated_at=datetime.fromisoformat(f"{row['crawl_date']}T00:00:00+00:00"),
             identifiers={"wikidata": brand.code} if brand.code else {},
@@ -2293,14 +2379,18 @@ class StoreLocationsAdapter(SourceAdapter):
         data: dict[str, JsonValue] = {**self._head(brand), "country": asked.country}
         past = await self._catalog(older, recent=False) if older else None
         old = self._then(past, brand, asked.country) if past else None
-        first = await self._rows(past, old, asked.country, doubts=False) if past and old else None
+        first = (
+            await self._rows(past, old, asked.country, doubts=False, whole=True)
+            if past and old
+            else None
+        )
         if first is None or not first.rows:
             notes.append(
                 f"No crawl around {since} lists this brand here, so there is nothing to compare. "
                 "Try another date."
             )
             return self._result(catalog, data | {"total": 0}, notes, [], [], Page(total=0))
-        now = await self._rows(catalog, brand, asked.country)
+        now = await self._rows(catalog, brand, asked.country, whole=True)
         # Filter notes on the older crawl would repeat those on the newer one.
         before = self._filter(first.rows, asked, [])
         notes = [*notes, *now.notes, *(note for note in first.notes if "stops early" in note)]

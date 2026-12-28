@@ -8,6 +8,9 @@ neither. These are accounting-consolidation parents. They are not beneficial
 ownership, and a record with neither a parent nor an exception does not prove
 that the entity has no parent.
 
+The record of a branch can link a third relationship, which names the head office. That one is read
+too, and is kept apart from the parents.
+
 Every request is built from the validated child LEI, or from a parent LEI read
 from a relationship record that names the child as its start node. Links in
 the upstream payload are used only to learn which kind of answer exists. They
@@ -37,10 +40,11 @@ LEI_PATTERN = r"^[A-Za-z0-9]{20}$"
 _LEI = re.compile(r"^[A-Z0-9]{20}$")
 
 SCOPE = (
-    "GLEIF Level 2 reports accounting-consolidation parents only: the direct parent and the "
-    "ultimate parent, each as a parent LEI or as a reporting exception. It is not beneficial "
-    "ownership. A role with neither a parent nor an exception is unknown, not proof that the "
-    "entity has no parent."
+    "This answer gives the accounting-consolidation parents in GLEIF Level 2: the direct parent "
+    "and the ultimate parent, each as a parent LEI or as a reporting exception. It is not "
+    "beneficial ownership. A role with neither a parent nor an exception is unknown, not proof "
+    "that the entity has no parent. head_office is filled only for a branch and is no accounting "
+    "parent. Fund relationships, which GLEIF also publishes, are not read."
 )
 
 Role = Literal["direct", "ultimate"]
@@ -51,6 +55,7 @@ RoleStatus = Literal[
     "conflicting",
     "lookup_failed",
 ]
+HeadOfficeStatus = Literal["head_office_reported", "not_published", "lookup_failed"]
 
 
 class GLEIFParentsOptions(BaseModel, extra="forbid"):
@@ -65,6 +70,9 @@ class GLEIFParty(BaseModel):
     jurisdiction: str | None = None
     registration_status: str | None = None
     entity_status: str | None = None
+    # BRANCH, GENERAL, FUND and so on, as GLEIF writes it.
+    entity_category: str | None = None
+    last_updated: str | None = None
 
 
 class GLEIFRelationship(BaseModel):
@@ -104,43 +112,57 @@ class GLEIFRoleResult(BaseModel):
     failure: GLEIFLookupFailure | None = None
 
 
+class GLEIFHeadOffice(BaseModel):
+    status: HeadOfficeStatus
+    head_office: GLEIFParty | None = None
+    relationship: GLEIFRelationship | None = None
+    failure: GLEIFLookupFailure | None = None
+
+
 class GLEIFParentsData(BaseModel):
     lei: str
     child: GLEIFParty
     direct_parent: GLEIFRoleResult
     ultimate_parent: GLEIFRoleResult
+    # null for an entity that is no branch.
+    head_office: GLEIFHeadOffice | None = None
     complete: bool
     scope: str = SCOPE
 
 
 @dataclass(frozen=True, slots=True)
-class _RoleSpec:
-    role: Role
+class _Relation:
     link_key: str
     relationship_path: str
-    exception_path: str
     relationship_type: str
+
+
+@dataclass(frozen=True, slots=True)
+class _RoleSpec(_Relation):
+    role: Role
+    exception_path: str
     category: str
 
 
 _ROLES: tuple[_RoleSpec, ...] = (
     _RoleSpec(
-        "direct",
         "direct-parent",
         "direct-parent-relationship",
-        "direct-parent-reporting-exception",
         "IS_DIRECTLY_CONSOLIDATED_BY",
+        "direct",
+        "direct-parent-reporting-exception",
         "DIRECT_ACCOUNTING_CONSOLIDATION_PARENT",
     ),
     _RoleSpec(
-        "ultimate",
         "ultimate-parent",
         "ultimate-parent-relationship",
-        "ultimate-parent-reporting-exception",
         "IS_ULTIMATELY_CONSOLIDATED_BY",
+        "ultimate",
+        "ultimate-parent-reporting-exception",
         "ULTIMATE_ACCOUNTING_CONSOLIDATION_PARENT",
     ),
 )
+_HEAD_OFFICE = _Relation("head-office", "head-office-relationship", "IS_INTERNATIONAL_BRANCH_OF")
 
 
 class GLEIFParents:
@@ -173,18 +195,15 @@ class GLEIFParents:
                     role=spec.role,
                     category=spec.category,
                     status="lookup_failed",
-                    failure=GLEIFLookupFailure(
-                        code=error.code,
-                        message=error.message,
-                        retryable=error.retryable,
-                        upstream_status=error.upstream_status,
-                    ),
+                    failure=_failure(error),
                 )
             results[spec.role] = result
             if result.status == "parent_reported" and result.parent is not None:
                 relationship_parents[spec.role] = result.parent.lei
 
-        if all(r.status == "lookup_failed" for r in results.values()):
+        head_office = await self._head_office(child, relationships, source_urls)
+        read_office = head_office is not None and head_office.head_office is not None
+        if not read_office and all(r.status == "lookup_failed" for r in results.values()):
             failure = results["direct"].failure
             raise UpstreamError(
                 "GLEIF parent lookups failed for both the direct and the ultimate parent: "
@@ -213,7 +232,9 @@ class GLEIFParents:
             child=child,
             direct_parent=results["direct"],
             ultimate_parent=results["ultimate"],
+            head_office=head_office,
             complete=all(r.failure is None for r in results.values())
+            and (head_office is None or head_office.failure is None)
             and all(p.record_found for p in parties.values()),
         )
         return AdapterResult(
@@ -223,6 +244,7 @@ class GLEIFParents:
             attribution=ATTRIBUTION,
             # A partial answer from a transient failure must not be served from cache.
             cache_ttl_seconds=None if data.complete else 0,
+            partial=not data.complete,
         )
 
     async def _record(self, lei: str, source_urls: list[str]) -> dict[str, JsonValue] | None:
@@ -276,8 +298,41 @@ class GLEIFParents:
             reporting_exception=exception,
         )
 
+    async def _head_office(
+        self,
+        child: GLEIFParty,
+        relationships: dict[str, JsonValue],
+        source_urls: list[str],
+    ) -> GLEIFHeadOffice | None:
+        """The head office of a branch. None for another kind of entity."""
+        entry = relationships.get(_HEAD_OFFICE.link_key)
+        if entry is None:
+            if child.entity_category != "BRANCH":
+                return None
+            return GLEIFHeadOffice(status="not_published")
+        office: GLEIFParty | None = None
+        relationship: GLEIFRelationship | None = None
+        failure: GLEIFLookupFailure | None = None
+        try:
+            if not (as_dict(entry) or {}).get("links"):
+                raise UpstreamError(f"GLEIF {_HEAD_OFFICE.link_key} could not be read")
+            relationship, lei = await self._relationship(child.lei, _HEAD_OFFICE, source_urls)
+            office = GLEIFParty(lei=lei, record_found=False)
+            if record := await self._record(lei, source_urls):
+                office = _party(lei, record)
+            else:
+                failure = _failure(ResourceNotFound(f"GLEIF has no record of head office {lei}"))
+        except PergamonError as error:
+            failure = _failure(error)
+        return GLEIFHeadOffice(
+            status="head_office_reported" if office else "lookup_failed",
+            head_office=office,
+            relationship=relationship,
+            failure=failure,
+        )
+
     async def _relationship(
-        self, child_lei: str, spec: _RoleSpec, source_urls: list[str]
+        self, child_lei: str, spec: _Relation, source_urls: list[str]
     ) -> tuple[GLEIFRelationship, str]:
         result = await self._http.get(
             f"{BASE_URL}/{child_lei}/{spec.relationship_path}", allowed_hosts=(HOST,)
@@ -355,6 +410,15 @@ class GLEIFParents:
         )
 
 
+def _failure(error: PergamonError) -> GLEIFLookupFailure:
+    return GLEIFLookupFailure(
+        code=error.code,
+        message=error.message,
+        retryable=error.retryable,
+        upstream_status=error.upstream_status,
+    )
+
+
 def _mark_parent_failure(
     results: dict[Role, GLEIFRoleResult], parent_lei: str, error: PergamonError
 ) -> dict[Role, GLEIFRoleResult]:
@@ -387,10 +451,14 @@ def _party(lei: str, record: dict[str, JsonValue]) -> GLEIFParty:
         jurisdiction=string_value(entity.get("jurisdiction")),
         registration_status=string_value(registration.get("status")),
         entity_status=string_value(entity.get("status")),
+        entity_category=string_value(entity.get("category")),
+        last_updated=string_value(registration.get("lastUpdateDate")),
     )
 
 
-def _organization(party: GLEIFParty, *, role: str) -> Organization:
+def _organization(
+    party: GLEIFParty, *, role: str, head_office: GLEIFParty | None = None
+) -> Organization:
     name = party.legal_name or party.lei
     labels = [value for value in (party.entity_status, party.registration_status) if value]
     return Organization(
@@ -403,19 +471,27 @@ def _organization(party: GLEIFParty, *, role: str) -> Organization:
         url=f"{BASE_URL}/{party.lei}",
         identifiers={"lei": party.lei},
         labels=labels,
+        updated_at=parse_datetime(party.last_updated),
         attributes={
             "role": role,
             "country": party.country,
             "registration_status": party.registration_status,
             "entity_status": party.entity_status,
             "record_found": party.record_found,
+            "entity_category": party.entity_category,
+            "last_updated": party.last_updated,
+            **({"head_office_lei": head_office.lei} if head_office else {}),
         },
     )
 
 
 def _primitives(data: GLEIFParentsData, parties: dict[str, GLEIFParty]) -> list[Primitive]:
-    primitives: list[Primitive] = [_organization(data.child, role="child")]
+    office = data.head_office.head_office if data.head_office else None
+    primitives: list[Primitive] = [_organization(data.child, role="child", head_office=office)]
     seen: set[str] = {data.lei}
+    if office is not None:
+        seen.add(office.lei)
+        primitives.append(_organization(office, role="head_office"))
     for result in (data.direct_parent, data.ultimate_parent):
         party = result.parent
         if party is not None and party.lei not in seen:

@@ -9,9 +9,10 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from pergamon.answers import AnswerPage, answer_csv
+from pergamon.answers import AnswerPage, answer_csv, left_out
 from pergamon.objectives import Objective
-from pergamon.questions import Row
+from pergamon.prospect_identity import host, phone
+from pergamon.questions import Fact, Row
 from pergamon.tables import _citation, _csv_text, plain_lines
 from pergamon.web_evidence import WebAssessment, WebObservation, assess_web
 from pergamon.workflow_models import Erate, WorkflowReport
@@ -79,6 +80,7 @@ def focus(page: AnswerPage, report: WorkflowReport, goal: Objective) -> None:
             for k, cell in row.fields.items()
             if k in ("website", "headquarters") or k.startswith(tuple(contacts))
         }
+        item.not_shown = left_out(row, item.facts)
         item.listed_people = len(contacts)
         visible = {cell.record_id for k, cell in row.fields.items() if k in item.facts}
         item.provenance = [
@@ -86,12 +88,29 @@ def focus(page: AnswerPage, report: WorkflowReport, goal: Objective) -> None:
         ]
 
 
+def _place(cell: Fact) -> tuple[int, str, str]:
+    return cell.source, cell.record_id, cell.path
+
+
+def _cited(row: Row, key: str) -> list[str]:
+    """The field, or where sources disagree the field of each source that holds one value."""
+    if key in row.fields:
+        return [key]
+    disputed = {_place(cell) for cell in row.conflicts.get(key, [])}
+    return [name for name, cell in row.fields.items() if _place(cell) in disputed]
+
+
+def _comparable(field: str, value: str) -> str:
+    """Two spellings of one number or one website are one value."""
+    clean = {"organization.phone": phone, "organization.website": host}.get(field)
+    return (clean(value) if clean else None) or _normalized(value)
+
+
 def _fields(row: Row, goal: Objective, field: str) -> list[str]:
     if goal.kind == "record":
-        return [field] if field in row.fields else []
+        return _cited(row, field)
     if field in {"organization.website", "organization.phone"}:
-        key = field.split(".")[1]
-        return [key] if key in row.fields else []
+        return _cited(row, field.split(".")[1])
     if field in {"person.work_email", "position.holder", "organization.contacts", "person.role"}:
         if field.startswith("person.") and not goal.person_name:
             return []
@@ -118,6 +137,7 @@ def _claim(
     candidate = conflict = False
     if report:
         for row in report.rows:
+            disputed = {_place(cell) for cells in row.conflicts.values() for cell in cells}
             for key in _fields(row, goal, field):
                 cell = row.fields[key]
                 if goal.record_id and cell.record_id != goal.record_id:
@@ -128,15 +148,19 @@ def _claim(
                     Reference(key=row.key, field=key, record_id=cell.record_id, path=cell.path)
                 )
                 candidate |= cell.confidence == "candidate" or report.recipe.workflow == "prospect"
-                conflict |= key in row.conflicts
+                conflict |= key in row.conflicts or _place(cell) in disputed
                 for value in cell.value if isinstance(cell.value, list) else [cell.value]:
-                    values.add(_normalized(str(value)))
+                    values.add(_comparable(field, str(value)))
     if field == "person.work_email" and web:
         values.update(_normalized(m.value) for m in web.matches)
         candidate |= bool(web.matches)
     state: State = "unresolved"
     reason = "No cited value for this field in the evidence read so far."
-    if conflict or (field in ("person.work_email", "position.holder") and len(values) > 1):
+    single = field in ("person.work_email", "position.holder") or (
+        # Several places can bear the name that was asked for. None of them is picked.
+        goal.company is not None and field in ("organization.phone", "organization.website")
+    )
+    if conflict or (single and len(values) > 1):
         state = "ambiguous"
         reason = "Conflicting or multiple candidates. Retain the alternatives for review."
     elif candidate:

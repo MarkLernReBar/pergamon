@@ -41,6 +41,8 @@ HUD_LIMITATIONS = (
     "currently for sale. Check HUD Home Store before relying on it.",
     "date_acquired is when HUD took title, not when the home was listed.",
     "Coordinates are geocoded to a street segment or ZIP+4 centroid and may be approximate.",
+    "count is the number of rows in this answer. It is no total, and it does not say how many "
+    "homes any company owns or manages.",
 )
 NYC_LIMITATIONS = (
     "Rows are advertised lotteries, not individual units, and carry no rent or sale price.",
@@ -48,6 +50,9 @@ NYC_LIMITATIONS = (
     "Covers lotteries advertised since July 2020. Excludes mini lotteries and "
     "Mitchell-Lama waiting lists.",
     "Street addresses come from the by-building dataset and are absent for some lotteries.",
+    "unit_count is the number of homes offered in that one lottery. It is not the size of the "
+    "building, and not how many homes a developer owns or a manager runs.",
+    "count is the number of lotteries in this answer and no total.",
 )
 
 
@@ -250,6 +255,7 @@ class ListedHomesAdapter(SourceAdapter):
                     latitude=lat if lat is not None and -90 <= lat <= 90 else None,
                     longitude=lon if lon is not None and -180 <= lon <= 180 else None,
                     place_type="hud_reo_home",
+                    updated_at=last_edit,
                     url=HUD_HOMEPAGE,
                     identifiers={"fha_case_number": case},
                     summary="HUD FHA REO home in a periodic snapshot. No list price published.",
@@ -300,18 +306,23 @@ class ListedHomesAdapter(SourceAdapter):
         ids = [_text(row.get("lottery_id")) for row in rows]
         if any(not i or not i.isdigit() for i in ids):
             raise UpstreamError("NYC lottery row has an invalid lottery_id")
+        unread: list[str] = []
         if ids:
             id_list = ",".join(f"'{i}'" for i in ids)
-            found = await self._http.get(
-                NYC_BUILDINGS,
-                allowed_hosts=hosts,
-                params={"$where": f"lottery_id in ({id_list})", "$limit": 5000},
-            )
-            ensure_success(found, provider=self.provider_id)
-            urls.append(found.url)
-            for item in as_list(found.json(), context="NYC lottery buildings"):
-                building = as_object(item, context="NYC lottery building")
-                buildings.setdefault(str(building.get("lottery_id")), []).append(building)
+            try:
+                found = await self._http.get(
+                    NYC_BUILDINGS,
+                    allowed_hosts=hosts,
+                    params={"$where": f"lottery_id in ({id_list})", "$limit": 5000},
+                )
+                ensure_success(found, provider=self.provider_id)
+                for item in as_list(found.json(), context="NYC lottery buildings"):
+                    building = as_object(item, context="NYC lottery building")
+                    buildings.setdefault(str(building.get("lottery_id")), []).append(building)
+                urls.append(found.url)
+            except UpstreamError:
+                buildings = {}
+                unread = ["The street addresses could not be read now. Try the same call again."]
         lotteries: list[dict[str, JsonValue]] = []
         primitives: list[Primitive] = []
         for row in rows:
@@ -349,6 +360,7 @@ class ListedHomesAdapter(SourceAdapter):
                 "price": None,
             }
             lotteries.append(lottery)
+            offered = lottery["unit_count"]
             primitives.append(
                 Event(
                     id=f"listed-homes:nyc-housing-connect:{lottery_id}",
@@ -364,7 +376,8 @@ class ListedHomesAdapter(SourceAdapter):
                     labels=[s for s in (_text(row.get("lottery_status")),) if s],
                     summary=(
                         f"{lottery['status']} {lottery['development_type']} lottery. "
-                        "No price published."
+                        + (f"It offers {offered} homes. " if offered else "")
+                        + "No price published."
                     ),
                     attributes={
                         k: lottery[k] for k in ("unit_count", "borough", "latitude", "longitude")
@@ -376,7 +389,7 @@ class ListedHomesAdapter(SourceAdapter):
             "count": len(lotteries),
             "scope": "New York City, Housing Connect lotteries advertised since July 2020",
             "status_filter": options.status,
-            "limitations": list(NYC_LIMITATIONS),
+            "limitations": [*unread, *NYC_LIMITATIONS],
         }
         return AdapterResult(
             data=data,
@@ -386,6 +399,7 @@ class ListedHomesAdapter(SourceAdapter):
             page=Page(
                 next_cursor=str(options.offset + len(rows)) if len(rows) == options.limit else None
             ),
+            partial=bool(unread),
             attribution="NYC Department of Housing Preservation and Development",
         )
 

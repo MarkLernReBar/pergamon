@@ -28,12 +28,13 @@ from pydantic import BaseModel, Field, JsonValue, field_validator, model_validat
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import ResourceNotFound, UpstreamError, UpstreamRejected
-from pergamon.http import HttpGateway, ensure_success
+from pergamon.http import HttpGateway, ensure_success, note_unread
 from pergamon.primitives import Award, Filing, Link, Organization, Person, Place, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.bulk_files import Memory, free_memory, read_file
 from pergamon.providers.nonprofit_grants import CAPABILITY as GRANT_SEARCH
 from pergamon.providers.nonprofit_grants import GrantSearch, GrantTable
+from pergamon.providers.utils import if_read, site_fields
 
 HOST = "gt990datalake-rawdata.s3.amazonaws.com"
 ALLOWED_HOSTS = (HOST,)
@@ -892,6 +893,11 @@ _MATCHES = (
 
 # How a name matched, the text that matched, which can be an earlier name, and its tax year.
 _Match = tuple[str, str, int]
+_SUMMARY = (
+    "object_id ein name also_known_as form_type tax_year period_begin period_end return_timestamp "
+    "amended final_return first_return address in_care_of address_note phone website web_page "
+    "website_text revenue expenses assets employees return_url"
+).split()
 
 
 def _closeness(name: str, line: bytes) -> int:
@@ -1290,7 +1296,12 @@ class _Return:
             "in_care_of": care_of,
             "address_note": _HOME if care_of else None,
             "phone": _text(filer, "PhoneNum|Phone|ForeignPhoneNum"),
-            "website": None if (website or "").upper() in _BLANK else website,
+            **site_fields(
+                website,
+                self.name,
+                _firm(_find(form, "DoingBusinessAsName|DoingBusinessAs")),
+                add_scheme=False,
+            ),
             "revenue": amounts.get("revenue"),
             "expenses": amounts.get("expenses"),
             "assets": amounts.get("assets"),
@@ -1524,7 +1535,9 @@ class _Return:
                 "type": _text(group, "FacilityTxt|FacilityType|OtherDesc|Other"),
                 "features": [key for key, paths in _HOSPITAL.items() if _ticked(group, paths)],
                 "state_license": _filled(_text(group, "StateLicenseNum")),
-                "website": _filled(_text(group, "WebsiteAddressTxt|WebsiteAddress")),
+                **site_fields(
+                    _text(group, "WebsiteAddressTxt|WebsiteAddress"), add_scheme=False
+                ),
                 "address": cast(JsonValue, _address(group)),
             }
             for number, group in enumerate(hospitals + others)
@@ -1812,6 +1825,21 @@ def _return_url(object_id: str) -> str:
     return f"{_ROOT}/EfileData/XmlFiles/{object_id}_public.xml"
 
 
+def _from_index(row: _Row, match: _Match | None) -> dict[str, JsonValue]:
+    """What the index says about a return whose own file could not be read."""
+    return {
+        **dict.fromkeys(_SUMMARY),
+        "object_id": row.object_id,
+        "ein": row.ein,
+        "name": match and match[1],
+        "form_type": row.form_type,
+        "tax_year": row.tax_year,
+        "period_end": row.period_end,
+        "amended": row.amended,
+        "return_url": _return_url(row.object_id),
+    }
+
+
 class NonprofitFilingsAdapter(SourceAdapter):
     provider_id = PROVIDER
 
@@ -2078,15 +2106,20 @@ class NonprofitFilingsAdapter(SourceAdapter):
             shown = await asyncio.gather(
                 *(self._newest(index, ein, options) for ein, _ in ranked[page])
             )
-        filings = await asyncio.gather(*(self._load(row.object_id) for row in shown))
+        filings = await asyncio.gather(*(if_read(self._load(row.object_id)) for row in shown))
+        if unread := filings.count(None):
+            note += (
+                f" {unread} of these returns could not be opened just now, so only the facts of "
+                "the index are given for them."
+            )
         listed: list[dict[str, JsonValue]] = [
             {
-                **filing.summary(),
+                **(filing.summary() if filing else _from_index(row, match)),
                 "match": match and match[0],
                 "matched_name": match and match[1],
                 "matched_tax_year": match and match[2],
             }
-            for filing, match in zip(filings, matches, strict=True)
+            for row, filing, match in zip(shown, filings, matches, strict=True)
         ]
         if total and not listed:
             note = f"There are {total} rows and offset {options.offset} is past the last one."
@@ -2101,7 +2134,7 @@ class NonprofitFilingsAdapter(SourceAdapter):
                 "index_date": index.date,
                 "note": note,
             },
-            source_urls=[index.url, *(filing.url for filing in filings)],
+            source_urls=[index.url, *(str(item["return_url"]) for item in listed)],
             page=Page(total=total, next_cursor=str(end) if listed and end < total else None),
             primitives=[self._filing_primitive(item) for item in listed],
         )
@@ -2301,10 +2334,19 @@ class NonprofitFilingsAdapter(SourceAdapter):
             # With many candidates only the first are worth a read.
             checked = others[:_ADDRESS_CHECKS]
             rows = await asyncio.gather(*(self._newest(index, ein, options) for ein in checked))
-            states = await asyncio.gather(*(self._state(row) for row in rows))
-            inside |= {ein for ein, found in zip(checked, states, strict=True) if found == state}
-            ranked = [ein for ein in ranked if ein in inside]
+            states = await asyncio.gather(
+                *(self._state(row) for row in rows), return_exceptions=True
+            )
             unchecked = len(others) - len(checked)
+            for ein, held in zip(checked, states, strict=True):
+                if isinstance(held, UpstreamError):
+                    note_unread()
+                    unchecked += 1
+                elif isinstance(held, BaseException):
+                    raise held
+                elif held == state:
+                    inside.add(ein)
+            ranked = [ein for ein in ranked if ein in inside]
         return [
             (ein, (_MATCHES[level], line, -when))
             for ein in ranked
@@ -2564,7 +2606,8 @@ class NonprofitFilingsAdapter(SourceAdapter):
                     location=place,
                     url=filing.url,
                     identifiers=_ids(filing),
-                    attributes={key: profile[key] for key in (*kept, *more)},
+                    attributes={key: profile[key] for key in (*kept, *more)}
+                    | {k: profile[k] for k in ("web_page", "website_text") if profile[k]},
                 )
             ],
         )
@@ -2598,21 +2641,23 @@ class NonprofitFilingsAdapter(SourceAdapter):
     @staticmethod
     def _filing_primitive(item: dict[str, JsonValue]) -> Filing:
         url, object_id = str(item["return_url"]), str(item["object_id"])
+        name = str(item["name"] or f"EIN {item['ein']}")
         kept = ("tax_year", "period_begin", "amended", "address", "phone", "website")
         more = ("revenue", "expenses", "assets", "employees", "match")
         return Filing(
             id=f"{PROVIDER}:{object_id}",
             provider=PROVIDER,
-            title=f"{item['name']}, Form {item['form_type']}, period ended {item['period_end']}",
+            title=f"{name}, Form {item['form_type']}, period ended {item['period_end']}",
             url=url,
             identifiers={"ein": str(item["ein"]), "object_id": object_id},
-            entity_name=str(item["name"]),
+            entity_name=name,
             form_type=str(item["form_type"]),
             filed_at=_date(item["return_timestamp"]),
             period_end=_date(item["period_end"]),
             accession_number=object_id,
             documents=[Link(url=url, media_type="application/xml")],
-            attributes={key: item[key] for key in (*kept, *more)},
+            attributes={key: item[key] for key in (*kept, *more)}
+            | {k: item[k] for k in ("web_page", "website_text") if item[k]},
         )
 
 

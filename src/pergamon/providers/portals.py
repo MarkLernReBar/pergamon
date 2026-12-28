@@ -20,12 +20,14 @@ from pergamon.errors import (
     UpstreamRateLimited,
     UpstreamRejected,
 )
-from pergamon.http import HttpGateway, HttpResult, ensure_success
+from pergamon.http import HttpGateway, HttpResult, count_reads, ensure_success, replaceable
 from pergamon.primitive_utils import as_list, stable_id, string_value
 from pergamon.primitives import Dataset, Distribution, Entity, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.table_query import (
+    CKAN_ROW_ID,
     COUNT,
+    SOCRATA_ROW_ID,
     SODA3_TIMEOUT_SECONDS,
     Filter,
     Grouping,
@@ -33,6 +35,7 @@ from pergamon.providers.table_query import (
     ckan_group_sql,
     ckan_sql,
     merge_groups,
+    next_offset,
     number_forms,
     numeric_columns,
     odsql_group,
@@ -46,6 +49,7 @@ from pergamon.providers.table_query import (
     soql_select,
     soql_where,
     sort_rows,
+    window_note,
 )
 from pergamon.providers.utils import as_list as require_list
 from pergamon.providers.utils import as_object, identified, optional_int
@@ -189,14 +193,21 @@ _SCAN_LIMIT = 50_000
 _MOST_GROUPS = 50_000
 _MOST_ODS_GROUPS = 20_000
 _MOST_NUMBERS = 20
+# The last offset that records.query takes, and the last dataset or row that a search reaches.
+_LAST_ROW = 1_000_000
+_LAST_HIT = 10_000
+_MOST_TEXT = 10_000
+_MOST_COLUMN_TEXT = 600
 
 
-def _short(value: JsonValue) -> str | None:
-    text = _text(value)
-    if text is None:
-        return None
-    text = " ".join(re.sub(r"<[^>]+>", " ", text).split())
-    return text[:600] or None
+def _description(value: JsonValue, most: int) -> JsonDict:
+    """The publisher's wording as plain text. It often holds the codes that a column uses, so a
+    text that is cut says how long the whole one is."""
+    text = " ".join(re.sub(r"<[^>]+>", " ", _text(value) or "").split())
+    said: JsonDict = {"description": text[:most] or None}
+    if len(text) > most:
+        said["description_length"] = len(text)
+    return said
 
 
 def _column(name: str, kind: JsonValue, label: JsonValue, raw: JsonDict) -> JsonDict:
@@ -205,8 +216,9 @@ def _column(name: str, kind: JsonValue, label: JsonValue, raw: JsonDict) -> Json
     title = _text(label)
     if title and title != name:
         column["label"] = title
-    if note := _short(raw.get("description") or raw.get("notes")):
-        column["description"] = note[:200]
+    note = _description(raw.get("description") or raw.get("notes"), _MOST_COLUMN_TEXT)
+    if note["description"]:
+        column |= note
     return column
 
 
@@ -314,20 +326,27 @@ class PortalAdapter(SourceAdapter):
     async def _read(self, url: str, params: Mapping[str, str | int] | None = None) -> HttpResult:
         """Read one page and turn a publisher refusal into something an agent can act on."""
         pub = self.publisher
-        response = await self.http.get(
-            url,
-            params=params,
-            headers={"X-App-Token": self._token} if self._token else None,
-            allowed_hosts=(pub.host,),
-            timeout_seconds=self._timeout_seconds,
-        )
+        token = {"X-App-Token": self._token} if self._token else None
         # Some Socrata publishers refuse the older address even with a token. Version 3 takes it.
         table = re.fullmatch(rf"{re.escape(pub.base)}/resource/([a-z0-9-]+)\.json", url)
-        if response.status_code == 429 and self._token and table and "$q" not in (params or {}):
+        if "$q" in (params or {}):
+            table = None
+        with count_reads() as tried:
+            response = await self.http.get(
+                url,
+                params=params,
+                headers=token,
+                allowed_hosts=(pub.host,),
+                timeout_seconds=self._timeout_seconds,
+            )
+            refused = response.status_code == 429 and token and table
+            if refused:
+                tried.failed = 0  # The other address gives the same rows and counts for itself.
+        if refused and table:
             response = await self.http.post_json(
                 f"{pub.base}/api/v3/views/{table[1]}/query.json",
                 json_body=soda3_body(params or {}),
-                headers={"X-App-Token": self._token},
+                headers=token,
                 allowed_hosts=(pub.host,),
                 timeout_seconds=SODA3_TIMEOUT_SECONDS,
             )
@@ -454,7 +473,7 @@ class PortalAdapter(SourceAdapter):
             urls.append(count.url)
             data |= {
                 "title": string_value(view.get("name")),
-                "description": _short(view.get("description")),
+                **_description(view.get("description"), _MOST_TEXT),
                 "license": _text(as_object(view.get("license") or {}).get("name")),
                 "updated": updated,
                 "row_count": _total(count.json()),
@@ -474,7 +493,7 @@ class PortalAdapter(SourceAdapter):
             title = _text(meta.get("title")) or dataset_id
             data |= {
                 "title": title,
-                "description": _short(meta.get("description")),
+                **_description(meta.get("description"), _MOST_TEXT),
                 "license": _text(meta.get("license")),
                 "updated": string_value(meta.get("data_processed") or meta.get("modified")),
                 "row_count": optional_int(meta.get("records_count")),
@@ -497,7 +516,7 @@ class PortalAdapter(SourceAdapter):
                 data |= {"resource_id": key, "row_count": optional_int(result.get("total"))}
             data |= {
                 "title": title,
-                "description": _short(package.get("notes")),
+                **_description(package.get("notes"), _MOST_TEXT),
                 "license": _text(package.get("license_title")),
                 "updated": string_value(package.get("metadata_modified")),
                 "tables": [
@@ -518,7 +537,7 @@ class PortalAdapter(SourceAdapter):
                     url=urls[0],
                     identifiers={"dataset_id": dataset_id},
                     publisher=pub.name,
-                    attributes={k: v for k, v in data.items() if k != "description"},
+                    attributes={k: v for k, v in data.items() if not k.startswith("description")},
                 )
             ],
             source_urls=urls,
@@ -538,8 +557,8 @@ class PortalAdapter(SourceAdapter):
             )
         return opts.resource_id or keys[0]
 
-    async def _numbers(self, opts: RowQuery) -> list[str]:
-        """The numbers that # stands for in this table."""
+    async def _numbers(self, opts: RowQuery, notes: list[str]) -> list[str]:
+        """The numbers that # stands for in this table. A note says so when some are not used."""
         response = await self._read(f"{self.publisher.base}/api/views/{opts.dataset_id}.json")
         view = as_object(response.json(), context="The dataset page")
         columns = [
@@ -554,9 +573,31 @@ class PortalAdapter(SourceAdapter):
                 f"No number fits # in every one of {', '.join(opts.patterns)}",
                 details={"columns": list(sorted(columns)[:200])},
             )
+        if len(numbers) > _MOST_NUMBERS:
+            notes.append(
+                f"{len(numbers)} columns fit #. Only the first {_MOST_NUMBERS} were searched, so "
+                "rows can be missing."
+            )
         return numbers[:_MOST_NUMBERS]
 
-    async def _soql_where(self, opts: RowQuery) -> str:
+    async def _in_order(
+        self, url: str, params: dict[str, str | int], notes: list[str]
+    ) -> HttpResult:
+        """Read a page of rows. The row ID decides between equal rows, so pages fit together."""
+        order = params.get("$order")
+        whole = f"{order},{SOCRATA_ROW_ID}" if order else SOCRATA_ROW_ID
+        try:
+            return await self._read(url, {**params, "$order": whole})
+        except UpstreamRejected as exc:
+            if SOCRATA_ROW_ID not in exc.message:
+                raise
+        notes.append(
+            "This table has no row IDs, so its order is not fixed. Set order_by to a column "
+            "without repeated values before you read several pages."
+        )
+        return await self._read(url, params)
+
+    async def _soql_where(self, opts: RowQuery, notes: list[str]) -> str:
         """The conditions. Those with # must fit together for at least one number."""
         plain = [f for f in opts.filters if "#" not in f.column]
         numbered = [f for f in opts.filters if "#" in f.column]
@@ -566,7 +607,7 @@ class PortalAdapter(SourceAdapter):
             soql_where(
                 f.model_copy(update={"column": f.column.replace("#", number)}) for f in numbered
             )
-            for number in await self._numbers(opts)
+            for number in await self._numbers(opts, notes)
         ]
         either = " OR ".join(f"({one})" for one in choices)
         return " AND ".join(filter(None, (soql_where(plain), f"({either})")))
@@ -585,7 +626,8 @@ class PortalAdapter(SourceAdapter):
             url = f"{pub.base}/resource/{key}.json"
             if opts.patterns:
                 found: list[JsonDict] = []
-                numbers = await self._numbers(opts)
+                numbers = await self._numbers(opts, notes)
+                data["truncated"] = len(notes) > 1
                 for number in numbers:
                     names = {p: p.replace("#", number) for p in opts.patterns}
                     one = by.model_copy(
@@ -648,6 +690,7 @@ class PortalAdapter(SourceAdapter):
             rows = require_list(as_object(response.json()).get("results"))
             if len(rows) >= _MOST_ODS_GROUPS:
                 notes.append(f"Only the first {_MOST_ODS_GROUPS:,} groups were read.")
+                data["truncated"] = True
             window = [as_object(row) for row in rows]
             window = [row for row in window if (optional_int(row.get(COUNT)) or 0) >= by.min_count]
             window = window[opts.offset :]
@@ -661,7 +704,8 @@ class PortalAdapter(SourceAdapter):
                 resource_id, opts.filters, by, limit=opts.limit + 1, offset=opts.offset
             )
             try:
-                response, result = await self._ckan("datastore_search_sql", {"sql": sql})
+                with replaceable():
+                    response, result = await self._ckan("datastore_search_sql", {"sql": sql})
                 window = [as_object(row) for row in require_list(result.get("records"))]
                 ready = True
             except UpstreamError as exc:
@@ -700,8 +744,10 @@ class PortalAdapter(SourceAdapter):
             for name in by.totals:
                 whole[name] = _plain_number(row.get(name))
             records.append(whole)
-        data |= {"records": records, "count": len(records), "note": " ".join(notes)}
         end = opts.offset + len(records)
+        if past := window_note(opts.offset, len(records), None, None, _LAST_ROW):
+            notes.append(str(past["note"]))
+        data |= {"records": records, "count": len(records), "note": " ".join(notes)}
         return AdapterResult(
             data=data,
             primitives=[
@@ -734,6 +780,8 @@ class PortalAdapter(SourceAdapter):
         resource_id: str | None = None
         scan: JsonDict | None = None
         urls: list[str] = []
+        notes: list[str] = []
+        cut = False
         params: dict[str, str | int]
         if opts.resource_id and pub.platform != "ckan":
             raise InvalidOptions("resource_id applies to CKAN portals only")
@@ -741,7 +789,8 @@ class PortalAdapter(SourceAdapter):
             url = f"{pub.base}/resource/{key}.json"
             matching: dict[str, str | int] = {}
             if opts.filters:
-                matching["$where"] = await self._soql_where(opts)
+                matching["$where"] = await self._soql_where(opts, notes)
+                cut = bool(notes)
             if opts.search:
                 matching["$q"] = opts.search
             params = {"$limit": opts.limit, "$offset": opts.offset, **matching}
@@ -751,7 +800,7 @@ class PortalAdapter(SourceAdapter):
                 params["$order"] = soql_order(
                     opts.order_by, opts.descending, opts.order_by in numeric_columns(opts.filters)
                 )
-            response = await self._read(url, params)
+            response = await self._in_order(url, params, notes)
             payload = response.json()
             if opts.include_total:
                 counted = await self._read(url, {"$select": "count(*) as total", **matching})
@@ -790,7 +839,8 @@ class PortalAdapter(SourceAdapter):
                     offset=opts.offset,
                 )
                 try:
-                    response, result = await self._ckan("datastore_search_sql", {"sql": sql})
+                    with replaceable():
+                        response, result = await self._ckan("datastore_search_sql", {"sql": sql})
                 except UpstreamError as exc:
                     if isinstance(exc, UpstreamRateLimited):
                         raise
@@ -811,7 +861,8 @@ class PortalAdapter(SourceAdapter):
                     params["fields"] = ",".join(opts.select)
                 if opts.order_by:
                     quoted = opts.order_by.replace('"', '""')
-                    params["sort"] = f'"{quoted}" {"desc" if opts.descending else "asc"}'
+                    order = "desc" if opts.descending else "asc"
+                    params["sort"] = f'"{quoted}" {order}, {CKAN_ROW_ID} asc'
                 response, result = await self._ckan("datastore_search", params)
                 total = optional_int(result.get("total"))
             payload = result.get("records")
@@ -850,10 +901,16 @@ class PortalAdapter(SourceAdapter):
                     attributes={"columns": row},
                 )
             )
-        end = opts.offset + len(rows)
-        window = 10_000 - opts.limit if pub.platform == "opendatasoft" else 1_000_000
-        more = len(rows) == opts.limit and (total is None or end < total) and end <= window
+        reach = _LAST_HIT if pub.platform == "opendatasoft" else _LAST_ROW
+        last = reach - opts.limit if reach == _LAST_HIT else reach
+        following = next_offset(opts.offset, len(rows), total, opts.limit, last)
+        if past := window_note(opts.offset, len(rows), total, following, reach):
+            notes.append(str(past["note"]))
         data: JsonDict = {"dataset_id": key, "records": rows, "count": len(rows)}
+        if notes:
+            data["note"] = " ".join(notes)
+        if cut:
+            data["truncated"] = True
         if total is not None:
             data["total"] = total
         if resource_id is not None:
@@ -865,7 +922,7 @@ class PortalAdapter(SourceAdapter):
             primitives=items,
             source_urls=urls,
             upstream_status=response.status_code,
-            page=Page(total=total, next_cursor=str(end) if more else None),
+            page=Page(total=total, next_cursor=following),
         )
 
     def _request(self, opts: CatalogQuery) -> tuple[str, dict[str, str | int]]:
@@ -1007,17 +1064,19 @@ class PortalAdapter(SourceAdapter):
         items: list[Primitive] = [self._dataset(as_object(row)) for row in rows]
         if len({item.id for item in items}) != len(items):
             raise UpstreamError("Duplicate dataset IDs in page")
-        end = options.offset + len(items)
-        more = bool(items) and end < total and end + options.limit <= 10000
+        following = next_offset(
+            options.offset, len(items), total, options.limit, _LAST_HIT - options.limit
+        )
         return AdapterResult(
             data={
                 "datasets": [item.model_dump(mode="json", exclude_none=True) for item in items],
                 "count": len(items),
                 "total": total,
                 "country": pub.country,
+                **window_note(options.offset, len(items), total, following, _LAST_HIT),
             },
             source_urls=[result.url],
             upstream_status=result.status_code,
             primitives=items,
-            page=Page(total=total, next_cursor=str(end) if more else None),
+            page=Page(total=total, next_cursor=following),
         )

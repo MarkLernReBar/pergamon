@@ -292,7 +292,8 @@
       "city",
       "region",
       "postal_code",
-      "size.trucks"
+      "size.trucks",
+      "size.power_units"
     ]
   },
   {
@@ -324,7 +325,8 @@
       "city",
       "region",
       "postal_code",
-      "size.trucks"
+      "size.trucks",
+      "size.power_units"
     ]
   },
   {
@@ -1269,6 +1271,7 @@
       "region",
       "postal_code",
       "size.trucks",
+      "size.power_units",
       "size.drivers"
     ]
   },
@@ -1302,6 +1305,7 @@
       "region",
       "postal_code",
       "size.trucks",
+      "size.power_units",
       "size.drivers"
     ]
   },
@@ -1333,6 +1337,7 @@
       "region",
       "postal_code",
       "size.trucks",
+      "size.power_units",
       "size.drivers"
     ]
   },
@@ -1366,6 +1371,7 @@
       "region",
       "postal_code",
       "size.trucks",
+      "size.power_units",
       "size.drivers"
     ]
   },
@@ -1399,6 +1405,7 @@
       "region",
       "postal_code",
       "size.trucks",
+      "size.power_units",
       "size.drivers"
     ]
   },
@@ -1434,6 +1441,7 @@
       "region",
       "postal_code",
       "size.trucks",
+      "size.power_units",
       "size.drivers"
     ]
   },
@@ -1466,6 +1474,7 @@
       "region",
       "postal_code",
       "size.trucks",
+      "size.power_units",
       "size.drivers"
     ]
   },

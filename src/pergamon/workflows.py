@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections import Counter
 
 from pydantic import JsonValue, ValidationError
 
@@ -569,56 +570,72 @@ def _growth_rows(run: _Work, request: GrowthSignals, groups: list[list[Pick]]) -
     license_names = [assoc.name_variants(pick.record.title) for pick in license_picks]
     account_rows = [pick.row() for pick in account_picks]
     account_names = [assoc.name_variants(pick.record.title) for pick in account_picks]
-    linked_licenses: set[int] = set()
-    linked_accounts: set[int] = set()
-    for index, (row, names) in enumerate(zip(license_rows, license_names, strict=True)):
-        for other_index, (other_row, other_names) in enumerate(
-            zip(account_rows, account_names, strict=True)
-        ):
-            if other_index in linked_accounts:
-                continue
-            if not any(
-                assoc.same_organization_name(name, other) for name in names for other in other_names
-            ):
-                continue
-            other_title = str(other_row.fields["title"].value)
-            assoc.link_record(
-                row,
-                account_picks[other_index],
-                "comptroller",
-                status="unresolved",
-                reason=(
-                    f"The franchise-tax account '{other_title}' carries a corresponding name, "
-                    "but the two publishers share no identifier, so the records are not "
-                    "confirmed to be one entity."
-                ),
-            )
-            lic_title = str(row.fields["title"].value)
-            assoc.link_record(
-                other_row,
-                license_picks[index],
-                "tdlr",
-                status="unresolved",
-                reason=(
-                    f"The TDLR licensee '{lic_title}' carries a corresponding name, but the "
-                    "two publishers share no identifier, so the records are not confirmed to "
-                    "be one entity."
-                ),
-            )
-            linked_licenses.add(index)
-            linked_accounts.add(other_index)
-            break
+    # The order of the rows must not choose between two records of one name. Several people can
+    # hold a license for one employer, so each such license still points to its only account.
+    pairs = [
+        (index, other)
+        for index, names in enumerate(license_names)
+        for other, other_names in enumerate(account_names)
+        if any(assoc.same_organization_name(a, b) for a in names for b in other_names)
+    ]
+    per_license = Counter(index for index, _ in pairs)
+    per_account = Counter(other for _, other in pairs)
+    for index, other in pairs:
+        if per_license[index] > 1:
+            continue
+        row, other_row = license_rows[index], account_rows[other]
+        other_title = str(other_row.fields["title"].value)
+        lic_title = str(row.fields["title"].value)
+        assoc.link_record(
+            row,
+            account_picks[other],
+            "comptroller",
+            status="unresolved",
+            reason=(
+                f"The franchise-tax account '{other_title}' carries a corresponding name, "
+                "but the two publishers share no identifier, so the records are not "
+                "confirmed to be one entity."
+            ),
+        )
+        if per_account[other] > 1:
+            continue
+        assoc.link_record(
+            other_row,
+            license_picks[index],
+            "tdlr",
+            status="unresolved",
+            reason=(
+                f"The TDLR licensee '{lic_title}' carries a corresponding name, but the "
+                "two publishers share no identifier, so the records are not confirmed to "
+                "be one entity."
+            ),
+        )
     rows: list[Row] = []
     query = request.inputs.name
     for index, row in enumerate(license_rows):
-        if index not in linked_licenses:
+        if per_license[index] > 1:
+            row.gaps["identity"] = (
+                f"{per_license[index]} franchise-tax accounts carry this name. The publishers "
+                "share no identifier, so none of them was attached."
+            )
+        elif "comptroller" not in row.links:
             row.gaps["identity"] = (
                 f"Name-only candidate for '{query}'. No Comptroller account shares an "
                 "identifier with this license, so no cross-source identity was attributed."
             )
         rows.append(row)
     for index, row in enumerate(account_rows):
-        if index not in linked_accounts:
+        if per_account[index] > 1:
+            row.gaps["identity"] = (
+                f"{per_account[index]} TDLR licenses carry this name. The publishers share no "
+                "identifier, so none of them was attached to this account."
+            )
+        elif per_account[index] and "tdlr" not in row.links:
+            row.gaps["identity"] = (
+                "A TDLR license carries this name, and so does another franchise-tax account. The "
+                "publishers share no identifier, so the license was attached to neither."
+            )
+        elif "tdlr" not in row.links:
             row.gaps["identity"] = (
                 f"Name-only candidate for '{query}'. No TDLR license shares an identifier "
                 "with this account, so no cross-source identity was attributed."

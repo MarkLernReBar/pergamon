@@ -315,6 +315,40 @@ async def test_rows_dedups_a_repeated_owner_list(settings):
     assert "The publisher listed the same owner more than once." in report.coverage.limitations
 
 
+async def test_issue_start_and_retrieval_dates_stay_apart(settings):
+    """X2 lineage: each date keeps its own field, and none of them stands in for another."""
+    line = {
+        **LICENSES[0],
+        "date_issued": "2026-11-03T00:00:00.000",
+        "license_start_date": "2026-11-16T00:00:00.000",
+    }
+    run = make_run(settings, chicago_handler([line], OWNERS), limit=1)
+    [row] = await run_table(run, limit=1)
+    assert row.fields["event_date"].path == "facts.date_issued"
+    assert str(row.fields["event_date"].value).startswith("2026-11-03")
+    assert str(row.fields["license_start_date"].value).startswith("2026-11-16")
+    source = run.report.sources[row.fields["event_date"].source]
+    fetched = source.provenance.fetched_at.isoformat()
+    assert not any(str(cell.value).startswith(fetched[:10]) for cell in row.fields.values())
+    # A person comes from the owner list, which is another source than the license.
+    assert row.fields["contact.1.name"].source != row.fields["event_date"].source
+
+
+async def test_rows_count_one_owner_once_when_the_city_holds_two_rows(settings):
+    """X2: a copied row with its own ID is no second person. A son with a suffix is one."""
+    owners = [
+        OWNERS[0],
+        {**OWNERS[0], ":id": "row-owner-3"},
+        {**OWNERS[0], "owner_name_suffix": "JR", ":id": "row-owner-4"},
+        {**OWNERS[0], "owner_title": "PRESIDENT", ":id": "row-owner-5"},
+    ]
+    for order in (owners, owners[::-1]):
+        run = make_run(settings, chicago_handler(LICENSES, order))
+        first = (await run_table(run))[0]
+        assert sum(key.endswith(".name") for key in first.fields) == 3
+    assert "coalesce(' ' || owner_name_suffix,'')" in str(owners_call(["1"]).options["select"])
+
+
 async def test_rows_preserves_failures_when_the_owner_lookup_fails(settings):
     run = make_run(settings, chicago_handler(LICENSES, OWNERS, owner_status=500))
     result = await run_table(run)

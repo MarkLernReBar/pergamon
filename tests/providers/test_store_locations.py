@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -11,7 +12,7 @@ from pydantic import ValidationError
 
 from pergamon.config import Settings
 from pergamon.errors import InvalidOptions, UpstreamError
-from pergamon.http import HttpGateway
+from pergamon.http import HttpGateway, count_reads
 from pergamon.providers import store_locations
 from pergamon.providers.store_locations import (
     _choose,
@@ -1118,3 +1119,181 @@ async def test_the_number_a_chain_states_stands_beside_the_count(
 def test_stated_numbers_name_their_page() -> None:
     held = store_locations._stated.__wrapped__()
     assert all(row["url"].startswith("https://") and row["stores"] > 300 for row in held.values())
+
+
+@pytest.mark.parametrize(
+    ("listed", "covers", "said"),
+    [
+        (400, "the US", "so stores are missing here"),
+        (900, "the US", "fewer than the 900 crawled"),
+        (900, "the US, more than", ""),
+        (690, "the US", ""),
+    ],
+)
+async def test_x4_a_stated_and_a_crawled_count_are_shown_together(
+    ask: Callable[..., Any],
+    monkeypatch: pytest.MonkeyPatch,
+    listed: int,
+    covers: str,
+    said: str,
+) -> None:
+    """X4: neither number wins without a word, whichever of the two is larger."""
+    stated = {"stores": 700, "as_of": "2026-10-31", "covers": covers, "url": "https://a.example/"}
+    monkeypatch.setattr(store_locations, "_stated", lambda: {"acme club": stated})
+    source = _published(("Q202", "Acme Club", "US", "acme_club_us", [listed] * 4))
+    data, result = await ask(SEARCH, source, query="acme club")
+    (brand,) = data["brands"]
+    assert (brand["locations"], brand["stated_by_chain"]) == (listed, stated)
+    summary = result.primitives[0].summary
+    assert summary.startswith(f"{listed} locations in US")
+    if said:
+        assert said in summary and "700 stores" in summary and "2026-10-31" in summary
+        assert any(said in text for text in brand["warnings"])
+    else:
+        assert "700" not in summary
+
+
+async def test_a_short_row_keeps_the_number_that_the_chain_states(
+    ask: Callable[..., Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A limit over 100 gives short rows. They still warn that stores are missing."""
+    stated = {"stores": 700, "as_of": "2026-10-31", "covers": "the US", "url": "https://a.example/"}
+    monkeypatch.setattr(store_locations, "_stated", lambda: {"acme club": stated})
+    for listed, short in ((400, True), (690, False)):
+        source = _published(("Q202", "Acme Club", "US", "acme_club_us", [listed] * 4))
+        (brand,) = (await ask(SEARCH, source, query="acme club", limit=200))[0]["brands"]
+        assert "warnings" not in brand and brand["stated_by_chain"] == stated
+        assert brand["has_warnings"] is short
+
+
+async def test_a_page_in_place_of_a_file_is_not_kept(
+    settings: Settings, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Files on disk are read for days. A page that says to come back later must not be one."""
+    monkeypatch.setattr(store_locations, "_RECENT_RUNS", 4)
+    source = Source({"taco_barn.geojson": httpx.Response(200, text="<html>Try later</html>")})
+    kept = settings.model_copy(update={"lakehouse_dir": tmp_path})
+    http = HttpGateway(kept, transport=httpx.MockTransport(source), resolve_dns=False)
+    adapter = build_adapters(kept, http)[0]
+    with pytest.raises(UpstreamError):
+        await call_adapter(adapter, WHERE, {"brand": "taco barn"})
+    source.change.clear()
+    assert (await call_adapter(adapter, WHERE, {"brand": "taco barn"})).data["locations"]
+    await http.close()
+
+
+async def test_a_comparison_without_one_of_its_files_is_an_error(ask: Callable[..., Any]) -> None:
+    """Every store of a file that did not come would look closed."""
+    crawlers = {"US": {"acme_a": 2, "acme_b": 2}}
+    change = {
+        f"{run}/stats/_insights.json": httpx.Response(
+            200, json={"data": [_count("Q202", "Acme Club", crawlers)]}
+        )
+        for run in (*RUNS, OLD)
+    }
+    for name, first in (("acme_a", 1), ("acme_b", 3)):
+        spots = [_spot(n, "Q202", name="Acme Club") for n in (first, first + 1)]
+        change[f"/{name}.geojson"] = httpx.Response(200, content=_file(*spots))
+    asked = {"brand": "acme club", "since": "2026-08-15"}
+    data, _ = await ask(CHANGES, Source(dict(change)), **asked)
+    assert data["total"] == 0 and data["compared_crawls"]["after"]
+    broken = {f"{RUNS[0]}/output/acme_b.geojson": httpx.Response(403, text="Forbidden")} | change
+    with pytest.raises(UpstreamError):
+        await ask(CHANGES, Source(broken), **asked)
+
+
+@pytest.mark.parametrize("run", [RUNS[1], OLD])
+@pytest.mark.parametrize("fault", ["gone", "too large"])
+async def test_a_comparison_needs_the_places_of_both_crawls(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch, run: str, fault: str
+) -> None:
+    """X5. A file that is not there would make every store look opened or closed."""
+    monkeypatch.setattr(store_locations, "_RECENT_RUNS", 4)
+    monkeypatch.setattr(store_locations, "_MAX_FILE_BYTES", 5_000)
+    path = f"{run}/output/taco_barn.geojson"
+    broken = httpx.Response(404) if fault == "gone" else httpx.Response(200, content=b" " * 6_000)
+    source = Source({path: broken})
+    http = HttpGateway(settings, transport=httpx.MockTransport(source), resolve_dns=False)
+    adapter = build_adapters(settings, http)[0]
+    asked = {"brand": "taco barn", "since": "2026-08-15"}
+    with pytest.raises(UpstreamError, match=f"cannot be compared.*{run[:10]} is {fault}") as caught:
+        await call_adapter(adapter, CHANGES, asked)
+    assert caught.value.retryable is (fault == "gone")
+    if fault == "gone":  # A file that comes back is read by the next call.
+        source.change.clear()
+        data = (await call_adapter(adapter, CHANGES, asked)).data
+        assert data["locations_before"] and data["locations_after"]
+    await http.close()
+
+
+async def test_a_list_without_any_file_is_marked_as_incomplete(ask: Callable[..., Any]) -> None:
+    source = Source({"taco_barn.geojson": httpx.Response(404)})
+    for capability in (WHERE, COUNTS):
+        with count_reads() as reads:
+            data, _ = await ask(capability, source, brand="taco barn")
+        assert data["total"] == 0 and "is gone" in data["note"]
+        assert reads.failed
+
+
+@pytest.mark.parametrize("fault", ["empty", "header only", "no places", "another brand"])
+async def test_a_file_without_the_counted_places_is_no_closed_chain(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    """X5. The crawl counted places of the brand, so a file without one of them is a failed read."""
+    monkeypatch.setattr(store_locations, "_RECENT_RUNS", 4)
+    good = FILES[(RUNS[1], "taco_barn")]
+    content = {
+        "empty": b"",
+        "header only": good.split(b"\n")[0],
+        "no places": b'{"type":"FeatureCollection","features":[]}',
+        "another brand": good.replace(b"Q", b"Q9"),
+    }[fault]
+    answers = []
+    for run in (RUNS[1], OLD):
+        source = Source({f"{run}/output/taco_barn.geojson": httpx.Response(200, content=content)})
+        http = HttpGateway(settings, transport=httpx.MockTransport(source), resolve_dns=False)
+        adapter = build_adapters(settings, http)[0]
+        asked = {"brand": "taco barn", "since": "2026-08-15"}
+        with pytest.raises(UpstreamError, match="cannot be compared.*holds none of the places"):
+            await call_adapter(adapter, CHANGES, asked)
+        if run == RUNS[1]:
+            for capability in (WHERE, COUNTS):
+                with count_reads() as reads:
+                    found = await call_adapter(adapter, capability, {"brand": "taco barn"})
+                assert found.data["total"] == 0 and reads.failed
+                assert "The places of taco_barn are missing" in found.data["note"]
+                assert "No crawl lists a place" not in found.data["note"]
+        source.change.clear()  # The next call reads the good file.
+        if fault != "another brand":
+            answers.append((await call_adapter(adapter, CHANGES, asked)).data)
+        await http.close()
+    assert all(data["locations_before"] and data["locations_after"] for data in answers)
+
+
+async def test_one_file_without_its_places_of_two_is_marked(ask: Callable[..., Any]) -> None:
+    """X5. The other file still answers, and the sum has a hole."""
+    source = Source({"pumps_us.geojson": httpx.Response(200, content=b"")})
+    with count_reads() as reads:
+        data, _ = await ask(WHERE, source, brand="pump king")
+    assert data["total"] and "are missing" in data["note"] and reads.failed
+
+
+async def test_a_page_on_another_site_is_no_website_of_a_store(ask: Callable[..., Any]) -> None:
+    page = "https://www.facebook.com/tacobarnaustin"
+    sites = {
+        1: "https://tacobarn.example/tx/austin/1",
+        2: page,
+        3: "tacobarn.example;https://austin.example.com",
+    }
+    content = _file(*(_spot(n, TACOS, website=site) for n, site in sites.items()))
+    answer = httpx.Response(200, content=content)
+    data, result = await ask(WHERE, Source({"taco_barn.geojson": answer}), brand="taco barn")
+    rows = {row["id"]: row for row in data["locations"]}
+    fields = ("website", "web_page", "website_text")
+    assert [tuple(rows[f"id{n}"][field] for field in fields) for n in sites] == [
+        (sites[1], None, None),
+        (None, page, None),
+        ("tacobarn.example", None, sites[3]),
+    ]
+    urls = {place.attributes["id"]: place.url for place in result.primitives}
+    assert (urls["id1"], urls["id2"]) == (sites[1], page)

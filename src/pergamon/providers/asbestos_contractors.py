@@ -80,7 +80,7 @@ class AsbestosContractorSearchInput(LicenseSearch, extra="forbid", str_strip_whi
     )
     license_number: str | None = Field(
         default=None,
-        min_length=2,
+        min_length=1,
         max_length=40,
         description="Registration or certificate number, a California contractor license (CSLB) "
         "or a Washington business number (UBI).",

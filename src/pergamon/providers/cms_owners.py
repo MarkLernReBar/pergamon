@@ -39,7 +39,7 @@ from pergamon.http import HttpGateway, HttpResult, ensure_success
 from pergamon.primitives import Event, Organization, Person, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.bulk_files import Memory, read_file
-from pergamon.providers.utils import as_list, as_object, optional_int
+from pergamon.providers.utils import as_list, as_object, if_read, optional_int
 
 HOST = "data.cms.gov"
 ALLOWED_HOSTS = (HOST,)
@@ -1377,11 +1377,8 @@ class CmsOwnershipAdapter(SourceAdapter):
     async def _released(self, table: _Table) -> dict[str, JsonValue]:
         """Name and date of the release in use, read from the file list CMS keeps per table."""
         missing: dict[str, JsonValue] = {"file": None, "file_date": None}
-        try:
-            files = await self._files(table)
-        except UpstreamError:
-            # The rows are still good without a date, and the note says that it is missing.
-            return missing
+        # The rows are still good without a date, and the note says that it is missing.
+        files = await if_read(self._files(table)) or []
         found = (f.released for f in files if f.url.endswith(".csv") and f.released["file_date"])
         return next(found, missing)
 
@@ -1556,7 +1553,8 @@ class CmsOwnershipAdapter(SourceAdapter):
             released = await released_task
         finally:
             released_task.cancel()
-        parties, files = await self._parties() if options.include_details else (None, [])
+        read = await if_read(self._parties()) if options.include_details else None
+        parties, files = read or (None, [])
         return await asyncio.to_thread(
             self._owner_result, options, places, ids, rows, released, parties, files
         )
@@ -1609,6 +1607,8 @@ class CmsOwnershipAdapter(SourceAdapter):
         if options.facility_type == "hospital":
             extra["hospital_ccn_count"] = _hospital_ccns(rows, places)
         note = _owner_note(options, places, ids, roles, chosen, released)
+        if options.include_details and parties is None:
+            note += " The files of further facts about each party could not be read just now."
         return self._result(
             "owners",
             [facts for facts, _ in built],
@@ -1720,8 +1720,9 @@ class CmsOwnershipAdapter(SourceAdapter):
         found = await asyncio.to_thread(lambda: [row for row in rows if fits(row)])
         chosen = found[options.offset : options.offset + options.limit]
         sides: tuple[_Rows, _Rows] | None = None
-        if options.include_details:
-            owners, npis, file = await self._sides(kind, sales, chosen)
+        read = await if_read(self._sides(kind, sales, chosen)) if options.include_details else None
+        if read:
+            owners, npis, file = read
             sides = owners, npis
             files.append(file)
             if sales.owners is None:
@@ -1743,6 +1744,8 @@ class CmsOwnershipAdapter(SourceAdapter):
                 "enrollment. These lists show who was there when CMS made the file, not on the day "
                 "of the change. See since. CMS gives no private equity or REIT marks in them."
             )
+        elif options.include_details:
+            note += " The owners and extra NPIs of each side could not be read just now."
         if not found:
             note = "No published change fits this search. " + note
         return self._result(
@@ -2046,18 +2049,28 @@ class CmsOwnershipAdapter(SourceAdapter):
         places, released = await asyncio.gather(
             self._places(options.facility_type), self._released(table)
         )
-        npis: _Rows = {}
+        npis: _Rows | None = None
         addresses: _Rows | None = None
         files: list[_File] = []
+        unread = []
         if options.include_details:
             prefix = _FILE_PREFIX[options.facility_type]
-            npis, file = await self._extra(table, f"{prefix}_Additional_NPIs", _NPI_COLUMNS)
-            files.append(file)
+            reading = self._extra(table, f"{prefix}_Additional_NPIs", _NPI_COLUMNS)
+            # A search by NPI needs this file. Otherwise it only adds to the rows.
+            if read := await (reading if options.npi else if_read(reading)):
+                npis = read[0]
+                files.append(read[1])
+            else:
+                unread.append("NPIs")
             if options.facility_type != "nursing_home":
-                addresses, file = await self._extra(
-                    table, f"{prefix}_Additional_Addresses", _PLACE_COLUMNS
+                read = await if_read(
+                    self._extra(table, f"{prefix}_Additional_Addresses", _PLACE_COLUMNS)
                 )
-                files.append(file)
+                if read:
+                    addresses = read[0]
+                    files.append(read[1])
+                else:
+                    unread.append("addresses")
         terms = _terms(options.query) if options.query else []
         chain = _terms(options.chain) if options.chain else []
         city = "".join(_words(options.city)) if options.city else None
@@ -2070,7 +2083,7 @@ class CmsOwnershipAdapter(SourceAdapter):
                 and (city is None or place.city == city != "")
                 and (not ccn or place.row["CCN"].startswith(ccn))
                 and options.npi
-                in (None, place.row["NPI"], *_npis(npis, place.row["ENROLLMENT ID"]))
+                in (None, place.row["NPI"], *_npis(npis or {}, place.row["ENROLLMENT ID"]))
                 and (not terms or place.matches(terms))
                 and all(term.starts(place.chain) for term in chain)
             )
@@ -2092,8 +2105,10 @@ class CmsOwnershipAdapter(SourceAdapter):
         )
         if not options.include_details:
             note += " Set include_details to read them."
-        elif addresses is None:
+        elif options.facility_type == "nursing_home":
             note += " It publishes no file of extra addresses for nursing homes."
+        if unread:
+            note += f" The file of extra {' and '.join(unread)} could not be read just now."
         if options.facility_type == "nursing_home":
             note += " CMS assigns chain names by its own study of shared owners and managers."
         if not found:
@@ -2117,7 +2132,7 @@ class CmsOwnershipAdapter(SourceAdapter):
         )
 
     def _facility(
-        self, place: _Facility, table: _Table, extras: tuple[_Rows, _Rows | None] | None
+        self, place: _Facility, table: _Table, extras: tuple[_Rows | None, _Rows | None] | None
     ) -> tuple[JsonValue, Primitive]:
         row = place.row
         enrollment = row["ENROLLMENT ID"]
@@ -2165,7 +2180,7 @@ class CmsOwnershipAdapter(SourceAdapter):
         }
         if extras:
             npis, addresses = extras
-            facts["other_npis"] = _npis(npis, enrollment)
+            facts["other_npis"] = None if npis is None else _npis(npis, enrollment)
             facts["other_addresses"] = (
                 None if addresses is None else [_site(r) for r in addresses.get(enrollment, [])]
             )

@@ -176,7 +176,7 @@
       "phone",
       "license"
     ],
-    "limits": "A truck counts only when it is on the insurance policy, so the number can be too low. An insurance end date can be a notice for the future. Companies under a personal name are left out as people. No website or email.",
+    "limits": "A truck counts only when it is on the insurance policy, so the number can be too low. An insurance end date can be a notice for the future. Companies under a personal name are left out as people. No website or email. The trucks size is the number of vehicles that the state counts, and it does not say what kind they are.",
     "counted": 3622,
     "counted_on": "2026-12-25"
   },

@@ -144,8 +144,9 @@ async def test_pubmed_papers_that_cannot_be_read_are_not_left_out_in_silence(set
     assert empty.data["ids"] == [] and "note" not in empty.data
     with pytest.raises(UpstreamError):
         await _ask(*search, _found({"id": "1"}))
-    with pytest.raises(UpstreamError):
-        await _ask(*search, _found("1", "2"), httpx.Response(200, json={"result": {}}))
+    bare = await _ask(*search, _found("1", "2"), httpx.Response(200, json={"result": {}}))
+    assert bare.data["ids"] == ["1", "2"] and bare.data["summaries"] == []
+    assert "could not be read" in bare.data["note"]
     part = httpx.Response(200, json={"result": {"1": {"title": "One"}}})
     result = await _ask(*search, _found("1", "2"), part)
     assert len(result.data["summaries"]) == 1 and "1 of 2 rows" in result.data["note"]

@@ -1404,6 +1404,13 @@ class BenefitProvidersAdapter(SourceAdapter):
             return (await self._year(year).tables(_MAIN, index=True))[0]
         except UpstreamRejected as error:
             if error.upstream_status == 404:
+                newest = _newest_year()
+                # Only the publisher can be at fault for a year that is read without being asked.
+                if year in (newest, newest - 1):
+                    raise UpstreamError(
+                        f"{_AGENCY} gave no files for plan year {year}, which should be there. Try "
+                        f"again later, or set plan_year to {newest if year < newest else year - 1}"
+                    ) from error
                 raise InvalidOptions(
                     f"{_AGENCY} has no files for plan year {year}. Try {_newest_year()}"
                 ) from error

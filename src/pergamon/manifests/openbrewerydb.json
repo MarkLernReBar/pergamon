@@ -77,7 +77,57 @@
             "$path": "website_url"
           },
           "location": {
-            "$path": "city"
+            "$join": {
+              "value": [
+                {
+                  "$path": "city"
+                },
+                {
+                  "$path": "state_province"
+                },
+                {
+                  "$path": "country"
+                }
+              ],
+              "separator": ", "
+            }
+          },
+          "url": {
+            "$concat": [
+              "https://api.openbrewerydb.org/v1/breweries/",
+              {
+                "$path": "id"
+              }
+            ]
+          },
+          "identifiers": {
+            "openbrewerydb": {
+              "$path": "id"
+            }
+          },
+          "attributes": {
+            "phone": {
+              "$path": "phone"
+            },
+            "address": {
+              "$join": {
+                "value": [
+                  {
+                    "$path": "address_1"
+                  },
+                  {
+                    "$path": "city"
+                  },
+                  {
+                    "$path": "state_province"
+                  },
+                  {
+                    "$path": "postal_code"
+                  }
+                ],
+                "separator": ", "
+              }
+            }
           }
         }
       }
@@ -128,7 +178,57 @@
             "$path": "website_url"
           },
           "location": {
-            "$path": "city"
+            "$join": {
+              "value": [
+                {
+                  "$path": "city"
+                },
+                {
+                  "$path": "state_province"
+                },
+                {
+                  "$path": "country"
+                }
+              ],
+              "separator": ", "
+            }
+          },
+          "url": {
+            "$concat": [
+              "https://api.openbrewerydb.org/v1/breweries/",
+              {
+                "$path": "id"
+              }
+            ]
+          },
+          "identifiers": {
+            "openbrewerydb": {
+              "$path": "id"
+            }
+          },
+          "attributes": {
+            "phone": {
+              "$path": "phone"
+            },
+            "address": {
+              "$join": {
+                "value": [
+                  {
+                    "$path": "address_1"
+                  },
+                  {
+                    "$path": "city"
+                  },
+                  {
+                    "$path": "state_province"
+                  },
+                  {
+                    "$path": "postal_code"
+                  }
+                ],
+                "separator": ", "
+              }
+            }
           }
         }
       }

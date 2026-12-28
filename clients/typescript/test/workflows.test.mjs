@@ -254,6 +254,26 @@ test("the report status is limited to preview, empty, complete, partial and fail
   assert.throws(() => parseWorkflowReport({ ...completeReport(), rows: [] }), /must include at least one row/);
 });
 
+// Case X5: a source that answered in part. Case X7: an answer from a file that was read earlier.
+test("a report keeps the failed reads and the oldest read of a source", () => {
+  const holed = completeReport();
+  Object.assign(holed.sources[0].provenance, { failed_reads: 2, oldest_read_at: "2026-12-20T00:00:00Z" });
+  const parsed = parseWorkflowReport(holed).sources[0].provenance;
+  assert.equal(parsed.failed_reads, 2);
+  assert.equal(parsed.oldest_read_at, "2026-12-20T00:00:00Z");
+
+  Object.assign(holed.sources[0].provenance, { failed_reads: 0, oldest_read_at: null });
+  const whole = parseWorkflowReport(holed).sources[0].provenance;
+  assert.equal(whole.failed_reads, 0);
+  assert.ok(!("oldest_read_at" in whole));
+  // An older server sends neither, and that says nothing.
+  const older = parseWorkflowReport(completeReport()).sources[0].provenance;
+  assert.ok(!("failed_reads" in older) && !("oldest_read_at" in older));
+
+  holed.sources[0].provenance.failed_reads = -1;
+  assert.throws(() => parseWorkflowReport(holed), /provenance\.failed_reads/);
+});
+
 test("workflow reports reuse the evidence checks of question reports", () => {
   const disagree = completeReport();
   disagree.rows[0].fields.title.value = "Another title";

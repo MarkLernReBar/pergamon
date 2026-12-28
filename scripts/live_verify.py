@@ -25,6 +25,11 @@ from pergamon.primitives import PRIMITIVE_ADAPTER
 from pergamon.providers.portals import publishers
 
 AUTH_CASES = {
+    ("sec", "companies.by_revenue"): {
+        "env": "PERGAMON_CONTACT_EMAIL",
+        "options": {"min_revenue_usd": 2000000000, "max_revenue_usd": 3000000000, "year": 2025,
+                    "limit": 5},
+    },
     ("edgar-snapshot", "issuers.search"): {
         "env": "PERGAMON_FILINGS_DIR",
         "options": {"ticker": "AAPL"},

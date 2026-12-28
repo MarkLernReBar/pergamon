@@ -22,8 +22,18 @@ from pergamon.errors import UpstreamError, UpstreamRejected
 from pergamon.http import HttpGateway, HttpResult, ensure_success
 from pergamon.primitive_utils import primitive_id
 from pergamon.primitives import Organization, Person, Primitive
+from pergamon.prospect_identity import host
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.directories import skipped_note, states_no_results, unread_search
+from pergamon.providers.directories import (
+    joined_note,
+    more_pages,
+    skipped_note,
+    states_no_results,
+    unread_search,
+    website_note,
+    website_texts_note,
+)
+from pergamon.providers.utils import site_fields
 
 ALLBIZ_HOSTS = ("www.allbiz.com",)
 ALLBIZ_SEARCH_URL = "https://www.allbiz.com/search"
@@ -88,6 +98,14 @@ def _as_list(value: object) -> list[Any]:
     return value if isinstance(value, list) else []
 
 
+def _site(printed: object, name: str) -> dict[str, JsonValue]:
+    """The company's own site, or the page on another site that stands in its place."""
+    fields = site_fields(printed, name, add_scheme=False)
+    if host(str(fields["web_page"] or "")) == "allbiz.com":
+        fields["web_page"] = None  # The address of the AllBiz profile itself is in url already.
+    return fields
+
+
 def _strings(value: object) -> list[str]:
     return [item for item in (_text(item) for item in _as_list(value)) if item is not None]
 
@@ -147,7 +165,7 @@ def _slug_from_url(url: str) -> str:
     return urlsplit(url).path.removeprefix("/business/").strip("/")
 
 
-def _search_records(html: str) -> tuple[list[dict[str, Any]], int | None, int]:
+def _search_records(html: str, page: int = 1) -> tuple[list[dict[str, Any]], int | None, int]:
     """Return the readable listings, the stated total and how many listings could not be read."""
     soup = BeautifulSoup(html, "html.parser")
     _hydrate_templates(soup)
@@ -191,7 +209,7 @@ def _search_records(html: str) -> tuple[list[dict[str, Any]], int | None, int]:
             if digits:
                 reviews = int(digits)
         website_tag = _class_element(row, "webLink")
-        website = _text(website_tag.get_text(" ", strip=True)) if website_tag else None
+        printed = website_tag.get_text(" ", strip=True) if website_tag else None
         distance_tag = _class_element(row, "distance")
         distance = _text(distance_tag.get_text(" ", strip=True)) if distance_tag else None
         social_links: list[str] = []
@@ -206,7 +224,7 @@ def _search_records(html: str) -> tuple[list[dict[str, Any]], int | None, int]:
                 "name": name,
                 "address": address,
                 "phone": phone,
-                "website": website,
+                **_site(printed, name),
                 "rating": rating,
                 "reviews": reviews,
                 "distance": distance,
@@ -215,7 +233,10 @@ def _search_records(html: str) -> tuple[list[dict[str, Any]], int | None, int]:
             }
         )
     if not records:
-        stated = total == 0 or (total is None and states_no_results(soup, "a[href*='/business/']"))
+        links = "a[href*='/business/']"
+        # A count without listings is a broken first page. After a later page it is the end.
+        ended = page > 1 and bool(total) and soup.select_one(links) is None
+        stated = total == 0 or ended or (total is None and states_no_results(soup, links))
         if rows or not stated:
             raise unread_search("AllBiz")
     return records, total, len(rows) - len(records)
@@ -363,7 +384,7 @@ def _normalize_profile(
     emails = _strings(payload.get("emails"))
     contacts = _normalize_contacts(payload)
     categories, naics, primary_category = _normalize_categories(payload)
-    website = _text(payload.get("website"))
+    site = _site(payload.get("website"), name)
     description = _text(payload.get("description"))
     social_links: list[dict[str, str]] = []
     for item in _as_list(payload.get("socialLinks")):
@@ -424,7 +445,8 @@ def _normalize_profile(
         "postal_code": _text(payload.get("postalCode")),
         "latitude": float(lat) if isinstance(lat, (int, float)) else None,
         "longitude": float(lng) if isinstance(lng, (int, float)) else None,
-        "website": website,
+        **site,
+        "website_note": website_note(site),
         "description": description,
         "primary_category": primary_category,
         "categories": categories,
@@ -544,8 +566,11 @@ class AllBizAdapter(SourceAdapter):
             if opts.page > 1:
                 params["p"] = str(opts.page)
             result = await self._fetch(ALLBIZ_SEARCH_URL, params=params)
-            records, total, skipped = _search_records(result.text)
+            records, total, skipped = _search_records(result.text, opts.page)
             limited = records[: opts.limit]
+            following, cut, told = more_pages(
+                result.text, "AllBiz", opts, 25, len(records), total and max(0, total - skipped)
+            )
             primitives: list[Primitive] = []
             for row in limited:
                 slug = str(row.get("slug") or "")
@@ -565,6 +590,8 @@ class AllBizAdapter(SourceAdapter):
                         "social_links",
                         "address",
                         "website",
+                        "website_text",
+                        "web_page",
                     )
                     and value is not None
                 }
@@ -590,10 +617,13 @@ class AllBizAdapter(SourceAdapter):
                     "businesses": limited,
                     "count": len(limited),
                     "total": total,
-                    **skipped_note(skipped),
+                    **({"truncated": True, "on_this_page": len(records)} if cut else {}),
+                    **joined_note([*told, *website_texts_note(limited)], skipped_note(skipped)),
                 }),
                 source_urls=[result.url],
-                page=Page(total=total) if total is not None else None,
+                page=Page(next_cursor=following, total=total)
+                if following or total is not None
+                else None,
                 primitives=primitives,
                 cache_ttl_seconds=86400,
             )

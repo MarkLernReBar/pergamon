@@ -7,8 +7,8 @@ import json
 import logging
 import re
 import time
-from collections import defaultdict
-from collections.abc import Callable
+from collections import Counter, defaultdict
+from collections.abc import Callable, Collection, Iterator
 from typing import Annotated, Literal, NamedTuple
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, StringConstraints, ValidationError
@@ -89,6 +89,12 @@ class Record(BaseModel):
     related: list[ExecuteRequest] = Field(default_factory=list)
 
 
+class NotShown(BaseModel):
+    names: list[str] = Field(description="Names only. A field that the limitations name is first.")
+    more: int | None = Field(default=None, description="How many further names are not listed.")
+    read: str = "execute with the same provider, capability and options returns them."
+
+
 class SourceResult(BaseModel):
     call: RecordCall
     status: Literal["ready", "ok", "empty", "error"]
@@ -99,6 +105,11 @@ class SourceResult(BaseModel):
     page_records: int | None = None
     matched_records: int | None = None
     limitations: str | None = None
+    not_shown: NotShown | None = Field(
+        default=None,
+        description="Fields that the source gave for these records and that they leave out. A "
+        "field that stands beside the rows is listed only if the limitations name it.",
+    )
     unsearched: int = Field(default=0, ge=0, description="Records missing a description to search.")
     excluded: int = 0
     incomplete: bool = False
@@ -286,6 +297,8 @@ _DETAILS = {
     ("ror", "organizations.search"): ("organizations.get", "ror", "ror_id"),
     ("opencharities", "organizations.search"): ("organizations.get", "orgid", "orgid"),
     ("uk-findthatcharity", "organizations.search"): ("organizations.get", "orgid", "orgid"),
+    ("industry-directories", "listings.search"): ("listings.get", "listing_id", "id"),
+    ("openbrewerydb", "breweries.search"): ("breweries.get", "openbrewerydb", "id"),
     ("fdic-banks", "institutions.search"): ("institutions.get", "fdic_cert", "cert"),
     ("fdic-banks", "deposits.branches"): ("institutions.get", "fdic_cert", "cert"),
     ("openlibrary", "books.search"): ("works.get", "openlibrary_work", "work_id"),
@@ -364,6 +377,13 @@ def _detail(
                 "bill_id": item.identifiers["bill_id"],
             },
         )
+    if call.provider == "uk-find-a-tender" and call.capability != "notices.get":
+        # The id holds the notice number, and for a contract also the number of the award.
+        return ExecuteRequest(
+            provider=call.provider,
+            capability="notices.get",
+            options={"notice": item.id.split(":")[1]},
+        )
     if call.provider == "fec-committees" and "totals_reported" not in item.attributes:
         return ExecuteRequest(
             provider=call.provider, capability="totals.search",
@@ -436,6 +456,23 @@ def _related(item: Primitive) -> list[ExecuteRequest]:
                     options={"notice_id": notice_id},
                 )
             ]
+    newest = item.attributes.get("newest_notice")
+    if item.provider == "uk-find-a-tender" and isinstance(newest, str):
+        return [
+            ExecuteRequest(
+                provider=item.provider, capability="notices.get", options={"notice": newest}
+            )
+        ]
+    if (
+        item.provider == "gleif"
+        and item.attributes.get("has_head_office_record") is True
+        and (lei := item.identifiers.get("lei"))
+    ):
+        return [
+            ExecuteRequest(
+                provider=item.provider, capability="lei-records.parents", options={"lei": lei}
+            )
+        ]
     if item.provider == "crossref" and (doi := canonical_doi(item.identifiers.get("doi", ""))):
         return [
             ExecuteRequest(provider="crossref", capability=cap, options={"doi": doi})
@@ -540,19 +577,55 @@ _NOTED_SOURCES = frozenset({
     "faa-charter-operators",
     "asbestos-contractors", "cms-hospital-affiliations", "food-plant-inspections",
     "rental-managers", "sec-form-adv", "sec-revenue-screens", "state-ucc-liens", "uscg-vessels",
+    "allbiz", "bbb", "yellowpages", "company-site", "layoff-notices", "osha-enforcement",
 })
 
-_NOTED_CALLS = frozenset({"pest_control_licenses.search"})
+_NOTED_CALLS = frozenset({
+    "pest_control_licenses.search", "trade_licenses.search", "companies.by_revenue",
+    "advisers.funds",
+})
+
+# These check rows after they read them, so a page without a match can still have a next one. Their
+# cursor stands only where there is more to read.
+_CHECKED_AFTER_READING = frozenset({
+    ("fr-recherche-entreprises", "companies.market"),
+    ("adviews", "commercials.search"),
+    ("industry-directories", "listings.search"),
+    ("sec-form-adv", "advisers.search"),
+    ("sec-fulltext", "filings.search"),
+})
 
 # Promote only named, decision-relevant fields. Keep arbitrary upstream attributes out.
 _SOURCE_FACTS = {
     "fmcsa-fleets": (
-        "power_units", "count_warning", "straight_trucks", "buses", "drivers", "cdl_drivers",
+        "power_units", "count_warning", "total_trucks", "straight_trucks", "equipment",
+        "counts_note", "measures_not_given", "usdot_status", "buses", "drivers", "cdl_drivers",
         "counts_filed", "registered", "dba_name", "phone", "operation", "hazmat", "annual_miles",
         "annual_miles_year", "safety_rating",
     ),
+    "layoff-notices": (
+        "company", "state", "address", "city", "county", "workers", "workers_as_written",
+        "notice_date", "received_date", "notice_month", "effective_date", "effective_until",
+        "action", "reason", "industry", "is_update", "notice_link", "check", "gives",
+    ),
+    "osha-enforcement": (
+        "opened", "closed", "reason", "scope", "subject", "violations", "violations_by_type",
+        "fines_usd", "first_fines_usd", "employees_at_site", "naics", "owner", "company",
+    ),
+    "hrsa-health-centers": (
+        "clinics", "clinics_by_use", "sites_as_of", "patients", "report_year", "physicians_fte",
+        "hidden", "kind", "record_systems",
+    ),
+    "employer-registers": (
+        "count", "count_from", "count_to", "counts", "count_is", "count_reason", "as_of", "city",
+        "state",
+    ),
+    "hotel-operators": (
+        "hotels", "hotels_in_country", "count_is", "rooms", "rooms_reason", "states",
+    ),
     "fmcsa-safer": (
-        "power_units", "drivers", "mcs150_form_date", "mcs150_mileage", "usdot_status",
+        "power_units", "counts_note", "measures_not_given", "drivers", "mcs150_form_date",
+        "mcs150_mileage", "usdot_status",
         "operating_authority_status", "dba_name", "phone",
     ),
     "sec-form-d": (
@@ -569,7 +642,7 @@ _SOURCE_FACTS = {
     "census-government-units": (
         "unit_type", "state", "county", "population", "population_year", "enrollment",
         "enrollment_year", "domain", "contact_title", "contact_title_note", "address",
-        "address_note", "website_note", "active",
+        "address_note", "active",
     ),
     "dotgov-domains": (
         "suborganization", "domain_type", "city", "state", "security_email",
@@ -672,7 +745,8 @@ _SOURCE_FACTS = {
     "ncua-credit-unions": (
         "change", "total_assets_usd", "members", "deposits_usd", "loans_usd",
         "employees_full_time", "branches", "asset_growth_percent", "member_growth_percent",
-        "net_worth_ratio_percent", "chief_executive", "phone", "website", "vendor_sites",
+        "net_worth_ratio_percent", "chief_executive", "phone", "website", "website_as_published",
+        "vendor_sites",
         "now_at_its_address", "type", "credit_union", "street", "hours",
     ),
     "uk-company-lists": (
@@ -684,7 +758,8 @@ _SOURCE_FACTS = {
         "stage", "status", "organization", "buyer_contact", "contact_label", "value", "currency",
         "deadline", "suppliers", "awarded_on", "start_date", "end_date", "latest_end_date",
         "extension", "how_to_apply", "suitable_for_small_business", "location", "notice_type",
-        "reference",
+        "reference", "changes", "value_including_vat", "value_is_with_vat", "is_newest_notice",
+        "newest_notice", "newest_deadline",
     ),
     "us-schools": (
         "students", "phone", "chief_administrator", "chief_administrator_title", "website",
@@ -695,7 +770,7 @@ _SOURCE_FACTS = {
     "state-company-registers": (
         "register_state", "status", "registered", "business_type", "legal_name", "address",
         "place_label", "agents", "principals", "chief_executive", "former_names", "role",
-        "company", "filing_count",
+        "company", "filing_count", "name_match", "status_since", "status_label", "trade_names",
     ),
     "pcaob-form-ap": (
         "firm", "partner", "partner_label", "auditor_since_period", "partner_since_period",
@@ -712,7 +787,8 @@ _SOURCE_FACTS = {
     "all-the-places": (
         "brand", "branch", "kind", "status", "street", "city", "state", "zip", "phone", "email",
         "hours", "locations", "store_number", "website", "opened_on", "opening_date",
-        "closing_date", "operator", "crawl_date", "categories",
+        "closing_date", "operator", "crawl_date", "categories", "country", "stated_by_chain",
+        "warnings", "openstreetmap_places_worldwide",
     ),
     "wordpress-plugins": (
         "maker", "installs_band", "active_installs", "total_installs_band", "total_installs",
@@ -775,9 +851,10 @@ _SOURCE_FACTS = {
         "revenue_usd", "year", "period_start", "period_end", "xbrl_tag", "same_figure_reported_by",
     ),
     "state-ucc-liens": (
-        "filing_number", "filing_type", "status", "filed_date", "filed_label", "lapse_date",
-        "terminated", "lapse_label", "debtors", "debtor_label", "debtor_address",
-        "secured_parties", "assigned_by", "collateral", "name_match",
+        "filing_number", "filing_type", "filing_type_name", "transaction_type", "status",
+        "filed_date", "filed_label", "lapse_date", "terminated", "lapse_label", "debtors",
+        "debtor_label", "debtor_address", "secured_parties", "assigned_by", "collateral",
+        "name_match",
     ),
     "uscg-vessels": (
         "official_number", "call_sign", "hin", "service_type", "service_status", "flag",
@@ -791,10 +868,15 @@ _SOURCE_FACTS = {
         "license_number", "license_type", "status", "expiration_date", "city", "phone",
         "licensing_state", "agency",
     ),
-    "food-plant-inspections": ("activities", "size", "grant_date", "phone", "dbas"),
+    "food-plant-inspections": (
+        "activities", "size", "grant_date", "phone", "dbas", "recall_reason",
+    ),
     "rental-managers": (
-        "properties_in_register", "units_in_register", "units_missing_for", "manager", "units",
-        "rooms",
+        "properties_in_register", "units_in_register", "units_missing_for", "rooms_in_register",
+        "count_is", "role", "register", "place", "zip_code", "licence", "licensing_state", "match",
+        "manager", "owner", "units", "units_are_for", "units_on_licence", "rooms",
+        "registered_until", "current", "expires", "status", "number", "kind", "city", "state",
+        "assisted_units", "property_type", "units_not_split_for", "names_withheld",
     ),
     "warn-notices": (
         "company", "state", "address", "city", "county", "employees_affected",
@@ -865,7 +947,9 @@ _SOURCE_FACTS = {
     "business-licenses": (
         "status", "legal_form", "registration_date", "status_code", "license_type_code",
         "license_type", "effective_date", "expiration_date", "suspend_date", "specialty",
-        "specialty_code", "business_type",
+        "specialty_code", "business_type", "license_number", "license_status", "status_label",
+        "status_changed_on", "in_force", "name_match", "location_end_date",
+        "last_inspected_on",
     ),
     "cms-hospitals": (
         "beds", "bed_measure", "beds_total", "beds_hospital", "beds_adults_peds", "bed_note",
@@ -873,8 +957,12 @@ _SOURCE_FACTS = {
     ),
     "fdic-banks": (
         "institution_name", "report_date", "year", "state", "main_office",
-        "deposits_units", "domestic_deposits_thousand_usd",
+        "deposits_units", "domestic_deposits_thousand_usd", "office_name", "office_number",
+        "service_type", "office_established", "office_acquired", "as_of", "name_match", "employees",
+        "employees_as_of",
     ),
+    "openbrewerydb": ("phone", "address"),
+    "usaspending": ("last_modified_date", "modifications", "name_match"),
     "sec": ("match", "tickers", "filed", "form", "start", "end", "accession_number"),
     "crossref": (
         "subject_doi", "direction", "source", "found_in", "cited_by_doi", "doi_asserted_by",
@@ -956,6 +1044,10 @@ _SOURCE_FACTS = {
         "registration_status",
         "entity_status",
         "record_found",
+        "entity_category",
+        "last_updated",
+        "head_office_lei",
+        "has_head_office_record",
     ),
     "fr-recherche-entreprises": (
         "status",
@@ -977,6 +1069,20 @@ _SOURCE_FACTS = {
         "head_office_in_department",
         "open_establishments_nationwide",
         "local_sirets",
+        "status_note",
+        "ceased_on",
+        "establishments",
+        "establishments_open",
+        "head_office_status",
+        "head_office_closed_on",
+    ),
+    "brreg-enhetsregisteret": (
+        "status", "status_note", "legal_form", "registration_date", "bankrupt_since", "winding_up",
+        "winding_up_since", "forced_dissolution", "forced_dissolution_since", "deleted_on",
+    ),
+    "finland-prh": ("status", "legal_form", "registration_date", "proceedings"),
+    "cpsc": (
+        "units_as_printed", "units", "units_by_product", "firms", "companies", "last_published",
     ),
     "ted": ("buyer", "buyer_country", "deadline", "publication_number"),
     "worldbank-procurement": ("project", "reference", "country", "deadline", "status"),
@@ -1005,23 +1111,29 @@ _SOURCE_FACTS = {
         "phone", "phones", "emails", "address", "city", "state", "postal_code",
         "country", "latitude", "longitude", "categories", "rating",
         "review_count", "reviews", "years_in_business", "founding_date",
-        "hours", "social_links", "source_url",
+        "hours", "social_links", "directory_page", "source_url",
+    ),
+    "industry-directories": (
+        "directory", "directory_name", "publisher", "homepage", "trade_name", "phone", "email",
+        "license", "size", "county", "services", "manager", "parent", "facts",
+        "bought_data", "possible_matches", "from_other_lists", "table_updated_at",
     ),
     **{
         p: ("status", "legal_form", "registration_date")
         for p in (
             "brasilapi",
             "eu-vies",
-            "finland-prh",
             "finra-brokercheck",
             "uk-findthatcharity",
             "opencharities",
-            "brreg-enhetsregisteret",
             "propublica-nonprofits",
             "ror",
         )
     },
 }
+
+# What stands beside or in place of ``website``. Every source uses these names for the same thing.
+_SITE_FACTS = ("web_page", "website_text", "website_note")
 
 
 def clue_word(token: str) -> str:
@@ -1080,13 +1192,27 @@ def _bound_mailboxes(key: str, value: JsonValue, shortened: list[str]) -> JsonVa
     return None
 
 
+def _with_values(value: JsonValue) -> JsonValue:
+    """Leave out each group in which every value is null. A place in a list has a meaning."""
+    if isinstance(value, list):
+        return [v if (held := _with_values(v)) is None else held for v in value]
+    if not isinstance(value, dict) or not value:
+        return value
+    kept = {name: _with_values(v) for name, v in value.items()}
+    if all(v is None for v in kept.values()):
+        return None
+    return {name: v for name, v in kept.items() if v is not None or value[name] is None}
+
+
 def _compact(
     call: RecordCall,
     item: Primitive,
     columns: tuple[str, ...] = (),
     *,
     registry: ProviderRegistry | None = None,
+    blank: set[str] | None = None,
 ) -> Record:
+    """The short form of one record. ``blank`` collects the facts that lose a group of nulls."""
     shortened: list[str] = []
 
     def clip(name: str, value: JsonValue) -> JsonValue:
@@ -1146,13 +1272,17 @@ def _compact(
         collections = item.attributes.get("collections")
         if isinstance(collections, list) and "gutenberg" in collections:
             facts["collection"] = "gutenberg"
-    for key in (*_SOURCE_FACTS.get(item.provider, ()), *columns):
+    for key in (*_SOURCE_FACTS.get(item.provider, ()), *_SITE_FACTS, *columns):
         if (value := item.attributes.get(key)) is not None:
             if key in _MAILBOX_KEYS:
                 if (bounded := _bound_mailboxes(key, value, shortened)) is None:
                     continue
                 facts[key] = bounded
                 continue
+            older = item.attributes.get("older_sizes")
+            if key == "size" and isinstance(older, list) and isinstance(value, dict):
+                # The same number stands beside it under the name that says what it counts.
+                value = {name: amount for name, amount in value.items() if name not in older}
             if item.provider == "pokeapi" and key == "stats" and isinstance(value, list):
                 value = {
                     str(stat["name"]): score
@@ -1193,7 +1323,11 @@ def _compact(
                     facts[key] = passage
                     shortened.append(key)
                 continue
-            facts[key] = clip(key, value)
+            held = _with_values(value)
+            if blank is not None and held != value:
+                blank.add(key)
+            if held is not None:
+                facts[key] = clip(key, held)
     return Record(
         id=item.id,
         kind=item.kind,
@@ -1207,16 +1341,179 @@ def _compact(
     )
 
 
+# This explains the numbers of a record and is mostly the same for a whole page.
+_SAID_ONCE = "counts_note"
+
+
+def _say_once(records: list[Record]) -> str | None:
+    """Take the most common of these texts out of the records, so that the source says it once.
+
+    A record with another text keeps its own.
+    """
+    said = [text for one in records if isinstance(text := one.facts.get(_SAID_ONCE), str)]
+    if not said or len(said) < len(records):
+        return None
+    text, times = Counter(said).most_common(1)[0]
+    if times == 1 or text.endswith("…"):
+        return None
+    for record in records:
+        if record.facts[_SAID_ONCE] == text:
+            del record.facts[_SAID_ONCE]
+    own = "" if times == len(records) else f"For each record without its own {_SAID_ONCE}: "
+    return f"{own}{text.removesuffix('.')}."
+
+
+_NAMES_LENGTH = 300
+
+
+def name_left_out(names: Collection[str], read: str | None = None) -> NotShown | None:
+    """As many of these names as fit, and how many more there are."""
+    listed: list[str] = []
+    room = _NAMES_LENGTH  # Quotes and commas count too.
+    for name in names:
+        if (size := len(name) + 4) <= room:
+            listed.append(name)
+            room -= size
+    if not names:
+        return None
+    how = {"read": read} if read else {}
+    return NotShown(names=listed, more=len(names) - len(listed) or None, **how)
+
+
+def _leaves(value: JsonValue, name: str = "") -> Iterator[tuple[str, JsonValue]]:
+    """Every single value inside, each with the name that it stands under."""
+    if isinstance(value, dict):
+        for key, inner in value.items():
+            yield from _leaves(inner, key)
+    elif isinstance(value, list):
+        for inner in value:
+            yield from _leaves(inner, name)
+    elif value not in (None, ""):
+        yield name, value
+
+
+def _told_names(record: Record) -> set[str]:
+    """The facts of a record, also those that stand under dimensions."""
+    under = record.facts.get("dimensions")
+    return {*record.facts, *(under if isinstance(under, dict) else ())}
+
+
+def _of_its_row(
+    rows: list[tuple[set[str], dict[str, JsonValue]]], record: Record, limits: str
+) -> list[str]:
+    """Fields that the row of a record has and that neither the record nor ``limits`` tells.
+
+    Each row comes with the values that stand directly in it. The row of a record is the one that
+    shares most values with it. Without two of them it is unknown. The last row is the whole
+    answer. It counts only with the title of the record in it, or if it holds no list of rows.
+    """
+    shape: JsonValue = record.model_dump(
+        mode="json", include={"id", "title", "url", "identifiers", "facts"}
+    )
+    told = set(_leaves(shape))
+    values = {str(value) for _, value in told if not isinstance(value, bool)}
+    text = " ".join(values).casefold()
+
+    def shown(name: str, value: JsonValue) -> bool:
+        if isinstance(value, str):
+            if " " in value and value.removesuffix(".") in limits:
+                return True
+            # A date is shown too where a time follows it.
+            return bool(re.search(rf"(?<!\w){re.escape(value.casefold())}(?=t\d\d:|\W|$)", text))
+        # A small number or a yes can stand for anything, so it needs its own value or name.
+        return (name, value) in told if isinstance(value, bool) else str(value) in values
+
+    held, whole = rows[-1]
+    if record.title not in held and any(
+        isinstance(v, list) and v and isinstance(v[0], dict) for v in whole.values()
+    ):
+        rows = rows[:-1]
+    # A street in the title or the day in a time counts too.
+    shared = [
+        sum(v in values or (len(v) > 3 and v.casefold() in text) for v in own) for own, _ in rows
+    ]
+    if max(shared, default=0) < 2:
+        return []
+    # Of two rows that share as much, the one with the title of the record is its own.
+    best = max(range(len(rows)), key=lambda n: (shared[n], record.title in rows[n][0]))
+    names = _told_names(record)
+    return [
+        name
+        for name, value in rows[best][1].items()
+        if name not in names and not all(shown(*leaf) for leaf in _leaves(value, name))
+    ]
+
+
+def _not_shown(
+    data: JsonValue, items: list[Primitive], records: list[Record], limits: str | None
+) -> NotShown | None:
+    """Name what the shortened records leave out, so that a missing field never reads as unknown."""
+    empty: tuple[JsonValue, ...] = (None, "", [], {})
+    left: dict[str, None] = {}
+    for item, record in zip(items, records, strict=True):
+        told = {record.id, record.title, record.url, *record.identifiers.values()}
+        for name, value in item.attributes.items():
+            same = re.sub(r"\W+", "_", name.casefold())
+            if _with_values(value) in empty or {name, same} & _told_names(record):
+                continue
+            if name == _SAID_ONCE and str(value).removesuffix(".") in (limits or ""):
+                continue
+            if not (isinstance(value, str) and value in told):
+                left[name] = None
+    words = set(re.findall(r"\w+", limits or ""))
+    if isinstance(data, dict):
+        # A note can also explain a field of the whole answer, or of a row and not of its record.
+        found = [row for held in data.values() if isinstance(held, list) for row in held[:20]]
+        rows = [row for row in (data, *data.values(), *found) if isinstance(row, dict)]
+        given = {name for row in rows for name, value in row.items() if value not in empty}
+        shown = {name for record in records for name in _told_names(record)}
+        left.update(dict.fromkeys(sorted(w for w in words & given - shown if "_" in w)))
+        found += [row for held in data.values() if isinstance(held, list) for row in held[20:]]
+        own = [
+            ({str(value) for value in row.values() if isinstance(value, str | int | float)}, row)
+            for row in (*found, *data.values(), data)
+            if isinstance(row, dict)
+        ]
+        for record in records:
+            left.update(dict.fromkeys(_of_its_row(own, record, limits or "")))
+    return name_left_out(sorted(left, key=lambda one: one not in words))
+
+
+_MOST_LIMITS = 3
+
+
+def _table_limits(data: dict[str, JsonValue]) -> tuple[str | None, bool]:
+    """What a portal said about its rows, and whether it read only a part of them."""
+    scan = data.get("scan")
+    held = scan if isinstance(scan, dict) else {}
+    notes = [note for note in (data.get("note"), held.get("note")) if isinstance(note, str)]
+    return " ".join(notes) or None, held.get("complete") is False or data.get("truncated") is True
+
+
+def _listing_limits(data: dict[str, JsonValue]) -> tuple[str | None, bool]:
+    """What a search of industry directories left open, and what each list leaves out."""
+    held = data.get("notes")
+    notes = [note for note in held if isinstance(note, str)] if isinstance(held, list) else []
+    if data.get("current") is False:
+        notes.append("The directory no longer marks this row as current.")
+    if isinstance(limits := data.get("limits"), str):
+        notes.append(limits)
+    reports = data.get("directories")
+    read = [one for one in reports if isinstance(one, dict)] if isinstance(reports, list) else []
+    giving = [one for one in read if one.get("returned") and one.get("limits")]
+    notes += [f"{one['name']}: {one['limits']}" for one in giving[:_MOST_LIMITS]]
+    if (more := len(giving) - _MOST_LIMITS) > 0:
+        notes.append(f"{more} more lists leave something out too. execute shows limits for each.")
+    return " ".join(notes) or None, any(one.get("status") == "failed" for one in read)
+
+
 def _next(
     registry: ProviderRegistry, call: RecordCall, response: ExecuteResponse, end: int, matches: int
 ) -> RecordCall | None:
     if end < matches:
         return call.model_copy(update={"start": end})
     cursor = response.page.next_cursor if response.page else None
-    filtered = (call.provider, call.capability) in {
-        ("fr-recherche-entreprises", "companies.market"),
-        ("adviews", "commercials.search"),
-    }
+    filtered = (call.provider, call.capability) in _CHECKED_AFTER_READING
     if not cursor or (not response.primitives and not filtered):
         return None
     _, cap = registry.capability(call.provider, call.capability)
@@ -1315,8 +1612,9 @@ class Research:
                     if canonical_doi(item.identifiers.get("doi", "")) == expected
                 ]
             page = matches[call.start : call.start + request.limit]
+            blank: set[str] = set()
             records = [
-                _compact(call, item, columns, registry=self.registry) for item in page
+                _compact(call, item, columns, registry=self.registry, blank=blank) for item in page
             ]
             for item, record in zip(page, records, strict=True):
                 if id(item) in excerpts:
@@ -1335,8 +1633,17 @@ class Research:
                     limits = response.data.get("notes")
                     if call.provider == "us-reports":
                         incomplete = response.data.get("metadata_available") is False
+                elif call.provider == "industry-directories":
+                    limits, incomplete = _listing_limits(response.data)
+                elif call.provider.startswith("portal-"):
+                    limits, incomplete = _table_limits(response.data)
                 elif call.provider in _NOTED_SOURCES or call.capability in _NOTED_CALLS:
                     limits = response.data.get("note")
+                    if call.provider == "company-site":
+                        limits = response.data.get("notes")
+                        incomplete = response.data.get("status") in {"partly_read", "script_only"}
+                    if call.provider == "state-company-registers":
+                        incomplete = bool(response.data.get("did_not_answer"))
                 elif call.provider == "census-boundaries":
                     limits = response.data.get("caveats")
                 elif (call.provider, call.capability) == ("wa-bills", "bills.history"):
@@ -1372,6 +1679,9 @@ class Research:
                     )
                     if response.data.get("upstream_total_is_lower_bound"):
                         limits += " The upstream result window is capped."
+            if limits is None and isinstance(response.data, dict):
+                # Most adapters say here how many rows they could not read, or what a count is.
+                limits = response.data.get("note") or response.data.get("notes")
             if isinstance(limits, list):
                 limits = " ".join(note for note in limits if isinstance(note, str))
             if call.provider == "sleeper" and isinstance(response.data, dict):
@@ -1384,6 +1694,25 @@ class Research:
                 )
             if call.provider == "gleif" and not limits:
                 limits = "Registry matches do not establish branch coverage or an employee roster."
+            if response.partial or response.provenance.failed_reads:
+                note = (
+                    "Part of this source could not be read now. Missing rows are unknown, not "
+                    "absent. Try the same call again."
+                    if response.provenance.retry_helps
+                    else "Part of what you asked for was not read. Missing rows are unknown, not "
+                    "absent. The same call cannot bring them."
+                )
+                said = response.data.get("warnings") if isinstance(response.data, dict) else None
+                if isinstance(said, list):
+                    # These name the publisher that failed.
+                    lost = [one for one in said if isinstance(one, str)]
+                    note = " ".join((note, *lost[:_MOST_LIMITS]))
+                limits = f"{limits} {note}" if isinstance(limits, str) else note
+                incomplete = True
+            covers = response.data.get("covers") if isinstance(response.data, dict) else None
+            if isinstance(covers, str) and covers not in str(limits):
+                said_so = f"{covers.removesuffix('.')}."
+                limits = f"{said_so} {limits}" if isinstance(limits, str) else said_so
             if unsearched:
                 note = (
                     "No listing exposes a description. The phrase could not be checked."
@@ -1393,8 +1722,22 @@ class Research:
                 )
                 limits = f"{limits} {note}" if isinstance(limits, str) else note
                 incomplete = True
+            if once := _say_once(records):
+                limits = f"{limits} {once}" if isinstance(limits, str) else once
+            if blank:
+                note = (
+                    f"Left out of {' and '.join(sorted(blank))}: each group without a value at "
+                    "the source. Such a group is unknown, not zero."
+                )
+                limits = f"{limits} {note}" if isinstance(limits, str) else note
+            following = _next(self.registry, call, response, call.start + len(page), len(matches))
+            if following and not records:
+                note = "No record on this page fits, but the list has more. next_call goes on."
+                limits = f"{limits} {note}" if isinstance(limits, str) else note
+            limits = limits if isinstance(limits, str) else None
             return SourceResult(
-                limitations=limits if isinstance(limits, str) else None,
+                limitations=limits,
+                not_shown=_not_shown(response.data, page, records, limits),
                 call=call,
                 status="ok" if records else "empty",
                 records=records,
@@ -1414,9 +1757,7 @@ class Research:
                 if (call.provider, call.capability) == ("sec", "filings.search")
                 else None,
                 elapsed_ms=round((time.monotonic() - start) * 1000),
-                next_call=_next(
-                    self.registry, call, response, call.start + len(page), len(matches)
-                ),
+                next_call=following,
             )
         except ValidationError as exc:
             error = ErrorDetail(
@@ -1476,5 +1817,10 @@ class Research:
             record_count=count,
             shared_dois=_shared_dois(sources),
             next_calls=[s.next_call for s in sources if s.next_call],
-            retry_calls=[s.call for s in sources if s.error and s.error.retryable],
+            retry_calls=[
+                s.call
+                for s in sources
+                if (s.error and s.error.retryable)
+                or (s.provenance and s.provenance.failed_reads and s.provenance.retry_helps)
+            ],
         )

@@ -478,6 +478,19 @@ async def test_an_open_tender_shows_value_deadline_and_contact(settings: Setting
 
 
 @pytest.mark.asyncio
+async def test_x1_the_printed_text_of_a_buyer_website_is_kept(settings: Settings) -> None:
+    printed = "www.leeds.example.org and www.york.example.org"
+    site = Site()
+    for release in site.releases:
+        for party in release["parties"]:
+            party["details"]["url"] = printed
+    result = await _ask(settings, TENDERS, site, query="cleaning")
+    row = result.data["records"][0]
+    assert row["buyer_website"] == "www.leeds.example.org"
+    assert row["buyer_website_text"] == printed
+
+
+@pytest.mark.asyncio
 async def test_the_answer_says_which_days_it_read(settings: Settings) -> None:
     site = Site()
     result = await _ask(settings, TENDERS, site, query="cleaning")
@@ -1007,6 +1020,7 @@ async def test_a_change_notice_shows_the_new_value_and_end(settings: Settings) -
                     "standstill": False,
                     "value": 260,
                     "value_including_vat": 312,
+                    "value_is_with_vat": False,
                     "currency": "GBP",
                     "start_date": "2027-01-28",
                     "end_date": "2029-06-30",
@@ -1019,7 +1033,13 @@ async def test_a_change_notice_shows_the_new_value_and_end(settings: Settings) -
         ("added", "Shiny Ltd"),
     ]
     assert data["history"][0]["contracts"] == [
-        {"award_id": "1", "value": 260, "currency": "GBP", "end_date": "2029-06-30"}
+        {
+            "award_id": "1",
+            "value": 260,
+            "value_is_with_vat": False,
+            "currency": "GBP",
+            "end_date": "2029-06-30",
+        }
     ]
     assert data["history"][1]["winners"] == ["Brightwell Ltd"]
     assert "Each change gives the new value" in " ".join(data["notes"])
@@ -1044,6 +1064,7 @@ async def test_an_early_end_and_poor_performance_are_shown(settings: Settings) -
         "status": "terminated",
         "ended_on": "2026-08-31",
         "final_value": 90,
+        "final_value_is_with_vat": False,
         "final_currency": "GBP",
         "end_reasons": ["contract completed"],
     }

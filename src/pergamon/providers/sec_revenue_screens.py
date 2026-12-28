@@ -283,6 +283,10 @@ class SecRevenueScreensAdapter(SourceAdapter):
             for rank, row in enumerate(window, options.offset + 1)
         ]
         notes = [_NOTE]
+        if options.year is None:
+            notes.append(
+                f"No year was asked, so this is {year}, the newest one with most annual reports."
+            )
         if any(row.same_figure for row in window):
             notes.append(
                 "Companies that report the same figure for the same period, such as a parent and "

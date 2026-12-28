@@ -7,6 +7,7 @@ from typing import Any
 import httpx
 import pytest
 from conftest import call_adapter
+from old_calls import call
 from pydantic import ValidationError
 
 from pergamon.config import Settings
@@ -252,3 +253,27 @@ async def test_the_sec_wants_a_contact(settings: Settings) -> None:
 async def test_unclear_questions_are_refused(settings: Settings, options: dict[str, Any]) -> None:
     with pytest.raises(ValidationError):
         await screen(settings, **options)
+
+
+async def test_pin_a_year_that_was_not_asked_is_named(settings: Settings) -> None:
+    result = await screen(settings, year=None)
+    assert "No year was asked" in result.data["note"]
+    result = await screen(settings, year=2025)
+    assert "No year was asked" not in result.data["note"]
+
+
+async def test_pin_the_old_revenue_operation(settings: Settings) -> None:
+    known = settings.model_copy(update={"contact_email": "contact@example.com"})
+    found = await call(
+        known,
+        Publisher(FILES),
+        "sec:companies.by_revenue",
+        year=2025,
+        min_revenue_usd=1_000_000_000,
+    )
+    (row,) = found.data["companies"]
+    assert (row["revenue_usd"], row["tickers"]) == (2_500_000_000, ["BRCH", "BRCHP"])
+    assert row["place"] and row["label"] == TOTAL and row["company"]
+    assert found.data["left_out_without_ticker"] == 1
+    (item,) = found.primitives
+    assert (item.id, item.provider) == ("sec:revenue:0000000011:2025-12-31", "sec")

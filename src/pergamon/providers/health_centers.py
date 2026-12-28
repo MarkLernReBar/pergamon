@@ -33,6 +33,7 @@ from pergamon.providers.bulk_files import BulkFile, Memory, free_memory, read_fi
 from pergamon.providers.cms_owners import _Name, _Term, _terms
 from pergamon.providers.health_records import record_system, resolve_system
 from pergamon.providers.state_option import State
+from pergamon.providers.utils import site_fields
 
 _HOST = "data.hrsa.gov"
 _FILES = f"https://{_HOST}/DataDownload"
@@ -567,7 +568,7 @@ class HealthCentersAdapter(SourceAdapter):
             grouped[site["org_id"]].append(site)
         terms = _terms(options.query) if options.query else []
         rows: list[Json] = []
-        no_report = 0
+        no_report = untested = 0
         for org_id, group in grouped.items():
             numbers = sorted({site["grant"] for site in group})
             report = next((reports[n] for n in numbers if n in reports), None)
@@ -588,7 +589,8 @@ class HealthCentersAdapter(SourceAdapter):
             if report is None and needs_report:
                 no_report += 1
                 continue
-            if report and not _report_fits(report, options, system):
+            if report and not (fits := _report_fits(report, options, system)):
+                untested += fits is None
                 continue
             rows.append(_organization(one, site_file))
         if options.sort == "name":
@@ -598,7 +600,9 @@ class HealthCentersAdapter(SourceAdapter):
         page = rows[options.offset : options.offset + options.limit]
         years = sorted({str(report.year) for report in reports.values()})
         note = (
-            f"clinics counts active sites today. Patients, staff, money and record system are what "
+            "clinics counts active sites today. That can include mobile vans and offices without "
+            "care, so read clinics_by_use and clinics_by_location_type. It is no count of staffed "
+            "rooms or beds. Patients, staff, money and record system are what "
             f"the organization reported for {' and '.join(years)}. "
             "limited_english_patients are patients best served in a language other than English. "
             "fte is full-time equivalents and not a head count. hidden lists numbers that HRSA "
@@ -609,6 +613,12 @@ class HealthCentersAdapter(SourceAdapter):
         )
         if no_report:
             note += f" {no_report} organizations without a yearly report could not be tested."
+        if untested:
+            note += (
+                f" {untested} organizations with a report could not be tested, because HRSA "
+                "withholds or lacks a number or an answer that this search needs. They are left "
+                "out."
+            )
         return self._result(
             {
                 "organizations": [*page],
@@ -790,18 +800,29 @@ def _number(value: JsonValue) -> float:
     return float(value) if isinstance(value, (int, float)) else -1.0
 
 
-def _report_fits(report: _Report, options: OrganizationSearch, system: str | None) -> bool:
-    patients = report.numbers.get("patients")
-    if system and system not in report.systems:
-        return False
-    if options.switched_record_system and report.records.get("switched") != "Yes":
-        return False
-    if options.min_patients is not None and (patients is None or patients < options.min_patients):
-        return False
-    if options.max_patients is not None and (patients is None or patients > options.max_patients):
-        return False
+def _report_fits(report: _Report, options: OrganizationSearch, system: str | None) -> bool | None:
+    """Whether the report fits, or None when nothing rules it out but a value is missing."""
+    patients, switched = report.numbers.get("patients"), report.records.get("switched")
+    low, high = options.min_patients, options.max_patients
     least = options.min_limited_english_percent
-    return least is None or (report.share is not None and report.share >= least)
+    tests: list[bool | None] = []
+    if system:
+        tests.append(system in report.systems if report.systems else None)
+    if options.switched_record_system:
+        tests.append(switched == "Yes" if switched else None)
+    if low is not None:
+        tests.append(None if patients is None else patients >= low)
+    if high is not None:
+        tests.append(None if patients is None else patients <= high)
+    if least is not None:
+        tests.append(None if report.share is None else report.share >= least)
+    return False if False in tests else None if None in tests else True
+
+
+def _site_of(sites: Sequence[Row]) -> Json:
+    """The first site that the clinics print, or else a page on another site."""
+    read = [site_fields(site["website"].strip("-"), add_scheme=False) for site in sites]
+    return next((one for key in read[0] for one in read if one[key]), read[0])
 
 
 def _organization(one: _Organization, file: BulkFile) -> Json:
@@ -816,13 +837,15 @@ def _organization(one: _Organization, file: BulkFile) -> Json:
         "city": head["org_city"] or None,
         "state": head["org_state"] or None,
         "zip": head["org_zip"] or None,
-        "website": next(
-            (site["website"] for site in one.sites if site["website"].strip("-")), None
-        ),
+        **_site_of(one.sites),
         "contact": info.get("director"),
         "contact_phone": info.get("phone"),
         "contact_email": info.get("email"),
         "clinics": len(one.sites),
+        "clinics_by_use": dict(Counter(site["kind"] or "not given" for site in one.sites)),
+        "clinics_by_location_type": dict(
+            Counter(site["location"] or "not given" for site in one.sites)
+        ),
         "clinic_states": [*sorted({site["state"] for site in one.sites} - {"", "XX"})],
         "report_year": report.year if report else None,
     }
@@ -849,12 +872,13 @@ def _organization_item(row: Json) -> Primitive:
     place = ", ".join(str(row[k]) for k in ("city", "state") if row[k])
     patients = row["patients"]
     seen = f", {patients:,} patients in {row['report_year']}" if isinstance(patients, int) else ""
+    day = f" on {row['sites_as_of']}" if row["sites_as_of"] else ""
     return Organization(
         id=f"hrsa-health-centers:{row['organization_id']}",
         provider="hrsa-health-centers",
         title=str(row["name"]),
         name=str(row["name"]),
-        summary=f"{row['clinics']} clinics{seen}",
+        summary=f"{row['clinics']} active sites{day}{seen}",
         url=str(row["url"]),
         identifiers={"bhcmis": str(row["organization_id"])},
         location=place or None,
@@ -864,9 +888,10 @@ def _organization_item(row: Json) -> Primitive:
             k: row[k]
             for k in (
                 "kind", "clinics", "patients", "limited_english_percent", "physicians_fte",
-                "record_systems", "report_year",
+                "record_systems", "report_year", "clinics_by_use", "hidden", "sites_as_of",
             )
-        },
+        }
+        | {k: row[k] for k in ("web_page", "website_text") if row[k]},
     )  # fmt: skip
 
 
@@ -883,7 +908,7 @@ def _site(site: Row, file: BulkFile) -> Json:
         "zip": site["zip"] or None,
         "county": site["county"] or None,
         "phone": site["phone"] or None,
-        "website": site["website"].strip("-") or None,
+        **_site_of([site]),
         "npi": site["npi"] or None,
         "hours_per_week": float(hours) if hours.replace(".", "").isdigit() else None,
         "location_type": site["location"] or None,

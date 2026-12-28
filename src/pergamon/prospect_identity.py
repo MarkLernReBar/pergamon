@@ -29,8 +29,10 @@ strictly conservative:
   extensions are cut and a leading NANP country code is dropped, so spellings
   of one number agree exactly.  A shared local number supports a join; a
   shared NANP toll-free number does not, because a chain prints the same 800
-  number on every branch.  Differing numbers are not a conflict — a site can
-  print several — they simply do not support.
+  number on every branch.  A 7-digit number has no area code and exists in every
+  area, so it supports a join only with agreeing locality evidence on both
+  listings.  Differing numbers are not a conflict — a site can print several —
+  they simply do not support.
 * A full street address (house number, street name, locality) agrees only
   through resolution's conservative address parser.  Matching full addresses
   support a join; two parsed-but-different street addresses are different
@@ -41,6 +43,13 @@ strictly conservative:
   branches defeat the match even with a shared brand URL.  A location one
   listing omits is unknown and defeats nothing.
 
+:func:`site_groups` applies the same comparison to a whole set of listings.  Its
+answer never depends on the order of the listings.  A listing that fits two others
+which do not fit each other joins neither of them, unless one of the two links is
+stronger, as a street address is stronger than a shared phone number.  That holds too
+when one of the two others was already joined with a further listing.  Two listings of
+one directory at one street address count as one place there.
+
 ``unknown`` is kept apart from ``mismatch`` in every reason.  No network
 access, no model calls, no probabilities: every result names the evidence used.
 """
@@ -48,7 +57,11 @@ access, no model calls, no probabilities: every result names the evidence used.
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass
+from functools import lru_cache
+from itertools import combinations
+from typing import Literal, NamedTuple
 from urllib.parse import urlparse
 
 from pydantic import BaseModel, ConfigDict, field_validator
@@ -61,6 +74,7 @@ from pergamon.resolution import (
     _canonical_city_tokens,
     _contains_phrase,
     _fold,
+    _is_region_key,
     _Jurisdiction,
     _jurisdictions_compatible,
     _Name,
@@ -69,7 +83,7 @@ from pergamon.resolution import (
     _parse_name,
 )
 
-__all__ = ["ListingRecord", "compare_listings", "host", "phone"]
+__all__ = ["Listed", "ListingRecord", "compare_listings", "host", "phone", "site_groups"]
 
 
 class ListingRecord(BaseModel):
@@ -119,20 +133,34 @@ _PLATFORM_SUFFIXES: frozenset[str] = frozenset(
     {
         # Social networks
         "facebook.com",
+        "fb.com",
+        "fb.me",
+        "m.me",
+        "wa.me",
+        "whatsapp.com",
         "instagram.com",
+        "instagr.am",
         "linkedin.com",
+        "lnkd.in",
         "x.com",
         "twitter.com",
         "tiktok.com",
         "youtube.com",
+        "youtu.be",
+        "vimeo.com",
         "pinterest.com",
         "reddit.com",
         "nextdoor.com",
         "threads.net",
+        "threads.com",
+        "bsky.app",
         "snapchat.com",
         # Maps and short links
         "google.com",
         "goo.gl",
+        "g.page",
+        "g.co",
+        "maps.apple.com",
         "mapquest.com",
         "bing.com",
         "waze.com",
@@ -142,7 +170,33 @@ _PLATFORM_SUFFIXES: frozenset[str] = frozenset(
         "ow.ly",
         "linktr.ee",
         "calendly.com",
-        # Review sites and large business directories
+        # Review sites, booking sites and large business directories
+        "localsearch.com",
+        "local.yahoo.com",
+        "allbiz.com",
+        "birdeye.com",
+        "bizapedia.com",
+        "booking.com",
+        "brownbook.net",
+        "chamberofcommerce.com",
+        "clutch.co",
+        "crunchbase.com",
+        "dnb.com",
+        "doordash.com",
+        "expedia.com",
+        "expertise.com",
+        "foursquare.com",
+        "grubhub.com",
+        "hotfrog.com",
+        "merchantcircle.com",
+        "opentable.com",
+        "resy.com",
+        "theknot.com",
+        "tripadvisor.ca",
+        "tripadvisor.co.uk",
+        "tripadvisor.com",
+        "ubereats.com",
+        "weddingwire.com",
         "yelp.com",
         "yelp.ca",
         "bbb.org",
@@ -239,7 +293,7 @@ def _is_platform_host(hostname: str) -> bool:
 # Extensions are cut before digits are read: "ext", "extension", a bare "x"
 # between digits, or "#", each optionally followed by "no" and punctuation.
 _EXTENSION_MARKER = re.compile(
-    r"(?:\bext(?:ension)?\b[.:\s]*(?:no\.?\s*)?|(?<=\d)\s*x\s*|#\s*)(?=\d)",
+    r"(?:(?<![a-z])ext(?:ension)?[.:\s-]*(?:no\.?\s*)?|(?<=\d)[\s,(]*x[.\s]*|#\s*)(?=\d)",
     re.IGNORECASE,
 )
 _TOLL_FREE_AREA_CODES = frozenset({"800", "833", "844", "855", "866", "877", "888"})
@@ -252,7 +306,8 @@ def phone(value: str) -> str | None:
 
     Extensions are cut, every non-digit is dropped, and a leading NANP country
     code is removed, so spellings of one number agree exactly.  Values with
-    fewer than 7 or more than 15 digits are not phones.  Spellings that
+    fewer than 7 or more than 15 digits are not phones, nor is a 10-digit filler
+    such as 000-000-0000.  Spellings that
     normalize to different digit strings never compare equal: there is no
     fuzzy phone identity, and a local national spelling of a foreign number
     does not equal its country-code spelling.
@@ -263,6 +318,8 @@ def phone(value: str) -> str | None:
     digits = re.sub(r"\D", "", value)
     if len(digits) == 11 and digits.startswith("1"):
         digits = digits[1:]
+    if len(digits) == 10 and len(set(digits)) == 1:
+        return None
     if _MIN_PHONE_DIGITS <= len(digits) <= _MAX_PHONE_DIGITS:
         return digits
     return None
@@ -330,6 +387,23 @@ def _composed_address(record: ListingRecord) -> str | None:
 
 
 def _profile(record: ListingRecord) -> _Profile:
+    return _parsed(
+        record.name,
+        record.website,
+        record.phone,
+        record.address,
+        record.city,
+        record.state,
+        record.country,
+    )
+
+
+@lru_cache(maxsize=512)
+def _parsed(*printed: str | None) -> _Profile:
+    """Parse one listing once, because a set of listings is compared pair by pair."""
+    record = ListingRecord.model_validate(
+        dict(zip(ListingRecord.model_fields, printed, strict=True))
+    )
     address = _parse_address(_composed_address(record))
     cities: set[str] = set()
     if record.city:
@@ -418,15 +492,12 @@ def _locality_agreement(lp: _Profile, rp: _Profile) -> bool:
 
     One listing's city against the other listing's bare state is not a
     comparable pair, so it does not count: locality evidence must intersect,
-    not merely coexist.
+    not merely coexist.  A country alone is no locality, because every branch of
+    a brand shares it.
     """
     if lp.cities and rp.cities and (lp.cities & rp.cities):
         return True
-    if (
-        lp.jurisdiction.keys
-        and rp.jurisdiction.keys
-        and _jurisdictions_compatible(lp.jurisdiction, rp.jurisdiction)
-    ):
+    if any(_is_region_key(key) for key in lp.jurisdiction.keys & rp.jurisdiction.keys):
         return True
     return _address_relation(lp.address, rp.address) == "match"
 
@@ -447,6 +518,11 @@ def _phone_gap(lp: _Profile, rp: _Profile) -> str:
         return "no phone number on either listing"
     if lp.phone is None or rp.phone is None:
         return "no phone number on one listing"
+    if lp.phone == rp.phone and not _is_toll_free(lp.phone):
+        return (
+            "the shared phone number has no area code and the listings carry no agreeing "
+            "locality evidence"
+        )
     if lp.phone == rp.phone:
         return "the shared phone number is toll-free and does not identify a single site"
     return "phone numbers differ (not treated as a conflict)"
@@ -465,6 +541,33 @@ def _domain_gap(lp: _Profile, rp: _Profile) -> str:
     if _is_platform_host(lp.host):
         return f"the shared host '{lp.host}' is a platform or directory page, not a firm domain"
     return "the shared business domain has no agreeing locality evidence on both listings"
+
+
+Anchor = Literal["address", "phone", "website"]
+# From the strongest link to the weakest. An address names one door. Branches can share the
+# phone of a head office, and every branch of a brand shares its website.
+_ANCHORS: tuple[Anchor, ...] = ("address", "phone", "website")
+
+
+def _anchor(lp: _Profile, rp: _Profile) -> Anchor | None:
+    """The strongest value that two listings share and that can stand for one site."""
+    if _address_relation(lp.address, rp.address) == "match":
+        return "address"
+    if (
+        lp.phone is not None
+        and lp.phone == rp.phone
+        and not _is_toll_free(lp.phone)
+        and (len(lp.phone) > _MIN_PHONE_DIGITS or _locality_agreement(lp, rp))
+    ):
+        return "phone"
+    if (
+        lp.host is not None
+        and lp.host == rp.host
+        and not _is_platform_host(lp.host)
+        and _locality_agreement(lp, rp)
+    ):
+        return "website"
+    return None
 
 
 def compare_listings(left: ListingRecord, right: ListingRecord) -> Resolution:
@@ -510,28 +613,14 @@ def compare_listings(left: ListingRecord, right: ListingRecord) -> Resolution:
             "asserted legal forms are not decided"
         )
 
-    left_site, right_site = left_profile.address, right_profile.address
-    if left_site is not None and right_site is not None:
-        relation = _address_relation(left_site, right_site)
-        if relation == "match":
-            place = ", ".join(
-                piece for piece in (left_site.street, left_site.city, left_site.region) if piece
-            )
-            return _match(f"compatible names and a matching full site address ({place})")
-
-    if (
-        left_profile.phone is not None
-        and left_profile.phone == right_profile.phone
-        and not _is_toll_free(left_profile.phone)
-    ):
+    anchor = _anchor(left_profile, right_profile)
+    site = left_profile.address
+    if anchor == "address" and site is not None:
+        place = ", ".join(piece for piece in (site.street, site.city, site.region) if piece)
+        return _match(f"compatible names and a matching full site address ({place})")
+    if anchor == "phone":
         return _match(f"compatible names and the same local phone number ({left_profile.phone})")
-
-    if (
-        left_profile.host is not None
-        and left_profile.host == right_profile.host
-        and not _is_platform_host(left_profile.host)
-        and _locality_agreement(left_profile, right_profile)
-    ):
+    if anchor == "website":
         return _match(
             f"compatible names, the same exact business domain "
             f"({left_profile.host}) and agreeing locality evidence"
@@ -547,3 +636,117 @@ def compare_listings(left: ListingRecord, right: ListingRecord) -> Resolution:
         if gap
     ]
     return _unresolved("compatible names but no independent site anchor: " + "; ".join(gaps))
+
+
+# ---------------------------------------------------------------------------
+# A whole set of listings
+# ---------------------------------------------------------------------------
+
+
+class Listed(NamedTuple):
+    """One listing with the directory that printed it and its stable ID there."""
+
+    source: str
+    id: str
+    record: ListingRecord
+
+
+def site_groups(listings: Sequence[Listed]) -> list[list[int]]:
+    """Put the listings of one site together. Returns positions in ``listings``.
+
+    The groups depend on what the listings say and never on their order.  Links are read
+    from the strongest kind to the weakest.  Places are joined only when every one of
+    them matches every other one.  Where a place links two others that do not match each
+    other, none of them is joined at that step.  A place that was joined at an earlier step
+    still counts as one of the two others.
+
+    A place is one listing, or all listings of one directory at one street address.  It
+    matches another place when one of its listings does and none of them is different.  A
+    group holds one listing of each directory, because a second one there has the same
+    origin: the one that matches most of the group is kept, then the fuller one, then the
+    one with the smaller ID.  The other stays a group of its own.
+    """
+    links: dict[tuple[int, int], int] = {}
+    apart: set[tuple[int, int]] = set()
+    for a, b in combinations(range(len(listings)), 2):
+        left, right = listings[a].record, listings[b].record
+        status = compare_listings(left, right).status
+        if status == "different":
+            apart |= {(a, b), (b, a)}
+        elif status == "match" and (anchor := _anchor(_profile(left), _profile(right))):
+            links[a, b] = links[b, a] = _ANCHORS.index(anchor)
+    places = _places(listings, links)
+    between: dict[tuple[int, int], int] = {}
+    for a, b in combinations(range(len(places)), 2):
+        pairs = [(one, other) for one in places[a] for other in places[b]]
+        ranks = [links[pair] for pair in pairs if pair in links]
+        if ranks and not apart.intersection(pairs):
+            between[a, b] = between[b, a] = min(ranks)
+
+    def fits(one: Sequence[int], other: Sequence[int], step: int) -> bool:
+        found = [between.get((a, b)) for a in one for b in other]
+        ranks = [rank for rank in found if rank is not None]
+        return len(ranks) == len(found) and min(ranks) <= step
+
+    def rivalled(whole: Sequence[int], step: int) -> bool:
+        """A place outside the set fits one member as well as the set does, and not another."""
+        linked = {
+            other
+            for (one, other), rank in between.items()
+            if one in whole and other not in whole and rank <= step
+        }
+        return any((one, other) not in between for one in whole for other in linked)
+
+    def shown(group: Sequence[int]) -> list[int]:
+        """One listing of each directory, or nothing when they do not all match."""
+        members = [index for place in group for index in places[place]]
+
+        def preference(index: int) -> tuple[int, int, str]:
+            listed = listings[index]
+            matches = sum(
+                (index, other) in links and listings[other].source != listed.source
+                for other in members
+            )
+            return -matches, -len(listed.record.model_dump(exclude_none=True)), listed.id
+
+        best = sorted(members, key=preference, reverse=True)
+        kept = sorted({listings[index].source: index for index in best}.values())
+        whole = len(kept) > 1 and all(pair in links for pair in combinations(kept, 2))
+        return kept if whole else []
+
+    groups = [[place] for place in range(len(places))]
+    for step in range(len(_ANCHORS)):
+        waiting, result = groups, []
+        while waiting:
+            linked, waiting = [waiting[0]], waiting[1:]
+            for group in linked:  # Grows while it is read, so it ends with every linked group.
+                near = [other for other in waiting if fits(group, other, step)]
+                linked.extend(near)
+                waiting = [other for other in waiting if other not in near]
+            whole = [place for group in linked for place in group]
+            fit = all(fits(a, b, step) for a, b in combinations(linked, 2))
+            if fit and not (len(linked) > 1 and rivalled(whole, step)) and shown(whole):
+                result.append(whole)
+            else:
+                result.extend(linked)
+        groups = result
+    joined = [kept for group in groups if (kept := shown(group))]
+    alone = {*range(len(listings))}.difference(*joined)
+    return sorted([*joined, *([index] for index in alone)])
+
+
+def _places(listings: Sequence[Listed], links: dict[tuple[int, int], int]) -> list[list[int]]:
+    """Listings of one directory at one street address together, every other one alone."""
+    every = range(len(listings))
+    door = _ANCHORS.index("address")
+    near = [
+        [b for b in every if b == a or (links.get((a, b)) == door and _same_source(listings, a, b))]
+        for a in every
+    ]
+    # A house number without its suite fits two suites that differ. Those stay apart.
+    whole = [all(near[b] == near[a] for b in near[a]) for a in every]
+    return [near[a] if whole[a] else [a] for a in every if not whole[a] or near[a][0] == a]
+
+
+def _same_source(listings: Sequence[Listed], a: int, b: int) -> bool:
+    return listings[a].source == listings[b].source

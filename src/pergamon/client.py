@@ -28,7 +28,7 @@ import httpx
 from pydantic import BaseModel, JsonValue, TypeAdapter, ValidationError
 
 from pergamon import __version__
-from pergamon.contracts import ErrorResponse
+from pergamon.contracts import ErrorDetail, ErrorResponse
 from pergamon.errors import InvalidOptions, PergamonError
 from pergamon.questions import AskRequest, Report
 from pergamon.tables import csv_lines
@@ -75,10 +75,22 @@ WORKFLOW_NETWORK_GUIDANCE = (
 
 
 class ClientError(PergamonError):
-    """A server response the client cannot use. Carries the server's error code."""
+    """A server response the client cannot use.
+
+    ``error`` holds what the server said, with its code, whether to try again and after how many
+    seconds. It is None when the server sent no Pergamon error. ``code`` names this exception.
+    """
 
     status_code = 502
     code = "client_error"
+    error: ErrorDetail | None = None
+
+    def _said(self, detail: ErrorDetail) -> Self:
+        self.error = detail
+        self.retryable = detail.retryable
+        if detail.retry_after_seconds is not None:
+            self.headers = {"Retry-After": str(detail.retry_after_seconds)}
+        return self
 
 
 class AskUnavailable(ClientError):
@@ -185,17 +197,17 @@ def _failure(
                     message + " Check the workflow name, its inputs and limit (1-20).",
                     details=detail.details,
                     upstream_status=detail.upstream_status,
-                )
+                )._said(detail)
             return QuestionRejected(
                 message + " Check the question, limit (1-200) and max_calls (1-60).",
                 details=detail.details,
                 upstream_status=detail.upstream_status,
-            )
+            )._said(detail)
         return ClientError(
             message,
             details=detail.details,
             upstream_status=detail.upstream_status,
-        )
+        )._said(detail)
     if response.status_code in (404, 405):
         if workflow:
             return WorkflowUnavailable(WORKFLOW_GUIDANCE, upstream_status=response.status_code)

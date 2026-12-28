@@ -3931,7 +3931,7 @@
       "name",
       "license"
     ],
-    "limits": "The city is the nearest town. A pit has directions, not a street address. The operator is in the manager field. No phone, website or email. Some rows show an end date that has passed, though the publisher counts them as current.",
+    "limits": "The city is the nearest town. A pit has directions, not a street address. The operator is in the manager field. No phone, website or email. Some rows show an end date that has passed, though the publisher counts them as current. Acres are the area disturbed, not the whole site.",
     "counted": 1077,
     "counted_on": "2026-12-25"
   },
@@ -7532,7 +7532,7 @@
       "phone",
       "license"
     ],
-    "limits": "The row number is the publisher's own and can change when the file is loaded again. Licensed programs house people. Certified programs are for outpatients. No website or email. Some rows show an end date that has passed, though the publisher counts them as current.",
+    "limits": "The row number is the publisher's own and can change when the file is loaded again. Licensed programs house people. Certified programs are for outpatients. No website or email. Some rows show an end date that has passed, though the publisher counts them as current. Beds are the total capacity, which for outpatient programs is not beds.",
     "counted": 2264,
     "counted_on": "2026-12-25"
   },
@@ -7685,7 +7685,7 @@
       "phone",
       "license"
     ],
-    "limits": "State-licensed facilities where patients stay. No website or email.",
+    "limits": "State-licensed facilities where patients stay. No website or email. Beds are the patient capacity.",
     "counted": 83,
     "counted_on": "2026-12-25"
   },

@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field, JsonValue
 
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, ProviderDescriptor
 from pergamon.errors import ResourceNotFound, UpstreamError
-from pergamon.http import HttpGateway, ensure_success
+from pergamon.http import HttpGateway, ensure_success, note_unread
 from pergamon.primitive_utils import (
     as_dict,
     as_list,
@@ -487,9 +487,9 @@ class TflAdapter(SourceAdapter):
                 allowed_hosts=TFL_HOSTS,
             )
             ensure_success(result, provider=self.provider_id)
+            body = as_object(result.json(), context="TfL bike point detail")
         except UpstreamError:
             return None
-        body = as_object(result.json(), context="TfL bike point detail")
         properties: dict[str, JsonValue] = {}
         for prop in as_list(body.get("additionalProperties")) or []:
             item = as_dict(prop)
@@ -551,6 +551,7 @@ class TflAdapter(SourceAdapter):
             record["empty_docks"] = detail.get("NbEmptyDocks")
             record["docks"] = detail.get("NbDocks")
         if unread:
+            note_unread()
             left = f"The dock counts could not be read for this many points: {unread}."
             note = {"note": " ".join(filter(None, (text_value(note.get("note")), left)))}
         return AdapterResult(

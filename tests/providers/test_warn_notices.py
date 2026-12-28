@@ -11,6 +11,7 @@ from typing import Any
 import httpx
 import pytest
 from conftest import call_adapter
+from old_calls import call
 from openpyxl import Workbook
 from pydantic import ValidationError
 
@@ -895,3 +896,63 @@ def test_how_far_back_a_search_goes() -> None:
     ):
         with pytest.raises(ValidationError):
             options(wrong)
+
+
+async def test_pin_old_fields_and_marks_stay(settings: Settings) -> None:
+    result = await call_adapter(
+        adapter(settings, joblink), "layoffs.search", {**WINDOW, "states": ["KS"]}
+    )
+    (notice,) = result.data["notices"]
+    assert notice["notice_link"].endswith("/search/warn_lookups/1")
+    assert "KS" in result.data["covered_states"]
+    (event,) = result.primitives
+    assert event.identifiers["state"] == "KS"
+    assert {"statutory", "warn_notice", "ks"} <= set(event.labels)
+
+
+async def test_pin_a_call_without_dates_says_what_it_left_out(settings: Settings) -> None:
+    handler = answers({"listings-": texas()})
+    options = {"states": ["TX"], "notice_to": "2026-12-20"}
+    result = await call_adapter(adapter(settings, handler), "layoffs.search", options)
+    assert "as no notice_from was given" in result.data["note"]
+    result = await call_adapter(
+        adapter(settings, handler), "layoffs.search", {**WINDOW, "states": ["TX"]}
+    )
+    assert "as no notice_from was given" not in result.data["note"]
+
+
+async def test_pin_x5_a_state_that_failed_makes_the_answer_partial(settings: Settings) -> None:
+    result = await call_adapter(
+        adapter(settings, joblink), "layoffs.search", {**WINDOW, "states": ["KS", "TX"]}
+    )
+    assert result.partial is True and result.data["returned_count"] == 1
+
+
+OLD_LAYOFFS, OLD_STATES = "layoff-notices:notices.search", "layoff-notices:states.list"
+
+
+async def test_pin_the_old_provider_answers_with_its_old_fields(settings: Settings) -> None:
+    book = texas(
+        ["2026-03-02", "Birch Mills", "Dallas", "x", 140, "2026-05-01", "2026-03-03", "Irving"],
+        ["2026-04-02", "Oak Freight", "Harris", "x", 90, "2026-05-01", "2026-04-03", "Houston"],
+    )
+    handler = answers({"listings-2026": book})
+    window = WINDOW
+    found = await call(settings, handler, OLD_LAYOFFS, states=["Texas"], limit=1, **window)
+    (row,) = found.data["notices"]
+    assert (row["company"], row["workers"], row["notice_date"]) == (
+        "Oak Freight",
+        90,
+        "2026-04-02",
+    )
+    assert "employees_affected" not in row
+    assert found.data["count"] == 1 and found.page.next_cursor == "1"
+    (event,) = found.primitives
+    assert event.provider == "layoff-notices" and event.id.startswith("layoff-notices:")
+    # Notes name the fields and options of the operation that was called.
+    assert "employees_affected" not in found.data["note"]
+    assert (found.data["states_read"], found.data["total"]) == (["TX"], 2)
+    big = await call(settings, handler, OLD_LAYOFFS, states=["TX"], min_workers=100, **window)
+    assert [one["company"] for one in big.data["notices"]] == ["Birch Mills"]
+    states = await call(settings, handler, OLD_STATES)
+    assert {one["state"] for one in states.data["states"]} >= {"Texas", "Kansas"}

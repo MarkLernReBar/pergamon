@@ -237,6 +237,11 @@ def _route(
             else:
                 details = [*proposal.required, *proposal.problems]
                 guidance = "Resolve " + ", ".join(details) + " and plan again with inputs."
+                if "condition" in fields and name == "prospect":
+                    guidance = (
+                        f"The business directories cannot check '{fields['condition']}'. Ask for "
+                        "the place alone, or search for a source that holds that fact."
+                    )
                 if name == "hiring" and "board" in proposal.required:
                     guidance += " Name the employer's own board or paste its board URL."
                 elif (

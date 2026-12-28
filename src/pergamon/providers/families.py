@@ -5,7 +5,7 @@ import re
 from datetime import datetime
 from email.utils import parsedate_to_datetime
 from typing import Annotated, Self, cast
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 from xml.etree.ElementTree import Element, ParseError
 
 from defusedxml import ElementTree as SafeElementTree
@@ -425,6 +425,23 @@ def feed_timestamp(value: str) -> datetime | None:
         return parse_datetime(value)
 
 
+def _full_link(link: str | None, base: str) -> str | None:
+    """A link of an entry in full. A feed may give it relative to its own address."""
+    if not link:
+        return None
+    if link.lower().startswith("www."):
+        return f"https://{link}"
+    return _joined(base, link.strip()) or link
+
+
+def _joined(base: str, link: str) -> str | None:
+    """The link in full, or None when it cannot be read as an address."""
+    try:
+        return urljoin(base, link)
+    except ValueError:
+        return None
+
+
 class FeedAdapter(SourceAdapter):
     provider_id = "feeds"
 
@@ -496,7 +513,7 @@ class FeedAdapter(SourceAdapter):
             raise InvalidOptions(f"Invalid configured feed URL: {feed.feed}")
         result = await self._http.get(url, allowed_hosts=(host,))
         ensure_success(result, provider=self.provider_id)
-        entries = self._parse(result.content, feed.feed)
+        entries = self._parse(result.content, feed.feed, result.url)
         limited = entries[: feed.limit]
         return AdapterResult(
             data={"feed": feed.feed, "entries": limited, "count": len(limited)},
@@ -591,7 +608,7 @@ class FeedAdapter(SourceAdapter):
             attributes=dict(feed),
         )
 
-    def _parse(self, content: bytes, feed: str) -> list[dict[str, JsonValue]]:
+    def _parse(self, content: bytes, feed: str, url: str) -> list[dict[str, JsonValue]]:
         try:
             root = SafeElementTree.fromstring(content)
         except (ParseError, ValueError, DefusedXmlException) as exc:
@@ -608,7 +625,7 @@ class FeedAdapter(SourceAdapter):
                     {
                         "id": self._child_text(item, "guid") or self._child_text(item, "link"),
                         "title": self._child_text(item, "title") or "Untitled",
-                        "url": self._child_text(item, "link"),
+                        "url": _full_link(self._child_text(item, "link"), url),
                         "summary": self._child_text(item, "description"),
                         "published_at": self._child_text(item, "pubDate")
                         or self._child_text(item, "date"),
@@ -618,13 +635,23 @@ class FeedAdapter(SourceAdapter):
             return entries
         atom_ns = "{http://www.w3.org/2005/Atom}"
         for entry in root.findall(f"{atom_ns}entry"):
-            link = entry.find(f"{atom_ns}link")
+            links = [one for one in entry.findall(f"{atom_ns}link") if one.attrib.get("href")]
+            # alternate is the page itself, and the meaning of a link without rel.
+            link = next(
+                (one for one in links if one.attrib.get("rel", "alternate") == "alternate"),
+                links[0] if links else None,
+            )
+            xml_base = "{http://www.w3.org/XML/1998/namespace}base"
+            base = url
+            for element in (root, entry, *([] if link is None else [link])):
+                # A base that cannot be read is left out. The entry still counts.
+                base = _joined(base, element.attrib.get(xml_base, "")) or base
             entries.append(
                 {
                     "id": self._text(entry, f"{atom_ns}id")
                     or (link.attrib.get("href") if link is not None else None),
                     "title": self._text(entry, f"{atom_ns}title") or "Untitled",
-                    "url": link.attrib.get("href") if link is not None else None,
+                    "url": _full_link(link.attrib["href"], base) if link is not None else None,
                     "summary": self._text(entry, f"{atom_ns}summary")
                     or self._text(entry, f"{atom_ns}content"),
                     "published_at": self._text(entry, f"{atom_ns}published")
@@ -639,9 +666,9 @@ class FeedAdapter(SourceAdapter):
     @staticmethod
     def _child_text(element: Element, local_name: str) -> str | None:
         for child in element:
-            if child.tag.rsplit("}", 1)[-1] == local_name:
-                value = child.text
-                return value.strip() if isinstance(value, str) and value.strip() else None
+            # An atom:link without text can stand before the link of an RSS item.
+            if child.tag.rsplit("}", 1)[-1] == local_name and (value := (child.text or "").strip()):
+                return value
         return None
 
     @staticmethod

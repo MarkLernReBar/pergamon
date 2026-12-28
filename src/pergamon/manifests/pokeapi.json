@@ -133,7 +133,15 @@
           "name": {
             "$path": "name"
           },
-          "entity_type": "pokemon_type"
+          "entity_type": "pokemon_type",
+          "url": {
+            "$concat": [
+              "https://pokeapi.co/api/v2/type/",
+              {
+                "$path": "name"
+              }
+            ]
+          }
         }
       }
     }

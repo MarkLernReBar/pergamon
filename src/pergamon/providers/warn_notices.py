@@ -21,7 +21,7 @@ from pydantic import AfterValidator, BaseModel, Field, JsonValue, field_validato
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import InvalidOptions, PergamonError, UpstreamError
-from pergamon.http import HttpGateway
+from pergamon.http import HttpGateway, note_unread
 from pergamon.primitives import Event, Observation, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.bulk_files import Memory
@@ -296,6 +296,11 @@ class WarnNoticesAdapter(SourceAdapter):
         rows.sort(key=lambda n: (n.company.casefold(), n.state))
         rows.sort(key=lambda n: (n.dated() or (date.min, date.min))[1], reverse=True)
         notes = [_ABOUT]
+        if options.notice_from is None:
+            notes.append(
+                f"Only notices since {start.isoformat()} were searched, as no notice_from was "
+                "given. Set it to an earlier day for older ones."
+            )
         opened: list[str] = []
         shown = [replace(n) for n in rows[options.offset : options.offset + options.limit]]
         waiting = [notice for notice in shown if notice.detail]
@@ -307,6 +312,7 @@ class WarnNoticesAdapter(SourceAdapter):
                 await open_detail(self._http, notice)
                 opened.append(url)
             except PergamonError as exc:
+                note_unread()
                 notes.append(f"The page of one {STATES[notice.state].name} notice did not open.")
                 if exc.upstream_status in (401, 403, 429):
                     break
@@ -372,6 +378,7 @@ class WarnNoticesAdapter(SourceAdapter):
             "returned_count": len(shown),
             "total_matches": len(rows),
             "by_state": dict(Counter(notice.state for notice in rows).most_common()),
+            "covered_states": [*STATES],
             "queried_states": [*(code for code, _ in good)],
             "unavailable_states": [*sorted(failed)],
             "not_read": cast(JsonValue, missing),
@@ -386,6 +393,7 @@ class WarnNoticesAdapter(SourceAdapter):
             source_urls=[*dict.fromkeys(url for _, found in good for url in found.urls), *opened],
             page=Page(next_cursor=str(following) if more else None, total=len(rows)),
             primitives=[self._event(notice) for notice in shown],
+            partial=bool(failed),
         )
 
     @staticmethod
@@ -439,6 +447,8 @@ class WarnNoticesAdapter(SourceAdapter):
             "reason": notice.reason,
             "industry": notice.industry,
             "notice_number": notice.number,
+            "notice_link": notice.link,
+            "detail_page": notice.detail,
         }
         day = notice.notice_date or notice.received_date
         if day and notice.effective_date and (day - notice.effective_date).days > 120:
@@ -476,7 +486,15 @@ class WarnNoticesAdapter(SourceAdapter):
             end_at=at(notice.effective_until),
             location=where,
             organizer=notice.company,
-            labels=["layoff_notice", *([notice.action] if notice.action else [])],
+            identifiers={"state": notice.state},
+            labels=[
+                "layoff_notice",
+                *([notice.action] if notice.action else []),
+                "statutory",
+                "warn_notice",
+                notice.state.lower(),
+                *([notice.action_text.casefold()] if notice.action_text else []),
+            ],
             attributes=self._row(notice),
         )
 

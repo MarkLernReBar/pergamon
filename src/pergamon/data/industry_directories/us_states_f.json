@@ -5815,7 +5815,7 @@
     "always": [
       "name"
     ],
-    "limits": "One row for each village, so a utility that serves many villages has many rows. Sizes are for that village and year. Anchorage, Fairbanks, Juneau and other places with cheap power are not in it. No address or phone.",
+    "limits": "One row for each village, so a utility that serves many villages has many rows. Sizes are for that village and year. Anchorage, Fairbanks, Juneau and other places with cheap power are not in it. No address or phone. The fuel column names no unit. Gallons is our reading.",
     "counted": 189,
     "counted_on": "2026-12-26"
   },

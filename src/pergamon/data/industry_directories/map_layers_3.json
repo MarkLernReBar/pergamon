@@ -7621,7 +7621,7 @@
       "street",
       "phone"
     ],
-    "limits": "All kinds of care homes with the number of beds of each kind. The administrator is a person and is left out, but the email can be that of the administrator. The state map gives no date.",
+    "limits": "All kinds of care homes with the number of beds of each kind. The administrator is a person and is left out, but the email can be that of the administrator. The state map gives no date. The state counts assisted living in beds, also where the size says units.",
     "counted": 169,
     "counted_on": "2026-12-26"
   },
@@ -8378,6 +8378,7 @@
       "address.city": "CITY",
       "address.postal_code": "ZIP",
       "size.employees": "EMPNUM",
+      "size.revenue": "SALESVOL",
       "size.sales_usd": "SALESVOL",
       "size.square_feet": "SQFOOTAGE",
       "facts.kind": "PLACETYPE",
@@ -8403,7 +8404,7 @@
       "name",
       "street"
     ],
-    "limits": "Stations and stores in the whole state. Bought data from Data Axle, so staff and sales are estimates and some rows are old. The street has no house number on many rows. No phone or website.",
+    "limits": "Stations and stores in the whole state. Bought data from Data Axle, so staff and sales are estimates and some rows are old. The street has no house number on many rows. No phone or website. The sales column names no currency or unit.",
     "counted": 1520,
     "counted_on": "2026-12-26"
   },
@@ -8449,6 +8450,7 @@
       "address.city": "CITY",
       "address.postal_code": "ZIP",
       "size.employees": "EMPNUM",
+      "size.revenue": "SALESVOL",
       "size.sales_usd": "SALESVOL",
       "size.square_feet": "SQFOOTAGE",
       "facts.kind": "PLACETYPE",
@@ -8468,7 +8470,7 @@
       "name",
       "street"
     ],
-    "limits": "Shops whose main trade is tobacco, vapes or CBD. Gas stations that sell cigarettes are not on it. Bought data from Data Axle, so staff and sales are estimates and some rows are old. The street has no house number on many rows. No phone or website.",
+    "limits": "Shops whose main trade is tobacco, vapes or CBD. Gas stations that sell cigarettes are not on it. Bought data from Data Axle, so staff and sales are estimates and some rows are old. The street has no house number on many rows. No phone or website. The sales column names no currency or unit.",
     "counted": 237,
     "counted_on": "2026-12-26"
   },
@@ -8501,6 +8503,7 @@
       "address.city": "CITY",
       "address.postal_code": "ZIP",
       "size.employees": "EMPNUM",
+      "size.revenue": "SALESVOL",
       "size.sales_usd": "SALESVOL",
       "size.square_feet": "SQFOOTAGE",
       "facts.kind": "PLACETYPE",
@@ -8519,7 +8522,7 @@
       "name",
       "street"
     ],
-    "limits": "Hotels, motels and lodges in the whole state as of 2024. Bought data from Data Axle, so staff and sales are estimates and some rows are old. The street has no house number on many rows. No phone or website.",
+    "limits": "Hotels, motels and lodges in the whole state as of 2024. Bought data from Data Axle, so staff and sales are estimates and some rows are old. The street has no house number on many rows. No phone or website. The sales column names no currency or unit.",
     "counted": 503,
     "counted_on": "2026-12-26"
   },
@@ -9293,7 +9296,7 @@
       "street",
       "phone"
     ],
-    "limits": "Licensed centers from the state register of 2021 and 2022, put on this map in 2023. A center that opened or closed since then is wrong or missing. The number of children is missing on a part of the rows.",
+    "limits": "Licensed centers from the state register of 2021 and 2022, put on this map in 2023. A center that opened or closed since then is wrong or missing. The number of children is missing on a part of the rows. The column behind licensed_children is only called Population.",
     "counted": 1416,
     "counted_on": "2026-12-26"
   },
@@ -20206,7 +20209,7 @@
       "street",
       "phone"
     ],
-    "limits": "Businesses in Lafayette, Iberia, St. Landry and nearby parishes, and many in Jefferson Parish. Bought business data of 2024, so staff and sales are estimates and some places closed since then. Doctors, lawyers, agents and advisers listed without a company word in the name are left out. No website or email.",
+    "limits": "Businesses in Lafayette, Iberia, St. Landry and nearby parishes, and many in Jefferson Parish. Bought business data of 2024, so staff and sales are estimates and some places closed since then. Doctors, lawyers, agents and advisers listed without a company word in the name are left out. No website or email. The sales column names no unit. Thousands of US dollars is our reading.",
     "counted": 22166,
     "counted_on": "2026-12-26",
     "company_words": {

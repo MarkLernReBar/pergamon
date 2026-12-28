@@ -20707,7 +20707,7 @@
       "name",
       "street"
     ],
-    "limits": "One county, south of Cincinnati. The legal name is the owner of the land, which can differ from the operator. No email.",
+    "limits": "One county, south of Cincinnati. The legal name is the owner of the land, which can differ from the operator. No email. Rooms are the number of units on the property.",
     "counted": 47,
     "counted_on": "2026-12-26"
   },
@@ -30592,7 +30592,7 @@
       "street"
     ],
     "bought": true,
-    "limits": "The city published bought business data of September 2025. A quarter of the rows are there twice, so the count is too high. Staff, sales and floor space are estimates, and a person who works alone can be listed under their own name. No phone, website or email.",
+    "limits": "The city published bought business data of September 2025. A quarter of the rows are there twice, so the count is too high. Staff, sales and floor space are estimates, and a person who works alone can be listed under their own name. No phone, website or email. The sales column names no currency or unit.",
     "counted": 13992,
     "counted_on": "2026-12-26"
   },
@@ -36925,7 +36925,7 @@
       "street"
     ],
     "bought": true,
-    "limits": "The city published bought business data of August 2025. Staff and sales are estimates. Businesses run from a home are left out, but a person who works alone, such as a doctor, can be listed by name. No email.",
+    "limits": "The city published bought business data of August 2025. Staff and sales are estimates. Businesses run from a home are left out, but a person who works alone, such as a doctor, can be listed by name. No email. The sales column names no currency or unit.",
     "counted": 6933,
     "counted_on": "2026-12-26"
   },
@@ -40220,7 +40220,7 @@
       "street"
     ],
     "bought": true,
-    "limits": "The city published bought business data of March 2025. Staff, sales and floor space are estimates. Businesses run from a home are left out, but a doctor or lawyer can be listed by name. No email.",
+    "limits": "The city published bought business data of March 2025. Staff, sales and floor space are estimates. Businesses run from a home are left out, but a doctor or lawyer can be listed by name. No email. The sales column names no currency or unit.",
     "counted": 2428,
     "counted_on": "2026-12-26"
   },
@@ -63368,7 +63368,7 @@
       "street"
     ],
     "bought": true,
-    "limits": "Bought business data that the city published in October 2025. Staff and sales are ranges and estimates. A doctor or lawyer can be listed by name. The manager is a person and is left out. No website or email.",
+    "limits": "Bought business data that the city published in October 2025. Staff and sales are ranges and estimates. A doctor or lawyer can be listed by name. The manager is a person and is left out. No website or email. The sales column names no currency.",
     "counted": 9507,
     "counted_on": "2026-12-26"
   },
@@ -66808,7 +66808,7 @@
       "street"
     ],
     "bought": true,
-    "limits": "Orlando and the towns around it. The county published bought business data of 2024. Staff and sales are ranges and estimates. People who work alone, such as doctors, are left out, and so are kiosks and car chargers. No email.",
+    "limits": "Orlando and the towns around it. The county published bought business data of 2024. Staff and sales are ranges and estimates. People who work alone, such as doctors, are left out, and so are kiosks and car chargers. No email. The sales column names no currency.",
     "counted": 61381,
     "counted_on": "2026-12-26"
   },
@@ -76479,7 +76479,7 @@
       "street"
     ],
     "bought": true,
-    "limits": "The larger plants of the county, from bought data of July 2024. Staff, sales and size are estimates. The county left the house number out of the street. No phone, website or email.",
+    "limits": "The larger plants of the county, from bought data of July 2024. Staff, sales and size are estimates. The county left the house number out of the street. No phone, website or email. The sales column names no currency or unit.",
     "counted": 312,
     "counted_on": "2026-12-26"
   }

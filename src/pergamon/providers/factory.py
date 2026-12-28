@@ -73,6 +73,7 @@ from pergamon.providers import (
     public_search_metrics,
     registration_rights,
     rental_managers,
+    retired_operations,
     sales_sources,
     sam_opportunities,
     sba_loans,
@@ -328,6 +329,7 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
     adapters.extend(charter_operators.build_adapters(settings, http))
     adapters.extend(electric_utilities.build_adapters(settings, http))
     adapters.extend(build_manifest_adapters(http))
+    adapters = retired_operations.restore(adapters, settings, http)
     adapters.extend(
         PortalAdapter(
             http,

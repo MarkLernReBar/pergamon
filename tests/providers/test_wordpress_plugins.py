@@ -869,3 +869,10 @@ def test_every_operation_is_described(settings: Settings) -> None:
     adapter = build_adapters(settings, HttpGateway(settings))[0]
     assert {c.id for c in adapter.descriptor.capabilities} == adapter.primitive_capabilities()
     assert "Disallow: /" in (adapter.descriptor.license or "")
+
+
+async def test_themes_that_could_not_be_read_are_not_counted_as_none(ask, site) -> None:
+    site.fail["query_themes"] = 403
+    result = await ask(MAKER, maker="slotmakers")
+    assert (result.data["themes_count"], result.data["theme_installs"]) == (None, None)
+    assert result.data["plugins_count"] == 2 and "themes could not be read" in result.data["note"]

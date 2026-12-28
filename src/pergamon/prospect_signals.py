@@ -79,7 +79,8 @@ _OWNER_SELECT = ",".join(
         "owner_name_suffix",
         "owner_title",
         "trim(coalesce(owner_first_name,'') || coalesce(' ' || owner_middle_initial,'') "
-        "|| coalesce(' ' || owner_last_name,'')) as contact_name",
+        "|| coalesce(' ' || owner_last_name,'') || coalesce(' ' || owner_name_suffix,'')) "
+        "as contact_name",
         ":id",
     )
 )
@@ -350,7 +351,8 @@ async def rows(run: TableRun[WorkflowReport], groups: list[list[Pick]]) -> list[
             lead.gaps["owners"] = (
                 "The owners dataset lists no readable owner name for this account."
             )
-        seen_owners: set[tuple[str, str, int, str]] = set()
+        # The city can hold one owner of an account in two rows. That is one listing.
+        seen_owners: set[tuple[str, str, str]] = set()
         contacts = 0
         for owner_pick in owner_picks:
             named = _contact_name(owner_pick)
@@ -358,7 +360,8 @@ async def rows(run: TableRun[WorkflowReport], groups: list[list[Pick]]) -> list[
                 continue
             name_value, name_path = named
             role = _text(owner_pick.record.facts.get("owner_title"))
-            entry = (name_value, role or "", owner_pick.source, owner_pick.record.id)
+            suffix = _text(owner_pick.record.facts.get("owner_name_suffix"))
+            entry = (name_value, role or "", suffix or "")
             if entry in seen_owners:
                 run.note("The publisher listed the same owner more than once.")
                 continue

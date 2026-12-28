@@ -3825,7 +3825,7 @@
       "city",
       "phone"
     ],
-    "limits": "As of September 2024. The county calls many small assisted living homes nursing homes, so check the license.",
+    "limits": "As of September 2024. The county calls many small assisted living homes nursing homes, so check the license. Beds can also be slots, which the county counts together with them.",
     "counted": 190,
     "counted_on": "2026-12-26"
   },
@@ -11479,7 +11479,43 @@
       "license.type": "certification_type",
       "license.number": "certification_number",
       "license.expires": "certification_expiration_date",
-      "facts.goods_and_services": "nigp_code_and_description"
+      "facts.goods_and_services": "nigp_code_and_description",
+      "facts.small_business_since": {
+        "source": [
+          "small_start_date"
+        ],
+        "date": "%Y-%m-%dT%H:%M:%S.%f"
+      },
+      "facts.micro_business_since": {
+        "source": [
+          "micro_start_date"
+        ],
+        "date": "%Y-%m-%dT%H:%M:%S.%f"
+      },
+      "facts.women_owned_since": {
+        "source": [
+          "women_owned_start_date"
+        ],
+        "date": "%Y-%m-%dT%H:%M:%S.%f"
+      },
+      "facts.minority_owned_since": {
+        "source": [
+          "minority_owned_start_date"
+        ],
+        "date": "%Y-%m-%dT%H:%M:%S.%f"
+      },
+      "facts.service_disabled_veteran_since": {
+        "source": [
+          "service_disabled_veteran"
+        ],
+        "date": "%Y-%m-%dT%H:%M:%S.%f"
+      },
+      "facts.disadvantaged_business_since": {
+        "source": [
+          "dbe_start_date"
+        ],
+        "date": "%Y-%m-%dT%H:%M:%S.%f"
+      }
     },
     "active": [
       {

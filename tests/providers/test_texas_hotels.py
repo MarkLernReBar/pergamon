@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import date
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -134,6 +134,27 @@ async def test_the_owner_of_a_texas_hotel_comes_from_its_tax_permit(adapter) -> 
     assert row["licence_holder_office"] == "Other City, OK"
     assert row["street"] == "1009 TX 21"
     assert "no revenue" in str(data["notes"])
+
+
+async def test_the_name_of_a_taxpayer_is_read_again_after_two_days(
+    adapter: HotelOperatorsAdapter, texas: Texas, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def named() -> int:
+        return sum(texas_hotels._TAXPAYERS in url.path for url in texas.asked)
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz: Any = None) -> datetime:
+            return datetime.now(tz) - timedelta(days=2)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(texas_hotels, "datetime", Clock)
+        await find(adapter, name="Courtyard Example City")
+        once = named()
+        await find(adapter, name="Courtyard Example City")
+        assert named() == once > 0
+    await find(adapter, name="Courtyard Example City")
+    assert named() > once
 
 
 async def test_new_hotels_and_hotels_with_a_new_owner(adapter) -> None:

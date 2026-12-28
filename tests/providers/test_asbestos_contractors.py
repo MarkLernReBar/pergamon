@@ -9,6 +9,7 @@ from typing import Any
 import httpx
 import pytest
 from conftest import call_adapter
+from old_calls import call
 from pydantic import ValidationError
 
 from pergamon.errors import UpstreamError
@@ -250,3 +251,42 @@ async def test_a_stray_quote_does_not_swallow_the_next_company(states, settings)
     states.instead["www.dpor.virginia.gov"] = httpx.Response(200, text=VA + "\n".join(more))
     data = await ask(states, settings, state="VA")
     assert data["total"] == 4 and data["contractors"][-1]["company_name"] == "ELM INC"
+
+
+async def test_pin_x5_failed_lists_are_in_the_old_field_too(states, settings):
+    states.instead["www.dir.ca.gov"] = httpx.Response(200, text="<p>Maintenance</p>")
+    data = await ask(states, settings, state=["CA", "WA"])
+    assert set(data["state_errors"]) == {"CA"} and "CA" in data["not_searched"]
+    clean = await ask(states, settings, state="WA")
+    assert not clean.get("state_errors")
+
+
+OLD_TRADES = "business-licenses:trade_licenses.search"
+
+
+async def test_pin_the_old_trade_operation(states, settings):
+    found = await call(settings, states, OLD_TRADES, trade="asbestos", state="WA", status="any")
+    rows = {row["company"]: row for row in found.data["licenses"]}
+    assert set(rows) == {"OAK ABATEMENT LLC", "FIR DEMOLITION LLC"}
+    assert rows["OAK ABATEMENT LLC"]["expires"] == "2027-12-31"
+    assert rows["OAK ABATEMENT LLC"]["business_number"] == "600000002"
+    assert rows["FIR DEMOLITION LLC"]["revoked"] == "2026-05-01"
+    assert {one.provider for one in found.primitives} == {"business-licenses"}
+    active = await call(settings, states, OLD_TRADES, trade="asbestos", state="WA")
+    assert active.data["not_active_left_out"] == 1 and "status to any" in active.data["note"]
+    assert [row["company"] for row in active.data["licenses"]] == ["OAK ABATEMENT LLC"]
+
+
+async def test_an_exact_city_or_number_says_how_many_longer_ones_hold_it(states, settings):
+    lines = VA.splitlines()
+    more = [
+        lines[1].replace("ELM", "OAK").replace("ROANOKE", "ROANOKE SPRINGS").replace("459", "7"),
+        lines[1].replace("ELM INC", "ASH INC").replace("000459", "100459"),
+    ]
+    states.instead["www.dpor.virginia.gov"] = httpx.Response(200, text="\n".join([*lines, *more]))
+    town = await ask(states, settings, state="VA", city="Roanoke")
+    assert {row["company_name"] for row in town["contractors"]} == {"ELM INC", "ASH INC"}
+    assert "1 longer city names hold Roanoke and are left out" in town["note"]
+    number = await ask(states, settings, state="VA", license_number="459")
+    assert [row["company_name"] for row in number["contractors"]] == ["ELM INC"]
+    assert "1 longer numbers hold 459 and are left out" in number["note"]

@@ -30,6 +30,7 @@ from pydantic import JsonValue
 from pergamon.banks import US_STATES
 from pergamon.errors import InvalidOptions, UpstreamError
 from pergamon.http import HttpGateway, ensure_success
+from pergamon.prospect_identity import phone as _phone
 from pergamon.providers import florida_lodging
 from pergamon.providers.bulk_files import Memory
 from pergamon.providers.florida_lodging import LodgingLicense, read_florida_lodging
@@ -116,6 +117,10 @@ class Holding:
     office: str = ""
     phone: str = ""
     lapsed: str = ""
+    # How many of the properties have a unit count, when only some do.
+    counted: int | None = None
+    # The published count also covers homes outside the place, so it is not in ``units``.
+    shared: bool = False
 
 
 @dataclass(slots=True)
@@ -157,8 +162,8 @@ def _whole(text: object) -> int | None:
 
 
 def _digits(phone: str) -> str:
-    """A ten-digit phone in one style. Anything else is not given."""
-    digits = re.sub(r"\D", "", phone)[-10:]
+    """A ten-digit phone in one style, without its extension. Anything else is not given."""
+    digits = _phone(phone) or ""
     return f"{digits[:3]}-{digits[3:6]}-{digits[6:]}" if len(digits) == 10 else ""
 
 
@@ -261,6 +266,7 @@ async def _florida(ranks: frozenset[str], area: Area, http: HttpGateway) -> Hold
                     ),
                     phone=_digits(lodging.phone),
                     lapsed="" if lodging.current else "registration_ran_out",
+                    shared=partly and units is None and bool(lodging.units),
                 )
             )
         return held
@@ -520,6 +526,8 @@ async def _los_angeles(area: Area, table: Table) -> Holdings:
                 units=sum(filter(None, counts)) if split else total if whole_project else None,
                 rows=partial(list, rows),
                 properties=len(here),
+                counted=sum(1 for number in counts if number) if split else None,
+                shared=bool(total) and not split and not whole_project,
                 phone=_digits(here[0]["contact_phone"]),
                 lapsed="" if here[0]["development_stage"] == "In-Service" else "not_finished",
             )

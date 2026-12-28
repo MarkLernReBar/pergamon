@@ -934,6 +934,16 @@ def test_a_year_without_files_names_one_that_has_them(ask: Ask) -> None:
         ask(RENEWALS, plan_year=2030)
 
 
+def test_a_missing_file_of_a_published_year_is_not_the_callers_fault(site: Site, ask: Ask) -> None:
+    """X5. Nobody asked for the year, and the year that just failed is no advice."""
+    site.years.clear()
+    for options, other in (({}, r"202[45]"), ({"plan_year": 2025}, "2024")):
+        with pytest.raises(UpstreamError, match=rf"later, or set plan_year to {other}") as caught:
+            ask(CLIENTS, vendor="sample", **options)
+        assert caught.value.retryable
+        assert not isinstance(caught.value, InvalidOptions)
+
+
 @pytest.mark.parametrize("status", [403, 500])
 def test_a_refusal_is_reported(site: Site, ask: Ask, status: int) -> None:
     site.change = lambda table, content: status

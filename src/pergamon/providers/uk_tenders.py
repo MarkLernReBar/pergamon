@@ -31,10 +31,11 @@ from pydantic import BaseModel, Field, JsonValue, field_validator, model_validat
 
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
-from pergamon.errors import ResourceNotFound, UpstreamError, UpstreamRateLimited
-from pergamon.http import HttpGateway, ensure_success
+from pergamon.errors import PergamonError, ResourceNotFound, UpstreamError, UpstreamRateLimited
+from pergamon.http import HttpGateway, ensure_success, note_held
 from pergamon.primitives import Award, Document, Primitive
 from pergamon.providers.base import SourceAdapter
+from pergamon.providers.utils import site_fields
 
 _HOSTS = ("www.find-tender.service.gov.uk",)
 _SITE = "https://www.find-tender.service.gov.uk"
@@ -114,7 +115,8 @@ _PERSON_LABEL = "No company number is published. This supplier may be one person
 _NO_DEADLINE = "This notice states no deadline. See its changes and its page."
 _TENDER_NOTE = (
     "Find a Tender carries higher-value contracts from the whole UK. Smaller ones in England are "
-    "on Contracts Finder. value leaves out VAT where the notice gives both amounts. Buyers often "
+    "on Contracts Finder. value leaves out VAT where the notice gives both amounts. "
+    "value_is_with_vat is true where the notice gives only the amount with VAT. Buyers often "
     "write 0 or 0.01 when they do not want to state a value."
 )
 _AWARD_NOTE = (
@@ -526,6 +528,8 @@ def _money(value: object) -> Json:
     return {
         "value": gross if net is None else net,
         "value_including_vat": gross,
+        # One amount without its counterpart does not say that it leaves out VAT.
+        "value_is_with_vat": None if gross is None else net is None,
         "currency": _text(amount.get("currency")),
     }
 
@@ -575,7 +579,7 @@ def _organization(party: Json) -> Json:
         "town": _text(address.get("locality")),
         "postcode": _text(address.get("postalCode")),
         "country": _text(address.get("countryName")),
-        "website": _text(details.get("url")),
+        **site_fields(details.get("url"), party.get("name"), add_scheme=False),
         "contact": _contact(party),
     }
 
@@ -863,6 +867,7 @@ def _contracts(release: Json) -> Iterator[Json]:
                 "ended_on": _day(run.get("endDate")),
                 "final_value": final["value"],
                 "final_value_including_vat": final["value_including_vat"],
+                "final_value_is_with_vat": final["value_is_with_vat"],
                 "final_currency": final["currency"],
                 "end_reasons": _unique(_words(x["id"]) for x in reasons if x.get("id")),
                 "kpis": kpis,
@@ -876,8 +881,8 @@ def _contracts(release: Json) -> Iterator[Json]:
 def _latest(contract: Json) -> Json:
     """The newest status, value and dates of a contract, short enough for a history row."""
     keep = (
-        "award_id status value currency end_date latest_end_date ended_on final_value "
-        "final_currency end_reasons"
+        "award_id status value value_is_with_vat currency end_date latest_end_date ended_on "
+        "final_value final_value_is_with_vat final_currency end_reasons"
     ).split()
     found: Json = {}
     for step in (contract, *contract.get("changes", [])):
@@ -990,6 +995,8 @@ def _notice(release: Json) -> _Notice:
         "buyer_postcode": office["postcode"],
         "buyer_region": _text(_dict(buyer.get("address")).get("region")),
         "buyer_website": office["website"],
+        "buyer_web_page": office["web_page"],
+        "buyer_website_text": office["website_text"],
         "buyer_type": next(
             (_text(c.get("description")) for c in _dicts(details.get("classifications"))), None
         ),
@@ -1229,6 +1236,7 @@ class UkTendersAdapter(SourceAdapter):
         name = start.isoformat()
         kept = self._held.get(name)
         if kept and kept.keep_until > time.monotonic():
+            note_held(kept.read_at)
             return kept
         while self._pages_left() < _PAGES_PER_PART and self._booked:
             self._part_done.clear()  # A running part may need fewer pages than usual.
@@ -1592,6 +1600,7 @@ class UkTendersAdapter(SourceAdapter):
             source_urls=[reading.source],
             page=Page(next_cursor=more, total=len(hits)),
             cache_ttl_seconds=None if reading.complete else 60,
+            partial=not reading.complete,
             primitives=[
                 self._award(row) if isinstance(options, AwardSearch) else self._document(row)
                 for row in rows
@@ -1639,9 +1648,16 @@ class UkTendersAdapter(SourceAdapter):
             raise ResourceNotFound(f"Find a Tender has no notice {options.notice}")
         chosen = max(releases, key=lambda release: str(_when(release.get("date"))))
         notice = _notice(chosen)
+        unread = ""
         if options.notice != notice.ocid:
-            releases, _, source = await self._releases(f"/{notice.ocid}")
-            sources.append(source)
+            # The notice is read already. Without its family only its place among them is unknown.
+            try:
+                releases, _, source = await self._releases(f"/{notice.ocid}")
+                if not releases:
+                    raise UpstreamError("Find a Tender listed no notice of this procurement")
+                sources.append(source)
+            except PergamonError as error:
+                unread = error.code
         family = {n.key: n for n in map(_notice, releases)} | {notice.key: notice}
         history = sorted(family.values(), key=lambda n: n.published, reverse=True)
         tender = _dict(chosen.get("tender"))
@@ -1668,6 +1684,7 @@ class UkTendersAdapter(SourceAdapter):
                             "status",
                             "value",
                             "value_including_vat",
+                            "value_is_with_vat",
                             "currency",
                             "start_date",
                             "end_date",
@@ -1707,12 +1724,22 @@ class UkTendersAdapter(SourceAdapter):
                 )
                 for other in history
             ],
-            "is_newest_notice": history[0].key == notice.key,
         }
+        place: Json = {} if unread else {"is_newest_notice": history[0].key == notice.key}
+        data |= place
         if options.include_release:
             data["release"] = _finite(chosen)
         notes = []
-        if history[0].key != notice.key:
+        if unread:
+            notes.append(
+                "The other notices of this procurement could not be read, so a newer one may "
+                f"exist. Try the same call again. Reason: {unread}."
+            )
+        elif history[0].key != notice.key:
+            place |= {
+                "newest_notice": history[0].key,
+                "newest_deadline": history[0].row["deadline"],
+            }
             notes.append(
                 f"{history[0].row['notice_type']} {history[0].key} is newer. Read it before you "
                 "act on this one."
@@ -1722,7 +1749,8 @@ class UkTendersAdapter(SourceAdapter):
         return AdapterResult(
             data={key: value for key, value in data.items() if value is not None},
             source_urls=sources,
-            primitives=[self._document(_filled(row))],
+            primitives=[self._document(_filled(row | place))],
+            partial=bool(unread),
         )
 
     def _document(self, row: Json) -> Primitive:

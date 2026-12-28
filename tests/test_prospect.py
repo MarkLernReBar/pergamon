@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import re
 from pathlib import Path
 
 import httpx
@@ -18,6 +19,7 @@ from pergamon.prospect import _groups, _Listing, _row
 from pergamon.research import Record
 from pergamon.run import Pick
 from pergamon.workflow_models import ProspectInputs
+from pergamon.workflow_plans import workflow_intent
 
 FIXTURES = Path(__file__).parent / "providers"
 TASK = "Enrich Magnetic Ticket in Dallas, TX"
@@ -208,3 +210,73 @@ def test_license_csv_compares_addresses_before_claiming_a_directory_match(settin
     assert b["prospect_site_match"] == "different"
     assert b["input_id"] == "two" and b["input_address"] == "123 Other St"
     assert b["input_status"] == "partial" and b["prospect_site_reason"]
+
+
+def test_a_social_page_printed_as_website_stays_in_the_row() -> None:
+    page = "https://www.facebook.com/examplebakery"
+    facts = {"web_page": page, "website_note": "The printed site is a page on another site."}
+    record = Record(id="allbiz:1", kind="organization", title="Example Bakery", facts=facts)
+    pick = Pick(0, record)
+    inputs = ProspectInputs(query="Example Bakery", location="Dayton, OH")
+    row = _row([_Listing("allbiz", pick, pick)], inputs)
+    assert row.fields["web_page"].value == page and "website" not in row.fields
+    assert row.fields["website_note"].value == facts["website_note"]
+
+
+CONDITIONS = """with at least 20 trucks|that use Zoho|over 50 staff|more than 20 trucks|hiring now
+at least 20 trucks|and at least 20 trucks|without a website|founded after 2010|within 20 miles
+where the owner is hiring|over $5 million in revenue|over twenty trucks|since 2010
+around 20 employees|in business since 1990|20+ trucks
+10-50 employees|50 or fewer employees|within a 20 mile radius
+20 Vans Or More|20-mile radius
+now hiring|family owned|no longer in business|veteran owned|no more than 50 employees
+open on Sunday|offering financing|women-owned"""
+MARKET = {"query": "roofers", "mode": "market"}
+
+
+@pytest.mark.parametrize("tail", re.split(r"[|\n]", CONDITIONS))
+@pytest.mark.parametrize("place", ["Dayton, OH", "Dayton OH", "Dayton, Ohio", "Dayton, OH 45402"])
+def test_a_condition_behind_the_place_is_named(place: str, tail: str) -> None:
+    """Searching without it would return firms that nobody has checked."""
+    for inputs in ({}, {"location": "Dayton, OH"}):
+        found = workflow_intent(f"Find roofers in {place} {tail}", dict(inputs), [])
+        assert found is not None and found[1]["condition"] == tail, found
+
+
+@pytest.mark.parametrize(
+    "place",
+    """Dayton, OH|Over-the-Rhine, Cincinnati, OH|Withee, WI|Dayton, OH 45402|Dayton, OH area|45402
+Dayton, Ohio|Kansas City, MO|Virginia Beach, VA|Washington, DC|New York, NY|Delaware, OH|Indiana, PA
+District 9, Houston, TX|Highway 6 South, Houston, TX|Ward 8 of Washington, DC|Pier 39 San Francisco
+Dayton, OH and nearby|Dayton, OH and Columbus, OH|Kansas City|Virginia Beach|45402 and 45403
+Manhattan, New York City|Westport, Kansas City|Oceanfront, Virginia Beach|Dayton, OH suburbs
+Dayton, OH and the surrounding area|Dayton, OH (45402)|Dayton, OH, US|Dayton, OH and Cincinnati
+New York state|Washington state
+Detroit, 8 Mile Road|Spokane and Nine Mile Falls|San Francisco near 1500 Van Ness Ave
+Detroit, 1000 Van Dyke Ave
+Dayton, OH, USA|Dayton, OH near 45402|Brooklyn""".replace("\n", "|").split("|"),
+)
+def test_a_place_is_no_condition(place: str) -> None:
+    one = workflow_intent(f"Enrich Acme Roofing in {place}", {}, [])
+    assert one is not None and one[1]["location"] == place
+    found = workflow_intent(f"Find roofers in {place}", {}, [])
+    assert found is not None and found[1] == {**MARKET, "location": place}
+    one = workflow_intent(f"Find roofers in {place} with phone numbers", {}, [])
+    assert one is not None and one[1]["location"] == place and "condition" not in one[1]
+
+
+@pytest.mark.parametrize("tail", ["with phone and website", "with phone numbers", "with websites"])
+@pytest.mark.parametrize("subject", ["Enrich Acme Roofing", "Find roofers"])
+def test_wanted_fields_behind_the_place_are_no_condition(subject: str, tail: str) -> None:
+    found = workflow_intent(f"{subject} in Dayton, OH {tail}", {}, [])
+    assert found is not None and found[1]["location"] == "Dayton, OH"
+    assert "condition" not in found[1]
+
+
+def test_the_plan_says_what_the_directories_cannot_check(settings) -> None:
+    app = create_app(settings, resolve_dns=False)
+    task = {"task": "Find roofers in Dayton, OH with at least 20 trucks"}
+    with TestClient(app) as client:
+        plan = client.post("/v1/plan", json=task).json()
+    assert plan["question_status"] == "clarify" and not plan["calls"]
+    assert "cannot check 'with at least 20 trucks'" in plan["guidance"]

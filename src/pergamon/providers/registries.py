@@ -8,6 +8,7 @@ from pergamon.config import WORLDBANK_TIMEOUT_SECONDS
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import ResourceNotFound, UpstreamError
 from pergamon.http import HttpGateway, ensure_success
+from pergamon.primitive_utils import as_dict, string_value
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.gleif_parents import GLEIFParents, GLEIFParentsOptions
 from pergamon.providers.utils import as_list, as_object, optional_int
@@ -172,6 +173,12 @@ class GLEIFGetOptions(BaseModel):
     lei: str = Field(pattern=r"^[A-Za-z0-9]{20}$")
 
 
+def _golden_copy_date(payload: dict[str, JsonValue]) -> str | None:
+    """When GLEIF published the file that this answer comes from."""
+    copy = as_dict((as_dict(payload.get("meta")) or {}).get("goldenCopy")) or {}
+    return string_value(copy.get("publishDate"))
+
+
 class GLEIFAdapter(SourceAdapter):
     provider_id = "gleif"
 
@@ -208,8 +215,8 @@ class GLEIFAdapter(SourceAdapter):
                     id="lei-records.parents",
                     summary=(
                         "Get the direct and ultimate accounting-consolidation parent of one LEI, "
-                        "each as a parent LEI or a reporting exception. Not beneficial ownership; "
-                        "a role with neither is unknown."
+                        "each as a parent LEI or a reporting exception, and the head office of a "
+                        "branch. Not beneficial ownership; a role with neither is unknown."
                     ),
                     input_model=GLEIFParentsOptions,
                 ),
@@ -249,7 +256,12 @@ class GLEIFAdapter(SourceAdapter):
         if current_page is not None and last_page is not None and current_page < last_page:
             next_cursor = str(current_page + 1)
         return AdapterResult(
-            data={"records": records, "count": len(records), "total": total},
+            data={
+                "records": records,
+                "count": len(records),
+                "total": total,
+                "golden_copy_published_at": _golden_copy_date(payload),
+            },
             source_urls=[result.url],
             page=Page(next_cursor=next_cursor, total=total),
             attribution="Global Legal Entity Identifier Foundation",
@@ -266,7 +278,10 @@ class GLEIFAdapter(SourceAdapter):
         ensure_success(result, provider=self.provider_id)
         payload = as_object(result.json(), context="GLEIF record")
         return AdapterResult(
-            data={"record": as_object(payload.get("data"), context="GLEIF record data")},
+            data={
+                "record": as_object(payload.get("data"), context="GLEIF record data"),
+                "golden_copy_published_at": _golden_copy_date(payload),
+            },
             source_urls=[result.url],
             attribution="Global Legal Entity Identifier Foundation",
         )

@@ -387,21 +387,35 @@ _ONE_GRANT = (
     "giver, giver_ein, giver_type, receiver, receiver_ein, address, city, state, zip_code, "
     "purpose, amount, tax_year, period_ended, standing, relationship, return_id, return_url"
 )
-_BY_GIVER = (
-    "arg_max(giver, period_ended) AS giver, giver_ein, any_value(giver_type) AS giver_type, "
-    "sum(amount) AS amount, count(*) AS grants, count(DISTINCT receiver_words) AS receivers, "
-    "max(amount) AS largest_grant, arg_max(receiver, amount) AS largest_to, "
-    "arg_max(purpose, amount) AS largest_purpose, "
-    "list(DISTINCT tax_year ORDER BY tax_year) AS tax_years, "
-    "arg_max(return_url, period_ended) AS return_url"
+# One row can stand for many grants. The newest and the largest of them are each picked whole and by
+# every column that can differ, so the text of a row is the same on every read and never mixes two
+# grants.
+_WHOLE = ", ".join(
+    f"{name}: {name}"
+    for name in "receiver giver giver_type state purpose return_id return_url".split()
 )
-_BY_RECEIVER = (
-    "mode(receiver) AS receiver, max(receiver_ein) AS receiver_ein, mode(city) AS city, "
-    "any_value(state) AS state, sum(amount) AS amount, count(*) AS grants, "
-    "count(DISTINCT giver_ein) AS givers, max(amount) AS largest_grant, "
-    "arg_max(giver, amount) AS largest_from, "
+_ALL = (
+    "sum(amount) AS amount, count(*) AS grants, max(amount) AS largest_grant, "
     "list(DISTINCT tax_year ORDER BY tax_year) AS tax_years, "
-    "arg_max(return_url, amount) AS return_url"
+    f"max({{period: coalesce(period_ended, ''), size: amount, {_WHOLE}}}) AS newest, "
+    f"max({{size: amount, period: coalesce(period_ended, ''), {_WHOLE}}}) AS largest, "
+)
+# What makes one row, what is counted over its grants, and what the row shows.
+_BY_GIVER = (
+    "giver_ein",
+    "count(DISTINCT receiver_words) AS receivers",
+    "newest.giver AS giver, key AS giver_ein, newest.giver_type AS giver_type, amount, grants, "
+    "receivers, largest_grant, largest.receiver AS largest_to, "
+    "largest.purpose AS largest_purpose, tax_years, newest.return_url AS return_url",
+)
+_COMMON = "ORDER BY period_ended DESC, amount DESC, receiver DESC, city DESC"
+_BY_RECEIVER = (
+    # Foundations give no EIN, so a name and a state stand for one receiver.
+    "concat_ws('|', regexp_replace(receiver_words, '^ THE | INC $', ' '), upper(state))",
+    f"mode(receiver {_COMMON}) AS receiver, max(receiver_ein) AS receiver_ein, "
+    f"mode(city {_COMMON}) AS city, count(DISTINCT giver_ein) AS givers",
+    "receiver, receiver_ein, city, newest.state AS state, amount, grants, givers, largest_grant, "
+    "largest.giver AS largest_from, tax_years, largest.return_url AS return_url",
 )
 
 
@@ -419,24 +433,31 @@ def _ask(
     try:
         con.execute(f"CREATE TEMP TABLE fits AS SELECT * FROM ({tables}) WHERE {where}", bound)
         total_amount = con.execute("SELECT coalesce(sum(amount), 0) FROM fits").fetchone()[0]
+        page = [options.limit, options.offset]
         if options.group_by == "grant":
-            columns, group = _ONE_GRANT, ""
-        elif options.group_by == "giver":
-            columns, group = _BY_GIVER, "GROUP BY giver_ein"
+            total = con.execute("SELECT count(*) FROM fits").fetchone()[0]
+            asked = con.execute(
+                f"SELECT {_ONE_GRANT} FROM fits ORDER BY amount DESC, receiver, giver_ein, "
+                "return_id, purpose, address LIMIT ? OFFSET ?",
+                page,
+            )
         else:
-            # Foundations give no EIN, so a name and a state stand for one receiver.
-            columns = _BY_RECEIVER
-            group = "GROUP BY regexp_replace(receiver_words, '^ THE | INC $', ' '), upper(state)"
-        last = {
-            "grant": "receiver, giver_ein, return_id, purpose, address",
-            "giver": "giver_ein",
-            "receiver": "receiver, state",
-        }[options.group_by]
-        total = con.execute(f"SELECT count(*) FROM (SELECT 1 FROM fits {group})").fetchone()[0]
-        asked = con.execute(
-            f"SELECT {columns} FROM fits {group} ORDER BY amount DESC, {last} LIMIT ? OFFSET ?",
-            [options.limit, options.offset],
-        )
+            key, counted, shown = _BY_GIVER if options.group_by == "giver" else _BY_RECEIVER
+            total = con.execute(f"SELECT count(DISTINCT {key}) FROM fits").fetchone()[0]
+            # The page is chosen first, so only its grants are put in order.
+            asked = con.execute(
+                f"""
+                WITH page AS (
+                  SELECT {key} AS key, sum(amount) AS size FROM fits
+                  GROUP BY ALL ORDER BY size DESC, key LIMIT ? OFFSET ?
+                ),
+                many AS (
+                  SELECT key, {_ALL}{counted} FROM fits JOIN page ON {key} = key GROUP BY key
+                )
+                SELECT {shown} FROM many ORDER BY amount DESC, key
+                """,
+                page,
+            )
         names = [column[0] for column in asked.description]
         rows = [
             {name: value for name, value in zip(names, row, strict=True) if value not in (None, "")}

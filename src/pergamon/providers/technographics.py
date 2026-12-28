@@ -10,6 +10,7 @@ Covers four live, protocol-level and public-web intelligence adapters:
 from __future__ import annotations
 
 import asyncio
+import json
 import re
 import socket
 from datetime import UTC, datetime
@@ -20,7 +21,7 @@ from pydantic import BaseModel, Field, JsonValue
 
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, ProviderDescriptor
 from pergamon.errors import UpstreamError, UpstreamRejected
-from pergamon.http import HttpGateway, HttpResult, ensure_success
+from pergamon.http import HttpGateway, HttpResult, ensure_success, note_unread, replaceable
 from pergamon.primitives import Observation, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.utils import as_list, as_object
@@ -440,14 +441,29 @@ class DnsTechAdapter(SourceAdapter):
         if capability_id != "records.inspect" or not isinstance(options, DomainInput):
             raise UpstreamError("Expected records.inspect with a bare domain")
         domain = options.domain
-        txt_res, mx_res, ns_res, dmarc_res = await asyncio.gather(
-            self._query_doh(domain, "TXT"),
-            self._query_doh(domain, "MX"),
-            self._query_doh(domain, "NS"),
-            self._query_doh(f"_dmarc.{domain}", "TXT"),
+        asked = {
+            "TXT": (domain, "TXT"),
+            "MX": (domain, "MX"),
+            "NS": (domain, "NS"),
+            "DMARC": (f"_dmarc.{domain}", "TXT"),
+        }
+        replies = await asyncio.gather(
+            *(self._query_doh(*question) for question in asked.values()), return_exceptions=True
         )
-        answers = {"TXT": txt_res, "MX": mx_res, "NS": ns_res, "DMARC": dmarc_res}
+        answers: dict[str, tuple[list[str] | None, str]] = {}
+        for name, reply in zip(asked, replies, strict=True):
+            if not isinstance(reply, BaseException):
+                answers[name] = reply
+            elif not isinstance(reply, UpstreamError) or all(
+                isinstance(each, BaseException) for each in replies
+            ):
+                raise reply
+            else:  # One kind of record that fails does not hide the others.
+                answers[name] = None, "https://cloudflare-dns.com/dns-query"
+        txt_res, mx_res, ns_res, dmarc_res = answers.values()
         unread = [name for name, (records, _) in answers.items() if records is None]
+        if unread:
+            note_unread()
         txt_records, txt_url = txt_res[0] or [], txt_res[1]
         mx_records, mx_url = mx_res[0] or [], mx_res[1]
         ns_records, ns_url = ns_res[0] or [], ns_res[1]
@@ -788,6 +804,17 @@ def _fingerprint_http_response(
     return sorted(found.values(), key=lambda x: (x["category"], x["vendor"])), discovered_links
 
 
+def _is_json(body: str) -> bool:
+    body = body.lstrip("\ufeff \t\r\n")
+    if not body.startswith(("{", "[")):
+        return False
+    try:
+        json.loads(body)
+    except ValueError:
+        return False
+    return True
+
+
 class WebTechAdapter(SourceAdapter):
     """Detect frontend, CDN, analytics, CRM, payment, and CMS tech from live HTTP responses."""
 
@@ -839,6 +866,8 @@ class WebTechAdapter(SourceAdapter):
                 "This is not evidence that it uses no known tools"
             )
         technologies, discovered_links = _fingerprint_http_response(domain, result)
+        # A notice in JSON is no page, so it cannot show that a tool is absent.
+        text = "" if _is_json(result.text) else text
         if not text and not technologies:
             raise UpstreamError(
                 f"The homepage of {domain} has no readable content. "
@@ -976,7 +1005,11 @@ class TrustCenterAdapter(SourceAdapter):
         for candidate in candidates:
             attempted_urls.append(candidate)
             try:
-                res = await self.http.get(candidate, allowed_hosts=allowed)
+                # Any of these addresses can hold the list. If none does, an unread one is an error.
+                with replaceable():
+                    res = await self.http.get(candidate, allowed_hosts=allowed)
+                    if res.status_code not in (404, 410):
+                        ensure_success(res, provider=self.provider_id)
             except Exception as exc:
                 # Most companies have no trust subdomain, so a name that does not exist is a no.
                 no_host = isinstance(exc.__cause__, socket.gaierror)
@@ -991,7 +1024,7 @@ class TrustCenterAdapter(SourceAdapter):
             ):
                 continue  # The site sends an unknown address to its homepage.
             title, text = _visible_text(res.text)
-            if not 200 <= res.status_code < 300 or not text or _is_block_page(title, text):
+            if not text or _is_block_page(title, text):
                 unread.append(candidate)
                 continue
             vendors = _extract_subprocessors_from_html(res.text)

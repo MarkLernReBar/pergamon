@@ -33,7 +33,7 @@ from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, Provid
 from pergamon.errors import InvalidOptions, PergamonError, UpstreamError
 from pergamon.form_adv_lists import Register
 from pergamon.form_adv_reports import FundType
-from pergamon.http import HttpGateway
+from pergamon.http import HttpGateway, note_errors
 from pergamon.primitives import Observation, Primitive
 from pergamon.providers import osha_violations, sec_form_adv, sec_revenue_screens, warn_notices
 from pergamon.providers.asbestos_contractors import ASBESTOS
@@ -300,6 +300,7 @@ def _osha(reader: SourceAdapter, settings: Settings) -> list[Retired]:
         except PergamonError as exc:
             if not rows:
                 raise
+            note_errors([exc])
             told = f"The years before 2016 could not be read. {exc.message}"
             part = answer(options, result, rows, True, [told])
             return part.model_copy(update={"partial": True})
@@ -834,7 +835,9 @@ class TradeLicenses(LicenseFilters, extra="forbid", str_strip_whitespace=True):
         "Only the pest control lists name it.",
     )
     status: Literal["active", "any"] = Field(
-        default="active", description="active leaves out expired, closed and revoked licenses."
+        default="active",
+        description="active leaves out expired, closed and revoked licenses, and those whose "
+        "status the state does not say.",
     )
     limit: int = Field(default=25, ge=1, le=200)
 
@@ -886,6 +889,7 @@ def _trades(http: HttpGateway) -> list[Retired]:
                 **options.model_dump(exclude={"trade", "company", "work", "status"}),
             ),
             options.work,
+            exact=True,
         )
         held = _facts(result)
         rows = _rows(held, "contractors" if options.trade == "asbestos" else "licenses")

@@ -1204,8 +1204,8 @@ class SamGovAdapter(SourceAdapter):
         except UpstreamRejected as exc:
             if exc.upstream_status in {401, 403}:
                 raise InvalidOptions(
-                    "SAM.gov refused the key. Keys expire, so copy a new one from Account Details "
-                    "into PERGAMON_SAM_API_KEY",
+                    f"SAM.gov answered HTTP {exc.upstream_status} and may have refused the key. "
+                    "Keys expire, so copy a new one from Account Details into PERGAMON_SAM_API_KEY",
                     details={"help": _SAM_KEY_HELP},
                 ) from exc
             raise

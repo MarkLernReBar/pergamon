@@ -284,3 +284,41 @@ async def test_a_source_that_did_not_answer_stores_nothing(runs, tmp_path):
     kept = path.read_bytes()
     result = await run_once(runs, path)
     assert result.preserved and path.read_bytes() == kept
+
+
+async def test_x7_a_slow_run_does_not_undo_what_another_run_stored(
+    monkeypatch: pytest.MonkeyPatch, tmp_path
+) -> None:
+    """Two runs share a state file. A run never replaces a state that it did not compare with."""
+    path = tmp_path / "watch.json"
+    meanwhile: list[str] = []
+    seen = [record("one", "Old title")]
+
+    async def run(service: Research, request: WorkflowRequest, request_id: str) -> WorkflowReport:
+        report = full_report(list(seen))
+        if meanwhile:  # The other run begins and ends while this one still reads.
+            seen[0] = record("one", meanwhile.pop())
+            other = await watch_once(None, RECIPE, path)  # type: ignore[arg-type]
+            assert not other.preserved
+        return report
+
+    monkeypatch.setattr(watch, "run_workflow", run)
+
+    async def look() -> WatchResult:
+        return await watch_once(None, RECIPE, path)  # type: ignore[arg-type]
+
+    # Without a baseline, the later end of the older run is no baseline either.
+    meanwhile.append("New title")
+    first = await look()
+    assert first.preserved and not first.baseline and first.confirmed_at == FETCHED
+    assert not (await look()).rows, "The newer title is stored"
+
+    seen[0] = record("one", "Old title")
+    meanwhile.append("Newest title")
+    late = await look()
+    assert late.preserved and [row.change for row in late.rows] == ["changed"]
+    after = await look()
+    assert not after.rows and not after.preserved
+    # A deleted file is a request for a new baseline, also during a run.
+    path.unlink()
+    assert (await look()).baseline

@@ -172,6 +172,12 @@ def _planned(plan: TaskPlan, request: AgentRequest) -> WorkflowRequest | None:
     )
 
 
+def _left_out(plan: TaskPlan | None) -> str:
+    """The answer of a run does not show its plan, so its guidance keeps what the plan left out."""
+    conditions = plan.left_out() if plan else []
+    return f" Left out: {', and '.join(conditions)}." if conditions else ""
+
+
 async def _read(
     store: SessionStore,
     saved: Session,
@@ -380,7 +386,8 @@ async def run_agent(service: Research, store: SessionStore, request: AgentReques
             plan=plan,
             preview=preview,
             assessment=assess(plan.objective) if plan and plan.objective else None,
-            guidance="No publisher contacted. Check the scope and pass run to research.",
+            guidance="No publisher contacted. Check the scope and pass run to research."
+            + _left_out(plan),
             run=request.model_copy(update={"preview": False}),
         )
     saved, failure = await store.collect(
@@ -400,4 +407,6 @@ async def run_agent(service: Research, store: SessionStore, request: AgentReques
             assessment=assess(plan.objective) if plan and plan.objective else None,
             session=prior.id if prior else None,
         )
-    return await _read(store, saved, selection, service.registry, failure)
+    reply = await _read(store, saved, selection, service.registry, failure)
+    reply.guidance += _left_out(plan)
+    return reply

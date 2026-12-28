@@ -5,15 +5,17 @@ import ipaddress
 import json
 import logging
 import math
+import os
 import random
 import re
 import socket
 import ssl
+import sys
 import time
-from collections.abc import AsyncIterator, Iterator, Mapping
+from collections.abc import AsyncIterator, Iterable, Iterator, Mapping, Sequence
 from contextlib import asynccontextmanager, contextmanager
 from contextvars import ContextVar
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from importlib import resources
@@ -30,6 +32,7 @@ from pergamon import sec_access
 from pergamon.config import Settings
 from pergamon.errors import (
     NetworkRefused,
+    PergamonError,
     UnsafeUpstreamURL,
     UpstreamError,
     UpstreamRateLimited,
@@ -60,22 +63,62 @@ class Reads:
     retry, and the oldest file that was read before and is still held in memory.
 
     ``replied`` also counts a final no, such as 404 or 403. It tells when the publisher was read
-    and not that it gave data. ``asked`` says that a request was tried at all."""
+    and not that it gave data. ``asked`` says that a request was tried at all.
+
+    ``passing`` counts the failures that can be over at the next call. ``refused`` names the
+    settings whose value a publisher answered with 401 or 403, and ``barred`` says that the network
+    here refused a host. The same call cannot repair those two. ``rejected`` counts those of
+    ``passing`` that a publisher turned down, such as a 403 without a key. One can end some day,
+    but it gives no reason to ask again now."""
 
     answered: int = 0
     failed: int = 0
     replied: int = 0
     asked: bool = False
     held_since: datetime | None = None
+    passing: int = 0
+    rejected: int = 0
+    refused: set[str] = field(default_factory=set)
+    barred: bool = False
+
+    @property
+    def needs_a_change(self) -> bool:
+        """Whether what is missing waits for a change here and not for the publisher."""
+        return bool(self.refused or self.barred) and not self.passing
+
+    @property
+    def leaves_nothing(self) -> bool:
+        """Whether nothing came, a change here is needed, and no part is worth another try now."""
+        blocked = bool(self.refused or self.barred)
+        return blocked and not self.answered and self.passing == self.rejected
+
+    def forgive(self) -> None:
+        """Another address gives the same answer and counts for itself."""
+        self.failed = self.passing = self.rejected = 0
+        self.refused, self.barred = set(), False
 
     def hold(self, read_at: datetime) -> None:
         if self.held_since is None or read_at < self.held_since:
             self.held_since = read_at
 
-    def add(self, inner: Reads, *, failed: int) -> None:
+    def blame(self, errors: Iterable[BaseException | None]) -> None:
+        """Note for each unread part whether it waits for a change here or can pass."""
+        for error in errors:
+            settings, barred = _what_to_change(error)
+            self.refused.update(settings)
+            self.barred |= barred
+            if not (settings or barred):
+                self.passing += 1
+                self.rejected += isinstance(error, PergamonError) and not error.retryable
+
+    def add(self, inner: Reads) -> None:
         """Take over what the work inside counted."""
         self.answered += inner.answered
-        self.failed += failed
+        self.failed += inner.failed
+        self.passing += inner.passing
+        self.rejected += inner.rejected
+        self.refused |= inner.refused
+        self.barred |= inner.barred
         self.replied += inner.replied
         self.asked |= inner.asked
         if inner.held_since is not None:
@@ -96,7 +139,7 @@ def count_reads() -> Iterator[Reads]:
     finally:
         _READS.reset(token)
         if outer is not None:
-            outer.add(reads, failed=reads.failed)
+            outer.add(reads)
 
 
 def note_held(read_at: datetime) -> None:
@@ -105,14 +148,75 @@ def note_held(read_at: datetime) -> None:
         reads.hold(read_at)
 
 
-def note_unread() -> None:
+def _what_to_change(error: BaseException | None) -> tuple[list[str], bool]:
+    """The settings that an error or its cause names, and whether this network refused a host."""
+    while error is not None:
+        if isinstance(error, NetworkRefused):
+            return [], True
+        details = error.details if isinstance(error, PergamonError) else None
+        if isinstance(details, dict) and (named := details.get("check_setting")):
+            every = details.get("check_settings")
+            return [str(one) for one in (every if isinstance(every, list) else [named])], False
+        error = error.__cause__
+    return [], False
+
+
+def settings_to_check(error: BaseException) -> list[str]:
+    """The settings that hold the key of a call that was answered with 401 or 403, if one did."""
+    return _what_to_change(error)[0]
+
+
+def waits_for_a_change(error: BaseException) -> bool:
+    """Whether a refused key or a closed network explains the error. The same call fails too."""
+    return any(_what_to_change(error))
+
+
+def is_barred(error: BaseException) -> bool:
+    """Whether the network here refused a host."""
+    return _what_to_change(error)[1]
+
+
+def note_unread(
+    earlier: Reads | None = None,
+    *,
+    errors: Iterable[BaseException] = (),
+    barred: bool = False,
+) -> None:
     """Say that a part of the answer could not be read. For an adapter that catches the error and
     answers without that part. Such an answer is partial and never kept, so the same call can
     complete it.
 
     ``HttpGateway.request`` counts a failure by itself. A refusal such as 403, and a request that
-    an adapter sends without it, count only when the adapter says so."""
-    _note_failed()
+    an adapter sends without it, count only when the adapter says so. ``earlier`` holds the reads
+    of a value that was kept although a part of it failed.
+
+    The part can come with the next call unless its error names a refused key or a closed network.
+    Inside ``except`` that error is known. Elsewhere pass the ``errors``, or ``barred``."""
+    if (reads := _READS.get()) is not None:
+        reads.failed += 1
+        if earlier is not None:
+            reads.passing += earlier.passing
+            reads.rejected += earlier.rejected
+            reads.refused |= earlier.refused
+            reads.barred |= earlier.barred
+        elif barred:
+            reads.barred = True
+        else:
+            reads.blame([*errors] or [sys.exc_info()[1]])
+
+
+def note_errors(errors: Iterable[BaseException]) -> None:
+    """Say why parts are missing. For an adapter that marks its own answer as partial, or raises
+    one error for many."""
+    if (reads := _READS.get()) is not None:
+        reads.blame(errors)
+
+
+def note_refused_key(setting: str) -> None:
+    """Say that a publisher answered 401 or 403 to the value of this setting. For an adapter that
+    answers from another place after ``replaceable``, which forgets the refusal."""
+    if (reads := _READS.get()) is not None:
+        reads.refused.add(setting)
 
 
 @contextmanager
@@ -125,21 +229,72 @@ def replaceable() -> Iterator[None]:
     outer = _READS.get()
     reads = Reads()
     token = _READS.set(reads)
-    replaced = False
     try:
         yield
     except UpstreamError:
-        replaced = True
+        reads.forgive()
         raise
     finally:
         _READS.reset(token)
         if outer is not None:
-            outer.add(reads, failed=0 if replaced else reads.failed)
+            outer.add(reads)
 
 
-def _note_failed() -> None:
+def _note_failed(*, barred: bool = False) -> None:
     if (reads := _READS.get()) is not None:
         reads.failed += 1
+        reads.passing += not barred
+        reads.barred |= barred
+
+
+def _note_can_pass(*, rejected: bool = False) -> None:
+    if (reads := _READS.get()) is not None:
+        reads.passing += 1
+        reads.rejected += rejected
+
+
+def _own_keys(settings: Settings) -> dict[str, list[str]]:
+    """The keys and tokens that the user has set, each with every setting that holds it."""
+    held = {
+        name: value
+        for name, value in os.environ.items()
+        if name.startswith("PERGAMON_") and name.endswith(("_TOKEN", "_KEY"))
+    } | {
+        f"PERGAMON_{name.upper()}": value
+        for name, value in settings
+        if name.endswith(("_token", "_key")) and isinstance(value, str)
+    }
+    names: dict[str, list[str]] = {}
+    for name in sorted(held):
+        names.setdefault(held[name], []).append(name)
+    names.pop("", None)
+    return names
+
+
+# Parameters that carry a key, such as api_key. Any other one can hold a word that a key equals.
+_KEY_PARAMETER = re.compile(r"(?:key|token)$", re.IGNORECASE)
+
+
+def _refused_keys(
+    result: HttpResult,
+    headers: Mapping[str, str] | None,
+    params: Mapping[str, str | int | float | bool | None] | None,
+    settings: Settings,
+) -> tuple[str, ...]:
+    """The settings that hold the key of a call that was answered with 401 or 403.
+
+    A 403 can also be a block that passes. It counts as one when no key was sent, or when the
+    reply names a wait or a used up limit."""
+    if result.status_code not in (401, 403):
+        return ()
+    limited = named_wait(result.header("retry-after")) is not None
+    if result.status_code == 403 and (limited or result.header("x-ratelimit-remaining") == "0"):
+        return ()
+    keys = _own_keys(settings)
+    sent = [*(headers or {}).values()]
+    sent += [str(value) for name, value in (params or {}).items() if _KEY_PARAMETER.search(name)]
+    # Some publishers want a word before the key, such as Bearer.
+    return next((tuple(keys[last]) for v in sent if (last := v.split(" ")[-1]) in keys), ())
 
 
 def _note_asked() -> None:
@@ -173,6 +328,8 @@ class HttpResult:
     headers: Mapping[str, str]
     content: bytes
     encoding: str
+    # After 401 or 403, the settings that hold the key that was sent, such as PERGAMON_SAM_API_KEY.
+    refused_keys: tuple[str, ...] = ()
 
     @property
     def text(self) -> str:
@@ -185,6 +342,7 @@ class HttpResult:
             # The status of an error page already said that nothing came.
             if self.status_code < 400 and (reads := _READS.get()) is not None:
                 reads.failed += 1
+                reads.passing += 1
                 reads.answered = max(0, reads.answered - 1)
                 reads.replied = max(0, reads.replied - 1)
             raise UpstreamError(
@@ -409,7 +567,7 @@ class HttpGateway:
                 raise
             try:
                 if response.status_code in {429, 503}:
-                    wait = self._retry_after_seconds(response.headers.get("retry-after", ""))
+                    wait = named_wait(response.headers.get("retry-after"))
                     if wait is not None:
                         self._record_cooldown(publisher, wait)
                 content_length = response.headers.get("content-length")
@@ -565,10 +723,20 @@ class HttpGateway:
             )
         except UpstreamError as exc:
             if exc.retryable or isinstance(exc, NetworkRefused):
-                _note_failed()
+                _note_failed(barred=isinstance(exc, NetworkRefused))
+            raise
+        except asyncio.CancelledError:
+            # A time limit of the adapter. The next call can be faster.
+            _note_can_pass()
             raise
         if result.status_code in _TRANSIENT_STATUSES:
             _note_failed()
+        if names := _refused_keys(result, headers, params, self._settings):
+            for name in names:
+                note_refused_key(name)
+            return replace(result, refused_keys=names)
+        if result.status_code in (401, 403):
+            _note_can_pass(rejected=True)
         return result
 
     async def _request(
@@ -654,7 +822,7 @@ class HttpGateway:
                 wait_seconds: float | None = None
                 retry_after = result.header("retry-after")
                 if result.status_code in {429, 503} and retry_after:
-                    wait_seconds = self._retry_after_seconds(retry_after)
+                    wait_seconds = named_wait(retry_after)
                 if wait_seconds is None:
                     await asyncio.sleep(self._retry_delay(attempt))
                     continue
@@ -781,7 +949,7 @@ class HttpGateway:
                 kind = UpstreamRejected if 400 <= status < 500 else UpstreamError
                 raise kind(f"{host} returned HTTP {status}", upstream_status=status) from exc
             except ProxyError as exc:
-                _note_failed()
+                _note_failed(barred=True)
                 raise _network_refused(host) from exc
             except (OSError, TimeoutError, WebSocketException) as exc:
                 _note_failed()
@@ -837,12 +1005,30 @@ class HttpGateway:
         )
 
 
+def named_wait(retry_after: str | None) -> float | None:
+    """The seconds that a Retry-After header asks for. Zero, or a time that is over, is no wait."""
+    return HttpGateway._retry_after_seconds(retry_after or "") or None
+
+
+def named_settings(names: Sequence[str]) -> dict[str, JsonValue]:
+    """The settings to check, as they stand in the details of an error."""
+    if not names:
+        return {}
+    every: dict[str, JsonValue] = {"check_settings": [*names]} if len(names) > 1 else {}
+    return {"check_setting": names[0], **every}
+
+
+def _with_the_key_in(names: Sequence[str]) -> str:
+    """A key can be right and still not open one table, so this asks for a look and blames none."""
+    return f"a call with the key in {' and '.join(names)}, so check it"
+
+
 def ensure_success(result: HttpResult, *, provider: str) -> None:
     if 200 <= result.status_code < 300:
         return
     if result.status_code == 403 and sec_access.is_sec_host(urlsplit(result.url).hostname or ""):
         raise sec_access.refused(result.content)
-    wait = HttpGateway._retry_after_seconds(result.header("retry-after") or "")
+    wait = named_wait(result.header("retry-after"))
     retry_seconds = math.ceil(wait) if wait is not None else None
     if result.status_code == 429:
         raise UpstreamRateLimited(
@@ -856,7 +1042,9 @@ def ensure_success(result: HttpResult, *, provider: str) -> None:
         else UpstreamError
     )
     raise error(
-        f"{provider} returned HTTP {result.status_code}",
+        f"{provider} returned HTTP {result.status_code}"
+        + (f" to {_with_the_key_in(result.refused_keys)}" if result.refused_keys else ""),
         upstream_status=result.status_code,
         headers={"Retry-After": str(retry_seconds)} if retry_seconds is not None else None,
+        details=named_settings(result.refused_keys) or None,
     )

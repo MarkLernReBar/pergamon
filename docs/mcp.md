@@ -81,7 +81,7 @@ Start with `plan` on the default compact server. No model, key or opt-in questio
 {"task":"workflow erate","inputs":{"state":"TX","funding_year":2027,"start_date":"2026-12-08","end_date":"2026-12-14"}}
 ```
 
-For `route=workflow`, check `workflow.status`. Resolve `required` fields or `problems` before proceeding. Read `pergamon://workflows/erate` for the inputs of a single workflow. When ready, pass the entire `workflow.research` object to `research`. Preview is already enabled. The empty `calls` array belongs to the separate `read_records` route. After reviewing the preview, set `preview=false` and `fresh=true` for a live check.
+For `route=workflow`, check `workflow.status`. When it is `clarify`, resolve the `required` fields and the `problems` first. On a `ready` plan `problems` names conditions of the question that the plan leaves out. Read `pergamon://workflows/erate` for the inputs of a single workflow. When ready, pass the entire `workflow.research` object to `research`. Preview is already enabled. The empty `calls` array belongs to the separate `read_records` route. After reviewing the preview, set `preview=false` and `fresh=true` for a live check.
 
 The hiring result cites the matching passage under `description_match`. E-rate results include the application PDF, prior providers matched by billed entity number and any missing funding records. Keep the page size fixed, increment `inputs.page` and compare the number of distinct applications with `coverage.total`. Keep one snapshot per page.
 

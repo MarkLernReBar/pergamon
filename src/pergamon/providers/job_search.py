@@ -21,7 +21,7 @@ from pydantic import BaseModel, Field, JsonValue, model_validator
 from pergamon.banks import US_STATES
 from pergamon.contracts import AdapterResult, Page
 from pergamon.errors import PergamonError, UpstreamError
-from pergamon.http import HttpGateway, HttpResult, ensure_success
+from pergamon.http import HttpGateway, HttpResult, ensure_success, note_errors
 from pergamon.primitive_utils import parse_datetime
 from pergamon.primitives import JobPosting
 from pergamon.providers.utils import as_list, as_object
@@ -246,6 +246,7 @@ class JobSites:
                 raise reply
             else:
                 read.append(cast(_Found, reply))
+        note_errors(errors)
         if not read:
             raise errors[0]
         result = self._answer(options, sites, read, silent)

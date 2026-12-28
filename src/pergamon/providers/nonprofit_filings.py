@@ -2340,7 +2340,7 @@ class NonprofitFilingsAdapter(SourceAdapter):
             unchecked = len(others) - len(checked)
             for ein, held in zip(checked, states, strict=True):
                 if isinstance(held, UpstreamError):
-                    note_unread()
+                    note_unread(errors=[held])
                     unchecked += 1
                 elif isinstance(held, BaseException):
                     raise held

@@ -132,7 +132,8 @@ class DolApi:
         except UpstreamRejected as exc:
             if exc.upstream_status in (401, 403):
                 raise InvalidOptions(
-                    "The Labor Department refused the key. Check PERGAMON_DOL_API_KEY"
+                    f"The Labor Department answered HTTP {exc.upstream_status} and may have "
+                    "refused the key. Check PERGAMON_DOL_API_KEY"
                 ) from exc
             raise
         rows = [

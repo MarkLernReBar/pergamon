@@ -6,20 +6,36 @@ as a caller would.
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from typing import Any
 
 import httpx
 import pytest
+from providers import test_epa_facilities as epa
+from providers import test_federal_grants as grants
 from test_joint_registers import SEARCH, Desk, directories, register, row, table
 
+from pergamon.cache import MemoryCache
 from pergamon.config import Settings
-from pergamon.errors import UpstreamError
+from pergamon.contracts import ExecuteRequest, ExecuteResponse, Page, SourceProvenance
+from pergamon.errors import InvalidOptions, UpstreamError, UpstreamRejected
+from pergamon.gateway import Gateway
 from pergamon.http import HttpGateway
+from pergamon.providers import epa_facilities, federal_grants, federal_registers
+from pergamon.providers import industry_directories as listings
 from pergamon.providers.allbiz import AllBizAdapter
 from pergamon.providers.directories import BBBAdapter, YellowPagesAdapter
+from pergamon.providers.factory import build_adapters
 from pergamon.providers.opendata import CKANAdapter, GBIFAdapter, SocrataAdapter
 from pergamon.providers.portals import PortalAdapter, Publisher
-from pergamon.research import RecordCall, RecordsRequest
+from pergamon.registry import ProviderRegistry
+from pergamon.research import (
+    _CHECKED_AFTER_READING,
+    RecordCall,
+    RecordsRequest,
+    Research,
+    _next,
+)
 
 ASKED = {"industry": "pool contractors", "place": "Loveland, CO"}
 
@@ -47,14 +63,16 @@ def titles(answers: list[Any]) -> list[str]:
 CHECKED_HERE = {"reader": "ckan", "sql": False, "not_searchable": ["city"]}
 
 
-def simple_search(rows: list[dict[str, Any]], broken: set[int] | None = None) -> Any:
-    """A publisher that cannot filter. It sends its rows in order."""
+def simple_search(
+    rows: list[dict[str, Any]], broken: set[int] | None = None, most: int = 32_000
+) -> Any:
+    """A publisher that cannot filter. It sends its rows in order, ``most`` in one reply."""
 
     def site(request: httpx.Request) -> httpx.Response:
         start = int(request.url.params.get("offset", 0))
         if start in (broken or set()):
             return httpx.Response(503)
-        end = start + int(request.url.params["limit"])
+        end = start + min(most, int(request.url.params["limit"]))
         result = {"records": rows[start:end], "total": len(rows)}
         return httpx.Response(200, json={"success": True, "result": result})
 
@@ -96,6 +114,210 @@ async def test_x6_a_failed_page_in_the_middle_is_asked_again(settings: Settings)
     broken.clear()
     rest = await follow(desk, SEARCH, **options)
     assert titles(rest) == ["Example2 Pools LLC", "Example3 Pools LLC", "Example4 Pools LLC"]
+
+
+@pytest.fixture
+def five_rows(settings: Settings, monkeypatch: pytest.MonkeyPatch) -> tuple[Desk, set[int]]:
+    """Five rows, two in each reply. Only the third and the last are in the place. The second
+    value holds the positions at which the publisher fails."""
+    monkeypatch.setattr(listings, "_TABLE_READS", 1)
+    towns = ("Pueblo", "Pueblo", "Loveland", "Pueblo", "Loveland")
+    rows = [row(n, city=town) for n, town in enumerate(towns)]
+    broken = {2}
+    site = simple_search(rows, broken, most=2)
+    return directories(settings, site, register(**CHECKED_HERE)), broken
+
+
+async def test_x6_the_python_path_goes_past_an_empty_and_a_failed_page(
+    five_rows: tuple[Desk, set[int]],
+) -> None:
+    desk, broken = five_rows
+
+    async def page(cursor: str | None = None, **changes: Any) -> Any:
+        options = {**ASKED, "limit": 2, **({"cursor": cursor} if cursor else {}), **changes}
+        call = ExecuteRequest(provider=desk.provider, capability=SEARCH, options=options)
+        return await desk.gateway.execute_coalesced(call, request_id="x6")
+
+    def ids(answer: Any) -> list[str]:
+        assert [item.identifiers["listing_id"] for item in answer.primitives] == [
+            one["id"] for one in answer.data["listings"]
+        ]
+        return [one["id"] for one in answer.data["listings"]]
+
+    first = await page()
+    # No row fits so far. The cursor says that the search is still open.
+    assert ids(first) == [] and first.page.next_cursor and first.data["complete"] is False
+    assert first.data["directories"][0]["rows_to_check"] == 5 and first.page.total is None
+    assert not first.partial and first.provenance.failed_reads == 0
+    with pytest.raises(UpstreamError) as down:
+        await page(first.page.next_cursor)
+    assert (down.value.code, down.value.retryable) == ("upstream_error", True)
+    again = await page()
+    assert again.provenance.cache_hit and again.page == first.page, "The place is not lost"
+    with pytest.raises(InvalidOptions, match="other options"):
+        await page(first.page.next_cursor, place="Pueblo, CO")
+
+    broken.clear()
+    second = await page(first.page.next_cursor)
+    assert ids(second) == ["ex-pools:P-2"] and second.page.next_cursor
+    last = await page(second.page.next_cursor)
+    assert ids(last) == ["ex-pools:P-4"]
+    assert last.page.next_cursor is None and last.data["complete"] is True
+
+
+async def test_x6_read_records_goes_past_an_empty_and_a_failed_page(
+    five_rows: tuple[Desk, set[int]],
+) -> None:
+    desk, broken = five_rows
+
+    async def read(call: RecordCall) -> Any:
+        return await desk.research.read(RecordsRequest(calls=[call], limit=2), "x6")
+
+    asked = RecordCall(provider=desk.provider, capability=SEARCH, options={**ASKED, "limit": 2})
+    first = await read(asked)
+    assert (first.status, first.record_count, first.retry_calls) == ("empty", 0, [])
+    [following] = first.next_calls
+    assert following.options == {**asked.options, "cursor": first.sources[0].page.next_cursor}
+    assert "next_call goes on" in first.sources[0].limitations
+    failed = await read(following)
+    assert (failed.status, failed.next_calls, failed.retry_calls) == ("failed", [], [following])
+    assert failed.sources[0].error.code == "upstream_error"
+    broken.clear()
+    [retry] = failed.retry_calls
+    second = await read(retry)
+    last = await read(second.next_calls[0])
+    shown = [one for part in (second, last) for one in part.sources[0].records]
+    assert [one.identifiers["listing_id"] for one in shown] == ["ex-pools:P-2", "ex-pools:P-4"]
+    assert (last.status, last.next_calls) == ("complete", [])
+
+
+async def test_x6_a_row_that_a_new_one_moved_to_the_next_page_is_shown_once(
+    settings: Settings,
+) -> None:
+    """Pages are places in a list that can change. Only the last ID of a page is remembered."""
+    rows = [row(n) for n in range(5)]
+    desk = directories(settings, lambda request: table(rows)(request), register())
+    first = await desk.execute(SEARCH, **ASKED, limit=2)
+    rows.insert(0, row(9))
+    rest = await follow(
+        desk, SEARCH, **ASKED, limit=2, cursor=first.page and first.page.next_cursor
+    )
+    assert titles(rest) == ["Example2 Pools LLC", "Example3 Pools LLC", "Example4 Pools LLC"]
+
+
+async def test_x6_a_list_that_became_shorter_asks_for_a_new_start(settings: Settings) -> None:
+    """The same cursor can never answer again, so the error does not invite a retry."""
+    rows = [row(n) for n in range(5)]
+    desk = directories(settings, lambda request: table(rows)(request), register())
+    first = await desk.execute(SEARCH, **ASKED, limit=2)
+    options = {**ASKED, "limit": 2, "cursor": first.page and first.page.next_cursor}
+    second = await desk.execute(SEARCH, **options)
+    del rows[3:]
+    options["cursor"] = second.page and second.page.next_cursor
+    status, short = await desk.short(SEARCH, **options)
+    assert status == "failed" and short.error and not short.error.retryable
+    with pytest.raises(UpstreamRejected, match="Start again without the cursor"):
+        await desk.execute(SEARCH, **options)
+
+
+async def test_x6_sources_that_check_rows_after_reading_lead_past_an_empty_page(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(federal_grants, "_today", lambda: grants.TODAY)
+    sites = epa.Epa()
+    sites.sites = [epa._site(f"SITE {n}", "NEWARK") for n in range(320)]
+    sites.sites.append(epa._site("LAST", "NEW"))
+    notices = grants.Publisher()
+    notices.hits = grants._numbered(*range(1, 101))
+    notices.records = {
+        n: grants._record(n, awardCeiling="900000000" if n == 100 else "5") for n in range(1, 101)
+    }
+
+    for site, build, capability, options, wanted in (
+        (
+            sites,
+            lambda http: epa_facilities.build_adapters(settings, http)[0],
+            "facilities.search",
+            {"city": "New"},
+            "LAST",
+        ),
+        (
+            notices,
+            lambda http: federal_grants.build_adapters(settings, http)[0],
+            "opportunities.search",
+            {"min_award": 10**6},
+            "Grant 100",
+        ),
+    ):
+        desk = Desk(settings, build, site)
+        first, *others = answers = await follow(desk, capability, **options)
+        assert first.record_count == 0 and others, desk.provider
+        assert "next_call goes on" in first.sources[0].limitations
+        assert titles(answers) == [wanted]
+
+
+# The options that these searches need at the least.
+LEAST: dict[str, dict[str, Any]] = {
+    "adviews": {"query": "example"},
+    "fr-recherche-entreprises": {"activity": "43.21A", "department": "69"},
+    "france-bodacc": {"town": "Lyon"},
+    "industry-directories": {"industry": "pool contractors"},
+    "job-ad-tools": {"role": "nurse"},
+    "osha-violations": {"state": "OH", "violations_only": True},
+    "sec-fulltext": {"query": "example"},
+    "version-docs": {"project": "example"},
+}
+
+
+@pytest.mark.parametrize("source", sorted(_CHECKED_AFTER_READING))
+def test_x6_every_source_that_checks_rows_after_reading_has_a_next_call(
+    settings: Settings, source: tuple[str, str]
+) -> None:
+    provider, capability = source
+    registry = ProviderRegistry(build_adapters(settings, HttpGateway(settings)))
+    [option] = {"cursor", "offset", "page"} & registry.capability(*source)[
+        1
+    ].input_model.model_fields.keys()
+    answer = ExecuteResponse(
+        provider=provider,
+        capability=capability,
+        data={},
+        page=Page(next_cursor="7"),
+        provenance=SourceProvenance(
+            source_urls=[], fetched_at=datetime.now(UTC), upstream_status=200
+        ),
+    )
+    call = RecordCall(provider=provider, capability=capability, options=LEAST.get(provider, {}))
+    following = _next(registry, call, answer, 0, 0)
+    assert following and str(following.options[option]) == "7"
+
+
+async def test_x6_a_page_of_award_notices_leads_to_the_open_bids(settings: Settings) -> None:
+    """SAM.gov lists notices that are no open bid. A page of them is not the end of the list."""
+    notices = [
+        {"noticeId": f"n{n}", "title": f"Notice {n}", "type": "Award Notice" if n < 5 else kind}
+        for n, kind in enumerate(["Solicitation"] * 7)
+    ]
+
+    def publisher(request: httpx.Request) -> httpx.Response:
+        size, at = (int(request.url.params[name]) for name in ("limit", "offset"))
+        shown = notices[at * size : (at + 1) * size]
+        return httpx.Response(200, json={"totalRecords": len(notices), "opportunitiesData": shown})
+
+    keyed = settings.model_copy(update={"sam_api_key": "made-up"})
+    http = HttpGateway(keyed, transport=httpx.MockTransport(publisher), resolve_dns=False)
+    [sam] = [a for a in federal_registers.build_adapters(keyed, http) if a.provider_id == "sam-gov"]
+    registry = ProviderRegistry([sam])
+    gateway = Gateway(settings=keyed, registry=registry, http=http, cache=MemoryCache())
+    call = RecordCall(provider="sam-gov", capability="opportunities.search", options={"limit": 5})
+    found = []
+    for _ in range(2):
+        read = await Research(registry, gateway, 5).read(RecordsRequest(calls=[call]), "x6")
+        found.append([record.title for record in read.sources[0].records])
+        call = read.sources[0].next_call or call
+    assert found == [[], ["Notice 5", "Notice 6"]]
+    assert read.sources[0].next_call is None
+    await http.close()
 
 
 async def test_x6_a_new_edition_between_two_pages_does_not_mix_in(settings: Settings) -> None:

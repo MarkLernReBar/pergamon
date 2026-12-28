@@ -28,6 +28,7 @@ from pergamon.errors import UpstreamError, UpstreamResponseTooLarge
 from pergamon.http import (
     HttpGateway,
     HttpResult,
+    Reads,
     count_reads,
     ensure_success,
     note_held,
@@ -207,7 +208,7 @@ class Memory:
         self._ttl = ttl_seconds
         self._kept: dict[str, tuple[float, Any]] = {}
         self._read_at: dict[str, datetime] = {}
-        self._holes: set[str] = set()
+        self._holes: dict[str, Reads] = {}
         self._locks: dict[str, asyncio.Lock] = {}
 
     async def remember(self, key: str, build: Callable[[], Awaitable[T]]) -> T:
@@ -222,7 +223,7 @@ class Memory:
             if kept is not None and kept[0] > time.monotonic():
                 note_held(self._read_at[key])
                 if key in self._holes:
-                    note_unread()
+                    note_unread(self._holes[key])
                 return cast(T, kept[1])
             with count_reads() as reads:
                 value = await build()
@@ -236,10 +237,10 @@ class Memory:
             self._read_at = {name: at for name, at in self._read_at.items() if name in self._kept}
             # A value made from a file that was already held is as old as that file.
             self._read_at[key] = reads.held_since or datetime.now(UTC)
-            self._holes &= self._kept.keys()
-            self._holes.discard(key)
+            self._holes = {name: hole for name, hole in self._holes.items() if name in self._kept}
+            self._holes.pop(key, None)
             if reads.failed:
-                self._holes.add(key)
+                self._holes[key] = reads
             return value
 
 

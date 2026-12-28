@@ -87,8 +87,8 @@ class AsbestosContractorSearchInput(LicenseSearch, extra="forbid", str_strip_whi
     )
     active_only: bool = Field(
         default=False,
-        description="true leaves out licenses that are expired, inactive or revoked. Each row "
-        "has a status either way.",
+        description="true leaves out licenses that are expired, inactive or revoked, and those "
+        "whose status the state does not say. Each row has a status either way.",
     )
 
 
@@ -301,6 +301,7 @@ ASBESTOS = Trade(
             _florida,
             "A Florida asbestos business can be a consultant or a contractor. The file does not "
             "say which.",
+            gives_status=True,
         ),
         LicenseList(
             "IL",

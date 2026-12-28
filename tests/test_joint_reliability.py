@@ -11,6 +11,7 @@ import asyncio
 import functools
 import json
 import socket
+from collections import Counter
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -20,9 +21,11 @@ import pytest
 from fastapi.testclient import TestClient
 from providers.test_domain_registration import RDAP, record
 from pydantic import BaseModel
+from redis.exceptions import WatchError
 
 import pergamon.cli as cli
 import pergamon.gateway as gateway_module
+import pergamon.watch as watch_module
 from pergamon.app import create_app
 from pergamon.cache import CacheStore, MemoryCache, RedisCache
 from pergamon.catalog import Catalog
@@ -46,10 +49,18 @@ from pergamon.errors import (
     UpstreamRateLimited,
 )
 from pergamon.gateway import Gateway
-from pergamon.http import HttpGateway, count_reads, note_held, note_unread, replaceable
+from pergamon.http import (
+    HttpGateway,
+    count_reads,
+    ensure_success,
+    note_held,
+    note_unread,
+    replaceable,
+)
 from pergamon.local import AsyncLocal
 from pergamon.manifest import DeclarativeAdapter, load_manifests
 from pergamon.mcp_server import build_mcp_server
+from pergamon.primitives import Observation
 from pergamon.providers import bulk_files, snapshots
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.bulk_files import Memory
@@ -119,22 +130,75 @@ class Publisher:
 
 
 class FakeRedis:
+    """One server. Several caches can share it, as processes do. ``changes`` serves WATCH."""
+
     def __init__(self) -> None:
         self.values: dict[str, str] = {}
+        self.ends: dict[str, int] = {}
+        self.changes: Counter[str] = Counter()
+        self.micros = 1_800_000_000_000_000
 
     async def get(self, key: str) -> str | None:
         return self.values.get(key)
 
-    async def set(self, key: str, value: str, ex: int) -> None:
-        self.values[key] = value
+    async def set(self, key: str, value: str | int, ex: int) -> None:
+        self.values[key], self.ends[key] = str(value), ex
+        self.changes[key] += 1
+
+    async def delete(self, key: str) -> None:
+        self.values.pop(key, None)
+        self.changes[key] += 1
+
+    async def time(self) -> tuple[int, int]:
+        self.micros += 1_000
+        return divmod(self.micros, 1_000_000)
+
+    def pipeline(self) -> FakePipeline:
+        return FakePipeline(self)
 
     async def aclose(self) -> None:
         return None
 
 
-def redis_cache() -> RedisCache:
+class FakePipeline:
+    def __init__(self, server: FakeRedis) -> None:
+        self.server = server
+        self.seen: dict[str, int] = {}
+        self.queued: list[Any] = []
+
+    async def __aenter__(self) -> FakePipeline:
+        return self
+
+    async def __aexit__(self, *error: object) -> None:
+        return None
+
+    async def watch(self, key: str) -> None:
+        self.seen, self.queued = {key: self.server.changes[key]}, []
+
+    async def get(self, key: str) -> str | None:
+        value = await self.server.get(key)
+        await asyncio.sleep(0)  # Another process can write here.
+        return value
+
+    def multi(self) -> None:
+        return None
+
+    def set(self, key: str, value: str | int, ex: int) -> None:
+        self.queued.append(functools.partial(self.server.set, key, value, ex))
+
+    def delete(self, key: str) -> None:
+        self.queued.append(functools.partial(self.server.delete, key))
+
+    async def execute(self) -> None:
+        if any(self.server.changes[key] != seen for key, seen in self.seen.items()):
+            raise WatchError("Watched variable changed.")
+        for write in self.queued:
+            await write()
+
+
+def redis_cache(server: FakeRedis | None = None) -> RedisCache:
     cache = RedisCache("redis://unused")
-    cache._redis = FakeRedis()  # type: ignore[assignment]
+    cache._redis = server or FakeRedis()  # type: ignore[assignment]
     return cache
 
 
@@ -988,6 +1052,8 @@ async def test_x5_the_tools_tell_an_agent_how_to_read_a_gap(settings: Settings, 
     told = {tool.name: tool.description or "" for tool in await server.list_tools()}
     assert "partial=true" in told["execute"] and "provenance.failed_reads" in told["execute"]
     assert "unknown, not absent" in told["execute"]
+    assert "not when provenance.retry_helps is false" in told["execute"]
+    assert "page.next_cursor" in told["execute"]
     assert "not_shown" in told["read_records"]
     # The fields have these names in the answers.
     assert "partial" in ExecuteResponse.model_fields
@@ -1918,6 +1984,79 @@ async def test_x7_a_watch_is_not_confirmed_while_one_of_its_sources_is_not_whole
         # Without a row to report, only the time moves.
         assert not whole.rows and whole.confirmed_at > first.confirmed_at
         assert (await watch_once(local._service, recipe, state)).confirmed_at > whole.confirmed_at
+
+
+# X7. Five times that are never mixed
+
+
+async def test_x7_five_times_each_have_a_field_and_do_not_mix(
+    settings: Settings, cache: CacheStore, tmp_path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clock = Clock(monkeypatch, gateway_module, watch_module)
+    observed = datetime(2026, 6, 30, tzinfo=UTC)
+    published = datetime(2026, 9, 1, tzinfo=UTC)
+    held = clock.hours(-20)
+    publisher = Publisher()
+    publisher.says(200, json=[1])
+    http = http_for(settings, publisher)
+
+    async def answer() -> AdapterResult:
+        reply = await http.get("https://example.org/rows", allowed_hosts=("example.org",))
+        ensure_success(reply, provider="example-source")
+        note_held(held)  # A file from an earlier read helped to answer.
+        fact = Observation(
+            id="example-source:1",
+            provider="example-source",
+            title="Trucks of Example Trucking Co",
+            metric="trucks",
+            value=28,
+            observed_at=observed,
+            published_at=published,
+        )
+        return rows(primitives=[fact])
+
+    gateway = gateway_for(settings, http, cache, Source(answer))
+    research = Research(gateway._registry, gateway, 10)
+
+    def times(answer: ExecuteResponse) -> tuple[datetime | None, ...]:
+        [fact] = answer.primitives
+        assert isinstance(fact, Observation)
+        source = answer.provenance
+        return fact.observed_at, fact.published_at, source.fetched_at, source.oldest_read_at
+
+    read = clock.start
+    assert times(await gateway.execute(ROWS, request_id="x7")) == (observed, published, read, held)
+
+    clock.passed = 30  # A hit moves no time.
+    kept = await gateway.execute(ROWS, request_id="x7")
+    assert kept.provenance.cache_hit and times(kept) == (observed, published, read, held)
+    short = await research.read(RecordsRequest(calls=[RecordCall(**ROWS.model_dump())]), "x7")
+    [source] = short.sources
+    dates = {name: source.records[0].facts[name] for name in ("observed_at", "published_at")}
+    assert dates == {"observed_at": "2026-06-30T00:00:00Z", "published_at": "2026-09-01T00:00:00Z"}
+    assert source.provenance and source.provenance.fetched_at == read
+    assert source.provenance.oldest_read_at == held
+
+    recipe = parse_workflow_request(
+        {"workflow": "monitor", "inputs": {"calls": [ROWS.model_dump(exclude_none=True)]}}
+    )
+    state = tmp_path / "watch.json"
+    clock.passed = 40
+    first = await watch_once(research, recipe, state)
+    confirmed = clock.start + timedelta(seconds=40)
+    assert (first.attempted_at, first.confirmed_at) == (confirmed, confirmed)
+
+    # A failed read moves only the time of the attempt. What was confirmed can still be read.
+    publisher.says(503)
+    clock.passed = 50
+    down = await watch_once(research, recipe, state)
+    assert down.status == "failed" and down.preserved
+    assert down.attempted_at == clock.start + timedelta(seconds=50)
+    assert down.confirmed_at == confirmed
+    report = WatchState.model_validate_json(state.read_text(encoding="utf-8")).report
+    assert report.sources[0].provenance and report.sources[0].provenance.fetched_at == confirmed
+    assert report.sources[0].provenance.oldest_read_at == held
+    await http.close()
 
 
 # X6. The order of pages from the general Socrata source

@@ -545,7 +545,7 @@ class OshaViolationsAdapter(SourceAdapter):
             primitives=cast(list[Primitive], [_event(row) for row in (*found, *older)]),
             page=Page(next_cursor=str(following) if following < total else None, total=total),
             partial=keyless,
-            retry_helps=not keyless,
+            **({"retry_helps": False} if keyless else {}),
         )
 
     @staticmethod

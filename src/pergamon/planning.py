@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, StrictBool, ValidationError
 
 from pergamon.alternatives import Alternative, alternative_name, requested_alternative
+from pergamon.conditions import not_applied
 from pergamon.contracts import NotCoveredMatch
 from pergamon.errors import InvalidOptions, PergamonError, ProviderNotConfigured
 from pergamon.handoff import (
@@ -30,7 +32,7 @@ from pergamon.research import (
     plan,
     validate_call,
 )
-from pergamon.workflow_plans import WorkflowPlan, propose, workflow_intent
+from pergamon.workflow_plans import LEFT_OUT, WorkflowPlan, propose, workflow_intent
 
 
 class PlanRequest(BaseModel):
@@ -76,6 +78,15 @@ class TaskPlan(BaseModel):
             "Absent for unmatched plans and never executable with missing inputs."
         ),
     )
+
+    def left_out(self) -> list[str]:
+        """The conditions of the question that the plan names and does not apply."""
+        read = {(call.provider, call.capability) for call in self.calls}
+        holders = [self.workflow] if self.workflow else [
+            one for one in self.candidates if (one.provider, one.capability) in read
+        ]
+        named = [one for holder in holders for one in holder.problems if one.startswith(LEFT_OUT)]
+        return list(dict.fromkeys(named))
 
 
 def _with_handoff(plan: TaskPlan) -> TaskPlan:
@@ -147,7 +158,10 @@ def build_plan(
             )
         if (goal.url or not (goal.company and goal.location)
                 or goal.role and goal.role.casefold() == "superintendent"):
-            return _external(goal)
+            external = _external(goal)
+            if "condition" in inputs:
+                external.guidance += open_conditions([str(inputs["condition"])])
+            return external
         hints: dict[str, JsonValue] = {"query": goal.company, "location": goal.location}
         if goal.domain:
             hints["website"] = goal.domain
@@ -180,7 +194,29 @@ def build_plan(
     if goal and result.handoff and result.question_status in ("ready", None):
         keep_objective(result.handoff, original.task, original.inputs)
         result.guidance = "Preview with handoff.mcp or handoff.cli_argv to keep the objective."
+        if left_out := result.left_out():
+            result.guidance = _left_out(left_out) + result.guidance
     return result
+
+
+def open_conditions(conditions: list[str], candidates: Sequence[Candidate] = ()) -> str:
+    """Name the limits that no call applies, on each candidate and in the text for guidance."""
+    if not conditions:
+        return ""
+    for candidate in candidates:
+        candidate.problems += [f"{LEFT_OUT}'{o}', which no option here holds" for o in conditions]
+    named = "', '".join(conditions)
+    return (
+        f" Not applied: '{named}'. Set it as an option if the source has one, or check it in the "
+        "records."
+    )
+
+
+def _left_out(conditions: list[str]) -> str:
+    return (
+        f"This plan leaves out {', and '.join(conditions)}. Check that in a source that holds the "
+        "fact. "
+    )
 
 
 def _external(goal: Objective) -> TaskPlan:
@@ -227,17 +263,19 @@ def _route(
         proposal = propose(
             registry, name, fields,
             need_phrase=name == "hiring" and not request.task.lower().startswith("workflow"),
+            question="" if request.task.lower().startswith("workflow") else request.task,
         )
         if proposal:
+            left_out = [one for one in proposal.problems if one.startswith(LEFT_OUT)]
+            details = [*proposal.required, *(p for p in proposal.problems if p not in left_out)]
             if proposal.research:
                 guidance = (
                     "Pass workflow.research to research for a local preview. "
                     "Set preview=false to run after checking the inputs and sources."
                 )
             else:
-                details = [*proposal.required, *proposal.problems]
                 guidance = "Resolve " + ", ".join(details) + " and plan again with inputs."
-                if "condition" in fields and name == "prospect":
+                if left_out and not details:
                     guidance = (
                         f"The business directories cannot check '{fields['condition']}'. Ask for "
                         "the place alone, or search for a source that holds that fact."
@@ -251,6 +289,8 @@ def _route(
                     and "state" not in proposal.required
                 ):
                     guidance = f"State {fields['state']} is set. " + guidance
+            if left_out and (proposal.research or details):
+                guidance = _left_out(left_out) + guidance
             return _with_handoff(
                 TaskPlan(
                     route="workflow", workflow=proposal, question_status=proposal.status,
@@ -549,17 +589,26 @@ def prepare(registry: ProviderRegistry, request: PlanRequest) -> TaskPlan:
             candidate.status = "needs_input"
             candidate.problems.append("Omit inputs for a fixed identifier or URL.")
     calls = [call for call, c in zip(proposed, checked, strict=True) if c.status == "ready"]
-    return TaskPlan(
-        route="identifier" if direct else "discovery",
-        candidates=checked,
-        calls=calls,
-        guidance=(
+    if calls:
+        guidance = (
             "Read the postal lookup first. Confirm the place and use its related weather "
             "call for the forecast. No publisher has been contacted."
             if postal_weather
             else "Review the sources, then pass selected calls to read_records. "
             "Ready means locally validated, not fetched."
         )
-        if calls
-        else "Resolve the missing inputs or configuration, then plan again.",
+    else:
+        guidance = "Resolve the missing inputs or configuration, then plan again."
+    if not direct and not exact_id:
+        if calls and not request.inputs:
+            guidance += (
+                " These calls set no option from the question. Add its names, places and limits "
+                "as inputs."
+            )
+        guidance += open_conditions(not_applied(task, request.inputs), checked)
+    return TaskPlan(
+        route="identifier" if direct else "discovery",
+        candidates=checked,
+        calls=calls,
+        guidance=guidance,
     )

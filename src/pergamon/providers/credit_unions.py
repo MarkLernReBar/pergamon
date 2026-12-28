@@ -1689,7 +1689,7 @@ class CreditUnionAdapter(SourceAdapter):
         if len(wanted) < len(quarters):
             note += f" The files read here start with {_FIRST_QUARTER}, so the trend is shorter."
         if failed:
-            note_unread()
+            note_unread(errors=[table for table in tables if isinstance(table, UpstreamError)])
             note += f" These files could not be read: {', '.join(sorted(failed))}."
         if len(trend) < len(wanted) - len(set(failed) & set(wanted)):
             note += " It is not in every file of the trend, so it filed no report there."

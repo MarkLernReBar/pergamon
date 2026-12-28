@@ -29,7 +29,7 @@ from pergamon.banks import STATE_CODES, US_STATES
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import UpstreamError
-from pergamon.http import HttpGateway, ensure_success
+from pergamon.http import HttpGateway, ensure_success, note_errors
 from pergamon.primitives import Filing, Primitive
 from pergamon.providers.base import SourceAdapter
 
@@ -942,6 +942,7 @@ class CityDemolitionPermitsAdapter(SourceAdapter):
             records.extend(rows)
             source_urls.append(url)
 
+        note_errors(errors)
         if errors and len(errors) == len(feeds):
             first = errors[0]
             if isinstance(first, UpstreamError):

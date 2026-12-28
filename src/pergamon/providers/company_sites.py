@@ -35,12 +35,13 @@ from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, ProviderDescriptor
 from pergamon.errors import (
     InvalidOptions,
+    NetworkRefused,
     UnsafeUpstreamURL,
     UpstreamError,
     UpstreamRateLimited,
     UpstreamResponseTooLarge,
 )
-from pergamon.http import HttpGateway, HttpResult, note_held, note_unread
+from pergamon.http import HttpGateway, HttpResult, named_wait, note_held, note_unread
 from pergamon.primitives import Entity, Observation, Primitive
 from pergamon.providers.base import SourceAdapter
 
@@ -1118,7 +1119,7 @@ class _Reader:
         status = result.status_code
         if status in _REFUSALS or result.header("cf-mitigated"):
             raise self._refusal(url, "refused", status)
-        if status == 503 and result.header("retry-after"):
+        if status == 503 and named_wait(result.header("retry-after")):
             raise _Unread("wait", status=status)
         return result
 
@@ -3111,8 +3112,10 @@ _SITE = (
     rf"(?:(?:{_CAPITALS},? (?:(?:and|&) )?){{1,4}}(?i:{_SITE_KIND})"
     rf"|(?i:{_SITE_KIND}) in {_CAPITALS}(?: {_CAPITALS}){{0,2}})\b"
 )
+# Our Dayton team is the one of a place, and our Leasing team is not.
+_SITE_TEAM = rf"(?!{_MONTH}\b)[A-Z][a-z]+(?: [A-Z][a-z]+)? (?:team|crew|staff)\b"
 _ONE_SITE = re.compile(
-    rf"\b(?i:our|the|its) (?:[a-z][\w-]* ){{0,2}}?(?P<scope>{_SITE})"
+    rf"\b(?i:our|the|its) (?:[a-z][\w-]* ){{0,2}}?(?P<scope>{_SITE}|{_SITE_TEAM})"
     rf"(?i:(?: (?:alone|now|currently|also|\w+ly))* {_HAS_THEM}{_UP_TO_IT})"
 )
 _AT_SITE = re.compile(
@@ -4008,7 +4011,8 @@ class _Claims:
         """220 homes of our Dayton office are the homes of one office, whoever else has some."""
         for row in self.rows:
             if row["topic"] in _ONE_TRUTH | {"service_bays"} and row["status"] == "stated":
-                if re.match(rf"(?!from |in ).*\b{_SITE_KIND}\b", row["scope"] or "", re.I):
+                kind = rf"(?!from |in ).*\b(?:{_SITE_KIND}|team|crew|staff)\b"
+                if re.match(kind, row["scope"] or "", re.I):
                     row["status"], row["status_reason"] = "part", _OF_BRANCH
 
     def _leave_regions(self) -> None:
@@ -4679,12 +4683,23 @@ class _Claims:
         plain = found.re is not self._holds or _PLAIN_END.match(after)
         return relation if plain else None
 
+    def _is_a_place(self, scope: str) -> bool:
+        """A team is the one of a place only if the site has an address there, as in Dayton, OH."""
+        if not re.fullmatch(_SITE_TEAM, scope):
+            return True
+        there = re.compile(rf"\b{scope.rpartition(' ')[0]}, [A-Z]{{2}}\b")
+        return any(there.search(page.text) for page in self.visit.pages)
+
     def _scope(self, before: str, after: str, topic: str) -> str | None:
         """The one site, city or state for which the sentence gives its number."""
         site = _ONE_SITE.search(before)
         if site and (topic != "locations" or re.search(r"(?i)\b(?:division|region)", site[0])):
             named = self._own_name.fullmatch(site["scope"].rpartition(" ")[0].rstrip(","))
-            if not named and not self._own.search(before[site.end("scope") :]):
+            if (
+                not named
+                and self._is_a_place(site["scope"])
+                and not self._own.search(before[site.end("scope") :])
+            ):
                 return site["scope"]
         if topic != "locations" and (at := _AT_SITE.match(after)):
             return f"from {at['scope']}" if at["out"] else at["scope"]
@@ -5379,7 +5394,7 @@ def _disagreements(topics: Iterable[str], rows: list[dict[str, Any]]) -> list[di
 
 _SHOWN_WITH_A_CLAIM = (
     "status status_reason low high bound comparison unit relation scope as_of standard quote "
-    "page_date"
+    "found_in page_date"
 ).split()
 
 
@@ -5604,7 +5619,9 @@ class CompanySitesAdapter(SourceAdapter):
                     " A site that works only at an http address without encryption fails in the "
                     "same way, because only https addresses are opened."
                 )
-            raise UpstreamError(
+            # A rule of this network stays until somebody changes it. The other faults can pass.
+            kind = NetworkRefused if visit.reason == "network_blocked" else UpstreamError
+            raise kind(
                 f"{domain} could not be read because {_REASONS[str(visit.reason)]}. This says "
                 f"nothing about the company.{extra}",
                 details={"domain": domain, "reason": visit.reason},
@@ -5639,17 +5656,30 @@ class CompanySitesAdapter(SourceAdapter):
         self, visit: _Visit, data: dict[str, JsonValue], primitives: list[Primitive]
     ) -> AdapterResult:
         if not primitives:
-            text = f"{visit.domain}: {data['status']}"
-            primitives = [self._observation(visit, "status", text, str(data["status"]), None, {})]
+            primitives = [self._read_status(visit, str(data["status"]))]
         for row in visit.unread:
             if row["reason"] in _NOT_NOW:
-                note_unread()
+                note_unread(barred=row["reason"] == "network_blocked")
         return AdapterResult(
             data=data,
             source_urls=list(dict.fromkeys(p.url for p in visit.pages)) or [visit.address],
             upstream_status=visit.http_status or 200,
             primitives=primitives,
             partial=any(row["reason"] in _NOT_NOW for row in visit.unread),
+        )
+
+    def _read_status(
+        self, visit: _Visit, status: str, title: str = "", url: str | None = None
+    ) -> Observation:
+        """The one record of an answer without a finding. It tells how the read ended, so neither
+        its title nor its value may be quoted as words of the site."""
+        return self._observation(
+            visit,
+            "status",
+            title or f"Pergamon's read of {visit.domain} ended as {status}. Not a quote.",
+            status,
+            url,
+            {"read_status_only": True} | ({"reason": visit.reason} if visit.reason else {}),
         )
 
     def _observation(
@@ -5660,6 +5690,7 @@ class CompanySitesAdapter(SourceAdapter):
         value: JsonValue,
         url: str | None,
         facts: dict[str, JsonValue],
+        unit: str | None = None,
     ) -> Observation:
         return Observation(
             id=f"{self.provider_id}:{visit.domain}:{key}",
@@ -5667,6 +5698,7 @@ class CompanySitesAdapter(SourceAdapter):
             title=title,
             metric=key.split(":")[0],
             value=value,
+            unit=unit,
             observed_at=datetime.fromisoformat(visit.read_at),
             url=url or (visit.pages[0].url if visit.pages else visit.address),
             identifiers={"domain": visit.domain},
@@ -5698,13 +5730,11 @@ class CompanySitesAdapter(SourceAdapter):
                 },
                 source_urls=[self.descriptor.homepage],
                 primitives=[
-                    self._observation(
+                    self._read_status(
                         visit,
-                        "status",
-                        f"{options.product} is not covered",
                         "not_covered",
+                        f"{options.product} is not covered",
                         self.descriptor.homepage,
-                        {},
                     )
                 ],
             )
@@ -5917,6 +5947,7 @@ class CompanySitesAdapter(SourceAdapter):
                 row["page_url"],
                 {k: row[k] for k in _SHOWN_WITH_A_CLAIM}
                 | ({"disagrees_with": others} if (others := _others(row, split)) else {}),
+                row["unit"],
             )
             for number, row in enumerate(shown, 1)
             if row["status"] != "mentions"

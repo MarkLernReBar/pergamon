@@ -60,7 +60,7 @@ from pergamon.errors import (
     UpstreamRateLimited,
     UpstreamRejected,
 )
-from pergamon.http import HttpGateway, ensure_success, note_unread
+from pergamon.http import HttpGateway, ensure_success, note_errors, note_unread
 from pergamon.primitives import Organization, Person, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.bulk_files import Memory
@@ -1341,7 +1341,7 @@ class _Portals:
     def miss(self, state: StateCode, what: str, error: PergamonError) -> None:
         """A part could not be read. The rows stay, and the answer says what they lack."""
         self.unread.setdefault(state, {})[what] = error.message
-        note_unread()
+        note_unread(errors=[error])
 
     async def side(
         self, state: StateCode, what: str, call: Awaitable[dict[str, list[Row]]]
@@ -2758,6 +2758,7 @@ async def _every(
     for state, reply in zip(states, replies, strict=True):
         if isinstance(reply, PergamonError):
             failed[state] = reply.message
+            note_errors([reply])
         elif isinstance(reply, BaseException):
             raise reply
         else:

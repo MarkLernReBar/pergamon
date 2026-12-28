@@ -1348,7 +1348,7 @@ class FederalGrantsAdapter(SourceAdapter):
                 raise error
             if options.by_amount and len(errors) == len(replies):
                 raise error
-            note_unread()
+            note_unread(errors=[error])
         return [None if isinstance(reply, BaseException) else reply for reply in replies]
 
     @staticmethod

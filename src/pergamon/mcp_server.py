@@ -323,7 +323,9 @@ def build_mcp_server(
             "Execute a provider capability. Use search_capabilities to inspect the "
             "capability input schema. Returns data, pagination, and source provenance. "
             "partial=true, or provenance.failed_reads above 0, means that a publisher could not be "
-            "read. What is missing is unknown, not absent. Repeat the call later."
+            "read. What is missing is unknown, not absent. Repeat the call later, but not when "
+            "provenance.retry_helps is false. Then the note names the setting or call it needs. "
+            "No rows mean no record only when partial is false and there is no page.next_cursor."
         ),
     )
     async def execute(

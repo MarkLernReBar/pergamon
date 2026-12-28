@@ -28,7 +28,7 @@ from pergamon.company_names import name_words as _words
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import PergamonError, UpstreamError
-from pergamon.http import HttpGateway
+from pergamon.http import HttpGateway, note_errors
 from pergamon.primitives import Filing, Primitive
 from pergamon.providers import connecticut_registry as connecticut
 from pergamon.providers.base import SourceAdapter
@@ -816,6 +816,7 @@ class StateEventsAdapter(StateCompaniesAdapter):
         for state, reply in zip(asked, replies, strict=True):
             if isinstance(reply, PergamonError):
                 failed += 1
+                note_errors([reply])
                 not_searched[state] = f"{_NAMES[state]} did not answer. {reply.message}"
             elif isinstance(reply, BaseException):
                 raise reply

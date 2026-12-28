@@ -23,7 +23,7 @@ from pergamon.banks import US_STATES
 from pergamon.company_names import CANDIDATE_NOTE, MATCHES, NameMatch, WantedName, name_words
 from pergamon.contracts import AdapterResult, Page
 from pergamon.errors import PergamonError, UpstreamError
-from pergamon.http import HttpGateway, HttpResult, ensure_success
+from pergamon.http import HttpGateway, HttpResult, ensure_success, note_errors
 from pergamon.primitives import Organization
 from pergamon.prospect_identity import phone
 from pergamon.providers.bulk_files import Memory
@@ -113,6 +113,8 @@ class LicenseList:
     page: str
     read: Callable[[Publishers], Awaitable[Read]]
     note: str = ""
+    # The list has a column for the status, so a blank one is not known.
+    gives_status: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -247,15 +249,18 @@ class Publishers:
 # The search
 
 
-def _status(row: Facts, today: str) -> str:
-    """Active, or what ended it. A license whose last day has passed is not active."""
+def _status(row: Facts, today: str, gives_status: bool) -> str:
+    """Active, or what ended it. A license whose last day has passed is not active.
+
+    A last day alone shows an active license only in a list that has no status to give.
+    """
     stated = str(row.get("status_stated") or "")
     if stated and stated.casefold() not in ("active", "current"):
         return stated
     expires = row.get("expiration_date")
     if expires and str(expires) < today:
         return "Expired"
-    return "Active" if stated or expires else "Unknown"
+    return "Active" if stated or (expires and not gives_status) else "Unknown"
 
 
 def _plain(text: Any) -> str:
@@ -263,24 +268,31 @@ def _plain(text: Any) -> str:
     return re.sub(r"^(?:saint|ste?) ", "st ", re.sub(r" county$", "", plain))
 
 
-def _numbers(row: Facts) -> set[str]:
-    """The numbers of a license, without marks and leading zeros."""
-    whole = str(row.get("secondary_id") or "")
+def _numbers(row: Facts, exact: bool) -> set[str]:
+    """The numbers of a license, without marks and leading zeros. ``exact`` takes only the first."""
+    whole = "" if exact else str(row.get("secondary_id") or "")
     given = (str(row.get("license_number") or ""), whole, whole.rpartition(" ")[2])
     return {bare for one in given if (bare := _number(one))}
 
 
 def _number(text: str) -> str:
-    return re.sub(r"[\W_]+", "", text).upper().lstrip("0")
+    plain = re.sub(r"[\W_]+", "", text).upper()
+    return plain.lstrip("0") or plain[:1]
 
 
-def _nearest(asked: str, held: set[str]) -> set[str]:
-    """The value that was asked for, or where none is the same every one that holds it."""
-    return {asked} if asked in held else _holding(asked, held)
+def _nearest(
+    asked: str, plain: str, held: set[str], kind: str, exact: bool
+) -> tuple[set[str], str]:
+    """The value that was asked for, or where none is the same every one that holds it.
 
-
-def _holding(asked: str, held: set[str]) -> set[str]:
-    return {one for one in held if asked and asked in one}
+    With it comes a sentence that tells what is left out or only near. ``exact`` takes no other.
+    """
+    longer = {one for one in held if plain and plain in one and one != plain}
+    if plain in held or exact:
+        why = ", because one is exactly the same" if plain in held else ""
+        told = f"{len(longer):,} longer {kind}s hold {asked} and are left out{why}."
+        return {plain}, told if longer else ""
+    return longer, f"No {kind} is exactly {asked}. These only hold it." if longer else ""
 
 
 class LicenseLists:
@@ -302,8 +314,14 @@ class LicenseLists:
 
         return await self._memory.remember(one.state, build)
 
-    async def search(self, options: LicenseSearch, words: str | None = None) -> AdapterResult:
-        """``words`` have to be in the kinds of work of a license."""
+    async def search(
+        self, options: LicenseSearch, words: str | None = None, *, exact: bool = False
+    ) -> AdapterResult:
+        """``words`` have to be in the kinds of work of a license.
+
+        With ``exact`` a longer city name or license number never fits, a second number is not
+        compared, and the rows are in the order of the names whatever their status.
+        """
         have = {one.state: one for one in self._trade.lists}
         states = cast(list[str], options.state) or [*have]
         missing: dict[str, str] = {}
@@ -322,6 +340,7 @@ class LicenseLists:
             except PergamonError as exc:
                 missing[state] = f"{STATE_NAMES[state]} did not answer. {exc.message}"
                 errors[state] = exc
+                note_errors([exc])
         if errors and not read:
             raise next(iter(errors.values()))
         if not options.state:
@@ -333,7 +352,7 @@ class LicenseLists:
             {
                 "licensing_state": one.state,
                 **row,
-                "status": _status(row, today),
+                "status": _status(row, today, one.gives_status),
                 "agency": one.agency,
                 "source_url": one.page,
             }
@@ -341,23 +360,18 @@ class LicenseLists:
             for row in listed.rows
         ]
         cities = numbers = None
-        longer: list[str] = []
-        if options.city:
+        near = ["", ""]
+        if asked := options.city:
             every = {_plain(row.get("city")) for row in rows}
-            cities = _nearest(_plain(options.city), every)
-            if len(cities) == 1 and (more := len(_holding(_plain(options.city), every)) - 1) > 0:
-                longer.append(f"{more:,} longer city names hold {options.city}")
-        if options.license_number:
-            every = set().union(*map(_numbers, rows))
-            numbers = _nearest(_number(options.license_number), every)
-            more = len(_holding(_number(options.license_number), every)) - 1
-            if len(numbers) == 1 and more > 0:
-                longer.append(f"{more:,} longer numbers hold {options.license_number}")
+            cities, near[0] = _nearest(asked, _plain(asked), every, "city name", exact)
+        if asked := options.license_number:
+            every = set().union(*(_numbers(row, exact) for row in rows))
+            numbers, near[1] = _nearest(asked, _number(asked), every, "number", exact)
 
         def fits(row: Facts) -> bool:
             if cities is not None and _plain(row.get("city")) not in cities:
                 return False
-            if numbers is not None and not numbers & _numbers(row):
+            if numbers is not None and not numbers & _numbers(row, exact):
                 return False
             if options.county and _plain(options.county) != _plain(row.get("county")):
                 return False
@@ -371,19 +385,20 @@ class LicenseLists:
             return not options.expires_to or "" < last <= options.expires_to.isoformat()
 
         found: list[Facts] = []
-        ended = 0
+        ended = unknown = 0
         for row in rows:
             names = [str(row[key]) for key in ("company_name", "doing_business_as") if key in row]
             match = wanted.match(*names) if wanted else None
             if (wanted and not match) or not fits(row):
                 continue
             ended += row["status"] != "Active"
+            unknown += row["status"] == "Unknown"
             if row["status"] == "Active" or not options.active_only:
                 found.append(row | ({"name_match": match} if match else {}))
         found.sort(
             key=lambda row: (
                 MATCHES.index(cast(NameMatch, row["name_match"])) if wanted else 0,
-                row["status"] != "Active",
+                not exact and row["status"] != "Active",
                 str(row["company_name"]).casefold(),
                 str(row["licensing_state"]),
                 str(row.get("license_number")),
@@ -406,7 +421,7 @@ class LicenseLists:
                 },
                 "not_searched": cast(JsonValue, missing),
                 **({"state_errors": told} if told else {}),
-                "note": self._note(options, words, read, page, ended, longer),
+                "note": self._note(options, words, read, page, ended, unknown, near, by_name=exact),
             },
             primitives=[self._organization(row) for row in page],
             source_urls=[one.page for one, _ in read],
@@ -423,7 +438,10 @@ class LicenseLists:
         read: Sequence[tuple[LicenseList, Read]],
         page: Sequence[Facts],
         ended: int,
-        longer: Sequence[str],
+        unknown: int,
+        near: Sequence[str],
+        *,
+        by_name: bool = False,
     ) -> str:
         if not read:
             return "No list could be searched. See not_searched, and do not read this as a no."
@@ -435,14 +453,22 @@ class LicenseLists:
             )
         if ended:
             parts.append(
-                f"{ended:,} more that fit are not active. Set active_only to false for them."
+                f"{ended:,} more that fit are not known to be active. Set active_only to false "
+                "for them."
                 if options.active_only
-                else f"{ended:,} of the licenses that fit are not active and stand last."
+                else f"{ended:,} of those that fit are not known to be active"
+                + ("." if by_name else " and stand last.")
             )
-        parts += [f"{one} and are left out, because one is exactly the same." for one in longer]
+        if unknown:
+            parts.append(
+                f"status is Unknown for {unknown:,} of them, as the state does not say whether "
+                "they are active."
+            )
+        parts += filter(None, near)
         parts.append(
-            "status is Active when the state calls the license active, or gives none and the last "
-            "day has not passed. Licenses of single workers are left out."
+            "status is Active when the state calls the license active and the last day has not "
+            "passed. In a list without a status the last day alone decides. Licenses of single "
+            "workers are left out."
         )
         for asked, column, lacks in (
             (options.city, "city", "gives no city"),

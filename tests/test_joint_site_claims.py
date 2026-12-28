@@ -435,3 +435,133 @@ async def test_x4_stores_closed_for_good_are_no_current_count(
     settings: Settings, sentence: str, status: str
 ) -> None:
     assert (await _number(settings, sentence, 14))["status"] == status
+
+
+# What one sentence says of two numbers
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "The brand has 14 locations and we employ 60 people.",
+        "The chain has 14 stores and we love every one.",
+        "The chain has 14 stores and we own all of them.",
+        # The chain can be the one that speaks.
+        "The chain has 14 stores and we have 2 stores in Ohio.",
+        "The brand has 14 stores and we plan 2 stores for 2099.",
+        "The chain has 14 stores and we run 2 stores in Ohio.",
+        "The company has 14 stores and we employ 60 people.",
+        # The company is the chain.
+        "We are a chain that has 14 stores, and we operate 2 stores in Ohio.",
+        "We are a family-owned chain that operates 14 stores, and we own 9 stores outright.",
+        "Example Company is a chain that has 14 stores, and we operate 2 stores at the airport.",
+        "The Example Company chain has 14 stores and we run 2 stores at the airport.",
+        # The two numbers count different things.
+        "The chain has 14 stores and Example Company operates 2 warehouses.",
+        "We operate 2 warehouses and the chain has 14 stores.",
+        "We are a hospital system that has 14 locations and we operate 3 clinics on campus.",
+        "The chain has 14 stores and we employ 900.",
+        "The chain has 14 stores and we manage 900.",
+        "The chain has 14 stores and our staff includes 300.",
+        "The chain has 14 stores and our team has 9.",
+        "The chain has 14 stores, and our fleet has 9.",
+    ],
+)
+async def test_x8_a_brand_that_speaks_of_itself_keeps_its_number(
+    settings: Settings, line: str
+) -> None:
+    assert (await _number(settings, line, 14))["status"] == "stated"
+
+
+@pytest.mark.parametrize(
+    ("line", "number", "status"),
+    [
+        # Both numbers are for sale, in stock or on order.
+        ("We have 40 used trucks and 12 new trucks for sale.", 40, "mentions"),
+        ("We have 40 trucks and 12 more vans in stock.", 40, "mentions"),
+        ("We have 28 trucks and 14 other vans on the lot.", 28, "mentions"),
+        ("We have 28 trucks and 6 vans on order.", 28, "planned"),
+        ("We have 28 new trucks and 6 new vans on order.", 28, "planned"),
+        ("We have 14 new stores and 6 new restaurants opening in 2099.", 14, "planned"),
+        # The count is the one of an earlier year.
+        ("We ended 2015 with 40 trucks, up from 30 in 2010.", 40, "past"),
+        ("Our team was 140 employees, up from 95 in 2010.", 140, "past"),
+        ("In 2015 we operate 40 stores, up from 30 in 2010.", 40, "past"),
+        ("We had 28 trucks, up from 12 in 2020.", 28, "past"),
+    ],
+)
+async def test_x4_goods_plans_and_earlier_counts_are_no_current_number(
+    settings: Settings, line: str, number: int, status: str
+) -> None:
+    assert (await _number(settings, line, number))["status"] == status
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "We have 300 company-owned and franchised locations nationwide.",
+        "We have 300 corporate-owned and franchised offices nationwide.",
+        "The brand has 300 company-owned locations nationwide.",
+        "Our brand includes 300 company-owned offices nationwide.",
+    ],
+)
+async def test_x8_company_owned_sites_of_a_brand_are_its_total(
+    settings: Settings, line: str
+) -> None:
+    data, _ = await _site(settings, line, "Each office is independently owned and operated.")
+    assert [(row["low"], row["status"]) for row in data["claims"]] == [(300, "brand_total")]
+
+
+@pytest.mark.parametrize(
+    ("line", "place", "status", "scope"),
+    [
+        ("Our Dayton team manages 220 homes.", "Dayton, OH 45402", "part", "Dayton team"),
+        ("Our Dayton crew runs 220 trucks.", "Dayton, OH 45402", "part", "Dayton crew"),
+        # Nothing on the site says that these words are a place.
+        ("Our Leasing team manages 220 homes.", "Dayton, OH 45402", "stated", None),
+        ("Our Property Management team manages 220 homes.", "Dayton, OH", "stated", None),
+        ("Our Example team has 220 employees.", "Dayton, OH 45402", "stated", None),
+        ("Our Dayton team manages 220 homes.", "Troy, OH 45373", "stated", None),
+    ],
+)
+async def test_x8_the_team_of_a_place_speaks_for_a_part(
+    settings: Settings, line: str, place: str, status: str, scope: str | None
+) -> None:
+    data, records = await _site(settings, line, f"Visit us at 4 Example Rd, {place}.")
+    (row,) = [row for row in data["claims"] if row["low"] == 220]
+    assert (row["status"], row["scope"]) == (status, scope)
+    assert [_facts(one)["scope"] for one in records] == [scope]
+
+
+async def test_x4_x8_the_records_alone_tell_every_number_apart(settings: Settings) -> None:
+    """Who reads the primitives only must see the unit, the relation, the scope and the dates."""
+    _, records = await _site(
+        settings,
+        "We own 300 apartments.",
+        "We manage over 900 apartments.",
+        "Our Dayton office manages 220 units.",
+        "See our 12 available rentals.",
+        "As of March 2026, we operate 14 locations.",
+        "We have 8 locations.",
+    )
+    told = {
+        row.value: (row.unit, _facts(row)["status"], _facts(row)["relation"], _facts(row)["scope"])
+        for row in records
+    }
+    assert told == {
+        300: ("apartments", "stated", "owned", None),
+        900: ("apartments", "stated", "managed", None),
+        220: ("units", "part", "managed", "Dayton office"),
+        14: ("locations", "stated", None, None),
+        8: ("locations", "stated", None, None),
+    }
+    by_value = {row.value: row for row in records}
+    assert (
+        _facts(by_value[900])["comparison"] == "more than" and _facts(by_value[900])["high"] is None
+    )
+    # The day of the fact is in as_of. observed_at is the day the page was read.
+    assert _facts(by_value[14])["as_of"] == "2026-03" and _facts(by_value[8])["as_of"] is None
+    assert by_value[14].observed_at == by_value[8].observed_at
+    assert by_value[14].published_at is None and by_value[14].updated_at is None
+    assert [r["low"] for r in _facts(by_value[14])["disagrees_with"]] == [8]
+    assert [r["low"] for r in _facts(by_value[8])["disagrees_with"]] == [14]

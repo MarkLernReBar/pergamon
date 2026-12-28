@@ -473,6 +473,7 @@ class SecFormAdvAdapter(SourceAdapter):
         shown: list[Adviser] = []
         rows: list[Facts] = []
         unread: list[JsonValue] = []
+        problems: list[UpstreamError] = []
         at, opened = options.offset, 0
         until = monotonic() + _REPORT_SECONDS
         stopped: UpstreamError | None = None
@@ -503,6 +504,7 @@ class SecFormAdvAdapter(SourceAdapter):
                         break
                     if at == options.offset:
                         raise problem
+                    problems.append(problem)
                     unread.append(
                         {"name": row.name, "crd_number": row.crd, "problem": problem.message}
                     )
@@ -521,7 +523,7 @@ class SecFormAdvAdapter(SourceAdapter):
             "candidates_not_opened_yet": len(found) - at,
         }
         if stopped or unread:
-            note_unread()
+            note_unread(errors=[stopped] if stopped else problems)
         if stopped:
             data["stopped"] = stopped.message
         if unread:

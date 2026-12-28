@@ -164,7 +164,8 @@
    "exclude": "\\b(?:liquor|alcohol|national parks?)\\b"
   },
   {
-   "id": "pest_control_licences",
+   "id": "trade_licenses",
+   "former_ids": ["pest_control_licences"],
    "label": "Licensed pest control and termite companies, with expiry",
    "ask": "Which termite firms in Texas have a license that expires this spring",
    "routes": [

@@ -29,7 +29,7 @@ from pergamon.company_names import sql_text as _quote
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import InvalidOptions, PergamonError, UpstreamError
-from pergamon.http import HttpGateway, note_unread
+from pergamon.http import HttpGateway, note_errors, note_unread
 from pergamon.primitives import Filing
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.connecticut_registry import LIENS as _CT_LIENS
@@ -968,6 +968,7 @@ class StateUccLiensAdapter(SourceAdapter):
             if not isinstance(outcome, PergamonError) or len(errors) + 1 == len(states):
                 raise outcome
             errors[state] = outcome.message
+            note_errors([outcome])
         records = [record for one in found.values() for record in one.records]
         for record in records:
             if wanted.debtor:

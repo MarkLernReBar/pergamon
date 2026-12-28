@@ -341,7 +341,7 @@ class PortalAdapter(SourceAdapter):
             )
             refused = response.status_code == 429 and token and table
             if refused:
-                tried.failed = 0  # The other address gives the same rows and counts for itself.
+                tried.forgive()  # The other address gives the same rows and counts for itself.
         if refused and table:
             response = await self.http.post_json(
                 f"{pub.base}/api/v3/views/{table[1]}/query.json",

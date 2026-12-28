@@ -262,6 +262,12 @@ test("a report keeps the failed reads and the oldest read of a source", () => {
   assert.equal(parsed.failed_reads, 2);
   assert.equal(parsed.oldest_read_at, "2026-12-20T00:00:00Z");
 
+  const refused = { retry_helps: false, check_settings: ["PERGAMON_SOCRATA_APP_TOKEN"] };
+  Object.assign(holed.sources[0].provenance, refused);
+  const keyed = parseWorkflowReport(holed).sources[0].provenance;
+  assert.equal(keyed.retry_helps, false);
+  assert.deepEqual(keyed.check_settings, ["PERGAMON_SOCRATA_APP_TOKEN"]);
+
   Object.assign(holed.sources[0].provenance, { failed_reads: 0, oldest_read_at: null });
   const whole = parseWorkflowReport(holed).sources[0].provenance;
   assert.equal(whole.failed_reads, 0);

@@ -593,6 +593,16 @@ _CHECKED_AFTER_READING = frozenset({
     ("industry-directories", "listings.search"),
     ("sec-form-adv", "advisers.search"),
     ("sec-fulltext", "filings.search"),
+    ("epa-facilities", "facilities.search"),
+    ("grants-gov", "opportunities.search"),
+    ("warn-notices", "layoffs.search"),
+    ("osha-violations", "inspections.search"),
+    ("france-bodacc", "notices.search"),
+    ("sam-gov", "opportunities.search"),
+    ("version-docs", "readthedocs.versions"),
+    ("job-ad-tools", "employers.search"),
+    ("odh-stays", "accommodations.search"),
+    ("odh-stays", "operating_seasons.search"),
 })
 
 # Promote only named, decision-relevant fields. Keep arbitrary upstream attributes out.
@@ -602,6 +612,8 @@ _SOURCE_FACTS = {
         "counts_note", "measures_not_given", "usdot_status", "buses", "drivers", "cdl_drivers",
         "counts_filed", "registered", "dba_name", "phone", "operation", "hazmat", "annual_miles",
         "annual_miles_year", "safety_rating",
+        "authority_count", "active_authority_count", "authorities", "insurance",
+        "operating_area", "private_fleet", "mover_evidence",
     ),
     "layoff-notices": (
         "company", "state", "address", "city", "county", "workers", "workers_as_written",
@@ -1702,6 +1714,11 @@ class Research:
                     else "Part of what you asked for was not read. Missing rows are unknown, not "
                     "absent. The same call cannot bring them."
                 )
+                if names := response.provenance.check_settings:
+                    note += (
+                        " A publisher answered 401 or 403 to a call with the key in "
+                        f"{' and '.join(names)}, so check it."
+                    )
                 said = response.data.get("warnings") if isinstance(response.data, dict) else None
                 if isinstance(said, list):
                     # These name the publisher that failed.

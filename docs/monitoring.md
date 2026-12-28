@@ -25,6 +25,7 @@ Each poll prints one JSON line. A publisher error preserves the previous baselin
 - One state file per recipe. Pointing a state file at a different recipe is refused; the stored hash must match.
 - A failed run never replaces the baseline. The next successful comparison still measures against the last known-good report, and the failure is listed in its own result.
 - State files are written atomically and kept private (`0600`). An interrupted run leaves the previous state intact. The file holds the full prior report, so evidence survives restarts without any server, database or online storage.
+- Two runs can share a state file. If another run stored its result while one was still reading, the stored one stays and the late run says `preserved: true`. It still lists its changes, and the next run can list some of them again.
 - Delete the state file to start a new baseline.
 
 Compare two saved reports directly with the library when the CLI loop is not enough:

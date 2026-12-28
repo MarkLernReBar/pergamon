@@ -1157,3 +1157,12 @@ async def test_a_borrower_is_found_with_short_and_long_forms(adapter) -> None:
         await names(adapter, company="J. & J. Sample Fuel Corporation")
         == ["J & J Sample Fuel Corp."] * 2
     )
+
+
+async def test_a_loan_without_an_amount_is_not_a_loan_of_zero(site, adapter) -> None:
+    rows = [loan_7a("2026-05-05", "Quillwort Bakery LLC", GrossApproval="")]
+    site.files[NEW_7A] = as_csv(COLUMNS_7A, rows)
+    result = await call_adapter(adapter, SEARCH, {"company": "Quillwort Bakery", "limit": 1})
+    (loan,), (record,) = result.data["loans"], result.primitives
+    assert (loan["borrower_name"], loan["loan_amount"]) == ("Quillwort Bakery LLC", None)
+    assert record.amount is None and record.title == "Quillwort Bakery LLC, 7(a) loan"

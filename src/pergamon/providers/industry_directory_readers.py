@@ -55,6 +55,7 @@ from pergamon.errors import (
     UnsafeUpstreamURL,
     UpstreamError,
     UpstreamRateLimited,
+    UpstreamRejected,
 )
 from pergamon.http import (
     HttpGateway,
@@ -817,7 +818,13 @@ class SqlReader(Reader):
             else:
                 total, left_out = counted
             size = None if entry.repeats else total
-        _agree(entry, size if token else total, offset, rows)
+        if token and size and not rows and offset < size:
+            raise UpstreamRejected(
+                f"{entry.name} counts {size:,} rows and sent none, so this is not evidence that no "
+                "company fits. The count is the one of the first page, so the list may have become "
+                "shorter. Start again without the cursor."
+            )
+        _agree(entry, None if token else total, offset, rows)
         end = offset + len(rows)
         left = end < size if size is not None else len(rows) >= want
         return Batch(

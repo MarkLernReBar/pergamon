@@ -87,7 +87,9 @@ class PestControlLicenses(LicenseSearch, extra="forbid", str_strip_whitespace=Tr
         description="Words of the licensed work, such as termite, fumigation, lawn or structural.",
     )
     active_only: bool = Field(
-        default=True, description="false adds licenses that are expired, closed or revoked."
+        default=True,
+        description="false adds licenses that are expired, closed or revoked, and those whose "
+        "status the state does not say.",
     )
 
 
@@ -169,11 +171,13 @@ def power_bi_rows(reply: Any) -> list[list[Any]]:
 def _join_work(rows: Iterable[Facts]) -> list[Facts]:
     """One row for each license, from one row for each term or each kind of work.
 
-    The newest term stands, and an active row stands before an ended one of the same term.
+    The newest term stands. Of the same term an active row stands before an ended one, and both
+    before one without a status.
     """
 
-    def term(row: Facts) -> tuple[str, bool]:
-        return str(row.get("expiration_date") or ""), row.get("status_stated") in (None, "Active")
+    def term(row: Facts) -> tuple[str, int]:
+        rank = {"Active": 2, "": 0}.get(str(row.get("status_stated") or ""), 1)
+        return str(row.get("expiration_date") or ""), rank
 
     joined: dict[str, Facts] = {}
     for row in rows:
@@ -372,12 +376,14 @@ PEST_CONTROL = Trade(
             _california,
             "California lists active companies and their branch offices. A registration does not "
             "run out, so there is no last day.",
+            gives_status=True,
         ),
         LicenseList(
             "FL",
             "Florida Department of Agriculture and Consumer Services",
             "https://aeslicensing.fdacs.gov/Reports/PBI---Company-License/",
             _florida,
+            gives_status=True,
         ),
         LicenseList(
             "NY",

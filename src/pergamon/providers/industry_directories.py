@@ -31,7 +31,7 @@ from pergamon.associations import canonical_tokens
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import InvalidOptions, PergamonError, ResourceNotFound, UpstreamError
-from pergamon.http import HttpGateway
+from pergamon.http import HttpGateway, note_errors
 from pergamon.primitive_utils import parse_datetime, primitive_id
 from pergamon.primitives import Dataset, Organization
 from pergamon.prospect_identity import _is_platform_host, _is_toll_free, host, phone
@@ -1227,6 +1227,7 @@ class IndustryDirectoriesAdapter(SourceAdapter):
             self._resume(options, reads)
         await self._fill(reads, options.limit)
         failed = [read for read in reads if read.error]
+        note_errors(read.error for read in reads if read.error)
         tried = [read for read in reads if read.reads or read.error]
         closest: dict[str, JsonValue] | None = None
         if options.industry and not options.directories and not any(r.listings for r in reads):

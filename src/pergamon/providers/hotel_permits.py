@@ -17,7 +17,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field, JsonValue
 
 from pergamon.errors import UpstreamError
-from pergamon.http import HttpGateway, ensure_success
+from pergamon.http import HttpGateway, ensure_success, note_errors
 from pergamon.providers.rental_managers import _kind as _name_kind
 
 City = Literal["austin", "chicago", "los_angeles", "new_york", "seattle"]
@@ -201,9 +201,10 @@ async def planned(
         table = _TABLES[key]
         try:
             rows = await _permits(http, token, table, since)
-        except UpstreamError:
+        except UpstreamError as exc:
             if asked.city:
                 raise
+            note_errors([exc])
             failed.append(table.name)
             continue
         urls.append(f"https://{table.host}/d/{table.id}")

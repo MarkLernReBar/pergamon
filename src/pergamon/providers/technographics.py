@@ -21,7 +21,14 @@ from pydantic import BaseModel, Field, JsonValue
 
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, ProviderDescriptor
 from pergamon.errors import UpstreamError, UpstreamRejected
-from pergamon.http import HttpGateway, HttpResult, ensure_success, note_unread, replaceable
+from pergamon.http import (
+    HttpGateway,
+    HttpResult,
+    ensure_success,
+    note_errors,
+    note_unread,
+    replaceable,
+)
 from pergamon.primitives import Observation, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.utils import as_list, as_object
@@ -463,7 +470,7 @@ class DnsTechAdapter(SourceAdapter):
         txt_res, mx_res, ns_res, dmarc_res = answers.values()
         unread = [name for name, (records, _) in answers.items() if records is None]
         if unread:
-            note_unread()
+            note_unread(errors=[each for each in replies if isinstance(each, UpstreamError)])
         txt_records, txt_url = txt_res[0] or [], txt_res[1]
         mx_records, mx_url = mx_res[0] or [], mx_res[1]
         ns_records, ns_url = ns_res[0] or [], ns_res[1]
@@ -1001,6 +1008,7 @@ class TrustCenterAdapter(SourceAdapter):
         fetched: HttpResult | None = None
         vendors: list[dict[str, str]] = []
         unread: list[str] = []
+        errors: list[Exception] = []
         attempted_urls: list[str] = []
         for candidate in candidates:
             attempted_urls.append(candidate)
@@ -1015,6 +1023,7 @@ class TrustCenterAdapter(SourceAdapter):
                 no_host = isinstance(exc.__cause__, socket.gaierror)
                 if not (no_host and candidate == f"https://trust.{domain}/"):
                     unread.append(candidate)
+                    errors.append(exc)
                 continue
             if res.status_code in (404, 410):
                 continue
@@ -1035,6 +1044,7 @@ class TrustCenterAdapter(SourceAdapter):
                 unread.append(candidate)
 
         if fetched is None and unread:
+            note_errors(errors)
             raise UpstreamError(
                 f"No subprocessor list could be read at {', '.join(unread)}. "
                 "This is not evidence that the company publishes none"

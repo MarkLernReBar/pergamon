@@ -1553,17 +1553,18 @@ class SbaLoansAdapter(SourceAdapter):
             used[unique] += 1
             again = f":{used[unique]}" if used[unique] > 1 else ""
             place = ", ".join(str(facts[key]) for key in ("city", "state") if facts[key])
+            amount = cast("float | None", facts["loan_amount"])
+            money = "" if amount is None else f" of ${amount:,.0f}"
             items.append(
                 Award(
                     id=f"{self.provider_id}:{facts['program']}:{unique}{again}",
                     provider=self.provider_id,
-                    title=f"{facts['borrower_name']}, {facts['program']} loan of "
-                    f"${facts['loan_amount'] or 0:,.0f}",
+                    title=f"{facts['borrower_name']}, {facts['program']} loan{money}",
                     summary=f"Approved {day} through {facts['lender']}",
                     url=_PPP_PAGE if facts["program"] == "PPP" else _LOAN_PAGE,
                     recipient_name=str(facts["borrower_name"]),
                     recipient_location=place or None,
-                    amount=cast("float | None", facts["loan_amount"]),
+                    amount=amount,
                     currency="USD",
                     awarding_agency=_AGENCY,
                     start_date=datetime.fromisoformat(f"{day}T00:00:00+00:00"),

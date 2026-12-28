@@ -272,6 +272,13 @@ async def test_pin_the_old_trade_operation(states, settings):
     assert rows["OAK ABATEMENT LLC"]["business_number"] == "600000002"
     assert rows["FIR DEMOLITION LLC"]["revoked"] == "2026-05-01"
     assert {one.provider for one in found.primitives} == {"business-licenses"}
+    # It kept the order of the names whatever their status, so a saved offset still fits.
+    assert [row["company"] for row in found.data["licenses"]] == [*sorted(rows)]
+    # It compared the license number only, and a license without one is not number 0.
+    for number, held in (("abcn-00000001", 1), ("600000002", 0), ("0", 0)):
+        options = {"trade": "asbestos", "state": "WA", "status": "any", "license_number": number}
+        assert (await call(settings, states, OLD_TRADES, **options)).data["total"] == held
+    assert (await ask(states, settings, state="WA", license_number="600000002"))["total"] == 1
     active = await call(settings, states, OLD_TRADES, trade="asbestos", state="WA")
     assert active.data["not_active_left_out"] == 1 and "status to any" in active.data["note"]
     assert [row["company"] for row in active.data["licenses"]] == ["OAK ABATEMENT LLC"]
@@ -290,3 +297,14 @@ async def test_an_exact_city_or_number_says_how_many_longer_ones_hold_it(states,
     number = await ask(states, settings, state="VA", license_number="459")
     assert [row["company_name"] for row in number["contractors"]] == ["ELM INC"]
     assert "1 longer numbers hold 459 and are left out" in number["note"]
+
+
+async def test_a_blank_status_in_a_list_that_gives_one_is_not_active(states, settings):
+    """Florida names the status of each license. The other lists here have no column for it."""
+    blank = httpx.Response(200, text=FL.replace('"0000120","C"', '"0000120",""'))
+    states.instead["www2.myfloridalicense.com"] = blank
+    data = await ask(states, settings, state=["FL", "DE"])
+    told = {row["licensing_state"]: row["status"] for row in data["contractors"]}
+    assert told == {"DE": "Active", "FL": "Unknown"}
+    assert "status is Unknown for 1 of them" in data["note"]
+    assert (await ask(states, settings, state="FL", active_only=True))["total"] == 0

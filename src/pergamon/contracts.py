@@ -39,12 +39,19 @@ class SourceProvenance(BaseModel):
         ge=0,
         description="Reads of this answer that failed and that no other address made good. Above 0 "
         "means that something is missing. More reads than this can have failed. The same call can "
-        "bring more once the publisher is back.",
+        "bring more once the publisher is back, unless retry_helps is false.",
     )
     retry_helps: bool = Field(
         default=True,
         description="False when the same call cannot bring the part that is missing from a partial "
-        "answer, because it needs a setting or another call. The note says which.",
+        "answer. It needs a setting, a key that the publisher accepts, a network that lets the "
+        "host through or another call. The note says which.",
+    )
+    check_settings: list[str] | None = Field(
+        default=None,
+        description="A publisher answered 401 or 403 to a call with the key or token in these "
+        "settings. Check them before you ask again. The key can also be right and have no access "
+        "to one table. An answer can be whole all the same, when another table gave it.",
     )
 
 
@@ -122,7 +129,7 @@ class ExecuteResponse(BaseModel):
         default=False,
         description="A part that this answer needs could not be read now. It is true whenever "
         "failed_reads is above 0. What is here is good. What is missing is unknown, not absent. "
-        "The same call can complete it later.",
+        "The same call can complete it later, unless provenance.retry_helps is false.",
     )
 
 
@@ -148,7 +155,10 @@ class AdapterResult(BaseModel):
     retry_helps: bool = Field(
         default=True,
         description="Set it to False beside partial when the missing part needs a setting or "
-        "another call. A note of the answer must say which.",
+        "another call. A note of the answer must say which. Set it to True beside partial only "
+        "when the same call can bring a part. The gateway keeps that. If it is not set, the "
+        "gateway makes it False when a key was answered with 401 or 403 or this network refused "
+        "a host, and nothing else failed that can pass.",
     )
 
 

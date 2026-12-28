@@ -677,6 +677,23 @@ async def test_a_pause_is_no_refusal(settings: Settings) -> None:
     with pytest.raises(UpstreamError, match="asked for a pause.*Ask again later"):
         await call_adapter(adapter, SOFTWARE, {"domain": "acme.example"})
     assert len(web.asked) == 2 and not adapter._refused
+    # No wait is no pause, so the other page is read as well.
+    site["/tenants"] = Reply(503, headers={"retry-after": "0"})
+    web = Web({"acme.example": site})
+    data = (
+        await call_adapter(adapter_for(web, settings), SOFTWARE, {"domain": "acme.example"})
+    ).data
+    assert "wait" not in {row["reason"] for row in data["pages_not_read"]}
+    assert "acme.example/pay-rent" in web.asked
+
+
+async def test_a_wait_of_zero_is_no_pause(settings: Settings) -> None:
+    nav = link("/tenants", "Tenant login") + link("/owners", "Owners")
+    owners = page(link("https://birchpm.appfolio.com/oportal", "Log in"))
+    down = Reply(503, headers={"retry-after": "0"})
+    data, _ = await ask(settings, {"/": page("", nav=nav), "/tenants": down, "/owners": owners})
+    assert data["status"] == "found"
+    assert [row["reason"] for row in data["pages_not_read"]] == ["server_error"]
 
 
 @pytest.mark.parametrize(

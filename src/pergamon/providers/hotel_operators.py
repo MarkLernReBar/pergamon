@@ -36,7 +36,7 @@ from pergamon.banks import US_STATES
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import InvalidOptions, UpstreamError
-from pergamon.http import HttpGateway, HttpResult, ensure_success, note_unread
+from pergamon.http import HttpGateway, HttpResult, ensure_success, note_errors, note_unread
 from pergamon.primitives import Observation, Organization, Place, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.bulk_files import DiskCache, Memory, free_memory
@@ -1214,6 +1214,7 @@ class HotelOperatorsAdapter(SourceAdapter):
         )
         read = (lists, others, lodging_file, permit_file)
         failed = [one for one in read if isinstance(one, UpstreamError)]
+        note_errors(failed)
         data = None if isinstance(lists, UpstreamError) else lists
         quiet = None if isinstance(others, UpstreamError) else others
         register = None if isinstance(lodging_file, UpstreamError) else lodging_file

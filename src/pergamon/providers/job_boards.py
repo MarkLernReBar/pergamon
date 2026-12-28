@@ -121,6 +121,7 @@ class FoundBoards:
     careers: str | None = None
     trouble: str | None = None  # Why a page that may name the board could not be read.
     passing: bool = False  # That page may answer another time.
+    barred: bool = False  # Only the network here refused it.
     home: str | None = None  # Why the home page was not read.
     # Other pages that may name a board and were not read, and why.
     unread: dict[str, str] = field(default_factory=dict)
@@ -401,6 +402,7 @@ class _Search:
         if self._missed:
             found.trouble = _REASONS[self._missed[0]]
             found.passing = any(reason in _NOT_NOW for reason in self._missed)
+            found.barred = {*self._missed} & _NOT_NOW == {"network_blocked"}
         return found
 
 

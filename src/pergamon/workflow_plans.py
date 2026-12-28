@@ -9,6 +9,7 @@ from typing import Literal
 from pydantic import BaseModel, JsonValue, ValidationError
 
 from pergamon.banks import STATE_CODES, US_STATES
+from pergamon.conditions import IN_PLACE, MONTHS, not_applied, split_name, split_place
 from pergamon.errors import PergamonError
 from pergamon.registry import ProviderRegistry
 from pergamon.research import RecordCall
@@ -31,6 +32,7 @@ class WorkflowPlan(BaseModel, extra="forbid"):
     status: Literal["ready", "clarify", "unavailable"]
     research: ResearchAction | None = None
     required: list[str] = []
+    # What blocks the plan, and the conditions that a ready one leaves out.
     problems: list[str] = []
     input_schema: dict[str, JsonValue] | None = None
 
@@ -61,16 +63,6 @@ _MONTH_RANGE = re.compile(
     r"(?P<until_day>\d{1,2})(?:st|nd|rd|th)?,?\s+(?P<year>(?:19|20)\d{2})\b",
     re.I,
 )
-_MONTHS = {
-    name: number
-    for number, name in enumerate(
-        "january february march april may june july august september october november "
-        "december".split(),
-        start=1,
-    )
-}
-_MONTHS.update({name[:3]: number for name, number in _MONTHS.items()})
-
 _STATE_NAME = {name.casefold(): code for name, code in US_STATES.items()}
 _STATE_WORDS = frozenset(_STATE_NAME) | {code.casefold() for code in STATE_CODES}
 
@@ -124,8 +116,8 @@ def _windows(text: str) -> list[tuple[str, str]]:
         if first_day and last_day and first_day <= last_day:
             windows.append((first_day, last_day))
     for span in _MONTH_RANGE.finditer(text):
-        first = _MONTHS.get(span["first"].casefold())
-        second = _MONTHS.get(span["second"].casefold()) if span["second"] else first
+        first = MONTHS.get(span["first"].casefold())
+        second = MONTHS.get(span["second"].casefold()) if span["second"] else first
         if not first or second != first:
             continue
         start = _iso(int(span["year"]), first, int(span["from_day"]))
@@ -177,43 +169,6 @@ def _board_reference(reference: list[RecordCall], fields: dict[str, JsonValue]) 
     return True
 
 
-# What a caller can add behind a place, as in "in Dayton, OH with at least 20 trucks". Only words
-# that are clearly a condition count. Anything else stays a part of the place.
-_NUMBER = (
-    r"(?:\d[\d,.]*\+?|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty"
-    r"|forty|fifty|(?:a |one )?hundred)"
-)
-_COUNTED_THING = (
-    # 8 Mile Road, 1500 Van Ness Ave and 100 Office Park Dr are places.
-    r"(?:trucks?|vans|van(?! (?:Ness|Nuys|Buren|(?-i:[A-Z])))|vehicles?|buses|drivers?|employees?"
-    r"|staff|people|workers?|locations?|stores?|offices?(?! (?:park|way|center|plaza))|years?"
-    r"|stars?|reviews?|miles|miles? radius|units?|homes?|crews?|million|billion)"
-)
-_CONDITION = re.compile(
-    r"(?<=[^\s,;(-])(?:[\s,;(]|(?<=\s)- )+"
-    r"(?:(?:and|but|not|no|no longer|still|now|currently|actively|is|are|preferably|ideally|highly"
-    r"|top|best|well|fully|family|locally|independently|privately|newly|recently|wom[ae]n"
-    r"|veteran|minority) )*"
-    r"(?:(?:with(?:out|in)?|that|who|which|whose|where the|having|hiring|using|employing|offering"
-    r"|running(?! (?:springs|water))"
-    r"|specializing|founded|established|opened|started|since|licensed|certified|accredited"
-    r"|rated|owned|except|excluding|in business|open (?:on|now|at|until|late|24)|at (?:least|most)"
-    r"|(?:more|less|fewer) than|\w+-owned)\b"
-    rf"|(?:(?:over|under|up to|around|about|near|between|from|a minimum of|minimum) |[<>]=? ?)?"
-    rf"(?:\$\d|{_NUMBER}(?: ?(?:to|and|-|\u2013) ?{_NUMBER})?"
-    rf"(?: (?:or (?:more|fewer|less)|plus))? {_COUNTED_THING}\b)"
-    r"|\d+-mile radius\b"
-    r"|(?:over|under|up to|[<>]=?) ?\$?\d)",
-    re.IGNORECASE,
-)
-_WANTED = re.compile(
-    r"\W*(?:with|including|and)(?: (?:the|their|and|or|a|company|business|contact|phone|email"
-    r"|e-mail|web ?site|address|street|owner|name|number|detail|info(?:rmation)?|url)"
-    r"s?(?:es)?,?)+\W*",
-    re.IGNORECASE,
-)
-
-
 def _prospecting(task: str, inputs: dict[str, JsonValue]) -> dict[str, JsonValue] | None:
     """Select only explicit business searches. General place and job queries stay separate."""
     text = task.strip().rstrip("?.")
@@ -232,10 +187,14 @@ def _prospecting(task: str, inputs: dict[str, JsonValue]) -> dict[str, JsonValue
         dates = _windows(text)
         if len(dates) == 1:
             fields.update(start_date=dates[0][0], end_date=dates[0][1])
+            rest = _MONTH_RANGE.sub(" ", _ISO_DAY.sub(" ", f"from {event[4]}"))
+            opening = r"^\W*(?:(?:from|between|and|to|through|until|both|inclusive)\b\W*)*"
+            if rest := re.sub(opening, "", rest).strip(" ,.;()-"):
+                fields["condition"] = rest
         return {**fields, **inputs}
     target = re.fullmatch(
         r"(enrich|prospect for|find contacts (?:at|for)|find|list|show)(?: me)? (.+?)"
-        r"(?: in (.+))?",
+        rf"(?:{IN_PLACE}(.+))?",
         text,
         re.I,
     )
@@ -255,14 +214,13 @@ def _prospecting(task: str, inputs: dict[str, JsonValue]) -> dict[str, JsonValue
         ):
             return None
         mode = "market"
+    query, count = split_name(query)
+    location, rest = split_place(location or "")
     fields = {"query": query.strip(' "“”'), "mode": mode}
     if location:
-        location, rest = location.strip(), ""
-        if found := _CONDITION.search(location):
-            location, rest = location[: found.start()], location[found.start() :]
         fields["location"] = location
-        if rest and mode == "market" and not _WANTED.fullmatch(rest):
-            fields["condition"] = rest.strip(" ,.;()-")
+    if condition := " ".join(filter(None, (count, rest))):
+        fields["condition"] = condition
     return {**fields, **inputs}
 
 
@@ -322,19 +280,37 @@ def workflow_intent(
     return "hiring", fields
 
 
+LEFT_OUT = "the condition "
+
+
 def propose(
-    registry: ProviderRegistry, name: str, inputs: dict[str, JsonValue], *, need_phrase: bool
+    registry: ProviderRegistry,
+    name: str,
+    inputs: dict[str, JsonValue],
+    *,
+    need_phrase: bool,
+    question: str = "",
 ) -> WorkflowPlan | None:
+    """Check a workflow and its inputs. A condition of ``question`` that no input holds is named."""
     info = next((i for i in list_workflows() if i.id == name), None)
     if not info:
         return None
     result = WorkflowPlan(name=name, scope=info.scope, status="clarify")
     if name == "prospect" and "condition" in inputs:
-        result.problems.append(
-            f"the condition '{inputs['condition']}', which the business directories cannot check,"
+        events = inputs.get("mode") in ("new_licenses", "moves")
+        source = "the license register" if events else "the business directories"
+        result.problems.append(f"{LEFT_OUT}'{inputs['condition']}', which {source} cannot check")
+        # One named company or a dated license can still be read. A list of a whole trade without
+        # the condition would only hold firms that nobody has checked.
+        if inputs.get("mode") == "market":
+            result.input_schema = info.input_schema
+            return result
+        inputs = {key: value for key, value in inputs.items() if key != "condition"}
+    elif question and name != "prospect":
+        result.problems.extend(
+            f"{LEFT_OUT}'{one}', which this workflow does not apply"
+            for one in not_applied(question, inputs, places=name in ("erate", "hiring"))
         )
-        result.input_schema = info.input_schema
-        return result
     if name == "prospect" and inputs.get("mode") in ("new_licenses", "moves"):
         result.required.extend(k for k in ("start_date","end_date") if not inputs.get(k))
     if need_phrase and not inputs.get("description"):

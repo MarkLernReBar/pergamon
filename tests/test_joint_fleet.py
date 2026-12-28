@@ -183,6 +183,8 @@ async def test_x3_every_kind_and_way_is_read_from_its_own_column(token) -> None:
     assert held == list(range(1, 40))
     assert carrier["equipment"]["truck_tractors"]["term_leased"] == int(row["trmtract"])
     assert carrier["equipment"]["school_buses_16_plus"]["owned"] == int(row["ownschool_16"])
+    # The form names this column Bus, 16+. A passenger van holds 15 or fewer.
+    assert carrier["equipment"]["buses_16_plus"]["owned"] == int(row["ownbus_16"])
 
 
 async def test_x3_a_blank_is_unknown_and_the_note_says_so(token) -> None:
@@ -282,6 +284,43 @@ async def test_x3_thresholds_in_a_local_copy(settings, tmp_path, bounds, wanted)
     assert found == wanted
     assert result.data["total"] == len(wanted)
     assert "left it blank" in result.data["note"]
+
+
+async def test_x3_a_reader_of_records_alone_finds_who_owns_20_straight_trucks(token) -> None:
+    """The mixed fleets, both sides of the threshold, a filed zero and a company without counts."""
+    cells = {"power_units": "40", "truck_units": "40"}
+    rows = MATRIX + [
+        _row(19, "EXAMPLE NINETEEN", owntruck="19", **cells),
+        _row(20, "EXAMPLE TWENTY", owntruck="20", **cells),
+        _row(21, "EXAMPLE TWENTY ONE", owntruck="21", **cells),
+        _row(30, "EXAMPLE ZERO", owntruck="0", trmtruck="40", **cells),
+        _row(31, "EXAMPLE ABSENT"),
+    ]
+    call = RecordCall(
+        provider="fmcsa-fleets", capability="carriers.search", options={"state": "OH", "limit": 20}
+    )
+    async with _gateway(token, _register(rows)) as gateway:
+        full = await _ask(gateway, call.options)
+        short = await Research(gateway._registry, gateway, 5).read(
+            RecordsRequest(calls=[call], limit=20), "test"
+        )
+    held = {
+        one.identifiers["usdot_number"]: one.attributes["equipment"]["straight_trucks"]["owned"]
+        for one in full.primitives
+    }
+    assert held == {
+        "1": None, "2": 4, "3": None, "4": 28, "5": None,
+        "19": 19, "20": 20, "21": 21, "30": 0, "31": None,
+    }  # fmt: skip
+    assert all(one.attributes["counts_filed"] == "2026-08-09" for one in full.primitives)
+    # The short record leaves out a group without a value, and never turns it into a zero.
+    shown = {
+        one.identifiers["usdot_number"]: one.facts.get("equipment", {})
+        .get("straight_trucks", {})
+        .get("owned")
+        for one in short.sources[0].records
+    }
+    assert shown == held
 
 
 async def test_x3_a_threshold_reaches_the_register_and_says_whom_it_misses(token) -> None:
@@ -442,6 +481,127 @@ async def test_x3_the_safer_page_says_which_counts_it_lacks(settings, units) -> 
     assert result.primitives[0].attributes["measures_not_given"] == NOT_GIVEN
 
 
+# ------------------------------------------------------------------ operating authority
+
+
+def _authority(status: str, **cells: str) -> dict[str, str]:
+    return {
+        "usdot_number": "900022",
+        "legal_name": "EXAMPLE FREIGHT",
+        "docket_number": "MC900022",
+        "op_auth_type": "Motor Carrier of Property (Except Household Goods)",
+        "op_auth_status": status,
+        **cells,
+    }
+
+
+BROKER = {"op_auth_type": "Broker of Property (Except Household Goods)"}
+FILING = {
+    "usdot_number": "900022",
+    "ins_form_code": "BMC-91X",
+    "ins_type_code": "1",
+    "effective_date": "20260908",
+    "insurance_company_name": "Example Insurance Company",
+}
+
+
+@pytest.mark.parametrize(
+    ("held", "filed", "active", "warns"),
+    [
+        ([_authority("Active")], [FILING], 1, False),
+        ([_authority("Inactive")], [], 0, True),
+        ([_authority("Inactive")], [FILING], 0, True),
+        ([_authority("Pending")], [], 0, True),
+        ([_authority("Active"), _authority("Inactive", **BROKER)], [FILING], 1, False),
+        ([], [], 0, False),
+    ],
+    ids=["active", "inactive", "inactive with a filing", "pending", "mixed", "absent"],
+)
+async def test_an_authority_on_file_keeps_its_status_in_every_form(
+    settings, held, filed, active, warns
+) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        tables = {"b7hi-urve": held, "6w58-hmdi": filed, "kjg3-diqy": [MONTHLY_ROW]}
+        return httpx.Response(200, json=tables[Path(request.url.path).stem])
+
+    call = RecordCall(
+        provider="fmcsa-fleets",
+        capability="carriers.authority",
+        options={"usdot_number": "900022"},
+    )
+    async with _gateway(settings, handler) as gateway:
+        full = await _ask(gateway, call.options, capability=call.capability)
+        short = await Research(gateway._registry, gateway, 5).read(
+            RecordsRequest(calls=[call]), "test"
+        )
+    (source,) = short.sources
+    (record,) = source.records
+    wanted = [row["op_auth_status"] for row in held]
+    for facts in (full.data["carrier"], full.primitives[0].attributes, record.facts):
+        assert [one["status"] for one in facts["authorities"]] == wanted
+        assert len(facts["insurance"]) == len(filed)
+    for facts in (full.data, full.primitives[0].attributes, record.facts):
+        assert (facts["authority_count"], facts["active_authority_count"]) == (len(held), active)
+    # The name of the company is the whole title. It claims no authority.
+    assert full.primitives[0].title == record.title == "EXAMPLE FREIGHT"
+    assert ("None of the authorities on file is active" in full.data["note"]) is warns
+    assert ("None of the authorities on file is active" in source.limitations) is warns
+    assert ("no operating authority on file" in full.data["note"]) is (not held)
+
+
+@pytest.mark.parametrize("statuses", [("Inactive", ""), ("", ""), ("Active", "")])
+async def test_an_authority_without_a_status_is_not_called_inactive(settings, statuses) -> None:
+    held = [_authority(status) for status in statuses]
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        tables = {"b7hi-urve": held, "6w58-hmdi": [], "kjg3-diqy": [MONTHLY_ROW]}
+        return httpx.Response(200, json=tables[Path(request.url.path).stem])
+
+    options = {"usdot_number": "900022"}
+    result = await _call(settings, handler, options, capability="carriers.authority")
+    note = result.data["note"]
+    assert "None of the authorities on file is active" not in note
+    assert f"FMCSA gives no status for {statuses.count('')} of the authorities on file" in note
+
+
+@pytest.mark.parametrize("unread", [" as total", "distinct add_date"])
+@pytest.mark.parametrize("fails", ["slow", "another form"])
+async def test_a_count_that_failed_behind_a_wrong_token_can_come_with_the_next_call(
+    token, monkeypatch, unread, fails
+) -> None:
+    """The token stays wrong, but the monthly table can still give the missing count."""
+    monkeypatch.setattr(sales_sources, "_MONTHLY_READ_SECONDS", 0.05)
+    monkeypatch.setattr(sales_sources, "_LAST_ROW_SECONDS", 0.05)
+    held = _monthly([MONTHLY_ROW], {"total": "1"})
+    up = False
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == FULL:
+            return httpx.Response(403, json={"message": "Invalid app_token specified"})
+        if not up and unread in request.url.params["$query"]:
+            if fails == "another form":
+                return httpx.Response(200, json={"message": "maintenance"})
+            await asyncio.sleep(0.3)
+        return held(request)
+
+    call = RecordCall(
+        provider="fmcsa-fleets",
+        capability="carriers.search",
+        options={"state": "OH", "include_total": True},
+    )
+    async with _gateway(token, handler) as gateway:
+        part = await _ask(gateway, call.options)
+        assert part.partial and part.provenance.retry_helps
+        assert part.provenance.check_settings == ["PERGAMON_SOCRATA_APP_TOKEN"]
+        read = await Research(gateway._registry, gateway, 5).read(
+            RecordsRequest(calls=[call]), "test"
+        )
+        assert len(read.retry_calls) == 1
+        up = True
+        whole = await _ask(gateway, call.options)
+        assert not whole.partial and whole.data["total"] == 1
+
+
 # ------------------------------------------------------------------ what a caller sees first
 
 
@@ -543,7 +703,8 @@ def _refused_then_monthly(rows: list[dict[str, str]], status: int, seen: list[st
     def handler(request: httpx.Request) -> httpx.Response:
         seen.append(request.url.path)
         if request.url.path == FULL:
-            return httpx.Response(status, headers={"retry-after": "0"}, json={})
+            wait = "30" if status == 403 else "0"
+            return httpx.Response(status, headers={"retry-after": wait}, json={})
         return monthly(request)
 
     return handler
@@ -570,12 +731,46 @@ async def test_x5_the_monthly_table_after_a_refusal_is_a_whole_answer(token, row
     assert read.status == ("complete" if rows else "empty")
 
 
-async def test_x5_dates_the_monthly_table_lacks_are_no_clean_empty_after_a_refusal(token) -> None:
+# A 403 that names a wait is a limit, and no word about the token.
+@pytest.mark.parametrize("status", [429, 403])
+async def test_x5_dates_the_monthly_table_lacks_are_no_clean_empty_after_a_refusal(
+    token, status
+) -> None:
     since = datetime.now(UTC).date().isoformat()
     options = {"state": "OH", "registered_since": since}
-    result = await _call(token, _refused_then_monthly([], 429, []), options)
+    result = await _call(token, _refused_then_monthly([], status, []), options)
     assert result.partial and "An empty answer is not a no" in result.data["note"]
     assert result.provenance.retry_helps  # The full register can answer the same call later.
+    assert result.provenance.check_settings is None
+    assert "wrong app token" not in result.data["note"]
+
+
+@pytest.mark.parametrize("status", [401, 403])
+async def test_x5_the_newest_weeks_behind_a_wrong_token_need_the_right_one(token, status) -> None:
+    setting = "PERGAMON_SOCRATA_APP_TOKEN"
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == FULL:
+            return httpx.Response(status, json={"message": "Invalid app_token specified"})
+        return _monthly([])(request)
+
+    since = datetime.now(UTC).date().isoformat()
+    call = RecordCall(
+        provider="fmcsa-fleets",
+        capability="carriers.search",
+        options={"state": "OH", "registered_since": since},
+    )
+    async with _gateway(token, handler) as gateway:
+        full = await _ask(gateway, call.options)
+        read = await Research(gateway._registry, gateway, 5).read(
+            RecordsRequest(calls=[call]), "test"
+        )
+        whole = await _ask(gateway, {"state": "OH"})
+    assert full.partial and not full.provenance.retry_helps
+    assert full.provenance.check_settings == [setting] and setting in full.data["note"]
+    assert read.status == "failed" and not read.retry_calls
+    # Without such dates the monthly table answers whole, and still names the wrong token.
+    assert not whole.partial and whole.provenance.check_settings == [setting]
 
 
 async def test_x5_dates_the_monthly_table_lacks_need_the_token(settings) -> None:

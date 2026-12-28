@@ -92,7 +92,8 @@ class WatchResult(BaseModel, extra="forbid"):
     preserved: bool = Field(
         default=False,
         description="True when source failures kept the stored baseline untouched. A source that "
-        "answered in part can still add new or changed rows, and then this is false.",
+        "answered in part can still add new or changed rows, and then this is false. Also true "
+        "when another run stored its result while this one was reading. That result then stays.",
     )
     attempted_at: datetime | None = Field(
         default=None, description="When this run began. It says nothing about what was read."
@@ -328,6 +329,15 @@ def _load_state(path: Path, recipe: WorkflowRequest) -> WatchState | None:
     return state
 
 
+def _store(path: Path, prior: WatchState | None, state: WatchState) -> WatchState | None:
+    """Write the state, unless another run stored one since ``prior`` was read. Then return that."""
+    stored = _load_state(path, state.report.recipe)
+    if stored is not None and stored != prior:
+        return stored
+    write_private(path, state.for_file())
+    return None
+
+
 async def watch_once(service: Research, recipe: WorkflowRequest, path: Path) -> WatchResult:
     """Run the recipe fresh, compare it to the stored baseline and keep the state current."""
     prior = await asyncio.to_thread(_load_state, path, recipe)
@@ -371,7 +381,10 @@ async def watch_once(service: Research, recipe: WorkflowRequest, path: Path) -> 
     state = WatchState(query_hash=report.recipe.query_hash(), report=report)
     if prior is not None and result.failures:
         state.confirmed_at = result.confirmed_at
-    await asyncio.to_thread(write_private, path, state.for_file())
+    if other := await asyncio.to_thread(_store, path, prior, state):
+        # An older run must not undo a newer baseline. A change can so be told twice, never lost.
+        result.preserved, result.confirmed_at = True, other.confirmed()
+        return result
     result.baseline = prior is None
     result.confirmed_at = state.confirmed()
     return result

@@ -2025,7 +2025,7 @@ class StoreLocationsAdapter(SourceAdapter):
         for error in errors:
             if whole or len(errors) == len(files) or not isinstance(error, UpstreamError):
                 raise error
-            note_unread()
+            note_unread(errors=[error])
         rows: list[dict[str, JsonValue]] = []
         others: Counter[str] = Counter()
         seen = _Stores()

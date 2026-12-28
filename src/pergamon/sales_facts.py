@@ -22,7 +22,12 @@ from pydantic import BaseModel, Field
 
 
 class SalesFact(BaseModel, frozen=True, extra="forbid"):
-    id: str = Field(pattern=r"^[a-z_]+$")
+    id: str = Field(
+        pattern=r"^[a-z_]+$", description="Callers save it, so it never changes or goes away"
+    )
+    former_ids: tuple[str, ...] = Field(
+        default=(), description="Names this fact had for a time in an earlier revision"
+    )
     label: str
     ask: str = Field(description="An example question")
     routes: tuple[str, ...] = Field(min_length=1, description="provider:capability, best first")

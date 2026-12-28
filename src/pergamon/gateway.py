@@ -9,7 +9,7 @@ from weakref import WeakValueDictionary
 
 from pydantic import BaseModel, JsonValue, ValidationError
 
-from pergamon.cache import CacheStore
+from pergamon.cache import CacheStore, SharedCache
 from pergamon.config import Settings
 from pergamon.contracts import (
     AdapterResult,
@@ -32,7 +32,15 @@ from pergamon.errors import (
     UpstreamError,
     UpstreamRateLimited,
 )
-from pergamon.http import HttpGateway, count_reads
+from pergamon.http import (
+    HttpGateway,
+    Reads,
+    count_reads,
+    is_barred,
+    named_settings,
+    settings_to_check,
+    waits_for_a_change,
+)
 from pergamon.primitive_mappers import build_primitive_mappers
 from pergamon.primitive_utils import PrimitiveMapperRegistry
 from pergamon.providers.base import SourceAdapter
@@ -48,7 +56,7 @@ _LIFETIME = "cache_lifetime_seconds"
 
 
 class _Turns:
-    """The reads of one key that are under way. A slow one must not undo a newer one."""
+    """The reads of one key under way in this process. A slow one must not undo a newer one."""
 
     def __init__(self) -> None:
         self.lock = asyncio.Lock()
@@ -71,6 +79,7 @@ class Gateway:
         self._registry = registry
         self._http = http
         self._cache = cache
+        self._shared = cache if isinstance(cache, SharedCache) else None
         self._primitive_mappers = primitive_mappers or build_primitive_mappers()
         self._singleflight = SingleFlight()
         # When each source was last read by this process.
@@ -106,17 +115,22 @@ class Gateway:
         turns = self._turns.setdefault(cache_key, _Turns())
         turns.started += 1
         turn = turns.started
+        # Other processes can read the same key, so a shared store has to order those reads.
+        began = await self._shared.clock() if self._shared and adapter.cacheable else None
         try:
             with count_reads() as reads:
                 response, suggested = await self._read(adapter, request, options, request_id)
         except ResourceNotFound:
             if adapter.cacheable and not reads.failed:
-                await self._settle(cache_key, turns, turn)
+                await self._settle(cache_key, turns, turn, began)
             raise
         except UpstreamError as exc:
             self._name_other_sources(exc, request)
+            self._name_setting(exc)
+            self._name_change(exc, reads)
             raise
-        except PergamonError:
+        except PergamonError as exc:
+            self._name_setting(exc)
             raise
         except TimeoutError as exc:
             raise DeadlineExceeded("The time for this source ran out before it answered") from exc
@@ -143,7 +157,7 @@ class Gateway:
                 _STORED_AT: datetime.now(UTC).isoformat(),
                 _LIFETIME: self._resolve_ttl(suggested),
             }
-            await self._settle(cache_key, turns, turn, entry, result_ttl)
+            await self._settle(cache_key, turns, turn, began, entry, result_ttl)
         return response
 
     async def _settle(
@@ -151,6 +165,7 @@ class Gateway:
         key: str,
         turns: _Turns,
         turn: int,
+        began: int | None = None,
         entry: dict[str, JsonValue] | None = None,
         ttl: int = 0,
     ) -> None:
@@ -162,15 +177,19 @@ class Gateway:
             if turn < turns.settled:
                 return
             turns.settled = turn
-            if entry is not None and ttl > 0:
-                await self._cache.set(key, entry, ttl)
+            if entry is None or ttl <= 0:
+                await self._forget(key, began)
+            elif self._shared and began is not None:
+                await self._shared.settle(key, entry, ttl, began=began)
             else:
-                await self._forget(key)
+                await self._cache.set(key, entry, ttl)
 
-    async def _forget(self, key: str) -> None:
+    async def _forget(self, key: str, began: int | None) -> None:
         """Drop a kept answer once a newer read was whole. The older one must not come back."""
         try:
-            if await self._cache.get(key) is not None:
+            if self._shared and began is not None:
+                await self._shared.settle(key, None, 0, began=began)
+            elif await self._cache.get(key) is not None:
                 await self._cache.set(key, None, 1)
         except CacheUnavailable:
             logger.warning("An older answer could not be dropped from the cache")
@@ -219,10 +238,20 @@ class Gateway:
                 attribution=result.attribution or adapter.descriptor.attribution,
                 oldest_read_at=held,
                 failed_reads=max(reads.failed, int(result.partial)),
-                retry_helps=result.retry_helps or reads.failed > 0,
+                retry_helps=self._retry_helps(result, reads),
+                check_settings=sorted(reads.refused) or None,
             ),
         )
         return response, result.cache_ttl_seconds
+
+    @staticmethod
+    def _retry_helps(result: AdapterResult, reads: Reads) -> bool:
+        """Whether the same call can bring what is missing from this answer."""
+        if not (result.partial or reads.failed):
+            return True
+        if result.partial and result.retry_helps and "retry_helps" in result.model_fields_set:
+            return True  # The adapter knows of a part that can come, such as a count that was slow.
+        return not reads.needs_a_change and (result.retry_helps or reads.failed > 0)
 
     @staticmethod
     def _cached(entry: JsonValue | None, requested: int | None, ttl: int) -> ExecuteResponse | None:
@@ -260,6 +289,36 @@ class Gateway:
         others = other_routes(f"{request.provider}:{request.capability}")
         if others and (error.details is None or isinstance(error.details, dict)):
             error.details = {"other_sources": list[JsonValue](others), **(error.details or {})}
+
+    @staticmethod
+    def _name_setting(error: PergamonError) -> None:
+        """Keep the name of a refused key in ``details``, also when a source words its own error."""
+        if named := named_settings(settings_to_check(error)):
+            Gateway._add_details(error, named)
+
+    @staticmethod
+    def _name_change(error: UpstreamError, reads: Reads) -> None:
+        """An error about many parts, or in the words of a source, can hide that each part waits for
+        a change here. If no publisher gave anything, asking again brings the same."""
+        if not error.retryable:
+            return
+        if waits_for_a_change(error):
+            error.retryable = False
+            if is_barred(error):
+                Gateway._add_details(error, {"network_refused": True})
+        elif reads.leaves_nothing and not isinstance(error, UpstreamRateLimited):
+            error.retryable = False
+            settings = sorted(reads.refused)
+            Gateway._add_details(error, named_settings(settings))
+            if reads.barred:
+                Gateway._add_details(error, {"network_refused": True})
+
+    @staticmethod
+    def _add_details(error: PergamonError, more: dict[str, JsonValue]) -> None:
+        held = error.details
+        if held is not None and not isinstance(held, dict):
+            held = {"errors": held}
+        error.details = {**(held or {}), **more}
 
     async def execute_coalesced(
         self, request: ExecuteRequest, *, request_id: str

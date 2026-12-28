@@ -21,7 +21,7 @@ from pydantic import AfterValidator, BaseModel, Field, JsonValue, field_validato
 from pergamon.config import Settings
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, ProviderDescriptor
 from pergamon.errors import InvalidOptions, PergamonError, UpstreamError
-from pergamon.http import HttpGateway, note_unread
+from pergamon.http import HttpGateway, note_errors, note_unread
 from pergamon.primitives import Event, Observation, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.bulk_files import Memory
@@ -276,6 +276,7 @@ class WarnNoticesAdapter(SourceAdapter):
             for code, found in zip(readable, lists, strict=True)
             if isinstance(found, PergamonError)
         }
+        note_errors(found for found in lists if isinstance(found, PergamonError))
         good = [
             (code, found)
             for code, found in zip(readable, lists, strict=True)

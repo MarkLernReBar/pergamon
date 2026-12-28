@@ -8,6 +8,7 @@ from datetime import date, timedelta
 
 from pergamon import operators, packages, papers, registration
 from pergamon.banks import BankQuery
+from pergamon.conditions import not_applied
 from pergamon.intents import (
     Route,
     call,
@@ -37,6 +38,7 @@ from pergamon.planning import (
     TaskPlan,
     _check,
     _reference,
+    open_conditions,
     prepare,
 )
 from pergamon.registry import ProviderRegistry
@@ -692,6 +694,10 @@ _RECORD_KEYS = {
 }
 
 
+# Fields in which a route keeps words of the question, to compare them with what comes back.
+_ECHO = {"question", "wording", "clues", "terms", "queries", "scope"}
+
+
 def _blocked_status(checked: list[Candidate]) -> QuestionStatus:
     if any(c.status == "unavailable" for c in checked):
         return "unavailable"
@@ -723,6 +729,7 @@ def decide(registry: ProviderRegistry, request: PlanRequest) -> tuple[TaskPlan, 
             if original.candidates
             else "No supported public lookup identified."
         )
+        original.guidance += open_conditions(not_applied(request.task, {}))
         return original, None
     if (
         route.calls
@@ -737,6 +744,10 @@ def decide(registry: ProviderRegistry, request: PlanRequest) -> tuple[TaskPlan, 
         route = Route(clarify="Which two currencies and reference date should I compare?")
     route = _ground(registry, request.task, route)
     checked = [_check(registry, c) for c in route.calls]
+    asked = route.model_dump(mode="json", exclude=_ECHO)
+    if left_out := not_applied(request.task, asked) if checked else []:
+        scope = route.scope.rstrip(".") + "." + open_conditions(left_out, checked)
+        route = route.model_copy(update={"scope": scope})
     ready = [c for c, match in zip(route.calls, checked, strict=True) if match.status == "ready"]
     seen = {(c.provider, c.capability) for c in checked}
     others = [c for c in original.candidates if (c.provider, c.capability) not in seen]

@@ -134,10 +134,18 @@ export interface SourceProvenance {
   parser_version: string;
   /** Set when a file that was read earlier and held in memory helped to answer. */
   oldest_read_at?: string;
-  /** Reads that failed. Above 0, missing rows are unknown and not absent. */
+  /**
+   * Reads that failed. Above 0, missing rows are unknown and not absent. The same call can bring
+   * them later, unless retry_helps is false.
+   */
   failed_reads?: number;
-  /** False when the same call cannot bring the missing part. The note says what it needs. */
+  /**
+   * False when the same call cannot bring the missing part. It needs a setting, a key that the
+   * publisher accepts, a network that lets the host through or another call. The note says which.
+   */
   retry_helps?: boolean;
+  /** Settings whose key or token a publisher refused. Check them before you ask again. */
+  check_settings?: string[];
 }
 
 export interface ErrorDetail {

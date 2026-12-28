@@ -73,10 +73,11 @@ The DNS check is defense in depth, not a complete egress boundary. A production 
 - Optional: Redis via `PERGAMON_REDIS_URL`.
 - Cache key: SHA-256 of canonical provider, capability, and options JSON.
 - TTL: request override, then adapter suggestion, then `PERGAMON_DEFAULT_CACHE_TTL_SECONDS`, capped by `PERGAMON_MAX_CACHE_TTL_SECONDS`.
-- `cache_ttl_seconds: 0` reads the source and stores nothing. If that read was whole, an older kept answer for the same call is dropped.
+- `cache_ttl_seconds: 0` reads the source and keeps no answer. If that read was whole, an older kept answer for the same call is dropped.
+- An answer from a read that began earlier never replaces what a later read of the same call settled. The memory cache orders the reads of its process. In Redis the order holds for all processes: each settled call leaves a mark `pergamon:cache:began:{...}` for 15 minutes, also with `cache_ttl_seconds: 0`, with the time of the Redis server at which its read began. The kept answers have the same form as before. An older version ignores the marks, so it can still store an older answer while both versions run. If the Redis server cannot tell the time, or its user may not run `WATCH`, `MULTI` and `EXEC`, the last write wins. If the clock of the server steps back, as after a failover, a newer read can neither replace nor drop an older answer until the clock has caught up or the mark is gone, so for 15 minutes at most. The mark outlasts the longest limit of a read, which is 10 minutes.
 - Cache failures are surfaced as `cache_unavailable`; they are not silently treated as an empty cache.
 
-- A partial answer is never kept, whatever lifetime the caller asks for. `partial` or `provenance.failed_reads` marks it, so the same call can complete it once the source is back.
+- A partial answer is never kept, whatever lifetime the caller asks for. `partial` or `provenance.failed_reads` marks it, so the same call can complete it once the source is back. `provenance.retry_helps` is false when it cannot, such as after a 401 or 403 to a call with a key.
 - A file that an adapter holds in memory with one part missing is kept for 5 minutes at most. Every answer from it is marked, and until then the same call sends no new request.
 - An answer that needed no publisher request has the time of an earlier read in `fetched_at`.
 - A caller without a lifetime never gets an answer older than the source suggests.

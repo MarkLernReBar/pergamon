@@ -39,8 +39,10 @@ from pergamon.http import (
     HttpResult,
     ensure_success,
     note_held,
+    note_refused_key,
     note_unread,
     replaceable,
+    settings_to_check,
 )
 from pergamon.primitives import Dataset, Organization, Primitive
 from pergamon.providers.base import SourceAdapter
@@ -1073,7 +1075,9 @@ class FmcsaCensusAdapter(SourceAdapter):
         except UpstreamRejected as exc:
             reason = " ".join(response.text.split())[:300]
             raise UpstreamRejected(
-                f"{exc.message}: {reason}", upstream_status=exc.upstream_status
+                f"{exc.message}: {reason}",
+                upstream_status=exc.upstream_status,
+                details=exc.details,
             ) from exc
         return response
 
@@ -1135,12 +1139,16 @@ class FmcsaCensusAdapter(SourceAdapter):
                 )
             else:
                 refused = "The full register refused this search, so the monthly table answered."
-                if exc.upstream_status in (401, 403):
+                if settings := settings_to_check(exc):
                     refused += (
                         f" It answered HTTP {exc.upstream_status}, which often means a wrong app "
-                        "token. Check PERGAMON_SOCRATA_APP_TOKEN."
+                        f"token. Check {' and '.join(settings)}."
                     )
-                return await self._monthly(options, refused=refused)
+                # An error of the monthly table is not about the token, so that is noted last.
+                answer = await self._monthly(options, refused=refused, keyed=bool(settings))
+                for setting in settings:
+                    note_refused_key(setting)
+                return answer
             exc.message = f"{exc.message}. {why}"
             exc.args = (exc.message,)
             raise
@@ -1280,7 +1288,9 @@ class FmcsaCensusAdapter(SourceAdapter):
             self._last_row = (now, newest)
         return newest
 
-    async def _monthly(self, options: CarrierSearch, *, refused: str = "") -> AdapterResult:
+    async def _monthly(
+        self, options: CarrierSearch, *, refused: str = "", keyed: bool = False
+    ) -> AdapterResult:
         where = options.build_monthly_where()
         held = options.build_authority_where()
         if options.movers:
@@ -1374,6 +1384,7 @@ class FmcsaCensusAdapter(SourceAdapter):
             held_by=held_by,
             monthly=True,
             refused=refused,
+            keyed=keyed,
         )
 
     async def _authority(self, dot: str) -> AdapterResult:
@@ -1450,6 +1461,15 @@ class FmcsaCensusAdapter(SourceAdapter):
                     "private carrier, or one that registered in the last two months, can also be "
                     "missing from both."
                 )
+        active = sum(row.get("op_auth_status") == "Active" for row in rows)
+        untold = sum(not _word(row.get("op_auth_status")) for row in rows)
+        if untold:
+            notes.append(f"FMCSA gives no status for {untold} of the authorities on file.")
+        elif rows and not active:
+            notes.append(
+                "None of the authorities on file is active. An insurance filing does not make one "
+                "active."
+            )
         kinds = [as_object(policy)["kind"] for policy in policies]
         filings = len(kinds) - kinds.count(_CANCELLED)
         if not filings:
@@ -1461,17 +1481,21 @@ class FmcsaCensusAdapter(SourceAdapter):
             "authorities": [_authority_facts(row) for row in rows],
             "insurance": policies,
         }
+        # A record on file can be inactive, so a reader of the record alone needs both counts.
+        counts: dict[str, JsonValue] = {
+            "authority_count": len(rows),
+            "active_authority_count": active,
+        }
         return AdapterResult(
             data={
                 "carrier": facts,
-                "authority_count": len(rows),
-                "active_authority_count": sum(r.get("op_auth_status") == "Active" for r in rows),
+                **counts,
                 "insurance_filing_count": filings,
                 "cancellation_notice_count": len(policies) - filings,
                 "data_date": updated,
                 "note": " ".join(notes),
             },
-            primitives=[self._organization(facts)] if name else [],
+            primitives=[self._organization(facts | counts)] if name else [],
             source_urls=urls,
         )
 
@@ -1503,6 +1527,7 @@ class FmcsaCensusAdapter(SourceAdapter):
         monthly: bool = False,
         split: bool = True,
         refused: str = "",
+        keyed: bool = False,
     ) -> AdapterResult:
         carriers: list[JsonValue] = []
         wanted = WantedName(options.name) if options.name else None
@@ -1719,8 +1744,9 @@ class FmcsaCensusAdapter(SourceAdapter):
             page=Page(total=total, next_cursor=str(end) if more and not refused else None),
             # The monthly table cannot stand in for the newest weeks.
             partial=bool(untold or beyond or recent),
-            # After a refusal the full register can answer the same call later.
-            retry_helps=bool(untold or refused or not (beyond or recent)),
+            # After a refusal the full register can answer the same call later. If it refused the
+            # token, the newest weeks need the right one and not another try.
+            retry_helps=bool(untold or (refused and not keyed) or not (beyond or recent)),
         )
 
 

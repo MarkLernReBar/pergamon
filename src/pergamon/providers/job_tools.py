@@ -1440,13 +1440,13 @@ class JobToolsAdapter(SourceAdapter):
         found = await find_boards(self._http, site, _read_address, self._refused)
         if found.boards or found.others:
             if found.trouble:
-                note_unread()
+                note_unread(barred=found.barred)
             return found, found.note()
         label = site.removeprefix("www.").split(".")[0]
         named, how = await self._by_name(label, site.removeprefix("www."))
         found.boards, found.unsure, found.silent = named.boards, named.unsure, named.silent
         if found.trouble and not found.boards:
-            note_unread()
+            note_unread(barred=found.barred)
         if found.trouble and not (found.pages or found.boards or found.unsure):
             raise found.unknown(
                 f"{found.note_on_site()} This says nothing about its job board. If you know the "
@@ -1467,6 +1467,7 @@ class JobToolsAdapter(SourceAdapter):
             raise InvalidOptions(f"{name} has no name to look for. Give the company's website.")
 
         silent: list[str] = []
+        errors: list[PergamonError] = []
 
         async def one(board: str, account: str) -> tuple[SiteBoard, bool] | None:
             calls: dict[str, tuple[str, dict[str, Any]]] = {
@@ -1480,8 +1481,10 @@ class JobToolsAdapter(SourceAdapter):
             except InvalidOptions:
                 return None  # no account of this board can have such a name
             except PergamonError as exc:
-                if not _gone(exc) and board.title() not in silent:
-                    silent.append(board.title())
+                if not _gone(exc):
+                    errors.append(exc)
+                    if board.title() not in silent:
+                        silent.append(board.title())
                 return None
             if not jobs:
                 return None
@@ -1500,7 +1503,7 @@ class JobToolsAdapter(SourceAdapter):
         found.boards = [each[0] for each in tried if each and each[1]]
         quiet = ""
         if silent:
-            note_unread()
+            note_unread(errors=errors)
             quiet = f" {' and '.join(silent)} did not answer, so a board there is possible."
         if site:
             if found.boards:
@@ -1658,7 +1661,7 @@ class JobToolsAdapter(SourceAdapter):
             )
             for page in pages:
                 if isinstance(page, PergamonError) and read.ads:
-                    note_unread()
+                    note_unread(errors=[page])
                     read.notes.append(f"Lever stopped after {len(read.ads)} ads. {page.message}.")
                     return read
                 if isinstance(page, BaseException):
@@ -1767,7 +1770,7 @@ class JobToolsAdapter(SourceAdapter):
             answered = set()
             for word, reply in zip(searched, tried, strict=True):
                 if isinstance(reply, PergamonError):
-                    note_unread()
+                    note_unread(errors=[reply])
                     read.notes.append(f"{reader.name} did not answer the search for {word}.")
                     continue
                 if isinstance(reply, BaseException):
@@ -1823,7 +1826,7 @@ class JobToolsAdapter(SourceAdapter):
         read.total = newest[1].page.total if newest[1].page else None
         failed = [w for w, s in zip(words, searches, strict=True) if isinstance(s, PergamonError)]
         if failed:
-            note_unread()
+            note_unread(errors=[s for s in searches if isinstance(s, PergamonError)])
             read.notes.append(f"Workday did not answer the search for {', '.join(failed)}.")
         if skipped:
             read.notes.append(
@@ -1902,8 +1905,8 @@ class JobToolsAdapter(SourceAdapter):
             )
         if errors:
             # An ad that is gone has closed since. Any other one was not read.
-            if not all(map(_gone, errors)):
-                note_unread()
+            if unread := [error for error in errors if not _gone(error)]:
+                note_unread(errors=unread)
             read.notes.append(f"{_ads(len(errors))} could not be opened. {errors[0].message}.")
         if slow or last < len(tasks):
             note_unread()

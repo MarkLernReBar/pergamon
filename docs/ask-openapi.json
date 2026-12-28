@@ -2520,7 +2520,7 @@
           },
           "partial": {
             "default": false,
-            "description": "A part that this answer needs could not be read now. It is true whenever failed_reads is above 0. What is here is good. What is missing is unknown, not absent. The same call can complete it later.",
+            "description": "A part that this answer needs could not be read now. It is true whenever failed_reads is above 0. What is here is good. What is missing is unknown, not absent. The same call can complete it later, unless provenance.retry_helps is false.",
             "title": "Partial",
             "type": "boolean"
           },
@@ -6494,9 +6494,24 @@
             "title": "Cache Hit",
             "type": "boolean"
           },
+          "check_settings": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A publisher answered 401 or 403 to a call with the key or token in these settings. Check them before you ask again. The key can also be right and have no access to one table. An answer can be whole all the same, when another table gave it.",
+            "title": "Check Settings"
+          },
           "failed_reads": {
             "default": 0,
-            "description": "Reads of this answer that failed and that no other address made good. Above 0 means that something is missing. More reads than this can have failed. The same call can bring more once the publisher is back.",
+            "description": "Reads of this answer that failed and that no other address made good. Above 0 means that something is missing. More reads than this can have failed. The same call can bring more once the publisher is back, unless retry_helps is false.",
             "minimum": 0.0,
             "title": "Failed Reads",
             "type": "integer"
@@ -6538,7 +6553,7 @@
           },
           "retry_helps": {
             "default": true,
-            "description": "False when the same call cannot bring the part that is missing from a partial answer, because it needs a setting or another call. The note says which.",
+            "description": "False when the same call cannot bring the part that is missing from a partial answer. It needs a setting, a key that the publisher accepts, a network that lets the host through or another call. The note says which.",
             "title": "Retry Helps",
             "type": "boolean"
           },

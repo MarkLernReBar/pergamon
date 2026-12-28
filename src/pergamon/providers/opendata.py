@@ -270,7 +270,7 @@ class SocrataAdapter(SourceAdapter):
                 # even when an app token is supplied; fall back to SODA 3 POST /api/v3/views/...
                 refused = result.status_code in {403, 429}
                 if refused and token:
-                    tried.failed = 0  # The other address gives the same rows and counts for itself.
+                    tried.forgive()  # The other address gives the same rows and counts for itself.
             if refused and token:
                 result = await self._query_soda3(base, dataset_id, hosts, params, token)
                 if 200 <= result.status_code < 300:

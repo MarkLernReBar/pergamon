@@ -22,6 +22,7 @@ from pergamon.errors import UpstreamError
 from pergamon.http import HttpGateway
 from pergamon.providers.factory import build_adapters
 from pergamon.registry import ProviderRegistry
+from pergamon.sales_facts import fact_map, matching_facts
 
 sys.path.insert(0, str(Path(__file__).parent / "providers"))
 import test_osha_violations as osha  # noqa: E402
@@ -205,3 +206,21 @@ async def test_the_old_osha_search_is_partial_when_the_older_years_fail(settings
     down = False
     found = await call(keyed, osha_publisher(older), OSHA_SEARCH, state="OH")
     assert found.partial is False and found.data["more_may_follow"] is False
+
+
+def test_every_fact_of_the_pin_keeps_its_id() -> None:
+    """A caller keeps the IDs of `matching_facts` and `pergamon://facts` in its own tables."""
+    pin = json.loads((Path(__file__).parent / "pin_facts.json").read_text())
+    known = fact_map()
+    ids = [fact.id for fact in known.facts]
+    assert set(pin["facts"]) <= set(ids)
+    assert set(pin["not_covered"]) <= {gap.id for gap in known.not_covered} | set(ids)
+    former = [name for fact in known.facts for name in fact.former_ids]
+    assert len({*ids, *former}) == len(ids) + len(former), "one name for two facts"
+
+
+def test_a_licensing_question_still_names_the_fact_of_the_pin() -> None:
+    found = matching_facts("Show licensed pest control companies in Florida with active licenses")
+    assert [fact.id for fact in found] == ["trade_licenses", "trade_lists", "licenses"]
+    assert found[0].routes[0] == "business-licenses:pest_control_licenses.search"
+    assert found[0].former_ids == ("pest_control_licences",)

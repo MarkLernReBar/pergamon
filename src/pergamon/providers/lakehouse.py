@@ -55,7 +55,7 @@ FMCSA_EQUIPMENT: dict[str, dict[str, str]] = {
         "school_buses_16_plus": "school_16",
         "vans_1_8": "van_1_8",
         "vans_9_15": "van_9_15",
-        "vans_16_plus": "bus_16",
+        "buses_16_plus": "bus_16",  # The form says Bus, 16+. Mini-buses go here, vans hold fewer.
         "limousines_1_8": "limo_1_8",
         "limousines_9_15": "limo_9_15",
         "limousines_16_plus": "limo_16",

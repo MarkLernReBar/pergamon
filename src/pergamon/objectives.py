@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 
 from pydantic import BaseModel, Field, JsonValue, ValidationError, field_validator, model_validator
 
+from pergamon.conditions import IN_PLACE, split_name, split_place
 from pergamon.errors import InvalidOptions
 from pergamon.research import Query
 
@@ -115,10 +116,14 @@ def buyer_options(task: str, inputs: dict[str, JsonValue]) -> dict[str, JsonValu
 
 
 def _subject(text: str) -> dict[str, JsonValue]:
-    company, *locations = re.split(" in ", text, maxsplit=1, flags=re.I)
+    company, *locations = re.split(IN_PLACE, text, maxsplit=1, flags=re.I)
     result: dict[str, JsonValue] = {}
+    company, condition = split_name(company)
     if locations:
-        result["location"] = locations[0]
+        result["location"], behind = split_place(locations[0])
+        condition = " ".join(filter(None, (condition, behind)))
+    if condition:
+        result["condition"] = condition
     if suffix := re.fullmatch(r"(.+?)\s+\(([^()]+)\)", company):
         company, result["domain"] = suffix.groups()
     if _HOST.fullmatch(company):
@@ -173,6 +178,8 @@ def objective_for(
         pass
     else:
         return None, fields
+    if "condition" in values:
+        fields["condition"] = values.pop("condition")  # No objective field. The plan names it.
     for key in (
         "person_name",
         "name",

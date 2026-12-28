@@ -1532,7 +1532,7 @@ class TaxPreparersAdapter(SourceAdapter):
         if {*slugs} <= {*failed, "international"}:
             raise next(answer for answer in answers if isinstance(answer, PergamonError))
         if failed:
-            note_unread()
+            note_unread(errors=[a for a in answers if isinstance(a, PergamonError)])
         notes = [f"The IRS did not return the files for {', '.join(failed)}."] if failed else []
         notes.append(
             f"Read from {len(slugs) - len(failed)} files on the IRS page. Counts are not adjusted "

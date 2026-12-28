@@ -399,6 +399,12 @@ function parseProvenance(value: unknown, path: string): SourceProvenance {
   if (helps !== undefined) {
     provenance.retry_helps = helps;
   }
+  const wrong = maybeAt(source["check_settings"], `${path}.check_settings`, (item, itemPath) =>
+    listAt(item, itemPath, (name, namePath) => stringAt(name, namePath, { min: 1 })),
+  );
+  if (wrong !== undefined) {
+    provenance.check_settings = wrong;
+  }
   return provenance;
 }
 

@@ -474,7 +474,10 @@ class FinraBrokerCheckAdapter(SourceAdapter):
         )
         ensure_success(result, provider=self.provider_id)
         payload = as_object(result.json(), context="BrokerCheck response")
-        hits = _obj(payload.get("hits"))
+        raw_hits = payload.get("hits")
+        if not isinstance(raw_hits, dict) or not isinstance(raw_hits.get("hits"), list):
+            raise UpstreamError("BrokerCheck search response layout changed: missing hits.hits")
+        hits = raw_hits
         rows = [
             _obj(hit.get("_source"))
             for hit in _objects(hits.get("hits"))

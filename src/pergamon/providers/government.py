@@ -910,6 +910,11 @@ class SECAdapter(SourceAdapter):
         tickers = await self._http.get(SEC_TICKERS_URL, allowed_hosts=("www.sec.gov",))
         ensure_success(tickers, provider=self.provider_id)
         ticker_map = as_object(tickers.json(), context="SEC ticker map")
+        if not ticker_map or not any(
+            isinstance(entry, dict) and ("cik_str" in entry or "title" in entry)
+            for entry in ticker_map.values()
+        ):
+            raise UpstreamError("SEC company tickers layout changed or empty")
         matches = search_companies(ticker_map, options.query)
         window = matches[options.offset : options.offset + options.limit]
         end = options.offset + len(window)

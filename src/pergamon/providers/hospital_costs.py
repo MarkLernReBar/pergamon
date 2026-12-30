@@ -7,6 +7,7 @@ release cannot silently change the answer.
 
 from __future__ import annotations
 
+import re
 from datetime import date
 from typing import Literal, NamedTuple
 from urllib.parse import urlencode
@@ -18,7 +19,9 @@ from pergamon.errors import UpstreamError
 from pergamon.http import HttpGateway, ensure_success
 from pergamon.primitive_utils import primitive_id
 from pergamon.primitives import Organization, Primitive
+from pergamon.providers.access_agreements import AccessAgreementList, AccessAgreements
 from pergamon.providers.base import SourceAdapter
+from pergamon.providers.state_option import State
 
 _HOST = "data.cms.gov"
 _API = f"https://{_HOST}/data-api/v1/dataset"
@@ -71,15 +74,27 @@ _RELEASES: dict[int, _Release] = {
 }
 
 
+def _name_words(text: str) -> list[str]:
+    """CMS looks for these letters anywhere in the name, which it prints in capitals."""
+    return [word for word in re.findall(r"[A-Z0-9]+", text.upper()) if len(word) > 2]
+
+
 class HospitalSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
-    state: str = Field(
-        pattern=r"^[A-Za-z]{2}$", description="Two-letter US state or territory code"
+    state: State
+    name: str | None = Field(
+        default=None,
+        min_length=3,
+        max_length=80,
+        description="Words in the hospital name, such as Sinai-Grace.",
     )
     min_beds: int | None = Field(default=None, ge=1)
     bed_measure: BedMeasure = Field(
-        default="total",
-        description="Use total for line 27 including subproviders, hospital for line 14, or "
-        "adults_peds for line 1.",
+        default="hospital",
+        description=(
+            "hospital counts the beds of the hospital itself (line 14). total adds the nursing "
+            "home, psychiatric and rehabilitation units that report with it (line 27). adults_peds "
+            "is line 1."
+        ),
     )
     report_year: Literal[2021, 2022, 2023, 2024] = Field(
         default=2024, description="Release year (federal fiscal year of the cost reports)"
@@ -87,10 +102,12 @@ class HospitalSearch(BaseModel, extra="forbid", str_strip_whitespace=True):
     limit: int = Field(default=25, ge=1, le=100)
     offset: int = Field(default=0, ge=0)
 
-    @field_validator("state")
+    @field_validator("name")
     @classmethod
-    def _upper_state(cls, value: str) -> str:
-        return value.upper()
+    def _has_words(cls, value: str | None) -> str | None:
+        if value is not None and not _name_words(value):
+            raise ValueError("The name needs a word of three letters or more")
+        return value
 
 
 class _Stats(BaseModel, strict=True):
@@ -128,6 +145,8 @@ def _text_or_none(value: str) -> str | None:
 
 def _filter_params(options: HospitalSearch) -> dict[str, str]:
     conditions = [("State Code", "=", options.state)]
+    if options.name:
+        conditions += [("Hospital Name", "CONTAINS", word) for word in _name_words(options.name)]
     if options.min_beds is not None:
         column = _BEDS[options.bed_measure][0]
         # The upstream treats an empty bed value as passing ">=", so exclude it explicitly.
@@ -159,10 +178,11 @@ class CMSHospitalsAdapter(SourceAdapter):
 
     def __init__(self, http: HttpGateway) -> None:
         self._http = http
+        self._agreements = AccessAgreementList(http)
         super().__init__()
 
     def primitive_capabilities(self) -> set[str]:
-        return {"hospitals.search"}
+        return {"hospitals.search", "access_agreements.search"}
 
     def describe(self) -> ProviderDescriptor:
         return ProviderDescriptor(
@@ -171,7 +191,9 @@ class CMSHospitalsAdapter(SourceAdapter):
             description=(
                 "US hospital facilities from Medicare cost reports with name, address, CMS "
                 "Certification Number and the beds the hospital reported at the end of its "
-                "cost reporting period. Choose an annual release and check its dates."
+                "cost reporting period. Choose an annual release and check its dates. Also the "
+                "Justice Department's agreements with hospitals and clinics over access for "
+                "patients, such as interpreters."
             ),
             homepage=_LANDING,
             license="U.S. Government public data; data.cms.gov terms apply",
@@ -180,10 +202,19 @@ class CMSHospitalsAdapter(SourceAdapter):
                 CapabilityDescriptor(
                     id="hospitals.search",
                     summary=(
-                        "Find hospitals by US state and minimum reported bed count. Each cost "
-                        "report includes the facility address, CMS number and reporting dates."
+                        "How many beds does a hospital have? Find hospitals by US state, name and "
+                        "minimum reported bed count, with address, CMS number and report dates."
                     ),
                     input_model=HospitalSearch,
+                ),
+                CapabilityDescriptor(
+                    id="access_agreements.search",
+                    summary=(
+                        "Did this hospital or clinic settle with the Justice Department over sign "
+                        "language interpreters, HIV or access for disabled patients? Agreements "
+                        "from 2011 to 2022, with terms and amounts."
+                    ),
+                    input_model=AccessAgreements,
                 ),
             ),
         )
@@ -196,6 +227,8 @@ class CMSHospitalsAdapter(SourceAdapter):
                 return await self._search(options)
             except ValueError as exc:
                 raise UpstreamError("Invalid CMS hospital cost report response") from exc
+        if isinstance(options, AccessAgreements):
+            return await self._agreements.search(options)
         raise UpstreamError(f"Unsupported CMS hospital request: {capability_id}")
 
     async def _search(self, options: HospitalSearch) -> AdapterResult:
@@ -206,9 +239,7 @@ class CMSHospitalsAdapter(SourceAdapter):
         ensure_success(stats, provider=self.provider_id)
         found = _Stats.model_validate(stats.json()).found_rows
         sort = (
-            "-" + _BEDS[options.bed_measure][0]
-            if options.min_beds is not None
-            else "Provider CCN"
+            "-" + _BEDS[options.bed_measure][0] if options.min_beds is not None else "Provider CCN"
         )
         result = await self._http.get(
             base,
@@ -267,6 +298,10 @@ class CMSHospitalsAdapter(SourceAdapter):
             begin, finish = date.fromisoformat(report.fy_begin), date.fromisoformat(report.fy_end)
             if report.state != options.state:
                 raise UpstreamError(f"CMS returned a report outside state {options.state}")
+            if options.name and any(
+                word not in report.name.upper() for word in _name_words(options.name)
+            ):
+                raise UpstreamError(f"CMS report {report.report_id} breaks the name filter")
             if not first <= report.fy_begin <= last or finish < begin:
                 raise UpstreamError(
                     f"CMS report {report.report_id} is outside the {options.report_year} release"
@@ -289,7 +324,11 @@ class CMSHospitalsAdapter(SourceAdapter):
         parts = [
             "Hospitals report beds as of the last day of the cost reporting period. "
             "These figures cannot establish licensed, staffed or open beds today. "
-            "The total measure includes subproviders.",
+            "The hospital measure counts the hospital itself. The total measure adds subproviders, "
+            "such as a nursing home or psychiatric unit, so it can be far larger.",
+            "Certified beds in cms-provider-metrics facilities.search come from another file and "
+            "can be several times higher, because a hospital can be certified for beds it does not "
+            "run.",
             "A hospital can have more than one report in a release. Check the CMS number "
             "and both dates before counting facilities.",
             "Reports with no value for the chosen bed measure are left out when min_beds is set.",
@@ -310,6 +349,8 @@ class CMSHospitalsAdapter(SourceAdapter):
             "hospital": _int_or_none(report.beds_hospital),
             "adults_peds": _int_or_none(report.beds_adults_peds),
         }
+        inside, every = beds["hospital"], beds["total"]
+        outside = every - inside if inside is not None and every is not None else None
         return {
             "id": primitive_id("cms-hospitals", options.report_year, report.report_id),
             "report_id": report.report_id,
@@ -325,6 +366,13 @@ class CMSHospitalsAdapter(SourceAdapter):
             "beds_total": beds["total"],
             "beds_hospital": beds["hospital"],
             "beds_adults_peds": beds["adults_peds"],
+            "beds_outside_hospital": outside,
+            "bed_note": (
+                "Most beds counted in beds_total are outside the hospital itself, such as in a "
+                "nursing home or psychiatric unit."
+                if outside is not None and inside is not None and outside > inside
+                else None
+            ),
             "fiscal_year_begin": report.fy_begin,
             "fiscal_year_end": report.fy_end,
             "period_days": (finish - begin).days + 1,
@@ -353,6 +401,7 @@ class CMSHospitalsAdapter(SourceAdapter):
                 "beds_total",
                 "beds_hospital",
                 "beds_adults_peds",
+                "bed_note",
                 "fiscal_year_begin",
                 "fiscal_year_end",
                 "period_days",

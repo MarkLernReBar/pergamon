@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import gzip
 import json
 from collections import Counter
 from pathlib import Path
@@ -13,11 +14,12 @@ from pydantic import ValidationError
 from pergamon.alternatives import alternative, routes
 from pergamon.app import create_app
 from pergamon.catalog import Catalog
-from pergamon.errors import UpstreamError
+from pergamon.errors import ResourceNotFound, UpstreamError
 from pergamon.http import HttpGateway
 from pergamon.planning import PlanRequest, prepare
 from pergamon.providers.portals import CatalogQuery, PortalAdapter, Publisher, RowQuery, publishers
-from pergamon.providers.signals_sources import Domain, Prefix
+from pergamon.providers.signals_sources import Domain, Prefix, PrefixAdapter
+from pergamon.providers.snapshots import clear_snapshot_cache, load_csv_snapshot
 from pergamon.research import validate_call
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -254,3 +256,60 @@ async def test_ckan_datastore_rows_resolve_resource_from_package(settings) -> No
     assert result.data["resource_id"] == "res-1"
     assert result.data["records"] == [{"code": "A1", "label": "first"}]
     assert result.primitives[0].attributes["columns"]["label"] == "first"
+
+
+async def test_a_prefix_is_missing_only_from_a_report_of_its_area(settings) -> None:
+    head = "NPA,CO Code (NXX),Status,Company\n"
+
+    async def ask(rows: str):
+        reply = httpx.Response(200, text=head + rows)
+        http = HttpGateway(
+            settings, transport=httpx.MockTransport(lambda _: reply), resolve_dns=False
+        )
+        try:
+            return await PrefixAdapter(http).execute(
+                "prefixes.get", Prefix(area_code="416", exchange="555"), request_id="unit"
+            )
+        finally:
+            await http.close()
+
+    assert (await ask("416,555,In Service,Example Telecom\n")).data["Status"] == "In Service"
+    with pytest.raises(ResourceNotFound):
+        await ask("416,200,In Service,Example Telecom\n")
+    for rows in ("", "(416),555,In Service,Example Telecom\n"):
+        with pytest.raises(UpstreamError, match="not evidence"):
+            await ask(rows)
+
+
+async def test_a_snapshot_must_be_the_expected_file(settings) -> None:
+    async def load(content: bytes, **options):
+        clear_snapshot_cache()
+        reply = httpx.Response(200, content=content)
+        http = HttpGateway(
+            settings, transport=httpx.MockTransport(lambda _: reply), resolve_dns=False
+        )
+        try:
+            return await load_csv_snapshot(
+                http,
+                provider="Example",
+                url="https://example.org/list.csv",
+                allowed_hosts=("example.org",),
+                columns=("name", "state"),
+                **options,
+            )
+        finally:
+            await http.close()
+            clear_snapshot_cache()
+
+    assert (await load(b"name,state\nA,OH\n")).rows == ({"name": "A", "state": "OH"},)
+    packed = gzip.compress(b"name,state\nA,OH\n")
+    assert len((await load(packed, gzip_encoded=True)).rows) == 1
+    for content, options in (
+        (b"<html>Sign in</html>", {}),
+        (b"name,region\nA,OH\n", {}),
+        (b"name,state\n", {}),
+        (b"<html>Sign in</html>", {"gzip_encoded": True}),
+        (packed[:-9], {"gzip_encoded": True}),
+    ):
+        with pytest.raises(UpstreamError):
+            await load(content, **options)

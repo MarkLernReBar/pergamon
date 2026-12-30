@@ -50,6 +50,7 @@ _PRIVATE = re.compile(
     r"social security number|my (?:account|bill|package|medical|flight|balance)|"
     r"(?:my|our) (?:checking|savings|bank|salesforce|crm) accounts?|"
     r"(?:my|our) (?:followers|unread emails?|inbox|customers? say about us)|"
+    r"(?:accounts?|users?|people) (?:that|who) follows?|"
     r"(?:files?|spreadsheet|pdf|document) (?:I|we) uploaded)\b"
     r"|\b(?:verify (?:their |his |her )?employment|"
     r"payroll|internal|unpublished|unposted|sealed (?:bids?|records?)|"
@@ -616,7 +617,8 @@ def _ground(registry: ProviderRegistry, text: str, route: Route) -> Route:
         return route
     if route.calls[0].provider == "internetarchive" and route.calls[0].capability == "items.get":
         return route
-    ranked = registry.rank_capabilities(text, limit=3, facts=False)
+    # A source far behind the best one does not confirm the route.
+    ranked = registry.rank_capabilities(text, limit=3, facts=False, share=0.5)
     if any(
         c.capability == "city.postal_codes"
         or c.capability == "places.reverse"

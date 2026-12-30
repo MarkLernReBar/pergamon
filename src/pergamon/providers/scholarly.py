@@ -13,7 +13,7 @@ from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, Provid
 from pergamon.errors import ResourceNotFound, UpstreamError
 from pergamon.http import HttpGateway, ensure_success
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.utils import as_list, as_object, optional_int
+from pergamon.providers.utils import as_list, as_object, optional_int, unread_note
 
 ATOM_NS = {
     "atom": "http://www.w3.org/2005/Atom",
@@ -111,14 +111,13 @@ class PubMedAdapter(SourceAdapter):
         ensure_success(search, provider=self.provider_id)
         search_payload = as_object(search.json(), context="PubMed search")
         search_result = as_object(search_payload.get("esearchresult"), context="PubMed result")
-        ids = [
-            value
-            for value in as_list(search_result.get("idlist"), context="PubMed ids")
-            if isinstance(value, str)
-        ]
+        listed = as_list(search_result.get("idlist"), context="PubMed ids")
+        ids = [value for value in listed if isinstance(value, str)]
+        unread_note(len(listed) - len(ids), len(listed), context="the PubMed ID list")
         count_text = search_result.get("count")
         total = int(count_text) if isinstance(count_text, str) and count_text.isdigit() else None
         summaries: list[JsonValue] = []
+        note: dict[str, JsonValue] = {}
         source_urls = [search.url]
         if ids:
             summary = await self._http.get(
@@ -131,11 +130,18 @@ class PubMedAdapter(SourceAdapter):
             summary_payload = as_object(summary.json(), context="PubMed summary")
             result = as_object(summary_payload.get("result"), context="PubMed summary result")
             summaries = [result[pmid] for pmid in ids if pmid in result]
+            note = unread_note(len(ids) - len(summaries), len(ids), context="the PubMed summaries")
         next_cursor = None
         if total is not None and options.offset + len(ids) < total:
             next_cursor = str(options.offset + options.limit)
         return AdapterResult(
-            data={"query": options.query, "ids": ids, "summaries": summaries, "total": total},
+            data={
+                "query": options.query,
+                "ids": ids,
+                "summaries": summaries,
+                "total": total,
+                **note,
+            },
             source_urls=source_urls,
             page=Page(next_cursor=next_cursor, total=total),
             attribution="U.S. National Library of Medicine",
@@ -167,9 +173,14 @@ class PubMedAdapter(SourceAdapter):
         result = as_object(summary_payload.get("result"), context="PubMed summary result")
         record = result.get(options.pmid)
         if record is None:
+            as_list(result.get("uids"), context="PubMed summary IDs")
             raise ResourceNotFound(f"PubMed record not found: {options.pmid}")
+        data: dict[str, JsonValue] = {"summary": record, "abstract": abstract.text}
+        # The abstract is plain text. A web page or a JSON message in its place is not one.
+        if not abstract.text.strip() or abstract.text.lstrip()[0] in "<{":
+            data |= {"abstract": None, "note": "The abstract could not be read."}
         return AdapterResult(
-            data={"summary": record, "abstract": abstract.text},
+            data=data,
             source_urls=[summary.url, abstract.url],
             upstream_status=summary.status_code,
             attribution="U.S. National Library of Medicine",
@@ -352,9 +363,16 @@ class ArxivAdapter(SourceAdapter):
             root = SafeElementTree.fromstring(result.content)
         except (ParseError, ValueError, DefusedXmlException) as exc:
             raise UpstreamError("arXiv returned invalid Atom XML") from exc
+        total_text = root.findtext("opensearch:totalResults", default="", namespaces=ATOM_NS)
+        if root.tag != f"{{{ATOM_NS['atom']}}}feed" or not total_text.strip().isdigit():
+            raise UpstreamError(
+                "arXiv returned a page without a result count, so this is not evidence that "
+                "nothing exists"
+            )
+        total = int(total_text)
         entries = [self._parse_entry(entry) for entry in root.findall("atom:entry", ATOM_NS)]
-        total_text = root.findtext("opensearch:totalResults", default="0", namespaces=ATOM_NS)
-        total = int(total_text) if total_text.isdigit() else len(entries)
+        if search_query is not None and not entries and start < total:
+            raise UpstreamError(f"arXiv counts {total} papers but listed none. Try again")
         next_cursor = str(start + limit) if start + len(entries) < total else None
         return AdapterResult(
             data={

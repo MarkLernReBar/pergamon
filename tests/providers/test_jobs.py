@@ -6,7 +6,7 @@ import httpx
 import pytest
 from conftest import call_adapter
 
-from pergamon.errors import InvalidOptions
+from pergamon.errors import InvalidOptions, ResourceNotFound, UpstreamError
 from pergamon.http import HttpGateway
 from pergamon.providers.jobs import (
     AshbyAdapter,
@@ -193,3 +193,117 @@ async def test_bamboohr_list_reads_json_board(settings) -> None:
     )
     await http.close()
     assert result.data["jobs"][0]["jobOpeningName"] == "IT Security Engineer"
+
+
+async def test_job_lookup_tells_a_changed_board_from_a_missing_job(settings) -> None:
+    from pergamon.providers.jobs_extra import PinpointAdapter
+
+    async def look(adapter_type, options, payload):
+        http = HttpGateway(
+            settings,
+            transport=httpx.MockTransport(lambda request: httpx.Response(200, json=payload)),
+            resolve_dns=False,
+        )
+        try:
+            return await call_adapter(adapter_type(http), "jobs.get", options)
+        finally:
+            await http.close()
+
+    workable = {"account": "example", "shortcode": "ABC123"}
+    with pytest.raises(UpstreamError, match="shortcode"):
+        await look(WorkableAdapter, workable, {"jobs": [{"code": "ABC123"}]})
+    for jobs in ([], [{"shortcode": "XYZ"}]):
+        with pytest.raises(ResourceNotFound):
+            await look(WorkableAdapter, workable, {"jobs": jobs})
+    pinpoint = {"tenant": "example", "id": "7"}
+    with pytest.raises(UpstreamError, match="without an id"):
+        await look(PinpointAdapter, pinpoint, {"data": [{"uid": "7"}]})
+    with pytest.raises(ResourceNotFound):
+        await look(PinpointAdapter, pinpoint, {"data": []})
+
+
+async def test_bamboohr_tells_a_changed_page_from_a_missing_board(settings) -> None:
+    from pergamon.providers.jobs_extra import BambooHRAdapter
+
+    async def ask(handler, capability="jobs.list", **options):
+        http = HttpGateway(settings, transport=httpx.MockTransport(handler), resolve_dns=False)
+        try:
+            return await call_adapter(
+                BambooHRAdapter(http), capability, {"company": "example", **options}
+            )
+        finally:
+            await http.close()
+
+    def page(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, html="<html>Please wait</html>")
+
+    def moved(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "example.bamboohr.com":
+            return httpx.Response(302, headers={"location": "https://www.bamboohr.com/"})
+        return httpx.Response(200, html="<html>BambooHR</html>")
+
+    with pytest.raises(UpstreamError):
+        await ask(page)
+    with pytest.raises(ResourceNotFound):
+        await ask(moved)
+    empty = await ask(
+        lambda request: httpx.Response(200, json={"meta": {"totalCount": 0}, "result": []})
+    )
+    assert empty.data["jobs"] == [] and empty.data["total"] == 0
+    with pytest.raises(UpstreamError, match="job opening"):
+        await ask(
+            lambda request: httpx.Response(200, json={"result": {"opening": {}}}),
+            "jobs.get",
+            id="1",
+        )
+
+
+async def test_a_board_that_counts_jobs_but_sends_none_raises(settings) -> None:
+    async def ask(adapter_type, options, body):
+        http = HttpGateway(
+            settings,
+            transport=httpx.MockTransport(lambda request: httpx.Response(200, json=body)),
+            resolve_dns=False,
+        )
+        try:
+            return await call_adapter(adapter_type(http), *options)
+        finally:
+            await http.close()
+
+    smart = ("postings.list", {"company": "example"})
+    workday = ("jobs.search", {"tenant": "example", "wd": 1, "site": "Careers"})
+    with pytest.raises(UpstreamError, match="sent none"):
+        await ask(SmartRecruitersAdapter, smart, {"content": [], "totalFound": 3})
+    with pytest.raises(UpstreamError, match="sent none"):
+        await ask(WorkdayAdapter, workday, {"jobPostings": [], "total": 3})
+    empty = await ask(SmartRecruitersAdapter, smart, {"content": [], "totalFound": 0})
+    assert empty.data["count"] == 0
+    empty = await ask(WorkdayAdapter, workday, {"jobPostings": [], "total": 0})
+    assert empty.data["count"] == 0
+
+
+async def test_a_posting_without_its_id_is_an_error(settings) -> None:
+    async def ask(adapter_type, options, body):
+        http = HttpGateway(
+            settings,
+            transport=httpx.MockTransport(lambda request: httpx.Response(200, json=body)),
+            resolve_dns=False,
+        )
+        try:
+            return await call_adapter(adapter_type(http), *options)
+        finally:
+            await http.close()
+
+    workday = {"tenant": "example", "wd": 1, "site": "Careers", "path": "/job/Remote/Engineer_1"}
+    posting = {"company": "example", "posting_id": "1"}
+    cases = [
+        (GreenhouseAdapter, ("jobs.get", {"board_token": "example", "job_id": 1}), {"id": 1}),
+        (LeverAdapter, ("postings.get", {"site": "example", "posting_id": "a"}), {"id": "a"}),
+        (SmartRecruitersAdapter, ("postings.get", posting), {"id": "1"}),
+        (WorkdayAdapter, ("jobs.get", workday), {"jobPostingInfo": {"title": "Engineer"}}),
+    ]
+    for adapter_type, options, record in cases:
+        for body in ({}, {"status": "ok"}):
+            with pytest.raises(UpstreamError, match="could not be read"):
+                await ask(adapter_type, options, body)
+        assert record in (await ask(adapter_type, options, record)).data.values()

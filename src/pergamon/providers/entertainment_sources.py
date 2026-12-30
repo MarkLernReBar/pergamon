@@ -21,7 +21,7 @@ from pergamon.primitive_utils import (
 )
 from pergamon.primitives import Entity, Event, Person, Primitive
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.utils import as_list, as_object
+from pergamon.providers.utils import as_list, as_object, unread_note
 
 TVMAZE_HOSTS = ("api.tvmaze.com",)
 ITUNES_HOSTS = ("itunes.apple.com",)
@@ -200,12 +200,14 @@ class TvMazeAdapter(_EntitySearchAdapter):
         hits = as_list(result.json(), context="TVMaze response")
         records: list[dict[str, JsonValue]] = []
         primitives: list[Primitive] = []
+        skipped = 0
         for hit in hits:
             hit_body = as_object(hit, context="TVMaze hit")
             show = as_object(hit_body.get("show"), context="TVMaze show")
             show_id = int_value(show.get("id"))
             name = text_value(show.get("name"))
             if show_id is None or name is None:
+                skipped += 1
                 continue
             network = as_object(show.get("network")) if show.get("network") else None
             genres = [
@@ -239,7 +241,13 @@ class TvMazeAdapter(_EntitySearchAdapter):
             )
             if len(primitives) >= opts.limit:
                 break
-        return self._finish(records[: len(primitives)], primitives, result.url, result.status_code)
+        return self._finish(
+            records[: len(primitives)],
+            primitives,
+            result.url,
+            result.status_code,
+            extra=unread_note(skipped, len(hits), context=self.display_name),
+        )
 
 
 class ItunesSearchOptions(BaseModel, extra="forbid"):
@@ -295,10 +303,13 @@ class ItunesEpisodesOptions(BaseModel, extra="forbid"):
 
 def _result_rows(result: HttpResult, context: str) -> list[dict[str, JsonValue]]:
     body = as_object(result.json(), context=f"{context} response")
-    return [
+    rows = [
         as_object(item, context=f"{context} result")
         for item in as_list(body.get("results"), context=f"{context} results")
     ]
+    if rows and not any(row.get("kind") or row.get("wrapperType") for row in rows):
+        raise UpstreamError(f"The {context} results do not say what they are")
+    return rows
 
 
 class ItunesAdapter(_EntitySearchAdapter):
@@ -328,11 +339,13 @@ class ItunesAdapter(_EntitySearchAdapter):
         items = as_list(body.get("results"), context="iTunes results")
         records: list[dict[str, JsonValue]] = []
         primitives: list[Primitive] = []
+        skipped = 0
         for item in items:
             row = as_object(item, context="iTunes result")
             name = _text(row, "trackName", "collectionName", "artistName", "kind")
             external_id = int_value(row.get("trackId")) or int_value(row.get("collectionId"))
             if name is None or external_id is None:
+                skipped += 1
                 continue
             record: dict[str, JsonValue] = {
                 "id": external_id,
@@ -357,7 +370,13 @@ class ItunesAdapter(_EntitySearchAdapter):
                     attributes=record,
                 )
             )
-        return self._finish(records, primitives, result.url, result.status_code)
+        return self._finish(
+            records,
+            primitives,
+            result.url,
+            result.status_code,
+            extra=unread_note(skipped, len(items), context=self.display_name),
+        )
 
     def describe(self) -> ProviderDescriptor:
         base = super().describe()
@@ -421,13 +440,15 @@ class ItunesAdapter(_EntitySearchAdapter):
         ensure_success(result, provider=self.provider_id)
         records: list[dict[str, JsonValue]] = []
         primitives: list[Primitive] = []
-        for row in _result_rows(result, "iTunes app"):
+        rows = _result_rows(result, "iTunes app")
+        for row in rows:
             built = self._app_record(row, opts.country)
             if built is None:
                 continue
             records.append(built[0])
             primitives.append(built[1])
-        return self._keyed("apps", records, primitives, result, opts.country)
+        note = unread_note(len(rows) - len(records), len(rows), context="the App Store search")
+        return self._keyed("apps", records, primitives, result, opts.country, extra=note)
 
     async def _apps_get(self, opts: ItunesAppGetOptions) -> AdapterResult:
         result = await self._get(
@@ -508,7 +529,9 @@ class ItunesAdapter(_EntitySearchAdapter):
         show: dict[str, JsonValue] | None = None
         records: list[dict[str, JsonValue]] = []
         primitives: list[Primitive] = []
-        for row in _result_rows(result, "iTunes podcast"):
+        skipped = 0
+        rows = _result_rows(result, "iTunes podcast")
+        for row in rows:
             kind = text_value(row.get("kind"))
             if int_value(row.get("collectionId")) != opts.podcast_id:
                 continue
@@ -518,6 +541,7 @@ class ItunesAdapter(_EntitySearchAdapter):
             episode_id = int_value(row.get("trackId"))
             name = text_value(row.get("trackName"))
             if kind != "podcast-episode" or episode_id is None or name is None:
+                skipped += 1
                 continue
             url = _text(row, "trackViewUrl", "episodeUrl")
             description = text_value(row.get("description"))
@@ -559,7 +583,15 @@ class ItunesAdapter(_EntitySearchAdapter):
             "episode_count": int_value(show.get("trackCount")) if show else None,
         }
         return self._keyed(
-            "episodes", records, primitives, result, opts.country, extra={"podcast": podcast}
+            "episodes",
+            records,
+            primitives,
+            result,
+            opts.country,
+            extra={
+                "podcast": podcast,
+                **unread_note(skipped, skipped + len(records), context="the podcast"),
+            },
         )
 
     def _keyed(
@@ -844,11 +876,13 @@ class MusicBrainzAdapter(_EntitySearchAdapter):
         items = as_list(body.get("artists"), context="MusicBrainz artists")
         records: list[dict[str, JsonValue]] = []
         primitives: list[Primitive] = []
+        skipped = 0
         for item in items:
             row = as_object(item, context="MusicBrainz artist")
             mbid = text_value(row.get("id"))
             name = text_value(row.get("name"))
             if mbid is None or name is None:
+                skipped += 1
                 continue
             area = as_object(row.get("area")) if row.get("area") else None
             raw_tags = row.get("tags")
@@ -883,7 +917,13 @@ class MusicBrainzAdapter(_EntitySearchAdapter):
                     attributes=record,
                 )
             )
-        return self._finish(records, primitives, result.url, result.status_code)
+        return self._finish(
+            records,
+            primitives,
+            result.url,
+            result.status_code,
+            extra=unread_note(skipped, len(items), context=self.display_name),
+        )
 
     def describe(self) -> ProviderDescriptor:
         base = super().describe()
@@ -967,10 +1007,14 @@ class MusicBrainzAdapter(_EntitySearchAdapter):
         records: list[dict[str, JsonValue]] = []
         primitives: list[Primitive] = []
         seen: set[str] = set()
+        skipped = 0
         for item in rows:
             row = as_object(item, context="MusicBrainz release")
             mbid = text_value(row.get("id"))
-            if mbid is None or mbid in seen or text_value(row.get("title")) is None:
+            if mbid is None or text_value(row.get("title")) is None:
+                skipped += 1
+                continue
+            if mbid in seen:
                 continue
             seen.add(mbid)
             record = _mb_release_core(row, mbid)
@@ -984,7 +1028,12 @@ class MusicBrainzAdapter(_EntitySearchAdapter):
             records,
             primitives,
             result,
-            {"query": query, "total_matches": total, "truncated": (total or 0) > len(records)},
+            {
+                "query": query,
+                "total_matches": total,
+                "truncated": (total or 0) > len(records),
+                **unread_note(skipped, len(rows), context="MusicBrainz releases"),
+            },
         )
 
     async def _releases_get(self, opts: MusicBrainzReleaseGetOptions) -> AdapterResult:
@@ -1006,7 +1055,8 @@ class MusicBrainzAdapter(_EntitySearchAdapter):
         media: list[JsonValue] = []
         tracks: list[dict[str, JsonValue]] = []
         upstream_total = 0
-        for disc_index, disc in enumerate(_mb_rows(row.get("media")), start=1):
+        discs = as_list(row.get("media"), context="MusicBrainz release media")
+        for disc_index, disc in enumerate(_mb_rows(cast(JsonValue, discs)), start=1):
             listed = _mb_rows(disc.get("tracks"))
             declared = int_value(disc.get("track-count"))
             upstream_total += declared if declared is not None else len(listed)
@@ -1128,11 +1178,13 @@ class RadioBrowserAdapter(_EntitySearchAdapter):
         items = as_list(result.json(), context="radio-browser response")
         records: list[dict[str, JsonValue]] = []
         primitives: list[Primitive] = []
+        skipped = 0
         for item in items:
             row = as_object(item, context="radio-browser station")
             station_id = text_value(row.get("stationuuid"))
             name = text_value(row.get("name"))
             if station_id is None or name is None:
+                skipped += 1
                 continue
             tags = [t.strip() for t in (text_value(row.get("tags")) or "").split(",") if t.strip()]
             record: dict[str, JsonValue] = {
@@ -1159,7 +1211,13 @@ class RadioBrowserAdapter(_EntitySearchAdapter):
                     attributes=record,
                 )
             )
-        return self._finish(records, primitives, result.url, result.status_code)
+        return self._finish(
+            records,
+            primitives,
+            result.url,
+            result.status_code,
+            extra=unread_note(skipped, len(items), context=self.display_name),
+        )
 
 
 class DeezerSearchOptions(BaseModel, extra="forbid"):
@@ -1191,11 +1249,13 @@ class DeezerAdapter(_EntitySearchAdapter):
         items = as_list(body.get("data"), context="Deezer data")
         records: list[dict[str, JsonValue]] = []
         primitives: list[Primitive] = []
+        skipped = 0
         for item in items:
             row = as_object(item, context="Deezer track")
             track_id = int_value(row.get("id"))
             title = text_value(row.get("title"))
             if track_id is None or title is None:
+                skipped += 1
                 continue
             artist = as_object(row.get("artist")) if row.get("artist") else None
             album = as_object(row.get("album")) if row.get("album") else None
@@ -1222,7 +1282,13 @@ class DeezerAdapter(_EntitySearchAdapter):
                     attributes=record,
                 )
             )
-        return self._finish(records, primitives, result.url, result.status_code)
+        return self._finish(
+            records,
+            primitives,
+            result.url,
+            result.status_code,
+            extra=unread_note(skipped, len(items), context=self.display_name),
+        )
 
 
 class MlbTeamsOptions(BaseModel, extra="forbid"):
@@ -1255,11 +1321,13 @@ class MlbStatsAdapter(_EntitySearchAdapter):
         items = as_list(body.get("teams"), context="MLB teams")
         records: list[dict[str, JsonValue]] = []
         primitives: list[Primitive] = []
+        skipped = 0
         for item in items:
             row = as_object(item, context="MLB team")
             team_id = int_value(row.get("id"))
             name = text_value(row.get("name"))
             if team_id is None or name is None:
+                skipped += 1
                 continue
             query = (opts.query or "").lower()
             if query and not _contains(
@@ -1297,7 +1365,13 @@ class MlbStatsAdapter(_EntitySearchAdapter):
                     attributes=record,
                 )
             )
-        return self._finish(records, primitives, result.url, result.status_code)
+        return self._finish(
+            records,
+            primitives,
+            result.url,
+            result.status_code,
+            extra=unread_note(skipped, len(items), context=self.display_name),
+        )
 
 
 class NhlTeamsOptions(BaseModel, extra="forbid"):
@@ -1326,11 +1400,13 @@ class NhlAdapter(_EntitySearchAdapter):
         items = as_list(body.get("data"), context="NHL teams")
         records: list[dict[str, JsonValue]] = []
         primitives: list[Primitive] = []
+        skipped = 0
         for item in items:
             row = as_object(item, context="NHL team")
             team_id = int_value(row.get("id"))
             name = _text(row, "fullName", "commonName", "fullNameRaw")
             if team_id is None or name is None:
+                skipped += 1
                 continue
             query = (opts.query or "").lower()
             if query and not _contains(
@@ -1355,7 +1431,13 @@ class NhlAdapter(_EntitySearchAdapter):
                     attributes=record,
                 )
             )
-        return self._finish(records, primitives, result.url, result.status_code)
+        return self._finish(
+            records,
+            primitives,
+            result.url,
+            result.status_code,
+            extra=unread_note(skipped, len(items), context=self.display_name),
+        )
 
 
 class OpenLigaOptions(BaseModel, extra="forbid"):
@@ -1394,12 +1476,14 @@ class OpenLigaAdapter(_AdapterBase):
         items = as_list(result.json(), context="OpenLigaDB response")
         records: list[dict[str, JsonValue]] = []
         primitives: list[Primitive] = []
+        skipped = 0
         for item in items:
             row = as_object(item, context="OpenLigaDB match")
             match_id = int_value(row.get("matchID"))
             home = as_object(row.get("team1")).get("teamName") if row.get("team1") else None
             away = as_object(row.get("team2")).get("teamName") if row.get("team2") else None
             if match_id is None or home is None or away is None:
+                skipped += 1
                 continue
             results = as_list(row.get("matchResults"), context="matchResults")
             final = next(
@@ -1440,7 +1524,13 @@ class OpenLigaAdapter(_AdapterBase):
                     attributes=record,
                 )
             )
-        return self._finish(records, primitives, result.url, result.status_code)
+        return self._finish(
+            records,
+            primitives,
+            result.url,
+            result.status_code,
+            extra=unread_note(skipped, len(items), context=self.display_name),
+        )
 
 
 class ChessPlayerOptions(BaseModel, extra="forbid"):
@@ -1468,6 +1558,8 @@ class ChessAdapter(_AdapterBase):
             raise ResourceNotFound(f"Chess.com player '{opts.username}' not found")
         ensure_success(result, provider=self.provider_id)
         row = as_object(result.json(), context="Chess.com response")
+        if not row.get("url") and not row.get("player_id"):
+            raise UpstreamError("Chess.com sent a profile that could not be read")
         name = text_value(row.get("name")) or username
         record: dict[str, JsonValue] = {
             "username": username,
@@ -1534,6 +1626,7 @@ class JolpicaF1Adapter(_AdapterBase):
             standings_rows = as_list(first.get("DriverStandings"), context="DriverStandings")
         records: list[dict[str, JsonValue]] = []
         primitives: list[Primitive] = []
+        skipped = 0
         for item in standings_rows:
             row = as_object(item, context="DriverStanding")
             driver = as_object(row.get("Driver")) if row.get("Driver") else None
@@ -1541,6 +1634,7 @@ class JolpicaF1Adapter(_AdapterBase):
             family = text_value(driver.get("familyName")) if driver else None
             given = text_value(driver.get("givenName")) if driver else None
             if driver_id is None or family is None:
+                skipped += 1
                 continue
             constructors = as_list(row.get("Constructors"), context="Constructors")
             team = text_value(as_object(constructors[0]).get("name")) if constructors else None
@@ -1578,7 +1672,10 @@ class JolpicaF1Adapter(_AdapterBase):
             primitives,
             result.url,
             result.status_code,
-            extra={"season": season_label},
+            extra={
+                "season": season_label,
+                **unread_note(skipped, len(standings_rows), context=self.display_name),
+            },
         )
 
 

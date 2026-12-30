@@ -107,7 +107,7 @@ Configuration is environment-driven with the `PERGAMON_` prefix. See [.env.examp
 | `PERGAMON_CONTACT_EMAIL` | Identifies your deployment to upstreams; required for SEC EDGAR |
 | `PERGAMON_REDIS_URL` | Optional shared cache; memory cache when unset |
 | `PERGAMON_DEFAULT_CACHE_TTL_SECONDS` | Default response cache TTL |
-| `PERGAMON_MAX_RESPONSE_BYTES` | Maximum upstream response size |
+| `PERGAMON_MAX_RESPONSE_BYTES` | Maximum upstream response size. A few large public files have their own fixed limit |
 | `PERGAMON_MAX_CONCURRENCY_PER_HOST` | Per-process upstream concurrency |
 | `PERGAMON_MIN_HOST_INTERVAL_SECONDS` | Minimum spacing between requests to one host |
 | `PERGAMON_WORDPRESS_SITES` | JSON map of alias to WordPress base URL |

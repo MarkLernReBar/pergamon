@@ -26,7 +26,7 @@ from pergamon.primitive_utils import (
 )
 from pergamon.primitives import Event, Person, Primitive, Publication
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.utils import as_object
+from pergamon.providers.utils import as_object, named_rows, unread_note
 
 UK_HOSTS = ("members-api.parliament.uk",)
 EU_HOSTS = ("data.europarl.europa.eu",)
@@ -147,14 +147,17 @@ def _uk_members_result(
     result_json: JsonValue, url: str, status: int, *, query: str, skip: int, limit: int
 ) -> AdapterResult:
     body = as_object(result_json, context="UK Parliament response")
-    records = _uk_records(_entries(body.get("items"), "UK Parliament response items"))
+    items = _entries(body.get("items"), "UK Parliament response items")
+    records, note = named_rows(
+        _uk_records(items), len(items), "member_id", "display_name", context="UK Parliament"
+    )
     total = int_value(body.get("totalResults"))
     return AdapterResult(
-        data={"query": query, "members": records, "count": len(records)},
+        data={"query": query, "members": records, "count": len(records), **note},
         source_urls=[url],
         upstream_status=status,
         page=Page(
-            next_cursor=str(skip + limit) if len(records) == limit else None, total=total
+            next_cursor=str(skip + limit) if len(items) == limit else None, total=total
         ),
         primitives=_person_primitives(
             "uk-parliament",
@@ -272,7 +275,7 @@ class UkParliamentAdapter(SourceAdapter):
         body = as_object(result.json(), context="UK Parliament response")
         value = as_object(body.get("value"), context="UK Parliament member")
         record = _uk_record(value)
-        if record is None:
+        if record is None or record["display_name"] is None:
             raise UpstreamError("UK Parliament member payload did not map to a record")
         return AdapterResult(
             data={"member": record, "count": 1},
@@ -340,7 +343,8 @@ class EuParliamentAdapter(SourceAdapter):
         ensure_success(result, provider=self.provider_id)
         body = as_object(result.json(), context="European Parliament response")
         records: list[dict[str, JsonValue]] = []
-        for entry in _entries(body.get("data"), "European Parliament response"):
+        entries = _entries(body.get("data"), "European Parliament response")
+        for entry in entries:
             item = as_dict(entry)
             if item is None:
                 continue
@@ -356,16 +360,20 @@ class EuParliamentAdapter(SourceAdapter):
                     else None,
                 }
             )
+        records, note = named_rows(
+            records, len(entries), "identifier", "label", context="European Parliament"
+        )
         return AdapterResult(
             data={
                 "parliamentary_term": opts.parliamentary_term,
                 "meps": records,
                 "count": len(records),
+                **note,
             },
             source_urls=[result.url],
             upstream_status=result.status_code,
             page=Page(
-                next_cursor=str(opts.offset + opts.limit) if len(records) == opts.limit else None
+                next_cursor=str(opts.offset + opts.limit) if len(entries) == opts.limit else None
             ),
             primitives=_person_primitives(
                 "eu-parliament",
@@ -435,7 +443,8 @@ class CanadaOpenParliamentAdapter(SourceAdapter):
         ensure_success(result, provider=self.provider_id)
         body = as_object(result.json(), context="openparliament response")
         records: list[dict[str, JsonValue]] = []
-        for entry in _entries(body.get("objects"), "openparliament response"):
+        entries = _entries(body.get("objects"), "openparliament response")
+        for entry in entries:
             item = as_dict(entry)
             if item is None:
                 continue
@@ -454,13 +463,16 @@ class CanadaOpenParliamentAdapter(SourceAdapter):
                     "url": f"https://openparliament.ca{slug}" if slug else None,
                 }
             )
+        records, note = named_rows(
+            records, len(entries), "slug", "name", context="openparliament.ca"
+        )
         return AdapterResult(
-            data={"politicians": records, "count": len(records)},
+            data={"politicians": records, "count": len(records), **note},
             source_urls=[result.url],
             upstream_status=result.status_code,
             page=Page(
                 next_cursor=str(options.offset + options.limit)
-                if len(records) == options.limit
+                if len(entries) == options.limit
                 else None
             ),
             primitives=_person_primitives(
@@ -491,7 +503,8 @@ class CanadaOpenParliamentAdapter(SourceAdapter):
         ensure_success(result, provider=self.provider_id)
         body = as_object(result.json(), context="openparliament response")
         records: list[dict[str, JsonValue]] = []
-        for entry in _entries(body.get("objects"), "openparliament response"):
+        entries = _entries(body.get("objects"), "openparliament response")
+        for entry in entries:
             item = as_dict(entry)
             if item is None:
                 continue
@@ -509,6 +522,9 @@ class CanadaOpenParliamentAdapter(SourceAdapter):
                     else None,
                 }
             )
+        records, note = named_rows(
+            records, len(entries), "number", "description", context="openparliament.ca"
+        )
         primitives: list[Primitive] = []
         for record in records:
             happened = (
@@ -532,12 +548,12 @@ class CanadaOpenParliamentAdapter(SourceAdapter):
                 )
             )
         return AdapterResult(
-            data={"date": options.date, "votes": records, "count": len(records)},
+            data={"date": options.date, "votes": records, "count": len(records), **note},
             source_urls=[result.url],
             upstream_status=result.status_code,
             page=Page(
                 next_cursor=str(options.offset + options.limit)
-                if len(records) == options.limit
+                if len(entries) == options.limit
                 else None
             ),
             primitives=primitives,
@@ -624,7 +640,8 @@ class OireachtasAdapter(SourceAdapter):
         ensure_success(result, provider=self.provider_id)
         body = as_object(result.json(), context="Oireachtas response")
         records: list[dict[str, JsonValue]] = []
-        for entry in _entries(body.get("results"), "Oireachtas response"):
+        entries = _entries(body.get("results"), "Oireachtas response")
+        for entry in entries:
             outer = as_dict(entry)
             wrapper = as_dict(outer.get("member")) if outer else None
             if wrapper is None:
@@ -638,13 +655,16 @@ class OireachtasAdapter(SourceAdapter):
                     "url": text_value(wrapper.get("uri")),
                 }
             )
+        records, note = named_rows(
+            records, len(entries), "member_code", "full_name", context="Oireachtas"
+        )
         return AdapterResult(
-            data={"skip": options.skip, "members": records, "count": len(records)},
+            data={"skip": options.skip, "members": records, "count": len(records), **note},
             source_urls=[result.url],
             upstream_status=result.status_code,
             page=Page(
                 next_cursor=str(options.skip + options.limit)
-                if len(records) == options.limit
+                if len(entries) == options.limit
                 else None,
                 total=_ireachtas_counts(body),
             ),
@@ -670,7 +690,8 @@ class OireachtasAdapter(SourceAdapter):
         ensure_success(result, provider=self.provider_id)
         body = as_object(result.json(), context="Oireachtas response")
         records: list[dict[str, JsonValue]] = []
-        for entry in _entries(body.get("results"), "Oireachtas response"):
+        entries = _entries(body.get("results"), "Oireachtas response")
+        for entry in entries:
             outer = as_dict(entry)
             wrapper = as_dict(outer.get("bill")) if outer else None
             if wrapper is None:
@@ -685,6 +706,9 @@ class OireachtasAdapter(SourceAdapter):
                     "url": text_value(wrapper.get("uri")),
                 }
             )
+        records, note = named_rows(
+            records, len(entries), "bill_no", "title", context="Oireachtas"
+        )
         head = as_dict(body.get("head"))
         counts = as_dict(head.get("counts")) if head else None
         total = int_value(counts.get("billCount")) if counts else None
@@ -701,12 +725,12 @@ class OireachtasAdapter(SourceAdapter):
             for r in records
         ]
         return AdapterResult(
-            data={"skip": options.skip, "bills": records, "count": len(records)},
+            data={"skip": options.skip, "bills": records, "count": len(records), **note},
             source_urls=[result.url],
             upstream_status=result.status_code,
             page=Page(
                 next_cursor=str(options.skip + options.limit)
-                if len(records) == options.limit
+                if len(entries) == options.limit
                 else None,
                 total=total,
             ),
@@ -725,7 +749,8 @@ class OireachtasAdapter(SourceAdapter):
         ensure_success(result, provider=self.provider_id)
         body = as_object(result.json(), context="Oireachtas response")
         records: list[dict[str, JsonValue]] = []
-        for entry in _entries(body.get("results"), "Oireachtas response"):
+        entries = _entries(body.get("results"), "Oireachtas response")
+        for entry in entries:
             outer = as_dict(entry)
             division = as_dict(outer.get("division")) if outer else None
             if division is None:
@@ -748,6 +773,9 @@ class OireachtasAdapter(SourceAdapter):
                     "url": text_value(division.get("uri")),
                 }
             )
+        records, note = named_rows(
+            records, len(entries), "vote_id", "subject", context="Oireachtas"
+        )
         primitives: list[Primitive] = []
         for record in records:
             happened = (
@@ -772,12 +800,12 @@ class OireachtasAdapter(SourceAdapter):
                 )
             )
         return AdapterResult(
-            data={"skip": options.skip, "divisions": records, "count": len(records)},
+            data={"skip": options.skip, "divisions": records, "count": len(records), **note},
             source_urls=[result.url],
             upstream_status=result.status_code,
             page=Page(
                 next_cursor=str(options.skip + options.limit)
-                if len(records) == options.limit
+                if len(entries) == options.limit
                 else None
             ),
             primitives=primitives,
@@ -835,7 +863,8 @@ class CamaraDeputadosAdapter(SourceAdapter):
         ensure_success(result, provider=self.provider_id)
         body = as_object(result.json(), context="Câmara response")
         records: list[dict[str, JsonValue]] = []
-        for entry in _entries(body.get("dados"), "Câmara response"):
+        entries = _entries(body.get("dados"), "Câmara response")
+        for entry in entries:
             item = as_dict(entry)
             if item is None:
                 continue
@@ -849,11 +878,14 @@ class CamaraDeputadosAdapter(SourceAdapter):
                     "url": text_value(item.get("uri")),
                 }
             )
+        records, note = named_rows(
+            records, len(entries), "deputy_id", "name", context="Câmara"
+        )
         return AdapterResult(
-            data={"query": opts.name, "deputies": records, "count": len(records)},
+            data={"query": opts.name, "deputies": records, "count": len(records), **note},
             source_urls=[result.url],
             upstream_status=result.status_code,
-            page=Page(next_cursor=str(opts.page + 1) if len(records) == opts.items else None),
+            page=Page(next_cursor=str(opts.page + 1) if len(entries) == opts.items else None),
             primitives=_person_primitives(
                 "brazil-camara",
                 records,
@@ -911,10 +943,15 @@ class ScotlandParliamentAdapter(SourceAdapter):
         entries = _entries(result.json(), "Scottish Parliament response")
         needle = opts.query.casefold()
         records: list[dict[str, JsonValue]] = []
-        for entry in entries:
-            item = as_dict(entry)
-            if item is None:
-                continue
+        items = [
+            item
+            for entry in entries
+            if (item := as_dict(entry)) is not None
+            and text_value(item.get("ParliamentaryName"))
+            and isinstance(item.get("IsCurrent"), bool)
+        ]
+        note = unread_note(len(entries) - len(items), len(entries), context="Scottish Parliament")
+        for item in items:
             if opts.serving_only and item.get("IsCurrent") is not True:
                 continue
             haystack = " ".join(
@@ -943,6 +980,7 @@ class ScotlandParliamentAdapter(SourceAdapter):
                 "serving_only": opts.serving_only,
                 "members": records,
                 "count": len(records),
+                **note,
             },
             source_urls=[result.url],
             upstream_status=result.status_code,

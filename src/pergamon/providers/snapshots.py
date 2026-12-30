@@ -13,9 +13,11 @@ import csv
 import gzip
 import io
 import time
+import zlib
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
+from pergamon.errors import UpstreamError
 from pergamon.http import HttpGateway, ensure_success
 
 DEFAULT_TTL_SECONDS = 86_400.0
@@ -69,9 +71,19 @@ async def load_csv_snapshot(
             timeout_seconds=timeout_seconds,
         )
         ensure_success(result, provider=provider)
-        content = gzip.decompress(result.content) if gzip_encoded else result.content
+        try:
+            content = gzip.decompress(result.content) if gzip_encoded else result.content
+        except (OSError, EOFError, zlib.error) as exc:
+            raise UpstreamError(f"{provider} sent a file that is cut off or not gzip") from exc
         text = content.decode(encoding, errors="replace").lstrip("\ufeff")
         reader = csv.DictReader(io.StringIO(text))
+        # A changed file or a web page would otherwise fill every row with blanks.
+        missing = set(columns or ()) - {name.strip() for name in reader.fieldnames or ()}
+        if missing:
+            raise UpstreamError(
+                f"The {provider} file no longer has the columns {', '.join(sorted(missing))}, so "
+                "this is not evidence that nothing exists"
+            )
         rows: list[dict[str, str]] = []
         for raw in reader:
             row = {
@@ -84,6 +96,8 @@ async def load_csv_snapshot(
             rows.append(row)
             if len(rows) > MAX_ROWS:
                 raise ValueError(f"{provider} snapshot exceeds {MAX_ROWS} rows")
+        if not rows:
+            raise UpstreamError(f"The {provider} file has no rows, so it could not be searched")
         table = SnapshotTable(
             source_url=result.url,
             fetched_at=datetime.now(UTC),

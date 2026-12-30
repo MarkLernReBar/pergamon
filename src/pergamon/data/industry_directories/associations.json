@@ -1,0 +1,242 @@
+[
+  {
+    "id": "cai-arizona-service-providers",
+    "name": "CAI Arizona online service provider directory",
+    "publisher": "Community Associations Institute, Arizona chapter",
+    "homepage": "https://caiarizona.wildapricot.org/onlinedirectory",
+    "kind": "association",
+    "country": "US",
+    "regions": [
+      "AZ"
+    ],
+    "industries": {
+      "531311": {
+        "words": [
+          "HOA management companies",
+          "community association management companies"
+        ],
+        "where": {
+          "c3.0.v": [
+            "*Management Companies",
+            "*Community Management"
+          ]
+        }
+      },
+      "561730": {
+        "words": [
+          "landscapers",
+          "landscaping companies",
+          "tree services"
+        ],
+        "where": {
+          "c3.0.v": [
+            "*Landscaping & Irrigation",
+            "*Tree Services"
+          ]
+        }
+      },
+      "541110": {
+        "words": [
+          "HOA lawyers",
+          "law firms"
+        ],
+        "where": {
+          "c3.0.v": "*Legal Services"
+        }
+      },
+      "522110": {
+        "words": [
+          "HOA banks",
+          "banks"
+        ],
+        "where": {
+          "c3.0.v": "*Banking & Lending"
+        }
+      },
+      "541211": {
+        "words": [
+          "accounting firms",
+          "HOA accountants"
+        ],
+        "where": {
+          "c3.0.v": "*Accounting & Financial"
+        }
+      },
+      "524210": {
+        "words": [
+          "insurance agencies",
+          "HOA insurance agencies"
+        ],
+        "where": {
+          "c3.0.v": "*Insurance"
+        }
+      },
+      "541330": {
+        "words": [
+          "engineering firms",
+          "reserve study companies"
+        ],
+        "where": {
+          "c3.0.v": "*Engineering & Reserve Studies"
+        }
+      },
+      "541310": {
+        "words": [
+          "architects",
+          "architecture firms"
+        ],
+        "where": {
+          "c3.0.v": "*Architects"
+        }
+      },
+      "236118": {
+        "words": [
+          "restoration contractors",
+          "construction companies"
+        ],
+        "where": {
+          "c3.0.v": [
+            "*Construction & Restoration",
+            "*Restoration & Remediation"
+          ]
+        }
+      },
+      "238320": {
+        "words": [
+          "painting contractors",
+          "painters"
+        ],
+        "where": {
+          "c3.0.v": "*Painting"
+        }
+      },
+      "238160": {
+        "words": [
+          "roofing contractors",
+          "roofers"
+        ],
+        "where": {
+          "c3.0.v": "*Roofing"
+        }
+      },
+      "238220": {
+        "words": [
+          "plumbing contractors",
+          "plumbers",
+          "drain cleaning companies"
+        ],
+        "where": {
+          "c3.0.v": "*Plumbing & Drain Services"
+        }
+      },
+      "238990": {
+        "words": [
+          "paving contractors",
+          "asphalt contractors",
+          "parking lot contractors"
+        ],
+        "where": {
+          "c3.0.v": [
+            "*Asphalt & Concrete",
+            "*Parking Lot Services"
+          ]
+        }
+      },
+      "23899": {
+        "words": [
+          "fence contractors",
+          "gate installers"
+        ],
+        "where": {
+          "c3.0.v": "*Fencing & Gates"
+        }
+      },
+      "5616": {
+        "words": [
+          "security companies"
+        ],
+        "where": {
+          "c3.0.v": "*Security"
+        }
+      },
+      "561710": {
+        "words": [
+          "pest control companies",
+          "exterminators"
+        ],
+        "where": {
+          "c3.0.v": "*Pest Control"
+        }
+      },
+      "561790": {
+        "words": [
+          "pool service companies",
+          "pool cleaning companies"
+        ],
+        "where": {
+          "c3.0.v": "*Pool Services"
+        }
+      },
+      "561720": {
+        "words": [
+          "janitorial companies",
+          "cleaning companies"
+        ],
+        "where": {
+          "c3.0.v": [
+            "*Janitorial & Cleaning",
+            "*Pressure Washing"
+          ]
+        }
+      },
+      "562111": {
+        "words": [
+          "waste haulers",
+          "recycling companies"
+        ],
+        "where": {
+          "c3.0.v": "*Waste & Recycling"
+        }
+      },
+      "513210": {
+        "words": [
+          "HOA software companies",
+          "property management software companies"
+        ],
+        "where": {
+          "c3.0.v": "*Management Software"
+        }
+      }
+    },
+    "preset": "wild_apricot",
+    "base": "https://caiarizona.wildapricot.org/onlinedirectory",
+    "name_column": "c2.0.v",
+    "columns": {
+      "website": "c2.1.v",
+      "phone": "c3.1.v",
+      "email": "c4.1.v",
+      "services": "c3.0.v"
+    },
+    "only_trades": true,
+    "item": {
+      "url": "https://caiarizona.wildapricot.org/Sys/PublicProfile/{key}/5593423",
+      "columns": {
+        "name": "#idContainer12465575 .fieldBody",
+        "website": "#idContainer12761437 .fieldBody",
+        "phone": "#idContainer12465578 .fieldBody",
+        "email": "#idContainer12465572 .fieldBody",
+        "address.street": "#idContainer12761422 .fieldBody",
+        "address.city": "#idContainer12761424 .fieldBody",
+        "address.region": "#idContainer12761426 .fieldBody",
+        "address.postal_code": "#idContainer12761436 .fieldBody",
+        "services": "#idContainer12761300 .fieldBody li"
+      }
+    },
+    "always": [
+      "name"
+    ],
+    "limits": "Members of one chapter that serve community associations in Arizona, so most firms of a trade are missing. Some have their office in another state. Members without a category, and those only in small mixed categories such as administrative services, are left out.",
+    "counted": 218,
+    "counted_on": "2026-12-25"
+  }
+]

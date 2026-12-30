@@ -27,8 +27,7 @@ from pergamon.http import HttpGateway, ensure_success
 from pergamon.primitives import Filing, Link, Observation, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.utils import as_list, as_object
-
-_DEFAULT_SEC_UA = "PergamonOpenResearch/0.10 (https://github.com/MarkLernReBar/pergamon)"
+from pergamon.sec_access import require_contact
 
 
 class FormDSearchInput(BaseModel, extra="forbid", str_strip_whitespace=True):
@@ -65,7 +64,8 @@ class AtsIntelInput(BaseModel, extra="forbid", str_strip_whitespace=True):
     )
 
 
-# (regex_pattern, technology_name, category)
+# (regex_pattern, technology_name, category). Names that are everyday words need their capital, so a
+# market segment, a workday and a spark are no products.
 _ATS_TECH_SIGNATURES: tuple[tuple[str, str, str], ...] = (
     (r"\bsnowflake\b", "Snowflake", "data_warehouse"),
     (r"\bdatabricks\b", "Databricks", "data_warehouse"),
@@ -80,35 +80,40 @@ _ATS_TECH_SIGNATURES: tuple[tuple[str, str, str], ...] = (
     (r"\bairflow\b", "Apache Airflow", "data_infra"),
     (r"\bdbt\b", "dbt", "data_infra"),
     (r"\bfivetran\b", "Fivetran", "data_infra"),
-    (r"\bspark\b|\bpyspark\b", "Apache Spark", "data_infra"),
+    (r"(?-i:\bSpark\b)|\bpyspark\b", "Apache Spark", "data_infra"),
     (r"\bpostgres(?:ql)?\b", "PostgreSQL", "database"),
     (r"\bredis\b", "Redis", "database"),
     (r"\bmongodb\b", "MongoDB", "database"),
     (r"\bclickhouse\b", "ClickHouse", "database"),
     (r"\bdatadog\b", "Datadog", "observability"),
     (r"\bgrafana\b", "Grafana", "observability"),
-    (r"\bsentry\b", "Sentry", "observability"),
+    (r"(?-i:\bSentry\b)", "Sentry", "observability"),
     (r"\bsalesforce\b", "Salesforce", "crm_marketing"),
     (r"\bhubspot\b", "HubSpot", "crm_marketing"),
     (r"\bmarketo\b", "Adobe Marketo", "crm_marketing"),
-    (r"\bsegment\b", "Segment", "analytics"),
+    (
+        r"(?-i:(?<!Growth )(?<!Enterprise )(?<!Business )(?<!Commercial )(?<!Market )(?<!market )"
+        r"\bSegment\b)(?! (?:lead|manager|marketing|owner|sales|strategy)s?\b)",
+        "Segment",
+        "analytics",
+    ),
     (r"\blooker\b", "Looker", "bi_analytics"),
     (r"\btableau\b", "Tableau", "bi_analytics"),
-    (r"\bstripe\b", "Stripe", "payments"),
+    (r"(?-i:\bStripe\b)", "Stripe", "payments"),
     (r"\bokta\b", "Okta", "identity_security"),
     (r"\bzendesk\b", "Zendesk", "support"),
-    (r"\bintercom\b", "Intercom", "support"),
-    (r"\bgong\b", "Gong", "sales_tech"),
+    (r"(?-i:\bIntercom\b)", "Intercom", "support"),
+    (r"(?-i:\bGong\b)", "Gong", "sales_tech"),
     (r"\boutreach\.io\b|\bsalesloft\b", "Sales Engagement (Outreach/Salesloft)", "sales_tech"),
     (r"\bnetsuite\b", "Oracle NetSuite", "hr_finance"),
-    (r"\bworkday\b", "Workday", "hr_finance"),
+    (r"(?-i:\bWorkday\b)", "Workday", "hr_finance"),
     (r"\bpytorch\b", "PyTorch", "ai_ml"),
     (r"\blangchain\b|\blanggraph\b", "LangChain / LangGraph", "ai_ml"),
     (r"\btypescript\b", "TypeScript", "language"),
     (r"\bpython\b", "Python", "language"),
     (r"\bgolang\b|\bgo\s+(?:engineer|developer|backend)\b", "Go", "language"),
-    (r"\brust\b", "Rust", "language"),
-    (r"\breact\b", "React", "frontend"),
+    (r"(?-i:\bRust\b)", "Rust", "language"),
+    (r"(?-i:\bReact\b)", "React", "frontend"),
     (r"\bnext\.js\b|\bnextjs\b", "Next.js", "frontend"),
     (r"\bdjango\b", "Django", "backend"),
     (r"\bfastapi\b", "FastAPI", "backend"),
@@ -178,6 +183,9 @@ def parse_form_d(content: bytes) -> dict[str, JsonValue]:
         value = (found.text or "").strip() if found is not None else ""
         return value or None
 
+    if text("primaryIssuer/entityName") is None or root.find("offeringData") is None:
+        raise UpstreamError("SEC returned a Form D in a layout that could not be read")
+
     people: list[JsonValue] = []
     for person in root.iterfind("relatedPersonsList/relatedPersonInfo"):
         name = " ".join(
@@ -229,6 +237,9 @@ class SecFormDAdapter(SourceAdapter):
         self.http = http
         super().__init__()
 
+    def check_configuration(self) -> None:
+        require_contact(self.settings, "SEC Form D search")
+
     def describe(self) -> ProviderDescriptor:
         return ProviderDescriptor(
             id=self.provider_id,
@@ -258,13 +269,9 @@ class SecFormDAdapter(SourceAdapter):
     async def _details(self, row: dict[str, JsonValue]) -> tuple[str | None, dict[str, JsonValue]]:
         url = str(row["document_url"])
         if not url.startswith("https://www.sec.gov/Archives/"):
-            return None, {}
+            return None, {"details_error": "The search result has no address for this filing"}
         try:
-            result = await self.http.get(
-                url,
-                headers={"User-Agent": self.settings.user_agent or _DEFAULT_SEC_UA},
-                allowed_hosts=("www.sec.gov",),
-            )
+            result = await self.http.get(url, allowed_hosts=("www.sec.gov",))
             ensure_success(result, provider=self.provider_id)
             return result.url, parse_form_d(result.content)
         except UpstreamError as exc:
@@ -278,22 +285,32 @@ class SecFormDAdapter(SourceAdapter):
             raise UpstreamError("Expected offerings.search with an issuer query")
         q = quote_plus(f'"{options.query}"')
         url = f"https://efts.sec.gov/LATEST/search-index?q={q}&forms=D,D/A"
-        ua = self.settings.user_agent or _DEFAULT_SEC_UA
         result = await self.http.get(
             url,
-            headers={"User-Agent": ua, "Accept": "application/json"},
+            headers={"Accept": "application/json"},
             allowed_hosts=self.discovery_hosts,
         )
         ensure_success(result, provider=self.provider_id)
         payload = as_object(result.json())
         hits_obj = as_object(payload.get("hits"))
         total_obj = as_object(hits_obj.get("total"))
-        total_value = total_obj.get("value")
-        total_hits = total_value if isinstance(total_value, int) else 0
+        total_hits = total_obj.get("value")
+        hits = as_list(hits_obj.get("hits"))
+        # A search that ran out of time also has an empty list.
+        if (
+            not isinstance(total_hits, int)
+            or (total_hits and not hits)
+            or (payload.get("timed_out") is True and not hits)
+        ):
+            raise UpstreamError(
+                "The SEC search answer could not be read. "
+                "This is not evidence that no Form D was filed"
+            )
 
+        skipped = 0
         primitives: list[Primitive] = []
         filings_data: list[dict[str, JsonValue]] = []
-        for raw_hit in as_list(hits_obj.get("hits")):
+        for raw_hit in hits:
             hit = as_object(raw_hit)
             src = as_object(hit.get("_source"))
             hit_id = str(hit.get("_id") or "")
@@ -304,11 +321,10 @@ class SecFormDAdapter(SourceAdapter):
             display_names = [
                 str(n) for n in as_list(src.get("display_names")) if isinstance(n, str)
             ]
-            entity_name = (
-                re.sub(r"\s*\(CIK\s+\d+\)\s*$", "", display_names[0]).strip()
-                if display_names
-                else options.query
-            )
+            if not display_names:
+                skipped += 1
+                continue
+            entity_name = re.sub(r"\s*\(CIK\s+\d+\)\s*$", "", display_names[0]).strip()
             form = str(src.get("form") or "D")
             file_date = src.get("file_date")
             filed_at: datetime | None = None
@@ -366,6 +382,11 @@ class SecFormDAdapter(SourceAdapter):
                 }
             )
 
+        if skipped and not filings_data:
+            raise UpstreamError(
+                "The SEC search listed filings without an issuer name, so none could be read. "
+                "This is not evidence that no Form D was filed"
+            )
         # The company's own filings first, newest first, so the last round leads the list.
         order = sorted(
             range(len(filings_data)), key=lambda i: str(filings_data[i]["file_date"]), reverse=True
@@ -399,7 +420,8 @@ class SecFormDAdapter(SourceAdapter):
                     else "No filing under this exact name. Any results are other issuers, often "
                     "outside funds that use the company's name. Do not report their amounts as "
                     "the company's round."
-                ),
+                )
+                + (f" {skipped} filings had no issuer name and are left out." if skipped else ""),
                 "total_hits": total_hits,
                 "returned_count": len(filings_data),
                 "verification_tier": "statutory",
@@ -519,6 +541,8 @@ class AtsIntelAdapter(SourceAdapter):
         payload = result.json()
 
         normalized_jobs: list[dict[str, str]] = []
+        # An employer may leave a description blank. A job without the field was not read.
+        described = 0
         if options.provider == "greenhouse":
             obj = as_object(payload)
             for raw in as_list(obj.get("jobs"))[: options.max_jobs]:
@@ -533,6 +557,7 @@ class AtsIntelAdapter(SourceAdapter):
                         "content": _strip_html(str(row.get("content") or "")),
                     }
                 )
+                described += "content" in row
         elif options.provider == "lever":
             for raw in as_list(payload)[: options.max_jobs]:
                 row = as_object(raw)
@@ -550,6 +575,7 @@ class AtsIntelAdapter(SourceAdapter):
                         "content": f"{_strip_html(desc)} {extra}".strip(),
                     }
                 )
+                described += "descriptionPlain" in row or "description" in row
         else:
             obj = as_object(payload)
             for raw in as_list(obj.get("jobs"))[: options.max_jobs]:
@@ -564,6 +590,23 @@ class AtsIntelAdapter(SourceAdapter):
                         ),
                     }
                 )
+                described += "descriptionPlain" in row or "descriptionHtml" in row
+
+        listed = len(normalized_jobs)
+        normalized_jobs = [job for job in normalized_jobs if job["title"].strip()]
+        unread = sum(not job["content"].strip() for job in normalized_jobs)
+        if listed and (not normalized_jobs or (unread == len(normalized_jobs) and not described)):
+            raise UpstreamError(
+                f"The {options.provider} board lists {listed} jobs, but no job text could be "
+                "read. This is not evidence that the employer uses no known tools"
+            )
+        notes: list[str] = []
+        if not listed:
+            notes.append("The board lists no open jobs, so it says nothing about tools in use.")
+        if skipped := listed - len(normalized_jobs):
+            notes.append(f"{skipped} jobs had no title and are left out.")
+        if unread:
+            notes.append(f"{unread} jobs had no description, so only their titles were checked.")
 
         technologies, reporting_edges, departments = _analyze_jobs(board, normalized_jobs)
         now = datetime.now(UTC)
@@ -625,6 +668,7 @@ class AtsIntelAdapter(SourceAdapter):
                 "reporting_edge_count": len(reporting_edges),
                 "reporting_edges": reporting_edges,
                 "department_hiring_velocity": departments,
+                **({"note": " ".join(notes)} if notes else {}),
             },
             source_urls=[result.url],
             upstream_status=result.status_code,

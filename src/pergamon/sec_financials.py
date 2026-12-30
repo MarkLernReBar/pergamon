@@ -126,8 +126,33 @@ def _fold(value: str) -> str:
     return " ".join(re.sub(r"[^a-z0-9]+", " ", value.casefold()).split())
 
 
-def search_companies(ticker_map: dict[str, JsonValue], query: str) -> list[dict[str, JsonValue]]:
-    """Match a ticker or name against `company_tickers.json`, one row per CIK.
+def company_list(ticker_map: dict[str, JsonValue]) -> tuple[list[tuple[str, str, str]], int]:
+    """Read `company_tickers.json` as (CIK, name, ticker), and count unreadable entries.
+
+    The file always lists thousands of companies, so a file with none is unreadable.
+    """
+    companies: list[tuple[str, str, str]] = []
+    for entry in ticker_map.values():
+        record = as_dict(entry) or {}
+        cik_value = record.get("cik_str")
+        name = _text(record.get("title"))
+        ticker = _text(record.get("ticker"))
+        if isinstance(cik_value, bool) or not isinstance(cik_value, int):
+            continue
+        if name and ticker:
+            companies.append((str(cik_value).zfill(10), name, ticker))
+    if not companies:
+        raise UpstreamError(
+            "The SEC company list could not be read, so this is not evidence that the company "
+            "is not listed"
+        )
+    return companies, len(ticker_map) - len(companies)
+
+
+def search_companies(
+    companies: list[tuple[str, str, str]], query: str
+) -> list[dict[str, JsonValue]]:
+    """Match a ticker or name against the entries of `company_list`, one row per CIK.
 
     Share classes of one registrant appear as several entries with the same CIK; they
     are merged first so every ticker of a matched company is listed. Ranking: exact
@@ -139,18 +164,9 @@ def search_companies(ticker_map: dict[str, JsonValue], query: str) -> list[dict[
         return []
     query_words = folded_query.split()
     registrants: dict[str, tuple[str, list[str]]] = {}
-    for entry in ticker_map.values():
-        record = as_dict(entry)
-        if record is None:
-            continue
-        cik_value = record.get("cik_str")
-        name = _text(record.get("title"))
-        ticker = _text(record.get("ticker"))
-        if isinstance(cik_value, bool) or not isinstance(cik_value, int) or name is None:
-            continue
-        cik = str(cik_value).zfill(10)
+    for cik, name, ticker in companies:
         _, tickers = registrants.setdefault(cik, (name, []))
-        if ticker and ticker not in tickers:
+        if ticker not in tickers:
             tickers.append(ticker)
     ranked: list[tuple[int, str, str, dict[str, JsonValue]]] = []
     for cik, (name, tickers) in registrants.items():
@@ -255,6 +271,7 @@ def parse_concept(
     """Validate that the response is the requested concept, then select one unit.
 
     A response for another company or tag is an upstream fault, not an empty result.
+    So is a unit whose facts are all unreadable.
     A unit the company never reported raises ResourceNotFound listing the units it did.
     """
     reported_cik = payload.get("cik")
@@ -271,11 +288,16 @@ def parse_concept(
     if units is None:
         raise UpstreamError("SEC concept response has no units object")
     available = sorted(units)
-    entries = as_list(units.get(unit))
-    if entries is None:
+    if unit not in units:
         raise ResourceNotFound(
             f"SEC concept {taxonomy}:{concept} has no unit {unit} for CIK {cik}",
             details={"available_units": list(available)},
+        )
+    entries = as_list(units[unit])
+    if entries is None:
+        raise UpstreamError(
+            f"SEC concept {taxonomy}:{concept} has no list of facts for {unit}. The answer could "
+            "not be read, so it is not evidence that nothing was reported"
         )
     facts: list[dict[str, JsonValue]] = []
     unusable = 0
@@ -301,6 +323,11 @@ def parse_concept(
             continue
         seen.add(key)
         facts.append(row)
+    if entries and not facts:
+        raise UpstreamError(
+            f"SEC facts for {taxonomy}:{concept} could not be read, so this is not evidence that "
+            "nothing was reported"
+        )
     facts.sort(key=_fact_sort_key, reverse=True)
     return ConceptFacts(
         cik=cik,
@@ -367,14 +394,23 @@ def observation_primitive(
 # ----------------------------------------------------------------- filings.history
 
 
-def older_file_listing(payload: dict[str, JsonValue]) -> list[dict[str, JsonValue]]:
+def older_file_listing(
+    payload: dict[str, JsonValue],
+) -> tuple[list[dict[str, JsonValue]], int]:
     """Describe the older submission files named by a current submissions feed.
 
     Newest coverage first. Entries whose name is not a plain SEC submissions file name
-    are dropped so the adapter can never be steered to another path.
+    are dropped so the adapter can never be steered to another path, and counted.
     """
+    files = older_submission_files(payload)
+    if files is None:
+        raise UpstreamError(
+            "SEC submissions have no list of older files. The answer could not be read, so it is "
+            "not evidence that none exist"
+        )
     listing: list[dict[str, JsonValue]] = []
-    for entry in older_submission_files(payload):
+    for item in files:
+        entry = as_dict(item) or {}
         name = _text(entry.get("name"))
         if name is None or _SUBMISSIONS_FILE.fullmatch(name) is None:
             continue
@@ -388,8 +424,13 @@ def older_file_listing(payload: dict[str, JsonValue]) -> list[dict[str, JsonValu
                 "url": f"{SEC_SUBMISSIONS_ROOT}/{name}",
             }
         )
+    if files and not listing:
+        raise UpstreamError(
+            "SEC lists older submissions files under names that could not be read, so this is not "
+            "evidence that none exist"
+        )
     listing.sort(key=lambda item: str(item["filing_to"] or ""), reverse=True)
-    return listing
+    return listing, len(files) - len(listing)
 
 
 def select_older_file(
@@ -414,8 +455,8 @@ def select_older_file(
 
 def older_filing_rows(
     page: dict[str, JsonValue], *, cik: str, entity_name: str | None
-) -> list[dict[str, JsonValue]]:
-    """Rows from an older submissions file, newest first.
+) -> tuple[list[dict[str, JsonValue]], int]:
+    """Rows from an older submissions file, newest first, and the count of skipped ones.
 
     The file holds the same parallel arrays as `filings.recent`, at its top level.
     """

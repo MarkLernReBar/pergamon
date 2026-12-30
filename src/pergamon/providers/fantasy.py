@@ -18,7 +18,7 @@ from pergamon.primitive_utils import (
 )
 from pergamon.primitives import Entity, Observation, Primitive
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.utils import as_list, as_object
+from pergamon.providers.utils import as_list, as_object, unread_note
 
 SLEEPER_HOSTS = ("api.sleeper.app",)
 SLEEPER_BASE = "https://api.sleeper.app/v1"
@@ -193,6 +193,9 @@ class SleeperAdapter(SourceAdapter):
             if isinstance(row.get("starters_points"), list):
                 team["starters_points"] = row["starters_points"]
             teams.append(team)
+        named = [row for row in map(as_dict, rows) if row and {"roster_id", "points"} <= row.keys()]
+        if rows and not named:
+            raise UpstreamError("Sleeper sent matchups without a readable roster and points")
         if not teams:
             raise ResourceNotFound(
                 f"Sleeper has no matchups for league {options.league_id} week {options.week}"
@@ -241,6 +244,7 @@ class SleeperAdapter(SourceAdapter):
                 "week": options.week,
                 "kind": "actual",
                 "matchups": cast(JsonValue, matchups),
+                **unread_note(len(rows) - len(teams), len(rows), context="the Sleeper week"),
                 "limits": LIMITS,
             },
             source_urls=[league_url, result.url],

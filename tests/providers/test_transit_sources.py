@@ -516,3 +516,114 @@ async def test_build_adapters_wires_the_transit_slice(settings) -> None:
             assert adapter.descriptor.attribution
     finally:
         await http.close()
+
+
+_CHANGED = [
+    (NhtsaAdapter, "vehicles.decode_vin", {"vin": "1HGCM82633A004352"}, {"Results": [{"X": "1"}]}),
+    (AviationWeatherAdapter, "metar.current", {"stations": "KSEA"}, {"metars": []}),
+    (AviationWeatherAdapter, "metar.current", {"stations": "KSEA"}, [{"station": "KSEA"}]),
+    (TflAdapter, "lines.status", {"mode": "tube"}, {"lines": []}),
+    (TflAdapter, "lines.status", {"mode": "tube"}, [{"id": "a", "name": "A"}]),
+    (TflAdapter, "bikepoints.search", {"query": "hyde"}, {"points": []}),
+    (MbtaAdapter, "vehicles.by_route", {"route": "Red"}, {"vehicles": []}),
+    (SwissTransportAdapter, "locations.search", {"query": "Bern"}, {"results": []}),
+    (SwissTransportAdapter, "locations.search", {"query": "Bern"}, {"stations": [{"n": "Bern"}]}),
+    (CityBikesAdapter, "networks.search", {"query": "paris"}, {"networks": []}),
+    (CityBikesAdapter, "networks.search", {"query": "paris"}, {"items": []}),
+    (AdsbLolAdapter, "aircraft.nearby", {"latitude": 1, "longitude": 1}, {"aircraft": []}),
+    (AdsbLolAdapter, "aircraft.nearby", {"latitude": 1, "longitude": 1}, {"ac": [{"icao": "a"}]}),
+]
+
+
+@pytest.mark.parametrize(("adapter", "capability", "options", "body"), _CHANGED)
+async def test_a_changed_answer_is_an_error(settings, adapter, capability, options, body) -> None:
+    http = gateway(settings, lambda _: httpx.Response(200, json=body))
+    with pytest.raises(UpstreamError):
+        await call_adapter(adapter(http), capability, options)
+    await http.close()
+
+
+@pytest.mark.parametrize(
+    ("adapter", "capability", "options", "reply", "key"),
+    [
+        (
+            AviationWeatherAdapter,
+            "metar.current",
+            {"stations": "KSEA"},
+            httpx.Response(204),
+            "reports",
+        ),
+        (
+            TflAdapter,
+            "bikepoints.search",
+            {"query": "hyde"},
+            httpx.Response(200, json=[]),
+            "bike_points",
+        ),
+        (
+            MbtaAdapter,
+            "vehicles.by_route",
+            {"route": "Red"},
+            httpx.Response(200, json={"data": []}),
+            "vehicles",
+        ),
+        (
+            SwissTransportAdapter,
+            "locations.search",
+            {"query": "zz"},
+            httpx.Response(200, json={"stations": []}),
+            "stations",
+        ),
+        (
+            SwissTransportAdapter,
+            "locations.search",
+            {"query": "zz"},
+            httpx.Response(200, json={"stations": [{"id": None, "name": "Zz Street 1"}]}),
+            "stations",
+        ),
+        (
+            AdsbLolAdapter,
+            "aircraft.nearby",
+            {"latitude": 1, "longitude": 1},
+            httpx.Response(200, json={"ac": None, "total": 0}),
+            "aircraft",
+        ),
+    ],
+)
+async def test_an_empty_answer_stays_empty(
+    settings, adapter, capability, options, reply, key
+) -> None:
+    http = gateway(settings, lambda _: reply)
+    result = await call_adapter(adapter(http), capability, options)
+    await http.close()
+    assert result.data["count"] == 0 and "note" not in result.data
+    assert result.data[key] == []
+
+
+async def test_recalls_without_a_list_need_a_zero_count(settings) -> None:
+    options = {"make": "honda", "model": "accord", "model_year": 2020}
+    http = gateway(settings, lambda _: httpx.Response(200, json={"Count": 3}))
+    with pytest.raises(UpstreamError, match="not evidence"):
+        await call_adapter(NhtsaAdapter(http), "recalls.by_vehicle", options)
+    await http.close()
+
+
+async def test_rows_that_cannot_be_read_are_counted(settings) -> None:
+    rows = [{"id": "v1", "attributes": {"label": "1"}}, {"attributes": {}}]
+    http = gateway(settings, lambda _: httpx.Response(200, json={"data": rows}))
+    result = await call_adapter(MbtaAdapter(http), "vehicles.by_route", {"route": "Red"})
+    await http.close()
+    assert result.data["count"] == 1 and "1 of 2 rows" in result.data["note"]
+
+
+async def test_tfl_says_when_dock_counts_could_not_be_read(settings) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/BikePoint/Search":
+            return httpx.Response(200, json=[{"id": "BikePoints_30", "commonName": "Hoxton"}])
+        return httpx.Response(200, json={})
+
+    http = gateway(settings, handler)
+    result = await call_adapter(TflAdapter(http), "bikepoints.search", {"query": "hoxton"})
+    await http.close()
+    assert result.data["count"] == 1
+    assert result.data["note"] == "The dock counts could not be read for this many points: 1."

@@ -383,3 +383,47 @@ async def test_metadata_for_a_different_item_is_not_evidence(settings) -> None:
     with pytest.raises(UpstreamError, match="different commercial"):
         await call_adapter(AdViewsAdapter(http), "commercials.get", {"identifier": "dmbb01010"})
     await http.close()
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        search_payload([], total=71),
+        search_payload([{"id": "dmbb14501", "name": "Gillette: TRAC II Razor, 1970s"}]),
+    ],
+)
+async def test_titles_that_cannot_be_read_are_not_an_empty_result(settings, payload) -> None:
+    http = gateway(settings, lambda request: httpx.Response(200, json=payload))
+    with pytest.raises(UpstreamError, match="not evidence"):
+        await call_adapter(AdViewsAdapter(http), "commercials.search", {"query": "Gillette"})
+    await http.close()
+
+
+async def test_a_page_past_the_end_stays_empty(settings) -> None:
+    http = gateway(settings, lambda request: httpx.Response(200, json=search_payload([], total=71)))
+    result = await call_adapter(
+        AdViewsAdapter(http), "commercials.search", {"query": "Gillette", "page": 5}
+    )
+    await http.close()
+    assert result.data["commercials"] == [] and result.data["total_matching_titles"] == 71
+
+
+@pytest.mark.parametrize(
+    ("payload", "error"),
+    [
+        ({"item": {"title": "Eastern Airlines"}}, UpstreamError),
+        ({"metadata": {"identifier": "dmbb01010", "name": "Eastern Airlines"}}, UpstreamError),
+        (
+            {"metadata": {"identifier": "x", "collection": "adviews", "mediatype": "movies"}},
+            UpstreamError,
+        ),
+        # Another collection's item without a title is readable, and is not a commercial.
+        ({"metadata": {"identifier": "dmbb01010", "collection": "texts"}}, ResourceNotFound),
+        ({"is_dark": True}, ResourceNotFound),
+    ],
+)
+async def test_a_changed_item_record_is_not_a_missing_item(settings, payload, error) -> None:
+    http = gateway(settings, lambda request: httpx.Response(200, json=payload))
+    with pytest.raises(error):
+        await call_adapter(AdViewsAdapter(http), "commercials.get", {"identifier": "dmbb01010"})
+    await http.close()

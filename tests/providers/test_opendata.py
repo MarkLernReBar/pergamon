@@ -6,7 +6,7 @@ import httpx
 import pytest
 from conftest import call_adapter
 
-from pergamon.errors import UpstreamRateLimited
+from pergamon.errors import ResourceNotFound, UpstreamError, UpstreamRateLimited
 from pergamon.http import HttpGateway
 from pergamon.providers.opendata import (
     CKANAdapter,
@@ -217,3 +217,46 @@ async def test_zenodo_search_reads_hits(settings) -> None:
     result = await call_adapter(ZenodoAdapter(http), "records.search", {"query": "test", "size": 1})
     await http.close()
     assert result.data["records"][0]["id"] == 123
+
+
+@pytest.mark.parametrize(
+    ("adapter", "capability", "options", "body"),
+    [
+        (
+            CKANAdapter,
+            "packages.get",
+            {"site": "sanjose", "id": "permits"},
+            {"success": True, "result": {}},
+        ),
+        (OpenFoodFactsAdapter, "products.get", {"barcode": "3017620422003"}, {"item": {}}),
+        (GBIFAdapter, "species.get", {"key": 1}, {"message": "moved"}),
+        (GBIFAdapter, "occurrences.get", {"key": 1}, {}),
+        (OpenMeteoAdapter, "forecast.get", {"latitude": 1, "longitude": 1}, {"latitude": 1}),
+        (OpenTopoDataAdapter, "elevation.get", {"locations": [[1, 1]]}, {"status": "OK"}),
+        (DataCiteAdapter, "dois.get", {"doi": "10.5281/zenodo.1"}, {"record": {}}),
+        (ZenodoAdapter, "records.get", {"id": 1}, {"title": "Moved"}),
+    ],
+)
+async def test_a_record_of_another_shape_is_an_error(
+    settings, adapter, capability, options, body
+) -> None:
+    http = HttpGateway(
+        settings,
+        transport=httpx.MockTransport(lambda _: httpx.Response(200, json=body)),
+        resolve_dns=False,
+    )
+    source = adapter(settings, http) if adapter is CKANAdapter else adapter(http)
+    with pytest.raises(UpstreamError) as error:
+        await call_adapter(source, capability, options)
+    assert not isinstance(error.value, ResourceNotFound)
+    await http.close()
+
+
+async def test_a_product_the_publisher_does_not_know_is_not_found(settings) -> None:
+    reply = httpx.Response(200, json={"status": 0, "status_verbose": "product not found"})
+    http = HttpGateway(settings, transport=httpx.MockTransport(lambda _: reply), resolve_dns=False)
+    with pytest.raises(ResourceNotFound):
+        await call_adapter(
+            OpenFoodFactsAdapter(http), "products.get", {"barcode": "3017620422003"}
+        )
+    await http.close()

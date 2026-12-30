@@ -5,7 +5,7 @@ import pytest
 from conftest import call_adapter
 from pydantic import ValidationError
 
-from pergamon.errors import ResourceNotFound
+from pergamon.errors import ResourceNotFound, UpstreamError
 from pergamon.http import HttpGateway
 from pergamon.providers.culture_sources import (
     ArchiveCapturesOptions,
@@ -426,3 +426,43 @@ def test_archive_captures_options_require_bounded_input() -> None:
         ArchiveCapturesOptions(url="bad url", limit=2)
     with pytest.raises(ValidationError):
         ArchiveCapturesOptions(url="example.com", limit=101)
+
+
+async def test_captures_changed_list_raises_and_no_captures_stay_empty(settings) -> None:
+    async def ask(body):
+        http = gateway(settings, lambda request: httpx.Response(200, json=body))
+        try:
+            return await call_adapter(
+                InternetArchiveAdapter(http), "captures.search", {"url": "example.com", "limit": 5}
+            )
+        finally:
+            await http.close()
+
+    header = ["urlkey", "timestamp", "original"]
+    row = ["com,example)/", "20240101000000", "https://example.com/"]
+    for body in ({"error": "busy"}, [{"timestamp": "1"}], [["a", "b"], ["1", "2"]], [header, [1]]):
+        with pytest.raises(UpstreamError):
+            await ask(body)
+    assert (await ask([])).data["count"] == 0
+    assert (await ask([header])).data["count"] == 0
+    partial = await ask([header, row, ["short"]])
+    assert partial.data["count"] == 1 and "1 of 2 rows" in partial.data["note"]
+
+
+@pytest.mark.parametrize(
+    ("adapter_type", "capability", "options"),
+    [
+        (OpenLibraryAdapter, "works.get", {"work_id": "OL1W"}),
+        (InternetArchiveAdapter, "items.get", {"identifier": "sample"}),
+        (LocAdapter, "items.get", {"item_id": "2020001"}),
+        (ArticAdapter, "artworks.get", {"artwork_id": 1}),
+        (ClevelandArtAdapter, "artworks.get", {"artwork_id": "1958.39"}),
+    ],
+)
+async def test_a_record_that_cannot_be_read_is_not_a_missing_record(
+    settings, adapter_type, capability, options
+) -> None:
+    http = gateway(settings, lambda request: httpx.Response(200, json={"message": "Busy"}))
+    with pytest.raises(UpstreamError):
+        await call_adapter(adapter_type(http), capability, options)
+    await http.close()

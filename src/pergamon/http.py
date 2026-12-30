@@ -3,24 +3,32 @@ from __future__ import annotations
 import asyncio
 import ipaddress
 import json
+import logging
 import math
 import random
+import re
 import socket
+import ssl
 import time
 from collections.abc import AsyncIterator, Mapping
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
+from importlib import resources
 from typing import Any, cast
 from urllib.parse import urljoin, urlsplit
 
 import httpx
 from curl_cffi.requests import AsyncSession
 from pydantic import JsonValue
+from websockets.asyncio.client import ClientConnection, connect
+from websockets.exceptions import InvalidStatus, ProxyError, WebSocketException
 
+from pergamon import sec_access
 from pergamon.config import Settings
 from pergamon.errors import (
+    NetworkRefused,
     UnsafeUpstreamURL,
     UpstreamError,
     UpstreamRateLimited,
@@ -46,6 +54,8 @@ _PUBLISHER_INTERVALS = {
 
 
 def _publisher(host: str) -> str:
+    if publisher := sec_access.publisher(host):
+        return publisher
     if host.endswith((".wikipedia.org", ".wikidata.org")):
         return _WIKIMEDIA
     return host
@@ -91,6 +101,15 @@ def _host_matches(host: str, pattern: str) -> bool:
         suffix = pattern[1:]
         return host.endswith(suffix) and host != suffix[1:]
     return host == pattern
+
+
+def _network_refused(host: str) -> NetworkRefused:
+    return NetworkRefused(
+        f"The proxy or network on this machine refused the connection to {host}. The publisher "
+        "was not reached, so this says nothing about the record. Allow the host or use a tool "
+        "that reads another one.",
+        details={"host": host, "publisher_reached": False},
+    )
 
 
 def ensure_allowed_url(
@@ -149,6 +168,27 @@ class HostLimiter:
             yield
 
 
+class _DirectConnect(connect):
+    """A WebSocket that stays on its host. The library would follow a redirect to any other."""
+
+    def process_redirect(self, exc: Exception) -> Exception | str:
+        return exc
+
+
+def _trust() -> ssl.SSLContext:
+    """The usual checks, plus the intermediate certificates that some public servers leave out.
+
+    A browser fetches a missing one by itself. Each one here leads to a root of the usual list, so
+    a server still has to prove who it is.
+    """
+    context = httpx.create_ssl_context()
+    missing = resources.files("pergamon.data").joinpath("intermediates.pem")
+    context.load_verify_locations(cadata=missing.read_text("ascii"))
+    # Python 3.13 takes any certificate of the list as an end of the chain. Only a root is one here.
+    context.verify_flags &= ~ssl.VERIFY_X509_PARTIAL_CHAIN
+    return context
+
+
 class HttpGateway:
     def __init__(
         self,
@@ -157,6 +197,8 @@ class HttpGateway:
         transport: httpx.AsyncBaseTransport | None = None,
         resolve_dns: bool = True,
     ) -> None:
+        # httpx logs whole addresses, and some sources take their key only in the address.
+        logging.getLogger("httpx").setLevel(logging.WARNING)
         self._settings = settings
         self._resolve_dns = resolve_dns
         self._transport = transport
@@ -171,6 +213,7 @@ class HttpGateway:
             timeout=httpx.Timeout(settings.request_timeout_seconds),
             follow_redirects=False,
             transport=transport,
+            verify=_trust() if transport is None else True,
             headers={
                 "User-Agent": settings.user_agent_header,
             },
@@ -219,12 +262,14 @@ class HttpGateway:
         params: Mapping[str, str | int | float | bool | None] | None,
         headers: Mapping[str, str] | None,
         json_body: JsonValue | None,
-        form_body: Mapping[str, str] | None,
+        form_body: Mapping[str, str] | str | None,
         allowed_hosts: tuple[str, ...],
         timeout_seconds: float | None = None,
         allow_http: bool = False,
         allow_nonstandard_ports: bool = False,
+        max_bytes: int | None = None,
     ) -> HttpResult:
+        limit = max_bytes or self._settings.max_response_bytes
         ensure_allowed_url(
             url,
             allowed_hosts,
@@ -234,8 +279,13 @@ class HttpGateway:
         host = urlsplit(url).hostname or ""
         await self._check_dns(host)
         request_headers = dict(headers or {})
-        if host in {"www.sec.gov", "data.sec.gov"}:
-            request_headers.update(self._settings.contact_headers)
+        if sec_access.is_sec_host(host):
+            request_headers = {
+                name: value
+                for name, value in request_headers.items()
+                if name.casefold() != "user-agent"
+            }
+            request_headers["User-Agent"] = sec_access.user_agent(self._settings)
         publisher = _publisher(host)
         if publisher in {"musicbrainz.org", _WIKIMEDIA}:
             request_headers["User-Agent"] = (
@@ -247,35 +297,46 @@ class HttpGateway:
             params=params,
             headers=request_headers,
             json=json_body if form_body is None else None,
-            data=form_body,
+            data=None if isinstance(form_body, str) else form_body,
+            content=form_body if isinstance(form_body, str) else None,
         )
         if timeout_seconds is not None:
             request.extensions["timeout"] = httpx.Timeout(timeout_seconds).as_dict()
         async with self._limiter.slot(publisher):
             # Another caller may have received a cooldown while we waited for this slot.
             remaining = self._cooldown_remaining(publisher)
+            if remaining and sec_access.is_sec_host(host):
+                raise sec_access.rate_blocked(remaining)
             if remaining:
                 raise UpstreamRateLimited(
                     f"Upstream host is inside an explicit Retry-After cooldown: {host}",
                     retry_after=math.ceil(remaining),
                 )
-            response = await self._client.send(request, stream=True)
+            try:
+                response = await self._client.send(request, stream=True)
+            except BaseException:
+                await self._drop_failed_tunnels()
+                raise
             try:
                 if response.status_code in {429, 503}:
                     wait = self._retry_after_seconds(response.headers.get("retry-after", ""))
                     if wait is not None:
                         self._record_cooldown(publisher, wait)
                 content_length = response.headers.get("content-length")
-                if content_length and int(content_length) > self._settings.max_response_bytes:
+                if content_length and int(content_length) > limit:
                     raise UpstreamResponseTooLarge("Upstream response exceeds the size limit")
                 chunks: list[bytes] = []
                 size = 0
                 async for chunk in response.aiter_bytes():
                     size += len(chunk)
-                    if size > self._settings.max_response_bytes:
+                    if size > limit:
                         raise UpstreamResponseTooLarge("Upstream response exceeds the size limit")
                     chunks.append(chunk)
                 content = b"".join(chunks)
+                if sec_access.is_sec_host(host) and sec_access.is_rate_block(
+                    response.status_code, content
+                ):
+                    self._record_cooldown(publisher, sec_access.BLOCK_SECONDS)
                 return HttpResult(
                     url=str(response.url),
                     status_code=response.status_code,
@@ -285,6 +346,23 @@ class HttpGateway:
                 )
             finally:
                 await response.aclose()
+
+    async def _drop_failed_tunnels(self) -> None:
+        """Give back the places of proxy tunnels whose TLS handshake failed.
+
+        httpcore keeps such a tunnel in its pool as busy, although no request holds it. A hundred
+        of them would fill the pool and stop every later request to any host.
+        """
+        for transport in (self._client._transport, *self._client._mounts.values()):
+            pool = getattr(transport, "_pool", None)
+            connections = getattr(pool, "_connections", [])
+            held = {id(request.connection) for request in getattr(pool, "_requests", [])}
+            for tunnel in list(connections):
+                if tunnel not in connections:
+                    continue  # Another request gave this place back while a tunnel was closing.
+                if getattr(tunnel, "_connected", True) is False and id(tunnel) not in held:
+                    connections.remove(tunnel)
+                    await tunnel.aclose()
 
     async def _browser_request_once(
         self,
@@ -315,13 +393,15 @@ class HttpGateway:
         host = urlsplit(url).hostname or ""
         await self._check_dns(host)
         request_headers = dict(headers or {})
-        if host in {"www.sec.gov", "data.sec.gov"}:
-            request_headers.update(self._settings.contact_headers)
+        if sec_access.is_sec_host(host):
+            request_headers["User-Agent"] = sec_access.user_agent(self._settings)
         publisher = _publisher(host)
         if self._browser is None:
             self._browser = AsyncSession(impersonate="safari")
         async with self._limiter.slot(publisher):
             remaining = self._cooldown_remaining(publisher)
+            if remaining and sec_access.is_sec_host(host):
+                raise sec_access.rate_blocked(remaining)
             if remaining:
                 raise UpstreamRateLimited(
                     f"Upstream host is inside an explicit Retry-After cooldown: {host}",
@@ -346,6 +426,13 @@ class HttpGateway:
             except CurlTimeout as exc:
                 raise httpx.TimeoutException("Browser upstream request timed out") from exc
             except RequestException as exc:
+                if "CONNECT tunnel failed" in str(exc) or "from proxy" in str(exc):
+                    # The status comes first, as in httpx's own error, so that a proxy fault is
+                    # told apart from a refusal.
+                    status = re.search(r"(?:response|code) (\d{3})", str(exc))
+                    raise httpx.ProxyError(
+                        f"{status[1] if status else '403'} from the proxy"
+                    ) from exc
                 raise httpx.NetworkError("Browser upstream request failed") from exc
         content = response.content or b""
         if len(content) > self._settings.max_response_bytes:
@@ -367,12 +454,13 @@ class HttpGateway:
         params: Mapping[str, str | int | float | bool | None] | None = None,
         headers: Mapping[str, str] | None = None,
         json_body: JsonValue | None = None,
-        form_body: Mapping[str, str] | None = None,
+        form_body: Mapping[str, str] | str | None = None,
         max_redirects: int = 8,
         timeout_seconds: float | None = None,
         browser: bool = False,
         allow_http: bool = False,
         allow_nonstandard_ports: bool = False,
+        max_bytes: int | None = None,
     ) -> HttpResult:
         current_method = method.upper()
         current_url = url
@@ -407,14 +495,32 @@ class HttpGateway:
                             timeout_seconds=timeout_seconds,
                             allow_http=allow_http,
                             allow_nonstandard_ports=allow_nonstandard_ports,
+                            max_bytes=max_bytes,
                         )
+                except httpx.ProxyError as exc:
+                    host = urlsplit(current_url).hostname or ""
+                    if not str(exc).lstrip().startswith("5"):
+                        # A rule of this network. Asking again cannot change it.
+                        raise _network_refused(host) from exc
+                    if attempt + 1 >= attempts:
+                        raise UpstreamError(
+                            f"Upstream request failed: the proxy could not reach {host}"
+                        ) from exc
+                    await asyncio.sleep(self._retry_delay(attempt))
+                    continue
                 except (
                     httpx.TimeoutException,
                     httpx.NetworkError,
                     httpx.RemoteProtocolError,
                 ) as exc:
                     if attempt + 1 >= attempts:
-                        raise UpstreamError("Upstream request failed") from exc
+                        host = urlsplit(current_url).hostname or ""
+                        what = (
+                            "did not answer in time"
+                            if isinstance(exc, httpx.TimeoutException)
+                            else "could not be reached"
+                        )
+                        raise UpstreamError(f"Upstream request failed: {host} {what}") from exc
                     await asyncio.sleep(self._retry_delay(attempt))
                     continue
                 if result.status_code not in _TRANSIENT_STATUSES or attempt + 1 >= attempts:
@@ -488,7 +594,9 @@ class HttpGateway:
         browser: bool = False,
         allow_http: bool = False,
         allow_nonstandard_ports: bool = False,
+        max_bytes: int | None = None,
     ) -> HttpResult:
+        """Read one address. ``max_bytes`` is for a known large file from a fixed address."""
         return await self.request(
             "GET",
             url,
@@ -500,6 +608,7 @@ class HttpGateway:
             browser=browser,
             allow_http=allow_http,
             allow_nonstandard_ports=allow_nonstandard_ports,
+            max_bytes=max_bytes,
         )
 
     async def post_json(
@@ -526,6 +635,48 @@ class HttpGateway:
             allow_nonstandard_ports=allow_nonstandard_ports,
         )
 
+    @asynccontextmanager
+    async def open_socket(
+        self, url: str, *, allowed_hosts: tuple[str, ...], timeout_seconds: float | None = None
+    ) -> AsyncIterator[ClientConnection]:
+        """Open a WebSocket for a public dashboard that has no plain HTTP reply.
+
+        The same allow-list, DNS check, host limiter and byte budget apply. Cookies that this host
+        set on an earlier plain request go along. Redirects are not followed.
+        """
+        if not url.startswith("wss://"):
+            raise UnsafeUpstreamURL("Only secure WebSocket upstream URLs are allowed")
+        ensure_allowed_url("https://" + url.removeprefix("wss://"), allowed_hosts)
+        host = urlsplit(url).hostname or ""
+        await self._check_dns(host)
+        cookies = httpx.Request("GET", "https://" + url.removeprefix("wss://"))
+        self._client.cookies.set_cookie_header(cookies)
+        sent = cookies.headers.get("cookie")
+        wait = timeout_seconds or self._settings.request_timeout_seconds
+        async with self._limiter.slot(_publisher(host)):
+            try:
+                socket_ = await _DirectConnect(
+                    url,
+                    user_agent_header=self._settings.user_agent_header,
+                    additional_headers={"Cookie": sent} if sent else None,
+                    open_timeout=wait,
+                    max_size=self._settings.max_response_bytes,
+                )
+            except InvalidStatus as exc:
+                status = exc.response.status_code
+                kind = UpstreamRejected if 400 <= status < 500 else UpstreamError
+                raise kind(f"{host} returned HTTP {status}", upstream_status=status) from exc
+            except ProxyError as exc:
+                raise _network_refused(host) from exc
+            except (OSError, TimeoutError, WebSocketException) as exc:
+                raise UpstreamError(f"Upstream request failed: {host} opened no channel") from exc
+        try:
+            yield socket_
+        except (OSError, TimeoutError, WebSocketException) as exc:
+            raise UpstreamError(f"Upstream request failed: {host} closed the channel") from exc
+        finally:
+            await socket_.close()
+
     async def post_form(
         self,
         url: str,
@@ -550,10 +701,31 @@ class HttpGateway:
             allow_nonstandard_ports=allow_nonstandard_ports,
         )
 
+    async def post_text(
+        self,
+        url: str,
+        *,
+        allowed_hosts: tuple[str, ...],
+        text: str,
+        headers: Mapping[str, str],
+        timeout_seconds: float | None = None,
+    ) -> HttpResult:
+        """Send a body that is no form and no JSON, such as a SOAP request."""
+        return await self.request(
+            "POST",
+            url,
+            allowed_hosts=allowed_hosts,
+            headers=headers,
+            form_body=text,
+            timeout_seconds=timeout_seconds,
+        )
+
 
 def ensure_success(result: HttpResult, *, provider: str) -> None:
     if 200 <= result.status_code < 300:
         return
+    if result.status_code == 403 and sec_access.is_sec_host(urlsplit(result.url).hostname or ""):
+        raise sec_access.refused(result.content)
     wait = HttpGateway._retry_after_seconds(result.header("retry-after") or "")
     retry_seconds = math.ceil(wait) if wait is not None else None
     if result.status_code == 429:

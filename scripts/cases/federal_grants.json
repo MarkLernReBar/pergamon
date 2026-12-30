@@ -1,0 +1,18 @@
+[
+ {
+  "provider": "grants-gov",
+  "capability": "opportunities.search",
+  "options": {
+   "query": "water infrastructure",
+   "who_can_apply": ["city"],
+   "limit": 2
+  }
+ },
+ {
+  "provider": "grants-gov",
+  "capability": "opportunities.get",
+  "options": {
+   "number": "EPA-OAR-OTAQ-26-01"
+  }
+ }
+]

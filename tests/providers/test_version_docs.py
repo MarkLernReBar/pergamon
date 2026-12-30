@@ -4,7 +4,7 @@ import httpx
 import pytest
 from conftest import call_adapter
 
-from pergamon.errors import ResourceNotFound, UpstreamRateLimited
+from pergamon.errors import ResourceNotFound, UpstreamError, UpstreamRateLimited
 from pergamon.http import HttpGateway
 from pergamon.providers.version_docs import PythonDocsOptions, VersionDocsAdapter, build_adapters
 
@@ -248,3 +248,37 @@ async def test_python_index_title_and_missing_release(settings) -> None:
     with pytest.raises(ResourceNotFound, match="3.99"):
         await call_adapter(adapter, "python.resolve", {"version": "3.99"})
     await http.close()
+
+
+async def test_a_version_without_its_state_is_an_error(settings) -> None:
+    changed = _version("latest")
+    del changed["privacy_level"]
+    adapter, http = _adapter(settings, _rtd_handler({"latest": changed}))
+    with pytest.raises(UpstreamError, match="not evidence"):
+        await call_adapter(
+            adapter, "readthedocs.resolve", {"project": "requests", "version": "latest"}
+        )
+    await http.close()
+
+
+async def test_versions_that_cannot_be_read_are_not_left_out_in_silence(settings) -> None:
+    unread = {"name": "v1", "privacy_level": "public"}
+    private = _version("secret", privacy="private")
+
+    def handler(rows):
+        return lambda _: httpx.Response(200, json={"count": len(rows), "results": rows})
+
+    async def ask(rows):
+        adapter, http = _adapter(settings, handler(rows))
+        try:
+            return await call_adapter(adapter, "readthedocs.versions", {"project": "requests"})
+        finally:
+            await http.close()
+
+    for rows in ([], [private]):
+        result = await ask(rows)
+        assert result.data["versions"] == [] and "note" not in result.data
+    result = await ask([_version("latest"), unread, private])
+    assert len(result.data["versions"]) == 1 and "1 of 2 rows" in result.data["note"]
+    with pytest.raises(UpstreamError):
+        await ask([unread])

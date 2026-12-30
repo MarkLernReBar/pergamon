@@ -1,0 +1,5 @@
+[
+  {"provider": "industry-directories", "capability": "directories.find", "options": {"industry": "electrical contractors", "place": "Colorado", "limit": 3}},
+  {"provider": "industry-directories", "capability": "listings.search", "options": {"industry": "electrical contractors", "place": "Loveland, CO", "limit": 3}},
+  {"provider": "industry-directories", "capability": "listings.get", "options": {"id": "canadian-association-of-movers:9078"}}
+]

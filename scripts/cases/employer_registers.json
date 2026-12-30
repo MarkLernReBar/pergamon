@@ -1,0 +1,5 @@
+[
+  {"provider": "employer-registers", "capability": "headcounts.search", "options": {"city": "Bend, OR", "min_people": 50, "max_people": 200, "limit": 3}},
+  {"provider": "employer-registers", "capability": "size_ranges.search", "options": {"industry": "roofing", "min_people": 50, "limit": 3}},
+  {"provider": "employer-registers", "capability": "public_works.search", "options": {"city": "Buffalo", "limit": 3}}
+]

@@ -9,7 +9,7 @@ from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, Provid
 from pergamon.errors import ResourceNotFound, UpstreamError
 from pergamon.http import HttpGateway, ensure_success
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.utils import as_list, as_object, optional_int
+from pergamon.providers.utils import as_list, as_object, identified, optional_int, unread_note
 
 HN_HOSTS = ("hacker-news.firebaseio.com", "hn.algolia.com")
 
@@ -110,7 +110,11 @@ class HackerNewsAdapter(SourceAdapter):
         fetched = await asyncio.gather(*(self._fetch_item(item_id) for item_id in item_ids))
         items = [pair for pair in fetched if pair is not None]
         return AdapterResult(
-            data={"feed": options.feed, "items": [item for item, _ in items]},
+            data={
+                "feed": options.feed,
+                "items": [item for item, _ in items],
+                **unread_note(len(ids) - len(items), len(ids), context="the Hacker News list"),
+            },
             source_urls=[feed_url, *(url for _, url in items)],
             upstream_status=status,
             page=Page(next_cursor=None, total=len(item_ids)),
@@ -126,7 +130,9 @@ class HackerNewsAdapter(SourceAdapter):
             return None
         ensure_success(result, provider=self.provider_id)
         payload = result.json()
-        return None if payload is None else (payload, result.url)
+        if not isinstance(payload, dict) or not payload.get("id"):
+            return None
+        return payload, result.url
 
     async def _get_item(self, options: ItemOptions) -> AdapterResult:
         payload, url, status = await self._get_json(
@@ -134,8 +140,9 @@ class HackerNewsAdapter(SourceAdapter):
         )
         if payload is None:
             raise ResourceNotFound(f"Hacker News item not found: {options.id}")
+        item = as_object(payload, context="Hacker News item")
         return AdapterResult(
-            data={"item": payload},
+            data={"item": identified(item, "id", context="Hacker News item")},
             source_urls=[url],
             upstream_status=status,
             attribution="Hacker News / Y Combinator",
@@ -147,8 +154,9 @@ class HackerNewsAdapter(SourceAdapter):
         )
         if payload is None:
             raise ResourceNotFound(f"Hacker News user not found: {options.username}")
+        user = as_object(payload, context="Hacker News user")
         return AdapterResult(
-            data={"user": payload},
+            data={"user": identified(user, "id", context="Hacker News user")},
             source_urls=[url],
             upstream_status=status,
             attribution="Hacker News / Y Combinator",

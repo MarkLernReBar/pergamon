@@ -35,7 +35,9 @@ def evaluate(client: httpx.Client, path: Path) -> list[Judgement]:
         if not unsupported and not set(q.expected) <= registered:
             raise ValueError(f"Unregistered expectation for {q.query}")
         res = client.get("/v1/capabilities/search", params={"q": q.query, "limit": 3})
-        hits = [f"{r['provider']}/{r['capability']}" for r in res.raise_for_status().json()]
+        rows = res.raise_for_status().json()
+        # A row without a provider says that no source holds the fact.
+        hits = [f"{r['provider']}/{r['capability']}" for r in rows if r["provider"]]
         rank = next((i for i, hit in enumerate(hits, 1) if hit in q.expected), None)
         results.append(
             Judgement(

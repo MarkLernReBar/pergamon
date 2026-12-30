@@ -1,0 +1,17 @@
+[
+ {
+  "provider": "yc-companies",
+  "capability": "companies.search",
+  "options": {
+   "query": "fintech companies in New York",
+   "limit": 2
+  }
+ },
+ {
+  "provider": "yc-companies",
+  "capability": "companies.get",
+  "options": {
+   "domain": "stripe.com"
+  }
+ }
+]

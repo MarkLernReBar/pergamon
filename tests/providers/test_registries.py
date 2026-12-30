@@ -1,7 +1,10 @@
 from __future__ import annotations
 
 import httpx
+import pytest
+from conftest import call_adapter
 
+from pergamon.errors import UpstreamError
 from pergamon.http import HttpGateway
 from pergamon.providers.registries import (
     GLEIFAdapter,
@@ -81,3 +84,40 @@ async def test_worldbank_same_year_different_indicators_have_distinct_identities
     finally:
         await http.close()
     assert records[0].id != records[1].id
+
+
+async def _ask(settings, adapter, capability, options, body) -> object:
+    http = HttpGateway(
+        settings,
+        transport=httpx.MockTransport(lambda _: httpx.Response(200, json=body)),
+        resolve_dns=False,
+    )
+    try:
+        return await call_adapter(adapter(http), capability, options)
+    finally:
+        await http.close()
+
+
+@pytest.mark.parametrize(
+    ("capability", "options"),
+    [
+        ("indicators.series", {"country": "US", "indicator": "SP.POP.TOTL"}),
+        ("countries.list", {}),
+        ("indicators.list", {}),
+    ],
+)
+async def test_worldbank_null_rows_are_empty_only_with_a_zero_count(
+    settings, capability, options
+) -> None:
+    empty = [{"page": 1, "pages": 0, "total": 0}, None]
+    result = await _ask(settings, WorldBankAdapter, capability, options, empty)
+    assert [] in result.data.values()
+    for metadata in ({"page": 1, "pages": 1, "total": 5}, {}):
+        with pytest.raises(UpstreamError, match="not evidence"):
+            await _ask(settings, WorldBankAdapter, capability, options, [metadata, None])
+
+
+async def test_a_gleif_record_without_data_is_an_error(settings) -> None:
+    options = {"lei": "529900T8BM49AURSDO55"}
+    with pytest.raises(UpstreamError):
+        await _ask(settings, GLEIFAdapter, "lei-records.get", options, {"record": {}})

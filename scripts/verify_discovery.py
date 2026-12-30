@@ -24,7 +24,7 @@ def main() -> None:
         for row in baseline:
             response = client.get("/v1/capabilities/search", params={"q": row["query"], "limit": 3})
             response.raise_for_status()
-            hits = [f"{r['provider']}/{r['capability']}" for r in response.json()]
+            hits = [f"{r['provider']}/{r['capability']}" for r in response.json() if r["provider"]]
             rank = next((i for i, key in enumerate(hits, 1) if key in row["expected"]), None)
             results.append(
                 {

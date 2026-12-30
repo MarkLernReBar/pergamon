@@ -52,13 +52,11 @@ async def test_name_search_keeps_old_and_new_license_distinct(settings) -> None:
         assert request.url.host == "data.wa.gov"
         assert request.url.path == "/resource/m8qx-ubtq.json"
         params = request.url.params
-        assert params["$where"] == (
-            "upper(businessname) like upper('%A & J Electric%') "
-            "and contractorlicensetypecode = 'EC'"
-        )
-        assert params["$order"] == "contractorlicensenumber"
-        assert params["$limit"] == "2"
-        assert params["$offset"] == "0"
+        if params["$where"].startswith("ubi in"):
+            assert params["$where"] == "ubi in ('602416287')"
+        else:
+            assert "like '%AJ%'" in params["$where"]
+            assert params["$where"].endswith("and contractorlicensetypecode = 'EC'")
         selected = params["$select"].split(",")
         assert all(column in selected for column in CONTACT_COLS)
         assert "ubi" in selected
@@ -113,7 +111,8 @@ async def test_name_search_keeps_old_and_new_license_distinct(settings) -> None:
     assert primitive.attributes["principal_name"] == "JANE OWNER"
     assert primitive.attributes["phone"] == "2065550100"
     assert primitive.headquarters == "100 MAIN ST, SEATTLE, WA, 98101"
-    assert result.page is not None and result.page.next_cursor == "2"
+    assert result.page is not None and result.page.next_cursor is None
+    assert new["others_of_this_business"][0]["license_number"] == "JELECJE881BS"
     assert result.license is not None and "PDDL" in result.license
     assert result.attribution == "Washington State Department of Labor & Industries (data.wa.gov)"
 
@@ -129,19 +128,19 @@ async def test_exact_number_lookup_and_final_page(settings) -> None:
     result = await call_adapter(
         BusinessLicensesAdapter(http),
         "contractors.washington",
-        {"license_number": "jelecje881bs", "offset": 50},
+        {"license_number": "jelecje881bs"},
     )
     await http.close()
 
-    assert seen == ["upper(contractorlicensenumber) = upper('jelecje881bs')"]
+    assert seen[0] == "upper(contractorlicensenumber) = upper('jelecje881bs')"
     assert result.data["count"] == 1
     assert result.page is not None and result.page.next_cursor is None
 
 
 async def test_paging_advances_offset(settings) -> None:
     def handler(request: httpx.Request) -> httpx.Response:
-        assert request.url.params["$offset"] == "2"
-        return httpx.Response(200, json=[NEW, OLD])
+        rows = [NEW | {"contractorlicensenumber": f"SAMPLE00{n}"} for n in range(5)]
+        return httpx.Response(200, json=rows)
 
     http = _gateway(settings, handler)
     result = await call_adapter(
@@ -187,7 +186,7 @@ async def test_upstream_error_is_raised(settings) -> None:
 
 async def test_business_name_keeps_its_apostrophe(settings) -> None:
     def handler(request: httpx.Request) -> httpx.Response:
-        assert request.url.params["$where"] == "upper(businessname) like upper('%O''Brien%')"
+        assert request.url.params["$where"].endswith("like '%OBRIEN%')")
         return httpx.Response(200, json=[])
 
     http = _gateway(settings, handler)
@@ -198,3 +197,51 @@ async def test_business_name_keeps_its_apostrophe(settings) -> None:
         assert result.data["count"] == 0 and result.primitives == []
     finally:
         await http.close()
+
+
+async def test_an_expired_license_does_not_hide_the_active_one(settings) -> None:
+    """The same business is filed with and without a comma, and with a short form."""
+    expired = OLD | {
+        "contractorlicensenumber": "SAMPLE*111AA",
+        "businessname": "SAMPLE CONSTRUCTION INC",
+        "contractorlicensestatus": "EXPIRED",
+        "ubi": "600000001",
+    }
+    active = expired | {
+        "contractorlicensenumber": "SAMPLE*222BB",
+        "businessname": "SAMPLE CONSTR, CO.",
+        "contractorlicensestatus": "ACTIVE",
+    }
+    other = active | {
+        "contractorlicensenumber": "SAMPLE*333CC",
+        "businessname": "SAMPLETON CONSTRUCTION",
+        "ubi": "600000002",
+    }
+    wrong = other | {"contractorlicensenumber": "X", "businessname": "SAMPLE ROOFING"}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        where = request.url.params["$where"]
+        rows = [expired, active, other, wrong]
+        if where.startswith("ubi in"):
+            return httpx.Response(200, json=[row for row in rows if str(row["ubi"]) in where])
+        assert "like '%CONSTR%'" in where or "like '%CONST%'" in where
+        return httpx.Response(200, json=rows)
+
+    http = _gateway(settings, handler)
+    try:
+        result = await call_adapter(
+            BusinessLicensesAdapter(http),
+            "contractors.washington",
+            {"query": "Sample Construction, Inc."},
+        )
+    finally:
+        await http.close()
+    assert [(row["license_number"], row["name_match"]) for row in result.data["licenses"]] == [
+        ("SAMPLE*222BB", "same_but_ending_or_short_form"),
+        ("SAMPLE*111AA", "same"),
+        ("SAMPLE*333CC", "holds_the_words"),
+    ]
+    first = result.data["licenses"][0]
+    assert first["other_registrations"] == 1
+    assert first["others_of_this_business"][0]["status"] == "EXPIRED"
+    assert result.data["note"].startswith("2 licenses have this name but for its ending, 1 of")

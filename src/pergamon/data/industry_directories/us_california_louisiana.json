@@ -1,0 +1,2357 @@
+[
+  {
+    "id": "ca-medi-cal-providers",
+    "name": "California Medi-Cal doctors, pharmacies and other providers",
+    "publisher": "California Department of Health Care Services",
+    "homepage": "https://data.chhs.ca.gov/dataset/medi-cal-providers-ffs",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "CA"
+    ],
+    "industries": {
+      "621111": {
+        "words": [
+          "medical practices",
+          "doctors offices",
+          "physician groups"
+        ],
+        "where": {
+          "FI_Provider_Type_CD": "026"
+        }
+      },
+      "456110": {
+        "words": [
+          "pharmacies",
+          "drug stores"
+        ],
+        "where": {
+          "FI_Provider_Type_CD": "024"
+        }
+      },
+      "621610": {
+        "words": [
+          "home health agencies",
+          "hospices"
+        ],
+        "where": {
+          "FI_Provider_Type_CD": [
+            "014",
+            "039"
+          ]
+        }
+      },
+      "621498": {
+        "words": [
+          "community health centers",
+          "federally qualified health centers",
+          "rural health clinics"
+        ],
+        "where": {
+          "FI_Provider_Type_CD": [
+            "035",
+            "041",
+            "045",
+            "048",
+            "096",
+            "075",
+            "040"
+          ]
+        }
+      },
+      "623110": {
+        "words": [
+          "nursing homes",
+          "long-term care facilities"
+        ],
+        "where": {
+          "FI_Provider_Type_CD": "017"
+        }
+      },
+      "623312": {
+        "words": [
+          "assisted living facilities",
+          "residential care for the elderly"
+        ],
+        "where": {
+          "FI_Provider_Type_CD": "092"
+        }
+      },
+      "621330": {
+        "words": [
+          "therapists",
+          "counseling practices",
+          "psychology practices"
+        ],
+        "where": {
+          "FI_Provider_Type_CD": [
+            "031",
+            "070",
+            "071",
+            "077",
+            "078",
+            "103",
+            "104"
+          ]
+        }
+      },
+      "621340": {
+        "words": [
+          "physical therapy clinics",
+          "occupational therapy clinics",
+          "speech therapy practices",
+          "audiology practices"
+        ],
+        "where": {
+          "FI_Provider_Type_CD": [
+            "025",
+            "019",
+            "037",
+            "003"
+          ]
+        }
+      },
+      "621391": {
+        "words": [
+          "podiatrists",
+          "podiatry practices"
+        ],
+        "where": {
+          "FI_Provider_Type_CD": "027"
+        }
+      },
+      "621320": {
+        "words": [
+          "optometrists",
+          "eye doctors"
+        ],
+        "where": {
+          "FI_Provider_Type_CD": [
+            "020",
+            "023"
+          ]
+        }
+      },
+      "485991": {
+        "words": [
+          "medical transportation companies",
+          "non-emergency medical transport"
+        ],
+        "where": {
+          "FI_Provider_Type_CD": "030"
+        }
+      },
+      "621492": {
+        "words": [
+          "dialysis centers"
+        ],
+        "where": {
+          "FI_Provider_Type_CD": "042"
+        }
+      },
+      "622110": {
+        "words": [
+          "hospitals"
+        ],
+        "where": {
+          "FI_Provider_Type_CD": [
+            "016",
+            "015",
+            "061"
+          ]
+        }
+      },
+      "621493": {
+        "words": [
+          "surgery centers"
+        ],
+        "where": {
+          "FI_Provider_Type_CD": "044"
+        }
+      },
+      "624190": {
+        "words": [
+          "community based organizations"
+        ],
+        "where": {
+          "FI_Provider_Type_CD": "108"
+        }
+      },
+      "456199": {
+        "words": [
+          "medical supply stores",
+          "hearing aid shops"
+        ],
+        "where": {
+          "FI_Provider_Type_CD": [
+            "002",
+            "013"
+          ]
+        }
+      },
+      "624120": {
+        "words": [
+          "adult day health centers"
+        ],
+        "where": {
+          "FI_Provider_Type_CD": "001"
+        }
+      },
+      "621511": {
+        "words": [
+          "clinical laboratories",
+          "medical labs"
+        ],
+        "where": {
+          "FI_Provider_Type_CD": "009"
+        }
+      },
+      "339113": {
+        "words": [
+          "prosthetics clinics",
+          "orthotics clinics"
+        ],
+        "where": {
+          "FI_Provider_Type_CD": [
+            "029",
+            "021"
+          ]
+        }
+      },
+      "621310": {
+        "words": [
+          "chiropractors"
+        ],
+        "where": {
+          "FI_Provider_Type_CD": "006"
+        }
+      },
+      "621399": {
+        "words": [
+          "acupuncturists",
+          "acupuncture clinics"
+        ],
+        "where": {
+          "FI_Provider_Type_CD": "032"
+        }
+      },
+      "621420": {
+        "words": [
+          "outpatient detox centers"
+        ],
+        "where": {
+          "FI_Provider_Type_CD": "051"
+        }
+      },
+      "62139": {
+        "words": [
+          "nurse practitioner practices"
+        ],
+        "where": {
+          "FI_Provider_Type_CD": [
+            "007",
+            "010"
+          ]
+        }
+      },
+      "62134": {
+        "words": [
+          "autism therapy providers",
+          "ABA therapy clinics"
+        ],
+        "where": {
+          "FI_Provider_Type_CD": "111"
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://data.chhs.ca.gov/datastore/dump/e372b298-2ee0-496d-9e23-0a33bccda87f",
+    "max_megabytes": 100,
+    "key_column": [
+      "Provider_Number",
+      "Owner_Number",
+      "Service_Location_Number",
+      "FI_Provider_Type_CD"
+    ],
+    "name_column": "Legal_Name",
+    "columns": {
+      "address.street": [
+        "Address",
+        "Address2"
+      ],
+      "address.city": "City",
+      "address.region": "State",
+      "address.postal_code": "ZIP",
+      "county": "County",
+      "phone": "Phone_Number",
+      "website": "Provider_Website",
+      "services": "FI_Provider_Type",
+      "facts.npi": "Provider_Number"
+    },
+    "repeats": true,
+    "not_words": {
+      "NPI_Type": "1",
+      "Legal_Name": [
+        "*THERAPIST$",
+        "*PSYCHOLOGIST$",
+        "*OPTOMETRIST$",
+        "*AUDIOLOGIST$"
+      ]
+    },
+    "company_words": {
+      "Legal_Name": [
+        "* INC*",
+        "*,INC*",
+        "*LLC*",
+        "* CORP*",
+        "* COMPANY*",
+        "* LTD*",
+        "* LLP*",
+        "* LP$",
+        "*P.C.*",
+        "* PC*",
+        "*APC*",
+        "* AMC*",
+        "* APMC*",
+        "*GROUP*",
+        "* GRP*",
+        "*CENTER*",
+        "* CTR*",
+        "*CLINIC*",
+        "*HOSPITAL*",
+        "*MEDICAL*",
+        "*MEDICINE*",
+        "* MED *",
+        "*HEALTH*",
+        "* CARE *",
+        "* CARE$",
+        "* CARE,*",
+        "*SERVICE*",
+        "*ASSOC*",
+        "*THERAP*",
+        "*COUNTY*",
+        "*FOUNDATION*",
+        "*INSTITUTE*",
+        "*UNIVERSITY*",
+        "*REGENTS*",
+        "*UCDPBG*",
+        "*VISION*",
+        "*OPTOMET*",
+        "*OPTICAL*",
+        "* EYE *",
+        "EYE *",
+        "*COUNSEL*",
+        "*PSYCH*",
+        "*WELLNESS*",
+        "*PARTNERS*",
+        "*REHAB*",
+        "*PHYSICIANS*",
+        "*RADIOLOG*",
+        "*IMAGING*",
+        "*SURGERY*",
+        "*SURGICAL*",
+        "*HEARING*",
+        "*AUDIOLOG*",
+        "*PODIATR*",
+        "*CHIROPRAC*",
+        "*ACUPUNCT*",
+        "*PRACTICE*",
+        "*PEDIATRIC*",
+        "*DERMATOLOG*",
+        "*SPECIALISTS*",
+        "*CARDIO*",
+        "*CONSULTANTS*",
+        "*ONCOLOG*",
+        "*PATHOLOG*",
+        "*PULMON*",
+        "*ANESTHES*",
+        "*NEPHROLOG*",
+        "*EMERGENCY*",
+        "*GASTRO*",
+        "*NEUROLOG*",
+        "*UROLOG*",
+        "*VASCULAR*",
+        "*ORTHOP*",
+        "*HEMATOLOG*",
+        "*ALLERGY*",
+        "*RHEUMATOL*",
+        "*GYNECOLOG*",
+        "*SPEECH*",
+        "*MANAGEMENT*",
+        "*CANCER*",
+        "*BEHAVIOR*",
+        "* ABA *",
+        "* ABA$",
+        "ABA *",
+        "*AUTISM*"
+      ],
+      "FI_Provider_Type_CD": [
+        "024",
+        "014",
+        "039",
+        "035",
+        "017",
+        "092",
+        "030",
+        "015",
+        "016",
+        "042",
+        "041",
+        "044",
+        "108",
+        "002",
+        "001",
+        "009",
+        "045",
+        "029",
+        "021",
+        "048",
+        "096",
+        "075",
+        "051",
+        "061",
+        "040"
+      ]
+    },
+    "only_trades": true,
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "counted": 52930,
+    "counted_on": "2026-12-26",
+    "limits": "Only providers that take Medi-Cal and are in the state's public finder. Each location has its own row, also a few just over the border. Doctors and therapists with an individual number or under a personal name are left out as people. Only the second group is counted."
+  },
+  {
+    "id": "ca-assisted-living-waiver-facilities",
+    "name": "California assisted living waiver facilities",
+    "publisher": "California Department of Health Care Services",
+    "homepage": "https://data.chhs.ca.gov/dataset/alw-assisted-living-facilities",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "CA"
+    ],
+    "industries": {
+      "623312": {
+        "words": [
+          "assisted living facilities",
+          "residential care for the elderly"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://data.chhs.ca.gov/datastore/dump/6746df50-5a03-4a19-80d6-bd0e20c10d5e",
+    "key_column": "OBJECTID",
+    "name_column": "Business_Name",
+    "columns": {
+      "address.street": [
+        "Address",
+        "Address_2"
+      ],
+      "address.city": "City",
+      "address.postal_code": "Zip_Code",
+      "county": "CountyName",
+      "phone": "Phone_Number",
+      "parent": {
+        "source": [
+          "Legal_Name"
+        ],
+        "pattern": "(?i)^(.*(?:\\b(?:inc|llc|corp|corporation|company|co|ltd|lp|llp|incorporated|foundation|services|care|homes?|centers?|health|living|group|enterprises?|partners\\w*|county|society|association|agency|institute|ministries|family|youth|community|house|villa|manor|senior|assisted|management|properties|ventures|holdings|programs?|academy|ranch|retirement|residences?)\\b|l\\.l\\.c).*)$"
+      },
+      "size.beds": "Capacity_Per_PEU",
+      "facts.npi": "Number"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "counted": 1224,
+    "counted_on": "2026-12-26",
+    "limits": "Only facilities in the Medi-Cal assisted living program, so most care homes of the state are missing. An owner is shown only when its name has a company word. The number is the national provider number, not the license. No website or email."
+  },
+  {
+    "id": "ca-residential-mental-health-programs",
+    "name": "California certified residential mental health programs",
+    "publisher": "California Department of Health Care Services",
+    "homepage": "https://data.chhs.ca.gov/dataset/certified-and-approved-residential-mental-health-programs",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "CA"
+    ],
+    "industries": {
+      "623220": {
+        "words": [
+          "residential mental health programs",
+          "mental health residential facilities"
+        ],
+        "where": {
+          "TYPE": [
+            "SRP",
+            "CTF"
+          ]
+        }
+      },
+      "623990": {
+        "words": [
+          "children's group homes",
+          "youth residential treatment programs"
+        ],
+        "where": {
+          "TYPE": [
+            "STRTP",
+            "STP"
+          ]
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://data.chhs.ca.gov/datastore/dump/c687007e-5b9a-4b5b-a92d-1ccd07008382",
+    "key_column": [
+      "TYPE",
+      "PROGRAM NAME",
+      "ZIP CODE"
+    ],
+    "name_column": "PROGRAM NAME",
+    "columns": {
+      "address.street": "FACILITY ADDRESS",
+      "address.city": "CITY",
+      "address.postal_code": "ZIP CODE",
+      "county": "COUNTY",
+      "parent": {
+        "source": [
+          "LICENSEE"
+        ],
+        "pattern": "(?i)^(.*(?:\\b(?:inc|llc|corp|corporation|company|co|ltd|lp|llp|incorporated|foundation|services|care|homes?|centers?|health|living|group|enterprises?|partners\\w*|county|society|association|agency|institute|ministries|family|youth|community|house|villa|manor|senior|assisted|management|properties|ventures|holdings|programs?|academy|ranch|retirement|residences?)\\b|l\\.l\\.c).*)$"
+      },
+      "license.number": "CERTIFICATE NUMBER",
+      "size.beds": "BEDS"
+    },
+    "repeats": true,
+    "always": [
+      "name",
+      "city"
+    ],
+    "counted": 683,
+    "counted_on": "2026-12-26",
+    "limits": "The state gives no street address for programs for children, which are almost half of the list. No phone, website or email."
+  },
+  {
+    "id": "ca-family-planning-clinics",
+    "name": "California Family PACT family planning clinics",
+    "publisher": "California Department of Health Care Services",
+    "homepage": "https://data.chhs.ca.gov/dataset/medi-cal-fpact-enrolled-providers",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "CA"
+    ],
+    "industries": {
+      "621410": {
+        "words": [
+          "family planning clinics",
+          "reproductive health clinics"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://data.chhs.ca.gov/datastore/dump/17914a27-ff71-43fd-9c44-d7a4251db844",
+    "key_column": [
+      "PROVIDER BUSINESS NAME",
+      "ADDRESS LINE 1",
+      "ZIP CODE"
+    ],
+    "name_column": "PROVIDER BUSINESS NAME",
+    "columns": {
+      "address.street": [
+        "ADDRESS LINE 1",
+        "ADDRESS LINE 2"
+      ],
+      "address.city": "CITY",
+      "address.region": "STATE",
+      "address.postal_code": "ZIP CODE",
+      "county": "COUNTY",
+      "phone": "TELEPHONE"
+    },
+    "repeats": true,
+    "company_words": {
+      "PROVIDER BUSINESS NAME": [
+        "* INC*",
+        "*LLC*",
+        "* CORP*",
+        "* COMPANY*",
+        "* LTD*",
+        "* LLP*",
+        "*P.C.*",
+        "* PC*",
+        "*GROUP*",
+        "*CENTER*",
+        "* CTR*",
+        "*CLINIC*",
+        "*HOSPITAL*",
+        "*MEDICAL*",
+        "*MEDICINE*",
+        "* MED *",
+        "*HEALTH*",
+        "*HLTH*",
+        "* CARE *",
+        "* CARE$",
+        "* CARE,*",
+        "*SERVICE*",
+        "*ASSOC*",
+        "*THERAP*",
+        "*COUNTY*",
+        "*FOUNDATION*",
+        "*INSTITUTE*",
+        "*UNIVERSITY*",
+        "*WELLNESS*",
+        "*PARTNERS*",
+        "*PHYSICIANS*",
+        "*PRACTICE*",
+        "*PEDIATRIC*",
+        "*PLANNED PARENTHOOD*",
+        "*SPECIALISTS*",
+        "*WOMEN*",
+        "*FAMILY*",
+        "*COLLEGE*",
+        "*SCHOOL*",
+        "*COMMUNIT*",
+        "*OBGYN*",
+        "*OB GYN*",
+        "*GYNECOLOG*",
+        "*URGENT*",
+        "*MOBILE*",
+        "*SURGERY*",
+        "*VISTA *",
+        "*ALTAMED*"
+      ]
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "counted": 1238,
+    "counted_on": "2026-12-26",
+    "limits": "Many are general medical practices that also offer family planning. Practices under a personal name are left out as people. No website or email."
+  },
+  {
+    "id": "ca-wic-farmers-markets",
+    "name": "California farmers markets that take WIC",
+    "publisher": "California Department of Public Health",
+    "homepage": "https://data.chhs.ca.gov/dataset/wic-farmers-markets",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "CA"
+    ],
+    "industries": {
+      "445230": {
+        "words": [
+          "farmers markets"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://data.chhs.ca.gov/datastore/dump/99ebc5b3-314c-4d54-b257-c8a8c26bb8c6",
+    "key_column": [
+      "MARKET_NAME",
+      "LOCATION_OF_MARKET"
+    ],
+    "name_column": "MARKET_NAME",
+    "columns": {
+      "address.street": "LOCATION_OF_MARKET",
+      "address.city": "CITY",
+      "county": "COUNTY",
+      "facts.season": "SEASON",
+      "facts.open": {
+        "source": [
+          "DAY",
+          "HOUR"
+        ]
+      }
+    },
+    "repeats": true,
+    "all_in": "region",
+    "always": [
+      "name",
+      "street",
+      "city"
+    ],
+    "counted": 362,
+    "counted_on": "2026-12-26",
+    "limits": "Only markets that take WIC. Some markets print a street corner and no number. No phone, website or email."
+  },
+  {
+    "id": "ca-community-service-agencies",
+    "name": "California community action and energy assistance agencies",
+    "publisher": "California Department of Community Services and Development",
+    "homepage": "https://data.chhs.ca.gov/dataset/directory-of-service-providers",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "CA"
+    ],
+    "industries": {
+      "624190": {
+        "words": [
+          "community action agencies",
+          "community service agencies"
+        ],
+        "where": {
+          "Category": "Community Services"
+        }
+      },
+      "624229": {
+        "words": [
+          "weatherization providers",
+          "energy bill assistance providers",
+          "utility bill assistance providers"
+        ],
+        "where": {
+          "Category": [
+            "Energy Services",
+            "Water Services"
+          ]
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://data.chhs.ca.gov/datastore/dump/e0dc77e1-8575-4e20-8ade-3135158daf4b",
+    "key_column": "Provider",
+    "name_column": {
+      "source": [
+        "Provider"
+      ],
+      "pattern": "^(.+?) \\([^()]*\\)?$"
+    },
+    "columns": {
+      "address.street": "Address",
+      "address.city": "City",
+      "address.region": "State",
+      "address.postal_code": "Zip",
+      "phone": "Phone",
+      "website": "Website",
+      "services": "Type"
+    },
+    "repeats": true,
+    "always": [
+      "name",
+      "street",
+      "city",
+      "phone"
+    ],
+    "counted": 101,
+    "counted_on": "2026-12-26",
+    "limits": "An agency with several offices has one row for each, and some offices are there twice under two spellings. The counties an agency serves are not shown. No email."
+  },
+  {
+    "id": "ca-wic-farms",
+    "name": "California farms that take WIC at farmers markets",
+    "publisher": "California Department of Public Health",
+    "homepage": "https://data.chhs.ca.gov/dataset/wic-farmers-markets",
+    "kind": "government",
+    "country": "US",
+    "regions": [
+      "CA"
+    ],
+    "industries": {
+      "111219": {
+        "words": [
+          "vegetable farms",
+          "produce farms",
+          "fruit and vegetable farms"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://data.chhs.ca.gov/datastore/dump/c5f6e053-8b6e-4da5-b1c3-149997bf635e",
+    "key_column": "_id",
+    "name_column": "FARM_NAME",
+    "columns": {
+      "county": "COUNTY"
+    },
+    "company_words": {
+      "FARM_NAME": [
+        "*FARMS*",
+        "* FARM$",
+        "* FARM *",
+        "FARM *",
+        "*FARMING*",
+        "*RANCH*",
+        "*ORCHARD*",
+        "*GARDEN*",
+        "*GROW*",
+        "*ACRES*",
+        "*PRODUCE*",
+        "*ORGANIC*",
+        "* INC*",
+        "*LLC*",
+        "* CO$",
+        "* CO.*",
+        "* COMPANY*",
+        "* BROS*",
+        "* BROTHERS*",
+        "* SONS*",
+        "*NURSER*",
+        "*BERRIES*",
+        "*STRAWBERR*",
+        "*BLUEBERR*",
+        "*FRUIT*",
+        "*MUSHROOM*",
+        "*FAMILY*",
+        "*VINEYARD*",
+        "*GROVES*",
+        "* GROVE$",
+        "*HARVEST*",
+        "*VALLEY*",
+        "*APIAR*",
+        "*HONEY*",
+        "*SPROUT*",
+        "*ROOTS*",
+        "* LAND *",
+        "* LAND$",
+        "*FARMLAND*"
+      ]
+    },
+    "person_if_same": [
+      "FARM_NAME",
+      "CERTIFIED_PRODUCER_1"
+    ],
+    "all_in": "region",
+    "always": [
+      "name",
+      "county"
+    ],
+    "counted": 347,
+    "counted_on": "2026-12-26",
+    "limits": "Only the farm name and its county. No address, phone, website or email. Farms under a personal name are left out as people."
+  },
+  {
+    "id": "ca-real-estate-corporations",
+    "name": "California licensed real estate corporations",
+    "publisher": "California Department of Real Estate",
+    "homepage": "https://dre.ca.gov/Licensees/ExamineeLicenseeListDataFiles.html",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "CA"
+    ],
+    "industries": {
+      "531210": {
+        "words": [
+          "real estate brokerages",
+          "real estate agencies",
+          "real estate companies"
+        ]
+      },
+      "522310": {
+        "words": [
+          "mortgage brokers",
+          "mortgage companies"
+        ],
+        "where": {
+          "lastname_primary": [
+            "*MORTGAGE*",
+            "*LENDING*",
+            "* LOAN*",
+            "*FUNDING*"
+          ]
+        }
+      },
+      "531311": {
+        "words": [
+          "property managers",
+          "property management companies"
+        ],
+        "where": {
+          "lastname_primary": [
+            "*PROPERTY MANAG*",
+            "*PROPERTIES MANAG*",
+            "*RENTAL*",
+            "*REALTY MANAG*",
+            "*REAL ESTATE MANAG*"
+          ]
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://secure.dre.ca.gov/datafile/CurrList.zip",
+    "max_megabytes": 60,
+    "encoding": "cp1252",
+    "key_column": "lic_number",
+    "name_column": {
+      "source": [
+        "lastname_primary",
+        "firstname_secondary"
+      ]
+    },
+    "columns": {
+      "address.street": [
+        "address_1",
+        "address_2"
+      ],
+      "address.city": "city",
+      "address.region": "state",
+      "address.postal_code": "zip_code",
+      "county": {
+        "source": [
+          "county_name"
+        ],
+        "blank": [
+          "Out Of State"
+        ]
+      },
+      "license.number": "lic_number",
+      "license.type": "lic_type",
+      "license.status": "lic_status",
+      "license.issued": {
+        "source": [
+          "original_date_of_license"
+        ],
+        "date": "%Y%m%d"
+      },
+      "license.expires": {
+        "source": [
+          "lic_expiration_date"
+        ],
+        "date": "%Y%m%d"
+      }
+    },
+    "active": [
+      {
+        "column": "lic_type",
+        "op": "eq",
+        "value": "Corporation"
+      },
+      {
+        "column": "lic_status",
+        "op": "eq",
+        "value": "Licensed"
+      }
+    ],
+    "active_until": {
+      "source": [
+        "lic_expiration_date"
+      ],
+      "date": "%Y%m%d"
+    },
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "counted": 23608,
+    "counted_on": "2026-12-26",
+    "limits": "Only corporations. Brokers who work under a personal name are missing, also when their office has a trade name. Mortgage and property management firms are known by their name only. No phone, website or email."
+  },
+  {
+    "id": "ca-real-estate-brokerages-by-agents",
+    "name": "California real estate corporations by number of agents",
+    "publisher": "California Department of Real Estate",
+    "homepage": "https://dre.ca.gov/Licensees/ExamineeLicenseeListDataFiles.html",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "CA"
+    ],
+    "industries": {
+      "531210": {
+        "words": [
+          "real estate brokerages",
+          "real estate agencies",
+          "real estate companies"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://secure.dre.ca.gov/datafile/CurrList.zip",
+    "max_megabytes": 60,
+    "encoding": "cp1252",
+    "key_column": "related_lic_number",
+    "name_column": {
+      "source": [
+        "related_lastname_primary",
+        "related_firstname_secondary"
+      ]
+    },
+    "columns": {
+      "license.number": "related_lic_number",
+      "license.type": "related_lic_type",
+      "size.agents": "@rows"
+    },
+    "repeats": true,
+    "active": [
+      {
+        "column": "related_lic_type",
+        "op": "eq",
+        "value": "Corporation"
+      },
+      {
+        "column": "lic_type",
+        "op": "in",
+        "value": [
+          "Salesperson",
+          "Broker"
+        ]
+      },
+      {
+        "column": "lic_status",
+        "op": "eq",
+        "value": "Licensed"
+      }
+    ],
+    "active_until": {
+      "source": [
+        "lic_expiration_date"
+      ],
+      "date": "%Y%m%d"
+    },
+    "always": [
+      "name",
+      "license"
+    ],
+    "counted": 11556,
+    "counted_on": "2026-12-26",
+    "limits": "Agents are the salespersons and brokers whose license is tied to the corporation. No address: take it from ca-real-estate-corporations by the license number. Corporations without agents are missing."
+  },
+  {
+    "id": "ca-real-estate-broker-associates",
+    "name": "California real estate corporations with broker associates",
+    "publisher": "California Department of Real Estate",
+    "homepage": "https://dre.ca.gov/Licensees/ExamineeLicenseeListDataFiles.html",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "CA"
+    ],
+    "industries": {
+      "531210": {
+        "words": [
+          "real estate brokerages",
+          "real estate agencies",
+          "real estate companies"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://secure.dre.ca.gov/datafile/broker_associates_list.xls",
+    "max_megabytes": 40,
+    "key_column": "rb_license_id",
+    "name_column": "rb_name",
+    "columns": {
+      "address.street": [
+        "rb_addresss_line_1",
+        "rb_addresss_line_2"
+      ],
+      "address.city": "rb_city",
+      "address.region": "rb_state",
+      "address.postal_code": "rb_zip_code",
+      "license.number": "rb_license_id",
+      "license.type": "rb_license_type",
+      "license.expires": {
+        "source": [
+          "rb_expiration_date"
+        ],
+        "date": "%Y-%m-%d %H:%M:%S"
+      },
+      "size.broker_associates": "@rows"
+    },
+    "repeats": true,
+    "active_until": {
+      "source": [
+        "rb_expiration_date"
+      ],
+      "date": "%Y-%m-%d %H:%M:%S"
+    },
+    "companies_only": [
+      {
+        "column": "rb_license_type",
+        "op": "eq",
+        "value": "Corporation"
+      }
+    ],
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "counted": 4204,
+    "counted_on": "2026-12-26",
+    "limits": "Only corporations that have other licensed brokers working for them. The size counts those brokers, not the salespersons. No phone, website or email."
+  },
+  {
+    "id": "ca-mortgage-loan-originators",
+    "name": "California real estate corporations that arrange mortgages",
+    "publisher": "California Department of Real Estate",
+    "homepage": "https://dre.ca.gov/Licensees/ExamineeLicenseeListDataFiles.html",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "CA"
+    ],
+    "industries": {
+      "522310": {
+        "words": [
+          "mortgage brokers",
+          "mortgage companies",
+          "loan brokers"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://secure.dre.ca.gov/datafile/mlo_list.xls",
+    "max_megabytes": 40,
+    "key_column": "calbre_license_id",
+    "name_column": {
+      "source": [
+        "lastname_primary_name",
+        "firstname_secondary_name"
+      ]
+    },
+    "columns": {
+      "address.street": [
+        "address_line_1",
+        "address_line_2"
+      ],
+      "address.city": "city_name",
+      "address.region": "usps_state_code",
+      "address.postal_code": "zip_code",
+      "phone": "phone_number",
+      "license.number": "calbre_license_id",
+      "license.type": "nmls_endorsement_type",
+      "license.status": "nmls_status",
+      "license.expires": {
+        "source": [
+          "calbre_expiration_date"
+        ],
+        "date": "%Y-%m-%d %H:%M:%S"
+      },
+      "facts.nmls_id": "nmls_id"
+    },
+    "active": [
+      {
+        "column": "calbre_license_status",
+        "op": "eq",
+        "value": "Licensed"
+      },
+      {
+        "column": "nmls_status",
+        "op": "eq",
+        "value": "APPROVED"
+      }
+    ],
+    "active_until": {
+      "source": [
+        "calbre_expiration_date"
+      ],
+      "date": "%Y-%m-%d %H:%M:%S"
+    },
+    "companies_only": [
+      {
+        "column": "calbre_license_type",
+        "op": "eq",
+        "value": "Corporation"
+      }
+    ],
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license",
+      "phone"
+    ],
+    "counted": 4374,
+    "counted_on": "2026-12-26",
+    "limits": "Only corporations with a real estate license and a mortgage endorsement. Mortgage lenders under the state's financing license and single brokers are missing. No website or email."
+  },
+  {
+    "id": "la-commercial-contractors",
+    "name": "Louisiana licensed commercial contractors",
+    "publisher": "Louisiana State Licensing Board for Contractors",
+    "homepage": "https://arlspublic.lslbc.louisiana.gov/Public/DetailedSearch/ByType",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "LA"
+    ],
+    "industries": {
+      "236220": {
+        "words": [
+          "commercial general contractors",
+          "general contractors",
+          "commercial builders"
+        ],
+        "where": {
+          "ClassificationName": "BUILDING CONSTRUCTION"
+        }
+      },
+      "238210": {
+        "words": [
+          "electrical contractors",
+          "electricians"
+        ],
+        "where": {
+          "ClassificationName": [
+            "ELECTRICAL",
+            "ELECTRICAL CONTROLS, INSTRUMENTATION AND CALIBRATION"
+          ]
+        }
+      },
+      "23821": {
+        "words": [
+          "solar contractors",
+          "solar installers"
+        ],
+        "where": {
+          "ClassificationName": "SOLAR ENERGY EQUIPMENT"
+        }
+      },
+      "238220": {
+        "words": [
+          "plumbing contractors",
+          "plumbers"
+        ],
+        "where": {
+          "ClassificationName": "Master Plumber Contractor"
+        }
+      },
+      "23822": {
+        "words": [
+          "HVAC contractors",
+          "mechanical contractors",
+          "heating and air conditioning contractors"
+        ],
+        "where": {
+          "ClassificationName": [
+            "MECHANICAL",
+            "HEAT, AIR CONDITIONING, VENTILATION DUCT WORK AND REFRIGERATION"
+          ]
+        }
+      },
+      "237130": {
+        "words": [
+          "power line contractors",
+          "tower contractors",
+          "telecom line contractors"
+        ],
+        "where": {
+          "ClassificationName": [
+            "ELECTRICAL TRANSMISSION LINES",
+            "TOWER CONSTRUCTION"
+          ]
+        }
+      },
+      "23713": {
+        "words": [
+          "low voltage contractors",
+          "telecommunications contractors"
+        ],
+        "where": {
+          "ClassificationName": "TELECOMMUNICATIONS, LOW VOLTAGE"
+        }
+      },
+      "237310": {
+        "words": [
+          "road builders",
+          "highway contractors",
+          "asphalt paving contractors"
+        ],
+        "where": {
+          "ClassificationName": [
+            "HIGHWAY, STREET AND BRIDGE CONSTRUCTION",
+            "PERMANENT OR PAVED HIGHWAYS AND STREETS (ASPHALT)",
+            "PERMANENT OR PAVED HIGHWAYS AND STREETS (CONCRETE)"
+          ]
+        }
+      },
+      "23731": {
+        "words": [
+          "paving contractors",
+          "parking lot contractors"
+        ],
+        "where": {
+          "ClassificationName": "DRIVEWAYS, PARKING AREAS, ASPHALT AND CONCRETE"
+        }
+      },
+      "23899": {
+        "words": [
+          "swimming pool contractors",
+          "pool builders"
+        ],
+        "where": {
+          "ClassificationName": "SWIMMING POOLS"
+        }
+      },
+      "237110": {
+        "words": [
+          "water and sewer contractors",
+          "underground utility contractors",
+          "pipelaying contractors"
+        ],
+        "where": {
+          "ClassificationName": [
+            "MUNICIPAL AND PUBLIC WORKS CONSTRUCTION",
+            "PIPE WORK (WATER LINES)",
+            "CULVERTS AND DRAINAGE STRUCTURES",
+            "HORIZONTAL DIRECTIONAL DRILLING",
+            "AUGER AND DRY CONVENTIONAL BORING"
+          ]
+        }
+      },
+      "23711": {
+        "words": [
+          "well drillers",
+          "water well drillers"
+        ],
+        "where": {
+          "ClassificationName": [
+            "WATER WELL DRILLING",
+            "ENVIRONMENTAL WELLS"
+          ]
+        }
+      },
+      "237990": {
+        "words": [
+          "heavy construction contractors",
+          "marine contractors",
+          "dredging companies"
+        ],
+        "where": {
+          "ClassificationName": [
+            "HEAVY CONSTRUCTION",
+            "DREDGING",
+            "WHARVES, DOCKS, HARBOR IMPROVEMENTS AND TERMINALS",
+            "COASTAL RESTORATION AND HABITAT ENHANCEMENT"
+          ]
+        }
+      },
+      "23799": {
+        "words": [
+          "railroad contractors",
+          "track contractors"
+        ],
+        "where": {
+          "ClassificationName": "RAILROADS"
+        }
+      },
+      "238110": {
+        "words": [
+          "concrete contractors",
+          "foundation contractors"
+        ],
+        "where": {
+          "ClassificationName": [
+            "CONCRETE CONSTRUCTION EXCLUDING HIGHWAYS, STREETS, AND BRIDGES",
+            "FOUNDATIONS FOR BUILDINGS, EQUIPMENT OR MACHINERY",
+            "CURB, GUTTER, DRIVEWAYS, SIDEWALKS, RETAINING WALLS, PATIOS, FOUNDATIONS"
+          ]
+        }
+      },
+      "238120": {
+        "words": [
+          "steel erectors",
+          "structural steel contractors",
+          "rebar contractors"
+        ],
+        "where": {
+          "ClassificationName": [
+            "STEEL ERECTION AND INSTALLATION",
+            "CONCRETE REINFORCEMENT AND POST TENSIONING"
+          ]
+        }
+      },
+      "238130": {
+        "words": [
+          "framing contractors",
+          "carpentry contractors"
+        ],
+        "where": {
+          "ClassificationName": "CARPENTRY"
+        }
+      },
+      "238140": {
+        "words": [
+          "masonry contractors",
+          "bricklayers"
+        ],
+        "where": {
+          "ClassificationName": "MASONRY, BRICK, STONE"
+        }
+      },
+      "238150": {
+        "words": [
+          "glass contractors",
+          "glaziers"
+        ],
+        "where": {
+          "ClassificationName": "GLASS, GLAZING, STORE FRONTS, METAL PARTITIONS, PANELS AND SIDING"
+        }
+      },
+      "238160": {
+        "words": [
+          "roofing contractors",
+          "roofers"
+        ],
+        "where": {
+          "ClassificationName": "ROOFING AND SHEET METAL, SIDING"
+        }
+      },
+      "238290": {
+        "words": [
+          "industrial piping contractors",
+          "conveying equipment contractors"
+        ],
+        "where": {
+          "ClassificationName": [
+            "INDUSTRIAL PIPE WORK AND INSULATION",
+            "PNEUMATIC TUBES AND CONVEYORS",
+            "WATER COOLING TOWERS AND ACCESSORIES"
+          ]
+        }
+      },
+      "23829": {
+        "words": [
+          "fuel tank installers",
+          "underground storage tank contractors"
+        ],
+        "where": {
+          "ClassificationName": "UNDERGROUND STORAGE TANKS"
+        }
+      },
+      "238310": {
+        "words": [
+          "drywall contractors",
+          "plasterers",
+          "stucco contractors"
+        ],
+        "where": {
+          "ClassificationName": [
+            "DRYWALL",
+            "LATHING, PLASTERING AND STUCCOING"
+          ]
+        }
+      },
+      "23831": {
+        "words": [
+          "insulation contractors"
+        ],
+        "where": {
+          "ClassificationName": [
+            "INSULATION",
+            "INSULATION FOR COLD STORAGE AND BUILDINGS"
+          ]
+        }
+      },
+      "238320": {
+        "words": [
+          "painting contractors",
+          "painters"
+        ],
+        "where": {
+          "ClassificationName": "PAINTING, COATING AND BLASTING"
+        }
+      },
+      "238330": {
+        "words": [
+          "flooring contractors",
+          "floor installers"
+        ],
+        "where": {
+          "ClassificationName": "FLOORING AND DECKING"
+        }
+      },
+      "238990": {
+        "words": [
+          "specialty trade contractors"
+        ],
+        "where": {
+          "ClassificationName": [
+            "LIMITED SPECIALTY SERVICES",
+            "LABOR ONLY"
+          ]
+        }
+      },
+      "238910": {
+        "words": [
+          "excavation contractors",
+          "site preparation contractors",
+          "pile drivers"
+        ],
+        "where": {
+          "ClassificationName": [
+            "EARTHWORK, DRAINAGE AND LEVEES",
+            "FOUNDATIONS AND PILE DRIVING",
+            "PILE DRIVING"
+          ]
+        }
+      },
+      "23891": {
+        "words": [
+          "demolition contractors",
+          "house movers",
+          "rigging companies"
+        ],
+        "where": {
+          "ClassificationName": "RIGGING, HOUSE MOVING, WRECKING AND DISMANTLING"
+        },
+        "mixed": true
+      },
+      "213112": {
+        "words": [
+          "oilfield service companies",
+          "oilfield contractors"
+        ],
+        "where": {
+          "ClassificationName": "OILFIELD CONSTRUCTION"
+        }
+      },
+      "561730": {
+        "words": [
+          "landscaping companies",
+          "landscapers",
+          "landscape contractors"
+        ],
+        "where": {
+          "ClassificationName": "LANDSCAPING, GRADING AND BEAUTIFICATION"
+        }
+      },
+      "561790": {
+        "words": [
+          "industrial cleaning companies"
+        ],
+        "where": {
+          "ClassificationName": "INDUSTRIAL CLEANING AND MATERIAL/WASTE HANDLING"
+        }
+      },
+      "562910": {
+        "words": [
+          "asbestos abatement companies",
+          "asbestos contractors",
+          "lead abatement contractors"
+        ],
+        "where": {
+          "ClassificationName": [
+            "ASBESTOS REMOVAL AND ABATEMENT",
+            "LEAD BASED PAINT ABATEMENT AND REMOVAL"
+          ]
+        }
+      },
+      "56291": {
+        "words": [
+          "hazardous waste cleanup companies",
+          "environmental cleanup companies"
+        ],
+        "where": {
+          "ClassificationName": [
+            "HAZARDOUS WASTE TREATMENT OR REMOVAL",
+            "HAZARDOUS MATERIALS"
+          ]
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://arlspublic.lslbc.louisiana.gov/Public/_DetailedLookupRoster/",
+    "file_request": {
+      "form": {
+        "AccountDefinitionIdnt": "23",
+        "MultiClassificationDefinitionIdnt": "",
+        "SearchType": "ByType"
+      },
+      "path": "RosterFileUri"
+    },
+    "max_megabytes": 60,
+    "key_column": "LicenseNumber",
+    "name_column": "CompanyName",
+    "columns": {
+      "address.street": "MailingAddress2",
+      "address.city": "City",
+      "address.region": "StateCode",
+      "address.postal_code": "ZipCode",
+      "county": {
+        "source": [
+          "ParishName"
+        ],
+        "blank": [
+          "Out-of-State"
+        ]
+      },
+      "phone": "Phone",
+      "email": "EmailAddress",
+      "services": "ClassificationName",
+      "license.number": "LicenseNumber",
+      "license.type": "ContractorType",
+      "license.status": "Status",
+      "license.issued": {
+        "source": [
+          "FirstEffectiveDate"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "ExpirationDate"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "repeats": true,
+    "active": [
+      {
+        "column": "Status",
+        "op": "eq",
+        "value": "Active"
+      }
+    ],
+    "active_until": {
+      "source": [
+        "ExpirationDate"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "company_words": {
+      "CompanyName": [
+        "* INC*",
+        "*,INC*",
+        "*LLC*",
+        "*L.L.C*",
+        "*L. L. C*",
+        "*L.C.*",
+        "*CORP*",
+        "* CO.*",
+        "* CO,*",
+        "* COMPAN*",
+        "*LTD*",
+        "* LLP*",
+        "*L.L.P*",
+        "* LP*",
+        "*L.P*",
+        "*LIMITED*",
+        "*CONSTRUCT*",
+        "*CONTRACT*",
+        "*BUILD*",
+        "* HOME *",
+        "* HOME$",
+        "* HOMES*",
+        "HOME *",
+        "HOMES *",
+        "*HOMEBUILD*",
+        "*SERVICE*",
+        "*ROOF*",
+        "*ELECTRIC*",
+        "*PLUMB*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*RESTOR*",
+        "*IMPROVEMENT*",
+        "*REMODEL*",
+        "*SOLUTIONS*",
+        "*DEVELOP*",
+        "*PROPERTIES*",
+        "*POOLS*",
+        "* POOL *",
+        "* POOL$",
+        "POOL *",
+        "*ASSOCIAT*",
+        "*INDUSTR*",
+        "*SYSTEM*",
+        "*MECHANICAL*",
+        "*TECHNOLOG*",
+        "*& SON*",
+        "* BROTHERS*",
+        "* BROS*",
+        "*PARTNER*",
+        "*ENERGY*",
+        "*CONCRETE*",
+        "* STEEL *",
+        "* STEEL$",
+        "* STEEL,*",
+        "STEEL *",
+        "*STEELWORK*",
+        "*PAINT*",
+        "*FLOOR*",
+        "*DESIGN*",
+        "*RENOVAT*",
+        "*INTERNATIONAL*",
+        "*ENVIRONMENT*",
+        "*ENGINEER*",
+        "*HEATING*",
+        "*DRILL*",
+        "*REPAIR*",
+        "*HANDYMAN*",
+        "*AMERICA*",
+        "*FENC*",
+        "*SOLAR*",
+        "*PAVING*",
+        "*ERECT*",
+        "*SUPPLY*",
+        "*CARPENTRY*",
+        "*MANAGEMENT*",
+        "*INSTALL*",
+        "*WINDOW*",
+        "*LANDSCAP*",
+        "*FOUNDATION*",
+        "*INTERIOR*",
+        "*EXCAVAT*",
+        "*MARINE*",
+        "*WELDING*",
+        "*FABRICAT*",
+        "*MAINTENANCE*",
+        "*SPECIALT*",
+        "*CONTROL*",
+        "*COMMUNICATION*",
+        "*SECURITY*",
+        "*GULF*",
+        "*LOUISIANA*",
+        "*JOINT VENTURE*",
+        "* JV*",
+        "*HABITAT*",
+        "*UNLIMITED*",
+        "*MASONRY*",
+        "*MILLWORK*",
+        "*HOUSING*",
+        "*UNIVERSITY*",
+        "*AUTHORITY*"
+      ]
+    },
+    "person_if_same": [
+      "CompanyName",
+      "QualifyingParty"
+    ],
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "limits": "Commercial work only, and firms from other states with a Louisiana license are in it. A firm with a limited specialty license does not say which trade. The address is the mailing address. No website. Contractors under a personal name are left out as people.",
+    "counted": 18180,
+    "counted_on": "2026-12-26"
+  },
+  {
+    "id": "la-residential-contractors",
+    "name": "Louisiana licensed residential contractors",
+    "publisher": "Louisiana State Licensing Board for Contractors",
+    "homepage": "https://arlspublic.lslbc.louisiana.gov/Public/DetailedSearch/ByType",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "LA"
+    ],
+    "industries": {
+      "236115": {
+        "words": [
+          "home builders",
+          "new home builders",
+          "residential contractors"
+        ],
+        "where": {
+          "ClassificationName": "RESIDENTIAL CONSTRUCTION"
+        }
+      },
+      "238160": {
+        "words": [
+          "roofing contractors",
+          "roofers"
+        ],
+        "where": {
+          "ClassificationName": "*RESIDENTIAL ROOFING*"
+        }
+      },
+      "238990": {
+        "words": [
+          "swimming pool contractors",
+          "pool builders"
+        ],
+        "where": {
+          "ClassificationName": "*SWIMMING POOLS*"
+        }
+      },
+      "238110": {
+        "words": [
+          "foundation repair contractors",
+          "foundation contractors"
+        ],
+        "where": {
+          "ClassificationName": "*RESIDENTIAL FOUNDATION*"
+        }
+      }
+    },
+    "reader": "table_file",
+    "base": "https://arlspublic.lslbc.louisiana.gov/Public/_DetailedLookupRoster/",
+    "file_request": {
+      "form": {
+        "AccountDefinitionIdnt": "25",
+        "MultiClassificationDefinitionIdnt": "",
+        "SearchType": "ByType"
+      },
+      "path": "RosterFileUri"
+    },
+    "key_column": "LicenseNumber",
+    "name_column": "CompanyName",
+    "columns": {
+      "address.street": "MailingAddress2",
+      "address.city": "City",
+      "address.region": "StateCode",
+      "address.postal_code": "ZipCode",
+      "county": {
+        "source": [
+          "ParishName"
+        ],
+        "blank": [
+          "Out-of-State"
+        ]
+      },
+      "phone": "Phone",
+      "email": "EmailAddress",
+      "services": "ClassificationName",
+      "license.number": "LicenseNumber",
+      "license.type": "ContractorType",
+      "license.status": "Status",
+      "license.issued": {
+        "source": [
+          "FirstEffectiveDate"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "ExpirationDate"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "repeats": true,
+    "active": [
+      {
+        "column": "Status",
+        "op": "eq",
+        "value": "Active"
+      }
+    ],
+    "active_until": {
+      "source": [
+        "ExpirationDate"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "company_words": {
+      "CompanyName": [
+        "* INC*",
+        "*,INC*",
+        "*LLC*",
+        "*L.L.C*",
+        "*L. L. C*",
+        "*L.C.*",
+        "*CORP*",
+        "* CO.*",
+        "* CO,*",
+        "* COMPAN*",
+        "*LTD*",
+        "* LLP*",
+        "*L.L.P*",
+        "* LP*",
+        "*L.P*",
+        "*LIMITED*",
+        "*CONSTRUCT*",
+        "*CONTRACT*",
+        "*BUILD*",
+        "* HOME *",
+        "* HOME$",
+        "* HOMES*",
+        "HOME *",
+        "HOMES *",
+        "*HOMEBUILD*",
+        "*SERVICE*",
+        "*ROOF*",
+        "*ELECTRIC*",
+        "*PLUMB*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*RESTOR*",
+        "*IMPROVEMENT*",
+        "*REMODEL*",
+        "*SOLUTIONS*",
+        "*DEVELOP*",
+        "*PROPERTIES*",
+        "*POOLS*",
+        "* POOL *",
+        "* POOL$",
+        "POOL *",
+        "*ASSOCIAT*",
+        "*INDUSTR*",
+        "*SYSTEM*",
+        "*MECHANICAL*",
+        "*TECHNOLOG*",
+        "*& SON*",
+        "* BROTHERS*",
+        "* BROS*",
+        "*PARTNER*",
+        "*ENERGY*",
+        "*CONCRETE*",
+        "* STEEL *",
+        "* STEEL$",
+        "* STEEL,*",
+        "STEEL *",
+        "*STEELWORK*",
+        "*PAINT*",
+        "*FLOOR*",
+        "*DESIGN*",
+        "*RENOVAT*",
+        "*INTERNATIONAL*",
+        "*ENVIRONMENT*",
+        "*ENGINEER*",
+        "*HEATING*",
+        "*DRILL*",
+        "*REPAIR*",
+        "*HANDYMAN*",
+        "*AMERICA*",
+        "*FENC*",
+        "*SOLAR*",
+        "*PAVING*",
+        "*ERECT*",
+        "*SUPPLY*",
+        "*CARPENTRY*",
+        "*MANAGEMENT*",
+        "*INSTALL*",
+        "*WINDOW*",
+        "*LANDSCAP*",
+        "*FOUNDATION*",
+        "*INTERIOR*",
+        "*EXCAVAT*",
+        "*MARINE*",
+        "*WELDING*",
+        "*FABRICAT*",
+        "*MAINTENANCE*",
+        "*SPECIALT*",
+        "*CONTROL*",
+        "*COMMUNICATION*",
+        "*SECURITY*",
+        "*GULF*",
+        "*LOUISIANA*",
+        "*JOINT VENTURE*",
+        "* JV*",
+        "*HABITAT*",
+        "*UNLIMITED*",
+        "*MASONRY*",
+        "*MILLWORK*",
+        "*HOUSING*",
+        "*UNIVERSITY*",
+        "*AUTHORITY*"
+      ]
+    },
+    "person_if_same": [
+      "CompanyName",
+      "QualifyingParty"
+    ],
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "counted": 4514,
+    "counted_on": "2026-12-26",
+    "limits": "Firms from other states with a Louisiana license are in it. The address is the mailing address. No website. Contractors under a personal name are left out as people."
+  },
+  {
+    "id": "la-home-improvement-contractors",
+    "name": "Louisiana registered home improvement contractors",
+    "publisher": "Louisiana State Licensing Board for Contractors",
+    "homepage": "https://arlspublic.lslbc.louisiana.gov/Public/DetailedSearch/ByType",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "LA"
+    ],
+    "industries": {
+      "236118": {
+        "words": [
+          "home improvement contractors",
+          "remodelers",
+          "remodeling contractors",
+          "handymen"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://arlspublic.lslbc.louisiana.gov/Public/_DetailedLookupRoster/",
+    "file_request": {
+      "form": {
+        "AccountDefinitionIdnt": "27",
+        "MultiClassificationDefinitionIdnt": "",
+        "SearchType": "ByType"
+      },
+      "path": "RosterFileUri"
+    },
+    "key_column": "LicenseNumber",
+    "name_column": "CompanyName",
+    "columns": {
+      "address.street": "MailingAddress2",
+      "address.city": "City",
+      "address.region": "StateCode",
+      "address.postal_code": "ZipCode",
+      "county": {
+        "source": [
+          "ParishName"
+        ],
+        "blank": [
+          "Out-of-State"
+        ]
+      },
+      "phone": "Phone",
+      "email": "EmailAddress",
+      "services": "ClassificationName",
+      "license.number": "LicenseNumber",
+      "license.type": "ContractorType",
+      "license.status": "Status",
+      "license.issued": {
+        "source": [
+          "FirstEffectiveDate"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "ExpirationDate"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "repeats": true,
+    "active": [
+      {
+        "column": "Status",
+        "op": "eq",
+        "value": "Active"
+      }
+    ],
+    "active_until": {
+      "source": [
+        "ExpirationDate"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "company_words": {
+      "CompanyName": [
+        "* INC*",
+        "*,INC*",
+        "*LLC*",
+        "*L.L.C*",
+        "*L. L. C*",
+        "*L.C.*",
+        "*CORP*",
+        "* CO.*",
+        "* CO,*",
+        "* COMPAN*",
+        "*LTD*",
+        "* LLP*",
+        "*L.L.P*",
+        "* LP*",
+        "*L.P*",
+        "*LIMITED*",
+        "*CONSTRUCT*",
+        "*CONTRACT*",
+        "*BUILD*",
+        "* HOME *",
+        "* HOME$",
+        "* HOMES*",
+        "HOME *",
+        "HOMES *",
+        "*HOMEBUILD*",
+        "*SERVICE*",
+        "*ROOF*",
+        "*ELECTRIC*",
+        "*PLUMB*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*RESTOR*",
+        "*IMPROVEMENT*",
+        "*REMODEL*",
+        "*SOLUTIONS*",
+        "*DEVELOP*",
+        "*PROPERTIES*",
+        "*POOLS*",
+        "* POOL *",
+        "* POOL$",
+        "POOL *",
+        "*ASSOCIAT*",
+        "*INDUSTR*",
+        "*SYSTEM*",
+        "*MECHANICAL*",
+        "*TECHNOLOG*",
+        "*& SON*",
+        "* BROTHERS*",
+        "* BROS*",
+        "*PARTNER*",
+        "*ENERGY*",
+        "*CONCRETE*",
+        "* STEEL *",
+        "* STEEL$",
+        "* STEEL,*",
+        "STEEL *",
+        "*STEELWORK*",
+        "*PAINT*",
+        "*FLOOR*",
+        "*DESIGN*",
+        "*RENOVAT*",
+        "*INTERNATIONAL*",
+        "*ENVIRONMENT*",
+        "*ENGINEER*",
+        "*HEATING*",
+        "*DRILL*",
+        "*REPAIR*",
+        "*HANDYMAN*",
+        "*AMERICA*",
+        "*FENC*",
+        "*SOLAR*",
+        "*PAVING*",
+        "*ERECT*",
+        "*SUPPLY*",
+        "*CARPENTRY*",
+        "*MANAGEMENT*",
+        "*INSTALL*",
+        "*WINDOW*",
+        "*LANDSCAP*",
+        "*FOUNDATION*",
+        "*INTERIOR*",
+        "*EXCAVAT*",
+        "*MARINE*",
+        "*WELDING*",
+        "*FABRICAT*",
+        "*MAINTENANCE*",
+        "*SPECIALT*",
+        "*CONTROL*",
+        "*COMMUNICATION*",
+        "*SECURITY*",
+        "*GULF*",
+        "*LOUISIANA*",
+        "*JOINT VENTURE*",
+        "* JV*",
+        "*HABITAT*",
+        "*UNLIMITED*",
+        "*MASONRY*",
+        "*MILLWORK*",
+        "*HOUSING*",
+        "*UNIVERSITY*",
+        "*AUTHORITY*"
+      ]
+    },
+    "person_if_same": [
+      "CompanyName",
+      "QualifyingParty"
+    ],
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "counted": 1508,
+    "counted_on": "2026-12-26",
+    "limits": "A registration for home improvement jobs, without a trade. Companies with a full residential license are in la-residential-contractors. The address is the mailing address. No website. Contractors under a personal name are left out as people."
+  },
+  {
+    "id": "la-mold-remediation-contractors",
+    "name": "Louisiana licensed mold remediation contractors",
+    "publisher": "Louisiana State Licensing Board for Contractors",
+    "homepage": "https://arlspublic.lslbc.louisiana.gov/Public/DetailedSearch/ByType",
+    "kind": "license_register",
+    "country": "US",
+    "regions": [
+      "LA"
+    ],
+    "industries": {
+      "562910": {
+        "words": [
+          "mold remediation companies",
+          "mold removal companies"
+        ]
+      }
+    },
+    "reader": "table_file",
+    "base": "https://arlspublic.lslbc.louisiana.gov/Public/_DetailedLookupRoster/",
+    "file_request": {
+      "form": {
+        "AccountDefinitionIdnt": "45",
+        "MultiClassificationDefinitionIdnt": "",
+        "SearchType": "ByType"
+      },
+      "path": "RosterFileUri"
+    },
+    "key_column": "LicenseNumber",
+    "name_column": "CompanyName",
+    "columns": {
+      "address.street": "MailingAddress2",
+      "address.city": "City",
+      "address.region": "StateCode",
+      "address.postal_code": "ZipCode",
+      "county": {
+        "source": [
+          "ParishName"
+        ],
+        "blank": [
+          "Out-of-State"
+        ]
+      },
+      "phone": "Phone",
+      "email": "EmailAddress",
+      "services": "ClassificationName",
+      "license.number": "LicenseNumber",
+      "license.type": "ContractorType",
+      "license.status": "Status",
+      "license.issued": {
+        "source": [
+          "FirstEffectiveDate"
+        ],
+        "date": "%m/%d/%Y"
+      },
+      "license.expires": {
+        "source": [
+          "ExpirationDate"
+        ],
+        "date": "%m/%d/%Y"
+      }
+    },
+    "repeats": true,
+    "active": [
+      {
+        "column": "Status",
+        "op": "eq",
+        "value": "Active"
+      }
+    ],
+    "active_until": {
+      "source": [
+        "ExpirationDate"
+      ],
+      "date": "%m/%d/%Y"
+    },
+    "company_words": {
+      "CompanyName": [
+        "* INC*",
+        "*,INC*",
+        "*LLC*",
+        "*L.L.C*",
+        "*L. L. C*",
+        "*L.C.*",
+        "*CORP*",
+        "* CO.*",
+        "* CO,*",
+        "* COMPAN*",
+        "*LTD*",
+        "* LLP*",
+        "*L.L.P*",
+        "* LP*",
+        "*L.P*",
+        "*LIMITED*",
+        "*CONSTRUCT*",
+        "*CONTRACT*",
+        "*BUILD*",
+        "* HOME *",
+        "* HOME$",
+        "* HOMES*",
+        "HOME *",
+        "HOMES *",
+        "*HOMEBUILD*",
+        "*SERVICE*",
+        "*ROOF*",
+        "*ELECTRIC*",
+        "*PLUMB*",
+        "*GROUP*",
+        "*ENTERPRISE*",
+        "*RESTOR*",
+        "*IMPROVEMENT*",
+        "*REMODEL*",
+        "*SOLUTIONS*",
+        "*DEVELOP*",
+        "*PROPERTIES*",
+        "*POOLS*",
+        "* POOL *",
+        "* POOL$",
+        "POOL *",
+        "*ASSOCIAT*",
+        "*INDUSTR*",
+        "*SYSTEM*",
+        "*MECHANICAL*",
+        "*TECHNOLOG*",
+        "*& SON*",
+        "* BROTHERS*",
+        "* BROS*",
+        "*PARTNER*",
+        "*ENERGY*",
+        "*CONCRETE*",
+        "* STEEL *",
+        "* STEEL$",
+        "* STEEL,*",
+        "STEEL *",
+        "*STEELWORK*",
+        "*PAINT*",
+        "*FLOOR*",
+        "*DESIGN*",
+        "*RENOVAT*",
+        "*INTERNATIONAL*",
+        "*ENVIRONMENT*",
+        "*ENGINEER*",
+        "*HEATING*",
+        "*DRILL*",
+        "*REPAIR*",
+        "*HANDYMAN*",
+        "*AMERICA*",
+        "*FENC*",
+        "*SOLAR*",
+        "*PAVING*",
+        "*ERECT*",
+        "*SUPPLY*",
+        "*CARPENTRY*",
+        "*MANAGEMENT*",
+        "*INSTALL*",
+        "*WINDOW*",
+        "*LANDSCAP*",
+        "*FOUNDATION*",
+        "*INTERIOR*",
+        "*EXCAVAT*",
+        "*MARINE*",
+        "*WELDING*",
+        "*FABRICAT*",
+        "*MAINTENANCE*",
+        "*SPECIALT*",
+        "*CONTROL*",
+        "*COMMUNICATION*",
+        "*SECURITY*",
+        "*GULF*",
+        "*LOUISIANA*",
+        "*JOINT VENTURE*",
+        "* JV*",
+        "*HABITAT*",
+        "*UNLIMITED*",
+        "*MASONRY*",
+        "*MILLWORK*",
+        "*HOUSING*",
+        "*UNIVERSITY*",
+        "*AUTHORITY*"
+      ]
+    },
+    "person_if_same": [
+      "CompanyName",
+      "QualifyingParty"
+    ],
+    "always": [
+      "name",
+      "street",
+      "city",
+      "license"
+    ],
+    "counted": 265,
+    "counted_on": "2026-12-26",
+    "limits": "Firms from other states with a Louisiana license are in it. The address is the mailing address. About a quarter have no phone. No website."
+  }
+]

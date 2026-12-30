@@ -358,3 +358,17 @@ async def test_contracts_finder_rejects_oversized_page(settings) -> None:
     await http.close()
     with pytest.raises(ValidationError):
         model.model_validate({"keyword": "software", "size": 50})
+
+
+async def test_remoteok_changed_feed_raises_and_notice_only_is_empty(settings) -> None:
+    http = _gateway(
+        settings, lambda request: httpx.Response(200, json=[{"jobId": "1", "title": "Engineer"}])
+    )
+    with pytest.raises(UpstreamError, match="not a posting"):
+        await call_adapter(RemoteOKAdapter(http), "jobs.search", {"tag": "python"})
+    await http.close()
+
+    http = _gateway(settings, lambda request: httpx.Response(200, json=[{"legal": "Link back"}]))
+    result = await call_adapter(RemoteOKAdapter(http), "jobs.search", {"tag": "python"})
+    await http.close()
+    assert result.data["records"] == []

@@ -198,7 +198,9 @@ class PrefixAdapter(SourceAdapter):
         reader = csv.DictReader(result.text.lstrip("\ufeff").splitlines())
         if not {"NPA", "CO Code (NXX)", "Status", "Company"}.issubset(reader.fieldnames or ()):
             raise UpstreamError("Expected a Canadian prefix assignment report")
+        listed = False
         for row in reader:
+            listed = listed or row["NPA"] == npa
             if row["NPA"] != npa or row["CO Code (NXX)"] != nxx:
                 continue
             prefix = f"{npa}-{nxx}"
@@ -225,5 +227,10 @@ class PrefixAdapter(SourceAdapter):
                 ],
                 source_urls=[result.url],
                 upstream_status=result.status_code,
+            )
+        if not listed:
+            raise UpstreamError(
+                f"The report lists no prefix in area code {npa}, so this is not evidence that the "
+                "prefix is unassigned"
             )
         raise ResourceNotFound("Prefix missing from this area code report")

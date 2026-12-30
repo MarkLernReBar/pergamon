@@ -1,0 +1,6 @@
+[
+  {"provider": "usaspending-recipients", "capability": "recipients.search", "options": {"query": "Booz Allen Hamilton Inc.", "limit": 3}},
+  {"provider": "usaspending-recipients", "capability": "recipients.get", "options": {"uei": "MDSWM6MB1BH7", "limit": 3}},
+  {"provider": "usaspending-recipients", "capability": "subawards.search", "options": {"recipient": "Rolls-Royce", "agency": "Navy", "start_date": "2020-10-01", "end_date": "2023-09-30", "limit": 3}},
+  {"provider": "usaspending-recipients", "capability": "recipients.top", "options": {"agency": "Homeland Security", "keyword": "cybersecurity", "fiscal_year": 2025, "limit": 3}}
+]

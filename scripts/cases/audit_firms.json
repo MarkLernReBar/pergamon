@@ -1,0 +1,6 @@
+[
+  {"provider": "pcaob-form-ap", "capability": "audits.search", "options": {"company": "Papa Johns", "history_limit": 3, "limit": 1}},
+  {"provider": "pcaob-form-ap", "capability": "clients.search", "options": {"firm": "EY", "city": "Dallas", "state": "TX", "limit": 2}},
+  {"provider": "pcaob-form-ap", "capability": "changes.search", "options": {"old_firm": "Moss Adams", "new_firm": "Baker Tilly", "filed_from": "2025-06-01", "limit": 2}},
+  {"provider": "pcaob-form-ap", "capability": "firms.rank", "options": {"state": "Ohio", "sort": "clients", "limit": 3}}
+]

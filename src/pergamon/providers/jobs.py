@@ -9,7 +9,7 @@ from pergamon.contracts import AdapterResult, CapabilityDescriptor, Page, Provid
 from pergamon.errors import InvalidOptions, ResourceNotFound, UpstreamError
 from pergamon.http import HttpGateway, ensure_success
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.utils import as_list, as_object, optional_int
+from pergamon.providers.utils import as_list, as_object, identified, optional_int
 
 GREENHOUSE_HOSTS = ("boards-api.greenhouse.io",)
 LEVER_HOSTS = ("api.lever.co",)
@@ -29,19 +29,20 @@ class GreenhouseJobOptions(GreenhouseJobsOptions):
 
 
 class LeverPostingsOptions(BaseModel):
-    site: str = Field(pattern=r"^[a-z0-9-]+$", max_length=120)
+    site: str = Field(pattern=r"^[A-Za-z0-9-]+$", max_length=120)
     limit: int = Field(default=50, ge=1, le=100)
     skip: int = Field(default=0, ge=0, le=10_000)
     team: str | None = Field(default=None, max_length=120)
 
 
 class LeverPostingOptions(BaseModel):
-    site: str = Field(pattern=r"^[a-z0-9-]+$", max_length=120)
+    site: str = Field(pattern=r"^[A-Za-z0-9-]+$", max_length=120)
     posting_id: str = Field(pattern=r"^[A-Za-z0-9-]+$", max_length=120)
 
 
 class AshbyBoardOptions(BaseModel):
-    board_name: str = Field(pattern=r"^[A-Za-z0-9_-]+$", max_length=120)
+    # Some names are a domain or two words, such as example.ai or Acme Labs.
+    board_name: str = Field(pattern=r"^[A-Za-z0-9_-][A-Za-z0-9._ -]*$", max_length=120)
 
 
 class SmartRecruitersPostingsOptions(BaseModel):
@@ -146,8 +147,9 @@ class GreenhouseAdapter(SourceAdapter):
         if result.status_code == 404:
             raise ResourceNotFound(f"Greenhouse job not found: {options.job_id}")
         ensure_success(result, provider=self.provider_id)
+        record = as_object(result.json(), context="Greenhouse job")
         return AdapterResult(
-            data={"job": as_object(result.json(), context="Greenhouse job")},
+            data={"job": identified(record, "id", context="Greenhouse job")},
             source_urls=[result.url],
             attribution="Greenhouse / hiring employer",
         )
@@ -222,8 +224,9 @@ class LeverAdapter(SourceAdapter):
         if result.status_code == 404:
             raise ResourceNotFound(f"Lever posting not found: {options.posting_id}")
         ensure_success(result, provider=self.provider_id)
+        record = as_object(result.json(), context="Lever posting")
         return AdapterResult(
-            data={"posting": as_object(result.json(), context="Lever posting")},
+            data={"posting": identified(record, "id", context="Lever posting")},
             source_urls=[result.url],
             attribution="Lever / hiring employer",
         )
@@ -260,7 +263,7 @@ class AshbyAdapter(SourceAdapter):
             raise UpstreamError(f"Unsupported capability: {capability_id}")
         board = cast(AshbyBoardOptions, options)
         result = await self._http.get(
-            f"https://api.ashbyhq.com/posting-api/job-board/{board.board_name}",
+            f"https://api.ashbyhq.com/posting-api/job-board/{quote(board.board_name)}",
             allowed_hosts=ASHBY_HOSTS,
         )
         if result.status_code == 404:
@@ -330,6 +333,8 @@ class SmartRecruitersAdapter(SourceAdapter):
         payload = as_object(result.json(), context="SmartRecruiters postings")
         postings = as_list(payload.get("content"), context="SmartRecruiters content")
         total = optional_int(payload.get("totalFound"))
+        if not postings and total is not None and total > options.offset:
+            raise UpstreamError(f"SmartRecruiters counts {total} postings but sent none of them")
         next_cursor = None
         if total is not None and options.offset + len(postings) < total:
             next_cursor = str(options.offset + options.limit)
@@ -354,8 +359,9 @@ class SmartRecruitersAdapter(SourceAdapter):
         if result.status_code == 404:
             raise ResourceNotFound(f"SmartRecruiters posting not found: {options.posting_id}")
         ensure_success(result, provider=self.provider_id)
+        record = as_object(result.json(), context="SmartRecruiters posting")
         return AdapterResult(
-            data={"posting": as_object(result.json(), context="SmartRecruiters posting")},
+            data={"posting": identified(record, "id", context="SmartRecruiters posting")},
             source_urls=[result.url],
             attribution="SmartRecruiters / hiring employer",
         )
@@ -429,6 +435,8 @@ class WorkableAdapter(SourceAdapter):
                     source_urls=[url],
                     attribution="Workable / hiring employer",
                 )
+        if jobs and not any(isinstance(job, dict) and job.get("shortcode") for job in jobs):
+            raise UpstreamError("Workable sent jobs without a shortcode, so none could be checked")
         raise ResourceNotFound(f"Workable job not found: {options.shortcode}")
 
 
@@ -490,6 +498,8 @@ class WorkdayAdapter(SourceAdapter):
         payload = as_object(result.json(), context="Workday jobs")
         postings = as_list(payload.get("jobPostings"), context="Workday job postings")
         total = optional_int(payload.get("total"))
+        if not postings and total is not None and total > options.offset:
+            raise UpstreamError(f"Workday counts {total} postings but sent none of them")
         next_cursor = None
         if total is not None and options.offset + len(postings) < total:
             next_cursor = str(options.offset + options.limit)
@@ -517,8 +527,9 @@ class WorkdayAdapter(SourceAdapter):
         if result.status_code == 404:
             raise ResourceNotFound(f"Workday job not found: {options.path}")
         ensure_success(result, provider=self.provider_id)
+        record = as_object(result.json(), context="Workday job")
         return AdapterResult(
-            data={"job": as_object(result.json(), context="Workday job")},
+            data={"job": identified(record, "jobPostingInfo", context="Workday job")},
             source_urls=[result.url],
             attribution="Workday / hiring employer",
         )

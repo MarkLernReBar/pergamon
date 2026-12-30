@@ -9,7 +9,7 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
-from pergamon.errors import UpstreamError
+from pergamon.errors import NetworkRefused, UpstreamError
 from pergamon.http import HttpGateway
 from pergamon.providers import sales_sources
 from pergamon.providers.b2b_intelligence import (
@@ -108,6 +108,15 @@ def test_revenue_skips_quarters_and_labels_a_company_stopped_using() -> None:
     ]
 
 
+def test_sales_with_excise_taxes_are_not_the_revenue() -> None:
+    from pergamon.providers.government import annual_revenue
+
+    taxed = "RevenueFromContractWithCustomerIncludingAssessedTax"
+    year = ("2025-01-01", "2025-12-31")
+    facts = [("Revenues", _fact(100, *year)), (taxed, _fact(120, *year))]
+    assert [annual_revenue(some)[0]["revenue"] for some in (facts, facts[1:])] == [100, 120]
+
+
 async def test_form_d_says_when_only_outside_funds_use_the_name(settings) -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         if request.url.host != "efts.sec.gov":
@@ -187,8 +196,8 @@ async def test_carriers_search_builds_a_bounded_query(settings) -> None:
         assert "`power_units`::number >= 10" in where
         assert "`crgo_construct` = 'X'" in where
         assert "`add_date` >= '20260101'" in where
-        assert "contains(upper(`legal_name`),upper('plumbing'))" in where
-        assert "contains(upper(`dba_name`),upper('plumbing'))" in where
+        assert "contains(upper(`legal_name`),'PLUMBING')" in where
+        assert "contains(upper(`dba_name`),'PLUMBING')" in where
         assert "$order" not in request.url.params
         assert "email_address" in request.url.params["$select"]
         assert "company_officer_1" in request.url.params["$select"]
@@ -459,3 +468,209 @@ async def test_fleet_results_say_when_counts_look_wrong(settings) -> None:
     facts = _compact(call, result.primitives[0]).facts
     assert (facts["power_units"], facts["drivers"]) == (7000, 2)
     assert "filing error" in facts["count_warning"]
+
+
+def _form_d_hits(total: object, *sources: dict, **extra: object) -> dict:
+    lists = {name: [] for name in ("ciks", "display_names", "biz_locations", "inc_states", "items")}
+    rows = [{"_id": f"{i}:primary_doc.xml", "_source": lists | s} for i, s in enumerate(sources)]
+    return {"hits": {"total": {"value": total}, "hits": rows}, **extra}
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"message": "Service unavailable"},
+        _form_d_hits(4),
+        _form_d_hits(None),
+        _form_d_hits(0, timed_out=True),
+        _form_d_hits(1, {"company": "Acme Robotics, Inc."}),
+    ],
+)
+async def test_an_unreadable_form_d_search_is_not_an_empty_one(settings, payload) -> None:
+    with pytest.raises(UpstreamError, match="not evidence|Expected object"):
+        await _run(
+            settings,
+            SecFormDAdapter,
+            lambda request: httpx.Response(200, json=payload),
+            "offerings.search",
+            FormDSearchInput(query="Acme Robotics"),
+        )
+
+
+async def test_form_d_search_with_no_hits_stays_empty_and_counts_skipped_rows(settings) -> None:
+    async def search(payload: dict):
+        return await _run(
+            settings,
+            SecFormDAdapter,
+            lambda request: httpx.Response(200, json=payload),
+            "offerings.search",
+            FormDSearchInput(query="Acme Robotics", include_details=False),
+        )
+
+    empty = await search(_form_d_hits(0, timed_out=False))
+    assert empty.data["filings"] == [] and empty.data["total_hits"] == 0
+    named = {"display_names": ["Acme Robotics, Inc.  (CIK 0001234567)"], "form": "D"}
+    partial = await search(_form_d_hits(2, named, {"form": "D"}))
+    assert partial.data["filings_under_this_name"] == 1
+    assert "1 filings had no issuer name" in partial.data["note"]
+
+
+def test_a_page_that_is_not_a_form_d_is_an_error() -> None:
+    with pytest.raises(UpstreamError, match="layout"):
+        parse_form_d(b"<html><body>Moved</body></html>")
+
+
+def _fleet_handler(rows: object, total: object):
+    def handler(request: httpx.Request) -> httpx.Response:
+        asked = request.url.params
+        counting = "count(" in asked.get("$query", asked.get("$select", ""))
+        return httpx.Response(200, json=total if counting else rows)
+
+    return handler
+
+
+@pytest.mark.parametrize(
+    ("rows", "total"),
+    [
+        ({"message": "Moved"}, [{"total": "3"}]),
+        ([], [{"total": "3"}]),
+        ([{"usdot": "7", "company": "ACME"}], [{"total": "1"}]),
+    ],
+)
+async def test_an_unreadable_fleet_answer_is_not_an_empty_one(settings, rows, total) -> None:
+    search = CarrierSearch(state="OH", include_total=True)
+    with pytest.raises(UpstreamError, match="not evidence"):
+        await _run(
+            settings, FmcsaCensusAdapter, _fleet_handler(rows, total), "carriers.search", search
+        )
+
+
+async def test_fleet_search_keeps_true_empty_answers_and_good_rows(settings) -> None:
+    async def run(rows: object, total: object, **options: object):
+        search = CarrierSearch(state="OH", include_total=True, **options)
+        handler = _fleet_handler(rows, total)
+        return await _run(settings, FmcsaCensusAdapter, handler, "carriers.search", search)
+
+    empty = await run([], [{"total": "0"}])
+    assert (empty.data["carriers"], empty.data["total"]) == ([], 0)
+    past_the_end = await run([], [{"total": "3"}], offset=20)
+    assert past_the_end.data["carriers"] == []
+
+    good = {"dot_number": "7", "legal_name": "ACME"}
+    partial = await run([good, {"dot_number": "8"}], [{"total": "9"}], limit=2)
+    assert partial.data["count"] == 1
+    assert "1 companies had no name" in partial.data["note"]
+    assert partial.page.next_cursor == "2"
+    uncounted = await run([good], {"message": "Moved"})
+    assert uncounted.data["total"] is None and "total could not" in uncounted.data["note"]
+
+
+async def test_finder_tells_a_changed_catalog_from_one_with_no_match(settings) -> None:
+    async def find(payload: dict, column: str | None = None):
+        def handler(request: httpx.Request) -> httpx.Response:
+            return httpx.Response(200, json=payload)
+
+        search = FindDatasets(query="permits", column=column)
+        return await _run(settings, OpenDataFinder, handler, "datasets.find", search)
+
+    resource = {"id": "ydr8-5enu", "name": "Permits", "columns_field_name": ["ward"]}
+    table = {"metadata": {"domain": "data.cityofchicago.org"}, "resource": resource}
+    no_columns = {**table, "resource": {"id": "ydr8-5enu", "name": "Permits"}}
+    for payload in (
+        {"message": "Moved"},
+        {"results": [], "resultSetSize": 12},
+        {"results": [{"dataset": "ydr8-5enu"}]},
+        {"results": [{"resource": resource}]},
+    ):
+        with pytest.raises(UpstreamError, match="not evidence"):
+            await find(payload)
+    with pytest.raises(UpstreamError, match="not evidence"):
+        await find({"results": [no_columns]}, column="ward")
+
+    assert (await find({"results": [], "resultSetSize": 0})).data["datasets"] == []
+    assert (await find({"results": [table]}, column="contractor")).data["datasets"] == []
+    partial = await find({"results": [table, "changed"]})
+    (found,) = partial.data["datasets"]
+    assert found["columns"] == [{"id": "ward", "type": None}]
+    assert "1 tables could not be read" in partial.data["note"]
+
+
+async def test_finder_asks_the_named_portal_when_the_shared_catalog_is_shut(settings) -> None:
+    asked = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        asked.append(request.url.host)
+        if request.url.host == "api.us.socrata.com":
+            raise httpx.ProxyError("403 Forbidden", request=request)
+        columns = ["contact_1_name"]
+        resource = {"id": "ydr8-5enu", "name": "Permits", "columns_field_name": columns}
+        table = {"metadata": {"domain": request.url.host}, "resource": resource}
+        return httpx.Response(200, json={"results": [table], "resultSetSize": 1})
+
+    async def find(**options):
+        search = FindDatasets(**options)
+        return await _run(settings, OpenDataFinder, handler, "datasets.find", search)
+
+    result = await find(query="building permits Chicago")
+    (found,) = result.data["datasets"]
+    assert found["provider"] == "portal-data-cityofchicago-org"
+    assert asked == ["api.us.socrata.com", "data.cityofchicago.org"]
+    assert "Other places were not searched" in result.data["note"]
+
+    # A column no table has is told apart from a table that does not exist.
+    lacking = await find(query="building permits Chicago", column="contractor")
+    assert lacking.data["datasets"] == [] and lacking.data["without_column"] == 1
+    assert "have no column named contractor" in lacking.data["note"]
+
+    with pytest.raises(NetworkRefused, match="Name a city, county or state"):
+        await find(query="building permits")
+
+
+async def test_finder_puts_the_named_city_before_other_places(settings) -> None:
+    """The shared catalog ranks a demolition list elsewhere above the city's own permits."""
+    asked = []
+
+    def table(host: str, key: str, title: str) -> dict:
+        resource = {"id": key, "name": title, "columns_field_name": ["contact_1_name"]}
+        return {"metadata": {"domain": host}, "resource": resource}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        query, host = request.url.params["q"], request.url.params.get("domains")
+        asked.append((query, host))
+        if host is None:
+            found = [table("www.dallasopendata.com", "aaaa-0001", "Demolition List")]
+        elif query == "building permits":
+            found = [
+                table(host, "aaaa-0002", "Time to issue permits"),
+                table(host, "aaaa-0003", "Building Permits"),
+            ]
+        else:
+            found = [table(host, "aaaa-0004", "Demolition Notices")]
+        return httpx.Response(200, json={"results": found, "resultSetSize": len(found)})
+
+    async def find(**options):
+        search = FindDatasets(**options)
+        return await _run(settings, OpenDataFinder, handler, "datasets.find", search)
+
+    result = await find(query="Firms that got demolition permits in Chicago last month")
+    assert [row["title"] for row in result.data["datasets"]] == [
+        "Building Permits",
+        "Demolition Notices",
+        "Demolition List",
+    ]
+    assert [item.title for item in result.primitives] == [
+        "Building Permits",
+        "Demolition Notices",
+        "Demolition List",
+    ]
+    city = "data.cityofchicago.org"
+    assert asked[1:] == [("building permits", city), ("demolition permits", city)]
+
+    # A column the city names otherwise must not hide its table.
+    marked = await find(query="demolition permits in Chicago", column="contractor")
+    assert [row["no_column_named"] for row in marked.data["datasets"]] == ["contractor"] * 2
+    assert "contact or applicant" in marked.data["note"]
+
+    asked.clear()
+    await find(query="public transportation permits")
+    assert len(asked) == 1, "a general word of a portal's name is not a place"

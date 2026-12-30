@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import httpx
+import pytest
 from conftest import call_adapter
 
+from pergamon.errors import ResourceNotFound, UpstreamError
 from pergamon.http import HttpGateway
 from pergamon.providers.lifescience import (
     AlphaFoldAdapter,
@@ -79,3 +81,37 @@ async def test_pubchem_search_limits_properties(settings) -> None:
     await http.close()
     assert result.data["count"] == 1
     assert result.data["properties"][0]["CID"] == 1
+
+
+@pytest.mark.parametrize(
+    ("adapter_type", "capability", "options", "record"),
+    [
+        (UniProtAdapter, "proteins.get", {"accession": "P51587"}, {"primaryAccession": "P51587"}),
+        (
+            ChEMBLAdapter,
+            "molecules.get",
+            {"chembl_id": "CHEMBL25"},
+            {"molecule_chembl_id": "CHEMBL25"},
+        ),
+    ],
+)
+async def test_a_record_without_its_id_is_an_error(
+    settings, adapter_type, capability, options, record
+) -> None:
+    async def ask(status, body):
+        http = HttpGateway(
+            settings,
+            transport=httpx.MockTransport(lambda request: httpx.Response(status, json=body)),
+            resolve_dns=False,
+        )
+        try:
+            return await call_adapter(adapter_type(http), capability, options)
+        finally:
+            await http.close()
+
+    for body in ({}, {"status": "ok"}):
+        with pytest.raises(UpstreamError):
+            await ask(200, body)
+    with pytest.raises(ResourceNotFound):
+        await ask(404, {})
+    assert record in (await ask(200, record)).data.values()

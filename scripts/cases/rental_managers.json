@@ -1,0 +1,4 @@
+[
+  {"provider": "rental-managers", "capability": "managers.search", "options": {"registry": "new-york-city", "place": "Brooklyn", "min_units": 1000, "limit": 3}},
+  {"provider": "rental-managers", "capability": "managers.properties", "options": {"registry": "oregon", "manager": "Cascade Management", "limit": 2}}
+]

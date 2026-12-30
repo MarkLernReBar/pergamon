@@ -1,0 +1,25 @@
+[
+ {
+  "provider": "crux-popularity",
+  "capability": "sites.rank",
+  "options": {
+   "domains": [
+    "https://www.zillow.com/homes",
+    "redfin.com",
+    "stripe.com"
+   ]
+  }
+ },
+ {
+  "provider": "crux-popularity",
+  "capability": "sites.compare_months",
+  "options": {
+   "domains": [
+    "redfin.com",
+    "claude.ai"
+   ],
+   "from_month": "2025-11",
+   "to_month": "2026-11"
+  }
+ }
+]

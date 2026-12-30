@@ -194,7 +194,8 @@ def test_installed_plugin_runs_the_pinned_source(tmp_path: Path) -> None:
     assert result.returncode == 0, result.stderr
     args = result.stdout.splitlines()
     assert args[:2] == ["tool", "run"]
-    assert args[args.index("--from") + 1] == f"git+https://github.com/MarkLernReBar/pergamon@{ref}"
+    source = f"git+https://github.com/MarkLernReBar/pergamon@{ref}"
+    assert args[args.index("--from") + 1] == f"pergamon[lakehouse] @ {source}"
     assert args[-3:] == ["pergamon", "mcp", "--compact"]
 
 

@@ -1,7 +1,10 @@
 from __future__ import annotations
 
 import httpx
+import pytest
+from conftest import call_adapter
 
+from pergamon.errors import ResourceNotFound, UpstreamError
 from pergamon.http import HttpGateway
 from pergamon.providers.scholarly import (
     ArxivAdapter,
@@ -118,3 +121,72 @@ async def test_arxiv_parses_atom_entries(settings) -> None:
     assert entry["authors"] == ["Ada Lovelace"]
     assert entry["primary_category"] == "cs.AI"
     assert entry["doi"] == "10.48550/arXiv.2401.00001"
+
+
+async def _ask(settings, adapter, capability, options, *replies) -> object:
+    left = list(replies)
+    http = HttpGateway(
+        settings, transport=httpx.MockTransport(lambda _: left.pop(0)), resolve_dns=False
+    )
+    try:
+        return await call_adapter(adapter(http), capability, options)
+    finally:
+        await http.close()
+
+
+def _found(*ids: object) -> httpx.Response:
+    return httpx.Response(200, json={"esearchresult": {"count": str(len(ids)), "idlist": [*ids]}})
+
+
+async def test_pubmed_papers_that_cannot_be_read_are_not_left_out_in_silence(settings) -> None:
+    search = (settings, PubMedAdapter, "articles.search", {"query": "asthma"})
+    empty = await _ask(*search, _found())
+    assert empty.data["ids"] == [] and "note" not in empty.data
+    with pytest.raises(UpstreamError):
+        await _ask(*search, _found({"id": "1"}))
+    with pytest.raises(UpstreamError):
+        await _ask(*search, _found("1", "2"), httpx.Response(200, json={"result": {}}))
+    part = httpx.Response(200, json={"result": {"1": {"title": "One"}}})
+    result = await _ask(*search, _found("1", "2"), part)
+    assert len(result.data["summaries"]) == 1 and "1 of 2 rows" in result.data["note"]
+
+
+async def test_pubmed_says_not_found_only_when_the_answer_lists_its_ids(settings) -> None:
+    get = (settings, PubMedAdapter, "articles.get", {"pmid": "1"})
+    abstract = httpx.Response(200, text="")
+    with pytest.raises(ResourceNotFound):
+        await _ask(*get, httpx.Response(200, json={"result": {"uids": []}}), abstract)
+    with pytest.raises(UpstreamError) as error:
+        await _ask(*get, httpx.Response(200, json={"result": {"records": []}}), abstract)
+    assert not isinstance(error.value, ResourceNotFound)
+
+
+async def test_arxiv_is_empty_only_when_it_counts_none(settings) -> None:
+    def feed(total: str) -> httpx.Response:
+        return httpx.Response(
+            200,
+            text='<feed xmlns="http://www.w3.org/2005/Atom" '
+            f'xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/">{total}</feed>',
+        )
+
+    search = (settings, ArxivAdapter, "papers.search", {"query": "all:x"})
+    count = "<opensearch:totalResults>{}</opensearch:totalResults>"
+    assert (await _ask(*search, feed(count.format(0)))).data["entries"] == []
+    for reply in (feed(""), feed(count.format(7)), httpx.Response(200, text="<html/>")):
+        with pytest.raises(UpstreamError):
+            await _ask(*search, reply)
+
+
+@pytest.mark.parametrize("page", ["<html>Access denied</html>", '{"error": "busy"}', ""])
+async def test_a_foreign_page_is_not_a_pubmed_abstract(settings, page) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("esummary.fcgi"):
+            return httpx.Response(200, json={"result": {"12345": {"title": "Asthma"}}})
+        return httpx.Response(200, text=page)
+
+    http = HttpGateway(settings, transport=httpx.MockTransport(handler), resolve_dns=False)
+    result = await call_adapter(PubMedAdapter(http), "articles.get", {"pmid": "12345"})
+    await http.close()
+    assert result.data["summary"]["title"] == "Asthma"
+    assert result.data["abstract"] is None
+    assert "could not be read" in result.data["note"]

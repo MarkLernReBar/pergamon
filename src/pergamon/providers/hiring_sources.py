@@ -414,6 +414,8 @@ class RemoteOKAdapter(SourceAdapter):
         for entry in payload:
             record = as_object(entry, context="Remote OK entry")
             if "id" not in record:
+                if "legal" not in record:
+                    raise UpstreamError("Remote OK sent an entry that is not a posting or notice")
                 legal_notice = legal_notice or text_value(record.get("legal"))
                 continue
             postings.append(record)

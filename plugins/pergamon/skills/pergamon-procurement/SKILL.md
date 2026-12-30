@@ -7,8 +7,14 @@ description: Find public procurement notices and screen tenders for location, bu
 
 Use `research` with topic `tenders` and a concise procurement term. Separate
 Contracts Finder, TED and World Bank results. For an open UK opportunity use
-`contracts-finder:notices.search` with `status=Open`. Check CPV and publication
+`contracts-finder:notices.search` with `status=Open`. For high-value UK tenders use
+`uk-find-a-tender:tenders.search`, and `awards.search` for winners and end dates. Check CPV and publication
 filters on TED with `search_capabilities` before narrowing.
+
+For open US federal bids use `sam-opportunities:notices.search` with `execute`. Filter by words in
+the title, `naics`, `state`, `set_aside` or `due_before`. Read the full notice with `notices.get`.
+Many notices name no state, so read the counts in `left_out` before you say there are none. State and
+city bids are not in that file.
 
 Check the buyer, jurisdiction, submission deadline and time zone against the
 original notice. A pipeline or award notice is not an open solicitation. Mark

@@ -24,10 +24,12 @@ def test_unchanged_independent_evaluation_inputs(suite):
         assert hashlib.sha256((SUITE / suite / name).read_bytes()).hexdigest() == digest
 
 
-# Controls unlocked from blanket refusal (financing valuation, hiring, salary,
-# contractor insurance, private revenue, vendor procurement) now clarify rather
-# than hard-refusing, while still never executing ungrounded calls.
+# Controls unlocked from blanket refusal (employment status, financing valuation,
+# hiring, salary, contractor insurance, private revenue, vendor procurement) now
+# clarify rather than hard-refusing, while still never executing ungrounded calls.
 _UNLOCKED_CLARIFY = {
+    ("cases", "control-02"),
+    ("cases", "control-21"),
     ("cases", "control-27"),
     ("cases", "control-31"),
     ("field", "control-23"),

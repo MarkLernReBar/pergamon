@@ -46,8 +46,10 @@ from pergamon.probe import (
     run_batch_probe,
     run_probe,
 )
+from pergamon.providers.drug_discounts import import_hrsa_340b
 from pergamon.providers.factory import build_adapters
 from pergamon.providers.lakehouse import (
+    import_faa_aircraft,
     import_fmcsa_fleets,
     import_form5500,
     import_osha_ita,
@@ -64,7 +66,7 @@ from pergamon.research import (
     ResearchRequest,
     Topic,
 )
-from pergamon.sales_facts import fact_map, matching_facts
+from pergamon.sales_facts import fact_map, matching_facts, matching_gaps
 from pergamon.sessions import SessionStore
 from pergamon.tables import csv_lines, query_digest
 from pergamon.taxonomy import category_summaries
@@ -215,13 +217,16 @@ def _parser() -> argparse.ArgumentParser:
     sizing_cmd.add_argument("-o", "--output", dest="out", type=Path, help="Save output to file")
     lh = subparsers.add_parser(
         "lakehouse",
-        help="Inspect or import local Parquet lakehouse stores (Form 5500, OSHA, FMCSA)",
+        help="Inspect or import local Parquet lakehouse stores (Form 5500, OSHA, FMCSA, FAA, 340B)",
     )
     lh_sub = lh.add_subparsers(dest="lakehouse_action", required=True)
     lh_status = lh_sub.add_parser("status", help="Show DuckDB and local store status")
     lh_status.add_argument("--store", type=Path, help="Override PERGAMON_LAKEHOUSE_DIR")
     lh_imp = lh_sub.add_parser("import", help="Convert a public CSV/ZIP into local Parquet")
-    lh_imp.add_argument("dataset", choices=["form5500", "osha-ita", "fmcsa-fleets"])
+    lh_imp.add_argument(
+        "dataset",
+        choices=["form5500", "osha-ita", "fmcsa-fleets", "faa-aircraft", "hrsa-340b"],
+    )
     lh_imp.add_argument("--file", required=True, type=Path, help="Downloaded public CSV or ZIP")
     lh_imp.add_argument("--store", type=Path, help="Target lakehouse directory")
     lh_reg = lh_sub.add_parser(
@@ -1209,12 +1214,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "facts":
         known = fact_map()
         matched = matching_facts(args.question) if args.question else list(known.facts)
+        missing = matching_gaps(args.question) if args.question else []
         fact_listing = {
+            # The part of the question that no source holds. It outweighs the facts below it.
+            "not_covered_here": [gap.model_dump(mode="json") for gap in missing],
             "facts": [fact.model_dump(mode="json") for fact in matched],
             "not_covered": [gap.model_dump(mode="json") for gap in known.not_covered],
         }
         print(json.dumps(fact_listing, indent=2, ensure_ascii=False))
-        return 0 if matched else 1
+        return 0 if matched or missing else 1
     if args.command == "lakehouse":
         settings = Settings()
         store = args.store or settings.lakehouse_dir
@@ -1242,6 +1250,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                     "form5500": import_form5500,
                     "osha-ita": import_osha_ita,
                     "fmcsa-fleets": import_fmcsa_fleets,
+                    "faa-aircraft": import_faa_aircraft,
+                    "hrsa-340b": import_hrsa_340b,
                 }
                 receipt = importers[args.dataset](args.file, store)
             print(json.dumps(receipt, indent=2))

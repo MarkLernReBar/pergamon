@@ -204,6 +204,8 @@ PHRASES: dict[tuple[str, ...], tuple[str, ...]] = {
     ("salary", "range"): ("compensation", "salary"),
     ("salary", "ranges"): ("compensation", "salary"),
     ("pay", "range"): ("compensation", "salary"),
+    ("role", "pay"): ("compensation", "salary", "job"),
+    ("job", "pay"): ("compensation", "salary", "job"),
     ("pay", "ranges"): ("compensation", "salary"),
     ("free", "images"): ("image", "licensed"),
     ("openly", "licensed"): ("licensed",),
@@ -471,6 +473,8 @@ ALIASES: dict[str, tuple[str, ...]] = {
     "legal": ("legal", "law", "court"),
     "legislation": ("legislation", "bill", "openstates"),
     "legislative": ("legislation", "bill", "openstates"),
+    "legislature": ("legislature", "legislation", "bill", "openstates"),
+    "legislatures": ("legislature", "legislation", "bill", "openstates"),
     "opinion": ("opinion", "opinions", "courtlistener"),
     "opinions": ("opinion", "opinions", "courtlistener"),
     "mp": ("mp", "mps", "member", "parliament"),
@@ -903,8 +907,11 @@ class LexicalIndex:
                 found.append((term, False))
         return found
 
-    def rank(self, query: str) -> list[tuple[str, float]]:
-        """Rank documents for a request; empty when nothing relevant exists."""
+    def rank(self, query: str, *, without: frozenset[str] = frozenset()) -> list[tuple[str, float]]:
+        """Rank documents for a request; empty when nothing relevant exists.
+
+        ``without`` leaves out providers, so that one cannot set the bar the others must reach.
+        """
 
         def concept_idf(concept: Concept, terms: list[tuple[str, bool]]) -> float:
             # The literal form defines how informative the intent is; synonyms
@@ -939,14 +946,23 @@ class LexicalIndex:
             return []
         if re.search(r"\b(?:tracking number|showtimes?)\b", normalized):
             return []
-        if re.search(r"\b(?:book|reserve) (?:an? |the )?(?:flight|hotel|ticket)\b", normalized):
+        if re.search(
+            r"\b(?:book|reserve) (?:me |us )?(?:an? |the )?"
+            r"(?:flight|hotel|ticket|room|seat|table)\b",
+            normalized,
+        ):
             return []
         if re.search(r"^send (?:an? |the )?(?:email|message)\b", normalized):
+            return []
+        # What visitors think of one restaurant or shop is not in any open source.
+        if re.search(
+            r"\bhow (?:do|did|does|would) (?:people|visitors|diners|guests) rate\b", normalized
+        ):
             return []
         head, _, tail = normalized.partition(" about ")
         # A new request after the topic can name the actual resource being sought.
         if tail and (request := re.search(r"\band (?:(?:i|we) )?(?:need|want)\s+", tail)):
-            query = tail[request.end():]
+            query = tail[request.end() :]
             head, _, tail = query.partition(" about ")
         qualifiers: list[Concept] = []
         if tail and any(not c.weak and self._known_terms(c) for c in query_terms(head).concepts):
@@ -1013,6 +1029,8 @@ class LexicalIndex:
         ranked: list[tuple[float, str, int]] = []
         denominator = subject_idf * self._max_term_weight
         for position, matches in best.items():
+            if self._documents[position].key.partition(":")[0] in without:
+                continue
             coverage = (
                 sum(concepts[number][2] for number in matches if not concepts[number][0].weak)
                 / subject_idf

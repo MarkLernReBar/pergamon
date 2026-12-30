@@ -1,0 +1,5 @@
+[
+  {"provider": "irs-tax-preparers", "capability": "preparers.search", "options": {"city": "Dover, DE", "credentials": ["CPA"], "has_phone": true, "limit": 2}},
+  {"provider": "irs-tax-preparers", "capability": "firms.search", "options": {"city": "Wilmington, DE", "min_preparers": 5, "limit": 2}},
+  {"provider": "irs-tax-preparers", "capability": "areas.rank", "options": {"state": "Delaware", "group_by": "city", "limit": 3}}
+]

@@ -1,0 +1,17 @@
+[
+ {
+  "provider": "census-geocoder",
+  "capability": "addresses.match",
+  "options": {
+   "address": "350 Fifth Avenue, Suite 3300, New York, NY 10118"
+  }
+ },
+ {
+  "provider": "census-geocoder",
+  "capability": "coordinates.lookup",
+  "options": {
+   "latitude": 41.7658,
+   "longitude": -72.6734
+  }
+ }
+]

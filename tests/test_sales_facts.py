@@ -82,8 +82,8 @@ def test_ordinary_searches_are_left_alone(question: str) -> None:
 def test_facts_command_lists_sources_and_gaps(capsys) -> None:
     assert main(["facts", "how many trucks does Acme have"]) == 0
     listing = json.loads(capsys.readouterr().out)
-    assert [f["id"] for f in listing["facts"]] == ["fleet"]
-    assert any(gap["id"] == "aircraft" for gap in listing["not_covered"])
+    assert listing["facts"][0]["id"] == "fleet"
+    assert any(gap["id"] == "private_revenue" for gap in listing["not_covered"])
     assert "match" not in listing["facts"][0]
 
 

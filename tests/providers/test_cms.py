@@ -4,7 +4,7 @@ import httpx
 import pytest
 from conftest import call_adapter
 
-from pergamon.errors import InvalidOptions
+from pergamon.errors import InvalidOptions, ResourceNotFound, UpstreamError
 from pergamon.http import HttpGateway
 from pergamon.providers.cms import (
     WikidataAdapter,
@@ -114,3 +114,55 @@ async def test_wikidata_sparql_returns_bindings_and_primitives(settings) -> None
     assert result.data["bindings"][0]["itemLabel"]["value"] == "Douglas Adams"
     assert result.primitives[0].title == "http://www.wikidata.org/entity/Q42"
     assert result.primitives[0].attributes["binding"]["itemLabel"]["value"] == "Douglas Adams"
+
+
+async def test_wiki_tells_no_match_from_an_unreadable_answer(settings) -> None:
+    async def ask(adapter_type, capability, options, body):
+        http = HttpGateway(
+            settings,
+            transport=httpx.MockTransport(lambda request: httpx.Response(200, json=body)),
+            resolve_dns=False,
+        )
+        try:
+            needs = (settings, http) if adapter_type is WikipediaAdapter else (http,)
+            adapter = adapter_type(*needs)
+            return await call_adapter(adapter, capability, options)
+        finally:
+            await http.close()
+
+    search = (WikipediaAdapter, "pages.search", {"query": "zzzz"})
+    assert (await ask(*search, {"batchcomplete": True})).data["count"] == 0
+    for body in ({}, {"batchcomplete": True, "error": {"code": "busy"}}):
+        with pytest.raises(UpstreamError):
+            await ask(*search, body)
+    page = (WikipediaAdapter, "pages.get", {"title": "Zzzz"})
+    for flag in ("missing", "invalid"):
+        with pytest.raises(ResourceNotFound):
+            await ask(*page, {"query": {"pages": [{"title": "Zzzz", flag: True}]}})
+    with pytest.raises(UpstreamError):
+        await ask(*page, {"query": {"pages": [{"title": "Zzzz"}]}})
+    entity = (WikidataAdapter, "entities.get", {"id": "Q1"})
+    with pytest.raises(ResourceNotFound):
+        await ask(*entity, {"entities": {"Q1": {"id": "Q1", "missing": ""}}})
+    with pytest.raises(UpstreamError, match="no answer"):
+        await ask(*entity, {"entities": {}})
+
+
+async def test_a_wordpress_record_without_its_id_is_an_error(settings) -> None:
+    async def ask(capability, body):
+        http = HttpGateway(
+            settings,
+            transport=httpx.MockTransport(lambda request: httpx.Response(200, json=body)),
+            resolve_dns=False,
+        )
+        try:
+            options = {"site": "a4m", "id": 7}
+            return await call_adapter(WordPressAdapter(settings, http), capability, options)
+        finally:
+            await http.close()
+
+    for capability in ("posts.get", "pages.get"):
+        for body in ({}, {"status": "ok"}):
+            with pytest.raises(UpstreamError, match="could not be read"):
+                await ask(capability, body)
+        assert {"id": 7} in (await ask(capability, {"id": 7})).data.values()

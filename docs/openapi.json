@@ -1023,8 +1023,8 @@
             "anyOf": [
               {
                 "enum": [
-                  "edgar-snapshot",
-                  "sec"
+                  "sec",
+                  "edgar-snapshot"
                 ],
                 "type": "string"
               },
@@ -1555,6 +1555,14 @@
               "$ref": "#/components/schemas/CatalogEntry"
             },
             "title": "Catalog",
+            "type": "array"
+          },
+          "not_covered": {
+            "description": "Facts in the question that no source holds",
+            "items": {
+              "$ref": "#/components/schemas/NotCoveredMatch"
+            },
+            "title": "Not Covered",
             "type": "array"
           },
           "providers": {
@@ -4047,6 +4055,61 @@
           "calls"
         ],
         "title": "MonitorInputs",
+        "type": "object"
+      },
+      "NotCoveredMatch": {
+        "description": "The honest answer to a question about a fact that no source of Pergamon holds.",
+        "properties": {
+          "capability": {
+            "title": "Capability",
+            "type": "null"
+          },
+          "fact": {
+            "title": "Fact",
+            "type": "string"
+          },
+          "help": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What those tools can tell you",
+            "title": "Help"
+          },
+          "instead": {
+            "description": "provider:capability that gives something near",
+            "items": {
+              "type": "string"
+            },
+            "title": "Instead",
+            "type": "array"
+          },
+          "kind": {
+            "const": "not_covered",
+            "default": "not_covered",
+            "title": "Kind",
+            "type": "string"
+          },
+          "provider": {
+            "description": "Always null. There is nothing to run.",
+            "title": "Provider",
+            "type": "null"
+          },
+          "source": {
+            "description": "Who holds the fact, or why nobody publishes it",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fact",
+          "source"
+        ],
+        "title": "NotCoveredMatch",
         "type": "object"
       },
       "Objective": {
@@ -7976,6 +8039,7 @@
     },
     "/v1/capabilities/search": {
       "get": {
+        "description": "Tools for a plain question. A kind=not_covered row says that no source holds the fact.",
         "operationId": "search_capabilities_v1_capabilities_search_get",
         "parameters": [
           {
@@ -8005,7 +8069,14 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/CapabilityMatch"
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/NotCoveredMatch"
+                      },
+                      {
+                        "$ref": "#/components/schemas/CapabilityMatch"
+                      }
+                    ]
                   },
                   "title": "Response Search Capabilities V1 Capabilities Search Get",
                   "type": "array"

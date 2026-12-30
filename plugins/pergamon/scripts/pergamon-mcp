@@ -73,7 +73,7 @@ while [ "$dir" != "/" ]; do
     uv=$(find_uv) ||
       die "found a Pergamon checkout at $dir but uv is not on PATH; run $plugin_root/scripts/install-mcp-env.sh once"
     cd "$dir"
-    exec "$uv" run --project "$dir" --frozen pergamon mcp --compact
+    exec "$uv" run --project "$dir" --frozen --extra lakehouse pergamon mcp --compact
   fi
   dir=$(dirname -- "$dir")
 done
@@ -90,4 +90,5 @@ if [ -z "$ref" ] && [ -r "$plugin_root/runtime-ref" ]; then
 fi
 [ -n "$ref" ] || die "$plugin_root/runtime-ref is missing; reinstall the plugin or set PERGAMON_MCP_REF"
 exec "$uv" tool run --python ">=3.11" \
-  --from "git+https://github.com/MarkLernReBar/pergamon@$ref" pergamon mcp --compact
+  --from "pergamon[lakehouse] @ git+https://github.com/MarkLernReBar/pergamon@$ref" \
+  pergamon mcp --compact

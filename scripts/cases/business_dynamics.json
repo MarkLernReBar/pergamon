@@ -1,0 +1,27 @@
+[
+  {
+    "provider": "census-business-dynamics",
+    "capability": "growth.rank",
+    "options": {
+      "rank": "metros",
+      "industry": "construction",
+      "limit": 3
+    }
+  },
+  {
+    "provider": "census-business-dynamics",
+    "capability": "growth.trend",
+    "options": {
+      "county": "Travis County, TX",
+      "from_year": 2019
+    }
+  },
+  {
+    "provider": "census-business-dynamics",
+    "capability": "firms.profile",
+    "options": {
+      "state": "TX",
+      "industry": "restaurants"
+    }
+  }
+]

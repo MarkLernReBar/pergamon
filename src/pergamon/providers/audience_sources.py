@@ -20,7 +20,7 @@ from pergamon.primitive_utils import (
 )
 from pergamon.primitives import Entity, Observation, Primitive, Publication
 from pergamon.providers.base import EmptyOptions, SourceAdapter
-from pergamon.providers.utils import as_object
+from pergamon.providers.utils import as_object, unread_note
 
 WIKIMEDIA_HOSTS = ("wikimedia.org",)
 GDELT_HOSTS = ("api.gdeltproject.org",)
@@ -214,6 +214,7 @@ class WikimediaPageviewsAdapter(SourceAdapter):
                 "project": project,
                 "days": records,
                 "count": len(records),
+                **unread_note(len(items) - len(records), len(items), context="Wikimedia pageviews"),
             },
             source_urls=[result.url],
             upstream_status=result.status_code,
@@ -278,6 +279,9 @@ class WikimediaPageviewsAdapter(SourceAdapter):
                 "project": project,
                 "articles": records,
                 "count": len(records),
+                **unread_note(
+                    len(articles) - len(records), len(articles), context="Wikimedia top articles"
+                ),
             },
             source_urls=[result.url],
             upstream_status=result.status_code,
@@ -346,7 +350,8 @@ class GdeltAdapter(SourceAdapter):
         )
         ensure_success(result, provider=self.provider_id)
         body = as_object(result.json(), context="GDELT response")
-        raw = as_list(body.get("articles"))
+        # GDELT sends an empty object when no article matches.
+        raw = as_list(body.get("articles")) if body else []
         if raw is None:
             raise UpstreamError("GDELT response has no articles array")
         records: list[dict[str, JsonValue]] = []
@@ -369,10 +374,11 @@ class GdeltAdapter(SourceAdapter):
                     "seen": seen,
                 }
             )
+        note = unread_note(len(raw) - len(records), len(raw), context="GDELT")
         records = _unique(records, "url")
         publications: list[Primitive] = [self._publication(record) for record in records]
         return AdapterResult(
-            data={"query": options.query, "articles": records, "count": len(records)},
+            data={"query": options.query, "articles": records, "count": len(records), **note},
             source_urls=[result.url],
             upstream_status=result.status_code,
             primitives=publications,
@@ -410,12 +416,15 @@ class GdeltAdapter(SourceAdapter):
             raise UpstreamError("GDELT timeline response has no timeline array")
         records: list[dict[str, JsonValue]] = []
         observations: list[Primitive] = []
+        sent = 0
         for series_entry in timeline:
-            series = as_dict(series_entry)
-            if series is None:
-                continue
+            series = as_object(series_entry, context="GDELT timeline series")
             series_name = text_value(series.get("series")) or "Volume Intensity"
-            for point in as_list(series.get("data")) or []:
+            points = as_list(series.get("data"))
+            if points is None:
+                raise UpstreamError("GDELT timeline series has no data array")
+            sent += len(points)
+            for point in points:
                 sample = as_dict(point)
                 if sample is None:
                     continue
@@ -442,7 +451,12 @@ class GdeltAdapter(SourceAdapter):
                     )
                 )
         return AdapterResult(
-            data={"query": options.query, "timeline": records, "count": len(records)},
+            data={
+                "query": options.query,
+                "timeline": records,
+                "count": len(records),
+                **unread_note(sent - len(records), sent, context="GDELT"),
+            },
             source_urls=[result.url],
             upstream_status=result.status_code,
             primitives=observations,
@@ -512,16 +526,16 @@ class MastodonAdapter(SourceAdapter):
             if entry is None:
                 continue
             name = text_value(entry.get("name"))
-            history = as_list(entry.get("history")) or []
+            history = as_list(entry.get("history"))
             uses = 0
             accounts = 0
-            for day in history:
+            for day in history or []:
                 sample = as_dict(day)
                 if sample is None:
                     continue
                 uses += int_value(sample.get("uses")) or 0
                 accounts += int_value(sample.get("accounts")) or 0
-            if name is None:
+            if name is None or history is None:
                 continue
             record: dict[str, JsonValue] = {
                 "tag": name,
@@ -543,7 +557,11 @@ class MastodonAdapter(SourceAdapter):
                 )
             )
         return AdapterResult(
-            data={"tags": records, "count": len(records)},
+            data={
+                "tags": records,
+                "count": len(records),
+                **unread_note(len(tags) - len(records), len(tags), context="Mastodon"),
+            },
             source_urls=[result.url],
             upstream_status=result.status_code,
             primitives=observations,
@@ -633,7 +651,12 @@ class LemmyAdapter(SourceAdapter):
                 )
             )
         return AdapterResult(
-            data={"query": resolved.query, "posts": records, "count": len(records)},
+            data={
+                "query": resolved.query,
+                "posts": records,
+                "count": len(records),
+                **unread_note(len(posts) - len(records), len(posts), context="Lemmy"),
+            },
             source_urls=[result.url],
             upstream_status=result.status_code,
             primitives=publications,
@@ -718,7 +741,12 @@ class LobstersAdapter(SourceAdapter):
                 )
             )
         return AdapterResult(
-            data={"page": resolved.page, "stories": records, "count": len(records)},
+            data={
+                "page": resolved.page,
+                "stories": records,
+                "count": len(records),
+                **unread_note(len(stories) - len(records), len(stories), context="Lobsters"),
+            },
             source_urls=[result.url],
             upstream_status=result.status_code,
             primitives=publications,
@@ -798,7 +826,11 @@ class OpenRouterAdapter(SourceAdapter):
                 )
             )
         return AdapterResult(
-            data={"models": records, "count": len(records)},
+            data={
+                "models": records,
+                "count": len(records),
+                **unread_note(len(models) - len(records), len(models), context="OpenRouter"),
+            },
             source_urls=[result.url],
             upstream_status=result.status_code,
             primitives=entities,

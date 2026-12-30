@@ -1,0 +1,2779 @@
+{
+ "specialties": {
+  "Addiction Medicine": {
+   "names": [
+    "Addiction Medicine"
+   ],
+   "physician": true
+  },
+  "Adult Congenital Heart Disease": {
+   "names": [
+    "Adult Congenital Heart Disease",
+    "Adult Congenital Heart Disease (ACHD)"
+   ],
+   "physician": true
+  },
+  "Advanced Heart Failure and Transplant Cardiology": {
+   "names": [
+    "Advanced Heart Failure and Transplant Cardiology"
+   ],
+   "physician": true,
+   "written_in": [
+    "Advanced Heart Failure"
+   ]
+  },
+  "Allergy and Immunology": {
+   "names": [
+    "Allergy/ Immunology",
+    "Allergy/Immunology"
+   ],
+   "physician": true,
+   "written_in": [
+    "Allergy"
+   ]
+  },
+  "Anesthesiology": {
+   "names": [
+    "Anesthesiology"
+   ],
+   "physician": true
+  },
+  "Cardiac Electrophysiology": {
+   "names": [
+    "Clinical Cardiac Electrophysiology",
+    "Cardiac Electrophysiology"
+   ],
+   "physician": true
+  },
+  "Cardiac Surgery": {
+   "names": [
+    "Cardiac Surgery"
+   ],
+   "physician": true
+  },
+  "Cardiology": {
+   "names": [
+    "Cardiology",
+    "Cardiovascular Disease (Cardiology)"
+   ],
+   "physician": true,
+   "written_in": [
+    "Non-Invasive Cardiology",
+    "Cardiac Echo Specialist"
+   ]
+  },
+  "Colorectal Surgery": {
+   "names": [
+    "Colorectal Surgery (Proctology)"
+   ],
+   "physician": true,
+   "written_in": [
+    "Colon & Rectal Surgery"
+   ]
+  },
+  "Critical Care": {
+   "names": [
+    "Critical Care (Intensivists)"
+   ],
+   "physician": true
+  },
+  "Dermatology": {
+   "names": [
+    "Dermatology"
+   ],
+   "physician": true
+  },
+  "Diagnostic Radiology": {
+   "names": [
+    "Diagnostic Radiology"
+   ],
+   "physician": true,
+   "written_in": [
+    "Radiology",
+    "Body Imaging",
+    "2085b0100x - Radiology - Body Imaging"
+   ]
+  },
+  "Emergency Medicine": {
+   "names": [
+    "Emergency Medicine"
+   ],
+   "physician": true
+  },
+  "Endocrinology": {
+   "names": [
+    "Endocrinology"
+   ],
+   "physician": true
+  },
+  "Epileptology": {
+   "names": [
+    "Epileptologists"
+   ],
+   "physician": true,
+   "written_in": [
+    "Epilepsy"
+   ]
+  },
+  "Family Practice": {
+   "names": [
+    "Family Practice"
+   ],
+   "physician": true,
+   "written_in": [
+    "Family Medicine"
+   ]
+  },
+  "Gastroenterology": {
+   "names": [
+    "Gastroenterology"
+   ],
+   "physician": true
+  },
+  "General Practice": {
+   "names": [
+    "General Practice"
+   ],
+   "physician": true
+  },
+  "General Surgery": {
+   "names": [
+    "General Surgery"
+   ],
+   "physician": true,
+   "written_in": [
+    "Surgery-General"
+   ]
+  },
+  "Geriatric Medicine": {
+   "names": [
+    "Geriatric Medicine"
+   ],
+   "physician": true
+  },
+  "Geriatric Psychiatry": {
+   "names": [
+    "Geriatric Psychiatry"
+   ],
+   "physician": true
+  },
+  "Gynecological Oncology": {
+   "names": [
+    "Gynecological Oncology"
+   ],
+   "physician": true
+  },
+  "Hand Surgery": {
+   "names": [
+    "Hand Surgery"
+   ],
+   "physician": true
+  },
+  "Hematology": {
+   "names": [
+    "Hematology"
+   ],
+   "physician": true
+  },
+  "Hematology and Oncology": {
+   "names": [
+    "Hematology-Oncology",
+    "Hematology/Oncology"
+   ],
+   "physician": true
+  },
+  "Hematopoietic Cell Transplantation and Cellular Therapy": {
+   "names": [
+    "Hematopoietic Cell Transplantation and Cellular Therapy"
+   ],
+   "physician": true
+  },
+  "Hospice and Palliative Care": {
+   "names": [
+    "Hospice and Palliative Care",
+    "Hospice/Palliative Care"
+   ],
+   "physician": true,
+   "written_in": [
+    "Palliative Care"
+   ]
+  },
+  "Hospitalist": {
+   "names": [
+    "Hospitalist"
+   ],
+   "physician": true,
+   "written_in": [
+    "Adult Hospitalist",
+    "Pediatric Hospitalist",
+    "Nocturnist",
+    "C6",
+    "C6-Hospitalist"
+   ]
+  },
+  "Infectious Disease": {
+   "names": [
+    "Infectious Disease"
+   ],
+   "physician": true
+  },
+  "Internal Medicine": {
+   "names": [
+    "Internal Medicine"
+   ],
+   "physician": true
+  },
+  "Interventional Cardiology": {
+   "names": [
+    "Interventional Cardiology"
+   ],
+   "physician": true,
+   "written_in": [
+    "Interverntional Cardiology",
+    "Cardiovascular Intervention",
+    "Structural Heart Disease"
+   ]
+  },
+  "Interventional Pain Management": {
+   "names": [
+    "Interventional Pain Management"
+   ],
+   "physician": true
+  },
+  "Interventional Radiology": {
+   "names": [
+    "Interventional Radiology"
+   ],
+   "physician": true,
+   "written_in": [
+    "Radiology Vascular"
+   ]
+  },
+  "Medical Genetics and Genomics": {
+   "names": [
+    "Medical Genetics and Genomics"
+   ],
+   "physician": true,
+   "written_in": [
+    "Medical Genetics",
+    "Clinical Genetics",
+    "Genetics"
+   ]
+  },
+  "Medical Oncology": {
+   "names": [
+    "Medical Oncology"
+   ],
+   "physician": true
+  },
+  "Medical Toxicology": {
+   "names": [
+    "Medical Toxicology"
+   ],
+   "physician": true
+  },
+  "Micrographic Dermatologic Surgery": {
+   "names": [
+    "Micrographic Dermatologic Surgery",
+    "Micrographic Dermatologic Surgery (MDS)"
+   ],
+   "physician": true,
+   "written_in": [
+    "D7/Mohs",
+    "D7 Mohs Micrographic Surgery",
+    "Mohs Surgery",
+    "Mohs Surgeon"
+   ]
+  },
+  "Nephrology": {
+   "names": [
+    "Nephrology"
+   ],
+   "physician": true,
+   "written_in": [
+    "Interventional Nephrology"
+   ]
+  },
+  "Neurology": {
+   "names": [
+    "Neurology"
+   ],
+   "physician": true
+  },
+  "Neuropsychiatry": {
+   "names": [
+    "Neuropsychiatry"
+   ],
+   "physician": true
+  },
+  "Neurosurgery": {
+   "names": [
+    "Neurosurgery"
+   ],
+   "physician": true
+  },
+  "Nuclear Medicine": {
+   "names": [
+    "Nuclear Medicine"
+   ],
+   "physician": true
+  },
+  "Obstetrics and Gynecology": {
+   "names": [
+    "Obstetrics & Gynecology",
+    "Obstetrics/Gynecology"
+   ],
+   "physician": true
+  },
+  "Ophthalmology": {
+   "names": [
+    "Ophthalmology"
+   ],
+   "physician": true
+  },
+  "Orthopedic Surgery": {
+   "names": [
+    "Orthopedic Surgery"
+   ],
+   "physician": true,
+   "written_in": [
+    "Orthopedic Surgeon"
+   ]
+  },
+  "Osteopathic Manipulative Medicine": {
+   "names": [
+    "Osteopathic Manipulative Medicine"
+   ],
+   "physician": true,
+   "written_in": [
+    "Neuromusculoskeletal Medicine",
+    "Neuromusculoskeltal Medicine",
+    "Neuromusculoskeletal Medicine & Omm"
+   ]
+  },
+  "Otolaryngology": {
+   "names": [
+    "Otolaryngology"
+   ],
+   "physician": true
+  },
+  "Pain Management": {
+   "names": [
+    "Pain Management"
+   ],
+   "physician": true,
+   "written_in": [
+    "Pain Medicine"
+   ]
+  },
+  "Pathology": {
+   "names": [
+    "Pathology"
+   ],
+   "physician": true,
+   "written_in": [
+    "Anatomic And Clinical Pathology"
+   ]
+  },
+  "Pediatric Medicine": {
+   "names": [
+    "Pediatric Medicine"
+   ],
+   "physician": true,
+   "written_in": [
+    "Pediatrics",
+    "Pediatrics-General"
+   ]
+  },
+  "Peripheral Vascular Disease": {
+   "names": [
+    "Peripheral Vascular Disease"
+   ],
+   "physician": true
+  },
+  "Physical Medicine and Rehabilitation": {
+   "names": [
+    "Physical Medicine and Rehabilitation"
+   ],
+   "physician": true
+  },
+  "Plastic and Reconstructive Surgery": {
+   "names": [
+    "Plastic and Reconstructive Surgery"
+   ],
+   "physician": true,
+   "written_in": [
+    "Plastic Surgery"
+   ]
+  },
+  "Preventive Medicine": {
+   "names": [
+    "Preventive Medicine"
+   ],
+   "physician": true,
+   "written_in": [
+    "General Preventive Medicine"
+   ]
+  },
+  "Psychiatry": {
+   "names": [
+    "Psychiatry"
+   ],
+   "physician": true,
+   "written_in": [
+    "Psychiatry & Neurology - Psychiatry"
+   ]
+  },
+  "Pulmonary Disease": {
+   "names": [
+    "Pulmonary Disease"
+   ],
+   "physician": true,
+   "written_in": [
+    "Interventional Pulmonology"
+   ]
+  },
+  "Radiation Oncology": {
+   "names": [
+    "Radiation Oncology"
+   ],
+   "physician": true
+  },
+  "Rheumatology": {
+   "names": [
+    "Rheumatology"
+   ],
+   "physician": true
+  },
+  "Sleep Medicine": {
+   "names": [
+    "Sleep Medicine"
+   ],
+   "physician": true
+  },
+  "Sports Medicine": {
+   "names": [
+    "Sports Medicine"
+   ],
+   "physician": true
+  },
+  "Surgical Oncology": {
+   "names": [
+    "Surgical Oncology"
+   ],
+   "physician": true,
+   "written_in": [
+    "Surgical Oncologist"
+   ]
+  },
+  "Thoracic Surgery": {
+   "names": [
+    "Thoracic Surgery"
+   ],
+   "physician": true,
+   "written_in": [
+    "Cardiothoracic Surgery",
+    "Cardiovascular Surgery"
+   ]
+  },
+  "Undersea and Hyperbaric Medicine": {
+   "names": [
+    "Undersea and Hyperbaric Medicine"
+   ],
+   "physician": true
+  },
+  "Urology": {
+   "names": [
+    "Urology"
+   ],
+   "physician": true
+  },
+  "Vascular Surgery": {
+   "names": [
+    "Vascular Surgery"
+   ],
+   "physician": true
+  },
+  "Anesthesiology Assistant": {
+   "names": [
+    "Anesthesiology Assistant"
+   ],
+   "physician": false
+  },
+  "Audiologist": {
+   "names": [
+    "Audiologist",
+    "Qualified Audiologist"
+   ],
+   "physician": false,
+   "written_in": [
+    "Audiology"
+   ]
+  },
+  "Nurse Anesthetist": {
+   "names": [
+    "Certified Registered Nurse Anesthetist (CRNA)"
+   ],
+   "physician": false
+  },
+  "Nurse Midwife": {
+   "names": [
+    "Certified Nurse Midwife",
+    "Certified Nurse Midwife (CNM)"
+   ],
+   "physician": false
+  },
+  "Clinical Nurse Specialist": {
+   "names": [
+    "Certified Clinical Nurse Specialist",
+    "Certified Clinical Nurse Specialist (CNS)"
+   ],
+   "physician": false
+  },
+  "Chiropractic": {
+   "names": [
+    "Chiropractic"
+   ],
+   "physician": false,
+   "written_in": [
+    "Chiropractor"
+   ]
+  },
+  "Clinical Social Worker": {
+   "names": [
+    "Licensed Clinical Social Worker",
+    "Clinical Social Worker"
+   ],
+   "physician": false,
+   "written_in": [
+    "Lcsw",
+    "Licsw",
+    "Social Worker",
+    "Clinical Social Work",
+    "Clinical Social Work Intern",
+    "Licensed Independent Clinical Social Worker",
+    "Mental Health Therapist, Lcsw-C",
+    "80 - Licensed Clinical Social Worker"
+   ]
+  },
+  "Mental Health Counselor": {
+   "names": [
+    "Licensed Professional Counselor",
+    "Mental Health Counselor"
+   ],
+   "physician": false,
+   "written_in": [
+    "Lpc",
+    "Lpcc",
+    "Lpcc-S",
+    "Lpc/Mhsp",
+    "Llp, Lpc, Lpc",
+    "Lmhc",
+    "Lcmhc",
+    "Mhc",
+    "Lcpc",
+    "Cpc",
+    "Lpc - Licensed Professional Counselor",
+    "Licensed Professional Clinical Counselor",
+    "Licensed Professional Clinical Counselor/Lpcc",
+    "Professional Counselor",
+    "Professional Clinical Counselor",
+    "Professional Licensed Clinical Counselor",
+    "Licensed Clinical Professional Counselor",
+    "Lic Clinical Professional Counselor",
+    "Clinical Professional Counselor",
+    "Cpc Clinical Professional Counselor",
+    "Licensed Mental Health Counselor",
+    "Licensed Clinical Mental Health Counselor",
+    "Clinical Mental Health Counselor",
+    "License Professional Counselor",
+    "Licenced Professional Counselor",
+    "Certified Mental Health Councilor",
+    "Mental Health Counselor/ Licensed Psychotherapist",
+    "Counselor Professional",
+    "Counselor Mental Health",
+    "Mental Health"
+   ]
+  },
+  "Marriage and Family Therapist": {
+   "names": [
+    "Marriage and Family Therapist"
+   ],
+   "physician": false,
+   "written_in": [
+    "Mft",
+    "Lmft",
+    "Licensed Marriage And Family Therapist",
+    "Marriage And Family Therapy",
+    "Marriage And Family Counselor"
+   ]
+  },
+  "Dentist": {
+   "names": [
+    "Dentist"
+   ],
+   "physician": false,
+   "written_in": [
+    "Pediatric Dentist"
+   ]
+  },
+  "Oral Surgery": {
+   "names": [
+    "Oral Surgery (Dentist only)",
+    "Oral Surgery"
+   ],
+   "physician": false
+  },
+  "Maxillofacial Surgery": {
+   "names": [
+    "Maxillofacial Surgery"
+   ],
+   "physician": false,
+   "written_in": [
+    "Oral And Maxillofacial Surgery"
+   ]
+  },
+  "Nurse Practitioner": {
+   "names": [
+    "Nurse Practitioner"
+   ],
+   "physician": false,
+   "written_in": [
+    "Nurse Practitioner Acute Care",
+    "Nurse Practitioner - Gerontology",
+    "Psychiatric Mental Health Nurse Practitioner",
+    "Aprn"
+   ]
+  },
+  "Physician Assistant": {
+   "names": [
+    "Physician Assistant"
+   ],
+   "physician": false
+  },
+  "Occupational Therapist": {
+   "names": [
+    "Occupational Therapist in Private Practice"
+   ],
+   "physician": false,
+   "written_in": [
+    "Occupational Therapist",
+    "Occupational Therapy",
+    "Ot",
+    "Otr/L",
+    "Occupational Therapist In Group Practice",
+    "Occupational Therapist Not In Private Practice",
+    "Occupational Therapist In Physician Owned Practice"
+   ]
+  },
+  "Physical Therapist": {
+   "names": [
+    "Physical Therapist in Private Practice"
+   ],
+   "physician": false,
+   "written_in": [
+    "Physical Therapist",
+    "Physical Therapy",
+    "Licensed Physical Therapist",
+    "Physical Therapist In Group Practice",
+    "Physical Therapist In A Group Practice",
+    "Physicial Therapist Not In Private Practice"
+   ]
+  },
+  "Speech Language Pathologist": {
+   "names": [
+    "Speech Language Pathologist",
+    "Qualified Speech Language Pathologist"
+   ],
+   "physician": false,
+   "written_in": [
+    "Speech Pathology",
+    "Speech Language Pathology",
+    "Speech Language Pathology In Private Practice",
+    "Speech Language Pathologist In Private Practice",
+    "Speech Language Pathologis"
+   ]
+  },
+  "Optometry": {
+   "names": [
+    "Optometry"
+   ],
+   "physician": false,
+   "written_in": [
+    "Optometrist"
+   ]
+  },
+  "Podiatry": {
+   "names": [
+    "Podiatry"
+   ],
+   "physician": false
+  },
+  "Psychologist": {
+   "names": [
+    "Psychologist, Clinical",
+    "Clinical Psychologist",
+    "Psychologist Billing Independently"
+   ],
+   "physician": false,
+   "written_in": [
+    "Psychologist",
+    "Licensed Psychologist",
+    "Psychology",
+    "Psyd",
+    "Neuropsychology",
+    "Social Psychologist"
+   ]
+  },
+  "Registered Dietitian": {
+   "names": [
+    "Registered Dietitian or Nutrition Professional"
+   ],
+   "physician": false,
+   "written_in": [
+    "Registered Dietitian",
+    "Registered Dietician",
+    "Registered Dietitian Nutritionist",
+    "Dietetics, Registered"
+   ]
+  },
+  "Ambulance": {
+   "names": [
+    "Ambulance Service Provider"
+   ],
+   "physician": false,
+   "organization": true
+  },
+  "Ambulatory Surgical Center": {
+   "names": [
+    "Ambulatory Surgical Center"
+   ],
+   "physician": false,
+   "organization": true
+  },
+  "Clinical Laboratory": {
+   "names": [
+    "Clinical Laboratory"
+   ],
+   "physician": false,
+   "organization": true
+  },
+  "Diagnostic Testing Facility": {
+   "names": [
+    "Independent Diagnostic Testing Facility (IDTF)"
+   ],
+   "physician": false,
+   "organization": true
+  },
+  "Opioid Treatment Program": {
+   "names": [
+    "Opioid Treatment Program"
+   ],
+   "physician": false,
+   "organization": true
+  },
+  "Pharmacy": {
+   "names": [
+    "Pharmacy"
+   ],
+   "physician": false,
+   "organization": true
+  },
+  "Portable X-Ray": {
+   "names": [
+    "Portable X-Ray Supplier"
+   ],
+   "physician": false,
+   "organization": true
+  },
+  "Immunization Roster Biller": {
+   "names": [
+    "Mass Immunizer Roster Biller",
+    "Mass Immunization Roster Biller",
+    "Centralized Flu"
+   ],
+   "physician": false,
+   "organization": true
+  },
+  "Radiation Therapy Center": {
+   "names": [
+    "Radiation Therapy Center"
+   ],
+   "physician": false,
+   "organization": true
+  },
+  "Home Infusion Therapy": {
+   "names": [
+    "Home Infusion Therapy Services"
+   ],
+   "physician": false,
+   "organization": true
+  },
+  "Public Health Agency": {
+   "names": [
+    "Public Health or Welfare Agency"
+   ],
+   "physician": false,
+   "organization": true
+  },
+  "Neonatology": {
+   "names": [],
+   "written_in": [
+    "Neonatology",
+    "Neonatal-Perinatal Medicine",
+    "Neonatal/Pennatal Medicine",
+    "Neonatology/Perinantalogy",
+    "Neonatal-Perinatal Med",
+    "Neonatal",
+    "Pediatric Neonatology",
+    "Pediatrics Neonatal-Perinatal Medicine",
+    "Perinatal/Neonatal Medicine",
+    "Undefined Physician Type (Specify) - Neonatal-Perinatal Medi"
+   ],
+   "physician": true
+  },
+  "Maternal Fetal Medicine": {
+   "names": [],
+   "written_in": [
+    "Maternal-Fetal Medicine",
+    "Maternal Fetal Medicine/Perinatology",
+    "Maternal Fetal Medicine Mfm",
+    "Maternal Fetal",
+    "Perinatology"
+   ],
+   "physician": true
+  },
+  "Occupational Medicine": {
+   "names": [],
+   "written_in": [
+    "Occupational Medicine",
+    "Occupational And Environmental Medicine",
+    "Preventive Medicine/Occupational Environmental Med"
+   ],
+   "physician": true
+  },
+  "Urogynecology": {
+   "names": [],
+   "written_in": [
+    "Urogynecology",
+    "Female Pelvic Medicine And Reconstructive Surgery",
+    "Female Plevic Medicine And Reconstructive Surgery",
+    "Female Pelvic&Reconstruction Surgery",
+    "Female Pelvic Medicine & Reconstructive Surgery-Urogynecolog",
+    "Female Pelvic Medicine",
+    "Female Reproductive Constructive Surgery",
+    "Fpmrs"
+   ],
+   "physician": true
+  },
+  "Neuroradiology": {
+   "names": [],
+   "written_in": [
+    "Neuroradiology",
+    "Neuro Interventional Radiologist"
+   ],
+   "physician": true
+  },
+  "Hepatology": {
+   "names": [],
+   "written_in": [
+    "Hepatology",
+    "Transplant Hepatology",
+    "Tranplant Medicine Hepatology",
+    "Liver Disease",
+    "Pediatric Transplant Hepatology"
+   ],
+   "physician": true
+  },
+  "Pediatric Cardiology": {
+   "names": [],
+   "written_in": [
+    "Pediatric Cardiology"
+   ],
+   "physician": true
+  },
+  "Pediatric Surgery": {
+   "names": [],
+   "written_in": [
+    "Pediatric Surgery",
+    "Pediatric Surgeon",
+    "Pediactric Surgery"
+   ],
+   "physician": true
+  },
+  "Pediatric Endocrinology": {
+   "names": [],
+   "written_in": [
+    "Pediatric Endocrinology",
+    "Pediatric Endocrin"
+   ],
+   "physician": true
+  },
+  "Pediatric Nephrology": {
+   "names": [],
+   "written_in": [
+    "Pediatric Nephrology",
+    "Ped. Medicine And Ped. Nephrology"
+   ],
+   "physician": true
+  },
+  "Pediatric Critical Care": {
+   "names": [],
+   "written_in": [
+    "Pediatric Critical Care",
+    "Pediatric Critical Care Medicine",
+    "Pediatric Critcal Care Med"
+   ],
+   "physician": true
+  },
+  "Pediatric Gastroenterology": {
+   "names": [],
+   "written_in": [
+    "Pediatric Gastroenterology",
+    "Pediatrics Gastroenterology"
+   ],
+   "physician": true
+  },
+  "Pediatric Neurology": {
+   "names": [],
+   "written_in": [
+    "Pediatric Neurology",
+    "Child Neurology",
+    "Neurology With Special Qualifications In Child Neurology",
+    "Neurology With Special Qualification In Child Neurology"
+   ],
+   "physician": true
+  },
+  "Pediatric Urology": {
+   "names": [],
+   "written_in": [
+    "Pediatric Urology"
+   ],
+   "physician": true
+  },
+  "Pediatric Hematology and Oncology": {
+   "names": [],
+   "written_in": [
+    "Pediatric Hematology-Oncology",
+    "Pediatric Hem-Oncology",
+    "Ped Hem/Onc",
+    "Ped Hema-Oncology"
+   ],
+   "physician": true
+  },
+  "Pediatric Emergency Medicine": {
+   "names": [],
+   "written_in": [
+    "Pediatric Emergency Medicine",
+    "Pediatric Er Medicine"
+   ],
+   "physician": true
+  },
+  "Pediatric Anesthesiology": {
+   "names": [],
+   "written_in": [
+    "Pediatric Anesthesiology"
+   ],
+   "physician": true
+  },
+  "Pediatric Radiology": {
+   "names": [],
+   "written_in": [
+    "Pediatric Radiology"
+   ],
+   "physician": true
+  },
+  "Pediatric Pulmonology": {
+   "names": [],
+   "written_in": [
+    "Pediatric Pulmonary"
+   ],
+   "physician": true
+  },
+  "Pediatric Otolaryngology": {
+   "names": [],
+   "written_in": [
+    "Pediatric Otolaryngology"
+   ],
+   "physician": true
+  },
+  "Pediatric Orthopedic Surgery": {
+   "names": [],
+   "written_in": [
+    "Pediatric Orthopedic Surgery",
+    "Orthopedic Surgery: Pediatric Orthopaedic Surgery"
+   ],
+   "physician": true
+  },
+  "Pediatric Infectious Disease": {
+   "names": [],
+   "written_in": [
+    "Pediatric Infectious Disease",
+    "Pediatrics Infectious Disease",
+    "Pediatric Rheumatology And Pediatric Infectious Disease"
+   ],
+   "physician": true
+  },
+  "Pediatric Neurosurgery": {
+   "names": [],
+   "written_in": [
+    "Pediatric Neurosurgery"
+   ],
+   "physician": true
+  },
+  "Pediatric Rehabilitation Medicine": {
+   "names": [],
+   "written_in": [
+    "Pediatric Rehabilitation Medicine"
+   ],
+   "physician": true
+  },
+  "Developmental and Behavioral Pediatrics": {
+   "names": [],
+   "written_in": [
+    "Developmental Behavioral Pediatrics",
+    "Develop Behavioral Peds",
+    "Pediatrics - Developmental - Behavorial Pediciatrics",
+    "Neurodevelopmental Disabilities",
+    "Pediatrics Neurodevelopmental Disabilities",
+    "Child Abuse Pediatrics"
+   ],
+   "physician": true
+  },
+  "Adolescent Medicine": {
+   "names": [],
+   "written_in": [
+    "Adolescent Medicine"
+   ],
+   "physician": true
+  },
+  "Child and Adolescent Psychiatry": {
+   "names": [],
+   "written_in": [
+    "Child And Adolescent Psychiatry"
+   ],
+   "physician": true
+  },
+  "Vascular Neurology": {
+   "names": [],
+   "written_in": [
+    "Vascular Neurology"
+   ],
+   "physician": true
+  },
+  "Neurocritical Care": {
+   "names": [],
+   "written_in": [
+    "Neurocritical Care"
+   ],
+   "physician": true
+  },
+  "Neurophysiology": {
+   "names": [],
+   "written_in": [
+    "Neurophysiology"
+   ],
+   "physician": true
+  },
+  "Surgical Critical Care": {
+   "names": [],
+   "written_in": [
+    "Surgical Critical Care",
+    "Surgery Surgical Critical Care",
+    "Sx Critical Care",
+    "Trauma And Surgical Critical Care",
+    "Trauma Critical Care Surgery",
+    "Trauma Surgery",
+    "Critical Care Surgery",
+    "Burn Surgery"
+   ],
+   "physician": true
+  },
+  "Transplant Surgery": {
+   "names": [],
+   "written_in": [
+    "Transplant Surgery",
+    "Organ Transplantation",
+    "Kidney Transplant"
+   ],
+   "physician": true
+  },
+  "Spine Surgery": {
+   "names": [],
+   "written_in": [
+    "Spine Surgery"
+   ],
+   "physician": true
+  },
+  "Breast Surgery": {
+   "names": [],
+   "written_in": [
+    "Breast Surgery"
+   ],
+   "physician": true
+  },
+  "Bariatric Surgery": {
+   "names": [],
+   "written_in": [
+    "Bariatric Surgery",
+    "Bariatric Sx",
+    "Bariatric Sc"
+   ],
+   "physician": true
+  },
+  "Head and Neck Surgery": {
+   "names": [],
+   "written_in": [
+    "Head & Neck Surgery",
+    "Otoneurololgy"
+   ],
+   "physician": true
+  },
+  "Liver and Pancreas Surgery": {
+   "names": [],
+   "written_in": [
+    "Hpb Surgery"
+   ],
+   "physician": true
+  },
+  "Urgent Care": {
+   "names": [],
+   "written_in": [
+    "Urgent Care"
+   ],
+   "physician": true
+  },
+  "Wound Care": {
+   "names": [],
+   "written_in": [
+    "Wound Care",
+    "Wound Care/General Practice"
+   ],
+   "physician": true
+  },
+  "Vein Care": {
+   "names": [],
+   "written_in": [
+    "Vein Care"
+   ],
+   "physician": true
+  },
+  "Obesity Medicine": {
+   "names": [],
+   "written_in": [
+    "Obesity Medicine",
+    "Physician Nutrition Specialist"
+   ],
+   "physician": true
+  },
+  "Dermatopathology": {
+   "names": [],
+   "written_in": [
+    "Dermatopathology"
+   ],
+   "physician": true
+  },
+  "Reproductive Endocrinology": {
+   "names": [],
+   "written_in": [
+    "Reproductive Endocrinology",
+    "Reproductive Endocrinology/Infertility",
+    "Reproductive Endocrinology & Fertility",
+    "Reproductive Endocrinoly And Infertility Subspeciality Cert",
+    "Repro Endo"
+   ],
+   "physician": true
+  },
+  "Aesthetic Medicine": {
+   "names": [],
+   "written_in": [
+    "Aesthetic Medicine"
+   ],
+   "physician": true
+  },
+  "Regenerative Medicine": {
+   "names": [],
+   "written_in": [
+    "Emr - Regenerative Med"
+   ],
+   "physician": true
+  },
+  "Other Physician": {
+   "names": [],
+   "written_in": [
+    "Doctor Of Medicine",
+    "Do",
+    "Psychiatry & Neurology",
+    "Undefined Physician Type (Specify)"
+   ],
+   "physician": true
+  },
+  "Undefined Physician Type": {
+   "names": [
+    "Undefined Physician type"
+   ],
+   "physician": true
+  },
+  "Pediatric Dentistry": {
+   "names": [],
+   "written_in": [
+    "Pediatric Dentistry"
+   ],
+   "physician": false
+  },
+  "Prosthodontics": {
+   "names": [
+    "Prosthodontics"
+   ],
+   "physician": false
+  },
+  "Periodontics": {
+   "names": [
+    "Periodontics"
+   ],
+   "physician": false
+  },
+  "Endodontics": {
+   "names": [],
+   "written_in": [
+    "Endodontics"
+   ],
+   "physician": false
+  },
+  "Orthodontics": {
+   "names": [],
+   "written_in": [
+    "Orthodontics And Dentofacial Orthopedics"
+   ],
+   "physician": false
+  },
+  "Orofacial Pain": {
+   "names": [
+    "Orofacial Pain"
+   ],
+   "physician": false
+  },
+  "Oral Medicine": {
+   "names": [
+    "Oral Medicine"
+   ],
+   "written_in": [
+    "Oral Medicinist"
+   ],
+   "physician": false
+  },
+  "Oral Pathology": {
+   "names": [
+    "Oral and Maxillofacial Pathology"
+   ],
+   "written_in": [
+    "Dentist- Oral And Maxillofacial Pathology"
+   ],
+   "physician": false
+  },
+  "Oral Radiology": {
+   "names": [
+    "Oral and Maxillofacial Radiology"
+   ],
+   "physician": false
+  },
+  "Dental Anesthesiology": {
+   "names": [
+    "Dental Anesthesiology"
+   ],
+   "physician": false
+  },
+  "Dental Public Health": {
+   "names": [],
+   "written_in": [
+    "Dental Public Health"
+   ],
+   "physician": false
+  },
+  "Addiction Counselor": {
+   "names": [],
+   "written_in": [
+    "Licensed Alcohol And Drug Counselor",
+    "Alcohol And Drug Counselor",
+    "Licdc",
+    "Licdc/Lsw",
+    "Cdc",
+    "Chemical Dependency Counselor",
+    "Licensed Chemical Dependency Counselor Iii",
+    "Licensed Addiction Counselor",
+    "Licensed Independent Addiction Counselor",
+    "Counselor - Addiction (Substance Use Disorder)",
+    "Lac",
+    "Liac"
+   ],
+   "physician": false
+  },
+  "Pharmacist": {
+   "names": [],
+   "written_in": [
+    "Pharmacist",
+    "Clinical Pharmacist",
+    "Pharmd"
+   ],
+   "physician": false
+  },
+  "Behavior Analyst": {
+   "names": [],
+   "written_in": [
+    "Certified Behavioral Analyst",
+    "Board Certified Behavior Analyst"
+   ],
+   "physician": false
+  },
+  "Genetic Counselor": {
+   "names": [],
+   "written_in": [
+    "Genetic Counselor"
+   ],
+   "physician": false
+  },
+  "Diabetes Educator": {
+   "names": [],
+   "written_in": [
+    "Diabetes Educator",
+    "Certified Diabetes Educator"
+   ],
+   "physician": false
+  },
+  "Optician": {
+   "names": [],
+   "written_in": [
+    "Optician"
+   ],
+   "physician": false
+  },
+  "Orthotist": {
+   "names": [],
+   "written_in": [
+    "Orthotist"
+   ],
+   "physician": false
+  },
+  "Other Clinician": {
+   "names": [],
+   "written_in": [
+    "Undefined Non-Physician Type (Specify)",
+    "Phd"
+   ],
+   "physician": false
+  },
+  "Mammography Center": {
+   "names": [
+    "Mammography Center"
+   ],
+   "physician": false,
+   "organization": true
+  },
+  "Intensive Cardiac Rehabilitation": {
+   "names": [
+    "Intensive Cardiac Rehabilitation"
+   ],
+   "physician": false,
+   "organization": true
+  },
+  "Diabetes Prevention Program": {
+   "names": [
+    "Medicare Diabetes Preventive Program"
+   ],
+   "physician": false,
+   "organization": true
+  },
+  "Slide Preparation Facility": {
+   "names": [
+    "Slide Preparation Facility"
+   ],
+   "physician": false,
+   "organization": true
+  },
+  "Other Supplier": {
+   "names": [
+    "All Other Suppliers"
+   ],
+   "physician": false,
+   "organization": true
+  }
+ },
+ "specialty_words": {
+  "cardiology": [
+   "Cardiology",
+   "Interventional Cardiology",
+   "Cardiac Electrophysiology",
+   "Advanced Heart Failure and Transplant Cardiology",
+   "Adult Congenital Heart Disease"
+  ],
+  "cardiologist": [
+   "Cardiology",
+   "Interventional Cardiology",
+   "Cardiac Electrophysiology",
+   "Advanced Heart Failure and Transplant Cardiology",
+   "Adult Congenital Heart Disease"
+  ],
+  "heart": [
+   "Cardiology",
+   "Interventional Cardiology",
+   "Cardiac Electrophysiology",
+   "Advanced Heart Failure and Transplant Cardiology",
+   "Adult Congenital Heart Disease"
+  ],
+  "heart surgery": [
+   "Cardiac Surgery",
+   "Thoracic Surgery"
+  ],
+  "cardiothoracic surgery": [
+   "Cardiac Surgery",
+   "Thoracic Surgery"
+  ],
+  "electrophysiology": [
+   "Cardiac Electrophysiology"
+  ],
+  "ep": [
+   "Cardiac Electrophysiology"
+  ],
+  "orthopedic": [
+   "Orthopedic Surgery"
+  ],
+  "ortho": [
+   "Orthopedic Surgery"
+  ],
+  "bone": [
+   "Orthopedic Surgery"
+  ],
+  "spine surgery": [
+   "Orthopedic Surgery",
+   "Neurosurgery",
+   "Spine Surgery"
+  ],
+  "oncology": [
+   "Hematology and Oncology",
+   "Medical Oncology"
+  ],
+  "cancer": [
+   "Hematology and Oncology",
+   "Medical Oncology"
+  ],
+  "hematology oncology": [
+   "Hematology and Oncology"
+  ],
+  "radiology": [
+   "Diagnostic Radiology",
+   "Interventional Radiology"
+  ],
+  "imaging": [
+   "Diagnostic Radiology",
+   "Interventional Radiology"
+  ],
+  "primary care": [
+   "Family Practice",
+   "Internal Medicine",
+   "General Practice",
+   "Geriatric Medicine"
+  ],
+  "pcp": [
+   "Family Practice",
+   "Internal Medicine",
+   "General Practice",
+   "Geriatric Medicine"
+  ],
+  "family medicine": [
+   "Family Practice"
+  ],
+  "family": [
+   "Family Practice"
+  ],
+  "internist": [
+   "Internal Medicine"
+  ],
+  "gp": [
+   "General Practice"
+  ],
+  "geriatric": [
+   "Geriatric Medicine"
+  ],
+  "obgyn": [
+   "Obstetrics and Gynecology"
+  ],
+  "ob gyn": [
+   "Obstetrics and Gynecology"
+  ],
+  "gynecology": [
+   "Obstetrics and Gynecology"
+  ],
+  "obstetric": [
+   "Obstetrics and Gynecology"
+  ],
+  "obstetrician": [
+   "Obstetrics and Gynecology"
+  ],
+  "womens health": [
+   "Obstetrics and Gynecology"
+  ],
+  "ent": [
+   "Otolaryngology"
+  ],
+  "ear nose throat": [
+   "Otolaryngology"
+  ],
+  "eye": [
+   "Ophthalmology",
+   "Optometry"
+  ],
+  "eye care": [
+   "Ophthalmology",
+   "Optometry"
+  ],
+  "eye surgery": [
+   "Ophthalmology"
+  ],
+  "skin": [
+   "Dermatology"
+  ],
+  "derm": [
+   "Dermatology"
+  ],
+  "mohs": [
+   "Micrographic Dermatologic Surgery"
+  ],
+  "mohs surgery": [
+   "Micrographic Dermatologic Surgery"
+  ],
+  "gi": [
+   "Gastroenterology"
+  ],
+  "kidney": [
+   "Nephrology"
+  ],
+  "lung": [
+   "Pulmonary Disease"
+  ],
+  "pulmonology": [
+   "Pulmonary Disease"
+  ],
+  "pulmonary": [
+   "Pulmonary Disease"
+  ],
+  "pediatric": [
+   "Pediatric Medicine"
+  ],
+  "pediatrician": [
+   "Pediatric Medicine"
+  ],
+  "pain": [
+   "Pain Management",
+   "Interventional Pain Management"
+  ],
+  "pain medicine": [
+   "Pain Management",
+   "Interventional Pain Management"
+  ],
+  "pain management": [
+   "Pain Management",
+   "Interventional Pain Management"
+  ],
+  "plastic surgery": [
+   "Plastic and Reconstructive Surgery"
+  ],
+  "physiatry": [
+   "Physical Medicine and Rehabilitation"
+  ],
+  "pmr": [
+   "Physical Medicine and Rehabilitation"
+  ],
+  "rehabilitation": [
+   "Physical Medicine and Rehabilitation"
+  ],
+  "intensivist": [
+   "Critical Care"
+  ],
+  "er": [
+   "Emergency Medicine"
+  ],
+  "emergency": [
+   "Emergency Medicine"
+  ],
+  "allergy": [
+   "Allergy and Immunology"
+  ],
+  "allergist": [
+   "Allergy and Immunology"
+  ],
+  "immunology": [
+   "Allergy and Immunology"
+  ],
+  "neurosurgeon": [
+   "Neurosurgery"
+  ],
+  "neurological surgery": [
+   "Neurosurgery"
+  ],
+  "brain surgery": [
+   "Neurosurgery"
+  ],
+  "diabetes": [
+   "Endocrinology"
+  ],
+  "arthritis": [
+   "Rheumatology"
+  ],
+  "foot": [
+   "Podiatry"
+  ],
+  "palliative care": [
+   "Hospice and Palliative Care"
+  ],
+  "palliative": [
+   "Hospice and Palliative Care"
+  ],
+  "hospice": [
+   "Hospice and Palliative Care"
+  ],
+  "proctology": [
+   "Colorectal Surgery"
+  ],
+  "surgery": [
+   "General Surgery"
+  ],
+  "vascular": [
+   "Vascular Surgery"
+  ],
+  "infectious": [
+   "Infectious Disease"
+  ],
+  "sleep": [
+   "Sleep Medicine"
+  ],
+  "mental health": [
+   "Psychiatry",
+   "Geriatric Psychiatry",
+   "Psychologist",
+   "Clinical Social Worker",
+   "Mental Health Counselor",
+   "Marriage and Family Therapist"
+  ],
+  "behavioral health": [
+   "Psychiatry",
+   "Geriatric Psychiatry",
+   "Psychologist",
+   "Clinical Social Worker",
+   "Mental Health Counselor",
+   "Marriage and Family Therapist"
+  ],
+  "psychology": [
+   "Psychologist"
+  ],
+  "counselor": [
+   "Mental Health Counselor"
+  ],
+  "social worker": [
+   "Clinical Social Worker"
+  ],
+  "social work": [
+   "Clinical Social Worker"
+  ],
+  "pt": [
+   "Physical Therapist"
+  ],
+  "ot": [
+   "Occupational Therapist"
+  ],
+  "slp": [
+   "Speech Language Pathologist"
+  ],
+  "speech therapist": [
+   "Speech Language Pathologist"
+  ],
+  "speech pathology": [
+   "Speech Language Pathologist"
+  ],
+  "chiropractor": [
+   "Chiropractic"
+  ],
+  "np": [
+   "Nurse Practitioner"
+  ],
+  "pa": [
+   "Physician Assistant"
+  ],
+  "crna": [
+   "Nurse Anesthetist"
+  ],
+  "midwife": [
+   "Nurse Midwife"
+  ],
+  "dental": [
+   "Dentist"
+  ],
+  "dentistry": [
+   "Dentist"
+  ],
+  "audiology": [
+   "Audiologist"
+  ],
+  "dietitian": [
+   "Registered Dietitian"
+  ],
+  "nutrition": [
+   "Registered Dietitian"
+  ],
+  "nutritionist": [
+   "Registered Dietitian"
+  ],
+  "physical therapy": [
+   "Physical Therapist"
+  ],
+  "physiotherapist": [
+   "Physical Therapist"
+  ],
+  "occupational therapy": [
+   "Occupational Therapist"
+  ],
+  "speech therapy": [
+   "Speech Language Pathologist"
+  ],
+  "obstetrician gynecologist": [
+   "Obstetrics and Gynecology"
+  ],
+  "physical medicine": [
+   "Physical Medicine and Rehabilitation"
+  ],
+  "hem onc": [
+   "Hematology and Oncology"
+  ],
+  "rad onc": [
+   "Radiation Oncology"
+  ],
+  "anesthesia": [
+   "Anesthesiology"
+  ],
+  "endocrine": [
+   "Endocrinology"
+  ],
+  "gastro": [
+   "Gastroenterology"
+  ],
+  "neuro": [
+   "Neurology"
+  ],
+  "peds": [
+   "Pediatric Medicine"
+  ],
+  "psych": [
+   "Psychiatry"
+  ],
+  "cosmetic surgery": [
+   "Plastic and Reconstructive Surgery"
+  ],
+  "spine": [
+   "Orthopedic Surgery",
+   "Neurosurgery",
+   "Spine Surgery"
+  ],
+  "general practitioner": [
+   "General Practice"
+  ],
+  "imaging center": [
+   "Diagnostic Radiology",
+   "Diagnostic Testing Facility"
+  ],
+  "lab": [
+   "Clinical Laboratory"
+  ],
+  "laboratory": [
+   "Clinical Laboratory"
+  ],
+  "ambulance service": [
+   "Ambulance"
+  ],
+  "surgery center": [
+   "Ambulatory Surgical Center"
+  ],
+  "asc": [
+   "Ambulatory Surgical Center"
+  ],
+  "idtf": [
+   "Diagnostic Testing Facility"
+  ],
+  "flu shot": [
+   "Immunization Roster Biller"
+  ],
+  "x ray": [
+   "Portable X-Ray"
+  ],
+  "mfm": [
+   "Maternal Fetal Medicine"
+  ],
+  "high risk pregnancy": [
+   "Maternal Fetal Medicine"
+  ],
+  "occupational health": [
+   "Occupational Medicine"
+  ],
+  "neonatologist": [
+   "Neonatology"
+  ],
+  "nicu": [
+   "Neonatology"
+  ],
+  "imaging facility": [
+   "Diagnostic Testing Facility"
+  ],
+  "ambulance company": [
+   "Ambulance"
+  ],
+  "ambulatory surgery center": [
+   "Ambulatory Surgical Center"
+  ],
+  "pediatric pulmonary": [
+   "Pediatric Pulmonology"
+  ],
+  "fertility": [
+   "Reproductive Endocrinology"
+  ],
+  "mammography": [
+   "Mammography Center"
+  ],
+  "addiction": [
+   "Addiction Medicine"
+  ]
+ },
+ "facilities": {
+  "hospital": {
+   "type_id": "01",
+   "beds": [
+    "BED_CNT",
+    "CRTFD_BED_CNT"
+   ],
+   "facts": {
+    "ORGNL_PRTCPTN_DT": "medicare_since",
+    "CRTFCTN_DT": "last_certified",
+    "CHOW_DT": "last_ownership_change",
+    "CMPLNC_STUS_CD": "in_compliance_at_last_survey",
+    "FY_END_MO_DAY_CD": "fiscal_year_end",
+    "CBSA_URBN_RRL_IND": "area",
+    "MDCL_SCHL_AFLTN_CD": "medical_school_affiliation",
+    "OPRTG_ROOM_CNT": "operating_rooms",
+    "ENDSCPY_PRCDR_ROOMS_CNT": "endoscopy_rooms",
+    "CRDC_CTHRTZTN_PRCDR_ROOMS_CNT": "cardiac_catheterization_rooms",
+    "OFSITE_LCTN_CNT": "off_site_locations",
+    "PSYCH_UNIT_BED_CNT": "psychiatric_unit_beds",
+    "REHAB_UNIT_BED_CNT": "rehabilitation_unit_beds",
+    "ACRDTN_TYPE_CD": "hospital_accreditor",
+    "CHOW_PRIOR_DT": "previous_ownership_change",
+    "CHOW_CNT": "ownership_changes",
+    "ACRDTN_EFCTV_DT": "accredited_since",
+    "ACRDTN_EXPRTN_DT": "accreditation_expires",
+    "PSYCH_UNIT_EFCTV_DT": "psychiatric_unit_since",
+    "PSYCH_UNIT_TRMNTN_CD": "psychiatric_unit_status",
+    "PSYCH_UNIT_TRMNTN_DT": "psychiatric_unit_ended_on",
+    "REHAB_UNIT_EFCTV_DT": "rehabilitation_unit_since",
+    "REHAB_UNIT_TRMNTN_CD": "rehabilitation_unit_status",
+    "REHAB_UNIT_TRMNTN_DT": "rehabilitation_unit_ended_on",
+    "SB_SW": "swing_beds",
+    "PGM_PRTCPTN_CD": "participates_in",
+    "NPP_TYPE_CD": "kind_outside_medicare",
+    "PRVNC_CD": "province",
+    "CBSA_CD": "cbsa_code",
+    "MDCD_VNDR_NUM": "medicaid_number",
+    "CROSS_REF_PROVIDER_NUMBER": "cross_reference_ccn",
+    "NCRY_PRVDR_DSGNTD_AS_SW": "necessary_provider",
+    "NCRY_PRVDR_DSGNTD_DT": "necessary_provider_since",
+    "COLCTN_STUS_SW": "shares_site_with_another_hospital",
+    "CRTFCTN_ACTN_TYPE_CD": "last_survey_type",
+    "ACPTBL_POC_SW": "correction_plan_accepted"
+   },
+   "staff": {
+    "RN_CNT": "registered_nurses",
+    "LPN_LVN_CNT": "licensed_practical_nurses",
+    "PHYSN_CNT": "employed_physicians",
+    "RSDNT_PHYSN_CNT": "resident_physicians",
+    "PHYSN_ASTNT_CNT": "physician_assistants",
+    "NRS_PRCTNR_CNT": "nurse_practitioners",
+    "CRNA_CNT": "nurse_anesthetists",
+    "REG_PHRMCST_CNT": "pharmacists",
+    "PHYS_THRPST_CNT": "physical_therapists",
+    "OCPTNL_THRPST_CNT": "occupational_therapists",
+    "SPCH_PTHLGST_AUDLGST_CNT": "speech_pathologists_and_audiologists",
+    "INHLTN_THRPST_CNT": "respiratory_therapists",
+    "PSYCHLGST_CNT": "psychologists",
+    "MDCL_SCL_WORKR_CNT": "medical_social_workers",
+    "DIETN_CNT": "dietitians",
+    "MDCL_TCHNLGST_CNT": "medical_technologists",
+    "LAB_TCHNCN_CNT": "lab_technicians",
+    "RDLGY_TCHNCN_CNT": "radiology_technicians",
+    "NUCLR_MDCN_TCHNCN_CNT": "nuclear_medicine_technicians",
+    "PRSNEL_OTHR_CNT": "other_staff"
+   },
+   "services": {
+    "DCTD_ER_SRVC_CD": "emergency department (ER)",
+    "SHCK_TRMA_SRVC_CD": "designated trauma center",
+    "URGNT_CARE_SRVC_CD": "urgent care center",
+    "ICU_SRVC_CD": "medical surgical intensive care (ICU)",
+    "SRGCL_ICU_SRVC_CD": "surgical intensive care",
+    "CRNRY_CARE_UNIT_SRVC_CD": "coronary care unit",
+    "NEONTL_ICU_SRVC_CD": "neonatal intensive care (NICU)",
+    "PED_ICU_SRVC_CD": "pediatric intensive care (PICU)",
+    "BURN_CARE_UNIT_SRVC_CD": "burn care unit",
+    "CRDC_CTHRTZTN_LAB_SRVC_CD": "cardiac catheterization lab (cath lab)",
+    "OPEN_HRT_SRGRY_SRVC_CD": "cardiac thoracic surgery (open heart)",
+    "IP_SRGCL_SRVC_CD": "inpatient surgery",
+    "OP_SRGRY_UNIT_SRVC_CD": "outpatient surgery",
+    "OPRTG_ROOM_SRVC_CD": "operating rooms",
+    "PSTOPRTV_RCVRY_SRVC_CD": "postoperative recovery room",
+    "ANSTHSA_SRVC_CD": "anesthesia",
+    "ORTHPDC_SRGY_SRVC_CD": "orthopedic surgery",
+    "NRSRGCL_SRVC_CD": "neurosurgery",
+    "OPTHLMC_SRGY_SRVC_CD": "ophthalmic eye surgery",
+    "RCNSTRCTN_SRGY_SRVC_CD": "reconstructive surgery",
+    "ORGN_TRNSPLNT_SRVC_CD": "organ transplant outside Medicare",
+    "MDCR_TRNSPLNT_CNTR_SRVC_CD": "Medicare transplant center",
+    "XTRCRPRL_SHCK_LTHTRPTR_SRVC_CD": "shock wave lithotripsy (ESWL)",
+    "OB_SRVC_CD": "obstetrics",
+    "NEONTL_NRSRY_SRVC_CD": "neonatal nursery",
+    "PED_SRVC_CD": "pediatrics",
+    "CHMTHRPY_SRVC_CD": "chemotherapy",
+    "THRPTC_RDLGY_SRVC_CD": "therapeutic radiology (radiation therapy)",
+    "DGNSTC_RDLGY_SRVC_CD": "diagnostic radiology",
+    "CT_SCAN_SRVC_CD": "CT scan",
+    "MGNTC_RSNC_IMG_SRVC_CD": "MRI",
+    "PET_SCAN_SRVC_CD": "PET scan",
+    "NUCLR_MDCN_SRVC_CD": "nuclear medicine",
+    "CL_SRVC_CD": "clinical laboratory",
+    "PHRMCY_SRVC_CD": "pharmacy",
+    "ACUTE_RNL_DLYS_SRVC_CD": "acute renal dialysis",
+    "RSPRTRY_CARE_SRVC_CD": "respiratory care",
+    "PT_SRVC_CD": "physical therapy",
+    "OT_SRVC_CD": "occupational therapy",
+    "SPCH_PTHLGY_SRVC_CD": "speech pathology",
+    "AUDLGY_SRVC_CD": "audiology",
+    "CARF_IP_REHAB_SRVC_CD": "inpatient rehabilitation",
+    "OP_REHAB_SRVC_CD": "outpatient rehabilitation",
+    "OP_SRVC_CD": "outpatient care",
+    "PSYCH_SRVC_CD": "adult inpatient psychiatric care",
+    "CHLD_ADLSCNT_PSYCH_SRVC_CD": "child and adolescent psychiatric care",
+    "GRTRC_PSYCH_SRVC_CD": "geriatric psychiatric care",
+    "EMER_PSYCH_SRVC_CD": "emergency psychiatric care",
+    "OP_PSYCH_SRVC_CD": "outpatient psychiatric care",
+    "FRNSC_PSYCH_SRVC_CD": "forensic psychiatric care",
+    "ALCHL_DRUG_SRVC_CD": "alcohol and drug treatment",
+    "GRNTLGCL_SPCLTY_SRVC_CD": "gerontology",
+    "DNTL_SRVC_CD": "dental care",
+    "OPTMTRC_SRVC_CD": "optometry",
+    "CHRPRCTIC_SRVC_CD": "chiropractic",
+    "DTRY_SRVC_CD": "dietary service",
+    "SCL_SRVC_CD": "social service"
+   },
+   "counts": {
+    "related_medicare_sites": {
+     "AFLTD_PRVDR_CNT": "total",
+     "TOT_AFLTD_HHA_CNT": "home_health_agencies",
+     "TOT_AFLTD_SNF_CNT": "nursing_homes",
+     "TOT_AFLTD_HOSPC_CNT": "hospices",
+     "TOT_AFLTD_ESRD_CNT": "dialysis_centers",
+     "TOT_AFLTD_RHC_CNT": "rural_health_clinics",
+     "TOT_AFLTD_FQHC_CNT": "community_health_centers",
+     "TOT_AFLTD_ASC_CNT": "surgery_centers",
+     "TOT_AFLTD_AMBLNC_SRVC_CNT": "ambulance_services",
+     "TOT_AFLTD_OPO_CNT": "organ_procurement",
+     "TOT_AFLTD_PRTF_CNT": "youth_psychiatric_facilities",
+     "TOT_COLCTD_HOSP_CNT": "hospitals_at_the_same_site"
+    },
+    "off_site_locations_by_type": {
+     "TOT_OFSITE_EMER_DEPT_CNT": "emergency_departments",
+     "TOT_OFSITE_URGNT_CARE_CNTR_CNT": "urgent_care_centers",
+     "TOT_OFSITE_INPTNT_LCTN_CNT": "inpatient_locations",
+     "TOT_OFSITE_OPTHLMC_SRGRY_CNT": "eye_surgery_units",
+     "TOT_OFSITE_PSYCH_HOSP_CNT": "psychiatric_hospitals",
+     "TOT_OFSITE_PSYCH_UNIT_CNT": "psychiatric_units",
+     "TOT_OFSITE_REHAB_HOSP_CNT": "rehabilitation_hospitals",
+     "TOT_OFSITE_REHAB_UNIT_CNT": "rehabilitation_units",
+     "TOT_OFSITE_CHLDRN_HOSP_CNT": "childrens_hospitals",
+     "TOT_OFSITE_CNCR_HOSP_CNT": "cancer_hospitals",
+     "TOT_OFSITE_LTC_HOSP_CNT": "long_term_care_hospitals",
+     "TOT_OFSITE_OTHR_LCTN_CNT": "other"
+    }
+   },
+   "lists": {
+    "residency_programs": {
+     "RSDNT_PGM_ALPTHC_SW": "allopathic (MD)",
+     "RSDNT_PGM_OSTPTHC_SW": "osteopathic (DO)",
+     "RSDNT_PGM_DNTL_SW": "dental",
+     "RSDNT_PGM_PDTRC_SW": "podiatric",
+     "RSDNT_PGM_OTHR_SW": "other"
+    },
+    "separate_units_of_critical_access_hospital": {
+     "CAH_PSYCH_DPU_SW": "psychiatric",
+     "CAH_REHAB_DPU_SW": "rehabilitation"
+    },
+    "waivers": {
+     "LSC_WVR_SW": "life safety code",
+     "RN_24_HR_WVR_SW": "24-hour nurse"
+    }
+   },
+   "numbers": {
+    "clia_lab_numbers": [
+     "CLIA_ID_NUMBER_1",
+     "CLIA_ID_NUMBER_2",
+     "CLIA_ID_NUMBER_3",
+     "CLIA_ID_NUMBER_4",
+     "CLIA_ID_NUMBER_5"
+    ]
+   }
+  },
+  "nursing_home": {
+   "type_id": "20",
+   "beds": [
+    "bed_cnt",
+    "crtfd_bed_cnt"
+   ],
+   "facts": {
+    "orgnl_prtcptn_dt": "medicare_since",
+    "crtfctn_dt": "last_certified",
+    "chow_dt": "last_ownership_change",
+    "cmplnc_stus_cd": "in_compliance_at_last_survey",
+    "fy_end_mo_day_cd": "fiscal_year_end",
+    "cbsa_urbn_rrl_ind": "area",
+    "prvdr_sbtyp_id": "certified_for",
+    "mlt_fac_org_name": "chain",
+    "hosp_bsd_sw": "hospital_based",
+    "isCCRC": "continuing_care_community",
+    "mdcr_mdcd_snf_bed_cnt": "medicare_and_medicaid_beds",
+    "mdcr_snf_bed_cnt": "medicare_only_beds",
+    "alzhmr_bed_cnt": "alzheimers_unit_beds",
+    "rehab_bed_cnt": "rehabilitation_unit_beds",
+    "hospc_bed_cnt": "hospice_unit_beds",
+    "vntltr_bed_cnt": "ventilator_unit_beds",
+    "dlys_bed_cnt": "dialysis_unit_beds",
+    "head_trma_bed_cnt": "head_trauma_unit_beds",
+    "hntgtn_dease_bed_cnt": "huntingtons_unit_beds",
+    "aids_bed_cnt": "aids_unit_beds",
+    "dsbl_chldrn_bed_cnt": "disabled_children_unit_beds",
+    "crtfctn_actn_type_cd": "last_survey_type",
+    "acptbl_poc_sw": "correction_plan_accepted",
+    "cbsa_cd": "cbsa_code",
+    "mdcd_vndr_num": "medicaid_number",
+    "mlt_ownd_fac_org_sw": "part_of_a_chain",
+    "orgnz_fmly_mbr_grp_sw": "family_council",
+    "orgnz_rsdnt_grp_sw": "resident_council",
+    "exprmt_rsrch_cndctd_sw": "does_research"
+   },
+   "staff": {},
+   "services": {},
+   "counts": {},
+   "lists": {
+    "waivers": {
+     "lsc_wvr_sw": "life safety code",
+     "room_size_wvr_sw": "room size",
+     "bed_per_room_wvr_sw": "beds per room"
+    }
+   },
+   "numbers": {}
+  },
+  "home_health_agency": {
+   "type_id": "3",
+   "beds": [],
+   "facts": {
+    "orgnl_prtcptn_dt": "medicare_since",
+    "crtfctn_dt": "last_certified",
+    "chow_dt": "last_ownership_change",
+    "cmplnc_stus_cd": "in_compliance_at_last_survey",
+    "fy_end_mo_day_cd": "fiscal_year_end",
+    "cbsa_urbn_rrl_ind": "area",
+    "acrdtn_type_cd": "accredited_by",
+    "gnrl_fac_type_cd": "agency_kind",
+    "brnch_cnt": "branches",
+    "mdcr_hospc_sw": "also_a_hospice",
+    "crtfctn_actn_type_cd": "last_survey_type",
+    "acptbl_poc_sw": "correction_plan_accepted",
+    "cbsa_cd": "cbsa_code",
+    "mdcd_vndr_num": "medicaid_number",
+    "pgm_prtcptn_cd": "participates_in",
+    "medicare_hospice_provider_num": "hospice_ccn",
+    "hh_aide_trng_pgm_cd": "aide_training",
+    "chow_sw": "owner_changed_since_last_survey",
+    "sbunit_cnt": "subunits"
+   },
+   "staff": {
+    "rn_cnt": "registered_nurses",
+    "lpn_lvn_cnt": "licensed_practical_nurses",
+    "hh_aide_cnt": "home_health_aides",
+    "phys_thrpst_stf_cnt": "physical_therapists",
+    "ocptnl_thrpst_cnt": "occupational_therapists",
+    "spch_pthlgst_audlgst_cnt": "speech_pathologists_and_audiologists",
+    "scl_workr_cnt": "social_workers",
+    "dietn_cnt": "dietitians",
+    "reg_phrmcst_cnt": "pharmacists",
+    "prsnel_othr_cnt": "other_staff"
+   },
+   "services": {
+    "nrsng_srvc_cd": "nursing",
+    "pt_srvc_cd": "physical therapy",
+    "ot_srvc_cd": "occupational therapy",
+    "spch_thrpy_srvc_cd": "speech therapy",
+    "hh_aide_srvc_cd": "home health aides",
+    "mdcl_scl_srvc_cd": "medical social service",
+    "ntrtnl_gdnc_srvc_cd": "nutritional guidance",
+    "phrmcy_srvc_cd": "pharmacy",
+    "lab_srvc_cd": "laboratory",
+    "aplnc_equip_srvc_cd": "appliances and equipment",
+    "vctnl_gdnc_srvc_cd": "vocational guidance",
+    "intrn_rsdnt_srvc_cd": "interns and residents",
+    "othr_srvc_cd": "other services"
+   },
+   "counts": {},
+   "lists": {},
+   "numbers": {}
+  },
+  "hospice": {
+   "type_id": "12",
+   "beds": [],
+   "facts": {
+    "orgnl_prtcptn_dt": "medicare_since",
+    "crtfctn_dt": "last_certified",
+    "chow_dt": "last_ownership_change",
+    "cmplnc_stus_cd": "in_compliance_at_last_survey",
+    "fy_end_mo_day_cd": "fiscal_year_end",
+    "cbsa_urbn_rrl_ind": "area",
+    "acrdtn_type_cd": "accredited_by",
+    "hospice_type": "hospice_kind",
+    "acute_resp_care_cd": "short_term_inpatient_care",
+    "crtfctn_actn_type_cd": "last_survey_type",
+    "acptbl_poc_sw": "correction_plan_accepted",
+    "cbsa_cd": "cbsa_code",
+    "mdcd_vndr_num": "medicaid_number"
+   },
+   "staff": {
+    "emplee_cnt": "total_employees",
+    "rn_cnt": "registered_nurses",
+    "lpn_lvn_cnt": "licensed_practical_nurses",
+    "hh_aide_emplee_cnt": "aides",
+    "physn_cnt": "physicians",
+    "mdcl_scl_workr_cnt": "medical_social_workers",
+    "cnslr_emplee_cnt": "counselors",
+    "hmmkr_emplee_cnt": "homemakers",
+    "prsnel_othr_cnt": "other_staff",
+    "vlntr_cnt": "total_volunteers",
+    "physn_vlntr_cnt": "volunteer_physicians",
+    "rn_vlntr_cnt": "volunteer_registered_nurses",
+    "lpn_lvn_vlntr_cnt": "volunteer_licensed_practical_nurses",
+    "hh_aide_vlntr_cnt": "volunteer_aides",
+    "mdcl_scl_workr_vlntr_cnt": "volunteer_medical_social_workers",
+    "cnslr_vlntr_cnt": "volunteer_counselors",
+    "hmmkr_vlntr_cnt": "volunteer_homemakers",
+    "vlntr_othr_cnt": "other_volunteers"
+   },
+   "services": {
+    "nrsng_srvc_cd": "nursing",
+    "physn_srvc_cd": "physicians",
+    "mdcl_scl_srvc_cd": "medical social service",
+    "cnslng_srvc_cd": "counseling",
+    "hh_aide_srvc_cd": "home health aides",
+    "hmmkr_srvc_cd": "homemakers",
+    "pt_srvc_cd": "physical therapy",
+    "ot_srvc_cd": "occupational therapy",
+    "spch_pthlgy_srvc_cd": "speech pathology",
+    "mdcl_suply_srvc_cd": "medical supplies",
+    "shrt_term_ip_srvc_cd": "short term inpatient care",
+    "othr_srvc_cd": "other services"
+   },
+   "counts": {},
+   "lists": {
+    "waivers": {
+     "lsc_wvr_sw": "life safety code"
+    }
+   },
+   "numbers": {}
+  },
+  "dialysis": {
+   "type_id": "7",
+   "beds": [
+    "dlys_stn_cnt"
+   ],
+   "facts": {
+    "orgnl_prtcptn_dt": "medicare_since",
+    "crtfctn_dt": "last_certified",
+    "chow_dt": "last_ownership_change",
+    "cmplnc_stus_cd": "in_compliance_at_last_survey",
+    "fy_end_mo_day_cd": "fiscal_year_end",
+    "cbsa_urbn_rrl_ind": "area",
+    "acrdtn_type_cd": "accredited_by",
+    "mlt_fac_org_name": "chain",
+    "esrd_ntwrk_num": "kidney_network",
+    "crtfctn_actn_type_cd": "last_survey_type",
+    "acptbl_poc_sw": "correction_plan_accepted",
+    "cbsa_cd": "cbsa_code",
+    "mdcd_vndr_num": "medicaid_number",
+    "mlt_ownd_fac_org_sw": "part_of_a_chain"
+   },
+   "staff": {
+    "rn_cnt": "registered_nurses",
+    "lpn_cnt": "licensed_practical_nurses",
+    "tchncn_cnt": "patient_care_technicians",
+    "tchncl_stf_num": "technical_staff",
+    "dietn_cnt": "dietitians",
+    "scl_workr_cnt": "social_workers",
+    "prsnel_othr_cnt": "other_staff"
+   },
+   "services": {
+    "hmdlys_srvc_sw": "in-center hemodialysis",
+    "incntr_nctrnl_srvc_sw": "new in-center nocturnal hemodialysis (night)",
+    "prtnl_dlys_srvc_sw": "in-center peritoneal dialysis",
+    "sp_home_trng_sprt_hd_sw": "home hemodialysis",
+    "sp_home_trng_sprt_pd_sw": "home peritoneal dialysis",
+    "home_trng_sprt_only_srvc_sw": "onsite home training rooms"
+   },
+   "counts": {},
+   "lists": {},
+   "numbers": {}
+  },
+  "surgery_center": {
+   "type_id": "11",
+   "beds": [
+    "oprtg_room_cnt"
+   ],
+   "facts": {
+    "orgnl_prtcptn_dt": "medicare_since",
+    "crtfctn_dt": "last_certified",
+    "chow_dt": "last_ownership_change",
+    "cmplnc_stus_cd": "in_compliance_at_last_survey",
+    "fy_end_mo_day_cd": "fiscal_year_end",
+    "cbsa_urbn_rrl_ind": "area",
+    "acrdtn_type_cd": "accredited_by",
+    "procedure_room_cnt": "procedure_rooms",
+    "asc_bgn_srvc_dt": "opened",
+    "crtfctn_actn_type_cd": "last_survey_type",
+    "acptbl_poc_sw": "correction_plan_accepted",
+    "cbsa_cd": "cbsa_code",
+    "mdcd_vndr_num": "medicaid_number"
+   },
+   "staff": {},
+   "services": {
+    "orthpdc_srgry_sw": "orthopedic surgery",
+    "opthmlgy_srgry_sw": "ophthalmology eye surgery",
+    "endscpy_srgry_sw": "endoscopy",
+    "pain_srgry_sw": "pain procedures",
+    "plstc_srgry_sw": "plastic and reconstructive surgery",
+    "ft_srgry_sw": "podiatry foot surgery",
+    "otlrynglgy_srgry_sw": "ear nose and throat surgery (ENT)",
+    "ob_gyn_srgry_sw": "obstetrics and gynecology surgery",
+    "dntl_srgry_sw": "dental surgery",
+    "othr_srgry_sw": "other surgery",
+    "rdlgy_srvc_cd": "radiology",
+    "lab_srvc_cd": "laboratory",
+    "phrmcy_srvc_cd": "pharmacy"
+   },
+   "counts": {},
+   "lists": {
+    "waivers": {
+     "lsc_wvr_sw": "life safety code"
+    }
+   },
+   "numbers": {}
+  },
+  "rural_health_clinic": {
+   "type_id": "9",
+   "beds": [],
+   "facts": {
+    "orgnl_prtcptn_dt": "medicare_since",
+    "crtfctn_dt": "last_certified",
+    "chow_dt": "last_ownership_change",
+    "cmplnc_stus_cd": "in_compliance_at_last_survey",
+    "fy_end_mo_day_cd": "fiscal_year_end",
+    "cbsa_urbn_rrl_ind": "area",
+    "hosp_bsd_sw": "hospital_based",
+    "crtfctn_actn_type_cd": "last_survey_type",
+    "acptbl_poc_sw": "correction_plan_accepted",
+    "cbsa_cd": "cbsa_code",
+    "mdcd_vndr_num": "medicaid_number",
+    "acrdtn_type_cd": "accredited_by"
+   },
+   "staff": {
+    "physn_cnt": "physicians",
+    "nrs_prctnr_cnt": "nurse_practitioners",
+    "physn_astnt_cnt": "physician_assistants",
+    "prsnel_othr_cnt": "other_staff"
+   },
+   "services": {},
+   "counts": {},
+   "lists": {},
+   "numbers": {}
+  },
+  "community_health_center": {
+   "type_id": "15",
+   "beds": [],
+   "facts": {
+    "orgnl_prtcptn_dt": "medicare_since",
+    "crtfctn_dt": "last_certified",
+    "chow_dt": "last_ownership_change",
+    "fy_end_mo_day_cd": "fiscal_year_end",
+    "cbsa_urbn_rrl_ind": "area",
+    "crtfctn_actn_type_cd": "last_survey_type",
+    "acptbl_poc_sw": "correction_plan_accepted",
+    "cbsa_cd": "cbsa_code",
+    "mdcd_vndr_num": "medicaid_number",
+    "fed_fundd_fqhc_sw": "federally_funded",
+    "fqhc_aprvd_rhc_sw": "also_a_rural_health_clinic"
+   },
+   "staff": {},
+   "services": {},
+   "counts": {},
+   "lists": {},
+   "numbers": {}
+  },
+  "outpatient_therapy": {
+   "type_id": "6",
+   "beds": [],
+   "facts": {
+    "orgnl_prtcptn_dt": "medicare_since",
+    "crtfctn_dt": "last_certified",
+    "chow_dt": "last_ownership_change",
+    "cmplnc_stus_cd": "in_compliance_at_last_survey",
+    "fy_end_mo_day_cd": "fiscal_year_end",
+    "cbsa_urbn_rrl_ind": "area",
+    "crtfctn_actn_type_cd": "last_survey_type",
+    "acptbl_poc_sw": "correction_plan_accepted",
+    "cbsa_cd": "cbsa_code",
+    "mdcd_vndr_num": "medicaid_number",
+    "acrdtn_type_cd": "accredited_by",
+    "gnrl_fac_type_cd": "clinic_kind"
+   },
+   "staff": {
+    "phys_thrpst_cnt": "physical_therapists",
+    "ocptnl_thrpst_cnt": "occupational_therapists",
+    "spch_pthlgst_cnt": "speech_pathologists",
+    "phys_thrpst_stf_cnt": "physical_therapists_own_staff",
+    "phys_thrpst_arngmt_cnt": "physical_therapists_under_contract",
+    "ocptnl_thrpst_fltm_cnt": "occupational_therapists_own_staff",
+    "ocptnl_thrpst_cntrct_cnt": "occupational_therapists_under_contract",
+    "spch_pthlgst_fltm_cnt": "speech_pathologists_own_staff",
+    "spch_pthlgst_arngmt_cnt": "speech_pathologists_under_contract"
+   },
+   "services": {
+    "pt_srvc_cd": "physical therapy",
+    "ot_srvc_cd": "occupational therapy",
+    "spch_pthlgy_srvc_cd": "speech pathology"
+   },
+   "counts": {},
+   "lists": {
+    "waivers": {
+     "lsc_wvr_sw": "life safety code"
+    }
+   },
+   "numbers": {}
+  },
+  "outpatient_rehabilitation": {
+   "type_id": "10",
+   "beds": [],
+   "facts": {
+    "orgnl_prtcptn_dt": "medicare_since",
+    "crtfctn_dt": "last_certified",
+    "chow_dt": "last_ownership_change",
+    "cmplnc_stus_cd": "in_compliance_at_last_survey",
+    "fy_end_mo_day_cd": "fiscal_year_end",
+    "cbsa_urbn_rrl_ind": "area",
+    "crtfctn_actn_type_cd": "last_survey_type",
+    "acptbl_poc_sw": "correction_plan_accepted",
+    "cbsa_cd": "cbsa_code",
+    "mdcd_vndr_num": "medicaid_number",
+    "mdcr_prtcptn_op_pt_spch_sw": "also_an_outpatient_therapy_provider"
+   },
+   "staff": {},
+   "services": {
+    "pt_emplee_sw": "physical therapy",
+    "pt_cntrctr_sw": "physical therapy",
+    "pt_arngmt_sw": "physical therapy",
+    "ot_emplee_sw": "occupational therapy",
+    "ot_cntrctr_sw": "occupational therapy",
+    "ot_arngmt_sw": "occupational therapy",
+    "spch_pthlgy_emplee_sw": "speech pathology",
+    "spch_pthlgy_cntrctr_sw": "speech pathology",
+    "spch_pthlgy_arngmt_sw": "speech pathology",
+    "rsprtry_care_emplee_sw": "respiratory therapy",
+    "rsprtry_care_cntrctr_sw": "respiratory therapy",
+    "rsprtry_care_arngmt_sw": "respiratory therapy",
+    "nrsng_srvc_emplee_sw": "nursing",
+    "nrsng_srvc_cntrctr_sw": "nursing",
+    "nrsng_srvc_arngmt_sw": "nursing",
+    "physn_emplee_sw": "physicians",
+    "physn_cntrctr_sw": "physicians",
+    "physn_arngmt_sw": "physicians",
+    "psychlgcl_emplee_sw": "psychology",
+    "psychlgcl_cntrctr_sw": "psychology",
+    "psychlgcl_arngmt_sw": "psychology",
+    "scl_emplee_sw": "social service",
+    "scl_cntrctr_sw": "social service",
+    "scl_arngmt_sw": "social service",
+    "orthtc_prsthtc_emplee_sw": "orthotics and prosthetics",
+    "orthtc_prsthtc_cntrctr_sw": "orthotics and prosthetics",
+    "orthtc_prsthtc_arngmt_sw": "orthotics and prosthetics"
+   },
+   "counts": {},
+   "lists": {},
+   "numbers": {}
+  },
+  "intellectual_disability_facility": {
+   "type_id": "8",
+   "beds": [
+    "bed_cnt",
+    "crtfd_bed_cnt"
+   ],
+   "facts": {
+    "orgnl_prtcptn_dt": "medicare_since",
+    "crtfctn_dt": "last_certified",
+    "chow_dt": "last_ownership_change",
+    "cmplnc_stus_cd": "in_compliance_at_last_survey",
+    "fy_end_mo_day_cd": "fiscal_year_end",
+    "cbsa_urbn_rrl_ind": "area",
+    "crtfctn_actn_type_cd": "last_survey_type",
+    "acptbl_poc_sw": "correction_plan_accepted",
+    "cbsa_cd": "cbsa_code",
+    "mdcd_vndr_num": "medicaid_number",
+    "icfiid_bed_cnt": "intellectual_disability_beds",
+    "prvdr_bsd_fac_sw": "part_of_a_larger_facility"
+   },
+   "staff": {
+    "emplee_cnt": "total_employees",
+    "drct_care_prsnel_cnt": "direct_care_staff",
+    "rn_cnt": "registered_nurses",
+    "lpn_lvn_cnt": "licensed_practical_nurses"
+   },
+   "services": {},
+   "counts": {},
+   "lists": {
+    "waivers": {
+     "lsc_wvr_sw": "life safety code",
+     "room_size_wvr_sw": "room size",
+     "bed_per_room_wvr_sw": "beds per room"
+    }
+   },
+   "numbers": {}
+  },
+  "youth_psychiatric_facility": {
+   "type_id": "4",
+   "beds": [
+    "bed_cnt"
+   ],
+   "facts": {
+    "orgnl_prtcptn_dt": "medicare_since",
+    "crtfctn_dt": "last_certified",
+    "chow_dt": "last_ownership_change",
+    "cmplnc_stus_cd": "in_compliance_at_last_survey",
+    "fy_end_mo_day_cd": "fiscal_year_end",
+    "cbsa_urbn_rrl_ind": "area",
+    "crtfctn_actn_type_cd": "last_survey_type",
+    "acptbl_poc_sw": "correction_plan_accepted",
+    "cbsa_cd": "cbsa_code",
+    "mdcd_vndr_num": "medicaid_number"
+   },
+   "staff": {},
+   "services": {},
+   "counts": {},
+   "lists": {},
+   "numbers": {}
+  },
+  "community_mental_health_center": {
+   "type_id": "14",
+   "beds": [],
+   "facts": {
+    "orgnl_prtcptn_dt": "medicare_since",
+    "crtfctn_dt": "last_certified",
+    "chow_dt": "last_ownership_change",
+    "cmplnc_stus_cd": "in_compliance_at_last_survey",
+    "fy_end_mo_day_cd": "fiscal_year_end",
+    "cbsa_urbn_rrl_ind": "area",
+    "crtfctn_actn_type_cd": "last_survey_type",
+    "acptbl_poc_sw": "correction_plan_accepted",
+    "cbsa_cd": "cbsa_code",
+    "mdcd_vndr_num": "medicaid_number"
+   },
+   "staff": {},
+   "services": {},
+   "counts": {},
+   "lists": {},
+   "numbers": {}
+  },
+  "portable_xray": {
+   "type_id": "5",
+   "beds": [],
+   "facts": {
+    "orgnl_prtcptn_dt": "medicare_since",
+    "crtfctn_dt": "last_certified",
+    "chow_dt": "last_ownership_change",
+    "cmplnc_stus_cd": "in_compliance_at_last_survey",
+    "fy_end_mo_day_cd": "fiscal_year_end",
+    "cbsa_urbn_rrl_ind": "area",
+    "crtfctn_actn_type_cd": "last_survey_type",
+    "acptbl_poc_sw": "correction_plan_accepted",
+    "cbsa_cd": "cbsa_code",
+    "mdcd_vndr_num": "medicaid_number"
+   },
+   "staff": {
+    "tchnlgst_2_yr_rdlgc_cnt": "technologists_with_24_month_training",
+    "tchnlgst_asct_dgr_cnt": "technologists_with_associate_degree",
+    "tchnlgst_bs_ba_dgr_cnt": "technologists_with_bachelor_degree"
+   },
+   "services": {},
+   "counts": {},
+   "lists": {},
+   "numbers": {}
+  },
+  "organ_procurement": {
+   "type_id": "13",
+   "beds": [],
+   "facts": {
+    "orgnl_prtcptn_dt": "medicare_since",
+    "crtfctn_dt": "last_certified",
+    "chow_dt": "last_ownership_change",
+    "cmplnc_stus_cd": "in_compliance_at_last_survey",
+    "fy_end_mo_day_cd": "fiscal_year_end",
+    "cbsa_urbn_rrl_ind": "area",
+    "crtfctn_actn_type_cd": "last_survey_type",
+    "acptbl_poc_sw": "correction_plan_accepted",
+    "cbsa_cd": "cbsa_code",
+    "mdcd_vndr_num": "medicaid_number"
+   },
+   "staff": {},
+   "services": {},
+   "counts": {},
+   "lists": {},
+   "numbers": {}
+  }
+ },
+ "codes": {
+  "accredited_by": {
+   "0": "not accredited",
+   "1": "The Joint Commission",
+   "2": "AOA/HFAP",
+   "3": "AAAHC",
+   "4": "AAAASF",
+   "5": "DNV GL Healthcare",
+   "6": "CHAP",
+   "7": "ACHC",
+   "8": "IMQ",
+   "16": "National Dialysis Accreditation Commission",
+   "9": "CMS code 9, not in its code list"
+  },
+  "in_compliance_at_last_survey": {
+   "A": true,
+   "B": false,
+   "Yes": true,
+   "No": false
+  },
+  "area": {
+   "U": "urban",
+   "R": "rural"
+  },
+  "certified_for": {
+   "16": "Medicare and Medicaid",
+   "17": "Medicare and Medicaid, part of a larger facility",
+   "18": "Medicare only",
+   "19": "Medicaid only"
+  },
+  "medical_school_affiliation": {
+   "1": "major",
+   "2": "limited",
+   "3": "graduate",
+   "4": "none"
+  },
+  "agency_kind": {
+   "1": "visiting nurse association",
+   "2": "combined government and voluntary",
+   "3": "official health agency",
+   "4": "based in a rehabilitation facility",
+   "5": "based in a hospital",
+   "6": "based in a nursing home",
+   "7": "other"
+  },
+  "short_term_inpatient_care": {
+   "1": "acute care",
+   "2": "respite care",
+   "3": "acute and respite care"
+  },
+  "hospital_accreditor": {
+   "0": "not accredited",
+   "1": "The Joint Commission",
+   "2": "AOA/HFAP",
+   "3": "DNV",
+   "7": "ACHC",
+   "9": "CIHQ"
+  },
+  "hospital_control": {
+   "01": "Church",
+   "02": "Private, nonprofit",
+   "03": "Other",
+   "04": "Private, for profit",
+   "05": "Federal",
+   "06": "State",
+   "07": "Local government",
+   "08": "Hospital district or authority",
+   "09": "Physician owned",
+   "10": "Tribal"
+  },
+  "hospital_type": {
+   "01": "short_term",
+   "02": "long_term_care",
+   "03": "religious_nonmedical",
+   "04": "psychiatric",
+   "05": "rehabilitation",
+   "06": "childrens",
+   "07": "psychiatric",
+   "11": "critical_access",
+   "20": "transplant_program",
+   "22": "short_term",
+   "23": "childrens",
+   "24": "psychiatric",
+   "25": "psychiatric",
+   "26": "rehabilitation",
+   "27": "long_term_care",
+   "28": "rural_emergency",
+   "": "not_in_medicare"
+  },
+  "psychiatric_unit_status": {
+   "0": "active",
+   "1": "ended by merger or closure",
+   "2": "ended, dissatisfied with payment",
+   "3": "ended, at risk of termination",
+   "4": "ended for another reason",
+   "5": "ended, failed health and safety rules",
+   "6": "ended, failed the agreement",
+   "7": "ended, provider status changed"
+  },
+  "rehabilitation_unit_status": {
+   "0": "active",
+   "1": "ended by merger or closure",
+   "2": "ended, dissatisfied with payment",
+   "3": "ended, at risk of termination",
+   "4": "ended for another reason",
+   "5": "ended, failed health and safety rules",
+   "6": "ended, failed the agreement",
+   "7": "ended, provider status changed"
+  },
+  "participates_in": {
+   "1": "Medicare",
+   "2": "Medicaid",
+   "3": "Medicare and Medicaid",
+   "medicare-18": "Medicare",
+   "medicaid-19": "Medicaid",
+   "medicare-18 medicaid-19": "Medicare and Medicaid"
+  },
+  "kind_outside_medicare": {
+   "E": "emergency hospital",
+   "F": "federal hospital"
+  },
+  "last_survey_type": {
+   "1": "Initial",
+   "2": "Recertification",
+   "3": "Termination",
+   "4": "Change of ownership",
+   "5": "Validation",
+   "8": "Full survey after complaint",
+   "CHOW": "Change of ownership"
+  },
+  "aide_training": {
+   "evaluationProgram": "tests aides",
+   "trainingProgram": "trains aides",
+   "Both": "trains and tests aides",
+   "Neither": "none"
+  },
+  "clinic_kind": {
+   "1": "hospital",
+   "2": "skilled nursing facility",
+   "3": "home health agency",
+   "4": "rehabilitation agency",
+   "5": "public clinic",
+   "6": "private clinic"
+  },
+  "province": {
+   "AB": "Alberta",
+   "BC": "British Columbia",
+   "LB": "Labrador",
+   "MB": "Manitoba",
+   "NB": "New Brunswick",
+   "NF": "Newfoundland",
+   "NS": "Nova Scotia",
+   "NT": "Northwest Territories",
+   "ON": "Ontario",
+   "PE": "Prince Edward Island",
+   "PQ": "Quebec",
+   "SK": "Saskatchewan",
+   "YT": "Yukon"
+  }
+ },
+ "volume": {
+  "totals": {
+   "Tot_HCPCS_Cds": "distinct_services",
+   "Tot_Benes": "medicare_patients",
+   "Tot_Srvcs": "services",
+   "Tot_Sbmtd_Chrg": "submitted_charges_usd",
+   "Tot_Mdcr_Alowd_Amt": "medicare_allowed_usd",
+   "Tot_Mdcr_Pymt_Amt": "medicare_paid_usd",
+   "Tot_Mdcr_Stdzd_Amt": "medicare_paid_standardized_usd"
+  },
+  "drug_services": {
+   "Drug_Tot_HCPCS_Cds": "distinct_services",
+   "Drug_Tot_Benes": "medicare_patients",
+   "Drug_Tot_Srvcs": "services",
+   "Drug_Sbmtd_Chrg": "submitted_charges_usd",
+   "Drug_Mdcr_Alowd_Amt": "medicare_allowed_usd",
+   "Drug_Mdcr_Pymt_Amt": "medicare_paid_usd",
+   "Drug_Mdcr_Stdzd_Amt": "medicare_paid_standardized_usd"
+  },
+  "other_services": {
+   "Med_Tot_HCPCS_Cds": "distinct_services",
+   "Med_Tot_Benes": "medicare_patients",
+   "Med_Tot_Srvcs": "services",
+   "Med_Sbmtd_Chrg": "submitted_charges_usd",
+   "Med_Mdcr_Alowd_Amt": "medicare_allowed_usd",
+   "Med_Mdcr_Pymt_Amt": "medicare_paid_usd",
+   "Med_Mdcr_Stdzd_Amt": "medicare_paid_standardized_usd"
+  },
+  "patient_mix": {
+   "Bene_Avg_Age": "average_age",
+   "Bene_Avg_Risk_Scre": "average_risk_score",
+   "Bene_Age_LT_65_Cnt": "under_65",
+   "Bene_Age_65_74_Cnt": "age_65_to_74",
+   "Bene_Age_75_84_Cnt": "age_75_to_84",
+   "Bene_Age_GT_84_Cnt": "age_85_and_over",
+   "Bene_Feml_Cnt": "female",
+   "Bene_Male_Cnt": "male",
+   "Bene_Race_Wht_Cnt": "white",
+   "Bene_Race_Black_Cnt": "black",
+   "Bene_Race_API_Cnt": "asian_or_pacific_islander",
+   "Bene_Race_Hspnc_Cnt": "hispanic",
+   "Bene_Race_NatInd_Cnt": "american_indian_or_alaska_native",
+   "Bene_Race_Othr_Cnt": "other_race",
+   "Bene_Dual_Cnt": "also_on_medicaid",
+   "Bene_Ndual_Cnt": "not_on_medicaid"
+  },
+  "patients_with_condition_percent": {
+   "Bene_CC_BH_ADHD_OthCD_V1_Pct": "adhd_and_other_conduct_disorders",
+   "Bene_CC_BH_Alcohol_Drug_V1_Pct": "alcohol_or_drug_use_disorders",
+   "Bene_CC_BH_Tobacco_V1_Pct": "tobacco_use_disorders",
+   "Bene_CC_BH_Alz_NonAlzdem_V2_Pct": "alzheimers_and_other_dementia",
+   "Bene_CC_BH_Anxiety_V1_Pct": "anxiety",
+   "Bene_CC_BH_Bipolar_V1_Pct": "bipolar_disorder",
+   "Bene_CC_BH_Mood_V2_Pct": "mood_disorders",
+   "Bene_CC_BH_Depress_V1_Pct": "depression",
+   "Bene_CC_BH_PD_V1_Pct": "personality_disorders",
+   "Bene_CC_BH_PTSD_V1_Pct": "ptsd",
+   "Bene_CC_BH_Schizo_OthPsy_V1_Pct": "schizophrenia_and_other_psychotic_disorders",
+   "Bene_CC_PH_Asthma_V2_Pct": "asthma",
+   "Bene_CC_PH_Afib_V2_Pct": "atrial_fibrillation",
+   "Bene_CC_PH_Cancer6_V2_Pct": "cancer",
+   "Bene_CC_PH_CKD_V2_Pct": "chronic_kidney_disease",
+   "Bene_CC_PH_COPD_V2_Pct": "copd",
+   "Bene_CC_PH_Diabetes_V2_Pct": "diabetes",
+   "Bene_CC_PH_HF_NonIHD_V2_Pct": "heart_failure",
+   "Bene_CC_PH_Hyperlipidemia_V2_Pct": "high_cholesterol",
+   "Bene_CC_PH_Hypertension_V2_Pct": "high_blood_pressure",
+   "Bene_CC_PH_IschemicHeart_V2_Pct": "ischemic_heart_disease",
+   "Bene_CC_PH_Osteoporosis_V2_Pct": "osteoporosis",
+   "Bene_CC_PH_Parkinson_V2_Pct": "parkinsons",
+   "Bene_CC_PH_Arthritis_V2_Pct": "arthritis",
+   "Bene_CC_PH_Stroke_TIA_V2_Pct": "stroke_or_tia"
+  }
+ }
+}

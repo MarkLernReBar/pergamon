@@ -11,7 +11,7 @@
 
 The Texas example connects 30 filings to 54 bid documents and 56 earlier funding records. Those records report $2.31 million in prior-year pre-discount costs. The new bids have no value assigned here. Open the solicitation, inspect a cost or download the filtered CSV. The hiring example shows why the wording matters. Six Docplanner postings mentioned both systems. One described the switch. Both examples were saved on December 15, 2026. [Inspect the data](docs/assets/fieldwork.json).
 
-[Connect an agent](#connect-an-agent) · [Browse 1,810 providers](https://marklernrebar.github.io/pergamon/#sources) · [Choose a workflow](https://marklernrebar.github.io/pergamon/workflows.html) · [22 agent skills](docs/skills.md) · [See a real investigation](https://marklernrebar.github.io/pergamon/#study) · [Evidence](docs/benchmarks/0.9/README.md)
+[Connect an agent](#connect-an-agent) · [Browse 1,875 providers](https://marklernrebar.github.io/pergamon/#sources) · [Choose a workflow](https://marklernrebar.github.io/pergamon/workflows.html) · [22 agent skills](docs/skills.md) · [See a real investigation](https://marklernrebar.github.io/pergamon/#study) · [Evidence](docs/benchmarks/0.9/README.md)
 
 ## Add it to Claude
 
@@ -45,12 +45,27 @@ pergamon call fmcsa-safer carriers.get --options '{"query":"264184"}'
 pergamon call sec-form-d offerings.search --options '{"query":"Space Exploration Technologies"}'
 ```
 
-Lists by fleet size, such as Ohio plumbers with 10 or more trucks, use `fmcsa-fleets`. That register refuses anonymous searches, so add a [free Socrata token](https://dev.socrata.com/docs/app-tokens) to `~/.config/pergamon/.env` as `PERGAMON_SOCRATA_APP_TOKEN=...`.
+The same command sizes a market, lists public buyers and finds open federal bids. None of these needs a key.
+
+```sh
+pergamon call census-business-counts establishments.count --options '{"naics":"621210","state":"TX"}'
+pergamon call sam-opportunities notices.search --options '{"query":"janitorial","limit":5}'
+pergamon call fedramp-marketplace products.search --options '{"query":"Okta"}'
+```
+
+Lists by fleet size, such as Ohio plumbers with 10 or more trucks, use `fmcsa-fleets`. It needs no key. To search by cargo or see the newest weeks, add a [free Socrata token](https://dev.socrata.com/docs/app-tokens) to `~/.config/pergamon/.env` as `PERGAMON_SOCRATA_APP_TOKEN=...`.
 
 City and state tables can be filtered, sorted and counted. This asks New York for warehouses over 500,000 square feet.
 
 ```sh
 pergamon call portal-data-cityofnewyork-us records.query --options '{"dataset_id":"64uk-42ks","filters":[{"column":"bldgclass","op":"starts_with","value":"E"},{"column":"bldgarea","op":"gte","value":500000}],"select":["ownername","address","bldgarea"],"order_by":"bldgarea","descending":true,"include_total":true}'
+```
+
+Plants, hospitals, nursing homes and doctors need no key.
+
+```sh
+pergamon call epa-plants plants.search --options '{"parent":"Tyson","state":"AR"}'
+pergamon call cms-care-compare nursing-homes.search --options '{"state":"TX","min_beds":150,"changed_owner":true}'
 ```
 
 [See every fact, its source and what is not public](skills/pergamon-sales-research/SKILL.md) · [Check the 200-question test](scripts/acceptance/sales/README.md) · [Instructions for agents](AGENTS.md)
@@ -250,7 +265,7 @@ Run Pergamon on your own infrastructure without signing up, buying credits or pr
 
 ## Coverage and verification
 
-The [registry](docs/providers.md) is grouped by [data category](docs/categories.md) and contains **1,810 providers and 3,766 operations**. That includes **378 operations from 224 specialist providers** and **3,388 operations from 1,586 public data catalogs**. Every catalog offers dataset search. **901** also return rows, and [most can filter, sort and count them](scripts/acceptance/sales/README.md#filters-on-every-portal).
+The [registry](docs/providers.md) is grouped by [data category](docs/categories.md) and contains **1,875 providers and 3,945 operations**. That includes **557 operations from 289 specialist providers** and **3,388 operations from 1,586 public data catalogs**. Every catalog offers dataset search. **901** also return rows, and [most can filter, sort and count them](scripts/acceptance/sales/README.md#filters-on-every-portal).
 
 The [source explorer](https://marklernrebar.github.io/pergamon/#sources) and agent discovery show each operation’s latest [published sample](docs/operation-checks.md). Across checks from December 11–13, 2026, **1,915** operations returned publisher records, **three** read an imported archive, **one** listed local feeds and **five** required missing configuration. Each check covers a specific example on the date shown. See the [0.7 results](docs/benchmarks/0.7/README.md) for slow sources, failures and rechecks.
 

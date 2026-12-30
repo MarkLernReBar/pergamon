@@ -22,7 +22,13 @@ from pergamon.http import HttpGateway, ensure_success
 from pergamon.primitive_utils import parse_datetime
 from pergamon.primitives import Organization, Primitive, Publication
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.utils import as_list, as_object, optional_int, optional_object
+from pergamon.providers.utils import (
+    as_list,
+    as_object,
+    named_rows,
+    optional_int,
+    optional_object,
+)
 
 OPENALEX_HOSTS = ("api.openalex.org",)
 NTRS_HOSTS = ("ntrs.nasa.gov",)
@@ -122,17 +128,24 @@ def _search_result(
     license_text: str,
     attribution: str,
 ) -> AdapterResult:
+    kept, note = named_rows(records, len(records), "id", "title", context=attribution)
     next_cursor = None
     if total is not None and page * limit < total:
         next_cursor = str(page + 1)
     return AdapterResult(
-        data={"query": query, "items": records, "count": len(records), "total": total},
+        data={"query": query, "items": kept, "count": len(kept), "total": total, **note},
         source_urls=[source_url],
         page=Page(next_cursor=next_cursor, total=total),
-        primitives=list(primitives),
+        primitives=[item for item, row in zip(primitives, records, strict=True) if row in kept],
         license=license_text,
         attribution=attribution,
     )
+
+
+def _readable(record: dict[str, JsonValue], source: str) -> dict[str, JsonValue]:
+    if not record.get("id") and not record.get("title"):
+        raise UpstreamError(f"The {source} record could not be read")
+    return record
 
 
 class _Options(BaseModel):
@@ -312,7 +325,8 @@ class OpenAlexAdapter(SourceAdapter):
         if result.status_code == 404:
             raise ResourceNotFound(f"OpenAlex work not found: {options.id}")
         ensure_success(result, provider=self.provider_id)
-        record = _openalex_record(as_object(result.json(), context="OpenAlex work"))
+        work = as_object(result.json(), context="OpenAlex work")
+        record = _readable(_openalex_record(work), "OpenAlex")
         return AdapterResult(
             data={"work": record},
             source_urls=[result.url],
@@ -451,7 +465,8 @@ class NTRSAdapter(SourceAdapter):
         if result.status_code == 404:
             raise ResourceNotFound(f"NTRS citation not found: {options.id}")
         ensure_success(result, provider=self.provider_id)
-        record = _ntrs_record(as_object(result.json(), context="NTRS citation"))
+        citation = as_object(result.json(), context="NTRS citation")
+        record = _readable(_ntrs_record(citation), "NTRS")
         return AdapterResult(
             data={"citation": record},
             source_urls=[result.url],
@@ -599,7 +614,8 @@ class DOAJAdapter(SourceAdapter):
         if result.status_code == 404:
             raise ResourceNotFound(f"DOAJ article not found: {options.id}")
         ensure_success(result, provider=self.provider_id)
-        record = _doaj_record(as_object(result.json(), context="DOAJ article"))
+        article = as_object(result.json(), context="DOAJ article")
+        record = _readable(_doaj_record(article), "DOAJ")
         return AdapterResult(
             data={"article": record},
             source_urls=[result.url],
@@ -752,7 +768,7 @@ class HALAdapter(SourceAdapter):
         documents = as_list(response.get("docs")) or []
         if not documents:
             raise ResourceNotFound(f"HAL record not found: {options.id}")
-        record = _hal_record(as_object(documents[0]))
+        record = _readable(_hal_record(as_object(documents[0])), "HAL")
         return AdapterResult(
             data={"publication": record},
             source_urls=[result.url],

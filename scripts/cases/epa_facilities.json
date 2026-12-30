@@ -1,0 +1,38 @@
+[
+ {
+  "provider": "epa-facilities",
+  "capability": "facilities.search",
+  "options": {
+   "state": "DE",
+   "industry": "chemicals",
+   "penalized": true,
+   "limit": 2
+  }
+ },
+ {
+  "provider": "epa-facilities",
+  "capability": "facilities.get",
+  "options": {
+   "facility_id": "110001148598",
+   "history_limit": 2
+  }
+ },
+ {
+  "provider": "epa-facilities",
+  "capability": "contacts.search",
+  "options": {
+   "name": "DuPont",
+   "state": "DE",
+   "limit": 2
+  }
+ },
+ {
+  "provider": "epa-facilities",
+  "capability": "water_systems.search",
+  "options": {
+   "state": "DE",
+   "min_people_served": 10000,
+   "limit": 2
+  }
+ }
+]

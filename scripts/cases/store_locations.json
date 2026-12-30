@@ -1,0 +1,22 @@
+[
+  {
+    "provider": "all-the-places",
+    "capability": "brands.search",
+    "options": {"category": "gym", "min_locations": 100, "limit": 5}
+  },
+  {
+    "provider": "all-the-places",
+    "capability": "locations.search",
+    "options": {"brand": "Trader Joe's", "city": "San Diego", "state": "CA", "limit": 3}
+  },
+  {
+    "provider": "all-the-places",
+    "capability": "brands.counts",
+    "options": {"brand": "Target", "group_by": "state", "limit": 5}
+  },
+  {
+    "provider": "all-the-places",
+    "capability": "brands.changes",
+    "options": {"brand": "Trader Joe's", "since": "2026-09-05", "limit": 3}
+  }
+]

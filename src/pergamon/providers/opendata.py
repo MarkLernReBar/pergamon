@@ -11,7 +11,7 @@ from pergamon.errors import InvalidOptions, ResourceNotFound, UpstreamError
 from pergamon.http import HttpGateway, HttpResult, ensure_allowed_url, ensure_success
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.table_query import SODA3_TIMEOUT_SECONDS, soda3_body
-from pergamon.providers.utils import as_list, as_object, optional_int
+from pergamon.providers.utils import as_list, as_object, identified, optional_int
 
 
 class SocrataQueryOptions(BaseModel):
@@ -384,7 +384,7 @@ class CKANAdapter(SourceAdapter):
     async def _package(self, options: CKANPackageOptions) -> AdapterResult:
         result, url = await self._action(options.site, "package_show", {"id": options.id})
         return AdapterResult(
-            data={"package": result},
+            data={"package": identified(result, "id", "name", context="CKAN package")},
             source_urls=[url],
             attribution=f"CKAN site: {options.site}",
         )
@@ -464,9 +464,9 @@ class OpenFoodFactsAdapter(SourceAdapter):
             raise ResourceNotFound(f"Product not found: {options.barcode}")
         ensure_success(result, provider=self.provider_id)
         payload = as_object(result.json(), context="Open Food Facts product")
-        product = payload.get("product")
-        if product is None or payload.get("status") == 0:
+        if payload.get("status") == 0:
             raise ResourceNotFound(f"Product not found: {options.barcode}")
+        product = as_object(payload.get("product"), context="Open Food Facts product")
         return AdapterResult(
             data={"product": product},
             source_urls=[result.url],
@@ -585,8 +585,9 @@ class GBIFAdapter(SourceAdapter):
         if result.status_code == 404:
             raise ResourceNotFound(f"GBIF {resource} not found: {options.key}")
         ensure_success(result, provider=self.provider_id)
+        record = as_object(result.json(), context=f"GBIF {resource}")
         return AdapterResult(
-            data={resource: as_object(result.json(), context=f"GBIF {resource}")},
+            data={resource: identified(record, "key", context=f"GBIF {resource}")},
             source_urls=[result.url],
             attribution="Global Biodiversity Information Facility",
         )
@@ -680,8 +681,12 @@ class OpenMeteoAdapter(SourceAdapter):
             params=params,
         )
         ensure_success(result, provider=self.provider_id)
+        forecast = as_object(result.json(), context="Open-Meteo forecast")
+        for group in ("hourly", "daily", "current"):
+            if group in params:
+                as_object(forecast.get(group), context=f"Open-Meteo {group} values")
         return AdapterResult(
-            data={"forecast": as_object(result.json(), context="Open-Meteo forecast")},
+            data={"forecast": forecast},
             source_urls=[result.url],
             attribution="Open-Meteo",
         )
@@ -750,8 +755,10 @@ class OpenTopoDataAdapter(SourceAdapter):
             params={"locations": locations},
         )
         ensure_success(result, provider=self.provider_id)
+        body = as_object(result.json(), context="Open Topo Data response")
+        as_list(body.get("results"), context="Open Topo Data results")
         return AdapterResult(
-            data={"elevation": as_object(result.json(), context="Open Topo Data response")},
+            data={"elevation": body},
             source_urls=[result.url],
             attribution="Open Topo Data",
         )
@@ -832,7 +839,7 @@ class DataCiteAdapter(SourceAdapter):
         ensure_success(result, provider=self.provider_id)
         payload = as_object(result.json(), context="DataCite DOI")
         return AdapterResult(
-            data={"record": payload.get("data")},
+            data={"record": as_object(payload.get("data"), context="DataCite DOI record")},
             source_urls=[result.url],
             attribution="DataCite",
         )
@@ -908,8 +915,9 @@ class ZenodoAdapter(SourceAdapter):
         if result.status_code == 404:
             raise ResourceNotFound(f"Zenodo record not found: {options.id}")
         ensure_success(result, provider=self.provider_id)
+        record = as_object(result.json(), context="Zenodo record")
         return AdapterResult(
-            data={"record": as_object(result.json(), context="Zenodo record")},
+            data={"record": identified(record, "id", context="Zenodo record")},
             source_urls=[result.url],
             attribution="Zenodo / CERN",
         )

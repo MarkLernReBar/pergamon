@@ -16,6 +16,15 @@ for the accepted registered ID. A company number is a separate identifier.
 Report jurisdiction, registered identity and published status. A tax ruling date
 does not establish formation or current operations.
 
+## Officers, pay, vendors and grants
+
+With the EIN, use `execute` on `nonprofit-filings`: `officers.list`, `contractors.list`, `grants.list`,
+`affiliates.list` and `organizations.get`. Each answer names the tax period. Pay and officers describe
+that period and may have changed.
+
+To see who gave grants to a nonprofit, use `grants.search` with its name or EIN and
+`group_by: giver`. It needs no EIN of the giver. The first call takes up to 40 seconds.
+
 ## Runnable example
 
 Adapt the example to the user's public inputs. Use the equivalent Pergamon MCP tool

@@ -12,9 +12,11 @@
     "fit": "partial",
     "operations": [
       "contracts-finder:notices.search",
-      "contracts-finder:notices.buyer_contacts"
+      "contracts-finder:notices.buyer_contacts",
+      "sam-opportunities:notices.search",
+      "fedramp-marketplace:products.search"
     ],
-    "verify": "Covers only UK public buyers. Find a notice, then read the mailbox the buyer typed on it. That mailbox is not tied to a named person, is not confirmed as deliverable or current, and says nothing about who works there today. Private employers need other evidence."
+    "verify": "Covers UK public buyers, US federal buying offices and cloud vendors that sell to US agencies. For the UK, find a notice, then read the mailbox the buyer typed on it. That mailbox is not tied to a named person, is not confirmed as deliverable or current, and says nothing about who works there today. Private employers need other evidence. SAM.gov notices name the buying staff, who may not use the product."
   },
   {
     "task": "Company profiles",
@@ -32,9 +34,11 @@
     "operations": [
       "business-licenses:businesses.search",
       "fr-recherche-entreprises:companies.search",
-      "fr-recherche-entreprises:companies.market"
+      "fr-recherche-entreprises:companies.market",
+      "census-business-counts:establishments.count",
+      "census-government-units:units.search"
     ],
-    "verify": "Reproduce a city’s qualifying businesses from dated records. For France, companies.market lists active legal entities by primary NAF code with an open establishment in one department. It leaves out sole traders and reports each excluded row with its reason. Measure missing locations and duplicate names against a separate list."
+    "verify": "Reproduce a city’s qualifying businesses from dated records. For France, companies.market lists active legal entities by primary NAF code with an open establishment in one department. It leaves out sole traders and reports each excluded row with its reason. Measure missing locations and duplicate names against a separate list. For the US, business counts size a market and never name a company. The government units list names public bodies, not companies."
   },
   {
     "task": "Hiring activity",
@@ -130,7 +134,8 @@
     "fit": "direct",
     "operations": [
       "usaspending:awards.get",
-      "ted:notices.search"
+      "ted:notices.search",
+      "sam-opportunities:notices.search"
     ],
     "verify": "Distinguish a tender from an award. Verify recipient and dates against the original award before associating it with a company."
   },

@@ -1,0 +1,3 @@
+[
+  {"provider": "nonprofit-filings", "capability": "organizations.search", "options": {"state": "OH", "city": "Columbus", "min_revenue": 1000000, "max_revenue": 5000000, "field_of_work": "housing", "limit": 2}}
+]

@@ -1,0 +1,13 @@
+[
+  {"provider": "sec-form-adv", "capability": "advisers.search", "options": {"state": "OH", "min_aum": 500000000, "max_aum": 5000000000, "min_fund_share": 90, "limit": 5}},
+  {"provider": "sec-form-adv", "capability": "advisers.funds", "options": {"crd_number": "285154", "limit": 5}},
+  {"provider": "faa-charter-operators", "capability": "operators.search", "options": {"min_aircraft": 20, "max_aircraft": 60, "limit": 5}},
+  {"provider": "business-licenses", "capability": "contractors.permits", "options": {"work": "new", "sort": "new_homes", "limit": 5}},
+  {"provider": "electric-utilities", "capability": "utilities.search", "options": {"state": "TX", "ownership": "Cooperative", "min_customers": 50000, "limit": 5}},
+  {"provider": "rental-managers", "capability": "managers.search", "options": {"registry": "hud-multifamily", "place": "Texas", "min_units": 500, "max_units": 3000, "limit": 3}},
+  {"provider": "rental-managers", "capability": "managers.search", "options": {"registry": "philadelphia", "role": "owner", "zip_code": "19103", "limit": 3}},
+  {"provider": "rental-managers", "capability": "managers.search", "options": {"registry": "minneapolis", "min_units": 50, "limit": 3}},
+  {"provider": "rental-managers", "capability": "managers.search", "options": {"registry": "denver", "role": "owner", "limit": 3}},
+  {"provider": "rental-managers", "capability": "managers.search", "options": {"registry": "bloomington-indiana", "limit": 3}},
+  {"provider": "rental-managers", "capability": "managers.search", "options": {"registry": "new-orleans-short-term-rentals", "limit": 3}}
+]

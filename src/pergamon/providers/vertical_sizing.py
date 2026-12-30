@@ -28,7 +28,7 @@ from pergamon.errors import UpstreamError
 from pergamon.http import HttpGateway, HttpResult, ensure_success
 from pergamon.primitives import Observation, Place, Primitive
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.utils import as_list, as_object
+from pergamon.providers.utils import as_list, as_object, ensure_readable_html
 
 _OVERPASS_ENDPOINTS = (
     ("overpass.openstreetmap.fr", "https://overpass.openstreetmap.fr/api/interpreter"),
@@ -571,9 +571,10 @@ class PageExtractAdapter(SourceAdapter):
         bare = host.removeprefix("www.")
         result = await self.http.get(options.url, allowed_hosts=(bare, f"*.{bare}"))
         ensure_success(result, provider=self.provider_id)
+        html = ensure_readable_html(result, context=f"{self.provider_id} ({options.url})")
 
         allowed = set(options.metrics) if options.metrics else None
-        metrics, schema_entities = extract_page_metrics(result.text, allowed_metrics=allowed)
+        metrics, schema_entities = extract_page_metrics(html, allowed_metrics=allowed)
         now = datetime.now(UTC)
 
         primitives: list[Primitive] = []

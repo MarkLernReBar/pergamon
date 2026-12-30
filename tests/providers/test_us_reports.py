@@ -488,3 +488,38 @@ async def test_oversize_volume_name_search_fails_with_a_stated_reason() -> None:
     with pytest.raises(UpstreamResponseTooLarge, match="first_page"):
         await call_adapter(USReportsAdapter(http), "cases.search", {"volume": 347, "name": "Brown"})
     await http.close()
+
+
+async def test_a_case_list_that_cannot_be_read_is_not_an_empty_answer(settings) -> None:
+    good = case_row("0483-01", "Brown v. Board of Education", "Brown v. Board")
+    options = {"volume": 347, "name": "nobody"}
+
+    async def ask(rows):
+        http = gateway(settings, router(rows))
+        try:
+            return await call_adapter(USReportsAdapter(http), "cases.search", options)
+        finally:
+            await http.close()
+
+    assert (await ask([good])).data["cases"] == []
+    for rows in ([], [{"title": "Brown"}]):
+        with pytest.raises(UpstreamError):
+            await ask(rows)
+    result = await ask([good, {"title": "Brown"}])
+    assert any("1 of 2 rows" in note for note in result.data["notes"])
+
+
+async def test_a_case_without_its_opinions_list_is_an_error(settings) -> None:
+    body = {key: value for key, value in BODY.items() if key != "opinions"}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("0483-01.json"):
+            return httpx.Response(200, json={**BROWN, "casebody": body})
+        return router([])(request)
+
+    http = gateway(settings, handler)
+    with pytest.raises(UpstreamError):
+        await call_adapter(
+            USReportsAdapter(http), "cases.get", {"volume": 347, "case_file_id": "0483-01"}
+        )
+    await http.close()

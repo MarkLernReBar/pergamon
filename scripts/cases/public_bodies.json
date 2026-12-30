@@ -1,0 +1,4 @@
+[
+  {"provider": "census-government-units", "capability": "units.search", "options": {"query": "Boston Public Schools", "state": "MA", "limit": 1}},
+  {"provider": "dotgov-domains", "capability": "domains.search", "options": {"query": "City of Philadelphia", "limit": 2}}
+]

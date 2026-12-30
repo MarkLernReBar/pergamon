@@ -16,6 +16,7 @@ from pergamon.errors import UpstreamError
 from pergamon.http import HttpGateway, ensure_success
 from pergamon.primitives import Document, JobPosting, Primitive
 from pergamon.providers.base import SourceAdapter
+from pergamon.providers.utils import ensure_readable_html
 
 
 class CareerSite(BaseModel, frozen=True, extra="forbid"):
@@ -372,6 +373,16 @@ class _BranchPage(HTMLParser):
         address = f"{site.street}. {site.city} IL {site.postal_code}"
         if site.name not in self.names & office.names or address.casefold() not in office.text:
             raise UpstreamError("Cannot confirm employer trading name and office on both pages")
+        none_open = re.search(
+            r"\bno (?:current )?(?:job )?openings\b|\bnot (?:currently )?hiring\b", self.text
+        )
+        if (
+            none_open
+            and not self.titles
+            and not self._depth
+            and "application for employment" in self.text
+        ):
+            return []
         if (
             "current job openings" not in self.text
             or "application for employment" not in self.text
@@ -379,9 +390,7 @@ class _BranchPage(HTMLParser):
             or not self.titles
             or not all(self.titles)
             or len(set(self.titles)) != len(self.titles)
-            or re.search(
-                r"\bno (?:current )?(?:job )?openings\b|\bnot (?:currently )?hiring\b", self.text
-            )
+            or none_open
         ):
             raise UpstreamError("Cannot verify distinct openings and the employer's application")
         return [
@@ -636,10 +645,7 @@ class CareerPages(SourceAdapter):
                 ),
                 CapabilityDescriptor(
                     id="jobs.from_url",
-                    summary=(
-                        "Read publicly listed job postings from any public employer "
-                        "careers page URL."
-                    ),
+                    summary="Read openings directly from a careers page URL.",
                     input_model=CareerUrlOptions,
                 ),
                 CapabilityDescriptor(
@@ -668,7 +674,8 @@ class CareerPages(SourceAdapter):
                 allow_http=True,
             )
             ensure_success(response, provider=self.provider_id)
-            employer, jobs = _GenericCareersParser(response.url, response.text).postings()
+            html = ensure_readable_html(response, context=f"{self.provider_id} ({options.url})")
+            employer, jobs = _GenericCareersParser(response.url, html).postings()
             url_items: list[JsonValue] = [
                 {"id": job.id, "title": job.title, "url": job.url} for job in jobs
             ]

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import re
+import socket
 from datetime import UTC, datetime
 from urllib.parse import urljoin, urlsplit
 
@@ -18,7 +19,7 @@ from bs4 import BeautifulSoup
 from pydantic import BaseModel, Field, JsonValue
 
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, ProviderDescriptor
-from pergamon.errors import UpstreamError
+from pergamon.errors import UpstreamError, UpstreamRejected
 from pergamon.http import HttpGateway, HttpResult, ensure_success
 from pergamon.primitives import Observation, Primitive
 from pergamon.providers.base import SourceAdapter
@@ -329,6 +330,37 @@ def _clean_dns_text(raw: str) -> str:
     return text.replace('" "', "")
 
 
+_BLOCK_PAGE = re.compile(
+    r"just a moment|attention required|access (?:is |to this page has been )?denied|"
+    r"checking your browser|are you (?:a robot|human)|you are (?:not a robot|human)|captcha|"
+    r"pardon our interruption|request (?:blocked|rejected)|you have been blocked|unusual traffic",
+    re.I,
+)
+_NOT_FOUND = re.compile(
+    r"\b404\b|\bnot found\b|\b(?:does not|doesn['\u2019]t|no longer) exists?\b|"
+    r"\b(?:can(?:not|['\u2019]t)|could(?: not|n['\u2019]t)) "
+    r"(?:be found|find (?:the|that|this) page)\b",
+    re.I,
+)
+_SUBPROCESSOR_WORDS = re.compile(
+    r"\bsub[- ]?processors?\b|\bservice providers?\b|\bthird[- ]part(?:y|ies)\b", re.I
+)
+
+
+def _visible_text(html: str) -> tuple[str, str]:
+    """The page title and the text a reader sees without running scripts."""
+    soup = BeautifulSoup(html, "html.parser")
+    title = soup.title.get_text(" ", strip=True) if soup.title else ""
+    for tag in soup(["script", "style", "noscript", "template", "title"]):
+        tag.decompose()
+    return title, soup.get_text(" ", strip=True)
+
+
+def _is_block_page(title: str, text: str) -> bool:
+    """A block page says so in its title, or is a few words with no title."""
+    return _BLOCK_PAGE.search(title or text[:200]) is not None and len(text) < 2000
+
+
 def _parse_spf_includes(txt_records: list[str]) -> list[str]:
     includes: list[str] = []
     for record in txt_records:
@@ -380,7 +412,8 @@ class DnsTechAdapter(SourceAdapter):
     def primitive_capabilities(self) -> set[str]:
         return {"records.inspect"}
 
-    async def _query_doh(self, name: str, record_type: str) -> tuple[list[str], str]:
+    async def _query_doh(self, name: str, record_type: str) -> tuple[list[str] | None, str]:
+        """Return the records, or None when the name servers gave no usable answer."""
         url = f"https://cloudflare-dns.com/dns-query?name={name}&type={record_type}"
         result = await self.http.get(
             url,
@@ -389,13 +422,17 @@ class DnsTechAdapter(SourceAdapter):
         )
         ensure_success(result, provider=self.provider_id)
         payload = as_object(result.json())
+        answer = as_list(payload.get("Answer") or [])
+        # DNS leaves Answer out for a missing record. Only status 0 and 3 mean that.
+        if not answer and payload.get("Status") not in (0, 3):
+            return None, result.url
         values: list[str] = []
-        for entry in as_list(payload.get("Answer") or []):
+        for entry in answer:
             row = as_object(entry)
             data = row.get("data")
             if isinstance(data, str) and data.strip():
                 values.append(_clean_dns_text(data))
-        return values, result.url
+        return values if values or not answer else None, result.url
 
     async def execute(
         self, capability_id: str, options: BaseModel, *, request_id: str
@@ -409,10 +446,12 @@ class DnsTechAdapter(SourceAdapter):
             self._query_doh(domain, "NS"),
             self._query_doh(f"_dmarc.{domain}", "TXT"),
         )
-        txt_records, txt_url = txt_res
-        mx_records, mx_url = mx_res
-        ns_records, ns_url = ns_res
-        dmarc_records, dmarc_url = dmarc_res
+        answers = {"TXT": txt_res, "MX": mx_res, "NS": ns_res, "DMARC": dmarc_res}
+        unread = [name for name, (records, _) in answers.items() if records is None]
+        txt_records, txt_url = txt_res[0] or [], txt_res[1]
+        mx_records, mx_url = mx_res[0] or [], mx_res[1]
+        ns_records, ns_url = ns_res[0] or [], ns_res[1]
+        dmarc_records, dmarc_url = dmarc_res[0] or [], dmarc_res[1]
 
         now = datetime.now(UTC)
         detected: dict[tuple[str, str], dict[str, str]] = {}
@@ -477,6 +516,11 @@ class DnsTechAdapter(SourceAdapter):
                         },
                     )
 
+        missing = f"The {', '.join(unread)} records of {domain} could not be read"
+        # DMARC names a mail policy, not a tool.
+        if set(unread) - {"DMARC"} and not detected:
+            raise UpstreamError(f"{missing}. This is not evidence that it uses no known tools")
+
         primitives: list[Primitive] = []
         sorted_detected = sorted(detected.values(), key=lambda x: (x["category"], x["vendor"]))
         for idx, item in enumerate(sorted_detected):
@@ -522,6 +566,7 @@ class DnsTechAdapter(SourceAdapter):
                 "ns_hosts": ns_hosts,
                 "dmarc_policy": dmarc_policy,
                 "txt_record_count": len(txt_records),
+                **({"note": f"{missing}, so this answer is incomplete."} if unread else {}),
             },
             source_urls=[txt_url, mx_url, ns_url, dmarc_url],
             upstream_status=200,
@@ -572,11 +617,13 @@ class CtLogsAdapter(SourceAdapter):
         ensure_success(result, provider=self.provider_id)
         rows = as_list(result.json())
 
+        skipped = 0
         subdomains: dict[str, dict[str, str | None]] = {}
         for raw in rows:
             entry = as_object(raw)
             name_value = entry.get("name_value")
             if not isinstance(name_value, str):
+                skipped += 1
                 continue
             not_before = entry.get("not_before")
             not_before_str = not_before if isinstance(not_before, str) else None
@@ -600,6 +647,11 @@ class CtLogsAdapter(SourceAdapter):
                     if existing["latest_seen"] is None or not_before_str > existing["latest_seen"]:
                         existing["latest_seen"] = not_before_str
 
+        if skipped and skipped == len(rows):
+            raise UpstreamError(
+                "crt.sh listed certificates without host names, so none could be read. "
+                "This is not evidence that the domain has no subdomains"
+            )
         now = datetime.now(UTC)
         sorted_hosts = sorted(subdomains.values(), key=lambda item: str(item["host"]))
         surfaces: dict[str, list[str]] = {}
@@ -654,6 +706,11 @@ class CtLogsAdapter(SourceAdapter):
                     }
                     for item in sorted_hosts[: options.limit]
                 ],
+                **(
+                    {"note": f"{skipped} certificates had no host name and are left out."}
+                    if skipped
+                    else {}
+                ),
             },
             source_urls=[result.url],
             upstream_status=result.status_code,
@@ -775,7 +832,18 @@ class WebTechAdapter(SourceAdapter):
             allowed_hosts=(domain, f"*.{domain}"),
         )
         ensure_success(result, provider=self.provider_id)
+        title, text = _visible_text(result.text)
+        if _is_block_page(title, text):
+            raise UpstreamRejected(
+                f"{domain} returned a block page instead of its homepage. "
+                "This is not evidence that it uses no known tools"
+            )
         technologies, discovered_links = _fingerprint_http_response(domain, result)
+        if not text and not technologies:
+            raise UpstreamError(
+                f"The homepage of {domain} has no readable content. "
+                "This is not evidence that it uses no known tools"
+            )
 
         now = datetime.now(UTC)
         primitives: list[Primitive] = []
@@ -810,6 +878,11 @@ class WebTechAdapter(SourceAdapter):
                 "technology_count": len(technologies),
                 "technologies": technologies,
                 "discovered_links": discovered_links,
+                **(
+                    {}
+                    if text
+                    else {"note": "The page has no readable text, so tools may be missing."}
+                ),
             },
             source_urls=[result.url],
             upstream_status=result.status_code,
@@ -897,17 +970,42 @@ class TrustCenterAdapter(SourceAdapter):
             ]
 
         fetched: HttpResult | None = None
+        vendors: list[dict[str, str]] = []
+        unread: list[str] = []
         attempted_urls: list[str] = []
         for candidate in candidates:
             attempted_urls.append(candidate)
             try:
                 res = await self.http.get(candidate, allowed_hosts=allowed)
-            except Exception:
+            except Exception as exc:
+                # Most companies have no trust subdomain, so a name that does not exist is a no.
+                no_host = isinstance(exc.__cause__, socket.gaierror)
+                if not (no_host and candidate == f"https://trust.{domain}/"):
+                    unread.append(candidate)
                 continue
-            if 200 <= res.status_code < 300 and len(res.text) >= 80:
+            if res.status_code in (404, 410):
+                continue
+            final = urlsplit(res.url)
+            if candidate != options.url and res.url != candidate and (
+                final.hostname in (domain, f"www.{domain}") and final.path in ("", "/")
+            ):
+                continue  # The site sends an unknown address to its homepage.
+            title, text = _visible_text(res.text)
+            if not 200 <= res.status_code < 300 or not text or _is_block_page(title, text):
+                unread.append(candidate)
+                continue
+            vendors = _extract_subprocessors_from_html(res.text)
+            if vendors or _SUBPROCESSOR_WORDS.search(text):
                 fetched = res
                 break
+            if not _NOT_FOUND.search(f"{title} {text[:300]}"):
+                unread.append(candidate)
 
+        if fetched is None and unread:
+            raise UpstreamError(
+                f"No subprocessor list could be read at {', '.join(unread)}. "
+                "This is not evidence that the company publishes none"
+            )
         now = datetime.now(UTC)
         if fetched is None:
             return AdapterResult(
@@ -923,7 +1021,6 @@ class TrustCenterAdapter(SourceAdapter):
                 upstream_status=404,
             )
 
-        vendors = _extract_subprocessors_from_html(fetched.text)
         primitives: list[Primitive] = []
         for idx, item in enumerate(vendors):
             slug = re.sub(r"[^a-z0-9]+", "-", item["vendor"].lower()).strip("-")
@@ -955,6 +1052,10 @@ class TrustCenterAdapter(SourceAdapter):
             "subprocessor_count": len(vendors),
             "subprocessors": subprocessor_rows,
         }
+        if not vendors:
+            data["note"] = (
+                "The page was read, but it names no vendor this check knows. It may name others."
+            )
         return AdapterResult(
             primitives=primitives,
             data=data,

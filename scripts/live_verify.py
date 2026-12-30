@@ -54,6 +54,30 @@ AUTH_CASES = {
         "env": "PERGAMON_LAKEHOUSE_DIR",
         "options": {"table": "fl_lodging", "limit": 5},
     },
+    ("faa-aircraft", "owners.search"): {
+        "env": "PERGAMON_LAKEHOUSE_DIR",
+        "options": {"state": "TX", "aircraft_class": "jet", "min_aircraft": 3, "limit": 5},
+    },
+    ("faa-aircraft", "aircraft.search"): {
+        "env": "PERGAMON_LAKEHOUSE_DIR",
+        "options": {"aircraft_class": "jet", "registered_since": "2026-01-01", "limit": 5},
+    },
+    ("sam-gov", "opportunities.search"): {
+        "env": "PERGAMON_SAM_API_KEY",
+        "options": {"title": "roof", "limit": 3},
+    },
+    ("sam-gov", "contractors.search"): {
+        "env": "PERGAMON_SAM_API_KEY",
+        "options": {"name": "Leidos"},
+    },
+    ("hrsa-340b", "entities.search"): {
+        "env": "PERGAMON_LAKEHOUSE_DIR",
+        "options": {"state": "OH", "group": "hospital", "main_sites_only": True, "limit": 5},
+    },
+    ("hrsa-340b", "entities.get"): {
+        "env": "PERGAMON_LAKEHOUSE_DIR",
+        "options": {"id_340b": "DSH010005"},
+    },
     ("courtlistener", "opinions.search"): {
         "env": "PERGAMON_COURTLISTENER_TOKEN",
         "options": {"query": "privacy"},
@@ -630,18 +654,35 @@ def declared_cases() -> list[Case]:
         Case("clinicaltrials", "studies.search", {"query": "asthma", "limit": 2}),
         Case("clinicaltrials", "studies.get", resolve=resolve_clinical_get),
         Case("openfda", "drug.labels.search", {"search": "aspirin", "limit": 1}),
-        Case("openfda", "recalls.search", {"category": "drug", "search": "aspirin", "limit": 1}),
+        Case(
+            "openfda",
+            "recalls.search",
+            {"category": "food", "state": "WI", "reported_from": "2026-01-01", "limit": 2},
+        ),
         Case("openfda", "drug.ndc.search", {"search": "brand_name:aspirin", "limit": 1}),
         Case("openfda", "device.510k.search", {"search": "product_code:QFM", "limit": 1}),
         Case("federalregister", "documents.search", {"query": "broadband", "limit": 2}),
         Case("federalregister", "documents.get", resolve=resolve_federal_document),
         Case("federalregister", "agencies.list", {}),
-        Case("usaspending", "awards.search", {"query": "broadband", "limit": 2}),
+        Case(
+            "usaspending",
+            "awards.search",
+            {
+                "naics_codes": ["561720"],
+                "performed_in": [{"state": "TX"}],
+                "new_awards_only": True,
+                "start_date": "2026-01-01",
+                "limit": 2,
+            },
+        ),
         Case("usaspending", "awards.get", resolve=resolve_usaspending_award),
         Case(
             "cms-hospitals", "hospitals.search",
             {"state": "OR", "min_beds": 301, "report_year": 2024, "limit": 3},
         ),
+        Case("cms-hospitals", "access_agreements.search", {"about_interpreters": True, "limit": 3}),
+        Case("epa-facilities", "greenchill_stores.search", {"state": "TX", "limit": 3}),
+        Case("hotel-operators", "hotels.planned", {"limit": 3}),
         Case("npi", "providers.search", {"last_name": "Smith", "state": "CA", "limit": 2}),
         Case("npi", "providers.get", resolve=resolve_npi_get),
         Case("sec", "companies.get", {"identifier": "AAPL"}),
@@ -653,6 +694,15 @@ def declared_cases() -> list[Case]:
         }),
         Case("sec", "filings.history", {"identifier": "320193", "limit": 5}),
         Case("sec", "filings.search", {"identifier": "AAPL", "form": "10-K", "limit": 2}),
+        Case("sec-form-d", "offerings.search", {"query": "Stripe", "limit": 5}),
+        Case("sec-fulltext", "filings.search", {
+            "query": "Snowflake", "forms": ["10-K"], "from_date": "2024-01-01",
+            "to_date": "2024-12-31", "limit": 2,
+        }),
+        Case("sec-fulltext", "events.search", {
+            "event": "executive_change", "from_date": "2026-12-01", "to_date": "2026-12-04",
+            "limit": 2,
+        }),
         Case("dbnomics", "observations.get", {"series_id": "LNS14000000", "month": "2023-11"}),
         Case("dbnomics", "observations.get", {"series_id": "CUUR0000SA0", "month": "2023-11"}),
         Case(
@@ -866,6 +916,40 @@ def declared_cases() -> list[Case]:
                 "layer_id": 0,
                 "limit": 2,
             },
+        ),
+        Case("osha-violations", "inspections.search", {"company_name": "Tyson", "limit": 2}),
+        Case("osha-violations", "inspections.get", {"activity_nr": "345932495"}),
+        Case("food-plant-inspections", "establishments.search", {"state": "NE", "limit": 2}),
+        Case(
+            "cms-hospital-affiliations",
+            "affiliations.search",
+            {"facility_ccn": "360180", "limit": 2},
+        ),
+        Case(
+            "sec-revenue-screens",
+            "companies.search",
+            {
+                "min_revenue": 2_000_000_000, "max_revenue": 3_000_000_000, "year": 2025,
+                "limit": 5,
+            },
+        ),
+        Case("uscg-vessels", "vessels.search", {"vessel_name": "HORNBLOWER", "limit": 2}),
+        Case("state-ucc-liens", "filings.search", {"state": "CO", "secured_party": "Kubota", "limit": 2}),
+        Case("asbestos-contractors", "contractors.search", {"active_only": True, "limit": 2}),
+        Case(
+            "us-power-plants",
+            "plants.search",
+            {"state": "TX", "fuel_source": "nuclear", "limit": 2},
+        ),
+        Case(
+            "city-demolition-permits",
+            "permits.search",
+            {"jurisdiction": "chicago", "limit": 2},
+        ),
+        Case(
+            "public-procurement-bids",
+            "bids.search",
+            {"jurisdiction": "new-york-city", "limit": 2},
         ),
     ]
 

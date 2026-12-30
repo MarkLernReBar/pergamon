@@ -1,0 +1,32 @@
+[
+ {
+  "provider": "fda-inspections",
+  "capability": "sites.search",
+  "options": {
+   "state": "OH",
+   "product": "food",
+   "last_result": "official_action",
+   "limit": 3
+  }
+ },
+ {
+  "provider": "fda-inspections",
+  "capability": "inspections.search",
+  "options": {
+   "state": "IL",
+   "product": "food",
+   "result": "official_action",
+   "skip_importer_checks": true,
+   "limit": 3
+  }
+ },
+ {
+  "provider": "fda-inspections",
+  "capability": "citations.search",
+  "options": {
+   "state": "OH",
+   "words": "allergen",
+   "limit": 3
+  }
+ }
+]

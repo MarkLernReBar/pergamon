@@ -9,7 +9,7 @@ from pydantic import JsonValue
 
 from pergamon.app import create_app
 from pergamon.config import Settings
-from pergamon.errors import ProviderNotConfigured, ResourceNotFound
+from pergamon.errors import ProviderNotConfigured, ResourceNotFound, UpstreamError
 from pergamon.http import HttpGateway
 from pergamon.primitive_mappers import build_primitive_mappers
 from pergamon.primitives import Filing
@@ -410,3 +410,59 @@ def test_unspecified_annual_report_does_not_assume_a_us_10k():
     for form in ("10-K", "20-F", "40-F"):
         route = interpret(f"Find the latest {form} for CIK:320193")
         assert route and route.calls[0].options["form"] == form
+
+
+@pytest.mark.parametrize(
+    "filings",
+    [
+        None,
+        [],
+        {"files": []},
+        {"recent": {}, "files": []},
+        {"recent": {"accession": ["0000320193-25-000123"]}, "files": []},
+        {"recent": {"accessionNumber": [None], "form": ["10-K"]}, "files": []},
+        {"recent": {"accessionNumber": ["0000320193-25-000123"]}, "files": []},
+    ],
+)
+async def test_sec_filings_changed_feed_is_an_error(settings, filings) -> None:
+    configured = _configured(settings)
+    payload = {"cik": "0000320193", "name": "Apple Inc.", "filings": filings}
+    transport = httpx.MockTransport(lambda request: httpx.Response(200, json=payload))
+    http = HttpGateway(configured, transport=transport, resolve_dns=False)
+    with pytest.raises(UpstreamError, match="not evidence"):
+        await call_adapter(
+            SECAdapter(configured, http),
+            "filings.search",
+            {"identifier": "0000320193", "form": "10-K"},
+        )
+    await http.close()
+
+
+async def test_sec_filings_say_what_was_left_out(settings) -> None:
+    configured = _configured(settings)
+    payload = {
+        "cik": "0000320193",
+        "name": "Apple Inc.",
+        "filings": {
+            "recent": {
+                "accessionNumber": ["0000320193-25-000123", None, "0000320193-25-000124"],
+                "form": ["10-K", "4", None],
+            }
+        },
+    }
+    transport = httpx.MockTransport(lambda request: httpx.Response(200, json=payload))
+    http = HttpGateway(configured, transport=transport, resolve_dns=False)
+    result = await call_adapter(
+        SECAdapter(configured, http),
+        "filings.search",
+        {"identifier": "0000320193", "form": "10-K"},
+    )
+    await http.close()
+    assert result.data["count"] == 1
+    assert result.data["note"] == (
+        "1 filings could not be read and were left out. "
+        "1 records have no form type and were left out."
+    )
+    # The feed did not list older files, so nothing is claimed about them.
+    assert result.data["older_filings_available"] is None
+    assert result.data["older_filing_count"] is None

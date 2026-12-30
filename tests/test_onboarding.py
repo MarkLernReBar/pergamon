@@ -15,7 +15,6 @@ from pathlib import Path
 import pytest
 
 from pergamon import __version__
-from pergamon.config import Settings
 from pergamon.onboarding import _launch_check, doctor, setup
 
 FAKE_VERSION = f"pergamon {__version__} (fake)"
@@ -43,6 +42,8 @@ def _fake_bin(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 
 def _fake_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    from pergamon.config import Settings
+
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))

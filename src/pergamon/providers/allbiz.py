@@ -23,6 +23,7 @@ from pergamon.http import HttpGateway, HttpResult, ensure_success
 from pergamon.primitive_utils import primitive_id
 from pergamon.primitives import Organization, Person, Primitive
 from pergamon.providers.base import SourceAdapter
+from pergamon.providers.directories import skipped_note, states_no_results, unread_search
 
 ALLBIZ_HOSTS = ("www.allbiz.com",)
 ALLBIZ_SEARCH_URL = "https://www.allbiz.com/search"
@@ -146,7 +147,8 @@ def _slug_from_url(url: str) -> str:
     return urlsplit(url).path.removeprefix("/business/").strip("/")
 
 
-def _search_records(html: str) -> tuple[list[dict[str, Any]], int | None]:
+def _search_records(html: str) -> tuple[list[dict[str, Any]], int | None, int]:
+    """Return the readable listings, the stated total and how many listings could not be read."""
     soup = BeautifulSoup(html, "html.parser")
     _hydrate_templates(soup)
     total: int | None = None
@@ -161,9 +163,8 @@ def _search_records(html: str) -> tuple[list[dict[str, Any]], int | None]:
                 total = 0
                 break
     records: list[dict[str, Any]] = []
-    for row in soup.find_all("li"):
-        if not _has_class_suffix(row, "resultRow"):
-            continue
+    rows = [row for row in soup.find_all("li") if _has_class_suffix(row, "resultRow")]
+    for row in rows:
         name_link = _class_element(row, "bizName")
         if name_link is None:
             continue
@@ -213,7 +214,11 @@ def _search_records(html: str) -> tuple[list[dict[str, Any]], int | None]:
                 "url": profile_url,
             }
         )
-    return records, total
+    if not records:
+        stated = total == 0 or (total is None and states_no_results(soup, "a[href*='/business/']"))
+        if rows or not stated:
+            raise unread_search("AllBiz")
+    return records, total, len(rows) - len(records)
 
 
 def _flight_text(html: str) -> str:
@@ -257,6 +262,7 @@ def _business_payload(html: str, requested_slug: str) -> dict[str, Any]:
         for value in values:
             obj = _as_dict(value)
             if obj.get("@type") == "LocalBusiness" and _text(obj.get("name")):
+                people = obj.get("employees")
                 return {
                     "name": obj.get("name"),
                     "fullAddress": obj.get("address"),
@@ -264,7 +270,7 @@ def _business_payload(html: str, requested_slug: str) -> dict[str, Any]:
                     "description": obj.get("description"),
                     "phones": {"primary": obj.get("telephone")},
                     "emails": [obj.get("email")] if _text(obj.get("email")) else [],
-                    "contacts": _as_list(obj.get("employees")),
+                    **({} if people is None else {"contacts": people}),
                     "founded": obj.get("foundingDate"),
                     "numberOfEmployees": obj.get("numberOfEmployees"),
                     "faqs": [],
@@ -320,6 +326,17 @@ def _normalize_contacts(payload: dict[str, Any]) -> list[dict[str, Any]]:
             }
         )
     return contacts
+
+
+def _contacts_note(payload: dict[str, Any], contacts: list[dict[str, Any]]) -> dict[str, JsonValue]:
+    """An empty or null contacts field means that nobody is listed."""
+    listed = payload.get("contacts", "missing")
+    if listed is None or isinstance(listed, list):
+        return skipped_note(len(listed or []) - len(contacts), "listed contacts")
+    return {
+        "note": "The contact list could not be read. "
+        "This is not evidence that AllBiz lists no contacts."
+    }
 
 
 def _normalize_profile(
@@ -439,13 +456,6 @@ def _normalize_profile(
     return recorded, contacts
 
 
-_EMPTY_SEARCH_RE = re.compile(
-    r"\b(?:no\s+results?|0\s+results?|no\s+businesses?\s+found|"
-    r"(?:did|could)(?:n['’]t|\s+not)\s+find)\b",
-    re.IGNORECASE,
-)
-
-
 def _is_challenge_response(result: HttpResult) -> bool:
     text = result.text.casefold()
     if result.header("cf-mitigated") is not None:
@@ -534,11 +544,7 @@ class AllBizAdapter(SourceAdapter):
             if opts.page > 1:
                 params["p"] = str(opts.page)
             result = await self._fetch(ALLBIZ_SEARCH_URL, params=params)
-            records, total = _search_records(result.text)
-            if not records and total is None and not _EMPTY_SEARCH_RE.search(result.text):
-                raise UpstreamError(
-                    "AllBiz search layout changed or results could not be parsed"
-                )
+            records, total, skipped = _search_records(result.text)
             limited = records[: opts.limit]
             primitives: list[Primitive] = []
             for row in limited:
@@ -584,6 +590,7 @@ class AllBizAdapter(SourceAdapter):
                     "businesses": limited,
                     "count": len(limited),
                     "total": total,
+                    **skipped_note(skipped),
                 }),
                 source_urls=[result.url],
                 page=Page(total=total) if total is not None else None,
@@ -640,7 +647,10 @@ class AllBizAdapter(SourceAdapter):
                     )
                 )
             return AdapterResult(
-                data=cast(JsonValue, {"business": record, "contacts": contacts}),
+                data=cast(
+                    JsonValue,
+                    {"business": record, "contacts": contacts, **_contacts_note(payload, contacts)},
+                ),
                 source_urls=[result.url],
                 primitives=profile_primitives,
                 cache_ttl_seconds=86400,

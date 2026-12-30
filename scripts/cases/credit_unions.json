@@ -1,0 +1,22 @@
+[
+  {
+    "provider": "ncua-credit-unions",
+    "capability": "institutions.search",
+    "options": {"state": "TX", "min_assets_usd": 1000000000, "limit": 2}
+  },
+  {
+    "provider": "ncua-credit-unions",
+    "capability": "institutions.get",
+    "options": {"name": "Navy Federal", "trend_points": 2}
+  },
+  {
+    "provider": "ncua-credit-unions",
+    "capability": "branches.search",
+    "options": {"city": "Austin", "state": "TX", "limit": 2}
+  },
+  {
+    "provider": "ncua-credit-unions",
+    "capability": "institutions.changes",
+    "options": {"change": "merged_or_closed", "limit": 2}
+  }
+]

@@ -27,7 +27,7 @@ from pergamon.primitive_utils import (
 )
 from pergamon.primitives import Event, Observation, Primitive, Product
 from pergamon.providers.base import SourceAdapter
-from pergamon.providers.utils import as_list, as_object, optional_int
+from pergamon.providers.utils import as_list, as_object, optional_int, unread_note
 
 PRICES_HOSTS = ("prices.openfoodfacts.org",)
 BEAUTY_HOSTS = ("world.openbeautyfacts.org",)
@@ -116,14 +116,18 @@ class OpenPricesAdapter(SourceAdapter):
         )
         ensure_success(result, provider=self.provider_id)
         payload = as_object(result.json(), context="Open Prices response")
-        rows = _records(as_list(payload.get("items"), context="Open Prices items"))
-        records = [record for row in rows if (record := _price_record(row)) is not None]
+        rows = as_list(payload.get("items"), context="Open Prices items")
+        records = [record for row in _records(rows) if (record := _price_record(row)) is not None]
         total = optional_int(payload.get("count"))
         next_cursor = None
         if total is not None and options.page * options.page_size < total:
             next_cursor = str(options.page + 1)
         return AdapterResult(
-            data={"records": records, "count": len(records)},
+            data={
+                "records": records,
+                "count": len(records),
+                **unread_note(len(rows) - len(records), len(rows), context="Open Prices"),
+            },
             source_urls=[result.url],
             page=Page(next_cursor=next_cursor, total=total),
             license="ODbL",
@@ -237,7 +241,9 @@ class OpenBeautyFactsAdapter(SourceAdapter):
         payload = as_object(result.json(), context="Open Beauty Facts response")
         if payload.get("status") == 0:
             raise ResourceNotFound(f"Product not found: {options.barcode}")
-        product = as_object(payload.get("product") or {}, context="Open Beauty Facts product")
+        product = as_object(payload.get("product"), context="Open Beauty Facts product")
+        if not product:
+            raise UpstreamError("Open Beauty Facts sent an empty product")
         record = _beauty_record(product, options.barcode)
         return AdapterResult(
             data={"product": record, "count": 1},
@@ -337,10 +343,14 @@ class CpscAdapter(SourceAdapter):
             },
         )
         ensure_success(result, provider=self.provider_id)
-        rows = _records(as_list(result.json(), context="CPSC recalls"))
-        records = [record for row in rows if (record := _cpsc_record(row)) is not None]
+        rows = as_list(result.json(), context="CPSC recalls")
+        records = [record for row in _records(rows) if (record := _cpsc_record(row)) is not None]
         return AdapterResult(
-            data={"records": records, "count": len(records)},
+            data={
+                "records": records,
+                "count": len(records),
+                **unread_note(len(rows) - len(records), len(rows), context="CPSC recalls"),
+            },
             source_urls=[result.url],
             license="U.S. Government work in the public domain",
             attribution="U.S. Consumer Product Safety Commission",
@@ -498,7 +508,12 @@ class UkLandRegistryAdapter(SourceAdapter):
             if isinstance(row, dict) and (record := _landreg_record(row)) is not None
         ]
         return AdapterResult(
-            data={"postcode": options.postcode, "records": records, "count": len(records)},
+            data={
+                "postcode": options.postcode,
+                "records": records,
+                "count": len(records),
+                **unread_note(len(bindings) - len(records), len(bindings), context="Land Registry"),
+            },
             source_urls=[result.url],
             license="Open Government Licence v3.0 (HM Land Registry)",
             attribution="HM Land Registry Price Paid Data",

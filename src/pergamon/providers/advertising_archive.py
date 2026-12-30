@@ -294,6 +294,11 @@ class AdViewsAdapter(SourceAdapter):
         response = as_object(payload.get("response"), context="Internet Archive response body")
         docs = as_list(response.get("docs"), context="Internet Archive docs")
         total = optional_int(response.get("numFound"))
+        if not docs and (total or 0) > (options.page - 1) * options.limit:
+            raise UpstreamError(
+                f"Internet Archive counts {total} matching titles but listed none. "
+                "This is not evidence that no commercial matches"
+            )
         commercials: list[AdViewsCommercial] = []
         skipped = 0
         for doc in docs:
@@ -302,6 +307,13 @@ class AdViewsAdapter(SourceAdapter):
                 skipped += 1
             else:
                 commercials.append(commercial)
+        if docs and not any(
+            {"identifier", "title"} <= doc.keys() for doc in docs if isinstance(doc, dict)
+        ):
+            raise UpstreamError(
+                "Internet Archive listed titles that could not be read. "
+                "This is not evidence that no commercial matches"
+            )
         data = CommercialSearchData(
             query=options.query,
             category=options.category,
@@ -335,14 +347,25 @@ class AdViewsAdapter(SourceAdapter):
         ensure_success(result, provider=self.provider_id)
         payload = as_object(result.json(), context="Internet Archive metadata response")
         metadata = as_dict(payload.get("metadata"))
+        # Internet Archive answers {} for an unknown item and is_dark for a withdrawn one.
+        if not metadata and payload and not payload.get("is_dark"):
+            raise UpstreamError(
+                "Internet Archive returned an item record that could not be read. "
+                "This is not evidence that the commercial does not exist"
+            )
         if not metadata:
             raise ResourceNotFound(f"AdViews commercial not found: {options.identifier}")
         collections = metadata.get("collection")
+        if not collections:
+            raise UpstreamError("The Internet Archive item record has no collection")
         member_of = collections if isinstance(collections, list) else [collections]
         if COLLECTION not in member_of or text_value(metadata.get("mediatype")) != "movies":
             raise ResourceNotFound(
                 f"{options.identifier} is not an AdViews commercial in the {COLLECTION} collection"
             )
+        # Checked after the collection, because items of other collections may have no title.
+        if missing := [name for name in ("identifier", "title") if not metadata.get(name)]:
+            raise UpstreamError(f"The Internet Archive item record has no {', '.join(missing)}")
         commercial = parse_commercial(metadata)
         if commercial is None:
             raise ResourceNotFound(

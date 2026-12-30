@@ -310,7 +310,7 @@ def _award(provider: str, record: dict[str, JsonValue]) -> Award:
             )
             if (v := string_value(address.get(k)))
         )
-        or None,
+        or string_value(record.get("Recipient Location")),
         amount=amount_value,
         currency="USD",
         awarding_agency=agency or string_value(top_agency.get("name")),
@@ -330,7 +330,8 @@ def _award(provider: str, record: dict[str, JsonValue]) -> Award:
             for key, value in {
                 "award_id": award_id,
                 "generated_internal_id": generated_id,
-                "recipient_uei": string_value(party.get("recipient_uei")),
+                "recipient_uei": string_value(party.get("recipient_uei"))
+                or string_value(record.get("Recipient UEI")),
             }.items()
             if value
         },

@@ -250,8 +250,11 @@ def test_plugin_launcher_serves_mcp_from_an_unrelated_directory() -> None:
         "tools_call": True,
     }
     assert set(evidence["tools"]["names"]) == {
+        "ask",
         "execute",
+        "execute_batch",
         "plan",
+        "probe_account",
         "read_records",
         "research",
         "search_capabilities",

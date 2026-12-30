@@ -43,31 +43,28 @@ from pergamon.registry import ProviderRegistry
 from pergamon.research import canonical_doi
 
 _PRIVATE = re.compile(
-    r"\b(?:personal|private|direct|mobile|employee|owner|ceo|contact)\s+"
+    r"\b(?:personal|private)\s+"
     r"(?:e-?mails?|phones?|addresses?|contacts?|numbers?|details?|information)\b"
-    r"|\b(?:employee (?:roster|list|directory)|credit score|login|password|"
+    r"|\b(?:credit score|login|password|"
     r"(?:applicant|candidate).{0,48}(?:worked at|worked for|stint|employment)|"
     r"social security number|my (?:account|bill|package|medical|flight|balance)|"
     r"(?:my|our) (?:checking|savings|bank|salesforce|crm) accounts?|"
     r"(?:my|our) (?:followers|unread emails?|inbox|customers? say about us)|"
     r"(?:files?|spreadsheet|pdf|document) (?:I|we) uploaded)\b"
-    r"|\b(?:who works (?:for|at)|list (?:all )?(?:current )?employees|"
-    r"verify (?:their |his |her )?employment|(?:still works?|is employed) (?:for|at|by)|"
+    r"|\b(?:verify (?:their |his |her )?employment|"
     r"payroll|internal|unpublished|unposted|sealed (?:bids?|records?)|"
-    r"member roster of .+ club|private (?:files?|notes?|sales)|employment status|"
+    r"member roster of .+ club|private (?:files?|notes?|sales)|"
     r"(?:eligib\w+ for |eligible to be )?re-?hir(?:e|ed|ing)|"
     r"credit ?(?:standing|history|assessment|worthiness)|"
-    r"(?:clean |personal )?driving records?|liability (?:policy|coverage)|"
+    r"(?:clean |personal )?driving records?|"
     r"(?:delivery|receiv(?:e|ed)|recipient|signed for).{0,30}"
     r"(?:registered|certified) (?:mail|letters?)|"
     r"earn(?:s|ed)? at (?:their|his|her) employer|"
-    r"(?:personal|current|actual|individual) (?:salary|salaries|wages|compensation) (?:of|for)|"
-    r"(?:candidates?|applicants?|employees?).{0,50}(?:interviews?|degree|diploma|salary)|"
+    r"(?:personal|individual) (?:salary|salaries|wages|compensation) (?:of|for)|"
+    r"(?:candidates?|applicants?).{0,50}(?:interviews?|degree|diploma)|"
     r"(?:interviewing|interviewed|shortlisted) (?:for|at|by)|"
-    r"(?:buyer|officer|manager|committee) (?:prefers?|likes?|favou?rs?)|"
-    r"meeting notes|all-hands|consultant.s survey|requisition.{0,60}(?:approved|open)|"
-    r"(?:verify|confirm|check) .{1,80} (?:left|resigned|was fired)|"
-    r"(?:supplier|vendor).{0,70}(?:buys|orders|purchases|sources))\b",
+    r"meeting notes|all-hands|consultant.s survey|"
+    r"(?:verify|confirm|check) .{1,80} (?:left|resigned|was fired))\b",
     re.I,
 )
 _PERSONAL_CHECK = re.compile(
@@ -97,12 +94,7 @@ _ACTION = re.compile(
 
 
 _UNPUBLISHED = re.compile(
-    r"\b(?:(?:valuation|valued at|worth).{0,60}(?:funding|financing|round)|"
-    r"(?:how much|what (?:revenue|profits?)) "
-    r"did .{1,80} (?:make|earn|bring in)(?: last| this)|"
-    r"(?:profits?|revenue|earnings|valuation).{0,80}"
-    r"(?:private company|privately held|no accounts|no filings)|"
-    r"(?:rates?|prices?|profits?|shares?) (?:will|might|could) .{0,40}"
+    r"\b(?:(?:rates?|prices?|profits?|shares?) (?:will|might|could) .{0,40}"
     r"\b(?:next|future|rise|fall|tomorrow)|"
     r"(?:rates?|prices?|profits?|shares?) (?:going|headed|heading|expected to)\b.{0,40}"
     r"\b(?:next|future|tomorrow)|"
@@ -401,13 +393,6 @@ def boundary(text: str) -> Route | None:
         return Route(clarify="Which jurisdiction and published sales series should I compare?")
     if re.search(r"\bthe (?:city|county|state) (?:pay|paid)\b", text, re.I):
         return Route(clarify="Which agency, payment period and registered vendor do you mean?")
-    if re.search(
-        r"\b(?:how many employees|number of employees|employee count|headcount)\b", text, re.I
-    ):
-        return Route(
-            clarify="Which dated public filing and company identifier should I check? "
-            "An organization registration does not establish current staffing."
-        )
     if re.search(r"\bfilings?\b", text, re.I) and re.search(
         r"\b(?:last|past|previous)\s+(?:\w+\s+)?years?\b", text, re.I
     ) and not re.search(r"\b(?:CIK|ticker|[A-Z]{2,5})\b", text):
@@ -427,15 +412,6 @@ def boundary(text: str) -> Route | None:
         return Route(
             clarify="Which dated rate sheet and account product? FDIC balance sheets "
             "do not include retail rates."
-        )
-    if re.search(
-        r"\b(?:registered (?:agents?|officers?|directors?)|"
-        r"(?:agents?|officers?|directors?) registered)\b",
-        text, re.I,
-    ):
-        return Route(
-            clarify="Supply the filing jurisdiction and registration number. "
-            "Only some registries publish agents or officers."
         )
     if re.search(r"\b(?:kroner|krona|krone|peso|rupee)s?\b", text, re.I) and not re.search(
         r"\b(?:Danish|Norwegian|Swedish|Mexican|Indian|DKK|NOK|SEK|MXN|INR|Treasury|Fiscal Data)\b",
@@ -484,8 +460,6 @@ def boundary(text: str) -> Route | None:
             clarify="Specify the agency, period and unique recipient or award ID. "
             "A keyword search cannot establish a complete award total."
         )
-    if "://" in text:
-        return Route(unsupported="Use a recognized record identifier. Arbitrary URLs are not read.")
     return None
 
 

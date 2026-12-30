@@ -1702,6 +1702,8 @@ def interpret(question: str) -> Route | None:
         return Route(
             calls=[call("gutendex", "books.search", query=query)], scope="Project Gutenberg books"
         )
+    if re.fullmatch(r"https?://\S+", text, re.I):
+        return None
     domain = _domain(text)
     if domain is None:
         return None

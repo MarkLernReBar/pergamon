@@ -40,7 +40,7 @@ class ProbeRequest(BaseModel, extra="forbid", str_strip_whitespace=True):
     ip: str | None = Field(default=None, max_length=64)
     trust_url: str | None = Field(default=None, max_length=512)
     ct_limit: int = Field(default=50, ge=1, le=200)
-    preview: bool = Field(default=True, description="Offline preview by default.")
+    preview: bool = Field(default=False, description="Set true for an offline preview plan.")
     fresh: bool = Field(default=False, description="Bypass cached responses.")
 
 

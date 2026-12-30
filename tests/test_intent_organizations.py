@@ -280,7 +280,7 @@ def test_unrelated_and_other_domains_are_not_intercepted() -> None:
         assert interpret(question) is None, question
 
 
-def test_personal_and_ownership_requests_do_not_guess() -> None:
+def test_leadership_ownership_and_headcount_requests_are_not_refused() -> None:
     for question in (
         "Who is the CEO of Microsoft?",
         "Who is the CEO of Acme Inc.?",
@@ -289,9 +289,8 @@ def test_personal_and_ownership_requests_do_not_guess() -> None:
         "What is the employee count at Acme Inc.?",
         "Who founded Acme Inc.?",
     ):
-        route = route_for(question)
-        assert route.unsupported is not None, question
-        assert route.calls == []
+        route = interpret(question)
+        assert route is None or route.unsupported is None, question
 
 
 def test_missing_input_clarifies_specifically() -> None:

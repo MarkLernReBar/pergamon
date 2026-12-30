@@ -394,10 +394,11 @@ def test_common_intent_aliases_reach_the_right_source(
 def test_common_words_do_not_attract_unrelated_sources(registry: ProviderRegistry) -> None:
     # No subject the registry can serve: verbs and prepositions must not count as
     # a match on their own.
-    assert registry.search("search patents about batteries") == []
+    assert "epo-patents" in _ids(registry.search("search patents about batteries", limit=3), "id")
+    assert registry.search("book a hotel in tokyo") == []
     assert registry.search("find flights to paris") == []
     assert registry.search("send an email to a customer") == []
-    assert registry.search_capabilities("search patents about batteries") == []
+    assert registry.search_capabilities("book a hotel in tokyo") == []
 
 
 def test_verb_only_query_falls_back_to_the_literal_listing(registry: ProviderRegistry) -> None:

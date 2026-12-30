@@ -175,69 +175,60 @@ def test_registered_one_word_firm_is_searched_with_its_incorporated_suffix():
     assert _name_query("SULLWOOD INC.") == "SULLWOOD INC"
     assert _name_query("MARCATOMA INC") == "MARCATOMA INC"
     assert _name_query("SULLWOOD, INCORPORATED") == "SULLWOOD INCORPORATED"
-    # An incorporated form is what makes a single word a registered company name;
-    # any other form still leaves a bare word that could be a trade name or a person.
-    assert _name_query("SULLWOOD LLC") is None
-    assert _name_query("SULLWOOD") is None
+    assert _name_query("SULLWOOD LLC") == "SULLWOOD LLC"
+    assert _name_query("SULLWOOD") == "SULLWOOD"
 
 
-def test_personal_names_and_short_initialisms_stay_refused():
-    assert _name_query("JOHN SMITH") is None
-    # The refusal is on the name, not on the suffix: an incorporated suffix alone
-    # does not turn two personal names into a company name.
-    assert _name_query("JOHN SMITH INC") is None
-    assert _name_query("SAM TAYLOR") is None
-    # A three-letter initialism plus a suffix is measured over-full: the suffix
-    # alone matches unrelated Chicago recipients on the first page.
-    assert _name_query("EMC INC") is None
-    assert _name_query("NGS Inc.") is None
-    # Words from the measured over-full set still cannot carry a search.
+def test_licensed_names_are_searched_while_generic_only_names_are_skipped():
+    assert _name_query("JOHN SMITH") == "JOHN SMITH"
+    assert _name_query("JOHN SMITH INC") == "JOHN SMITH"
+    assert _name_query("SAM TAYLOR") == "SAM TAYLOR"
+    assert _name_query("EMC INC") == "EMC INC"
+    assert _name_query("NGS Inc.") == "NGS INC"
+    # Words from the measured over-full set alone still cannot carry a search.
     assert _name_query("AIR SERVICE LLC") is None
 
 
-def test_shared_token_search_never_takes_a_personal_name():
+def test_shared_token_search_covers_shared_registered_names():
     names = ["JOHN SMITH", "JANE SMITH", "ALPHA HEATING LLC", "BRAVO HEATING LLC"]
     queries = _queries(names)
 
-    assert len(queries) == 1
-    assert [query.token for query in queries] == ["HEATING"]
-    assert queries[0].operators == [2, 3]
+    tokens = {query.token: query.operators for query in queries}
+    assert tokens["HEATING"] == [2, 3]
+    assert tokens["SMITH"] == [0, 1]
 
 
-async def test_person_names_are_unsearched_while_a_shared_word_still_covers_firms():
+async def test_shared_word_covers_all_matching_registered_operators():
     ops = [
         _op("1", "JOHN SMITH", "100 W TEST ST"),
         _op("2", "JANE SMITH", "200 W TEST ST"),
         _op("3", "NORTHSIDE HEATING LLC", "300 W TEST ST"),
         _op("4", "NORTHSIDE COOLING LLC", "400 W TEST ST"),
     ]
-    fake = Fake({"NORTHSIDE": []}, {})
+    fake = Fake({"NORTHSIDE": [], "SMITH": []}, {})
     run = _run(fake, max_calls=10)
 
-    assert await federal(run, ops) == {"3", "4"}
-    assert _texts(fake) == ["NORTHSIDE"]
-    # Both people share a surname, and neither may become a search or a credit.
-    assert all(op.row.gaps["federal_award"] == NO_NAME for op in ops[:2])
+    assert await federal(run, ops) == {"1", "2", "3", "4"}
+    assert set(_texts(fake)) == {"NORTHSIDE", "SMITH"}
     step = run.report.coverage.investigations["federal_awards"]
-    assert (step.considered, step.checked, step.verified) == (4, 2, 0)
+    assert (step.considered, step.checked, step.verified) == (4, 4, 0)
 
 
-async def test_distinct_firms_are_searched_exactly_while_refusals_are_reported():
+async def test_distinct_firms_are_searched_while_generic_only_names_report_no_name():
     ops = [
         _op("1", "SULLWOOD INC.", "100 W TEST ST"),
         _op("2", "MARCATOMA INC", "200 W TEST ST"),
         _op("3", "EMC INC", "300 W TEST ST"),
-        _op("4", "SAM TAYLOR", "400 W TEST ST"),
+        _op("4", "AIR SERVICE LLC", "400 W TEST ST"),
     ]
     fake = Fake({}, {})
     run = _run(fake, max_calls=10)
 
-    assert await federal(run, ops) == {"1", "2"}
-    assert _texts(fake) == ["SULLWOOD INC", "MARCATOMA INC"]
-    assert ops[2].row.gaps["federal_award"] == ACRONYM
+    assert await federal(run, ops) == {"1", "2", "3"}
+    assert _texts(fake) == ["SULLWOOD INC", "MARCATOMA INC", "EMC INC"]
     assert ops[3].row.gaps["federal_award"] == NO_NAME
     step = run.report.coverage.investigations["federal_awards"]
-    assert (step.considered, step.checked, step.verified) == (4, 2, 0)
+    assert (step.considered, step.checked, step.verified) == (4, 3, 0)
 
     # The bounded scope is the same as the shared sweep, suffix included.
     scope = fake.calls[0].options

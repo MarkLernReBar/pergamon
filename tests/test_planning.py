@@ -25,7 +25,10 @@ def local(settings):
 def test_planning_repairs_and_executes_only_valid_inputs(local):
     task = "jobs on Greenhouse"
     missing = local.post("/v1/plan", json={"task": task}).json()
-    assert not missing["calls"] and missing["candidates"][0]["required"] == ["board_token"]
+    assert not missing["calls"] and missing["question_status"] == "clarify"
+    exact_missing = local.post("/v1/plan", json={"task": "greenhouse:jobs.list"}).json()
+    assert not exact_missing["calls"]
+    assert exact_missing["candidates"][0]["required"] == ["board_token"]
     invalid = local.post("/v1/plan", json={"task": task, "inputs": {"board_toke": "stripe"}}).json()
     assert not invalid["calls"] and "board_toke" in invalid["candidates"][0]["problems"][0]
     valid = local.post("/v1/plan", json={"task": task, "inputs": {"board_token": "stripe"}}).json()
@@ -66,17 +69,24 @@ def test_local_decisions_preserve_reason_without_offering_a_read(local, task, st
         assert "PERGAMON_CONTACT_EMAIL" in str(plan["candidates"])
 
 
-def test_per_request_question_opt_in_does_not_enable_execution(local):
+def test_per_request_question_opt_in_does_not_enable_execution(settings):
+    def reject(request):
+        pytest.fail(f"Unexpected network request during planning: {request.url}")
+
     query = {"task": "EIN:13-1684331"}
-    default = local.post("/v1/plan", json=query).raise_for_status().json()
-    assert "question_status" not in default
-    response = local.post("/v1/plan", json={**query, "as_question": True})
-    annotated = response.raise_for_status().json()
-    assert annotated.pop("question_status") == "ready"
-    assert annotated == default and annotated["calls"][0]["options"]["ein"] == "131684331"
-    assert local.post("/v1/plan", json=query).json() == default
-    assert local.post("/v1/plan", json={**query, "as_question": "false"}).status_code == 422
-    assert local.post("/v1/ask", json={"question": query["task"]}).status_code == 404
+    settings.enable_ask = False
+    with TestClient(
+        create_app(settings, http_transport=httpx.MockTransport(reject), resolve_dns=False)
+    ) as disabled:
+        default = disabled.post("/v1/plan", json=query).raise_for_status().json()
+        assert "question_status" not in default
+        response = disabled.post("/v1/plan", json={**query, "as_question": True})
+        annotated = response.raise_for_status().json()
+        assert annotated.pop("question_status") == "ready"
+        assert annotated == default and annotated["calls"][0]["options"]["ein"] == "131684331"
+        assert disabled.post("/v1/plan", json=query).json() == default
+        assert disabled.post("/v1/plan", json={**query, "as_question": "false"}).status_code == 422
+        assert disabled.post("/v1/ask", json={"question": query["task"]}).status_code == 404
 
 
 def test_app_publisher_lookup_preserves_the_named_country(local):
@@ -141,11 +151,12 @@ def test_no_url_proxy_or_ambiguous_identifiers(local):
         "123456",
         "https://unknown.test/doi",
         "https://musicbrainz.org/release/6a09041b-0f79-3278-88d9-0552dd28d37f?track=1",
-        "PMID:abc",
         "book a flight to Lisbon",
     ]:
         result = local.post("/v1/plan", json={"task": value}).json()
         assert result["route"] == "unmatched" and not result["calls"]
+    bad_pmid = local.post("/v1/plan", json={"task": "PMID:abc"}).json()
+    assert not bad_pmid["calls"] and bad_pmid["question_status"] == "clarify"
     mismatch = local.post("/v1/plan", json={"task": "Q312", "inputs": {"id": "Q1"}}).json()
     assert not mismatch["calls"]
 

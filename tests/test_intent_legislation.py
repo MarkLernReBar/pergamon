@@ -133,8 +133,8 @@ def test_chamber_requests_use_a_typed_post_lookup_filter(
         ("Scottish Parliament bills on housing", "members only"),
         ("What bills passed in the Bundestag?", "No registered source"),
         ("Which members of the US Congress voted for the bill?", "No United States"),
-        ("How did the MP Keir Starmer vote on the bill?", "individual voting records"),
-        ("How did TD Mary Lou McDonald vote on the bill?", "individual voting records"),
+        ("How did the MP Keir Starmer vote on the bill?", "members only"),
+        ("How did TD Mary Lou McDonald vote on the bill?", "date or subject"),
     ],
 )
 def test_unsupported_filters_are_refused_not_broadened(registry, question, reason):

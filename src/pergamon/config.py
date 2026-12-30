@@ -81,7 +81,7 @@ class Settings(BaseSettings):
     oai_sites: dict[str, str] = Field(default_factory=_bundled_oai_sites)
 
     enable_docs: bool = True
-    enable_ask: bool = False
+    enable_ask: bool = True
 
     def timeout_for(self, provider: str) -> float:
         if "request_timeout_seconds" not in self.model_fields_set:

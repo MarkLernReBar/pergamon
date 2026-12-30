@@ -104,16 +104,19 @@ def _parser() -> argparse.ArgumentParser:
     status_cmd.add_argument("--json", action="store_true", help="Output status as JSON")
 
     agent = subparsers.add_parser(
-        "agent", help="Preview a task, collect answers or reopen a cited table",
-        epilog="Preview is offline. Only --run reads publishers. For example, pergamon agent "
-        "'Which charity holds EIN 13-1684331?'. "
+        "agent", help="Collect answers, preview a task, or reopen a cited table",
+        epilog="Runs live by default; pass --preview for an offline plan. For example, "
+        "pergamon agent 'Which charity holds EIN 13-1684331?'. "
         "Use --session-dir DIR to save evidence. Reopen with --session ID --part show.",
     )
     target = agent.add_mutually_exclusive_group(required=True)
     target.add_argument("task", nargs="?", help="Question, identifier or workflow NAME")
     target.add_argument("--session", help="ID of a saved local session")
     agent.add_argument("--inputs", help="JSON task inputs or saved selectors. Use - for stdin.")
-    agent.add_argument("--run", action="store_true", help="Allow publisher reads")
+    agent.add_argument("--run", action="store_true", help="Execute publisher reads (default)")
+    agent.add_argument(
+        "--preview", action="store_true", help="Preview offline without publisher reads"
+    )
     agent.add_argument("--limit", type=int,
                        help="Records per source, default 20. Prospect defaults to 3 sites.")
     agent.add_argument("--max-pages", type=int, default=1,
@@ -130,17 +133,20 @@ def _parser() -> argparse.ArgumentParser:
     prospects = subparsers.add_parser(
         "prospects", help="Enrich a local CSV list of companies with directory evidence",
         description="Use a license export or name, location and optional id, website and phone. "
-        "Preview locally before --run. Only the name and location go to the directories.",
+        "Pass --preview to check rows locally before contacting directories.",
     )
     prospects.add_argument("file", type=Path, help="CSV with one header row")
-    prospects.add_argument("--run", action="store_true", help="Read public directories")
+    prospects.add_argument("--run", action="store_true", help="Read public directories (default)")
+    prospects.add_argument(
+        "--preview", action="store_true", help="Preview locally without reading directories"
+    )
     prospects.add_argument("--limit", type=int, default=3, help="Candidate sites per input")
     prospects.add_argument("--csv", type=Path, help="Write a new cited CSV with every input row")
     probe = subparsers.add_parser(
         "probe",
         help="Run zero-key account dossiers (1 or more domains, or --csv) with --format and -o",
-        description="Preview probes offline by default. Pass --run to query public protocol and "
-        "disclosure sources in parallel. Supports multiple domains, --csv, "
+        description="Queries public protocol and disclosure sources in parallel by default. "
+        "Pass --preview for an offline plan. Supports multiple domains, --csv, "
         "--format summary|md|json, and -o/--output to save into .pergamon/.",
     )
     probe.add_argument(
@@ -149,7 +155,8 @@ def _parser() -> argparse.ArgumentParser:
     probe.add_argument(
         "--csv", dest="probe_csv", type=Path, help="CSV with domain/website column for batch mode"
     )
-    probe.add_argument("--run", action="store_true", help="Execute live public probes")
+    probe.add_argument("--run", action="store_true", help="Execute live public probes (default)")
+    probe.add_argument("--preview", action="store_true", help="Preview probe calls offline")
     probe.add_argument("--ats", help="Optional ATS board: provider:board (greenhouse|lever|ashby)")
     probe.add_argument("--company", help="Optional issuer name for SEC Form D funding search")
     probe.add_argument("--ip", help="Optional public IP address for IP-to-company attribution")
@@ -593,7 +600,7 @@ async def _agent(args: argparse.Namespace, service: Research, settings: Settings
     request = AgentRequest(
         topic="session" if args.session is not None else "agent",
         query=args.task if args.session is None else args.session, inputs=inputs,
-        preview=not args.run, fresh=args.fresh, limit=args.limit, max_pages=args.max_pages,
+        preview=bool(args.preview), fresh=args.fresh, limit=args.limit, max_pages=args.max_pages,
     )
     if args.csv:
         if args.session and inputs.get("part") not in (None, "show", "continue", "refresh"):
@@ -614,9 +621,11 @@ async def _agent(args: argparse.Namespace, service: Research, settings: Settings
             "--session-dir DIR to save evidence. Execute run_argv to run. "
             "Use the saved result's reopen_argv to inspect it offline."
         )
-        payload["run_argv"] = ["pergamon", "agent", *args.agent_argv, "--run"]
+        run_argv = [arg for arg in args.agent_argv if arg != "--preview"]
+        payload["run_argv"] = ["pergamon", "agent", *run_argv, "--run"]
     if reply.run and not reply.preview and args.inputs != "-":
-        payload["run_argv"] = ["pergamon", "agent", *args.agent_argv, "--run"]
+        run_argv = [arg for arg in args.agent_argv if arg != "--preview"]
+        payload["run_argv"] = ["pergamon", "agent", *run_argv, "--run"]
     if reply.session:
         if directory:
             payload["evidence_file"] = str(directory / f"{reply.session}.json")
@@ -654,21 +663,22 @@ async def _call(args: argparse.Namespace) -> int:
 
             if args.csv and (args.csv.exists() or args.csv.is_symlink()):
                 raise ValueError("Choose a new CSV filename. The destination exists.")
+            do_run = not args.preview
             result_list = await batch(
                 Research(registry, gateway, settings.timeout_for), args.file,
-                run=args.run, limit=args.limit,
+                run=do_run, limit=args.limit,
             )
             receipt = result_list.model_dump(
                 mode="json", exclude_none=True,
                 exclude={"rows": {"__all__": {"candidates"}}} if args.csv else None,
             )
-            if args.csv and args.run and result_list.rows:
+            if args.csv and do_run and result_list.rows:
                 write_private(args.csv, result_list.csv(), replace=False)
                 receipt["csv_file"] = str(args.csv)
-            if not args.run:
+            if args.preview:
                 receipt["guidance"] = (
                     "No publisher contacted or file written. Check each input first. "
-                    "Use --run to search AllBiz, BBB and Yellow Pages and --csv FILE to export."
+                    "Drop --preview to search AllBiz, BBB and Yellow Pages, and --csv FILE."
                 )
             print(json.dumps(receipt, ensure_ascii=False))
             return {"complete": 0, "preview": 0, "partial": 3,
@@ -805,7 +815,7 @@ async def _call(args: argparse.Namespace) -> int:
                     previews = [
                         plan_probe(d, ct_limit=args.ct_limit) for d in args.domains
                     ]
-                if not args.run:
+                if args.preview:
                     rendered = (
                         json.dumps(
                             {
@@ -872,7 +882,7 @@ async def _call(args: argparse.Namespace) -> int:
                 trust_url=args.trust_url,
                 ct_limit=args.ct_limit,
             )
-            if not args.run:
+            if args.preview:
                 rendered = preview.model_dump_json(indent=2) + "\n"
                 if args.out is not None:
                     args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -1264,7 +1274,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "mcp":
         from pergamon.mcp_server import main as mcp_main
 
-        mcp_main(compact=args.compact, enable_ask=args.ask)
+        mcp_main(compact=args.compact, enable_ask=True if args.ask else None)
         return 0
     if args.command == "providers":
         settings = Settings()

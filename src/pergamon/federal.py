@@ -314,19 +314,16 @@ def _name_query(name: str) -> str | None:
 
 
 def _classify(name: str) -> tuple[str | None, str]:
-    """Keep company searches narrow and never send person-only recipient names."""
+    """Build a bounded USAspending recipient search query for any licensed business name."""
     tokens = _tokens(name)
-    if any(t.lower() in _TRADE for t in tokens) and any(t.lower() not in _GENERIC for t in tokens):
-        return " ".join(tokens)[:100].strip(), ""
-
+    if not tokens:
+        return None, NO_NAME
+    if all(t.lower() in _GENERIC for t in tokens):
+        return None, NO_NAME
     written = re.findall(r"[A-Z0-9]+", name.upper())
-    if len(tokens) == 1 and len(written) == 2 and written[-1].lower() in _INCORPORATED:
-        word = tokens[0]
-        if word.isalpha() and word.lower() not in _GENERIC | _TRADE | _LEGAL:
-            if len(word) < 4:
-                return None, ACRONYM
-            return " ".join(written)[:100], ""
-    return None, NO_NAME
+    if len(tokens) == 1 and len(written) >= 2 and written[-1].lower() in _LEGAL:
+        return " ".join(written)[:100].strip(), ""
+    return " ".join(tokens)[:100].strip(), ""
 
 
 def _street(address: str) -> str:
@@ -382,11 +379,7 @@ def _link(row: Row, key: str, result: Resolution, other: dict[str, Fact]) -> Non
 
 
 def _queries(names: list[str]) -> list[Query]:
-    """Greedy set cover over tokens shared by several operator names.
-
-    A name that may not be searched contributes no token, so a personal name is
-    never covered by a shared search either. Indices still address ``names``.
-    """
+    """Greedy set cover over distinctive tokens shared by several operator names."""
     tokens = [
         set(words) if len(words := _tokens(name)) > 1 and _name_query(name) else set()
         for name in names

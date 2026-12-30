@@ -44,6 +44,7 @@ async def test_mcp_lists_tools_and_executes_provider(settings) -> None:
         "read_records",
         "execute",
         "probe_account",
+        "ask",
     }
 
     result = await server.call_tool(

@@ -41,13 +41,13 @@ def test_prospect_plan_and_dates_are_offline(settings, capsys):
     with Local(
         settings=settings, transport=httpx.MockTransport(offline), resolve_dns=False
     ) as client:
-        plan = client.agent({"query": TASK})
+        plan = client.agent({"query": TASK, "preview": True})
         assert plan.plan.handoff.skill == "pergamon-account-research"
         assert {c.provider for c in plan.preview.calls} == {"bbb", "allbiz", "yellowpages"}
         assert plan.preview.recipe.limit == 3
         assert plan.preview.recipe.inputs.query == INPUTS["query"]
         for q in ("Find plumbers in Austin, TX", "Prospect for plumbers in Austin, TX"):
-            market = client.agent({"query": q})
+            market = client.agent({"query": q, "preview": True})
             assert market.preview.recipe.inputs.mode == "market"
             assert market.preview.recipe.inputs.query == "plumbers"
         need = client.agent({"query": "Enrich Magnetic Ticket", "preview": False})
@@ -57,7 +57,9 @@ def test_prospect_plan_and_dates_are_offline(settings, capsys):
             missing = client.agent({"query": prompt, "preview": False})
             assert missing.status == "clarify"
             assert set(missing.plan.workflow.required) == {"start_date", "end_date"}
-            prepared = client.agent({"query": prompt + " from 2026-11-01 to 2026-11-30"})
+            prepared = client.agent(
+                {"query": prompt + " from 2026-11-01 to 2026-11-30", "preview": True}
+            )
             assert prepared.preview.recipe.inputs.mode == mode
             assert prepared.preview.recipe.inputs.query == "retail food"
             assert prepared.preview.calls[0].options["dataset_id"] == "r5kz-chrr"
@@ -115,7 +117,7 @@ def test_batch_preserves_input_status_and_failures(settings, tmp_path, capsys):
     path = tmp_path / "input.csv"
     path.write_text('id,name,location\nok,Magnetic Ticket,"Dallas, TX"\nmissing,Example,\n')
     output = tmp_path / "out.csv"
-    assert main(["prospects", str(path), "--csv", str(output)]) == 0
+    assert main(["prospects", str(path), "--csv", str(output), "--preview"]) == 0
     check = json.loads(capsys.readouterr().out)
     assert [r["status"] for r in check["rows"]] == ["preview", "failed"]
     assert not output.exists()

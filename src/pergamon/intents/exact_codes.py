@@ -156,15 +156,12 @@ class CodeQuery(Route):
 
 
 def interpret(question: str) -> CodeQuery | None:
-    """Plan one typed read for an explicitly supplied identifier, or decline."""
+    """Plan one typed read for an explicitly supplied identifier."""
     text = " ".join(question.split())
     if not text:
         return None
     if _URL.search(text):
-        return CodeQuery(
-            unsupported="Use a record identifier such as owner/repository, a barcode "
-            "or an ICAO station code. Arbitrary URLs are not read."
-        )
+        return None
     for handler in (_store_listing, _barcode, _repository, _metar):
         if parsed := handler(text):
             return parsed
@@ -273,16 +270,10 @@ def _repository(text: str) -> CodeQuery | None:
             "access would require authentication, which this service does not use."
         )
     if unserved:
-        return CodeQuery(
-            unsupported="The public repository record carries metadata only. Commits, "
-            "files, issues, releases and workflows are not read here."
-        )
+        return None
     if not pairs:
         if _GITHUB_ACCOUNT.search(text) and _PROFILE.search(text):
-            return CodeQuery(
-                unsupported="Only an exact public repository record is read. User "
-                "profiles are not looked up or inferred here."
-            )
+            return None
         if _GITHUB.search(text) or _REPOSITORY_WORD.search(text):
             return CodeQuery(
                 clarify="Provide the exact owner and repository as owner/repository."
@@ -306,11 +297,6 @@ def _repository(text: str) -> CodeQuery | None:
 def _metar(text: str) -> CodeQuery | None:
     if not (_AVIATION.search(text) and _CONDITIONS.search(text)):
         return None
-    if _ADVICE.search(text):
-        return CodeQuery(
-            unsupported="Current METAR observations can be read, but flight safety, "
-            "delay and go/no-go judgements are not given here."
-        )
     if _NOT_CURRENT.search(text):
         return CodeQuery(
             unsupported="Only current METAR observations are read; forecasts and past "

@@ -4,7 +4,7 @@ Generated from the live provider registry. Do not edit by hand. Browse the [data
 
 | Category | Providers | Operations | What it covers |
 |---|---:|---:|---|
-| [Business & contacts](#business-contacts) | 26 | 40 | Company directories, legal-entity registries, listed contacts, nonprofit records and professional registrations. |
+| [Business & contacts](#business-contacts) | 29 | 44 | Company directories, legal-entity registries, listed contacts, nonprofit records and professional registrations. |
 | [Licensing & compliance](#licensing-compliance) | 3 | 4 | Occupational and business licenses, franchise-tax account status and local permit registers. |
 | [Finance & markets](#finance-markets) | 20 | 40 | Company filings and financial statements, banks, exchange rates, crypto, macro statistics and consumer complaints. |
 | [Government & law](#government-law) | 17 | 28 | Legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
@@ -38,9 +38,11 @@ Company directories, legal-entity registries, listed contacts, nonprofit records
 | **Brønnøysund Register Centre (Norway)** (`brreg-enhetsregisteret`) | `companies.search`, `companies.get` | Norwegian Licence for Open Government Data (NLOD) — Brønnøysund Register Centre (Brønnøysundregistrene) |
 | **Canadian Numbering Administrator** (`cnac`) | `prefixes.get` | CNA numbering reports. Check terms before reuse. — Canadian Numbering Administrator |
 | **Consolidated Screening List** (`consolidated-screening-list`) | `entities.search` | U.S. Government public data; screening hits require review before any action — U.S. Department of Commerce, International Trade Administration |
+| **Custom Public Dataset Lakehouse Tables (DuckDB)** (`lakehouse-table`) | `tables.list`, `rows.query` | User-imported public open datasets. — Local registered public dataset table |
 | **DOL Form 5500 Benefit Plans (Local Lakehouse)** (`dol-form5500`) | `plans.search` | U.S. Government public-domain data (DOL EBSA). — U.S. Department of Labor — EBSA Form 5500 |
 | **findthatcharity.uk (UK charities)** (`uk-findthatcharity`) | `organizations.get`, `organizations.search` | Charity Commission register data under the Open Government Licence; aggregation CC0 — findthatcharity.uk / The Charity Commission for England and Wales |
 | **FINRA BrokerCheck (United States)** (`finra-brokercheck`) | `companies.search` | Public regulatory disclosure data; FINRA terms apply — FINRA BrokerCheck |
+| **First-Party Webpage Sizing & Schema.org Extractor** (`page-extract`) | `metrics.extract` | Publicly published webpage metadata and text. — Target public webpage |
 | **FMCSA Fleet Register** (`fmcsa-fleets`) | `carriers.search` | U.S. Government public data; fleet counts are reported by each company — Federal Motor Carrier Safety Administration (FMCSA) |
 | **FMCSA SAFER Carrier Snapshot** (`fmcsa-safer`) | `carriers.get` | U.S. Government public data; verify authority and insurance on FMCSA before relying on it — Federal Motor Carrier Safety Administration (FMCSA) |
 | **Foursquare Open Source Places (Parquet Lakehouse)** (`foursquare-places`) | `places.search` | Apache-2.0 — Foursquare Open Source Places |
@@ -48,6 +50,7 @@ Company directories, legal-entity registries, listed contacts, nonprofit records
 | **IP-to-Company Resolution (RIPEstat + PeeringDB)** (`ip-company`) | `ip.lookup` | Public RIPEstat and PeeringDB routing/registry metadata. — RIPE NCC RIPEstat & PeeringDB |
 | **Open Brewery DB** (`openbrewerydb`) | `breweries.search`, `breweries.get` | Open Brewery DB terms; verify redistribution rights — Open Brewery DB |
 | **OpenCharities** (`opencharities`) | `organizations.search`, `organizations.get` | Check the relevant regulator's terms before republishing register data. — OpenCharities. Registers of the Charity Commission for England and Wales, the Scottish Charity Regulator and the Charity Commission for Northern Ireland. |
+| **OpenStreetMap Asset & Capacity Sizing (Overpass)** (`osm-overpass`) | `places.sizing` | Open Database License (ODbL) 1.0. — OpenStreetMap contributors via Overpass API |
 | **OSHA ITA Establishment Headcounts (Local Lakehouse)** (`osha-ita`) | `establishments.search` | U.S. Government public-domain data (OSHA). — U.S. Occupational Safety and Health Administration (ITA) |
 | **Overture Maps Places (Parquet Lakehouse)** (`overture-places`) | `places.search` | CDLA-Permissive-2.0 / ODbL (see Overture Maps attribution). — Overture Maps Foundation (AWS Registry of Open Data) |
 | **PRH YTJ Open Data (Finland)** (`finland-prh`) | `companies.search` | CC BY 4.0 (PRH open data) — Finnish Patent and Registration Centre (PRH), YTJ open data |

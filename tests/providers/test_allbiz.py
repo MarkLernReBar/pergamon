@@ -172,7 +172,10 @@ async def test_allbiz_search_pagination_sends_p_param(settings) -> None:
     await http.close()
 
     def empty_search(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(200, text="<html><body><div class='x__countBand'>No results found</div></body></html>")
+        return httpx.Response(
+            200,
+            text="<html><body><div class='x__countBand'>No results found</div></body></html>",
+        )
 
     http = HttpGateway(settings, transport=httpx.MockTransport(empty_search), resolve_dns=False)
     adapter = AllBizAdapter(http)

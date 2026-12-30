@@ -24,8 +24,8 @@
       "broker"
     ],
     "example_question": "Find a company's public directory profile, phone and listed contacts.",
-    "provider_count": 26,
-    "operation_count": 40,
+    "provider_count": 29,
+    "operation_count": 44,
     "task_count": 11,
     "sample_providers": [
       "allbiz",

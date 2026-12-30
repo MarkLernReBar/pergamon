@@ -3,16 +3,20 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import httpx
 import pytest
+from fastapi.testclient import TestClient
 
+from pergamon.app import create_app
 from pergamon.cache import MemoryCache
 from pergamon.config import Settings
 from pergamon.contracts import ExecuteRequest
 from pergamon.gateway import Gateway
 from pergamon.http import HttpGateway
-from pergamon.probe import plan_probe, run_probe
+from pergamon.local import Local
+from pergamon.probe import plan_batch_csv, plan_probe, run_batch_probe, run_probe
 from pergamon.providers.b2b_intelligence import AtsIntelAdapter, SecFormDAdapter
 from pergamon.providers.ip_company import IpCompanyAdapter, IpLookupInput, classify_network
 from pergamon.providers.technographics import (
@@ -21,6 +25,7 @@ from pergamon.providers.technographics import (
     TrustCenterAdapter,
     WebTechAdapter,
 )
+from pergamon.providers.vertical_sizing import PageExtractAdapter
 from pergamon.registry import ProviderRegistry
 
 
@@ -31,6 +36,7 @@ def _build_gateway(handler: httpx.MockTransport) -> tuple[Gateway, HttpGateway]:
         DnsTechAdapter(http),
         CtLogsAdapter(http),
         WebTechAdapter(http),
+        PageExtractAdapter(http),
         TrustCenterAdapter(http),
         IpCompanyAdapter(http),
         SecFormDAdapter(settings, http),
@@ -196,7 +202,7 @@ async def test_dns_ct_web_trust_and_unified_probe() -> None:
             ip="17.253.144.10",
         )
         assert preview.mode == "preview"
-        assert len(preview.calls) == 7
+        assert len(preview.calls) == 8
 
         report = await run_probe(gateway, preview, fresh=True)
         assert report.status == "complete"
@@ -286,5 +292,110 @@ async def test_a_domain_without_dmarc_still_returns_its_software() -> None:
             request_id="test",
         )
         assert [t["vendor"] for t in result.data["technologies"]] == ["HubSpot"]
+    finally:
+        await http.close()
+
+
+@pytest.mark.asyncio
+async def test_autonomous_pass2_follows_discovered_ats_and_subprocessors() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        url = str(request.url)
+        if url == "https://beta.com/":
+            return httpx.Response(
+                200,
+                text=(
+                    '<html><body>'
+                    '<p>We manage 2,400 units across 8 locations.</p>'
+                    '<a href="https://beta.com/privacy/subprocessors-list">Subprocessors</a>'
+                    '<a href="https://boards.greenhouse.io/acme/jobs">Careers</a>'
+                    '</body></html>'
+                ),
+            )
+        if url == "https://beta.com/privacy/subprocessors-list":
+            return httpx.Response(
+                200,
+                text=(
+                    "<html><body><h1>Beta Subprocessors</h1>"
+                    "<p>We rely on Snowflake, Datadog, and Stripe to deliver our services.</p>"
+                    "</body></html>"
+                ),
+            )
+        return _mock_transport(request)
+
+    gateway, http = _build_gateway(httpx.MockTransport(handler))
+    try:
+        # Notice: NO --ats and NO --trust-url supplied!
+        preview = plan_probe("beta.com")
+        report = await run_probe(gateway, preview, fresh=True)
+        assert "trust-center:https://beta.com/privacy/subprocessors-list" in report.auto_followed
+        assert "ats-intel:greenhouse:acme" in report.auto_followed
+        assert report.trust_center_url == "https://beta.com/privacy/subprocessors-list"
+        assert len(report.org_reporting_lines) == 2
+        metrics = {m["metric"]: m["value"] for m in report.vertical_metrics}
+        assert metrics["units"] == 2400
+        assert metrics["locations"] == 8
+    finally:
+        await http.close()
+
+
+@pytest.mark.asyncio
+async def test_batch_csv_probe_and_http_and_local_surfaces(tmp_path: Path) -> None:
+    csv_path = tmp_path / "accounts.csv"
+    csv_path.write_text("domain,company,ats\nacme.com,Acme Labs,greenhouse:acme\n")
+
+    previews = plan_batch_csv(csv_path)
+    assert len(previews) == 1
+    assert previews[0].domain == "acme.com"
+
+    gateway, http = _build_gateway(httpx.MockTransport(_mock_transport))
+    try:
+        reports = await run_batch_probe(gateway, previews, concurrency=2, fresh=True)
+        assert len(reports) == 1
+        assert reports[0].status == "complete"
+    finally:
+        await http.close()
+
+    # HTTP /v1/probe preview
+    app = create_app(
+        Settings(_env_file=None),
+        http_transport=httpx.MockTransport(_mock_transport),
+        resolve_dns=False,
+    )
+    with TestClient(app) as client:
+        resp = client.post("/v1/probe", json={"domain": "acme.com", "preview": True})
+        assert resp.status_code == 200
+        assert resp.json()["mode"] == "preview"
+
+    # Python Local.probe() preview
+    with Local(
+        settings=Settings(_env_file=None),
+        transport=httpx.MockTransport(_mock_transport),
+        resolve_dns=False,
+    ) as local:
+        prev = local.probe("acme.com", run=False)
+        assert prev.domain == "acme.com"
+
+
+@pytest.mark.asyncio
+async def test_probe_summary_and_markdown_formatters() -> None:
+    from pergamon.probe import format_probe_markdown, format_probe_summary
+
+    gateway, http = _build_gateway(httpx.MockTransport(_mock_transport))
+    try:
+        report = await run_probe(
+            gateway,
+            plan_probe("acme.com", ats=("greenhouse", "acme"), company="Acme Labs"),
+            fresh=True,
+        )
+        summary = format_probe_summary(report)
+        assert "# acme.com (complete)" in summary
+        assert "Snowflake [statutory]" in summary
+        assert "VP of Data Engineering" in summary
+
+        md = format_probe_markdown(report)
+        assert "# Account Dossier: acme.com" in md
+        assert "## Tech Stack" in md
+        assert "## Stated Org-Chart Reporting Lines" in md
+        assert "## Sources" in md
     finally:
         await http.close()

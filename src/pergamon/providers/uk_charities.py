@@ -34,12 +34,46 @@ class _Entry(BaseModel, strict=True, str_strip_whitespace=True):
     name: str = Field(min_length=1)
     charity_number: str = Field(min_length=1)
     status: str | None = None
+    town: str | None = None
+    postcode: str | None = None
+    latest_income: int | float | None = None
+    fin_period_end: str | None = None
+    about: str | None = None
 
     def record(self, register: Register) -> dict[str, JsonValue]:
         orgid = CharityNumber(orgid=f"{register}/{self.charity_number}").orgid
         identifiers: dict[str, str | None] = {"orgid": orgid, "charity_number": self.charity_number}
-        if isinstance(self, _Detail) and self.company_number:
-            identifiers["company_number"] = self.company_number
+        extra: dict[str, JsonValue] = {}
+        address: str | None = None
+        website: str | None = None
+        location = ", ".join(part for part in (self.town, self.postcode) if part) or None
+        if self.latest_income is not None:
+            extra["latest_income"] = self.latest_income
+        if self.fin_period_end:
+            extra["fin_period_end"] = self.fin_period_end
+        if self.about:
+            extra["about"] = self.about
+        if isinstance(self, _Detail):
+            if self.company_number:
+                identifiers["company_number"] = self.company_number
+            address = self.address
+            website = self.website
+            if self.phone:
+                extra["phone"] = self.phone
+            if self.email:
+                extra["email"] = self.email
+            if self.trustees:
+                extra["trustees"] = list(self.trustees)
+            if self.latest_expenditure is not None:
+                extra["latest_expenditure"] = self.latest_expenditure
+            if self.financial_years:
+                extra["financial_years"] = list(self.financial_years)
+            if self.activities:
+                extra["activities"] = self.activities
+            if self.area_of_benefit:
+                extra["area_of_benefit"] = self.area_of_benefit
+            if self.postcode and not location:
+                location = self.postcode
         return _record(
             record_id=orgid,
             name=self.name,
@@ -47,9 +81,13 @@ class _Entry(BaseModel, strict=True, str_strip_whitespace=True):
             jurisdiction=REGISTERS[register],
             registration_date=self.date_registered if isinstance(self, _Detail) else None,
             legal_form=self.legal_form if isinstance(self, _Detail) else None,
+            address=address,
+            location=location,
+            website=website,
             identifiers=identifiers,
             status=self.status,
             record_url=f"{_ROOT}/{orgid}",
+            extra=extra,
         )
 
 
@@ -63,6 +101,15 @@ class _Detail(_Entry):
     date_registered: str | None = None
     legal_form: str | None = None
     company_number: str | None = None
+    address: str | None = None
+    phone: str | None = None
+    email: str | None = None
+    website: str | None = None
+    trustees: list[JsonValue] | None = None
+    latest_expenditure: int | float | None = None
+    financial_years: list[JsonValue] | None = None
+    activities: str | None = None
+    area_of_benefit: str | None = None
 
 
 class _Search(BaseModel, strict=True):
@@ -92,7 +139,8 @@ class OpenCharitiesAdapter(SourceAdapter):
             name="OpenCharities",
             description=(
                 "UK charity register data for England and Wales, Scotland and Northern Ireland. "
-                "Includes names, registration dates, legal forms and linked company numbers."
+                "Includes names, trustees, contacts, addresses, financials, registration dates, "
+                "legal forms and linked company numbers."
             ),
             homepage=_ROOT,
             license="Check the relevant regulator's terms before republishing register data.",

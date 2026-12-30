@@ -127,6 +127,11 @@ class _Entry:
     name: str
     city: str | None
     state_code: str | None
+    postal_code: str | None
+    street: str | None
+    officer: str | None
+    phone: str | None
+    email: str | None
     website: str | None
     source_url: str
 
@@ -229,13 +234,65 @@ def _normalize_name(value: str) -> str:
     return " ".join(_NON_TEXT.sub(" ", folded).split())
 
 
-def _city_line(lines: list[str]) -> tuple[str, str] | None:
-    """Return the first published head-office city and its state token."""
-    for line in lines:
+_OFFICER_RE = re.compile(
+    r"^(?:President(?:\s*(?:&|and)\s*CEO)?|CEO|Chief Executive Officer|Chairman|"
+    r"Executive Officer|Manager)\s*:\s*(.+)$",
+    re.I,
+)
+_PHONE_RE = re.compile(r"(?:Primary\s+Phone\s*:\s*)?(\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4})")
+
+
+def _city_line_detail(lines: list[str]) -> tuple[int, str, str, str] | None:
+    """Return (index, city, state_token, postal) for the first head-office city line."""
+    for idx, line in enumerate(lines):
         match = _CITY_STATE.match(line)
         if match is None:
             continue
-        return match.group("city").strip(), match.group("state").casefold()
+        return (
+            idx,
+            match.group("city").strip(),
+            match.group("state").casefold(),
+            match.group("postal").strip(),
+        )
+    return None
+
+
+def _street_line(lines: list[str], city_idx: int, bank_name: str) -> str | None:
+    for idx in range(city_idx - 1, -1, -1):
+        candidate = lines[idx].strip()
+        if not candidate or candidate.casefold() in {bank_name.casefold(), "address:"}:
+            continue
+        return candidate
+    return None
+
+
+def _officer_line(lines: list[str]) -> str | None:
+    for line in lines:
+        match = _OFFICER_RE.match(line)
+        if match:
+            return _squash(match.group(1))
+    return None
+
+
+def _phone_line(lines: list[str]) -> str | None:
+    for line in lines:
+        if _CITY_STATE.match(line):
+            continue
+        match = _PHONE_RE.search(line)
+        if match:
+            return match.group(1).strip()
+    return None
+
+
+def _published_email(node: _Node) -> str | None:
+    for candidate in _walk(node):
+        if candidate.tag != "a":
+            continue
+        href = (candidate.attrs.get("href") or "").strip()
+        if href.lower().startswith("mailto:"):
+            addr = href[7:].split("?", 1)[0].strip()
+            if "@" in addr:
+                return addr
     return None
 
 
@@ -295,14 +352,21 @@ def _wa_entries(root: _Node, source_url: str) -> list[_Entry]:
         name = _squash(_text(heading))
         if not name:
             continue
-        location = _city_line(_lines(paragraph))
-        if location is not None and location[1] not in {"wa", "washington"}:
+        lines = _lines(paragraph)
+        location = _city_line_detail(lines)
+        if location is not None and location[2] not in {"wa", "washington"}:
             continue
+        street = _street_line(lines, location[0], name) if location is not None else None
         entries.append(
             _Entry(
                 name=name,
-                city=location[0] if location is not None else None,
+                city=location[1] if location is not None else None,
                 state_code="WA" if location is not None else None,
+                postal_code=location[3] if location is not None else None,
+                street=street,
+                officer=_officer_line(lines),
+                phone=_phone_line(lines),
+                email=_published_email(paragraph),
                 website=_published_website(paragraph),
                 source_url=source_url,
             )
@@ -355,14 +419,21 @@ def _nd_entries(container: _Node, source_url: str) -> list[_Entry]:
             ),
             None,
         )
-        location = _city_line(_lines(primary)) if primary is not None else None
-        if location is not None and len(location[1]) != 2:
+        primary_lines = _lines(primary) if primary is not None else []
+        location = _city_line_detail(primary_lines) if primary is not None else None
+        if location is not None and len(location[2]) != 2:
             location = None
+        street = _street_line(primary_lines, location[0], name) if location is not None else None
         entries.append(
             _Entry(
                 name=name,
-                city=location[0] if location is not None else None,
-                state_code=location[1].upper() if location is not None else None,
+                city=location[1] if location is not None else None,
+                state_code=location[2].upper() if location is not None else None,
+                postal_code=location[3] if location is not None else None,
+                street=street,
+                officer=_officer_line(primary_lines),
+                phone=_phone_line(primary_lines),
+                email=_published_email(primary) if primary is not None else None,
                 website=_published_website(primary) if primary is not None else None,
                 source_url=source_url,
             )
@@ -487,6 +558,22 @@ class StateChartersAdapter(SourceAdapter):
                 )
             normalized = _normalize_name(entry.name)
             location = f"{entry.city}, {entry.state_code}"
+            headquarters = (
+                f"{entry.street}, {location} {entry.postal_code}".strip()
+                if entry.street
+                else location
+            )
+            extra: dict[str, JsonValue] = {
+                k: v
+                for k, v in (
+                    ("street", entry.street),
+                    ("postal_code", entry.postal_code),
+                    ("officer", entry.officer),
+                    ("phone", entry.phone),
+                    ("email", entry.email),
+                )
+                if v is not None
+            }
             records.append(
                 {
                     "name": entry.name,
@@ -495,6 +582,7 @@ class StateChartersAdapter(SourceAdapter):
                     "location": {"city": entry.city, "state": entry.state_code},
                     "website": entry.website,
                     "register_url": entry.source_url,
+                    **extra,
                 }
             )
             primitives.append(
@@ -504,7 +592,7 @@ class StateChartersAdapter(SourceAdapter):
                     title=entry.name,
                     name=entry.name,
                     jurisdiction=register.state_name,
-                    headquarters=location,
+                    headquarters=headquarters,
                     website=entry.website,
                     location=location,
                     url=entry.source_url,
@@ -516,6 +604,7 @@ class StateChartersAdapter(SourceAdapter):
                         "state": register.state,
                         "state_name": register.state_name,
                         "register_url": entry.source_url,
+                        **extra,
                     },
                 )
             )

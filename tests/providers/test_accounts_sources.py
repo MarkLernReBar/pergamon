@@ -136,7 +136,10 @@ async def test_brasilapi_get_maps_receita_record(settings) -> None:
     assert record["industry"] == "Bancos múltiplos, com carteira comercial"
     assert record["location"] == "BRASILIA, DF"
     assert record["identifiers"] == {"cnpj": "00000000000191", "cnae": "6422100"}
-    assert "nome_socio" not in str(result.primitives[0].model_dump())
+    assert record["partners"] == [{"name": "ALAN CARLOS GUEDES DE OLIVEIRA"}]
+    assert result.primitives[0].attributes["partners"] == [
+        {"name": "ALAN CARLOS GUEDES DE OLIVEIRA"}
+    ]
     assert result.primitives[0].provider == "brasilapi"
     assert result.source_urls[0].startswith("https://brasilapi.com.br/api/cnpj/v1/")
 

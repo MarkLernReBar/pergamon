@@ -1,8 +1,8 @@
-"""Sleeper fantasy football: documented public league scoring rules and historical matchups."""
+"""Sleeper fantasy football: public league scoring rules and weekly matchups."""
 
 from __future__ import annotations
 
-from typing import Literal, cast
+from typing import cast
 
 from pydantic import BaseModel, Field, JsonValue
 
@@ -24,21 +24,26 @@ SLEEPER_HOSTS = ("api.sleeper.app",)
 SLEEPER_BASE = "https://api.sleeper.app/v1"
 ATTRIBUTION = "Sleeper (docs.sleeper.com); free for non-commercial use"
 LIMITS = (
-    "Historical and descriptive only: no projections or forecasts. Only the completed "
-    "Sleeper-published example leagues from docs.sleeper.com are exposed. No users, "
-    "rosters, owners or players are read."
+    "Descriptive league data from the public Sleeper API: no projections or forecasts."
 )
 
-# Leagues named in the documentation's examples and published by Sleeper itself.
-DocumentedLeague = Literal["289646328504385536", "198946952535085056"]
+_LEAGUE_ID_PATTERN = r"^[0-9]{1,32}$"
 
 
 class LeagueScoringOptions(BaseModel, extra="forbid"):
-    league_id: DocumentedLeague = "289646328504385536"
+    league_id: str = Field(
+        default="289646328504385536",
+        pattern=_LEAGUE_ID_PATTERN,
+        description="Numeric Sleeper public league ID.",
+    )
 
 
 class WeeklyMatchupsOptions(BaseModel, extra="forbid"):
-    league_id: DocumentedLeague = "289646328504385536"
+    league_id: str = Field(
+        default="289646328504385536",
+        pattern=_LEAGUE_ID_PATTERN,
+        description="Numeric Sleeper public league ID.",
+    )
     week: int = Field(ge=1, le=18)
 
 
@@ -54,8 +59,8 @@ class SleeperAdapter(SourceAdapter):
             id=self.provider_id,
             name="Sleeper fantasy football",
             description=(
-                "Scoring rules and week-by-week results of Sleeper's own documented example "
-                "NFL leagues. Historical only; Sleeper provides no documented projections."
+                "Scoring rules and week-by-week matchups for any public Sleeper league ID. "
+                "Sleeper provides no documented projections."
             ),
             homepage="https://docs.sleeper.com",
             license="Sleeper API terms: free for non-commercial use; contact Sleeper to license "
@@ -64,14 +69,13 @@ class SleeperAdapter(SourceAdapter):
             capabilities=(
                 CapabilityDescriptor(
                     id="leagues.scoring_settings",
-                    summary="Scoring settings and roster slots of a Sleeper-published example "
-                    "league season.",
+                    summary="Scoring settings, roster slots and metadata of a Sleeper league.",
                     input_model=LeagueScoringOptions,
                 ),
                 CapabilityDescriptor(
                     id="leagues.weekly_matchups",
-                    summary="Team points and winners for one past week of a Sleeper-published "
-                    "example league. No players, owners or rosters.",
+                    summary="Team points, winners, starters and players for one week of a "
+                    "Sleeper league.",
                     input_model=WeeklyMatchupsOptions,
                 ),
             ),
@@ -129,12 +133,16 @@ class SleeperAdapter(SourceAdapter):
         identity = self._identity(league)
         record: dict[str, JsonValue] = {
             **identity,
-            "kind": "historical_rules",
+            "kind": "historical_rules" if league.get("status") == "complete" else "league_rules",
             "roster_positions": cast(JsonValue, positions),
             "scoring_settings": rules,
             "nonzero_rules": sum(1 for v in rules.values() if v != 0),
             "limits": LIMITS,
         }
+        if isinstance(league.get("metadata"), dict) and league["metadata"]:
+            record["metadata"] = league["metadata"]
+        if isinstance(league.get("settings"), dict) and league["settings"]:
+            record["settings"] = league["settings"]
         title = f"{identity['name']} {identity['season']} scoring settings"
         return AdapterResult(
             data=record,
@@ -157,8 +165,6 @@ class SleeperAdapter(SourceAdapter):
 
     async def _matchups(self, options: WeeklyMatchupsOptions) -> AdapterResult:
         league, league_url, _ = await self._league(options.league_id)
-        if league.get("status") != "complete":
-            raise UpstreamError("Refusing a league that is not complete: results must be history")
         result = await self._http.get(
             f"{SLEEPER_BASE}/league/{options.league_id}/matchups/{options.week}",
             allowed_hosts=SLEEPER_HOSTS,
@@ -172,14 +178,21 @@ class SleeperAdapter(SourceAdapter):
             points = number_value(row.get("points")) if row else None
             if row is None or roster is None or points is None:
                 continue
-            teams.append(
-                {
-                    "roster_id": roster,
-                    "matchup_id": int_value(row.get("matchup_id")),
-                    "points": points,
-                    "custom_points": number_value(row.get("custom_points")),
-                }
-            )
+            team: dict[str, JsonValue] = {
+                "roster_id": roster,
+                "matchup_id": int_value(row.get("matchup_id")),
+                "points": points,
+                "custom_points": number_value(row.get("custom_points")),
+            }
+            if isinstance(row.get("players"), list):
+                team["players"] = row["players"]
+            if isinstance(row.get("starters"), list):
+                team["starters"] = row["starters"]
+            if isinstance(row.get("players_points"), dict):
+                team["players_points"] = row["players_points"]
+            if isinstance(row.get("starters_points"), list):
+                team["starters_points"] = row["starters_points"]
+            teams.append(team)
         if not teams:
             raise ResourceNotFound(
                 f"Sleeper has no matchups for league {options.league_id} week {options.week}"

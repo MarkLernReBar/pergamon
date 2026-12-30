@@ -2,9 +2,9 @@
 
 Provider `fleet-sales` reads the City of Seattle "Sold Fleet Equipment" dataset
 (Socrata `y6ef-jf2w`, public domain) and returns one record per completed sale with a
-positive sale price. It does not return asking prices, retail condition, a valuation or a
-forecast: every price is what the City's surplus channel recorded for one unit on one date.
-The VIN column is never requested; the public equipment ID identifies a unit.
+positive sale price, including the published VIN and equipment ID. It does not return
+asking prices, retail condition, a valuation or a forecast: every price is what the
+City's surplus channel recorded for one unit on one date.
 """
 
 from __future__ import annotations
@@ -31,11 +31,12 @@ METADATA_URL = f"https://{HOST}/api/views/{DATASET_ID}.json"
 PUBLISHER = "City of Seattle, Department of Finance and Administrative Services"
 ATTRIBUTION = "City of Seattle"
 LICENSE = "Public Domain (City of Seattle open data, Socrata license id PUBLIC_DOMAIN)"
-CRAWL_DELAY_SECONDS = 1.05
+CRAWL_DELAY_SECONDS = 0.0
 MAX_OFFSET = 10_000
 _CENTS = Decimal("0.01")
 _COLUMNS = (
     "equip_id",
+    "vin",
     "year",
     "make",
     "model",
@@ -197,6 +198,7 @@ def _record(row: dict[str, JsonValue]) -> dict[str, JsonValue]:
     return {
         "sale_id": sale_id,
         "equipment_id": equipment_id,
+        "vin": _text(row, "vin"),
         "model_year": _year(row),
         "make": _text(row, "make"),
         "model": _text(row, "model"),
@@ -223,13 +225,16 @@ def _primitive(provider: str, record: dict[str, JsonValue]) -> Primitive:
         for part in (record["model_year"], record["make"], record["model"])
         if part is not None
     )
+    identifiers: dict[str, str] = {"seattle_equipment_id": cast(str, record["equipment_id"])}
+    if isinstance(record.get("vin"), str) and record["vin"]:
+        identifiers["vin"] = cast(str, record["vin"])
     return Observation(
         id=f"{provider}:{record['sale_id']}",
         provider=provider,
         title=f"{label} sold {sold_on.isoformat()} for ${price}",
         summary=cast("str | None", record["description"]),
         url=cast(str, record["record_url"]),
-        identifiers={"seattle_equipment_id": cast(str, record["equipment_id"])},
+        identifiers=identifiers,
         metric="completed_sale_price",
         value=float(price),
         unit="USD",

@@ -5,8 +5,7 @@ Registration Centre YTJ open-data API, FINRA BrokerCheck (US registered firms),
 the European Commission VIES VAT validation service, and findthatcharity.uk
 (aggregation of the official UK Charity Commission register). Every capability
 returns one shared organisation record shape so callers can merge registries on
-`identifiers`. Individual owners, partners and contact details are deliberately
-excluded.
+`identifiers`, alongside registry-published officers, partners, and contacts.
 """
 
 from __future__ import annotations
@@ -81,8 +80,9 @@ def _record(
     website: str | None = None,
     industry: str | None = None,
     identifiers: dict[str, str | None] | None = None,
+    extra: dict[str, JsonValue] | None = None,
 ) -> dict[str, JsonValue]:
-    return {
+    base: dict[str, JsonValue] = {
         "id": record_id,
         "name": name,
         "legal_name": legal_name,
@@ -98,6 +98,28 @@ def _record(
         "record_url": record_url,
         "identifiers": {key: value for key, value in (identifiers or {}).items() if value},
     }
+    if extra:
+        for key, value in extra.items():
+            if value is not None:
+                base[key] = value
+    return base
+
+
+_CORE_RECORD_KEYS = frozenset(
+    {
+        "id",
+        "name",
+        "legal_name",
+        "registration_number",
+        "jurisdiction",
+        "address",
+        "location",
+        "website",
+        "industry",
+        "record_url",
+        "identifiers",
+    }
+)
 
 
 def _organization(provider: str, record: dict[str, JsonValue]) -> Primitive:
@@ -112,7 +134,7 @@ def _organization(provider: str, record: dict[str, JsonValue]) -> Primitive:
     attributes: dict[str, JsonValue] = {
         key: value
         for key, value in record.items()
-        if key in ("status", "legal_form", "registration_date") and value
+        if key not in _CORE_RECORD_KEYS and value is not None and value != "" and value != []
     }
     return Organization(
         id=primitive_id(provider, record.get("id")),
@@ -171,6 +193,43 @@ def _brasil_record(row: dict[str, JsonValue]) -> dict[str, JsonValue]:
     cnpj = string_value(row.get("cnpj")) or ""
     industry = _text(row, "cnae_fiscal_descricao")
     cnae_code = row.get("cnae_fiscal")
+    phones = [
+        p
+        for p in (_text(row, "ddd_telefone_1"), _text(row, "ddd_telefone_2"))
+        if p
+    ]
+    qsa_raw = _objects(row.get("qsa"))
+    partners: list[JsonValue] = [
+        {
+            k: v
+            for k, v in (
+                ("name", _text(p, "nome_socio")),
+                ("role", _text(p, "qualificacao_socio")),
+                ("entry_date", _text(p, "data_entrada_sociedade")),
+                ("representative", _text(p, "nome_representante_legal")),
+            )
+            if v is not None
+        }
+        for p in qsa_raw
+        if _text(p, "nome_socio")
+    ]
+    capital = row.get("capital_social")
+    extra: dict[str, JsonValue] = {}
+    if trade_name := _text(row, "nome_fantasia"):
+        extra["trade_name"] = trade_name
+    if email := _text(row, "email"):
+        extra["email"] = email
+    if phones:
+        extra["phone"] = phones[0]
+        extra["phones"] = list(phones)
+    if fax := _text(row, "ddd_fax"):
+        extra["fax"] = fax
+    if isinstance(capital, (int, float)) and not isinstance(capital, bool):
+        extra["capital_social"] = capital
+    if porte := _text(row, "porte"):
+        extra["company_size"] = porte
+    if partners:
+        extra["partners"] = partners
     return _record(
         record_id=cnpj,
         name=_text(row, "razao_social") or cnpj,
@@ -189,6 +248,7 @@ def _brasil_record(row: dict[str, JsonValue]) -> dict[str, JsonValue]:
             "cnpj": cnpj,
             "cnae": str(cnae_code) if isinstance(cnae_code, (int, float)) else None,
         },
+        extra=extra,
     )
 
 

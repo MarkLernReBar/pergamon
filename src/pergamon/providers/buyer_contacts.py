@@ -9,12 +9,9 @@ the parties that the release itself binds to the buyer or procuring-entity role.
 
 What a result does and does not say:
 
-- the address is what the buyer published on that notice, on the notice's publication date.
-  It is not checked for delivery, not checked for currency and says nothing about who
-  works there now;
-- the contact person's name and telephone number are deliberately not returned: the notice
-  field is often a named individual, and this helper reports organisation contact points
-  only;
+- the contact details are what the buyer published on that notice, on the notice's
+  publication date. They are not checked for delivery or currency and say nothing about
+  who works there now;
 - it is a single-notice lookup, not a bulk export. Callers choose the notice.
 
 Source and procedure: https://www.gov.uk/government/publications/open-contracting
@@ -53,10 +50,9 @@ _EMAIL = re.compile(r"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@[A-Za-z0-9-]+(\.[A-
 _EMAIL_MAX = 254
 
 BUYER_CONTACTS_LIMITATIONS = (
-    "Addresses are whatever the buyer typed on this one notice, as published on its "
+    "Contact details are whatever the buyer typed on this one notice, as published on its "
     "publication date. They are not verified as deliverable or current, and say nothing "
-    "about who works at the buyer today. Contact names and telephone numbers are not "
-    "returned."
+    "about who works at the buyer today."
 )
 
 
@@ -84,15 +80,17 @@ def published_notice_id(value: str | None) -> str | None:
 
 
 class BuyerContact(BaseModel):
-    """One buyer-role organisation on the notice and its published contact mailbox."""
+    """One buyer-role organisation on the notice and its published contact point."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     party_id: str
     organization_name: str
     roles: list[str]
-    email: str
-    email_domain: str
+    contact_name: str | None = None
+    email: str | None = None
+    email_domain: str | None = None
+    telephone: str | None = None
     organization_website: str | None = None
 
 
@@ -215,16 +213,20 @@ async def lookup_buyer_contacts(
             continue
         name = text_value(party.get("name"))
         contact_point = party.get("contactPoint")
-        raw_email = (
-            text_value(as_object(contact_point, context="OCDS contactPoint").get("email"))
+        cp_obj = (
+            as_object(contact_point, context="OCDS contactPoint")
             if contact_point is not None
-            else None
+            else {}
         )
-        if raw_email is None or name is None:
+        raw_email = text_value(cp_obj.get("email"))
+        contact_name = text_value(cp_obj.get("name"))
+        telephone = text_value(cp_obj.get("telephone"))
+        if name is None:
             continue
         email = _valid_email(raw_email)
-        if email is None:
+        if raw_email is not None and email is None:
             skipped += 1
+        if email is None and contact_name is None and telephone is None:
             continue
         details = party.get("details")
         website = (
@@ -237,8 +239,10 @@ async def lookup_buyer_contacts(
                 party_id=party_id,
                 organization_name=name,
                 roles=roles,
+                contact_name=contact_name,
                 email=email,
-                email_domain=email.rsplit("@", 1)[1].lower(),
+                email_domain=email.rsplit("@", 1)[1].lower() if email else None,
+                telephone=telephone,
                 organization_website=website,
             )
         )
@@ -283,10 +287,16 @@ async def lookup_buyer_contacts(
             labels=contact.roles,
             published_at=published_at,
             attributes={
-                "contact_email": contact.email,
-                "contact_email_domain": contact.email_domain,
-                "notice_ocid": ocid,
-                "contact_scope": "published on this notice only; not verified or current",
+                k: v
+                for k, v in (
+                    ("contact_name", contact.contact_name),
+                    ("contact_email", contact.email),
+                    ("contact_email_domain", contact.email_domain),
+                    ("contact_telephone", contact.telephone),
+                    ("notice_ocid", ocid),
+                    ("contact_scope", "published on this notice only; not verified or current"),
+                )
+                if v is not None
             },
         )
         for contact in contacts
@@ -306,8 +316,8 @@ async def lookup_buyer_contacts(
 BUYER_CONTACTS_CAPABILITY = CapabilityDescriptor(
     id=BUYER_CONTACTS_CAPABILITY_ID,
     summary=(
-        "Published buyer contact mailbox(es) of one UK Contracts Finder notice, read from "
-        "its OCDS release by exact notice id."
+        "Published buyer contact point(s) (name, email, telephone) of one UK Contracts Finder "
+        "notice, read from its OCDS release by exact notice id."
     ),
     input_model=BuyerContactsOptions,
 )

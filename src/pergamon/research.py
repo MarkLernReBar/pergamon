@@ -506,12 +506,13 @@ def _related(item: Primitive) -> list[ExecuteRequest]:
     return calls
 
 
-# Promote only named, decision-relevant fields. Keep arbitrary upstream attributes out.
+# Named compact fields per provider (including restored contact, officer, and registry fields).
 _SOURCE_FACTS = {
     "fmcsa-fleets": (
         "power_units", "count_warning", "straight_trucks", "buses", "drivers", "cdl_drivers",
-        "counts_filed", "registered", "dba_name", "phone", "operation", "hazmat", "annual_miles",
-        "annual_miles_year", "safety_rating",
+        "counts_filed", "registered", "dba_name", "phone", "cell_phone", "fax", "email_address",
+        "mailing_address", "company_officer_1", "company_officer_2", "operation", "hazmat",
+        "annual_miles", "annual_miles_year", "safety_rating",
     ),
     "fmcsa-safer": (
         "power_units", "drivers", "mcs150_form_date", "mcs150_mileage", "usdot_status",
@@ -526,7 +527,16 @@ _SOURCE_FACTS = {
     "osha-ita": (
         "establishment_name", "annual_average_employees", "total_hours_worked", "year_filing_for",
     ),
-    "dol-form5500": ("active_participants", "total_participants", "plan_year", "plan_name"),
+    "dol-form5500": (
+        "active_participants", "total_participants", "plan_year", "plan_name",
+        "phone", "admin_name", "admin_phone", "sponsor_signer", "admin_signer",
+    ),
+    "overture-places": (
+        "websites", "phones", "emails", "socials", "confidence", "operating_status",
+    ),
+    "foursquare-places": (
+        "website", "phone", "email", "facebook_id", "instagram", "twitter", "categories", "country",
+    ),
     "census-boundaries": (
         "land_area_square_meters", "water_area_square_meters", "geometry_type",
         "geometry_summary", "geometry_request", "vintage_note",
@@ -557,13 +567,20 @@ _SOURCE_FACTS = {
     "odh-stays": ("city", "category", "max_persons", "license", "start", "stop", "overlaps_window"),
     "version-docs": ("module", "version", "release", "commit_or_ref", "requested_version"),
     "bluesky": ("followers_count", "counts_retrieved_at", "posts_count", "topic_evidence"),
-    "steam-reviews": ("total_reviews", "total_positive", "total_negative", "review_score_desc",
-                      "voted_up", "language", "created_at"),
+    "steam-reviews": (
+        "total_reviews", "total_positive", "total_negative", "review_score_desc",
+        "voted_up", "language", "created_at", "review", "author",
+    ),
     "edgar-snapshot": ("snapshot_revision",),
     "business-licenses": (
         "status", "legal_form", "registration_date", "status_code", "license_type_code",
         "license_type", "effective_date", "expiration_date", "suspend_date", "specialty",
-        "specialty_code", "business_type",
+        "specialty_code", "specialty_2", "specialty_2_code", "business_type",
+        "principal_name", "phone", "address", "city", "state", "zip",
+        "registered_agent", "registered_agent_address",
+    ),
+    "us-bank-charters": (
+        "state", "state_name", "register_url", "street", "postal_code", "officer", "phone", "email",
     ),
     "cms-hospitals": (
         "beds", "bed_measure", "beds_total", "beds_hospital", "beds_adults_peds",
@@ -619,8 +636,10 @@ _SOURCE_FACTS = {
         "status",
         "region",
         "buyer_notice_id",
+        "contact_name",
         "contact_email",
         "contact_email_domain",
+        "contact_telephone",
         "notice_ocid",
         "contact_scope",
     ),
@@ -662,6 +681,11 @@ _SOURCE_FACTS = {
         "naf",
         "naf25",
         "size_category",
+        "employee_band",
+        "open_establishments",
+        "vat_number",
+        "dirigeants",
+        "finances",
         "register_updated",
         "department",
         "local_siret",
@@ -705,17 +729,29 @@ _SOURCE_FACTS = {
         "review_count", "reviews", "years_in_business", "founding_date",
         "hours", "social_links", "source_url",
     ),
+    "brasilapi": (
+        "status", "legal_form", "registration_date", "trade_name", "email", "phone", "phones",
+        "fax", "capital_social", "company_size", "partners",
+    ),
+    "opencharities": (
+        "status", "legal_form", "registration_date", "phone", "email", "trustees",
+        "latest_income", "latest_expenditure", "fin_period_end", "about", "activities",
+    ),
+    "brreg-enhetsregisteret": (
+        "status", "legal_form", "registration_date", "employees", "phone", "mobile", "email",
+        "founded_date", "latest_annual_accounts", "share_capital",
+    ),
+    "propublica-nonprofits": (
+        "status", "legal_form", "registration_date", "care_of", "income_amount",
+        "revenue_amount", "asset_amount",
+    ),
     **{
         p: ("status", "legal_form", "registration_date")
         for p in (
-            "brasilapi",
             "eu-vies",
             "finland-prh",
             "finra-brokercheck",
             "uk-findthatcharity",
-            "opencharities",
-            "brreg-enhetsregisteret",
-            "propublica-nonprofits",
             "ror",
         )
     },
@@ -756,9 +792,9 @@ def _passage(text: str, query: str) -> str | None:
     return best
 
 
-_MAILBOX_KEYS = frozenset({"email", "emails"})
+_MAILBOX_KEYS = frozenset({"email", "emails", "email_address"})
 _MAILBOX_MAX_LENGTH = 254
-_MAILBOX_LIMIT = 5
+_MAILBOX_LIMIT = 25
 
 
 def _bound_mailboxes(key: str, value: JsonValue, shortened: list[str]) -> JsonValue | None:

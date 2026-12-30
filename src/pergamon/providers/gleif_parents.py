@@ -81,7 +81,6 @@ class GLEIFRelationship(BaseModel):
 class GLEIFReportingException(BaseModel):
     category: str
     reason: str | None = None
-    # Published only for reason NO_LEI, where it names a parent entity that has no LEI.
     reference: str | None = None
     valid_from: str | None = None
     valid_to: str | None = None
@@ -340,8 +339,7 @@ class GLEIFParents:
         return GLEIFReportingException(
             category=category,
             reason=reason,
-            # Other reasons can carry text about a person or an undisclosed party. Drop it.
-            reference=string_value(attributes.get("reference")) if reason == "NO_LEI" else None,
+            reference=string_value(attributes.get("reference")),
             valid_from=string_value(attributes.get("validFrom")),
             valid_to=string_value(attributes.get("validTo")),
         )

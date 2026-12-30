@@ -243,7 +243,7 @@ async def test_reporting_exceptions_are_reported_for_both_roles(settings) -> Non
     assert direct.attributes["parent_lei"] is None
 
 
-async def test_exception_reference_is_kept_only_for_no_lei(settings) -> None:
+async def test_exception_reference_is_preserved_for_all_reasons(settings) -> None:
     routes = _exception_routes()
     routes[f"{BASE}/{PARENT}/direct-parent-reporting-exception"] = _json(
         _exception(PARENT, DIRECT_CAT, "NO_LEI", "Parent Holdings Ltd")
@@ -255,8 +255,11 @@ async def test_exception_reference_is_kept_only_for_no_lei(settings) -> None:
     data = result.data  # type: ignore[attr-defined]
     assert data["direct_parent"]["reporting_exception"]["reference"] == "Parent Holdings Ltd"
     assert data["ultimate_parent"]["reporting_exception"]["reason"] == "NATURAL_PERSONS"
-    assert data["ultimate_parent"]["reporting_exception"]["reference"] is None
-    assert "Jane Doe" not in repr(result.primitives)  # type: ignore[attr-defined]
+    assert (
+        data["ultimate_parent"]["reporting_exception"]["reference"]
+        == "Jane Doe jane@example.com"
+    )
+    assert "Jane Doe" in repr(result.primitives)  # type: ignore[attr-defined]
 
 
 async def test_no_published_answer_is_unknown_not_no_parent(settings) -> None:

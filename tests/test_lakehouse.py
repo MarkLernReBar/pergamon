@@ -33,7 +33,7 @@ def test_bbox_validation_rejects_oversized_or_inverted_boxes() -> None:
 
 
 @pytest.mark.asyncio
-async def test_overture_adapter_queries_parquet_and_excludes_emails(tmp_path: Path) -> None:
+async def test_overture_adapter_queries_parquet_and_includes_emails(tmp_path: Path) -> None:
     duckdb = pytest.importorskip("duckdb")
     parquet_file = tmp_path / "overture.parquet"
     con = duckdb.connect()
@@ -81,7 +81,7 @@ async def test_overture_adapter_queries_parquet_and_excludes_emails(tmp_path: Pa
     assert len(res.primitives) == 1
     place = res.primitives[0]
     assert place.title == "Austin HVAC Pros"
-    assert "emails" not in place.attributes
+    assert place.attributes["emails"] == ["owner@austinhvac.example"]
     assert place.attributes["phones"] == ["+1-512-555-0100"]
     assert place.attributes["websites"] == ["https://austinhvac.example"]
 
@@ -107,6 +107,8 @@ async def test_foursquare_adapter_queries_local_parquet(tmp_path: Path) -> None:
                     'US' AS country,
                     '(512) 555-0199' AS tel,
                     'https://lonestar.example' AS website,
+                    'hello@lonestar.example' AS email,
+                    'lonestarplumb' AS instagram,
                     ['Plumber', 'Home Services'] AS fsq_category_labels
             ) TO '{parquet_file}' (FORMAT PARQUET)
             """
@@ -130,6 +132,8 @@ async def test_foursquare_adapter_queries_local_parquet(tmp_path: Path) -> None:
     assert len(res.primitives) == 1
     assert res.primitives[0].title == "Lone Star Plumbing"
     assert res.primitives[0].attributes["phone"] == "(512) 555-0199"
+    assert res.primitives[0].attributes["email"] == "hello@lonestar.example"
+    assert res.primitives[0].attributes["instagram"] == "lonestarplumb"
 
 
 @pytest.mark.asyncio
@@ -137,10 +141,13 @@ async def test_dol_form5500_import_and_query(tmp_path: Path) -> None:
     pytest.importorskip("duckdb")
     csv_text = (
         "ACK_ID,SPONSOR_DFE_NAME,SPONS_DFE_EIN,PLAN_NAME,FORM_PLAN_YEAR_BEGIN_DATE,"
-        "SPONS_DFE_MAIL_US_CITY,SPONS_DFE_MAIL_US_STATE,SPONS_DFE_MAIL_US_ZIP,"
+        "SPONS_DFE_MAIL_US_ADDRESS1,SPONS_DFE_MAIL_US_CITY,SPONS_DFE_MAIL_US_STATE,"
+        "SPONS_DFE_MAIL_US_ZIP,SPONS_DFE_PHONE_NUM,ADMIN_NAME,SPONS_SIGNED_NAME,"
         "TOT_ACTIVE_PARTCP_CNT,TOT_PARTCP_BOY_CNT\n"
-        "ACK001,ACME INDUSTRIAL CORP,123456789,ACME 401K PLAN,2025-01-01,AUSTIN,TX,78701,420,485\n"
-        "ACK002,SMALL SHOP LLC,987654321,SMALL SHOP 401K,2025-01-01,DALLAS,TX,75201,18,22\n"
+        "ACK001,ACME INDUSTRIAL CORP,123456789,ACME 401K PLAN,2025-01-01,"
+        "100 CONGRESS AVE,AUSTIN,TX,78701,5125550100,JANE ADMIN,BOB SIGNER,420,485\n"
+        "ACK002,SMALL SHOP LLC,987654321,SMALL SHOP 401K,2025-01-01,"
+        "200 MAIN ST,DALLAS,TX,75201,2145550101,SAM ADMIN,PAT SIGNER,18,22\n"
     )
     zip_path = tmp_path / "f_5500_2025.zip"
     with zipfile.ZipFile(zip_path, "w") as zf:
@@ -165,6 +172,10 @@ async def test_dol_form5500_import_and_query(tmp_path: Path) -> None:
     assert org.title == "ACME INDUSTRIAL CORP"
     assert org.identifiers["ein"] == "123456789"
     assert org.attributes["active_participants"] == 420
+    assert org.attributes["phone"] == "5125550100"
+    assert org.attributes["admin_name"] == "JANE ADMIN"
+    assert org.attributes["sponsor_signer"] == "BOB SIGNER"
+    assert org.headquarters == "100 CONGRESS AVE, AUSTIN, TX, 78701"
 
 
 @pytest.mark.asyncio

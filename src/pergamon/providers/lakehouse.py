@@ -7,8 +7,6 @@ Four open-data adapters (requires optional ``pergamon[lakehouse]`` extra with ``
   (exact benefit-plan participant counts for ~800k US employers).
 - ``osha-ita``: Local Parquet store imported from public-domain OSHA ITA establishment CSVs
   (exact per-site annual average employee counts for ~350k US workplaces).
-
-Work email fields are intentionally excluded from all projections.
 """
 
 from __future__ import annotations
@@ -38,7 +36,10 @@ FORM5500_PARQUET = "form5500.parquet"
 OSHA_ITA_PARQUET = "osha_ita.parquet"
 FMCSA_FLEETS_PARQUET = "fmcsa_fleets.parquet"
 FMCSA_FLEET_COLUMNS = (
-    "dot_number legal_name dba_name phy_street phy_city phy_state phy_zip phone truck_units "
+    "dot_number legal_name dba_name phy_street phy_city phy_state phy_zip "
+    "carrier_mailing_street carrier_mailing_city carrier_mailing_state "
+    "carrier_mailing_zip carrier_mailing_country phone cell_phone fax email_address "
+    "company_officer_1 company_officer_2 truck_units "
     "power_units bus_units total_drivers total_cdl classdef hm_ind business_org_desc "
     "safety_rating add_date mcs150_date mcs150_mileage mcs150_mileage_year status_code "
     "crgo_genfreight crgo_household crgo_metalsheet crgo_motoveh crgo_logpole crgo_bldgmat "
@@ -287,7 +288,7 @@ class OverturePlacesAdapter(SourceAdapter):
             sql = (
                 "SELECT id, names.primary AS name, "
                 "coalesce(taxonomy.primary, basic_category) AS category, "
-                "confidence, operating_status, websites, phones, socials, addresses, "
+                "confidence, operating_status, websites, phones, emails, socials, addresses, "
                 "bbox.xmin AS lon, bbox.ymin AS lat "
                 f"FROM read_parquet('{source}', hive_partitioning=1) "
                 f"WHERE {' AND '.join(clauses)} "
@@ -320,6 +321,7 @@ class OverturePlacesAdapter(SourceAdapter):
             address = _format_overture_address(row.get("addresses"))
             websites = [str(w) for w in (row.get("websites") or []) if w]
             phones = [str(p) for p in (row.get("phones") or []) if p]
+            emails = [str(e) for e in (row.get("emails") or []) if e]
             socials = [str(s) for s in (row.get("socials") or []) if s]
             confidence = float(row["confidence"]) if row.get("confidence") is not None else None
             operating_status = (
@@ -342,6 +344,7 @@ class OverturePlacesAdapter(SourceAdapter):
                     attributes={
                         "websites": list(websites),
                         "phones": list(phones),
+                        "emails": list(emails),
                         "socials": list(socials),
                         "confidence": confidence,
                         "operating_status": operating_status,
@@ -360,6 +363,8 @@ class OverturePlacesAdapter(SourceAdapter):
                     "longitude": lon,
                     "websites": list(websites),
                     "phones": list(phones),
+                    "emails": list(emails),
+                    "socials": list(socials),
                     "confidence": confidence,
                     "operating_status": operating_status,
                 }
@@ -446,9 +451,22 @@ class FoursquarePlacesAdapter(SourceAdapter):
                 params.append(options.country.upper())
             params.append(options.limit)
 
+            available = {
+                str(r[0]).lower()
+                for r in con.execute(f"DESCRIBE SELECT * FROM read_parquet('{source}')").fetchall()
+            }
+            optional_cols = [
+                col
+                for col in ("email", "facebook_id", "instagram", "twitter")
+                if col in available
+            ]
+            select_cols = (
+                "fsq_place_id, name, latitude, longitude, address, locality, region, "
+                "postcode, country, tel, website, fsq_category_labels"
+                + (", " + ", ".join(optional_cols) if optional_cols else "")
+            )
             sql = (
-                "SELECT fsq_place_id, name, latitude, longitude, address, locality, region, "
-                "postcode, country, tel, website, fsq_category_labels "
+                f"SELECT {select_cols} "
                 f"FROM read_parquet('{source}') "
                 f"WHERE {' AND '.join(clauses)} "
                 "LIMIT ?"
@@ -491,8 +509,22 @@ class FoursquarePlacesAdapter(SourceAdapter):
             address = ", ".join(addr_parts) if addr_parts else None
             website = str(row["website"]) if row.get("website") else None
             tel = str(row["tel"]) if row.get("tel") else None
+            email = str(row["email"]) if row.get("email") else None
+            facebook_id = str(row["facebook_id"]) if row.get("facebook_id") else None
+            instagram = str(row["instagram"]) if row.get("instagram") else None
+            twitter = str(row["twitter"]) if row.get("twitter") else None
             raw_cats = row.get("fsq_category_labels")
             cats = [str(c) for c in raw_cats] if isinstance(raw_cats, list) else []
+            extra_fsq: dict[str, JsonValue] = {
+                k: v
+                for k, v in (
+                    ("email", email),
+                    ("facebook_id", facebook_id),
+                    ("instagram", instagram),
+                    ("twitter", twitter),
+                )
+                if v is not None
+            }
 
             primitives.append(
                 Place(
@@ -513,6 +545,7 @@ class FoursquarePlacesAdapter(SourceAdapter):
                         "categories": list(cats),
                         "country": str(row["country"]) if row.get("country") else None,
                         "verification_tier": "published_exact",
+                        **extra_fsq,
                     },
                 )
             )
@@ -526,6 +559,7 @@ class FoursquarePlacesAdapter(SourceAdapter):
                     "website": website,
                     "phone": tel,
                     "categories": list(cats),
+                    **extra_fsq,
                 }
             )
 
@@ -606,9 +640,29 @@ class DolForm5500Adapter(SourceAdapter):
                 params.append(options.min_participants)
             params.append(options.limit)
 
+            available = {
+                str(r[0]).lower()
+                for r in con.execute(f"DESCRIBE SELECT * FROM read_parquet('{path}')").fetchall()
+            }
+            optional_cols = [
+                col
+                for col in (
+                    "street",
+                    "phone",
+                    "admin_name",
+                    "admin_phone",
+                    "sponsor_signer",
+                    "admin_signer",
+                )
+                if col in available
+            ]
+            select_cols = (
+                "ack_id, sponsor_name, ein, plan_name, plan_year, city, state, zip, "
+                "active_participants, total_participants"
+                + (", " + ", ".join(optional_cols) if optional_cols else "")
+            )
             sql = (
-                "SELECT ack_id, sponsor_name, ein, plan_name, plan_year, city, state, zip, "
-                "active_participants, total_participants "
+                f"SELECT {select_cols} "
                 f"FROM read_parquet('{path}') "
                 f"WHERE {' AND '.join(clauses)} "
                 "ORDER BY active_participants DESC NULLS LAST "
@@ -635,7 +689,9 @@ class DolForm5500Adapter(SourceAdapter):
             ack_id = str(row.get("ack_id") or idx)
             sponsor = str(row.get("sponsor_name") or "Unknown sponsor")
             ein = str(row["ein"]) if row.get("ein") else None
-            hq_parts = [str(row[k]) for k in ("city", "state", "zip") if row.get(k)]
+            hq_parts = [
+                str(row[k]) for k in ("street", "city", "state", "zip") if row.get(k)
+            ]
             hq = ", ".join(hq_parts) if hq_parts else None
             active = (
                 int(row["active_participants"])
@@ -649,6 +705,11 @@ class DolForm5500Adapter(SourceAdapter):
             )
             plan_year = str(row["plan_year"]) if row.get("plan_year") else None
             plan_name = str(row["plan_name"]) if row.get("plan_name") else None
+            contact_fields: dict[str, JsonValue] = {
+                k: str(row[k])
+                for k in ("phone", "admin_name", "admin_phone", "sponsor_signer", "admin_signer")
+                if row.get(k)
+            }
 
             primitives.append(
                 Organization(
@@ -665,6 +726,7 @@ class DolForm5500Adapter(SourceAdapter):
                         "active_participants": active,
                         "total_participants": total,
                         "verification_tier": "statutory",
+                        **contact_fields,
                     },
                 )
             )
@@ -678,6 +740,7 @@ class DolForm5500Adapter(SourceAdapter):
                     "headquarters": hq,
                     "active_participants": active,
                     "total_participants": total,
+                    **contact_fields,
                 }
             )
 
@@ -899,9 +962,15 @@ def import_form5500(source_file: Path, store_dir: Path) -> dict[str, JsonValue]:
             f"{_pick('SPONS_DFE_EIN', 'EIN')} AS ein, "
             f"{_pick('PLAN_NAME')} AS plan_name, "
             f"{_pick('FORM_PLAN_YEAR_BEGIN_DATE', 'PLAN_YEAR')} AS plan_year, "
+            f"{_pick('SPONS_DFE_MAIL_US_ADDRESS1', 'STREET_ADDRESS', 'ADDRESS')} AS street, "
             f"{_pick('SPONS_DFE_MAIL_US_CITY', 'CITY')} AS city, "
             f"{_pick('SPONS_DFE_MAIL_US_STATE', 'STATE')} AS state, "
             f"{_pick('SPONS_DFE_MAIL_US_ZIP', 'ZIP')} AS zip, "
+            f"{_pick('SPONS_DFE_PHONE_NUM', 'PHONE')} AS phone, "
+            f"{_pick('ADMIN_NAME')} AS admin_name, "
+            f"{_pick('ADMIN_PHONE_NUM')} AS admin_phone, "
+            f"{_pick('SPONS_SIGNED_NAME')} AS sponsor_signer, "
+            f"{_pick('ADMIN_SIGNED_NAME')} AS admin_signer, "
             f"{_pick('TOT_ACTIVE_PARTCP_CNT', 'ACTIVE_PARTICIPANTS', cast_int=True)} "
             f"AS active_participants, "
             f"{_pick('TOT_PARTCP_BOY_CNT', 'TOTAL_PARTICIPANTS', cast_int=True)} "
@@ -988,7 +1057,6 @@ def import_fmcsa_fleets(source_file: Path, store_dir: Path) -> dict[str, JsonVal
         present = {row[0].lower(): row[0] for row in header}
         if missing := {"dot_number", "legal_name", "power_units", "phy_state"} - present.keys():
             raise ValueError(f"Not the FMCSA Company Census file. Missing {sorted(missing)}")
-        # Officer names and email addresses in the file are left out of the local copy.
         keep = [c for c in FMCSA_FLEET_COLUMNS if c in present]
         picked = ", ".join(f'nullif(trim("{present[c]}"), \'\') AS "{c}"' for c in keep)
         absent = ", ".join(

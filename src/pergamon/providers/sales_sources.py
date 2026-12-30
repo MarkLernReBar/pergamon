@@ -259,9 +259,10 @@ class FmcsaCensusAdapter(SourceAdapter):
     provider_id = "fmcsa-fleets"
     host = "data.transportation.gov"
     dataset = "az4n-8mr2"
-    # Keep email_address strictly excluded from FMCSA projections.
     _FIELDS = (
-        "dot_number,legal_name,dba_name,phy_street,phy_city,phy_state,phy_zip,phone,"
+        "dot_number,legal_name,dba_name,phy_street,phy_city,phy_state,phy_zip,"
+        "carrier_mailing_street,carrier_mailing_city,carrier_mailing_state,"
+        "carrier_mailing_zip,carrier_mailing_country,phone,cell_phone,fax,email_address,"
         "truck_units,power_units,bus_units,total_drivers,total_cdl,classdef,hm_ind,"
         "business_org_desc,safety_rating,add_date,mcs150_date,mcs150_mileage,"
         "mcs150_mileage_year,status_code,company_officer_1,company_officer_2"
@@ -294,7 +295,7 @@ class FmcsaCensusAdapter(SourceAdapter):
                     id="carriers.search",
                     summary=(
                         "Find companies by how many trucks and drivers they have, with a total "
-                        "count, address and phone."
+                        "count, address, phone, email and officers."
                     ),
                     input_model=CarrierSearch,
                 ),
@@ -441,6 +442,19 @@ class FmcsaCensusAdapter(SourceAdapter):
                 p for k in ("phy_city", "phy_state", "phy_zip") if (p := _word(row.get(k)))
             )
             address = ", ".join(p for p in (_word(row.get("phy_street")), place) if p) or None
+            mail_place = " ".join(
+                p
+                for k in (
+                    "carrier_mailing_city",
+                    "carrier_mailing_state",
+                    "carrier_mailing_zip",
+                )
+                if (p := _word(row.get(k)))
+            )
+            mailing_address = (
+                ", ".join(p for p in (_word(row.get("carrier_mailing_street")), mail_place) if p)
+                or None
+            )
             trucks = _count(row.get("power_units"))
             drivers = _count(row.get("total_drivers"))
             warning = _count_warning(trucks, drivers)
@@ -450,7 +464,11 @@ class FmcsaCensusAdapter(SourceAdapter):
                 "dba_name": _word(row.get("dba_name")),
                 "usdot_number": dot,
                 "address": address,
+                "mailing_address": mailing_address,
                 "phone": _word(row.get("phone")),
+                "cell_phone": _word(row.get("cell_phone")),
+                "fax": _word(row.get("fax")),
+                "email_address": _word(row.get("email_address")),
                 "power_units": trucks,
                 "count_warning": warning,
                 "straight_trucks": _count(row.get("truck_units")),

@@ -190,7 +190,7 @@ async def test_carriers_search_builds_a_bounded_query(settings) -> None:
         assert "contains(upper(`legal_name`),upper('plumbing'))" in where
         assert "contains(upper(`dba_name`),upper('plumbing'))" in where
         assert "$order" not in request.url.params
-        assert "email_address" not in request.url.params["$select"]
+        assert "email_address" in request.url.params["$select"]
         assert "company_officer_1" in request.url.params["$select"]
         assert "company_officer_2" in request.url.params["$select"]
         row = {
@@ -201,6 +201,8 @@ async def test_carriers_search_builds_a_bounded_query(settings) -> None:
             "phy_city": "COLUMBUS",
             "phy_state": "OH",
             "phy_zip": "43004",
+            "email_address": "dispatch@buckeye.example",
+            "cell_phone": "614-555-0199",
             "power_units": "18",
             "total_drivers": "20",
             "hm_ind": "N",
@@ -233,6 +235,8 @@ async def test_carriers_search_builds_a_bounded_query(settings) -> None:
     assert carrier["address"] == "1 MAIN ST, COLUMBUS OH 43004"
     assert carrier["company_officer_1"] == "JANE DOE"
     assert carrier["company_officer_2"] == "JOHN SMITH"
+    assert carrier["email_address"] == "dispatch@buckeye.example"
+    assert carrier["cell_phone"] == "614-555-0199"
     assert carrier["dba_name"] == "BUCKEYE DRAINS"
 
 
@@ -288,12 +292,13 @@ async def test_carriers_search_reads_a_local_copy_without_the_network(settings, 
 
     source = tmp_path / "it's a census.csv"
     source.write_text(
-        "DOT_NUMBER,LEGAL_NAME,DBA_NAME,PHY_STATE,POWER_UNITS,STATUS_CODE,EMAIL_ADDRESS,CRGO_CONSTRUCT\n"
-        "1,O'BRIEN PLUMBING LLC,,OH,9,A,x@example.org,X\n"
-        "2,BUCKEYE PLUMBING LLC,,OH,18,A,,X\n"
-        "3,CAPITAL HOLDINGS INC,CAPITAL PLUMBING,OH,100,A,,\n"
-        "4,LAKE PLUMBING INC,,MI,50,A,,X\n"
-        "5,OLD PLUMBING INC,,OH,40,I,,X\n",
+        "DOT_NUMBER,LEGAL_NAME,DBA_NAME,PHY_STATE,POWER_UNITS,STATUS_CODE,"
+        "EMAIL_ADDRESS,COMPANY_OFFICER_1,CRGO_CONSTRUCT\n"
+        "1,O'BRIEN PLUMBING LLC,,OH,9,A,x@example.org,PAT OBRIEN,X\n"
+        "2,BUCKEYE PLUMBING LLC,,OH,18,A,ops@buckeye.example,JANE DOE,X\n"
+        "3,CAPITAL HOLDINGS INC,CAPITAL PLUMBING,OH,100,A,,SAM LEE,\n"
+        "4,LAKE PLUMBING INC,,MI,50,A,,ALEX KIM,X\n"
+        "5,OLD PLUMBING INC,,OH,40,I,,OLD OWNER,X\n",
         encoding="utf-8",
     )
     store = tmp_path / "store"
@@ -310,11 +315,14 @@ async def test_carriers_search_reads_a_local_copy_without_the_network(settings, 
     assert [c["power_units"] for c in result.data["carriers"]] == [100, 18]
     assert result.data["total"] == 2
     assert result.data["local_copy_imported"]
-    assert "example.org" not in result.model_dump_json()
+    assert result.data["carriers"][1]["email_address"] == "ops@buckeye.example"
+    assert result.data["carriers"][1]["company_officer_1"] == "JANE DOE"
 
     quoted = CarrierSearch(name="o'brien", state="OH")
     found = await _run(local, FmcsaCensusAdapter, offline, "carriers.search", quoted)
     assert found.data["total"] == 1
+    assert found.data["carriers"][0]["email_address"] == "x@example.org"
+    assert found.data["carriers"][0]["company_officer_1"] == "PAT OBRIEN"
 
     (tmp_path / "other.csv").write_text("a,b\n1,2\n", encoding="utf-8")
     with pytest.raises(ValueError, match="Not the FMCSA"):
@@ -333,7 +341,7 @@ async def test_carriers_search_sends_the_token_to_the_version_that_accepts_it(se
         query = json.loads(request.content)["query"]
         assert "ORDER BY" not in query
         assert "count(*)" not in query
-        assert "email_address" not in query.lower()
+        assert "email_address" in query.lower()
         assert "company_officer_1" in query
         assert "company_officer_2" in query
         assert query.endswith(

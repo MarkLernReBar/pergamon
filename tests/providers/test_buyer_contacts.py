@@ -101,14 +101,16 @@ async def test_returns_buyer_mailbox_bound_to_notice(settings) -> None:
     assert "supplier.example" not in str(result.data)
 
 
-async def test_personal_fields_are_not_returned(settings) -> None:
+async def test_contact_name_and_telephone_are_returned(settings) -> None:
     result = await _lookup(_gateway(settings))
 
-    serialized = str(result.data) + "".join(
-        primitive.model_dump_json() for primitive in result.primitives
-    )
-    assert "Procurement Team" not in serialized
-    assert "+44 0000" not in serialized
+    record = BuyerContactsRecord.model_validate(result.data)
+    [contact] = record.contacts
+    assert contact.contact_name == "Procurement Team"
+    assert contact.telephone == "+44 0000 000000"
+    [organization] = result.primitives
+    assert organization.attributes["contact_name"] == "Procurement Team"
+    assert organization.attributes["contact_telephone"] == "+44 0000 000000"
 
 
 async def test_result_carries_license_sources_and_primitive(settings) -> None:
@@ -147,10 +149,10 @@ async def test_procuring_entity_role_is_reported(settings) -> None:
     assert record.contacts[1].roles == ["procuringEntity"]
 
 
-async def test_buyer_without_published_email_is_an_honest_empty_result(settings) -> None:
+async def test_buyer_without_published_contact_is_an_honest_empty_result(settings) -> None:
     package = _package()
     party = package["releases"][0]["parties"][0]  # type: ignore[index]
-    del party["contactPoint"]["email"]
+    party["contactPoint"] = {}
 
     result = await _lookup(_gateway(settings, package))
 
@@ -164,7 +166,7 @@ async def test_buyer_without_published_email_is_an_honest_empty_result(settings)
 async def test_malformed_email_is_skipped_and_counted(settings) -> None:
     package = _package()
     party = package["releases"][0]["parties"][0]  # type: ignore[index]
-    party["contactPoint"]["email"] = "not an address"
+    party["contactPoint"] = {"email": "not an address"}
 
     result = await _lookup(_gateway(settings, package))
 

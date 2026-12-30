@@ -87,7 +87,7 @@ ND_PAGER = (
 )
 
 
-async def test_wa_returns_issuing_state_evidence_without_personal_data(settings) -> None:
+async def test_wa_returns_issuing_state_and_published_contacts(settings) -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         assert request.url.host == "dfi.wa.gov"
         assert str(request.url) == WA_ROSTER_URL
@@ -106,20 +106,24 @@ async def test_wa_returns_issuing_state_evidence_without_personal_data(settings)
     assert record["name"] == "Example Bank"
     assert record["jurisdiction"] == "Washington"
     assert record["location"] == {"city": "Seattle", "state": "WA"}
+    assert record["street"] == "1 Main Street"
+    assert record["postal_code"] == "98101"
+    assert record["officer"] == "Person Name"
+    assert record["phone"] == "(206) 555-0100"
     assert record["website"] == "https://www.examplebank.com"
     assert record["register_url"] == WA_ROSTER_URL
     assert result.source_urls == [WA_ROSTER_URL]
     assert result.attribution == "Washington State Department of Financial Institutions"
     assert "licence" in result.license
     dumped = json.dumps(result.data) + json.dumps([p.model_dump() for p in result.primitives])
-    assert "Person Name" not in dumped
-    assert "555-0100" not in dumped
     assert "<html" not in dumped
     (organization,) = result.primitives
     assert organization.kind == "organization"
     assert organization.name == "Example Bank"
     assert organization.jurisdiction == "Washington"
     assert organization.location == "Seattle, WA"
+    assert organization.attributes["officer"] == "Person Name"
+    assert organization.attributes["phone"] == "(206) 555-0100"
     assert organization.url == WA_ROSTER_URL
     assert organization.identifiers == {"state": "WA", "name_normalized": "example bank"}
 
@@ -136,6 +140,8 @@ async def test_wa_matches_punctuation_and_superscript_names(settings) -> None:
     record = result.data["institutions"][0]
     assert record["name"] == "1st Charter Bank"
     assert record["location"]["city"] == "Olympia"
+    assert record["officer"] == "Another Name"
+    assert record["email"] == "hello@charter.example"
     assert record["website"] is None
 
 
@@ -261,12 +267,13 @@ async def test_nd_returns_primary_office_and_issuing_state(settings) -> None:
     assert record["name"] == "Bell Bank"
     assert record["jurisdiction"] == "North Dakota"
     assert record["location"] == {"city": "Fargo", "state": "ND"}
+    assert record["street"] == "520 Main Ave"
+    assert record["phone"] == "7015550100"
     assert record["website"] == "https://www.bell.bank"
     assert result.data["register"]["scope_url"].endswith(
         "/frequently-asked-questions-banks-and-trusts"
     )
     dumped = json.dumps(result.data) + json.dumps([p.model_dump() for p in result.primitives])
-    assert "7015550100" not in dumped
     assert "Gilbert" not in dumped
     assert "<html" not in dumped
 

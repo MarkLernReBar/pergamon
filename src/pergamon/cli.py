@@ -38,9 +38,21 @@ from pergamon.http import HttpGateway
 from pergamon.investigations import InvestigationRecipe, investigate
 from pergamon.planning import PlanRequest, TaskPlan, build_plan
 from pergamon.private_files import write_private
-from pergamon.probe import plan_probe, run_probe
+from pergamon.probe import (
+    format_probe_markdown,
+    format_probe_summary,
+    plan_batch_csv,
+    plan_probe,
+    run_batch_probe,
+    run_probe,
+)
 from pergamon.providers.factory import build_adapters
-from pergamon.providers.lakehouse import import_form5500, import_osha_ita, lakehouse_status
+from pergamon.providers.lakehouse import (
+    import_form5500,
+    import_osha_ita,
+    lakehouse_status,
+    register_table,
+)
 from pergamon.questions import AskRequest, CitedTable, Report
 from pergamon.registry import ProviderRegistry
 from pergamon.research import (
@@ -76,7 +88,18 @@ def _parser() -> argparse.ArgumentParser:
         "Use call only for full upstream data.",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
-    subparsers = parser.add_subparsers(dest="command", required=True)
+    parser.add_argument(
+        "--status",
+        action="store_true",
+        help="Show version, provider counts, DuckDB lakehouse, and .pergamon/ cache status",
+    )
+    subparsers = parser.add_subparsers(dest="command", required=False)
+
+    status_cmd = subparsers.add_parser(
+        "status",
+        help="Show version, provider counts, DuckDB lakehouse, and .pergamon/ cache status",
+    )
+    status_cmd.add_argument("--json", action="store_true", help="Output status as JSON")
 
     agent = subparsers.add_parser(
         "agent", help="Preview a task, collect answers or reopen a cited table",
@@ -113,18 +136,74 @@ def _parser() -> argparse.ArgumentParser:
     prospects.add_argument("--csv", type=Path, help="Write a new cited CSV with every input row")
     probe = subparsers.add_parser(
         "probe",
-        help="Run zero-key account intelligence probes (DNS, CT logs, web, trust center, ATS, IP)",
+        help="Run zero-key account dossiers (1 or more domains, or --csv) with --format and -o",
         description="Preview probes offline by default. Pass --run to query public protocol and "
-        "disclosure sources in parallel and emit a cited JSON dossier.",
+        "disclosure sources in parallel. Supports multiple domains, --csv, "
+        "--format summary|md|json, and -o/--output to save into .pergamon/.",
     )
-    probe.add_argument("domain", help="Bare company domain name (for example, stripe.com)")
+    probe.add_argument(
+        "domains", nargs="*", help="One or more bare domains (e.g. stripe.com linear.app)"
+    )
+    probe.add_argument(
+        "--csv", dest="probe_csv", type=Path, help="CSV with domain/website column for batch mode"
+    )
     probe.add_argument("--run", action="store_true", help="Execute live public probes")
     probe.add_argument("--ats", help="Optional ATS board: provider:board (greenhouse|lever|ashby)")
     probe.add_argument("--company", help="Optional issuer name for SEC Form D funding search")
     probe.add_argument("--ip", help="Optional public IP address for IP-to-company attribution")
     probe.add_argument("--trust-url", help="Optional explicit HTTPS subprocessor/trust URL")
     probe.add_argument("--ct-limit", type=int, default=50, help="Max CT-log subdomains to return")
+    probe.add_argument(
+        "--format",
+        dest="probe_format",
+        choices=["json", "md", "summary"],
+        default="json",
+        help="Output format (summary for compact LLM context, md for Markdown dossier, json)",
+    )
+    probe.add_argument(
+        "-o", "--output", "--out", dest="out", type=Path, help="Save output to file (creates dirs)"
+    )
+    probe.add_argument(
+        "--concurrency", type=int, default=3, help="Max parallel accounts in multi-domain/CSV mode"
+    )
     probe.add_argument("--fresh", action="store_true", help="Bypass cached results")
+
+    ip_cmd = subparsers.add_parser(
+        "ip",
+        help="Attribute one or more public IP addresses to organizations (free WebSights)",
+    )
+    ip_cmd.add_argument("ips", nargs="+", help="One or more public IPv4/IPv6 addresses")
+    ip_cmd.add_argument(
+        "--format", dest="ip_format", choices=["summary", "json"], default="summary"
+    )
+    ip_cmd.add_argument("-o", "--output", dest="out", type=Path, help="Save output to file")
+
+    sizing_cmd = subparsers.add_parser(
+        "sizing",
+        help="Extract vertical sizing metrics (hotel rooms, units, beds, trucks, seats, sq ft)",
+        description="Pass --url to extract schema.org and page text sizing metrics, or --bbox "
+        "min_lon,min_lat,max_lon,max_lat to query OpenStreetMap capacity tags directly.",
+    )
+    sizing_target = sizing_cmd.add_mutually_exclusive_group(required=True)
+    sizing_target.add_argument("--url", help="Public HTTPS company or property URL")
+    sizing_target.add_argument(
+        "--bbox", help="Bounding box as min_lon,min_lat,max_lon,max_lat (max 1.0 deg span)"
+    )
+    sizing_cmd.add_argument(
+        "--tag", default="tourism=hotel", help="OSM key=value tag (default: tourism=hotel)"
+    )
+    sizing_cmd.add_argument(
+        "--require", dest="require_tag", help="Required OSM sizing tag (e.g. rooms, beds, seats)"
+    )
+    sizing_cmd.add_argument("--query", help="Optional name filter for OSM results")
+    sizing_cmd.add_argument(
+        "--metrics", help="Comma-separated metric types for --url (e.g. rooms,units,beds)"
+    )
+    sizing_cmd.add_argument("--limit", type=int, default=10, help="Max OSM places to return")
+    sizing_cmd.add_argument(
+        "--format", dest="sizing_format", choices=["summary", "json"], default="summary"
+    )
+    sizing_cmd.add_argument("-o", "--output", dest="out", type=Path, help="Save output to file")
     lh = subparsers.add_parser(
         "lakehouse",
         help="Inspect or import local Parquet lakehouse stores (Form 5500, OSHA ITA)",
@@ -136,6 +215,14 @@ def _parser() -> argparse.ArgumentParser:
     lh_imp.add_argument("dataset", choices=["form5500", "osha-ita"])
     lh_imp.add_argument("--file", required=True, type=Path, help="Downloaded public CSV or ZIP")
     lh_imp.add_argument("--store", type=Path, help="Target lakehouse directory")
+    lh_reg = lh_sub.add_parser(
+        "register",
+        help="Register any public CSV, ZIP, or Parquet file as a queryable lakehouse table",
+    )
+    lh_reg.add_argument("name", help="Table name (lowercase letters, digits, - or _)")
+    lh_reg.add_argument("--file", required=True, type=Path, help="Local CSV, ZIP, or Parquet file")
+    lh_reg.add_argument("--store", type=Path, help="Target lakehouse directory")
+    lh_reg.add_argument("--description", help="Optional human description of this dataset")
     subparsers.add_parser("doctor", help="Check the install and available sources offline")
     setup = subparsers.add_parser("setup", help="Preview the local MCP configuration")
     setup.add_argument("client", choices=["claude", "codex", "cursor"])
@@ -580,7 +667,187 @@ async def _call(args: argparse.Namespace) -> int:
             print(json.dumps(receipt, ensure_ascii=False))
             return {"complete": 0, "preview": 0, "partial": 3,
                     "empty": 4}.get(result_list.status, 1)
+        if args.command == "ip":
+            async def _lookup_ip(addr: str) -> dict[str, JsonValue]:
+                res = await gateway.execute(
+                    ExecuteRequest(
+                        provider="ip-company", capability="ip.lookup", options={"ip": addr}
+                    ),
+                    request_id="cli-ip",
+                )
+                return res.data if isinstance(res.data, dict) else {"ip": addr}
+
+            rows = list(await asyncio.gather(*(_lookup_ip(addr) for addr in args.ips)))
+            if args.ip_format == "json":
+                rendered = json.dumps(rows[0] if len(rows) == 1 else rows, indent=2) + "\n"
+            else:
+                rendered = (
+                    "\n".join(
+                        f"{row.get('ip')} -> {row.get('organization') or 'unattributed'} "
+                        f"[{row.get('network_class')}] "
+                        f"prefix={row.get('prefix') or 'none'} "
+                        f"web={row.get('website') or 'none'}"
+                        for row in rows
+                    )
+                    + "\n"
+                )
+            if args.out is not None:
+                args.out.parent.mkdir(parents=True, exist_ok=True)
+                args.out.write_text(rendered, encoding="utf-8")
+                print(json.dumps({"saved": str(args.out), "count": len(rows)}))
+            else:
+                print(rendered, end="")
+            return 0
+        if args.command == "sizing":
+            if args.url:
+                metrics_list = (
+                    [m.strip() for m in args.metrics.split(",") if m.strip()]
+                    if args.metrics
+                    else None
+                )
+                opts: dict[str, JsonValue] = {"url": args.url}
+                if metrics_list:
+                    opts["metrics"] = list(metrics_list)
+                res = await gateway.execute(
+                    ExecuteRequest(
+                        provider="page-extract", capability="metrics.extract", options=opts
+                    ),
+                    request_id="cli-sizing",
+                )
+                sizing_data = res.data if isinstance(res.data, dict) else {}
+                if args.sizing_format == "json":
+                    rendered = json.dumps(sizing_data, indent=2) + "\n"
+                else:
+                    raw_metrics = sizing_data.get("metrics")
+                    items = raw_metrics if isinstance(raw_metrics, list) else []
+                    lines = [
+                        f"# Sizing for {sizing_data.get('url') or args.url} ({len(items)} metrics)"
+                    ]
+                    for item in items:
+                        if isinstance(item, dict):
+                            lines.append(
+                                f"- {item.get('metric')}={item.get('value')} {item.get('unit')} "
+                                f"[{item.get('source')}] — \"{item.get('excerpt')}\""
+                            )
+                    rendered = "\n".join(lines) + "\n"
+            else:
+                parts = [p.strip() for p in args.bbox.split(",")]
+                if len(parts) != 4:
+                    raise ValueError("--bbox must be min_lon,min_lat,max_lon,max_lat")
+                min_lon, min_lat, max_lon, max_lat = (float(p) for p in parts)
+                if "=" not in args.tag:
+                    raise ValueError("--tag must be key=value (for example, tourism=hotel)")
+                tag_key, tag_value = args.tag.split("=", 1)
+                opts = {
+                    "min_lon": min_lon,
+                    "max_lon": max_lon,
+                    "min_lat": min_lat,
+                    "max_lat": max_lat,
+                    "tag_key": tag_key.strip(),
+                    "tag_value": tag_value.strip(),
+                    "limit": args.limit,
+                }
+                if args.require_tag:
+                    opts["require_tag"] = args.require_tag
+                if args.query:
+                    opts["query"] = args.query
+                res = await gateway.execute(
+                    ExecuteRequest(
+                        provider="osm-overpass", capability="places.sizing", options=opts
+                    ),
+                    request_id="cli-sizing",
+                )
+                sizing_data = res.data if isinstance(res.data, dict) else {}
+                if args.sizing_format == "json":
+                    rendered = json.dumps(sizing_data, indent=2) + "\n"
+                else:
+                    raw_places = sizing_data.get("places")
+                    places = raw_places if isinstance(raw_places, list) else []
+                    lines = [
+                        f"# OSM {tag_key}={tag_value} ({len(places)} matches)"
+                    ]
+                    for pl in places:
+                        if isinstance(pl, dict):
+                            sz = pl.get("sizing")
+                            sz_txt = (
+                                ", ".join(f"{k}={v}" for k, v in sz.items())
+                                if isinstance(sz, dict) and sz
+                                else "no capacity tags"
+                            )
+                            lines.append(
+                                f"- {pl.get('name')} | {sz_txt} | "
+                                f"{pl.get('address') or 'no address'} | "
+                                f"{pl.get('website') or pl.get('osm_url')}"
+                            )
+                    rendered = "\n".join(lines) + "\n"
+            if args.out is not None:
+                args.out.parent.mkdir(parents=True, exist_ok=True)
+                args.out.write_text(rendered, encoding="utf-8")
+                print(json.dumps({"saved": str(args.out)}))
+            else:
+                print(rendered, end="")
+            return 0
         if args.command == "probe":
+            if args.probe_csv is not None and args.domains:
+                raise ValueError("Pass either domain arguments or --csv, not both.")
+            if args.probe_csv is None and not args.domains:
+                raise ValueError("Provide one or more domains or --csv FILE.")
+            if args.probe_csv is not None or len(args.domains) > 1:
+                if args.probe_csv is not None:
+                    previews = plan_batch_csv(args.probe_csv, ct_limit=args.ct_limit)
+                else:
+                    previews = [
+                        plan_probe(d, ct_limit=args.ct_limit) for d in args.domains
+                    ]
+                if not args.run:
+                    rendered = (
+                        json.dumps(
+                            {
+                                "mode": "preview",
+                                "account_count": len(previews),
+                                "accounts": [p.model_dump(mode="json") for p in previews],
+                            },
+                            indent=2,
+                        )
+                        + "\n"
+                    )
+                    if args.out is not None:
+                        args.out.parent.mkdir(parents=True, exist_ok=True)
+                        args.out.write_text(rendered, encoding="utf-8")
+                        print(json.dumps({"saved": str(args.out), "account_count": len(previews)}))
+                    else:
+                        print(rendered, end="")
+                    return 0
+                reports = await run_batch_probe(
+                    gateway, previews, concurrency=args.concurrency, fresh=args.fresh
+                )
+                if args.probe_format == "summary":
+                    rendered = "\n".join(format_probe_summary(r) for r in reports)
+                elif args.probe_format == "md":
+                    rendered = "\n---\n\n".join(format_probe_markdown(r) for r in reports)
+                else:
+                    rendered = "".join(
+                        r.model_dump_json(exclude_none=True) + "\n" for r in reports
+                    )
+                if args.out is not None:
+                    args.out.parent.mkdir(parents=True, exist_ok=True)
+                    args.out.write_text(rendered, encoding="utf-8")
+                    print(
+                        json.dumps(
+                            {
+                                "status": "complete"
+                                if all(r.status == "complete" for r in reports)
+                                else "partial",
+                                "account_count": len(reports),
+                                "saved": str(args.out),
+                                "format": args.probe_format,
+                            },
+                            indent=2,
+                        )
+                    )
+                else:
+                    print(rendered, end="")
+                return 0 if all(r.status == "complete" for r in reports) else 3
             ats_spec: tuple[str, str] | None = None
             if args.ats:
                 if ":" not in args.ats:
@@ -592,7 +859,7 @@ async def _call(args: argparse.Namespace) -> int:
                     raise ValueError("--ats provider must be greenhouse, lever, or ashby.")
                 ats_spec = (ats_provider, ats_board.strip())
             preview = plan_probe(
-                args.domain,
+                args.domains[0],
                 ats=ats_spec,
                 company=args.company,
                 ip=args.ip,
@@ -600,10 +867,38 @@ async def _call(args: argparse.Namespace) -> int:
                 ct_limit=args.ct_limit,
             )
             if not args.run:
-                print(preview.model_dump_json(indent=2))
+                rendered = preview.model_dump_json(indent=2) + "\n"
+                if args.out is not None:
+                    args.out.parent.mkdir(parents=True, exist_ok=True)
+                    args.out.write_text(rendered, encoding="utf-8")
+                    print(json.dumps({"saved": str(args.out), "mode": "preview"}))
+                else:
+                    print(rendered, end="")
                 return 0
             probe_report = await run_probe(gateway, preview, fresh=args.fresh)
-            print(probe_report.model_dump_json(indent=2, exclude_none=True))
+            if args.probe_format == "summary":
+                rendered = format_probe_summary(probe_report)
+            elif args.probe_format == "md":
+                rendered = format_probe_markdown(probe_report)
+            else:
+                rendered = probe_report.model_dump_json(indent=2, exclude_none=True) + "\n"
+            if args.out is not None:
+                args.out.parent.mkdir(parents=True, exist_ok=True)
+                args.out.write_text(rendered, encoding="utf-8")
+                print(
+                    json.dumps(
+                        {
+                            "status": probe_report.status,
+                            "domain": probe_report.domain,
+                            "technology_count": probe_report.technology_count,
+                            "saved": str(args.out),
+                            "format": args.probe_format,
+                        },
+                        indent=2,
+                    )
+                )
+            else:
+                print(rendered, end="")
             return 0 if probe_report.status == "complete" else 3
         if args.command == "agent":
             return await _agent(args, Research(registry, gateway, settings.timeout_for), settings)
@@ -796,6 +1091,54 @@ async def _call(args: argparse.Namespace) -> int:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
+    if args.status or args.command == "status":
+        settings = Settings()
+        http = HttpGateway(settings)
+        try:
+            registry = ProviderRegistry(build_adapters(settings, http))
+            sources = registry.summaries()
+            lh = lakehouse_status(settings.lakehouse_dir)
+            cache_dir = Path(".pergamon")
+            gitignore = Path(".gitignore")
+            ignored = (
+                ".pergamon" in gitignore.read_text(encoding="utf-8", errors="ignore")
+                if gitignore.is_file()
+                else False
+            )
+            payload: dict[str, JsonValue] = {
+                "version": __version__,
+                "auth": "zero-key (no API key or credits required)",
+                "providers": len(sources),
+                "capabilities": sum(len(s.capabilities) for s in sources),
+                "max_concurrency_per_host": settings.max_concurrency_per_host,
+                "duckdb_installed": lh["duckdb_installed"],
+                "lakehouse_dir": lh["lakehouse_dir"],
+                "local_cache_dir": str(cache_dir) if cache_dir.is_dir() else None,
+                "gitignore_ignores_pergamon": ignored,
+            }
+            if getattr(args, "json", False):
+                print(json.dumps(payload, indent=2))
+            else:
+                print(f"pergamon cli v{__version__}")
+                print("  Auth: zero-key (unlimited public queries, no credits)")
+                print(
+                    f"  Registry: {payload['providers']} providers · "
+                    f"{payload['capabilities']} capabilities"
+                )
+                print(
+                    f"  Concurrency: {settings.max_concurrency_per_host}/host "
+                    f"(DuckDB lakehouse: {'ready' if lh['duckdb_installed'] else 'not installed'})"
+                )
+                print(
+                    f"  .pergamon: {'present' if cache_dir.is_dir() else 'not created yet'} "
+                    f"(.gitignore ignored: {'yes' if ignored else 'no'})"
+                )
+            return 0
+        finally:
+            asyncio.run(http.close())
+    if not args.command:
+        _parser().print_help()
+        return 2
     if args.command == "agent":
         args.agent_argv = list(sys.argv[2:] if argv is None else argv[1:])
     if args.command in ("doctor", "setup"):
@@ -865,11 +1208,16 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
             return 2
         try:
-            receipt = (
-                import_form5500(args.file, store)
-                if args.dataset == "form5500"
-                else import_osha_ita(args.file, store)
-            )
+            if args.lakehouse_action == "register":
+                receipt = register_table(
+                    args.name, args.file, store, description=args.description
+                )
+            else:
+                receipt = (
+                    import_form5500(args.file, store)
+                    if args.dataset == "form5500"
+                    else import_osha_ita(args.file, store)
+                )
             print(json.dumps(receipt, indent=2))
             return 0
         except (PergamonError, ValueError, OSError) as exc:
@@ -954,7 +1302,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 2
     if args.command in (
         "call", "research", "search", "records", "plan", "ask", "refresh", "workflow",
-        "watch", "document", "investigate", "agent", "prospects", "probe",
+        "watch", "document", "investigate", "agent", "prospects", "probe", "ip", "sizing",
     ):
         try:
             if args.command == "workflow" and args.export is not None:

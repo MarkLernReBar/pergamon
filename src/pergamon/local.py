@@ -51,6 +51,7 @@ from pergamon.gateway import Gateway
 from pergamon.http import HttpGateway
 from pergamon.investigations import InvestigationRecipe, InvestigationReport, investigate
 from pergamon.planning import PlanRequest, TaskPlan, build_plan
+from pergamon.probe import AccountProbeReport, ProbePreview, plan_probe, run_probe
 from pergamon.prospect_batch import BatchReport, batch
 from pergamon.providers.factory import build_adapters
 from pergamon.questions import AskRequest, Report
@@ -208,6 +209,7 @@ class AsyncLocal:
             cache=self._cache,
         )
         self._registry = registry
+        self._gateway = gateway
         self._sessions = SessionStore(self._settings.session_dir)
         self._service = Research(registry, gateway, self._settings.timeout_for)
         self._closed = False
@@ -364,6 +366,26 @@ class AsyncLocal:
         self._require_open()
         return await run_workflow(self._service, _workflow_request(report.refresh()), _REQUEST_ID)
 
+    async def probe(
+        self,
+        domain: str,
+        *,
+        run: bool = False,
+        ats: tuple[str, str] | None = None,
+        company: str | None = None,
+        ip: str | None = None,
+        trust_url: str | None = None,
+        fresh: bool = False,
+    ) -> ProbePreview | AccountProbeReport:
+        """Preview or run a unified zero-key B2B account dossier probe."""
+        self._require_open()
+        preview = plan_probe(
+            domain, ats=ats, company=company, ip=ip, trust_url=trust_url
+        )
+        if not run:
+            return preview
+        return await run_probe(self._gateway, preview, fresh=fresh)
+
 
 _T = TypeVar("_T")
 
@@ -514,3 +536,27 @@ class Local:
     def refresh_workflow(self, report: WorkflowReport) -> WorkflowReport:
         """Re-read a saved workflow and compare it with the report's snapshot."""
         return self._call(self._core.refresh_workflow(report))
+
+    def probe(
+        self,
+        domain: str,
+        *,
+        run: bool = False,
+        ats: tuple[str, str] | None = None,
+        company: str | None = None,
+        ip: str | None = None,
+        trust_url: str | None = None,
+        fresh: bool = False,
+    ) -> ProbePreview | AccountProbeReport:
+        """Preview or run a unified zero-key B2B account dossier probe."""
+        return self._call(
+            self._core.probe(
+                domain,
+                run=run,
+                ats=ats,
+                company=company,
+                ip=ip,
+                trust_url=trust_url,
+                fresh=fresh,
+            )
+        )

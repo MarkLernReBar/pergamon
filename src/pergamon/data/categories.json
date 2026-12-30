@@ -50,8 +50,11 @@
         "dol-form5500",
         "foursquare-places",
         "ip-company",
+        "lakehouse-table",
         "osha-ita",
-        "overture-places"
+        "osm-overpass",
+        "overture-places",
+        "page-extract"
       ]
     },
     {

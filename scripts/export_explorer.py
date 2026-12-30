@@ -160,6 +160,7 @@ async def directory() -> list[Source]:
         needs["edgar-snapshot"] = "PERGAMON_FILINGS_DIR"
         needs["dol-form5500"] = "PERGAMON_LAKEHOUSE_DIR"
         needs["osha-ita"] = "PERGAMON_LAKEHOUSE_DIR"
+        needs["lakehouse-table"] = "PERGAMON_LAKEHOUSE_DIR"
         needs["sec"] = "PERGAMON_CONTACT_EMAIL"
         options = examples()
         sources = []

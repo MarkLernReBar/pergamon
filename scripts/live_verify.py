@@ -46,6 +46,14 @@ AUTH_CASES = {
         "env": "PERGAMON_LAKEHOUSE_DIR",
         "options": {"query": "Acme", "state": "TX", "limit": 5},
     },
+    ("lakehouse-table", "tables.list"): {
+        "env": "PERGAMON_LAKEHOUSE_DIR",
+        "options": {},
+    },
+    ("lakehouse-table", "rows.query"): {
+        "env": "PERGAMON_LAKEHOUSE_DIR",
+        "options": {"table": "fl_lodging", "limit": 5},
+    },
     ("courtlistener", "opinions.search"): {
         "env": "PERGAMON_COURTLISTENER_TOKEN",
         "options": {"query": "privacy"},

@@ -1,6 +1,180 @@
 {
   "components": {
     "schemas": {
+      "AccountProbeReport": {
+        "additionalProperties": false,
+        "properties": {
+          "auto_followed": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Auto Followed",
+            "type": "array"
+          },
+          "department_hiring_velocity": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Department Hiring Velocity",
+            "type": "object"
+          },
+          "discovered_links": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Discovered Links",
+            "type": "object"
+          },
+          "dmarc_policy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dmarc Policy"
+          },
+          "domain": {
+            "title": "Domain",
+            "type": "string"
+          },
+          "inferred_surfaces": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Inferred Surfaces",
+            "type": "object"
+          },
+          "ip_attribution": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/JsonValue"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ip Attribution"
+          },
+          "mx_hosts": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Mx Hosts",
+            "type": "array"
+          },
+          "ns_hosts": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Ns Hosts",
+            "type": "array"
+          },
+          "org_reporting_lines": {
+            "items": {
+              "additionalProperties": {
+                "$ref": "#/components/schemas/JsonValue"
+              },
+              "type": "object"
+            },
+            "title": "Org Reporting Lines",
+            "type": "array"
+          },
+          "private_fundings": {
+            "items": {
+              "additionalProperties": {
+                "$ref": "#/components/schemas/JsonValue"
+              },
+              "type": "object"
+            },
+            "title": "Private Fundings",
+            "type": "array"
+          },
+          "retrieved_at": {
+            "format": "date-time",
+            "title": "Retrieved At",
+            "type": "string"
+          },
+          "schema_org_entities": {
+            "items": {
+              "additionalProperties": {
+                "$ref": "#/components/schemas/JsonValue"
+              },
+              "type": "object"
+            },
+            "title": "Schema Org Entities",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ProbeSourceOutcome"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "complete",
+              "partial"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "subdomains_total": {
+            "default": 0,
+            "title": "Subdomains Total",
+            "type": "integer"
+          },
+          "technologies": {
+            "items": {
+              "$ref": "#/components/schemas/UnifiedTechnology"
+            },
+            "title": "Technologies",
+            "type": "array"
+          },
+          "technology_count": {
+            "title": "Technology Count",
+            "type": "integer"
+          },
+          "trust_center_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trust Center Url"
+          },
+          "vertical_metrics": {
+            "items": {
+              "additionalProperties": {
+                "$ref": "#/components/schemas/JsonValue"
+              },
+              "type": "object"
+            },
+            "title": "Vertical Metrics",
+            "type": "array"
+          }
+        },
+        "required": [
+          "domain",
+          "status",
+          "retrieved_at",
+          "technology_count"
+        ],
+        "title": "AccountProbeReport",
+        "type": "object"
+      },
       "Alternative": {
         "additionalProperties": false,
         "properties": {
@@ -4879,6 +5053,206 @@
         "title": "PlanRequest",
         "type": "object"
       },
+      "ProbePlanCall": {
+        "additionalProperties": false,
+        "properties": {
+          "capability": {
+            "title": "Capability",
+            "type": "string"
+          },
+          "options": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Options",
+            "type": "object"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "capability",
+          "options"
+        ],
+        "title": "ProbePlanCall",
+        "type": "object"
+      },
+      "ProbePreview": {
+        "additionalProperties": false,
+        "properties": {
+          "calls": {
+            "items": {
+              "$ref": "#/components/schemas/ProbePlanCall"
+            },
+            "title": "Calls",
+            "type": "array"
+          },
+          "domain": {
+            "title": "Domain",
+            "type": "string"
+          },
+          "mode": {
+            "const": "preview",
+            "default": "preview",
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "domain",
+          "calls"
+        ],
+        "title": "ProbePreview",
+        "type": "object"
+      },
+      "ProbeRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "ats_board": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ats Board"
+          },
+          "ats_provider": {
+            "anyOf": [
+              {
+                "enum": [
+                  "greenhouse",
+                  "lever",
+                  "ashby"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ats Provider"
+          },
+          "company": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company"
+          },
+          "ct_limit": {
+            "default": 50,
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Ct Limit",
+            "type": "integer"
+          },
+          "domain": {
+            "maxLength": 253,
+            "minLength": 3,
+            "title": "Domain",
+            "type": "string"
+          },
+          "fresh": {
+            "default": false,
+            "description": "Bypass cached responses.",
+            "title": "Fresh",
+            "type": "boolean"
+          },
+          "ip": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ip"
+          },
+          "preview": {
+            "default": true,
+            "description": "Offline preview by default.",
+            "title": "Preview",
+            "type": "boolean"
+          },
+          "trust_url": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trust Url"
+          }
+        },
+        "required": [
+          "domain"
+        ],
+        "title": "ProbeRequest",
+        "type": "object"
+      },
+      "ProbeSourceOutcome": {
+        "additionalProperties": false,
+        "properties": {
+          "capability": {
+            "title": "Capability",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "source_urls": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Source Urls",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "error"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "capability",
+          "status"
+        ],
+        "title": "ProbeSourceOutcome",
+        "type": "object"
+      },
       "Product": {
         "properties": {
           "attributes": {
@@ -7118,6 +7492,44 @@
         "title": "Taxon",
         "type": "object"
       },
+      "UnifiedTechnology": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "providers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Providers",
+            "type": "array"
+          },
+          "signals": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Signals",
+            "type": "array"
+          },
+          "vendor": {
+            "title": "Vendor",
+            "type": "string"
+          },
+          "verification_tier": {
+            "title": "Verification Tier",
+            "type": "string"
+          }
+        },
+        "required": [
+          "vendor",
+          "category",
+          "verification_tier"
+        ],
+        "title": "UnifiedTechnology",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -8421,6 +8833,56 @@
         "summary": "Primitive Coverage",
         "tags": [
           "primitives"
+        ]
+      }
+    },
+    "/v1/probe": {
+      "post": {
+        "description": "Preview or execute a multi-source zero-key account dossier probe.",
+        "operationId": "probe_endpoint_v1_probe_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProbeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProbePreview"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AccountProbeReport"
+                    }
+                  ],
+                  "title": "Response Probe Endpoint V1 Probe Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Probe Endpoint",
+        "tags": [
+          "research"
         ]
       }
     },

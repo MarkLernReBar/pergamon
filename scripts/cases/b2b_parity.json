@@ -73,5 +73,26 @@
       "max_lat": 30.28,
       "limit": 5
     }
+  },
+  {
+    "provider": "osm-overpass",
+    "capability": "places.sizing",
+    "options": {
+      "min_lon": -97.76,
+      "max_lon": -97.72,
+      "min_lat": 30.25,
+      "max_lat": 30.29,
+      "tag_key": "tourism",
+      "tag_value": "hotel",
+      "require_tag": "rooms",
+      "limit": 5
+    }
+  },
+  {
+    "provider": "page-extract",
+    "capability": "metrics.extract",
+    "options": {
+      "url": "https://stripe.com/"
+    }
   }
 ]

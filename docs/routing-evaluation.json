@@ -481,8 +481,7 @@
         ],
         "results": [
           "nasaimages/media.search",
-          "loc/items.search",
-          "openverse/images.search"
+          "loc/items.search"
         ],
         "rank": 1,
         "correct": true
@@ -569,8 +568,8 @@
         ],
         "results": [
           "wikipedia/pages.get",
-          "wikipedia/pages.search",
-          "wordpress/pages.get"
+          "page-extract/metrics.extract",
+          "wikipedia/pages.search"
         ],
         "rank": 1,
         "correct": true
@@ -1320,7 +1319,7 @@
         "results": [
           "tranco/domains.ranks",
           "govuk-search/pages.rank",
-          "ats-intel/board.analyze"
+          "page-extract/metrics.extract"
         ],
         "rank": 1,
         "correct": true
@@ -1372,7 +1371,7 @@
         "results": [
           "nps/parks.search",
           "nps/alerts.list",
-          "fema-nfhl/flood_zones.lookup"
+          "osm-overpass/places.sizing"
         ],
         "rank": 1,
         "correct": true
@@ -1908,7 +1907,7 @@
     "unsupported": 10,
     "top1": 53,
     "top3": 62,
-    "abstained": 10,
+    "abstained": 9,
     "questions": [
       {
         "query": "What's the weather forecast for Lisbon this weekend?",
@@ -1944,7 +1943,7 @@
         "results": [
           "nws/alerts.active",
           "fdic-banks/institutions.search",
-          "nps/alerts.list"
+          "lakehouse-table/rows.query"
         ],
         "rank": 1,
         "correct": true
@@ -2698,9 +2697,9 @@
           "portal-www-data-act-gov-au/records.query"
         ],
         "results": [
-          "socrata/datasets.search",
+          "lakehouse-table/rows.query",
           "portal-www-data-act-gov-au/records.query",
-          "data-gouv-fr/datasets.search"
+          "socrata/datasets.search"
         ],
         "rank": 2,
         "correct": true
@@ -2746,9 +2745,13 @@
         "expected": [
           "none"
         ],
-        "results": [],
+        "results": [
+          "lakehouse-table/rows.query",
+          "lakehouse-table/tables.list",
+          "osm-overpass/places.sizing"
+        ],
         "rank": null,
-        "correct": true
+        "correct": false
       },
       {
         "query": "Write a cover letter for my marketing job application.",

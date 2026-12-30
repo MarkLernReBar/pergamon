@@ -37,6 +37,7 @@ from pergamon.http import HttpGateway
 from pergamon.investigations import InvestigationRecipe, InvestigationReport, investigate
 from pergamon.planning import PlanRequest, TaskPlan, build_plan
 from pergamon.primitives import primitive_catalog
+from pergamon.probe import ProbeRequest, plan_probe, run_probe
 from pergamon.providers.factory import build_adapters
 from pergamon.questions import AskRequest, Question, Report, Snapshot
 from pergamon.registry import ProviderRegistry
@@ -592,6 +593,58 @@ def build_mcp_server(
         except ValidationError as exc:
             return _validation_error(exc)
 
+    @server.tool(
+        annotations=read,
+        description=(
+            "Build a zero-key B2B account dossier (DNS/Web/GDPR subprocessors, CT subdomains, "
+            "vertical sizing metrics, plus optional ATS org-chart/tech mining, SEC Form D funding, "
+            "and IP-to-company attribution). Runs offline preview by default; set preview=False "
+            "to execute live with autonomous Pass-2 follow-up on discovered ATS/trust links."
+        ),
+    )
+    async def probe_account(
+        domain: str,
+        preview: bool = True,
+        ats_provider: Literal["greenhouse", "lever", "ashby"] | None = None,
+        ats_board: str | None = None,
+        company: str | None = None,
+        ip: str | None = None,
+        trust_url: str | None = None,
+        fresh: bool = False,
+    ) -> dict[str, JsonValue]:
+        try:
+            req = ProbeRequest(
+                domain=domain,
+                preview=preview,
+                ats_provider=ats_provider,
+                ats_board=ats_board,
+                company=company,
+                ip=ip,
+                trust_url=trust_url,
+                fresh=fresh,
+            )
+            ats = (
+                (req.ats_provider, req.ats_board)
+                if req.ats_provider and req.ats_board
+                else None
+            )
+            planned = plan_probe(
+                req.domain,
+                ats=ats,
+                company=req.company,
+                ip=req.ip,
+                trust_url=req.trust_url,
+                ct_limit=req.ct_limit,
+            )
+            if req.preview:
+                return planned.model_dump(mode="json")
+            report = await run_probe(gateway, planned, fresh=req.fresh)
+            return report.model_dump(mode="json", exclude_none=True)
+        except PergamonError as exc:
+            return _error(exc)
+        except ValidationError as exc:
+            return _validation_error(exc)
+
     if compact:
         for name in (
             "list_providers",
@@ -602,6 +655,7 @@ def build_mcp_server(
             "search_catalog",
             "get_catalog_entry",
             "get_primitive_schema",
+            "probe_account",
         ):
             server.remove_tool(name)
     return server

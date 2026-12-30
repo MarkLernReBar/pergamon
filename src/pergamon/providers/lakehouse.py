@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import asyncio
 import importlib
+import json
+import re
 import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
@@ -24,8 +26,8 @@ from pydantic import BaseModel, Field, JsonValue, model_validator
 
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, ProviderDescriptor
 from pergamon.errors import ProviderNotConfigured, UpstreamError
-from pergamon.primitives import Organization, Place, Primitive
-from pergamon.providers.base import SourceAdapter
+from pergamon.primitives import Observation, Organization, Place, Primitive
+from pergamon.providers.base import EmptyOptions, SourceAdapter
 
 OVERTURE_DEFAULT_RELEASE = "2026-12-16.0"
 OVERTURE_BUCKET_BASE = "s3://overturemaps-us-west-2/release"
@@ -34,6 +36,8 @@ FOURSQUARE_DEFAULT_GLOB = (
 )
 FORM5500_PARQUET = "form5500.parquet"
 OSHA_ITA_PARQUET = "osha_ita.parquet"
+CUSTOM_TABLES_SUBDIR = "tables"
+_TABLE_NAME_RE = re.compile(r"^[a-z][a-z0-9_-]{1,63}$")
 MAX_BBOX_SPAN_DEGREES = 2.0
 
 
@@ -989,4 +993,297 @@ def build_adapters(lakehouse_dir: Path | None) -> list[SourceAdapter]:
         FoursquarePlacesAdapter(lakehouse_dir),
         DolForm5500Adapter(lakehouse_dir),
         OshaItaAdapter(lakehouse_dir),
+        LakehouseTableAdapter(lakehouse_dir),
     ]
+
+
+class LakehouseQueryInput(BaseModel, extra="forbid", str_strip_whitespace=True):
+    table: str = Field(
+        pattern=r"^[a-z][a-z0-9_-]{1,63}$",
+        description="Registered custom lakehouse table name (for example, fl_lodging).",
+    )
+    contains: dict[str, str] = Field(
+        default_factory=dict,
+        description="Case-insensitive substring filters keyed by column name.",
+    )
+    min_value: dict[str, float] = Field(
+        default_factory=dict,
+        description="Minimum numeric threshold filters keyed by column name (e.g. {'rooms': 100}).",
+    )
+    max_value: dict[str, float] = Field(
+        default_factory=dict,
+        description="Maximum numeric threshold filters keyed by column name.",
+    )
+    sort_by: str | None = Field(
+        default=None,
+        max_length=128,
+        description="Optional column name to sort descending (numeric when possible).",
+    )
+    limit: int = Field(default=20, ge=1, le=100, description="Maximum matching rows to return.")
+
+
+def register_table(
+    name: str,
+    source_file: Path,
+    store_dir: Path,
+    *,
+    description: str | None = None,
+) -> dict[str, JsonValue]:
+    """Import any public CSV, ZIP-of-CSV, or Parquet file as a queryable lakehouse table."""
+    if not _TABLE_NAME_RE.fullmatch(name):
+        raise ValueError(
+            "Table name must be 2-64 lowercase letters, digits, hyphens, or underscores."
+        )
+    duckdb = _import_duckdb()
+    tables_dir = store_dir / CUSTOM_TABLES_SUBDIR
+    tables_dir.mkdir(parents=True, exist_ok=True)
+    target = tables_dir / f"{name}.parquet"
+
+    input_path = source_file
+    extracted_tmp: Path | None = None
+    suffix = source_file.suffix.lower()
+    if suffix == ".zip":
+        with zipfile.ZipFile(source_file) as zf:
+            csv_names = [n for n in zf.namelist() if n.lower().endswith(".csv")]
+            if not csv_names:
+                raise ValueError("ZIP archive contains no CSV file.")
+            extracted_tmp = tables_dir / f"_tmp_{name}.csv"
+            with zf.open(csv_names[0]) as src, extracted_tmp.open("wb") as dst:
+                dst.write(src.read())
+            input_path = extracted_tmp
+
+    con = duckdb.connect()
+    try:
+        if input_path.suffix.lower() == ".parquet":
+            con.execute(
+                f"COPY (SELECT * FROM read_parquet('{input_path}')) "
+                f"TO '{target}' (FORMAT PARQUET, COMPRESSION ZSTD)"
+            )
+        else:
+            con.execute(
+                f"COPY (SELECT * FROM read_csv_auto('{input_path}', ignore_errors=true)) "
+                f"TO '{target}' (FORMAT PARQUET, COMPRESSION ZSTD)"
+            )
+        cols = [
+            str(row[0])
+            for row in con.execute(f"DESCRIBE SELECT * FROM read_parquet('{target}')").fetchall()
+        ]
+        count_row = con.execute(f"SELECT count(*) FROM read_parquet('{target}')").fetchone()
+        row_count = int(count_row[0]) if count_row else 0
+        meta: dict[str, JsonValue] = {
+            "table": name,
+            "description": description,
+            "source_file": source_file.name,
+            "output_path": str(target),
+            "columns": list(cols),
+            "row_count": row_count,
+            "imported_at": datetime.now(UTC).isoformat(),
+        }
+        (tables_dir / f"{name}.meta.json").write_text(json.dumps(meta, indent=2) + "\n")
+        return meta
+    finally:
+        con.close()
+        if extracted_tmp is not None and extracted_tmp.exists():
+            extracted_tmp.unlink()
+
+
+class LakehouseTableAdapter(SourceAdapter):
+    """Query any user-registered public CSV/ZIP/Parquet table in PERGAMON_LAKEHOUSE_DIR/tables."""
+
+    provider_id = "lakehouse-table"
+
+    def __init__(self, lakehouse_dir: Path | None) -> None:
+        self._lakehouse_dir = lakehouse_dir
+        super().__init__()
+
+    def describe(self) -> ProviderDescriptor:
+        return ProviderDescriptor(
+            id=self.provider_id,
+            name="Custom Public Dataset Lakehouse Tables (DuckDB)",
+            description=(
+                "List and query any public government or open-data CSV, ZIP, or Parquet file "
+                "registered locally with `pergamon lakehouse register` (for example, Florida "
+                "DBPR hotel room counts, state licensing registers, or county property rolls)."
+            ),
+            homepage="https://duckdb.org/",
+            license="User-imported public open datasets.",
+            attribution="Local registered public dataset table",
+            capabilities=(
+                CapabilityDescriptor(
+                    id="tables.list",
+                    input_model=EmptyOptions,
+                    summary="List locally registered custom lakehouse tables and their columns.",
+                ),
+                CapabilityDescriptor(
+                    id="rows.query",
+                    input_model=LakehouseQueryInput,
+                    summary="Filter and sort rows in a registered custom lakehouse table.",
+                ),
+            ),
+        )
+
+    def primitive_capabilities(self) -> set[str]:
+        return {"tables.list", "rows.query"}
+
+    def check_configuration(self) -> None:
+        if self._lakehouse_dir is None:
+            raise ProviderNotConfigured(
+                "Set PERGAMON_LAKEHOUSE_DIR and register a public file with: "
+                "pergamon lakehouse register <name> --file <csv-or-zip>"
+            )
+
+    def _list_tables(self) -> list[dict[str, JsonValue]]:
+        if self._lakehouse_dir is None:
+            raise ProviderNotConfigured(
+                "Set PERGAMON_LAKEHOUSE_DIR and register a public file with: "
+                "pergamon lakehouse register <name> --file <csv-or-zip>"
+            )
+        tables_dir = self._lakehouse_dir / CUSTOM_TABLES_SUBDIR
+        if not tables_dir.is_dir():
+            return []
+        entries: list[dict[str, JsonValue]] = []
+        for parquet in sorted(tables_dir.glob("*.parquet")):
+            name = parquet.stem
+            meta_file = tables_dir / f"{name}.meta.json"
+            if meta_file.is_file():
+                try:
+                    loaded = json.loads(meta_file.read_text())
+                    if isinstance(loaded, dict):
+                        entries.append(loaded)
+                        continue
+                except json.JSONDecodeError:
+                    pass
+            entries.append({"table": name, "output_path": str(parquet), "columns": []})
+        return entries
+
+    def _query_table(self, options: LakehouseQueryInput) -> tuple[list[dict[str, Any]], str]:
+        if self._lakehouse_dir is None:
+            raise ProviderNotConfigured(
+                "Set PERGAMON_LAKEHOUSE_DIR and register a public file with: "
+                "pergamon lakehouse register <name> --file <csv-or-zip>"
+            )
+        target = self._lakehouse_dir / CUSTOM_TABLES_SUBDIR / f"{options.table}.parquet"
+        if not target.is_file():
+            raise ProviderNotConfigured(
+                f"Lakehouse table '{options.table}' not found at {target}. "
+                f"Register it with: pergamon lakehouse register {options.table} --file <file>"
+            )
+        duckdb = _import_duckdb()
+        con = duckdb.connect()
+        try:
+            schema = {
+                str(row[0]): str(row[0])
+                for row in con.execute(
+                    f"DESCRIBE SELECT * FROM read_parquet('{target}')"
+                ).fetchall()
+            }
+            schema_lower = {k.lower(): k for k in schema}
+
+            def _resolve_col(col_name: str) -> str:
+                actual = schema.get(col_name) or schema_lower.get(col_name.lower())
+                if actual is None:
+                    raise UpstreamError(
+                        f"Unknown column '{col_name}' in table '{options.table}'. "
+                        f"Available columns: {', '.join(sorted(schema))}"
+                    )
+                return '"' + actual.replace('"', '""') + '"'
+
+            clauses: list[str] = []
+            params: list[Any] = []
+            for col, needle in options.contains.items():
+                clauses.append(f"lower(coalesce(CAST({_resolve_col(col)} AS VARCHAR), '')) LIKE ?")
+                params.append(f"%{needle.lower()}%")
+            for col, threshold in options.min_value.items():
+                clauses.append(f"TRY_CAST({_resolve_col(col)} AS DOUBLE) >= ?")
+                params.append(threshold)
+            for col, threshold in options.max_value.items():
+                clauses.append(f"TRY_CAST({_resolve_col(col)} AS DOUBLE) <= ?")
+                params.append(threshold)
+
+            where_sql = f" WHERE {' AND '.join(clauses)}" if clauses else ""
+            order_sql = ""
+            if options.sort_by:
+                col_expr = _resolve_col(options.sort_by)
+                order_sql = f" ORDER BY TRY_CAST({col_expr} AS DOUBLE) DESC NULLS LAST"
+            params.append(options.limit)
+
+            sql = f"SELECT * FROM read_parquet('{target}'){where_sql}{order_sql} LIMIT ?"
+            cursor = con.execute(sql, params)
+            cols = [desc[0] for desc in cursor.description]
+            rows = [dict(zip(cols, rec, strict=True)) for rec in cursor.fetchall()]
+            return rows, target.as_uri()
+        except (UpstreamError, ProviderNotConfigured):
+            raise
+        except Exception as exc:
+            raise UpstreamError(f"Lakehouse table query failed: {exc}") from exc
+        finally:
+            con.close()
+
+    async def execute(
+        self, capability_id: str, options: BaseModel, *, request_id: str
+    ) -> AdapterResult:
+        now = datetime.now(UTC)
+        if capability_id == "tables.list":
+            tables = await asyncio.to_thread(self._list_tables)
+            primitives: list[Primitive] = [
+                Observation(
+                    provider=self.provider_id,
+                    id=f"{self.provider_id}:table:{t['table']}",
+                    title=str(t["table"]),
+                    metric="lakehouse_table_rows",
+                    value=t.get("row_count", 0),
+                    observed_at=now,
+                    identifiers={"table": str(t["table"])},
+                    labels=["local_lakehouse"],
+                    dimensions={"columns": t.get("columns", [])},
+                )
+                for t in tables
+            ]
+            return AdapterResult(
+                primitives=primitives,
+                data={"count": len(tables), "tables": tables},
+                source_urls=[],
+                upstream_status=200,
+            )
+
+        if capability_id == "rows.query" and isinstance(options, LakehouseQueryInput):
+            rows, source_uri = await asyncio.to_thread(self._query_table, options)
+            primitives = []
+            safe_rows: list[dict[str, JsonValue]] = []
+            for idx, row in enumerate(rows):
+                clean_row: dict[str, JsonValue] = {
+                    k: (v if isinstance(v, (str, int, float, bool)) or v is None else str(v))
+                    for k, v in row.items()
+                }
+                safe_rows.append(clean_row)
+                first_str = next(
+                    (str(v) for v in clean_row.values() if isinstance(v, str) and v.strip()),
+                    f"{options.table} row {idx + 1}",
+                )
+                primitives.append(
+                    Observation(
+                        provider=self.provider_id,
+                        id=f"{self.provider_id}:{options.table}:{idx}",
+                        title=first_str[:120],
+                        metric=f"table_{options.table}_row",
+                        value=first_str[:120],
+                        observed_at=now,
+                        url=source_uri,
+                        identifiers={"table": options.table},
+                        labels=["statutory", "local_lakehouse", options.table],
+                        dimensions=clean_row,
+                    )
+                )
+            return AdapterResult(
+                primitives=primitives,
+                data={
+                    "table": options.table,
+                    "count": len(safe_rows),
+                    "verification_tier": "statutory",
+                    "rows": safe_rows,
+                },
+                source_urls=[source_uri],
+                upstream_status=200,
+            )
+
+        raise UpstreamError(f"Unsupported capability: {capability_id}")

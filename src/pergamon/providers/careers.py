@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 from html.parser import HTMLParser
 from typing import Literal
 from urllib.parse import parse_qs, urljoin, urlsplit
 
-from pydantic import BaseModel, Field, JsonValue, ValidationError
+from pydantic import BaseModel, Field, JsonValue, ValidationError, field_validator
 
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, ProviderDescriptor
 from pergamon.errors import UpstreamError
@@ -88,6 +89,224 @@ class NoticeOptions(BaseModel, extra="forbid"):
 
 class CareerOptions(BaseModel, extra="forbid"):
     employer: Literal["my-guy-hvac", "ds-air-heating", "mr-duct"]
+
+
+class CareerUrlOptions(BaseModel, extra="forbid"):
+    url: str = Field(description="Any public HTTP or HTTPS employer careers page URL.")
+
+    @field_validator("url")
+    @classmethod
+    def check_url(cls, value: str) -> str:
+        parsed = urlsplit(value.strip())
+        host = (parsed.hostname or "").rstrip(".").lower()
+        if parsed.scheme not in {"http", "https"}:
+            raise ValueError("Only HTTP and HTTPS careers URLs are allowed.")
+        if parsed.username or parsed.password:
+            raise ValueError("Credentials in careers URLs are not allowed.")
+        if not host or "." not in host or host.endswith((".local", ".internal", ".localhost")):
+            raise ValueError("Supply a public employer careers page URL.")
+        return value.strip()
+
+
+class _GenericCareersParser(HTMLParser):
+    """Extract schema.org JobPosting blocks or visible job links/headings from any careers page."""
+
+    _JOB_HREF = re.compile(
+        r"/(?:jobs?|careers?|openings?|positions?|roles?|employment|apply|vacanc)", re.I
+    )
+    _NOISE_TEXT = re.compile(
+        r"^(?:apply(?: now)?|learn more|read more|view(?: all| more)?|back|home|careers?|jobs?|"
+        r"contact(?: us)?|about(?: us)?|privacy|terms|login|sign in|menu|search)$",
+        re.I,
+    )
+
+    def __init__(self, page_url: str, html: str) -> None:
+        super().__init__()
+        self.page_url = page_url
+        self.page_title: str | None = None
+        self.json_ld_jobs: list[dict[str, object]] = []
+        self.links: list[tuple[str, str]] = []
+        self.headings: list[str] = []
+        self._in_title = False
+        self._title_buf: list[str] = []
+        self._in_ld_json = False
+        self._ld_buf: list[str] = []
+        self._skip = 0
+        self._href: str | None = None
+        self._link_buf: list[str] = []
+        self._heading_buf: list[str] | None = None
+        self.feed(html)
+        self.close()
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attr_map = dict(attrs)
+        if tag == "title":
+            self._in_title = True
+            self._title_buf = []
+            return
+        if tag == "script":
+            self._skip += 1
+            if (attr_map.get("type") or "").lower().startswith("application/ld+json"):
+                self._in_ld_json = True
+                self._ld_buf = []
+            return
+        if tag in {"style", "noscript", "template", "svg"}:
+            self._skip += 1
+            return
+        if self._skip:
+            return
+        if tag == "a" and attr_map.get("href"):
+            self._href = attr_map["href"]
+            self._link_buf = []
+        elif tag in {"h2", "h3", "h4"}:
+            self._heading_buf = []
+
+    def handle_data(self, data: str) -> None:
+        if self._in_title:
+            self._title_buf.append(data)
+        if self._in_ld_json:
+            self._ld_buf.append(data)
+        if self._skip:
+            return
+        if self._href is not None:
+            self._link_buf.append(data)
+        if self._heading_buf is not None:
+            self._heading_buf.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "title" and self._in_title:
+            self._in_title = False
+            title = " ".join("".join(self._title_buf).split())
+            if title:
+                self.page_title = title
+            return
+        if tag == "script":
+            self._skip = max(0, self._skip - 1)
+            if self._in_ld_json:
+                self._in_ld_json = False
+                self._consume_ld("".join(self._ld_buf))
+            return
+        if tag in {"style", "noscript", "template", "svg"}:
+            self._skip = max(0, self._skip - 1)
+            return
+        if self._skip:
+            return
+        if tag == "a" and self._href is not None:
+            text = " ".join("".join(self._link_buf).split())
+            href = urljoin(self.page_url, self._href)
+            if text and len(text) >= 3 and not self._NOISE_TEXT.match(text):
+                if self._JOB_HREF.search(urlsplit(href).path):
+                    self.links.append((text, href))
+            self._href = None
+            self._link_buf = []
+        elif tag in {"h2", "h3", "h4"} and self._heading_buf is not None:
+            heading = " ".join("".join(self._heading_buf).split())
+            if heading and len(heading) >= 3 and not self._NOISE_TEXT.match(heading):
+                self.headings.append(heading)
+            self._heading_buf = None
+
+    def _consume_ld(self, raw: str) -> None:
+        try:
+            payload = json.loads(raw)
+        except json.JSONDecodeError:
+            return
+        stack: list[object] = [payload]
+        while stack:
+            item = stack.pop()
+            if isinstance(item, list):
+                stack.extend(item)
+            elif isinstance(item, dict):
+                kind = item.get("@type")
+                is_job = kind == "JobPosting" or (
+                    isinstance(kind, list) and "JobPosting" in kind
+                )
+                if is_job and isinstance(item.get("title"), str) and item["title"].strip():
+                    self.json_ld_jobs.append(item)
+                graph = item.get("@graph")
+                if isinstance(graph, list):
+                    stack.extend(graph)
+
+    def postings(self) -> tuple[str, list[JobPosting]]:
+        host = (urlsplit(self.page_url).hostname or "").lower()
+        employer = self.page_title or host
+        jobs: list[JobPosting] = []
+        seen: set[tuple[str, str]] = set()
+        for entry in self.json_ld_jobs:
+            title = " ".join(str(entry.get("title") or "").split())
+            if not title:
+                continue
+            raw_url = entry.get("url")
+            job_url = (
+                urljoin(self.page_url, raw_url)
+                if isinstance(raw_url, str) and raw_url.strip()
+                else self.page_url
+            )
+            org_raw = entry.get("hiringOrganization")
+            org_name = (
+                str(org_raw.get("name") or "").strip()
+                if isinstance(org_raw, dict)
+                else (str(org_raw).strip() if isinstance(org_raw, str) else "")
+            ) or employer
+            key = (title.casefold(), job_url)
+            if key in seen:
+                continue
+            seen.add(key)
+            attrs: dict[str, JsonValue] = {"extraction": "json_ld"}
+            employment_type = entry.get("employmentType")
+            if isinstance(employment_type, str):
+                attrs["employment_type"] = employment_type
+            date_posted = entry.get("datePosted")
+            if isinstance(date_posted, str):
+                attrs["date_posted"] = date_posted
+            jobs.append(
+                JobPosting(
+                    provider="employer-pages",
+                    id="employer-pages:"
+                    + hashlib.sha256(f"{job_url}\n{title}".encode()).hexdigest()[:24],
+                    title=title,
+                    url=job_url,
+                    organization=org_name,
+                    identifiers={"employer_host": host},
+                    attributes=attrs,
+                )
+            )
+        if not jobs:
+            for title, job_url in self.links:
+                key = (title.casefold(), job_url)
+                if key in seen:
+                    continue
+                seen.add(key)
+                jobs.append(
+                    JobPosting(
+                        provider="employer-pages",
+                        id="employer-pages:"
+                        + hashlib.sha256(f"{job_url}\n{title}".encode()).hexdigest()[:24],
+                        title=title,
+                        url=job_url,
+                        organization=employer,
+                        identifiers={"employer_host": host},
+                        attributes={"extraction": "job_link"},
+                    )
+                )
+        if not jobs:
+            for title in self.headings:
+                key = (title.casefold(), self.page_url)
+                if key in seen:
+                    continue
+                seen.add(key)
+                jobs.append(
+                    JobPosting(
+                        provider="employer-pages",
+                        id="employer-pages:"
+                        + hashlib.sha256(f"{self.page_url}\n{title}".encode()).hexdigest()[:24],
+                        title=title,
+                        url=self.page_url,
+                        organization=employer,
+                        identifiers={"employer_host": host},
+                        attributes={"extraction": "heading"},
+                    )
+                )
+        return employer, jobs
 
 
 class _Breadcrumb(BaseModel):
@@ -416,6 +635,14 @@ class CareerPages(SourceAdapter):
                     input_model=CareerOptions,
                 ),
                 CapabilityDescriptor(
+                    id="jobs.from_url",
+                    summary=(
+                        "Read publicly listed job postings from any public employer "
+                        "careers page URL."
+                    ),
+                    input_model=CareerUrlOptions,
+                ),
+                CapabilityDescriptor(
                     id="hiring.notice",
                     summary="Read a published hiring statement and confirm the employer's office.",
                     input_model=NoticeOptions,
@@ -424,7 +651,7 @@ class CareerPages(SourceAdapter):
         )
 
     def primitive_capabilities(self) -> set[str]:
-        return {"jobs.list", "hiring.notice"}
+        return {"jobs.list", "jobs.from_url", "hiring.notice"}
 
     def configured_options(self) -> dict[str, list[str]]:
         return {"employer": sorted(SITES)}
@@ -434,6 +661,28 @@ class CareerPages(SourceAdapter):
     ) -> AdapterResult:
         if capability_id == "hiring.notice" and isinstance(options, NoticeOptions):
             return await _notice(self.http, options.site)
+        if capability_id == "jobs.from_url" and isinstance(options, CareerUrlOptions):
+            response = await self.http.get(
+                options.url,
+                allowed_hosts=("*",),
+                allow_http=True,
+            )
+            ensure_success(response, provider=self.provider_id)
+            employer, jobs = _GenericCareersParser(response.url, response.text).postings()
+            url_items: list[JsonValue] = [
+                {"id": job.id, "title": job.title, "url": job.url} for job in jobs
+            ]
+            return AdapterResult(
+                data={
+                    "employer": employer,
+                    "url": response.source_url(),
+                    "jobs": url_items,
+                    "count": len(jobs),
+                },
+                primitives=list[Primitive](jobs),
+                source_urls=[response.source_url()],
+                attribution=employer,
+            )
         if capability_id != "jobs.list" or not isinstance(options, CareerOptions):
             raise UpstreamError("Unknown careers request")
         site = SITES[options.employer]

@@ -1,15 +1,13 @@
-"""Cited reading of published E-rate Form 470 attachments on USAC publicdata.
+"""Cited reading of public PDF, XLSX, and DOCX documents.
 
-Reads one document at a grounded ``publicdata.usac.org/EPC/Prd/Form470/`` URL and
-returns verbatim, located excerpts: PDF pages, spreadsheet cells and Word
-paragraphs. Every citation carries the fetch timestamp and the SHA-256 digest of
-the exact bytes read, so an answer can be checked against the published file.
+Reads any public HTTP or HTTPS PDF, XLSX, or DOCX URL and returns verbatim,
+located excerpts: PDF pages, spreadsheet cells and Word paragraphs. Every
+citation carries the fetch timestamp and the SHA-256 digest of the exact bytes
+read, so an answer can be checked against the published file.
 
-Grounded scope only. The URL must be HTTPS on the USAC publicdata host under the
-numeric Form 470 path, and the gateway refuses any redirect off that host. Only
-text is read: macros and formulas are never executed (spreadsheets open with
-cached values only) and no OCR is performed - a document without extractable
-text reports that honestly instead of inventing content.
+Only text is read: macros and formulas are never executed (spreadsheets open
+with cached values only) and no OCR is performed - a document without
+extractable text reports that honestly instead of inventing content.
 """
 
 from __future__ import annotations
@@ -23,7 +21,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Literal, Protocol, cast
-from urllib.parse import unquote, urlsplit
+from urllib.parse import urlsplit
 
 import pypdf
 from defusedxml.ElementTree import fromstring
@@ -34,9 +32,7 @@ from pergamon.errors import PergamonError, UpstreamRejected
 from pergamon.http import HttpGateway
 
 HOST = "publicdata.usac.org"
-ALLOWED_HOSTS: tuple[str, ...] = (HOST,)
-_PATH_PREFIX = "/EPC/Prd/Form470/"
-_ALLOWED_SUFFIXES = (".pdf", ".xlsx", ".docx")
+ALLOWED_HOSTS: tuple[str, ...] = ("*",)
 
 # Parse guards, in addition to the gateway's own response-size limit. USAC Form 470
 # attachments are small; the caps bound pathological files instead of normal ones.
@@ -65,7 +61,7 @@ class DocumentParseFailed(PergamonError):
 
 
 class DocumentRequest(BaseModel, extra="forbid"):
-    """One grounded USAC Form 470 attachment URL and what to look for in it."""
+    """One public PDF, XLSX, or DOCX URL and an optional phrase to search for."""
 
     url: str
     phrase: str | None = Field(default=None, min_length=1, max_length=300)
@@ -74,30 +70,19 @@ class DocumentRequest(BaseModel, extra="forbid"):
     @model_validator(mode="after")
     def check_url(self) -> DocumentRequest:
         parsed = urlsplit(self.url)
-        if parsed.scheme != "https":
-            raise ValueError("Only HTTPS document URLs are allowed")
+        if parsed.scheme not in {"http", "https"}:
+            raise ValueError("Only HTTP and HTTPS document URLs are allowed")
         if self.phrase is not None and not self.phrase.strip():
             raise ValueError("Supply a non-blank phrase or omit it.")
-        if parsed.netloc.lower() != HOST:
-            raise ValueError(f"Document URLs are grounded to {HOST}, not {parsed.hostname}")
-        if parsed.query or parsed.fragment or parsed.username or parsed.password:
-            raise ValueError("Document URLs must not carry a query, fragment or credentials")
-        path = parsed.path
-        if not path.startswith(_PATH_PREFIX):
-            raise ValueError(f"Document path must start with {_PATH_PREFIX}")
-        parts = path[len(_PATH_PREFIX) :].split("/")
-        if len(parts) != 3:
-            raise ValueError("Document path must be <application number>/<BEN>/<file name>")
-        application, ben, file_name = parts
-        if not application.isdigit() or not ben.isdigit():
-            raise ValueError("Application number and billed entity number must be numeric")
-        decoded = unquote(file_name)
-        if any(char in decoded for char in ("/", "\\", "\x00")):
-            raise ValueError("The attachment must be a single file name.")
-        if not file_name.lower().endswith(_ALLOWED_SUFFIXES):
-            raise ValueError(
-                f"Only {'/'.join(_ALLOWED_SUFFIXES)} documents are supported: {file_name!r}"
-            )
+        if parsed.username or parsed.password:
+            raise ValueError("Document URLs must not carry credentials")
+        if any(char.isspace() for char in self.url):
+            raise ValueError("Document URL must not contain whitespace")
+        host = (parsed.hostname or "").rstrip(".").lower()
+        if not host or "." not in host or host.endswith((".local", ".internal", ".localhost")):
+            raise ValueError(f"Document URL must carry a public host, not {parsed.hostname!r}")
+        if not host.rsplit(".", 1)[-1].isalpha():
+            raise ValueError(f"Document URL must point at a public host, not {parsed.hostname!r}")
         return self
 
 
@@ -187,11 +172,10 @@ def _find_excerpt(text: str, phrase: str | None) -> str | None:
 
 
 def _sniff(url: str, data: bytes) -> Literal["pdf", "xlsx", "docx"]:
-    """Detect the real format from content and refuse a URL that claims another."""
-    claimed = urlsplit(url).path.rsplit(".", 1)[-1].lower()
+    """Detect the real format (PDF, XLSX, or DOCX) from file magic bytes."""
     if data.startswith(b"%PDF-"):
-        actual = "pdf"
-    elif data[:4] == b"PK\x03\x04":
+        return "pdf"
+    if data[:4] == b"PK\x03\x04":
         try:
             with zipfile.ZipFile(io.BytesIO(data)) as bundle:
                 names = set(bundle.namelist())
@@ -200,18 +184,11 @@ def _sniff(url: str, data: bytes) -> Literal["pdf", "xlsx", "docx"]:
         except zipfile.BadZipFile as exc:
             raise DocumentUnsupported("The attachment is not a readable zip document") from exc
         if "word/document.xml" in names:
-            actual = "docx"
-        elif "xl/workbook.xml" in names:
-            actual = "xlsx"
-        else:
-            raise DocumentUnsupported("The attachment is a zip archive but not a xlsx or docx")
-    else:
-        raise DocumentUnsupported("The attachment is not a PDF, xlsx or docx document")
-    if actual != claimed:
-        raise DocumentUnsupported(
-            f"The URL names .{claimed} but the content is {actual}; refusing the mismatch"
-        )
-    return cast(Literal["pdf", "xlsx", "docx"], actual)
+            return "docx"
+        if "xl/workbook.xml" in names:
+            return "xlsx"
+        raise DocumentUnsupported("The attachment is a zip archive but not a xlsx or docx")
+    raise DocumentUnsupported("The attachment is not a PDF, xlsx or docx document")
 
 
 @dataclass(frozen=True, slots=True)
@@ -417,11 +394,11 @@ def _read_docx(
 
 
 async def read_document(http: HttpGateway, request: DocumentRequest) -> DocumentReport:
-    """Fetch one grounded USAC attachment and cite where its text lives."""
-    result = await http.get(request.url, allowed_hosts=ALLOWED_HOSTS)
+    """Fetch any public PDF, XLSX, or DOCX document and cite where its text lives."""
+    result = await http.get(request.url, allowed_hosts=ALLOWED_HOSTS, allow_http=True)
     if not 200 <= result.status_code < 300:
         raise UpstreamRejected(
-            f"USAC returned HTTP {result.status_code} for the document",
+            f"Upstream returned HTTP {result.status_code} for the document",
             upstream_status=result.status_code,
         )
     try:

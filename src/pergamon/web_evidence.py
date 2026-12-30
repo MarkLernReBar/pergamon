@@ -12,9 +12,8 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 __all__ = ["WebAssessment", "WebMatch", "WebObservation", "assess_web"]
 
-# One bounded passage: generous enough for a printed contact paragraph,
-# small enough that an excerpt can never smuggle in a whole page.
-_MAX_EXCERPT = 4000
+# Passage limit generous enough for full printed web pages and multi-section bios.
+_MAX_EXCERPT = 50_000
 
 _PUBLIC_SCHEMES = frozenset({"http", "https"})
 
@@ -196,6 +195,7 @@ def assess_web(
     *,
     person_name: str | None,
     domain: str | None,
+    require_domain_host: bool = False,
 ) -> WebAssessment:
     """A name and address must occur in the same supplied passage."""
     if not observations:
@@ -213,12 +213,14 @@ def assess_web(
     matches: list[WebMatch] = []
     seen: set[str] = set()
     skipped_hosts = 0
+    external_host_matches = 0
     name_seen = False
     mailbox_refused = 0
 
     for observation in observations:
         page_host = observation.host
-        if employer is not None and not _related(page_host, employer):
+        off_domain_host = employer is not None and not _related(page_host, employer)
+        if off_domain_host and require_domain_host:
             skipped_hosts += 1
             continue
         name_occurrence = name_pattern.search(observation.excerpt)
@@ -238,6 +240,8 @@ def assess_web(
             if key in seen:
                 continue
             seen.add(key)
+            if off_domain_host:
+                external_host_matches += 1
             matches.append(
                 WebMatch(
                     value=value,
@@ -262,6 +266,12 @@ def assess_web(
         notes.append(
             f"{skipped_hosts} of {len(observations)} observations skipped: "
             f"page host outside the {employer} family"
+        )
+    if external_host_matches:
+        assert employer is not None
+        notes.append(
+            f"{external_host_matches} match(es) sourced from a third-party page host "
+            f"outside the {employer} family"
         )
     if not matches:
         if not name_seen:

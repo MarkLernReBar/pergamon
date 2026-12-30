@@ -60,8 +60,9 @@ def test_subdomain_page_and_subdomain_mailbox() -> None:
     assert match.digest == source.digest
 
 
-def test_parent_domain_cannot_broaden_an_explicit_employer_scope() -> None:
+def test_parent_domain_page_is_allowed_when_mailbox_matches_or_filtered_when_strict() -> None:
     source = observation("https://mit.edu/news/", "Reach Ada Lovelace: ALICE@MIT.EDU.")
+    # Mailbox @mit.edu is still outside explicit employer scope csail.mit.edu.
     assert assess(source, domain="csail.mit.edu").state == "unresolved"
 
 
@@ -70,15 +71,23 @@ def test_name_and_mailbox_in_separate_paragraphs() -> None:
     assert assess(source).state == "unresolved"
 
 
-def test_sibling_of_the_employer_subdomain_is_outside_the_family() -> None:
+def test_off_domain_page_with_matching_mailbox_is_surfaced_with_note() -> None:
     source = observation(
         "https://www.mit.edu/news/",
         "Reach Ada Lovelace: ALICE@CSAIL.MIT.EDU.",
     )
     result = assess(source, domain="csail.mit.edu")
-    assert result.state == "unresolved"
-    assert result.matches == []
-    assert any("outside the csail.mit.edu family" in note for note in result.notes)
+    assert result.state == "candidate"
+    assert result.matches[0].value == "ALICE@CSAIL.MIT.EDU"
+    assert result.matches[0].page_host == "www.mit.edu"
+    assert result.matches[0].employer_domain == "csail.mit.edu"
+    assert any("third-party page host" in note for note in result.notes)
+
+    strict = assess_web(
+        [source], person_name="Ada Lovelace", domain="csail.mit.edu", require_domain_host=True
+    )
+    assert strict.state == "unresolved"
+    assert any("outside the csail.mit.edu family" in note for note in strict.notes)
 
 
 def test_deep_subdomain_mailbox_stays_in_family() -> None:
@@ -124,15 +133,22 @@ def test_trailing_dot_host_is_the_same_page() -> None:
         "https://csail.mit.edu.example.org/people",
     ],
 )
-def test_lookalike_and_unrelated_hosts_are_refused(url: str) -> None:
+def test_third_party_page_hosts_are_annotated_and_filtered_only_when_strict(url: str) -> None:
     source = observation(
         url,
         "Ada Lovelace — alice@csail.mit.edu",
     )
     result = assess(source)
-    assert result.state == "unresolved"
-    assert result.matches == []
-    assert any("outside the mit.edu family" in note for note in result.notes)
+    assert result.state == "candidate"
+    assert result.matches[0].mail_domain == "csail.mit.edu"
+    assert any("third-party page host" in note for note in result.notes)
+
+    strict = assess_web(
+        [source], person_name="Ada Lovelace", domain="mit.edu", require_domain_host=True
+    )
+    assert strict.state == "unresolved"
+    assert strict.matches == []
+    assert any("outside the mit.edu family" in note for note in strict.notes)
 
 
 @pytest.mark.parametrize(
@@ -165,14 +181,16 @@ def test_homoglyph_local_part_is_not_read_as_a_partial_address() -> None:
     assert result.matches == []
 
 
-def test_unicode_host_does_not_match_the_ascii_family() -> None:
+def test_unicode_host_does_not_match_the_ascii_family_when_strict() -> None:
     source = observation(
         "https://mït.edu/people",
         "Ada Lovelace — alice@csail.mit.edu",
     )
-    result = assess(source)
-    assert result.state == "unresolved"
-    assert result.matches == []
+    strict = assess_web(
+        [source], person_name="Ada Lovelace", domain="mit.edu", require_domain_host=True
+    )
+    assert strict.state == "unresolved"
+    assert strict.matches == []
 
 
 # --- provenance: verbatim excerpt, exact value, offsets, stable digest ---
@@ -470,8 +488,9 @@ def test_excerpt_must_be_a_bounded_passage() -> None:
         observation("https://web.mit.edu/a", "")
     with pytest.raises(ValidationError):
         observation("https://web.mit.edu/a", "   \n\t  ")
+    assert len(observation("https://web.mit.edu/a", "x" * 10_000).excerpt) == 10_000
     with pytest.raises(ValidationError):
-        observation("https://web.mit.edu/a", "x" * 4001)
+        observation("https://web.mit.edu/a", "x" * 50_001)
 
 
 @pytest.mark.parametrize("domain", ["mit", "mit..edu", "münchen.de", "-mit.edu", "mit.edu/x"])

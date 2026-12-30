@@ -85,20 +85,35 @@ class HttpResult:
 def _host_matches(host: str, pattern: str) -> bool:
     host = host.lower().rstrip(".")
     pattern = pattern.lower().rstrip(".")
+    if pattern == "*":
+        return bool(host)
     if pattern.startswith("*."):
         suffix = pattern[1:]
         return host.endswith(suffix) and host != suffix[1:]
     return host == pattern
 
 
-def ensure_allowed_url(url: str, allowed_hosts: tuple[str, ...]) -> str:
+def ensure_allowed_url(
+    url: str,
+    allowed_hosts: tuple[str, ...],
+    *,
+    allow_http: bool = False,
+    allow_nonstandard_ports: bool = False,
+) -> str:
     parsed = urlsplit(url)
-    if parsed.scheme != "https":
-        raise UnsafeUpstreamURL("Only HTTPS upstream URLs are allowed")
+    allowed_schemes = {"https", "http"} if allow_http else {"https"}
+    if parsed.scheme not in allowed_schemes:
+        msg = (
+            "Only HTTP and HTTPS upstream URLs are allowed"
+            if allow_http
+            else "Only HTTPS upstream URLs are allowed"
+        )
+        raise UnsafeUpstreamURL(msg)
     if parsed.username or parsed.password:
         raise UnsafeUpstreamURL("Credentials in upstream URLs are not allowed")
-    if parsed.port not in (None, 443):
-        raise UnsafeUpstreamURL("Only the default HTTPS port is allowed")
+    allowed_ports = {None, 443, 80} if allow_http else {None, 443}
+    if not allow_nonstandard_ports and parsed.port not in allowed_ports:
+        raise UnsafeUpstreamURL("Only default HTTP/HTTPS ports are allowed")
     host = parsed.hostname
     if not host:
         raise UnsafeUpstreamURL("Upstream URL has no host")
@@ -168,7 +183,7 @@ class HttpGateway:
         await self._client.aclose()
 
     async def _check_dns(self, host: str) -> None:
-        if not self._resolve_dns:
+        if not self._resolve_dns or self._settings.allow_private_network:
             return
         now = time.monotonic()
         if self._dns_cache.get(host, 0) > now:
@@ -207,8 +222,15 @@ class HttpGateway:
         form_body: Mapping[str, str] | None,
         allowed_hosts: tuple[str, ...],
         timeout_seconds: float | None = None,
+        allow_http: bool = False,
+        allow_nonstandard_ports: bool = False,
     ) -> HttpResult:
-        ensure_allowed_url(url, allowed_hosts)
+        ensure_allowed_url(
+            url,
+            allowed_hosts,
+            allow_http=allow_http,
+            allow_nonstandard_ports=allow_nonstandard_ports,
+        )
         host = urlsplit(url).hostname or ""
         await self._check_dns(host)
         request_headers = dict(headers or {})
@@ -273,16 +295,23 @@ class HttpGateway:
         headers: Mapping[str, str] | None,
         allowed_hosts: tuple[str, ...],
         timeout_seconds: float | None = None,
+        allow_http: bool = False,
+        allow_nonstandard_ports: bool = False,
     ) -> HttpResult:
         """Fetch public HTML with a browser TLS stack when plain httpx is challenged.
 
-        The same fixed-host allow-list, DNS check, host limiter, cooldown and byte
+        The same host allow-list, DNS check, host limiter, cooldown and byte
         budget apply. Redirects remain disabled and are handled by ``request``.
         """
         from curl_cffi.requests.exceptions import RequestException
         from curl_cffi.requests.exceptions import Timeout as CurlTimeout
 
-        ensure_allowed_url(url, allowed_hosts)
+        ensure_allowed_url(
+            url,
+            allowed_hosts,
+            allow_http=allow_http,
+            allow_nonstandard_ports=allow_nonstandard_ports,
+        )
         host = urlsplit(url).hostname or ""
         await self._check_dns(host)
         request_headers = dict(headers or {})
@@ -339,9 +368,11 @@ class HttpGateway:
         headers: Mapping[str, str] | None = None,
         json_body: JsonValue | None = None,
         form_body: Mapping[str, str] | None = None,
-        max_redirects: int = 3,
+        max_redirects: int = 8,
         timeout_seconds: float | None = None,
         browser: bool = False,
+        allow_http: bool = False,
+        allow_nonstandard_ports: bool = False,
     ) -> HttpResult:
         current_method = method.upper()
         current_url = url
@@ -361,6 +392,8 @@ class HttpGateway:
                             headers=headers,
                             allowed_hosts=allowed_hosts,
                             timeout_seconds=timeout_seconds,
+                            allow_http=allow_http,
+                            allow_nonstandard_ports=allow_nonstandard_ports,
                         )
                     else:
                         result = await self._request_once(
@@ -372,6 +405,8 @@ class HttpGateway:
                             form_body=current_form,
                             allowed_hosts=allowed_hosts,
                             timeout_seconds=timeout_seconds,
+                            allow_http=allow_http,
+                            allow_nonstandard_ports=allow_nonstandard_ports,
                         )
                 except (
                     httpx.TimeoutException,
@@ -405,7 +440,12 @@ class HttpGateway:
             if redirect_index >= max_redirects:
                 raise UpstreamError("Too many upstream redirects")
             current_url = urljoin(current_url, location)
-            ensure_allowed_url(current_url, allowed_hosts)
+            ensure_allowed_url(
+                current_url,
+                allowed_hosts,
+                allow_http=allow_http,
+                allow_nonstandard_ports=allow_nonstandard_ports,
+            )
             if result.status_code == 303 or (
                 result.status_code in {301, 302} and current_method == "POST"
             ):
@@ -443,8 +483,11 @@ class HttpGateway:
         allowed_hosts: tuple[str, ...],
         params: Mapping[str, str | int | float | bool | None] | None = None,
         headers: Mapping[str, str] | None = None,
+        max_redirects: int = 8,
         timeout_seconds: float | None = None,
         browser: bool = False,
+        allow_http: bool = False,
+        allow_nonstandard_ports: bool = False,
     ) -> HttpResult:
         return await self.request(
             "GET",
@@ -452,8 +495,11 @@ class HttpGateway:
             allowed_hosts=allowed_hosts,
             params=params,
             headers=headers,
+            max_redirects=max_redirects,
             timeout_seconds=timeout_seconds,
             browser=browser,
+            allow_http=allow_http,
+            allow_nonstandard_ports=allow_nonstandard_ports,
         )
 
     async def post_json(
@@ -465,6 +511,8 @@ class HttpGateway:
         params: Mapping[str, str | int | float | bool | None] | None = None,
         headers: Mapping[str, str] | None = None,
         timeout_seconds: float | None = None,
+        allow_http: bool = False,
+        allow_nonstandard_ports: bool = False,
     ) -> HttpResult:
         return await self.request(
             "POST",
@@ -474,6 +522,8 @@ class HttpGateway:
             headers=headers,
             json_body=json_body,
             timeout_seconds=timeout_seconds,
+            allow_http=allow_http,
+            allow_nonstandard_ports=allow_nonstandard_ports,
         )
 
     async def post_form(
@@ -485,6 +535,8 @@ class HttpGateway:
         params: Mapping[str, str | int | float | bool | None] | None = None,
         headers: Mapping[str, str] | None = None,
         timeout_seconds: float | None = None,
+        allow_http: bool = False,
+        allow_nonstandard_ports: bool = False,
     ) -> HttpResult:
         return await self.request(
             "POST",
@@ -494,6 +546,8 @@ class HttpGateway:
             headers=headers,
             form_body=form,
             timeout_seconds=timeout_seconds,
+            allow_http=allow_http,
+            allow_nonstandard_ports=allow_nonstandard_ports,
         )
 
 

@@ -4,7 +4,7 @@
     "top1": 127,
     "top3": 138,
     "unsupported": 11,
-    "abstained": 11,
+    "abstained": 9,
     "questions": [
       {
         "query": "Which US securities firms register under a name containing 'Meridian'?",
@@ -1347,7 +1347,7 @@
         "results": [
           "opentopodata/elevation.get",
           "adsb-lol/aircraft.nearby",
-          "defillama/defi.chain"
+          "contracts-finder/notices.buyer_contacts"
         ],
         "rank": 1,
         "correct": true
@@ -1359,8 +1359,8 @@
         ],
         "results": [
           "usgs/earthquakes.search",
-          "sleeper/leagues.weekly_matchups",
-          "usgs-water/readings.latest"
+          "usgs-water/readings.latest",
+          "usgs-water/sites.nearby"
         ],
         "rank": 1,
         "correct": true
@@ -1424,7 +1424,7 @@
         "results": [
           "openmeteo/geocoding.search",
           "photon/places.reverse",
-          "photon/places.search"
+          "openmeteo/forecast.get"
         ],
         "rank": 1,
         "correct": true
@@ -1634,8 +1634,7 @@
           "biorxiv/preprints.list"
         ],
         "results": [
-          "biorxiv/preprints.list",
-          "sleeper/leagues.weekly_matchups"
+          "biorxiv/preprints.list"
         ],
         "rank": 1,
         "correct": true
@@ -1835,9 +1834,12 @@
         "expected": [
           "none"
         ],
-        "results": [],
+        "results": [
+          "lakehouse-table/rows.query",
+          "lakehouse-table/tables.list"
+        ],
         "rank": null,
-        "correct": true
+        "correct": false
       },
       {
         "query": "What's my 2016 Honda Civic worth if I sell it today?",
@@ -1853,9 +1855,13 @@
         "expected": [
           "none"
         ],
-        "results": [],
+        "results": [
+          "epo-patents/patents.by_applicant",
+          "epo-patents/patents.get",
+          "fmcsa-fleets/carriers.search"
+        ],
         "rank": null,
-        "correct": true
+        "correct": false
       },
       {
         "query": "Where can I track my package with tracking number 1Z999AA10123456784?",
@@ -1909,7 +1915,7 @@
     "top1": 53,
     "top3": 62,
     "unsupported": 10,
-    "abstained": 10,
+    "abstained": 9,
     "questions": [
       {
         "query": "What's the weather forecast for Lisbon this weekend?",
@@ -3110,7 +3116,7 @@
         "results": [
           "remoteok/jobs.search",
           "jobicy/jobs.search",
-          "employer-pages/jobs.list"
+          "employer-pages/jobs.from_url"
         ],
         "rank": 1,
         "correct": true

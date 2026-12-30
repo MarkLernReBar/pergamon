@@ -15,6 +15,7 @@ from pathlib import Path
 import pytest
 
 from pergamon import __version__
+from pergamon.config import Settings
 from pergamon.onboarding import _launch_check, doctor, setup
 
 FAKE_VERSION = f"pergamon {__version__} (fake)"
@@ -45,6 +46,11 @@ def _fake_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setitem(
+        Settings.model_config,
+        "env_file",
+        (home / ".config/pergamon/.env", ".env"),
+    )
     return home
 
 
@@ -66,6 +72,7 @@ def test_doctor_reports_healthy_install(
 ) -> None:
     bin_dir = _fake_bin(tmp_path, monkeypatch)
     _fake_home(tmp_path, monkeypatch)
+    monkeypatch.chdir(tmp_path)
     monkeypatch.delenv("PERGAMON_CONTACT_EMAIL", raising=False)
 
     report = doctor()

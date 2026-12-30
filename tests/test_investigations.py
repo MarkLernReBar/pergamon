@@ -51,7 +51,7 @@ async def test_held_workflow_pages_and_record_reads(settings):
     seen = []
     server = _server(settings, usac_handler(APPLICATIONS, FUNDED, calls=seen))
     async with connect(server) as client, connect(server) as other:
-        assert len((await client.list_tools()).tools) == 5
+        assert len((await client.list_tools()).tools) == 7
         args = {
             "topic": "workflow",
             "query": "erate",

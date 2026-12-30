@@ -9,7 +9,7 @@
     "fmcsa-safer:carriers.get"
    ],
    "needs": null,
-   "limits": "US companies registered with FMCSA. Each company files its own counts, so check counts_filed.",
+   "limits": "US companies registered with FMCSA, including officers, phones, emails and mailing addresses. Each company files its own counts, so check counts_filed.",
    "match": [
     "\\b(?:trucks?|semis?|tractor[- ]trailers?|fleets?|power units|box trucks|vans|coaches|buses|cdl|haulers?|carriers?|trucking|hazmat|usdot|dot number|freight)\\b",
     "\\b(?:compan\\w+|firms?|contractors?)\\b.*\\b(?:run|runs|operates?) (?:\\w+ )?\\d+ or more vehicles\\b"
@@ -167,7 +167,7 @@
     "workday:jobs.search"
    ],
    "needs": null,
-   "limits": "Needs the employer's own job board name. Small firms often have none.",
+   "limits": "Supports employer ATS boards and public careers page URLs via employer-pages:jobs.from_url.",
    "match": [
     "\\b(?:is|are|does)\\b.*\\b(?:hiring|recruiting)\\b",
     "\\b(?:open (?:roles?|positions?)|headcount growth)\\b",
@@ -214,7 +214,7 @@
     "bbb:businesses.search"
    ],
    "needs": null,
-   "limits": "Directory listings can be old. Never present an email or title from one as verified.",
+   "limits": "Directory listings can be stale; check dates and cite sources alongside primary registers.",
    "match": [
     "\\b(?:phone numbers?|who should i contact|listed (?:owner|contact|phone)|owner or manager|contact (?:at|for)|bbb rating|(?:lawyers?|attorneys?)\\b.*\\b(?:firm|employ))\\b"
    ],

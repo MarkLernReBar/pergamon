@@ -9,7 +9,7 @@ Generated from the live provider registry. Do not edit by hand. Browse the [data
 | [Finance & markets](#finance-markets) | 20 | 40 | Company filings and financial statements, banks, exchange rates, crypto, macro statistics and consumer complaints. |
 | [Government & law](#government-law) | 17 | 28 | Legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
 | [Procurement & spending](#procurement-spending) | 5 | 7 | Public contracts, tenders, awards, recipients and government spending. |
-| [Jobs & careers](#jobs-careers) | 13 | 21 | Public job boards and employer vacancy pages. |
+| [Jobs & careers](#jobs-careers) | 13 | 22 | Public job boards and employer vacancy pages. |
 | [Research & academia](#research-academia) | 22 | 39 | Scholarly papers, preprints, citations, research profiles and repositories. |
 | [Health & medicine](#health-medicine) | 6 | 11 | Clinical trials, healthcare providers, hospitals, drug labels, recalls and global health statistics. |
 | [Science & biotech](#science-biotech) | 9 | 17 | Biodiversity, proteins, molecules, structures, species and consumer product composition. |
@@ -144,7 +144,7 @@ Public job boards and employer vacancy pages.
 | **ATS Technographics, Org-Chart & Hiring Signals** (`ats-intel`) | `board.analyze` | Public employer job board postings. — Public employer ATS job board |
 | **BambooHR job boards** (`bamboohr`) | `jobs.list`, `jobs.get` | Public job-board data; employer content terms apply — BambooHR / hiring employer |
 | **Breezy HR job boards** (`breezy`) | `jobs.list` | Public job-board data; employer content terms apply — Breezy HR / hiring employer |
-| **Employer careers pages** (`employer-pages`) | `jobs.list`, `hiring.notice` | Employer website terms. Link to the original posting. — Employer careers page |
+| **Employer careers pages** (`employer-pages`) | `jobs.list`, `jobs.from_url`, `hiring.notice` | Employer website terms. Link to the original posting. — Employer careers page |
 | **Greenhouse job boards** (`greenhouse`) | `jobs.list`, `jobs.get` | Public job-board data; employer content terms apply — Greenhouse / hiring employer |
 | **Jobicy remote jobs** (`jobicy`) | `jobs.search` | Jobicy API public feed; credit Jobicy with a direct link to the source — Jobicy |
 | **Lever job boards** (`lever`) | `postings.list`, `postings.get` | Public job-board data; employer content terms apply — Lever / hiring employer |

@@ -2119,7 +2119,7 @@
       },
       "DocumentRequest": {
         "additionalProperties": false,
-        "description": "One grounded USAC Form 470 attachment URL and what to look for in it.",
+        "description": "One public PDF, XLSX, or DOCX URL and an optional phrase to search for.",
         "properties": {
           "max_matches": {
             "default": 8,
@@ -5183,8 +5183,8 @@
             "title": "Ip"
           },
           "preview": {
-            "default": true,
-            "description": "Offline preview by default.",
+            "default": false,
+            "description": "Set true for an offline preview plan.",
             "title": "Preview",
             "type": "boolean"
           },

@@ -26998,6 +26998,17 @@
         }
       },
       {
+        "id": "jobs.from_url",
+        "summary": "Read publicly listed job postings from any public employer careers page URL.",
+        "required": [
+          "url"
+        ],
+        "optional": [],
+        "example": {
+          "url": "https://www.myguyhvac.com/employment/"
+        }
+      },
+      {
         "id": "hiring.notice",
         "summary": "Read a published hiring statement and confirm the employer's office.",
         "required": [
@@ -28935,7 +28946,7 @@
     "operations": [
       {
         "id": "carriers.search",
-        "summary": "Find companies by how many trucks and drivers they have, with a total count, address and phone.",
+        "summary": "Find companies by how many trucks and drivers they have, with a total count, address, phone, email and officers.",
         "required": [],
         "optional": [
           "name",
@@ -70638,7 +70649,8 @@
         ],
         "optional": [
           "limit",
-          "page"
+          "page",
+          "include_sole_traders"
         ],
         "example": {
           "activity": "62.01Z",
@@ -78142,7 +78154,7 @@
     "operations": [
       {
         "id": "leagues.scoring_settings",
-        "summary": "Scoring settings and roster slots of a Sleeper-published example league season.",
+        "summary": "Scoring settings, roster slots and metadata of a Sleeper league.",
         "required": [],
         "optional": [
           "league_id"
@@ -78159,7 +78171,7 @@
       },
       {
         "id": "leagues.weekly_matchups",
-        "summary": "Team points and winners for one past week of a Sleeper-published example league. No players, owners or rosters.",
+        "summary": "Team points, winners, starters and players for one week of a Sleeper league.",
         "required": [
           "week"
         ],
@@ -79820,7 +79832,7 @@
     "operations": [
       {
         "id": "reviews.app",
-        "summary": "Total, positive and negative public review counts and the newest review IDs, timestamps and vote counts for a Steam app ID.",
+        "summary": "Total, positive and negative public review counts and recent reviews with text, author metadata, timestamps and vote counts for a Steam app ID.",
         "required": [
           "app_id"
         ],
@@ -84458,7 +84470,7 @@
       },
       {
         "id": "notices.buyer_contacts",
-        "summary": "Published buyer contact mailbox(es) of one UK Contracts Finder notice, read from its OCDS release by exact notice id.",
+        "summary": "Published buyer contact point(s) (name, email, telephone) of one UK Contracts Finder notice, read from its OCDS release by exact notice id.",
         "required": [
           "notice_id"
         ],

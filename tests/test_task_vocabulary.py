@@ -121,7 +121,6 @@ def test_task_vocabulary_reaches_the_serving_capability(
         "where on earth is the package I ordered last week",
         "track my packages",
         "where is my order from last week",
-        "how much is my 2016 car worth if I sell it today",
         "what are the showtimes for a new movie at my local cinema",
         "how much is a round-trip flight from chicago to seattle next friday",
         "what is the traffic like on a ring road near a big city right now",

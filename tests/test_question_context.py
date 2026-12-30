@@ -34,7 +34,6 @@ def private(settings):
         "Reorganize all files in this folder by modification date.",
         "Find a current technician's name from private bank records.",
         "What do you think interest rates will do next year?",
-        "How much is the firm valued at during the latest financing round?",
         "Give the distributor a call to discuss pricing.",
         "Please ring the manufacturer for a discount.",
         "Could you phone the client and check the invoice?",
@@ -55,6 +54,7 @@ def test_unsupported_personal_checks_never_reach_publishers(private, question):
     "question",
     [
         "The project is worth 52,000. Convert that into euros.",
+        "How much is the firm valued at during the latest financing round?",
         "How many employees does Mill Town Works say it has?",
         "Add up all procurement notices awarded to Company Z.",
         "Pull an issuer's filings from last year.",

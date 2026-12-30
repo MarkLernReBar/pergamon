@@ -25,7 +25,13 @@ from pergamon.errors import UnsafeUpstreamURL, UpstreamRateLimited
 from pergamon.http import HttpGateway
 
 
-def _allow_loopback_only(url: str, allowed_hosts: tuple[str, ...]) -> str:
+def _allow_loopback_only(
+    url: str,
+    allowed_hosts: tuple[str, ...],
+    *,
+    allow_http: bool = False,
+    allow_nonstandard_ports: bool = False,
+) -> str:
     parsed_url = urlsplit(url)
     if parsed_url.scheme != "http" or parsed_url.hostname not in {"127.0.0.1", "localhost"}:
         raise UnsafeUpstreamURL(f"Test gateway only reaches the loopback server: {url}")

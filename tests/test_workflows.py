@@ -341,7 +341,7 @@ async def test_compact_mcp_runs_and_lists_workflows_without_extra_tools(settings
         compact=True,
     )
     try:
-        assert len(await server.list_tools()) == 5
+        assert len(await server.list_tools()) == 8
         listing = list(await server.read_resource("pergamon://workflows"))
         assert len(json.loads(listing[0].content)) == len(list_workflows())
         schema = list(await server.read_resource("pergamon://workflows/hiring"))

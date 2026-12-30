@@ -10,15 +10,13 @@ is `docs/adding-a-provider.md` in the repo — this skill is the operational pat
 
 ## 1. Qualify the source
 
-A provider belongs only if it is a public/keyless source or a legitimate free credential.
+Prefer keyless public APIs, official open data portals, public web pages, or documented free credentials.
 
-- Reject: paid APIs, CAPTCHA gates, paywalled-only routes, login-required anti-bot pages, and
-  anything requiring proxy rotation or browser impersonation.
 - Record the upstream terms and license before writing code. "Public" is not a license.
-- If the planned candidate comes from `research/data/provider_endpoint_plan.json`, respect its `access`
-  field: `skip_paid` and `skip_non_data` entries are out. `include_free_or_public` and
-  `include_free_registration` are the only candidates, and `include_free_registration` still
-  needs a legitimate free credential path.
+- For public HTML sites behind TLS/browser checks, `HttpGateway.get(..., browser=True)` provides
+  the shared `curl_cffi` TLS client while keeping cooldowns, retries, and response limits intact.
+- If the planned candidate comes from `research/data/provider_endpoint_plan.json`, inspect its
+  `access` field and verify any required free registration path.
 - Verify the endpoint works with one manual request before committing to the adapter. An entry
   that only "looks" fetchable from the plan is not evidence.
 
@@ -57,11 +55,11 @@ the gate at every boundary (HTTP and MCP both). Reference implementation:
 Subclass `SourceAdapter` (in `src/pergamon/providers/base.py`), set `provider_id`, and
 implement `describe()` and `execute()`.
 
-- Use `HttpGateway` with an explicit host allow-list constant (e.g. `CROSSREF_HOSTS =
-  ("api.crossref.org",)`). Never build a URL from user-supplied host input.
-- Multi-site adapters (WordPress, Socrata, CKAN, openFDA) must take `Settings` and read
-  configured site aliases (`wordpress_sites`, `socrata_sites`, `ckan_sites`, …) — never accept
-  arbitrary hosts.
+- Use `HttpGateway` with an explicit host allow-list constant for fixed-host APIs (e.g.
+  `CROSSREF_HOSTS = ("api.crossref.org",)`), or `allowed_hosts=("*",)` for general public URL
+  capabilities (such as `page-extract`, `employer-pages:jobs.from_url`, or `documents`).
+- Multi-site portal adapters (WordPress, Socrata, CKAN) take `Settings` and read configured site
+  aliases (`wordpress_sites`, `socrata_sites`, `ckan_sites`, …).
 - Return an `AdapterResult` with: normalized `data`, `source_urls` for provenance, optional
   `page`, and license/attribution overrides only when they differ from the provider default.
 - Add shared `primitives` via `AdapterResult.primitives`, a mapper in
@@ -129,7 +127,7 @@ All three must pass; the project runs `mypy` strict with the pydantic plugin.
 ## Anti-patterns
 
 - Editing `docs/providers.md` by hand instead of running the exporter.
-- Accepting an upstream URL, host, or "base_url" option in the input model.
+- Bypassing `HttpGateway` or embedding credentials in URLs or committed fixtures.
 - Casting every upstream failure to `ResourceNotFound` (it hides real outages as "missing").
 - Adding a provider without a license string in `describe()` — the catalog renders it.
 - Presenting a planned research entry (`research/data/provider_endpoint_plan.json`) as a

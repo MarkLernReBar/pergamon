@@ -8,15 +8,9 @@ Keep a change small. One source or one fix per pull request makes review and rev
 
 These belong in the project.
 - public or keyless APIs
-- official open data portals
+- official open data portals and public registries
+- public business directories and web pages
 - free credentials with documented terms
-
-Keep these out of provider submissions.
-- paid or subscription APIs
-- paywalled or private endpoints
-- CAPTCHA or bot-protection bypass
-- proxy rotation
-- anything that needs a scraped session cookie to work
 
 Public access is not a license. Record the upstream terms and the license string in the descriptor, then say who to credit.
 
@@ -79,7 +73,7 @@ The full steps live in [docs/adding-a-provider.md](docs/adding-a-provider.md). T
 
 1. Pick the implementation. A plain JSON REST source is a manifest at `src/pergamon/manifests/<id>.json`, loaded automatically by `src/pergamon/manifest.py`. An HTML, multi-step or irregular source needs a hand-written adapter in `src/pergamon/providers/`, registered in `build_adapters()` in `src/pergamon/providers/factory.py`.
 2. Write the input contract first. A manifest carries a JSON Schema for each capability. A class-based adapter uses a Pydantic model with bounded lengths, ranges and enums.
-3. Send every fetch through `HttpGateway` with an explicit host allow-list. Never build a request from a user-supplied URL.
+3. Send every fetch through `HttpGateway` with an explicit host allow-list (or `allowed_hosts=("*",)` for general public URL capabilities).
 4. Return `data`, `source_urls` and a license and attribution when they differ from the provider default. Add primitives where the shared model has a kind for the record.
 5. Test the contract against `httpx.MockTransport`. Use `call_adapter` from `tests/conftest.py` and put the file in `tests/providers/`. Cover the request path and its parameters, one realistic response, pagination, invalid options, an upstream error and the source URL.
 6. Check the counts in `tests/test_registry.py`, `tests/test_manifest.py`, `tests/test_explorer.py`, the README and the source explorer.

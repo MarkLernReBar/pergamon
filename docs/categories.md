@@ -11,7 +11,7 @@ and task cards by these categories.
 | **Finance & markets** | 20 | 40 | 14 | Company filings and financial statements, banks, exchange rates, crypto, macro statistics and consumer complaints. |
 | **Government & law** | 17 | 28 | 11 | Legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
 | **Procurement & spending** | 5 | 7 | 4 | Public contracts, tenders, awards, recipients and government spending. |
-| **Jobs & careers** | 13 | 21 | 2 | Public job boards and employer vacancy pages. |
+| **Jobs & careers** | 13 | 22 | 2 | Public job boards and employer vacancy pages. |
 | **Research & academia** | 22 | 39 | 11 | Scholarly papers, preprints, citations, research profiles and repositories. |
 | **Health & medicine** | 6 | 11 | 5 | Clinical trials, healthcare providers, hospitals, drug labels, recalls and global health statistics. |
 | **Science & biotech** | 9 | 17 | 6 | Biodiversity, proteins, molecules, structures, species and consumer product composition. |

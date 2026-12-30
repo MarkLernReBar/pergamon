@@ -170,7 +170,7 @@
     ],
     "example_question": "Find current job openings at a company or on a public job board.",
     "provider_count": 13,
-    "operation_count": 21,
+    "operation_count": 22,
     "task_count": 2,
     "sample_providers": [
       "ashby",

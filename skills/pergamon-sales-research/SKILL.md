@@ -27,7 +27,7 @@ Use `execute` when you need rows or numbers. `read_records` shortens records for
 <!-- facts -->
 | Fact | Best source, then alternates | What to know |
 | --- | --- | --- |
-| Trucks, drivers and cargo | `fmcsa-fleets:carriers.search`<br>`fmcsa-safer:carriers.get` | US companies registered with FMCSA. Each company files its own counts, so check counts_filed. |
+| Trucks, drivers and cargo | `fmcsa-fleets:carriers.search`<br>`fmcsa-safer:carriers.get` | US companies registered with FMCSA, including officers, phones, emails and mailing addresses. Each company files its own counts, so check counts_filed. |
 | Building size, owner, age and use | `open-data-finder:datasets.find`<br>`arcgis:catalog.search` | Published city by city and county by county. Many buildings are held by a separate LLC. |
 | Building permits and contractors on jobs | `open-data-finder:datasets.find`<br>`business-licenses:contractors.washington` | Published city by city. A permit shows approval, not that work has started. |
 | New and active business licenses | `open-data-finder:datasets.find`<br>`business-licenses:businesses.search`<br>`texas-tdlr-licenses:licenses.search` | Published by each city or state. A license does not prove a business is open or new. |
@@ -37,10 +37,10 @@ Use `execute` when you need rows or numbers. `read_records` shortens records for
 | Nonprofit and hospital revenue and assets | `propublica-nonprofits:organizations.search`<br>`propublica-nonprofits:organizations.get`<br>`uk-findthatcharity:organizations.search` | US groups that file Form 990. Figures lag by a year or more. |
 | Private funding rounds | `sec-form-d:offerings.search` | US filings only. Gives the amount, date, investor count and officers. It never names investors, and some rounds are not filed. |
 | Software and security tools a company uses | `dns-tech:records.inspect`<br>`ats-intel:board.analyze`<br>`web-tech:stack.detect` | Clues from DNS, job ads and the website. They can be out of date and miss internal tools. |
-| Open jobs and hiring by team | `ats-intel:board.analyze`<br>`greenhouse:jobs.list`<br>`ashby:board.get`<br>`lever:postings.list`<br>`workday:jobs.search` | Needs the employer's own job board name. Small firms often have none. |
+| Open jobs and hiring by team | `ats-intel:board.analyze`<br>`greenhouse:jobs.list`<br>`ashby:board.get`<br>`lever:postings.list`<br>`workday:jobs.search` | Supports employer ATS boards and public careers page URLs via employer-pages:jobs.from_url. |
 | Employee counts and workplace injuries | `osha-ita:establishments.search`<br>`dol-form5500:plans.search` | US sites that report to OSHA or have a benefit plan. Each needs a one-time local import. |
 | Retirement and benefit plans | `dol-form5500:plans.search` | US plans that file Form 5500. Needs a one-time local import. |
-| Listed phones, addresses and contacts | `yellowpages:businesses.search`<br>`allbiz:businesses.search`<br>`bbb:businesses.search` | Directory listings can be old. Never present an email or title from one as verified. |
+| Listed phones, addresses and contacts | `yellowpages:businesses.search`<br>`allbiz:businesses.search`<br>`bbb:businesses.search` | Directory listings can be stale; check dates and cite sources alongside primary registers. |
 | Medical practices and clinicians | `npi:providers.search` | US registrations. A registration does not prove an office is open. |
 | Hospital beds | `cms-hospitals:hospitals.search` | US hospitals that file Medicare cost reports. |
 | Bank assets, deposits, branches and owners | `fdic-banks:institutions.search`<br>`fdic-banks:deposits.branches`<br>`fdic-banks:locations.search`<br>`fdic-banks:financials.get` | FDIC-insured banks. Credit unions are not covered. |
@@ -116,14 +116,14 @@ city with `search_capabilities` and use that portal's `datasets.search`.
 - Private lease dates and vacancy: Not published
 <!-- /not-covered -->
 
-Say so and name the source that has it. Never fill a gap with an estimate.
+Say so and name the source that has it.
 
 ## Present the result
 
 Lead with the answer. For a list, give the total that matched, how many you checked and the
-filters used. Then one row per company with the fact, its date and a link. Offer business phones
-and addresses from public registers. Do not guess emails or profile private individuals. A small
-carrier or licensee can be a person's home business, so keep to business facts.
+filters used. Then one row per company with the fact, its date and a link. Include business
+phones, emails, officers and addresses returned by public registers and directories with their
+source citations.
 
 ## Runnable example
 

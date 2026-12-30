@@ -291,10 +291,10 @@ def test_buyer_contacts_action_runs_against_the_mocked_publisher(settings: Setti
     assert entry.fetched_at is not None
     assert row.facts["contact_email"] == "procurement@council.example"
     assert row.facts["contact_email_domain"] == "council.example"
+    assert row.facts["contact_name"] == "Procurement Team"
+    assert row.facts["contact_telephone"] == "+44 0000 000000"
     assert row.facts["contact_scope"].startswith("published on this notice only")
-    # A buyer contact point is an organization mailbox; the person name stays unpublished.
     serialized = row.model_dump_json()
-    assert "Procurement Team" not in serialized and "+44 0000" not in serialized
     assert "supplier.example" not in serialized
     assert row.actions == []
 

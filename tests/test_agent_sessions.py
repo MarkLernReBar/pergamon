@@ -33,11 +33,13 @@ def test_agent_resolves_or_clarifies_locally(settings, tmp_path, capsys):
         need = client.agent({"query": task, "preview": False})
         assert need.status == "clarify"
         assert set(need.plan.workflow.required) == {"funding_year", "start_date", "end_date"}
-        prepared = client.agent({"query": task, "inputs": INPUTS})
+        prepared = client.agent({"query": task, "inputs": INPUTS, "preview": True})
         assert prepared.preview.status == "preview" and not prepared.preview.sources
         assert prepared.run.preview is False
         assert prepared.preview.recipe.inputs.state == "TX"
-        company = client.agent({"query": "Who owns GitHub (LEI 6354003LMZZAKOPXLX69)?"})
+        company = client.agent(
+            {"query": "Who owns GitHub (LEI 6354003LMZZAKOPXLX69)?", "preview": True}
+        )
         assert company.preview.recipe.inputs.lei == "6354003LMZZAKOPXLX69"
         assert company.preview.recipe.workflow == "company"
         assert not list(tmp_path.iterdir())
@@ -45,7 +47,7 @@ def test_agent_resolves_or_clarifies_locally(settings, tmp_path, capsys):
     hit = json.loads(capsys.readouterr().out)[0]
     assert hit["kind"] == "workflow" and hit["plan"]["workflow"]["name"] == "erate"
     assert "pergamon-procurement" in str(hit["plan"]["handoff"])
-    assert main(["agent", TASK, "--max-pages", "2"]) == 0
+    assert main(["agent", TASK, "--max-pages", "2", "--preview"]) == 0
     preview = json.loads(capsys.readouterr().out)
     assert preview["run_argv"] == ["pergamon", "agent", TASK, "--max-pages", "2", "--run"]
     assert preview["preview"]["recipe"]["limit"] == 20
@@ -59,7 +61,7 @@ def test_agent_resolves_or_clarifies_locally(settings, tmp_path, capsys):
         "--csv",
         str(tmp_path / "buyers.csv"),
     ]
-    assert main(export) == 0
+    assert main([*export, "--preview"]) == 0
     prepared = json.loads(capsys.readouterr().out)
     assert prepared["run_argv"] == ["pergamon", *export, "--run"]
     assert "--csv" in prepared["guidance"] and "reopen_argv" in prepared["guidance"]
@@ -239,11 +241,23 @@ async def test_compact_stdio_reads_cli_sessions_without_polling_publishers(setti
     async with stdio_client(launcher) as (r, w), ClientSession(r, w) as mcp:
         await mcp.initialize()
         listing = (await mcp.list_tools()).tools
-        assert len(listing) == 5
+        assert len(listing) == 8
+        assert {tool.name for tool in listing} == {
+            "ask",
+            "execute",
+            "execute_batch",
+            "plan",
+            "probe_account",
+            "read_records",
+            "research",
+            "search_capabilities",
+        }
         assert not next(
             tool for tool in listing if tool.name == "research"
         ).annotations.readOnlyHint
-        offline_plan = await mcp.call_tool("research", {"topic": "agent", "query": TASK})
+        offline_plan = await mcp.call_tool(
+            "research", {"topic": "agent", "query": TASK, "preview": True}
+        )
         assert offline_plan.structuredContent["status"] == "preview"
         reopened = await mcp.call_tool("research", {"topic": "session", "query": saved.session})
         result = reopened.structuredContent

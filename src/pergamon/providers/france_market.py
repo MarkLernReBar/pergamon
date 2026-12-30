@@ -1,14 +1,13 @@
-"""France market slice: active legal entities by primary NAF code with a local establishment.
+"""France market slice: active businesses by primary NAF code with a local establishment.
 
 Recherche d'entreprises filters two different things. `activite_principale` and
 `etat_administratif` apply to the legal unit (SIREN). `departement` applies to
 establishments (SIRET), and the response lists those establishments under
 `matching_etablissements`. The head office (`siege`) can sit in another department,
-and the matched establishments include closed ones. A company is therefore reported
+and the matched establishments include closed ones. A business is therefore reported
 only when this module can prove from the response that
-  1. the legal unit is active and its primary NAF equals the requested code,
-  2. the legal unit is not a natural person (sole traders are not legal entities and
-     their trade name is a personal name), and
+  1. the unit is active and its primary NAF equals the requested code,
+  2. sole traders are included unless ``include_sole_traders=False``, and
   3. at least one returned establishment is open and its INSEE commune code lies in
      the requested department.
 Every other upstream row is returned under `excluded` with its reason, never dropped.
@@ -65,6 +64,13 @@ class FranceMarketOptions(BaseModel, extra="forbid"):
     )
     limit: int = Field(default=10, ge=1, le=25, description="Upstream maximum is 25 per page.")
     page: int = Field(default=1, ge=1, le=10_000)
+    include_sole_traders: bool = Field(
+        default=True,
+        description=(
+            "Include sole traders (entrepreneurs individuels). Set false for corporate "
+            "legal entities only."
+        ),
+    )
 
     @model_validator(mode="after")
     def _inside_result_window(self) -> Self:
@@ -128,17 +134,19 @@ def department_of_commune(code: str | None) -> str | None:
 
 
 def market_params(options: FranceMarketOptions) -> dict[str, str | int]:
-    return {
+    params: dict[str, str | int] = {
         "activite_principale": options.activity,
         "departement": options.department,
         "etat_administratif": "A",
-        "est_entrepreneur_individuel": "false",
         "minimal": "true",
         "include": "siege,matching_etablissements",
         "limite_matching_etablissements": MATCHING_LIMIT,
         "page": options.page,
         "per_page": options.limit,
     }
+    if not options.include_sole_traders:
+        params["est_entrepreneur_individuel"] = "false"
+    return params
 
 
 def _obj(value: JsonValue | None) -> dict[str, JsonValue]:
@@ -193,12 +201,12 @@ def _classify(
             siren=siren, reason="missing_siren", detail="No 9-digit SIREN in the row."
         )
     legal_form = _text(row, "nature_juridique")
-    if legal_form is not None and legal_form.startswith("1"):
+    if not options.include_sole_traders and legal_form is not None and legal_form.startswith("1"):
         return FranceMarketExclusion(
             siren=siren,
             reason="natural_person",
             detail=(
-                f"Legal form {legal_form} is a natural person, not a legal entity; name withheld."
+                f"Legal form {legal_form} is a sole trader excluded by include_sole_traders=False."
             ),
         )
     if _text(row, "etat_administratif") != "A":
@@ -351,6 +359,7 @@ def build_market_result(
                 "department": options.department,
                 "limit": options.limit,
                 "page": options.page,
+                "include_sole_traders": options.include_sole_traders,
             },
             "basis": {
                 "jurisdiction": "FR",
@@ -359,7 +368,7 @@ def build_market_result(
                 "filters": {
                     "legal_unit_active": True,
                     "legal_unit_primary_naf": options.activity,
-                    "natural_persons_excluded": True,
+                    "natural_persons_excluded": not options.include_sole_traders,
                     "open_establishment_in_department": options.department,
                 },
                 "department_proof": "INSEE commune code of an open matched establishment",

@@ -422,7 +422,7 @@ async def test_a_failed_later_page_is_not_a_complete_screen(monkeypatch):
 async def test_scope_names_the_rows_read_and_the_names_left_unsearched(monkeypatch):
     monkeypatch.setattr("pergamon.federal._queries", lambda names: [])
     covered = _op("1", "ZEPHYR MECHANICAL LLC", "100 W TEST ST")
-    person = _op("2", "JOHN SMITH", "200 W TEST ST")
+    person = _op("2", "AIR SERVICE LLC", "200 W TEST ST")
     fake = Fake(
         {"ZEPHYR MECHANICAL": [[], []]},
         {},

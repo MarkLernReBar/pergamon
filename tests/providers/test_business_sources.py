@@ -29,6 +29,9 @@ FRANCE_RESULT = {
     "nature_juridique": "7210",
     "etat_administratif": "A",
     "activite_principale": "72.19Z",
+    "tranche_effectif_salarie": "51",
+    "dirigeants": [{"nom": "DUPONT", "prenoms": "JEAN", "qualite": "Président"}],
+    "finances": {"2024": {"ca": 5000000, "resultat_net": 250000}},
     "siege": {
         "adresse": "1 RUE HONORE DAUMIER 78180 MONTIGNY-LE-BRETONNEUX",
         "code_postal": "78180",
@@ -42,6 +45,9 @@ BRREG_ENTITY = {
     "navn": "EQUINOR ASA",
     "registreringsdatoEnhetsregisteret": "1995-03-12",
     "hjemmeside": "www.equinor.com",
+    "antallAnsatte": 21500,
+    "telefon": "+47 51 99 00 00",
+    "epostadresse": "contact@equinor.example",
     "konkurs": False,
     "organisasjonsform": {"kode": "ASA", "beskrivelse": "Allmennaksjeselskap"},
     "naeringskode1": {"kode": "06.100", "beskrivelse": "Utvinning av råolje"},
@@ -130,6 +136,9 @@ async def test_france_search_normalizes_and_pages(settings) -> None:
         "siret": "18008904700013",
         "naf": "72.19Z",
     }
+    assert record["employee_band"] == "51"
+    assert record["dirigeants"] == [{"nom": "DUPONT", "prenoms": "JEAN", "qualite": "Président"}]
+    assert record["finances"] == {"2024": {"ca": 5000000, "resultat_net": 250000}}
     assert result.page is not None
     assert result.page.next_cursor == "2"
     assert result.page.total == 2
@@ -217,6 +226,9 @@ async def test_brreg_search_pages_and_normalizes(settings) -> None:
     assert record["address"] == "Forusbeen 50"
     assert record["location"] == "4035 STAVANGER, STAVANGER"
     assert record["legal_form"] == "Allmennaksjeselskap"
+    assert record["employees"] == 21500
+    assert record["phone"] == "+47 51 99 00 00"
+    assert record["email"] == "contact@equinor.example"
     assert result.page.next_cursor == "1"
     assert result.primitives[0].website == "https://www.equinor.com"
 

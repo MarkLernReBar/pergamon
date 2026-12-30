@@ -196,7 +196,7 @@ def test_clarify_and_unmatched_never_offer_an_action(local):
     assert "cli_argv" not in handoff and "mcp" not in handoff
     unknown = local.post("/v1/plan", json={"task": "workflow unknown"}).raise_for_status().json()
     assert "handoff" not in unknown
-    board = local.post("/v1/plan", json={"task": "jobs on Greenhouse"}).raise_for_status().json()
+    board = local.post("/v1/plan", json={"task": "greenhouse:jobs.list"}).raise_for_status().json()
     assert board["handoff"]["skill"] == "pergamon-hiring"
     assert "cli_argv" not in board["handoff"] and "mcp" not in board["handoff"]
     assert not board["calls"]

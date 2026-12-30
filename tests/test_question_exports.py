@@ -122,7 +122,7 @@ async def test_mcp_question_opt_in(settings):
     settings.enable_ask = True
     server = create_server(settings, compact=True)
     tools = {x.name: x for x in await server.list_tools()}
-    assert len(tools) == 6 and tools["ask"].annotations.readOnlyHint
+    assert len(tools) == 8 and tools["ask"].annotations.readOnlyHint
     result = await server.call_tool("ask", {"question": Q, "preview": True})
     assert result[1]["status"] == "preview"
     assert result[1]["calls"][0]["options"] == {"ein": "131684331"}

@@ -189,7 +189,7 @@ async def test_live_run_exports_cited_candidates_with_prefixed_columns(
     assert run_call[0].preview is False and run_call[0].limit == 5
     assert run_call[1] is export_call[1]
     assert export_call[0].topic == "session" and export_call[0].inputs == {"part": "csv"}
-    assert export_call[0].preview is True
+    assert export_call[0].preview is False
 
     row = report.rows[0]
     assert row.candidate_count == 2

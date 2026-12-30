@@ -46,6 +46,14 @@ AUTH_CASES = {
         "env": "PERGAMON_LAKEHOUSE_DIR",
         "options": {"query": "Acme", "state": "TX", "limit": 5},
     },
+    ("lakehouse-table", "tables.list"): {
+        "env": "PERGAMON_LAKEHOUSE_DIR",
+        "options": {},
+    },
+    ("lakehouse-table", "rows.query"): {
+        "env": "PERGAMON_LAKEHOUSE_DIR",
+        "options": {"table": "fl_lodging", "limit": 5},
+    },
     ("faa-aircraft", "owners.search"): {
         "env": "PERGAMON_LAKEHOUSE_DIR",
         "options": {"state": "TX", "aircraft_class": "jet", "min_aircraft": 3, "limit": 5},
@@ -724,6 +732,11 @@ def declared_cases() -> list[Case]:
         Case("employer-pages", "jobs.list", {"employer": "my-guy-hvac"}),
         Case("employer-pages", "jobs.list", {"employer": "ds-air-heating"}),
         Case("employer-pages", "jobs.list", {"employer": "mr-duct"}),
+        Case(
+            "employer-pages",
+            "jobs.from_url",
+            {"url": "https://www.myguyhvac.com/employment/"},
+        ),
         Case("employer-pages", "hiring.notice", {"site": "ralphs-heating"}),
         Case("greenhouse", "jobs.list", {"board_token": "stripe"}),
         Case("greenhouse", "jobs.get", resolve=resolve_greenhouse_get),

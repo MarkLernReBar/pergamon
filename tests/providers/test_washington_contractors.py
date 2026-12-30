@@ -25,6 +25,12 @@ OLD = {
     "specialtycode1": "02",
     "specialtycode1desc": "RESIDENTIAL",
     "businesstypecodedesc": "Limited Liability Company",
+    "primaryprincipalname": "JANE OWNER",
+    "phonenumber": "2065550100",
+    "address1": "100 MAIN ST",
+    "city": "SEATTLE",
+    "state": "WA",
+    "zip": "98101",
 }
 NEW = {
     **OLD,
@@ -34,7 +40,7 @@ NEW = {
     "statuscode": "A",
     "licenseexpirationdate": "2028-11-10T00:00:00.000",
 }
-PERSONAL = ("primaryprincipalname", "phonenumber", "address1", "address2", "city", "state", "zip")
+CONTACT_COLS = ("primaryprincipalname", "phonenumber", "address1", "city", "state", "zip")
 
 
 def _gateway(settings, handler) -> HttpGateway:
@@ -52,7 +58,7 @@ async def test_name_search_keeps_old_and_new_license_distinct(settings) -> None:
             assert "like '%AJ%'" in params["$where"]
             assert params["$where"].endswith("and contractorlicensetypecode = 'EC'")
         selected = params["$select"].split(",")
-        assert all(column not in selected for column in PERSONAL)
+        assert all(column in selected for column in CONTACT_COLS)
         assert "ubi" in selected
         return httpx.Response(200, json=[NEW, OLD])
 
@@ -101,8 +107,10 @@ async def test_name_search_keeps_old_and_new_license_distinct(settings) -> None:
     assert detail.host == "data.wa.gov" and detail.path == "/resource/m8qx-ubtq.json"
     assert detail.params["contractorlicensenumber"] == "JELECJE881BS"
     assert "licenseexpirationdate" in detail.params["$select"].split(",")
-    assert not set(PERSONAL) & set(detail.params["$select"].split(","))
-    assert not set(PERSONAL) & set(primitive.attributes)
+    assert set(CONTACT_COLS) <= set(detail.params["$select"].split(","))
+    assert primitive.attributes["principal_name"] == "JANE OWNER"
+    assert primitive.attributes["phone"] == "2065550100"
+    assert primitive.headquarters == "100 MAIN ST, SEATTLE, WA, 98101"
     assert result.page is not None and result.page.next_cursor is None
     assert new["others_of_this_business"][0]["license_number"] == "JELECJE881BS"
     assert result.license is not None and "PDDL" in result.license

@@ -219,20 +219,23 @@ def _faa_zip(path: Path) -> Path:
     return path
 
 
-async def test_faa_import_leaves_out_private_people(settings, tmp_path) -> None:
+async def test_faa_import_includes_all_valid_owners(settings, tmp_path) -> None:
     pytest.importorskip("duckdb")
     receipt = import_faa_aircraft(_faa_zip(tmp_path / "a.zip"), tmp_path)
-    assert receipt["row_count"] == 2
+    assert receipt["row_count"] == 4
     adapter = fr.FaaAircraftAdapter(settings.model_copy(update={"lakehouse_dir": tmp_path}))
     new = await call_adapter(
         adapter,
         "aircraft.search",
         {"aircraft_class": "jet", "registered_since": "2026-01-01"},
     )
-    assert new.data["total"] == 1
-    jet = new.data["aircraft"][0]
+    assert new.data["total"] == 3
+    by_tail = {row["tail_number"]: row for row in new.data["aircraft"]}
+    jet = by_tail["N1AB"]
     assert (jet["tail_number"], jet["make"], jet["seats"]) == ("N1AB", "CESSNA", 11)
     assert jet["registered"] == "2026-03-01"
+    assert by_tail["N3AB"]["owner_type"] == "individual"
+    assert by_tail["N4AB"]["owner_type"] == "co-owned"
     owners = await call_adapter(adapter, "owners.search", {"state": "oh", "min_aircraft": 2})
     assert [(o["owner"], o["aircraft"], o["jets"]) for o in owners.data["owners"]] == [
         ('ACME "SKY" CORP', 2, 2)

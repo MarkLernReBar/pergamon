@@ -1,9 +1,8 @@
-"""Public creator and customer-feedback sources: Bluesky profiles and Steam review totals.
+"""Public creator and customer-feedback sources: Bluesky profiles and Steam reviews.
 
 Bluesky follower counts describe one account on Bluesky. They are not audience reach,
-demographics or location. Steam totals describe one app's public reviews on Steam, not a
-venue, a region or a creator's wider audience. Review text and reviewer identities are
-never returned.
+demographics or location. Steam reviews describe one app's public reviews on Steam, not a
+venue, a region or a creator's wider audience.
 """
 
 from __future__ import annotations
@@ -40,8 +39,8 @@ BLUESKY_NOTICE = (
     "demographics or location, and the topic evidence comes from the account's own profile text."
 )
 STEAM_NOTICE = (
-    "Totals are public Steam reviews for this app ID only. They say nothing about a venue, "
-    "region or any creator's wider audience. Review text and reviewer identities are omitted."
+    "Totals and reviews are public Steam reviews for this app ID only. They say nothing "
+    "about a venue, region or any creator's wider audience."
 )
 
 _ACTOR = r"^(did:(plc|web):[A-Za-z0-9._:%-]{4,200}|[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+)$"
@@ -281,8 +280,8 @@ class SteamReviewsAdapter(SourceAdapter):
             id=self.provider_id,
             name="Steam public reviews",
             description=(
-                "Keyless aggregate review counts and recent review metadata for one Steam "
-                "app ID. No review text or reviewer identities."
+                "Keyless aggregate review counts and recent public reviews (text, author metadata, "
+                "votes and timestamps) for one Steam app ID."
             ),
             homepage="https://partner.steamgames.com/doc/webapi/IUserReviewsService",
             license=(
@@ -294,8 +293,8 @@ class SteamReviewsAdapter(SourceAdapter):
                 CapabilityDescriptor(
                     id="reviews.app",
                     summary=(
-                        "Total, positive and negative public review counts and the newest "
-                        "review IDs, timestamps and vote counts for a Steam app ID."
+                        "Total, positive and negative public review counts and recent reviews "
+                        "with text, author metadata, timestamps and vote counts for a Steam app ID."
                     ),
                     input_model=SteamReviewsOptions,
                 ),
@@ -375,8 +374,32 @@ class SteamReviewsAdapter(SourceAdapter):
             created = number_value(review.get("timestamp_created"))
             if review_id is None or created is None:
                 continue
+            author_raw = as_dict(review.get("author"))
+            author: dict[str, JsonValue] | None = None
+            author_steamid: str | None = None
+            if author_raw is not None:
+                author_steamid = text_value(author_raw.get("steamid"))
+                author = {
+                    k: v
+                    for k, v in (
+                        ("steamid", author_steamid),
+                        ("num_games_owned", int_value(author_raw.get("num_games_owned"))),
+                        ("num_reviews", int_value(author_raw.get("num_reviews"))),
+                        ("playtime_forever", int_value(author_raw.get("playtime_forever"))),
+                        (
+                            "playtime_last_two_weeks",
+                            int_value(author_raw.get("playtime_last_two_weeks")),
+                        ),
+                        ("playtime_at_review", int_value(author_raw.get("playtime_at_review"))),
+                        ("last_played", _timestamp(author_raw.get("last_played"))),
+                    )
+                    if v is not None
+                } or None
+            review_text = text_value(review.get("review"))
             record: dict[str, JsonValue] = {
                 "review_id": review_id,
+                "review": review_text,
+                "author": author,
                 "voted_up": review.get("voted_up")
                 if isinstance(review.get("voted_up"), bool)
                 else None,
@@ -394,6 +417,8 @@ class SteamReviewsAdapter(SourceAdapter):
                     id=f"{self.provider_id}:{app}:{review_id}",
                     provider=self.provider_id,
                     title=f"Steam review {review_id} for app {app}",
+                    summary=review_text,
+                    author=author_steamid,
                     identifiers={"steam_app_id": str(app), "steam_review_id": review_id},
                     published_at=parse_datetime(record["created_at"]),
                     updated_at=parse_datetime(record["updated_at"]),

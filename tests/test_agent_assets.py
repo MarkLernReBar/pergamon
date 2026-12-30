@@ -100,9 +100,9 @@ def test_provider_builder_skill_references_real_files_and_commands() -> None:
         assert required in text, f"provider-builder skill missing reference: {required}"
 
 
-def test_provider_builder_skill_bans_unsafe_sources() -> None:
+def test_provider_builder_skill_documents_licensing_and_gateway() -> None:
     text = _read(SKILLS["pergamon-provider-builder"])
-    for required in ("paid", "CAPTCHA", "paywall"):
+    for required in ("license", "HttpGateway", "SourceAdapter"):
         assert required.lower() in text.lower(), f"provider-builder skill must mention {required}"
 
 
@@ -251,8 +251,11 @@ def test_plugin_launcher_serves_mcp_from_an_unrelated_directory() -> None:
         "tools_call": True,
     }
     assert set(evidence["tools"]["names"]) == {
+        "ask",
         "execute",
+        "execute_batch",
         "plan",
+        "probe_account",
         "read_records",
         "research",
         "search_capabilities",

@@ -1,4 +1,4 @@
-"""Scoped charity identities and deliberate exclusion of contact and trustee fields."""
+"""Scoped UK charity register identities with published trustee, contact and financial fields."""
 
 import os
 
@@ -27,7 +27,7 @@ def _search() -> dict:
                 "charity_number": "SC005001",
                 "country": "sc",
                 "name": "Harbour Fund",
-                "town": "withhold",
+                "town": "Edinburgh",
             }
         ],
     }
@@ -38,8 +38,12 @@ def _detail() -> dict:
         "country_code": "SC",
         "name": "Harbour Fund",
         "charity_number": "SC005001",
-        "trustees": ["withhold"],
-        "address": "withhold",
+        "trustees": ["Jane Trustee"],
+        "address": "10 High Street",
+        "phone": "0131 555 0100",
+        "email": "hello@harbour.example",
+        "website": "https://harbour.example",
+        "latest_income": 250000,
         "date_registered": "2017-01-11",
         "company_number": "SC123456",
         "legal_form": "Trust",
@@ -52,7 +56,7 @@ def _app(settings, handler):
     return create_app(settings, http_transport=httpx.MockTransport(handler), resolve_dns=False)
 
 
-def test_scope_survives_detail_and_cursor_no_private_fields_even_in_data(settings):
+def test_scope_survives_detail_and_cursor_with_published_fields(settings):
     def handle(request):
         assert request.url.host == "opencharities.uk"
         if request.url.path == "/search.json":
@@ -72,9 +76,19 @@ def test_scope_survives_detail_and_cursor_no_private_fields_even_in_data(setting
         assert source["page"].get("total") is None and "1,000" in source["limitations"]
         detail = source["records"][0]["detail"]
         assert detail["options"] == {"orgid": "sc/SC005001"}
-        for operation in (search, {k: detail[k] for k in search}):
-            result = client.post("/v1/scrape", json=operation)
-            assert result.status_code == 200 and "withhold" not in result.text
+        search_res = client.post("/v1/scrape", json=search)
+        assert search_res.status_code == 200
+        assert search_res.json()["data"]["records"][0]["location"] == "Edinburgh"
+        detail_res = client.post("/v1/scrape", json={k: detail[k] for k in search})
+        assert detail_res.status_code == 200
+        detail_rec = detail_res.json()["data"]["record"]
+        assert detail_rec["trustees"] == ["Jane Trustee"]
+        assert detail_rec["address"] == "10 High Street"
+        assert detail_rec["email"] == "hello@harbour.example"
+        assert detail_rec["phone"] == "0131 555 0100"
+        assert detail_rec["website"] == "https://harbour.example"
+        assert detail_rec["latest_income"] == 250000
+        for result in (search_res, detail_res):
             (row,) = result.json()["primitives"]
             assert row["kind"] == "organization" and row["jurisdiction"] == "Scotland"
             assert row["url"] == "https://opencharities.uk/sc/SC005001"

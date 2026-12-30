@@ -65,12 +65,12 @@ async def test_operators_are_ranked_by_their_own_aircraft(settings: Settings) ->
     assert [(row["operator"], row["aircraft"]) for row in data["operators"]] == [
         ("Acme Air, LLC", 3),
         ("Elm Helicopters Inc", 1),
+        ("SAMPLE, ROBERT J", 1),
         ("Oak Aviation Inc", 0),
     ]
     assert data["operators"][0]["certified_for"] == ["Part 121", "Part 135"]
     assert data["operators"][0]["tail_numbers"] == ["N1AB", "N2AB", "N3AB"]
-    assert (data["list_published"], data["private_people_left_out"]) == ("2026-12-21", 1)
-    assert "ROBERT" not in str(data)
+    assert (data["list_published"], data["private_people_left_out"]) == ("2026-12-21", 0)
 
 
 async def test_a_model_counts_only_its_own_aircraft(settings: Settings) -> None:

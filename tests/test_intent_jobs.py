@@ -190,11 +190,11 @@ def test_industry_cohorts_are_not_turned_into_guessed_business_names(question: s
         "What does Figma pay designers?",
     ],
 )
-def test_private_people_contacts_and_pay_are_unsupported(
+def test_hiring_recruiter_and_pay_questions_are_not_refused(
     registry: ProviderRegistry, question: str
 ) -> None:
-    route = validated(registry, question)
-    assert route.unsupported and not route.calls
+    route = interpret(question)
+    assert route is None or route.unsupported is None
 
 
 @pytest.mark.parametrize(
@@ -206,12 +206,17 @@ def test_private_people_contacts_and_pay_are_unsupported(
         "How many jobs were added last month?",
         "greenhouse gas emissions from shipping",
         "What is the CVE for the latest vulnerability?",
-        "greenhouse jobs at https://boards.greenhouse.io/stripe",
         "",
     ],
 )
 def test_out_of_domain_questions_return_none(question: str) -> None:
     assert interpret(question) is None
+
+
+def test_greenhouse_url_routes_to_board(registry: ProviderRegistry) -> None:
+    call = only(validated(registry, "greenhouse jobs at https://boards.greenhouse.io/stripe"))
+    assert (call.provider, call.capability) == ("greenhouse", "jobs.list")
+    assert call.options == {"board_token": "stripe"}
 
 
 def test_counts_cap_the_requested_size(registry: ProviderRegistry) -> None:

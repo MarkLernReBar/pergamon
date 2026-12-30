@@ -51,8 +51,8 @@ async def test_explorer_covers_every_registered_capability(exporter: ModuleType)
 
     sources = await exporter.directory()
     examples = [(s.id, op.id) for s in sources for op in s.operations]
-    assert len(registered) == len(examples) == 3940
-    assert len({provider for provider, _ in registered}) == len(sources) == 1872
+    assert len(registered) == len(examples) == 3945
+    assert len({provider for provider, _ in registered}) == len(sources) == 1875
     assert set(examples) == registered
     for source in sources:
         for op in source.operations:
@@ -94,6 +94,7 @@ async def test_preview_enforces_published_requirements(
     required["edgar-snapshot"] = "PERGAMON_FILINGS_DIR"
     required["dol-form5500"] = "PERGAMON_LAKEHOUSE_DIR"
     required["osha-ita"] = "PERGAMON_LAKEHOUSE_DIR"
+    required["lakehouse-table"] = "PERGAMON_LAKEHOUSE_DIR"
     required["faa-aircraft"] = "PERGAMON_LAKEHOUSE_DIR"
     required["hrsa-340b"] = "PERGAMON_LAKEHOUSE_DIR"
     required["sam-gov"] = "PERGAMON_SAM_API_KEY"
@@ -128,7 +129,7 @@ async def test_preview_enforces_published_requirements(
         for s in sources
         for op in s.operations
     ]
-    assert len(examples) == 3940
+    assert len(examples) == 3945
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app), base_url="http://testserver"
     ) as client:

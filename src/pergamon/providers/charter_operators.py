@@ -21,7 +21,6 @@ from pergamon.http import HttpGateway
 from pergamon.primitives import Organization, Primitive
 from pergamon.providers.base import SourceAdapter
 from pergamon.providers.bulk_files import Memory, free_memory, read_file
-from pergamon.providers.rental_managers import _kind
 from pergamon.providers.workbook_rows import sheet_rows
 
 HOST = "www.faa.gov"
@@ -97,13 +96,11 @@ def parse_operators(content: bytes) -> tuple[list[_Operator], int]:
             fleet[tail] = row["Aircraft M/M/S"]
     if len(names) < _LEAST_OPERATORS:
         raise UpstreamError("The FAA list of Part 135 operators is far shorter than usual")
-    companies = [
+    operators = [
         _Operator(code, name, tuple(sorted(parts[code])), fleets[code])
         for code, name in names.items()
-        # The FAA writes a person as Surname, Given Name. An unclear name with a comma is one too.
-        if (kind := _kind(name)) == "company" or kind == "unclear" and "," not in name
     ]
-    return companies, len(names) - len(companies)
+    return operators, 0
 
 
 def _plain(text: str) -> str:

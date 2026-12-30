@@ -4,12 +4,12 @@ Generated from the live provider registry. Do not edit by hand. Browse the [data
 
 | Category | Providers | Operations | What it covers |
 |---|---:|---:|---|
-| [Business & contacts](#business-contacts) | 48 | 102 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
+| [Business & contacts](#business-contacts) | 51 | 106 | Company directories, startup lists, legal-entity registries, listed contacts, nonprofit records and tax returns, and professional registrations. |
 | [Licensing & compliance](#licensing-compliance) | 6 | 9 | Occupational and business licenses, franchise-tax account status and local permit registers. |
 | [Finance & markets](#finance-markets) | 29 | 65 | Company filings and the words inside them, financial statements, banks, exchange rates, crypto, business counts by industry, macro statistics and consumer complaints. |
 | [Government & law](#government-law) | 21 | 37 | Local governments and school districts, legislation, parliaments, courts, regulations, recalls, patents, elections and government publications. |
 | [Procurement & spending](#procurement-spending) | 12 | 25 | Open bids, public contracts, tenders, awards, recipients, subcontractors, government spending and cloud products cleared for federal use. |
-| [Jobs & careers](#jobs-careers) | 14 | 24 | Public job boards and employer vacancy pages. |
+| [Jobs & careers](#jobs-careers) | 14 | 25 | Public job boards and employer vacancy pages. |
 | [Research & academia](#research-academia) | 22 | 39 | Scholarly papers, preprints, citations, research profiles and repositories. |
 | [Health & medicine](#health-medicine) | 16 | 42 | Clinical trials, healthcare providers, medical practices, hospitals and their owners, drug labels, recalls and global health statistics. |
 | [Science & biotech](#science-biotech) | 9 | 17 | Biodiversity, proteins, molecules, structures, species and consumer product composition. |
@@ -40,11 +40,13 @@ Company directories, startup lists, legal-entity registries, listed contacts, no
 | **Company website reader** (`company-site`) | `site.software`, `claims.read`, `software.signatures` | Each website belongs to its company and keeps its own terms. Quote briefly and link the page. — The company's own public website |
 | **Connecticut Business Registry** (`connecticut-registry`) | `businesses.search`, `businesses.get`, `principals.search`, `liens.search` | Public domain — Connecticut Secretary of the State |
 | **Consolidated Screening List** (`consolidated-screening-list`) | `entities.search` | U.S. Government public data; screening hits require review before any action — U.S. Department of Commerce, International Trade Administration |
+| **Custom Local Lakehouse Tables (DuckDB)** (`lakehouse-table`) | `tables.list`, `rows.query` | User-imported public open datasets. — Local registered public dataset table |
 | **DOL Form 5500 Benefit Plans (Local Lakehouse)** (`dol-form5500`) | `plans.search` | U.S. Government public-domain data (DOL EBSA). — U.S. Department of Labor — EBSA Form 5500 |
 | **FAA Aircraft Register** (`faa-aircraft`) | `owners.search`, `aircraft.search` | U.S. Government public domain — Federal Aviation Administration (FAA) |
 | **FAA Charter Operators** (`faa-charter-operators`) | `operators.search` | U.S. Government public domain — Federal Aviation Administration (FAA) |
 | **findthatcharity.uk (UK charities)** (`uk-findthatcharity`) | `organizations.get`, `organizations.search` | Charity Commission register data under the Open Government Licence; aggregation CC0 — findthatcharity.uk / The Charity Commission for England and Wales |
 | **FINRA BrokerCheck (United States)** (`finra-brokercheck`) | `companies.search` | Public regulatory disclosure data; FINRA terms apply — FINRA BrokerCheck |
+| **First-Party Webpage Sizing & Schema.org Extractor** (`page-extract`) | `metrics.extract` | Publicly published webpage metadata and text. — Target public webpage |
 | **FMCSA Fleet Register** (`fmcsa-fleets`) | `carriers.search`, `carriers.authority` | U.S. Government public data; fleet counts are reported by each company — Federal Motor Carrier Safety Administration (FMCSA) |
 | **FMCSA SAFER Carrier Snapshot** (`fmcsa-safer`) | `carriers.get` | U.S. Government public data; verify authority and insurance on FMCSA before relying on it — Federal Motor Carrier Safety Administration (FMCSA) |
 | **Form 5500 benefit brokers, insurers and plan vendors** (`form5500-services`) | `plans.vendors`, `vendors.clients`, `renewals.search` | U.S. Government Works, https://www.usa.gov/publicdomain/label/1.0/ — U.S. Department of Labor, Form 5500 datasets |
@@ -59,6 +61,7 @@ Company directories, startup lists, legal-entity registries, listed contacts, no
 | **Nonprofit tax returns (Form 990)** (`nonprofit-filings`) | `filings.search`, `officers.list`, `contractors.list`, `grants.list`, `grants.search`, `affiliates.list`, `facilities.list`, `organizations.get`, `organizations.search` | Public IRS records. No separate license for GivingTuesday's copy was confirmed. — Internal Revenue Service, copy published by GivingTuesday |
 | **Open Brewery DB** (`openbrewerydb`) | `breweries.search`, `breweries.get` | Open Brewery DB terms; verify redistribution rights — Open Brewery DB |
 | **OpenCharities** (`opencharities`) | `organizations.search`, `organizations.get` | Check the relevant regulator's terms before republishing register data. — OpenCharities. Registers of the Charity Commission for England and Wales, the Scottish Charity Regulator and the Charity Commission for Northern Ireland. |
+| **OpenStreetMap Asset & Capacity Sizing (Overpass)** (`osm-overpass`) | `places.sizing` | Open Database License (ODbL) 1.0. — OpenStreetMap contributors via Overpass API |
 | **OSHA inspections and fines** (`osha-violations`) | `inspections.search`, `inspections.get` | US government work — US Department of Labor, Occupational Safety and Health Administration |
 | **OSHA ITA Establishment Headcounts (Local Lakehouse)** (`osha-ita`) | `establishments.search` | U.S. Government public-domain data (OSHA). — U.S. Occupational Safety and Health Administration (ITA) |
 | **Overture Maps Places (Parquet Lakehouse)** (`overture-places`) | `places.search` | CDLA-Permissive-2.0 / ODbL (see Overture Maps attribution). — Overture Maps Foundation (AWS Registry of Open Data) |
@@ -186,7 +189,7 @@ Public job boards and employer vacancy pages.
 | **ATS Technographics, Org-Chart & Hiring Signals** (`ats-intel`) | `board.analyze` | Public employer job board postings. — Public employer ATS job board |
 | **BambooHR job boards** (`bamboohr`) | `jobs.list`, `jobs.get` | Public job-board data; employer content terms apply — BambooHR / hiring employer |
 | **Breezy HR job boards** (`breezy`) | `jobs.list` | Public job-board data; employer content terms apply — Breezy HR / hiring employer |
-| **Employer careers pages** (`employer-pages`) | `jobs.list`, `hiring.notice` | Employer website terms. Link to the original posting. — Employer careers page |
+| **Employer careers pages** (`employer-pages`) | `jobs.list`, `jobs.from_url`, `hiring.notice` | Employer website terms. Link to the original posting. — Employer careers page |
 | **Greenhouse job boards** (`greenhouse`) | `jobs.list`, `jobs.get` | Public job-board data; employer content terms apply — Greenhouse / hiring employer |
 | **Job titles and occupations (O*NET database)** (`occupation-titles`) | `titles.match`, `occupations.get`, `technology.occupations` | Creative Commons Attribution 4.0 International License (CC BY 4.0). Credit the O*NET Database with its version number and the U.S. Department of Labor, Employment and Training Administration, link to the license and say where changes were made. License page: https://www.onetcenter.org/license_db.html — This page includes information from the O*NET 31.1 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA). Used under the CC BY 4.0 license. O*NET® is a trademark of USDOL/ETA. Pergamon has modified all or some of this information. USDOL/ETA has not approved, endorsed, or tested these modifications. |
 | **Jobicy remote jobs** (`jobicy`) | `jobs.search` | Jobicy API public feed; credit Jobicy with a direct link to the source — Jobicy |

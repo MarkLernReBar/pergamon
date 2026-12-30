@@ -5,10 +5,10 @@ description: Answer a plain-language public question, deliver a cited dataset, a
 
 # From a question to a dataset
 
-Start with the user's public question. Keep private context out of publisher requests. Use
-`pergamon ask` locally, or enable the extra tool with `pergamon mcp --compact --ask`.
-On HTTP, start `pergamon serve --ask` and post to `/v1/ask`. Preview first if the scope,
-destination or cost is unclear. Preview makes no publisher calls.
+Start with the user's question. `ask` is enabled by default on `pergamon ask`,
+`pergamon mcp`, `pergamon mcp --compact`, and `pergamon serve` (`POST /v1/ask`).
+Pass `--preview` (or `preview: true`) when you want an offline plan first without
+contacting publishers.
 
 ## Inspect a plan
 

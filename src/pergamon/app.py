@@ -47,6 +47,7 @@ from pergamon.planning import PlanRequest, TaskPlan, build_plan
 from pergamon.primitive_mappers import build_primitive_mappers
 from pergamon.primitive_utils import PrimitiveMapperRegistry
 from pergamon.primitives import primitive_catalog
+from pergamon.probe import AccountProbeReport, ProbePreview, ProbeRequest, plan_probe, run_probe
 from pergamon.providers.factory import build_adapters
 from pergamon.questions import AskRequest, Report
 from pergamon.registry import ProviderRegistry
@@ -463,5 +464,31 @@ def create_app(
             request,
             request_id=http_request.state.request_id,
         )
+
+    @app.post(
+        "/v1/probe",
+        response_model=ProbePreview | AccountProbeReport,
+        tags=["research"],
+    )
+    async def probe_endpoint(
+        request: ProbeRequest,
+    ) -> ProbePreview | AccountProbeReport:
+        """Preview or execute a multi-source zero-key account dossier probe."""
+        ats = (
+            (request.ats_provider, request.ats_board)
+            if request.ats_provider and request.ats_board
+            else None
+        )
+        preview = plan_probe(
+            request.domain,
+            ats=ats,
+            company=request.company,
+            ip=request.ip,
+            trust_url=request.trust_url,
+            ct_limit=request.ct_limit,
+        )
+        if request.preview:
+            return preview
+        return await run_probe(gateway, preview, fresh=request.fresh)
 
     return app

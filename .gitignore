@@ -12,6 +12,7 @@ build/
 .env
 .DS_Store
 .firecrawl/
+.pergamon/
 research/.firecrawl/
 
 .live/

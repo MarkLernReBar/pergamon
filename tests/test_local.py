@@ -104,11 +104,14 @@ def test_local_question_preview_stays_offline(settings):
 
 
 def test_local_ask_requires_enablement(settings):
-    with Local(settings=settings, transport=httpx.MockTransport(offline)) as local:
+    disabled = settings.model_copy(update={"enable_ask": False})
+    with Local(settings=disabled, transport=httpx.MockTransport(offline)) as local:
         with pytest.raises(AskUnavailable, match="disabled"):
             local.ask(EIN_Q)
         with pytest.raises(AskUnavailable):
             local.preview(EIN_Q)
+    with Local(settings=settings, transport=httpx.MockTransport(offline)) as local:
+        assert local.preview(EIN_Q).status == "preview"
 
 
 def test_local_ask_rejects_invalid_options_before_any_request(settings):

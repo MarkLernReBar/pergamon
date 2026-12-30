@@ -98,6 +98,7 @@ from pergamon.providers import (
     us_reports,
     uscg_vessels,
     version_docs,
+    vertical_sizing,
     warn_notices,
     washington_bills,
     website_popularity,
@@ -255,6 +256,7 @@ def build_adapters(settings: Settings, http: HttpGateway) -> list[SourceAdapter]
     adapters.extend(ip_company.build_adapters(http))
     adapters.extend(b2b_intelligence.build_adapters(settings, http))
     adapters.extend(sales_sources.build_adapters(settings, http))
+    adapters.extend(vertical_sizing.build_adapters(http))
     for module in (
         census_business,
         public_bodies,

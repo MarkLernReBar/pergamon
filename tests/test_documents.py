@@ -16,7 +16,7 @@ from pergamon.documents import (
     DocumentRequest,
     read_document,
 )
-from pergamon.errors import PergamonError, UnsafeUpstreamURL, UpstreamResponseTooLarge
+from pergamon.errors import PergamonError, UpstreamResponseTooLarge
 from pergamon.http import HttpGateway
 
 BASE = "https://publicdata.usac.org/EPC/Prd/Form470/270000466/141269"
@@ -232,36 +232,59 @@ async def test_document_without_phrase_cites_the_head() -> None:
     assert [match.paragraph for match in report.matches] == [1, 2, 3]
 
 
-async def test_urls_outside_the_ground_scope_are_rejected() -> None:
-    bad = [
+async def test_public_urls_across_hosts_and_queries_are_accepted() -> None:
+    good = [
         "http://publicdata.usac.org/EPC/Prd/Form470/270000466/141269/a.pdf",
-        "https://evil.example/EPC/Prd/Form470/270000466/141269/a.pdf",
-        "https://publicdata.usac.org/other/270000466/141269/a.pdf",
-        "https://publicdata.usac.org/EPC/Prd/Form470/app/141269/a.pdf",
-        "https://publicdata.usac.org/EPC/Prd/Form470/270000466/141269/a.xlsm",
-        "https://publicdata.usac.org/EPC/Prd/Form470/270000466/141269/a.exe",
+        "https://sec.gov/Archives/edgar/data/1234/filing.pdf",
+        "https://cdn.example.org/download?id=42&format=pdf#page=2",
         f"{BASE}/23058250-scope.docx?token=1",
+    ]
+    for url in good:
+        assert DocumentRequest(url=url).url == url
+
+    bad = [
+        "ftp://publicdata.usac.org/a.pdf",
+        "https://user:pass@publicdata.usac.org/a.pdf",
+        "https://localhost/a.pdf",
+        "https://intranet.local/a.pdf",
+        "https://127.0.0.1/a.pdf",
+        "https://example.org/file with spaces.pdf",
     ]
     for url in bad:
         with pytest.raises(ValueError):
             DocumentRequest(url=url)
 
 
-async def test_content_that_disagrees_with_the_url_suffix_is_refused() -> None:
+async def test_format_is_detected_from_content_regardless_of_url_suffix() -> None:
     xlsx = _xlsx_bytes({"Sheet1": [["bid"]]})
-    http = _gateway(_serve(xlsx, content_type="application/pdf"))
+    http = _gateway(_serve(xlsx, content_type="application/octet-stream"))
+    report = await read_document(
+        http, DocumentRequest(url="https://cdn.example.org/download?id=42", phrase="bid")
+    )
+    assert report.format == "xlsx"
+    assert report.status == "matched"
+    assert report.matches[0].excerpt == "bid"
+
+    garbage = _gateway(_serve(b"plain html page", content_type="text/html"))
     with pytest.raises(PergamonError) as excinfo:
-        await read_document(http, DocumentRequest(url=f"{BASE}/23060615-form.pdf", phrase="bid"))
+        await read_document(garbage, DocumentRequest(url="https://cdn.example.org/download"))
     assert excinfo.value.code == "document_unsupported"
 
 
-async def test_redirect_off_the_usac_host_is_refused() -> None:
+async def test_cross_host_redirect_is_followed_for_public_documents() -> None:
+    pdf = _pdf_bytes(["Redirected public bid document."])
+
     def handler(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(302, headers={"Location": "https://evil.example/form.pdf"})
+        if request.url.host == "publicdata.usac.org":
+            return httpx.Response(302, headers={"Location": "https://cdn.example.org/form.pdf"})
+        return httpx.Response(200, content=pdf, headers={"Content-Type": "application/pdf"})
 
     http = _gateway(handler)
-    with pytest.raises(UnsafeUpstreamURL):
-        await read_document(http, DocumentRequest(url=f"{BASE}/23060615-form.pdf", phrase="bid"))
+    report = await read_document(
+        http, DocumentRequest(url=f"{BASE}/23060615-form.pdf", phrase="Redirected")
+    )
+    assert report.format == "pdf"
+    assert report.status == "matched"
 
 
 async def test_download_above_the_project_size_limit_is_refused() -> None:
@@ -281,12 +304,11 @@ async def test_download_above_the_project_size_limit_is_refused() -> None:
     )
     with pytest.raises(UpstreamResponseTooLarge):
         await read_document(http, DocumentRequest(url=f"{BASE}/23060615-form.pdf", phrase="bid"))
-    assert ALLOWED_HOSTS == ("publicdata.usac.org",)
+    assert ALLOWED_HOSTS == ("*",)
 
 
-async def test_gateway_never_sent_without_allow_list() -> None:
-    # The public interface is read_document(http, request); the host pin is a constant.
-    assert ALLOWED_HOSTS == ("publicdata.usac.org",)
+async def test_gateway_allows_arbitrary_public_hosts() -> None:
+    assert ALLOWED_HOSTS == ("*",)
 
 
 @pytest.mark.skipif(

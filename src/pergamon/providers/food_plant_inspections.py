@@ -6,8 +6,6 @@ visits of the FDA and their results.
 
 A recall comes from the reader of ``openfda:recalls.search``. The FDA names the recalling firm and
 no plant, so a recall is only a candidate for a plant with a similar name.
-
-E-mail addresses are never returned.
 """
 
 from __future__ import annotations

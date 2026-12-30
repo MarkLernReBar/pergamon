@@ -71,7 +71,7 @@
     "fmcsa-safer:carriers.get"
    ],
    "needs": null,
-   "limits": "US companies registered with FMCSA. Each company files its own counts, so check counts_filed. For movers set movers=true. For a franchise use any_name with the brand and include_total, which adds up the trucks of all its companies. Searches need no token, except by cargo or for inactive companies. Without a token the newest weeks are missing.",
+   "limits": "US companies registered with FMCSA, including officers, phones, emails and mailing addresses. Each company files its own counts, so check counts_filed. For movers set movers=true. For a franchise use any_name with the brand and include_total, which adds up the trucks of all its companies. Searches need no token, except by cargo or for inactive companies. Without a token the newest weeks are missing.",
    "match": [
     "\\b(?:trucks?|semis?|tractor[- ]trailers?|fleets?|power units|box trucks|vans|coaches|buses|cdl|haulers?|carriers?|trucking|hazmat|usdot|dot number|freight)\\b",
     "\\b(?:compan\\w+|firms?|contractors?)\\b.*\\b(?:run|runs|operates?) (?:\\w+ )?\\d+ or more vehicles\\b"
@@ -955,7 +955,7 @@
     "job-ad-tools:boards.find"
    ],
    "needs": null,
-   "limits": "Needs the employer's own job board name. boards.find gets it from the company's website, where the careers page links to the board. Small firms often have no public board.",
+   "limits": "Supports employer ATS boards (boards.find locates them from the company's website) and public careers page URLs via employer-pages:jobs.from_url.",
    "match": [
     "\\b(?:is|are|does)\\b.*\\b(?:hiring|recruiting)\\b",
     "\\b(?:open (?:roles?|positions?)|headcount growth)\\b",
@@ -1133,7 +1133,7 @@
     "bbb:businesses.search"
    ],
    "needs": null,
-   "limits": "Directory listings can be old. Never present an email or title from one as verified.",
+   "limits": "Directory listings can be stale; check dates and cite sources alongside primary registers.",
    "match": [
     "\\b(?:phone numbers?|who should i contact|listed (?:owner|contact|phone)|owner or manager|contact (?:at|for)|bbb rating|(?:lawyers?|attorneys?)\\b.*\\b(?:firm|employ))\\b"
    ],
@@ -2365,7 +2365,7 @@
     "sam-opportunities:notices.search"
    ],
    "needs": null,
-   "limits": "Reads seven official zero-key Socrata procurement portals: New York City (CROL), Los Angeles (RAMP), State of Delaware, Montgomery County (MD), Baton Rouge (LA), State of Illinois (CDB) and Chicago contracts. Buyer emails and personal contact fields are never returned. Other US cities and states publish bids behind separate login portals.",
+   "limits": "Reads seven official zero-key Socrata procurement portals: New York City (CROL), Los Angeles (RAMP), State of Delaware, Montgomery County (MD), Baton Rouge (LA), State of Illinois (CDB) and Chicago contracts. Other US cities and states publish bids behind separate login portals.",
    "match": [
     "\\b(?:city|county|state|municipal\\w*|local|school district)\\b (?:government )?(?:open )?(?:procurement )?\\b(?:bids?|rfps?|solicitations?|tenders?)\\b",
     "\\bopen (?:city|county|state|municipal|local) (?:procurement )?(?:bids?|rfps?|solicitations?|contracts?)\\b",

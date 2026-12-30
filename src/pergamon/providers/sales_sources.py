@@ -669,7 +669,17 @@ def _full_facts(row: dict[str, JsonValue]) -> dict[str, JsonValue]:
         "dba_name": _word(row.get("dba_name")),
         "usdot_number": dot,
         "address": _place(row, "phy_street", "phy_city", "phy_state", "phy_zip"),
+        "mailing_address": _place(
+            row,
+            "carrier_mailing_street",
+            "carrier_mailing_city",
+            "carrier_mailing_state",
+            "carrier_mailing_zip",
+        ),
         "phone": _word(row.get("phone")),
+        "cell_phone": _word(row.get("cell_phone")),
+        "fax": _word(row.get("fax")),
+        "email_address": _word(row.get("email_address")),
         "power_units": trucks,
         "count_warning": _count_warning(trucks, drivers),
         "straight_trucks": _count(row.get("truck_units")),
@@ -801,9 +811,10 @@ class FmcsaCensusAdapter(SourceAdapter):
     monthly = "kjg3-diqy"
     authorities = "b7hi-urve"
     policies = "6w58-hmdi"
-    # Keep email_address strictly excluded from projections of the full register.
     _FIELDS = (
-        "dot_number,legal_name,dba_name,phy_street,phy_city,phy_state,phy_zip,phone,"
+        "dot_number,legal_name,dba_name,phy_street,phy_city,phy_state,phy_zip,"
+        "carrier_mailing_street,carrier_mailing_city,carrier_mailing_state,"
+        "carrier_mailing_zip,carrier_mailing_country,phone,cell_phone,fax,email_address,"
         "truck_units,power_units,bus_units,total_drivers,total_cdl,classdef,hm_ind,"
         "business_org_desc,safety_rating,add_date,mcs150_date,mcs150_mileage,"
         "mcs150_mileage_year,status_code,company_officer_1,company_officer_2"
@@ -839,7 +850,7 @@ class FmcsaCensusAdapter(SourceAdapter):
                     summary=(
                         "Which movers, haulers or private fleets in a state run 5 to 20 trucks? "
                         "Find companies by trucks, drivers, place and operating authority, with "
-                        "address, phone and the email they filed."
+                        "address, phone, email and officers."
                     ),
                     input_model=CarrierSearch,
                 ),

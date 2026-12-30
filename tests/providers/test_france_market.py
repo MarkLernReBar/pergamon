@@ -95,7 +95,6 @@ async def test_market_sends_unit_and_establishment_filters(settings) -> None:
         "activite_principale": "62.01Z",
         "departement": "75",
         "etat_administratif": "A",
-        "est_entrepreneur_individuel": "false",
         "minimal": "true",
         "include": "siege,matching_etablissements",
         "limite_matching_etablissements": "100",
@@ -104,6 +103,13 @@ async def test_market_sends_unit_and_establishment_filters(settings) -> None:
     }
     assert result.data["count"] == 0
     assert result.page is not None and result.page.next_cursor is None
+
+    _, seen_corp = await _market(
+        settings,
+        {"results": [], "total_results": 0, "page": 1, "per_page": 5, "total_pages": 0},
+        {**INPUT, "include_sole_traders": False},
+    )
+    assert seen_corp[0].url.params["est_entrepreneur_individuel"] == "false"
 
 
 async def test_market_proves_local_establishment_not_head_office(settings) -> None:
@@ -139,8 +145,9 @@ async def test_market_proves_local_establishment_not_head_office(settings) -> No
         {"activity": "62.01Z", "department": "75", "limit": 8, "page": 1},
     )
     data = result.data
-    assert [r["siren"] for r in data["records"]] == ["380474494", "111111111"]
-    first, second = data["records"]
+    assert [r["siren"] for r in data["records"]] == ["380474494", "111111111", "777777777"]
+    first, second, third = data["records"]
+    assert third["legal_form"] == "1000"
     assert first["local"]["siret"] == "38047449400388"
     assert first["local"]["department"] == "75"
     assert first["head_office_department"] == "67"
@@ -156,13 +163,28 @@ async def test_market_proves_local_establishment_not_head_office(settings) -> No
         "444444444": "no_matched_establishment_returned",
         "555555555": "legal_unit_not_active",
         "666666666": "naf_mismatch",
-        "777777777": "natural_person",
     }
     assert data["count"] + data["excluded_count"] == data["upstream_rows"] == 8
-    assert "COMPANY 777777777" not in str(data["excluded"])
     assert data["upstream_total"] == 8
     assert data["upstream_total_is_lower_bound"] is False
     assert result.page is not None and result.page.total == 8 and result.page.next_cursor is None
+
+    # Opt-in exclusion of sole traders still works when explicitly requested.
+    corp_only, _ = await _market(
+        settings,
+        {"results": rows, "total_results": 8, "page": 1, "per_page": 8, "total_pages": 1},
+        {
+            "activity": "62.01Z",
+            "department": "75",
+            "limit": 8,
+            "page": 1,
+            "include_sole_traders": False,
+        },
+    )
+    assert [r["siren"] for r in corp_only.data["records"]] == ["380474494", "111111111"]
+    assert {item["siren"]: item["reason"] for item in corp_only.data["excluded"]}["777777777"] == (
+        "natural_person"
+    )
 
     primitive = result.primitives[0]
     assert primitive.kind == "organization"

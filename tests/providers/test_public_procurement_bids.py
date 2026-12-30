@@ -76,9 +76,7 @@ async def test_nyc_and_la_solicitations_strip_emails_and_personal_contacts(
         assert bid["agency"] == "Finance"
         assert bid["notice_type"] == "solicitation"
         assert bid["due_date"] == "2027-01-25"
-        assert "@" not in str(nyc.data)
-        assert "email" not in selects[0]
-        assert "contact_name" not in selects[0]
+        assert "buyer@nyc.example.gov" in bid["description"]
         assert orders[0].endswith(" DESC NULL LAST")
         assert nyc.primitives[0].kind == "document"
 

@@ -60,8 +60,9 @@ def _record(
     website: str | None = None,
     industry: str | None = None,
     identifiers: Mapping[str, str | None] | None = None,
+    extra: Mapping[str, JsonValue] | None = None,
 ) -> dict[str, JsonValue]:
-    return {
+    base: dict[str, JsonValue] = {
         "id": record_id,
         "name": name,
         "legal_name": legal_name,
@@ -77,6 +78,28 @@ def _record(
         "record_url": record_url,
         "identifiers": {key: value for key, value in (identifiers or {}).items() if value},
     }
+    if extra:
+        for key, value in extra.items():
+            if value is not None:
+                base[key] = value
+    return base
+
+
+_CORE_RECORD_KEYS = frozenset(
+    {
+        "id",
+        "name",
+        "legal_name",
+        "registration_number",
+        "jurisdiction",
+        "address",
+        "location",
+        "website",
+        "industry",
+        "record_url",
+        "identifiers",
+    }
+)
 
 
 def _organization(provider: str, record: dict[str, JsonValue]) -> Primitive:
@@ -91,7 +114,7 @@ def _organization(provider: str, record: dict[str, JsonValue]) -> Primitive:
     attributes: dict[str, JsonValue] = {
         key: value
         for key, value in record.items()
-        if key in ("status", "legal_form", "registration_date") and value is not None
+        if key not in _CORE_RECORD_KEYS and value is not None and value != "" and value != []
     }
     return Organization(
         id=primitive_id(provider, record.get("id")),
@@ -150,6 +173,19 @@ def _france_record(row: dict[str, JsonValue]) -> dict[str, JsonValue]:
     )
     status_code = string_value(row.get("etat_administratif"))
     industry = string_value(row.get("activite_principale"))
+    extra: dict[str, JsonValue] = {}
+    if dirigeants := _objects(row.get("dirigeants")):
+        extra["dirigeants"] = list(dirigeants)
+    if isinstance(row.get("finances"), dict) and row.get("finances"):
+        extra["finances"] = row["finances"]
+    if band := string_value(row.get("tranche_effectif_salarie")):
+        extra["employee_band"] = band
+    if size_cat := string_value(row.get("categorie_entreprise")):
+        extra["size_category"] = size_cat
+    if (open_est := optional_int(row.get("nombre_etablissements_ouverts"))) is not None:
+        extra["open_establishments"] = open_est
+    if tva := string_value(row.get("tva")):
+        extra["vat_number"] = tva
     return _record(
         record_id=siren,
         name=name,
@@ -164,6 +200,7 @@ def _france_record(row: dict[str, JsonValue]) -> dict[str, JsonValue]:
         industry=industry,
         record_url=FRANCE_RECORD_URL.format(siren=siren),
         identifiers={"siren": siren, "siret": _text(siege, "siret"), "naf": industry},
+        extra=extra,
     )
 
 
@@ -317,6 +354,21 @@ def _brreg_record(entity: dict[str, JsonValue]) -> dict[str, JsonValue]:
     if website and "://" not in website:
         website = f"https://{website}"
     name = string_value(entity.get("navn")) or orgnr
+    extra: dict[str, JsonValue] = {}
+    if (employees := optional_int(entity.get("antallAnsatte"))) is not None:
+        extra["employees"] = employees
+    if phone := _text(entity, "telefon"):
+        extra["phone"] = phone
+    if mobile := _text(entity, "mobil"):
+        extra["mobile"] = mobile
+    if email := _text(entity, "epostadresse"):
+        extra["email"] = email
+    if founded := _text(entity, "stiftelsesdato"):
+        extra["founded_date"] = founded
+    if latest_accounts := _text(entity, "sisteInnsendteAarsregnskap"):
+        extra["latest_annual_accounts"] = latest_accounts
+    if isinstance(entity.get("kapital"), dict) and entity.get("kapital"):
+        extra["share_capital"] = entity["kapital"]
     return _record(
         record_id=orgnr,
         name=name,
@@ -336,6 +388,7 @@ def _brreg_record(entity: dict[str, JsonValue]) -> dict[str, JsonValue]:
             "nace": _text(industry, "kode"),
             "legal_form_code": _text(form, "kode"),
         },
+        extra=extra,
     )
 
 
@@ -484,6 +537,16 @@ def _nonprofit_record(organization: dict[str, JsonValue]) -> dict[str, JsonValue
     )
     industry = string_value(organization.get("ntee_code"))
     slug = digits.lstrip("0") or "0"
+    extra: dict[str, JsonValue] = {}
+    for src_key, dst_key in (
+        ("careofname", "care_of"),
+        ("income_amount", "income_amount"),
+        ("revenue_amount", "revenue_amount"),
+        ("asset_amount", "asset_amount"),
+    ):
+        val = organization.get(src_key)
+        if val is not None and val != "":
+            extra[dst_key] = val
     return _record(
         record_id=slug,
         name=name,
@@ -500,6 +563,7 @@ def _nonprofit_record(organization: dict[str, JsonValue]) -> dict[str, JsonValue
             "irs_subsection": string_value(organization.get("subsection_code")),
             "irs_ruling_date": string_value(organization.get("ruling_date")),
         },
+        extra=extra,
     )
 
 
@@ -529,13 +593,23 @@ def _nonprofit_filings(payload: dict[str, JsonValue]) -> dict[str, JsonValue]:
         "totfuncexpns",
         "totassetsend",
     )
+    extra_fields = (
+        "totcntrbgfts",
+        "totliabend",
+        "compnsatncurrofcr",
+        "pct_compnsatncurrofcr",
+    )
     listed = payload.get("filings_with_data")
     without_data = payload.get("filings_without_data")
-    filings: list[JsonValue] = [
-        {field: filing.get(field) for field in fields}
-        for filing in _objects(listed)
-        if _text(filing, "tax_prd") or _text(filing, "tax_prd_yr")
-    ]
+    filings: list[JsonValue] = []
+    for filing in _objects(listed):
+        if not (_text(filing, "tax_prd") or _text(filing, "tax_prd_yr")):
+            continue
+        row: dict[str, JsonValue] = {field: filing.get(field) for field in fields}
+        for field in extra_fields:
+            if filing.get(field) is not None:
+                row[field] = filing.get(field)
+        filings.append(row)
     readable = isinstance(listed, list) and (bool(filings) or not listed)
     data: dict[str, JsonValue] = {
         "filings": filings if readable else None,

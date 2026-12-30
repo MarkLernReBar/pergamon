@@ -1892,26 +1892,6 @@ def interpret(question: str) -> Route | None:
         or _VAT_REQUEST.search(text)
     ):
         return None
-    entity_context = bool(
-        _COMPANY_TERM.search(text)
-        or _COMPANY_SUFFIX.search(text)
-        or _NONPROFIT_SPECIFIC.search(text)
-        or _NONPROFIT_AMBIGUOUS.search(text)
-        or _RESEARCH_TERM.search(text)
-        or _SOURCE.search(text)
-        or _LEGAL_TASK.search(text)
-        or _PERSON_OF_ENTITY.search(text)
-    )
-    if entity_context and _PERSONAL.search(text):
-        return Route(
-            unsupported="Officer, employee and other personal details are not part of the "
-            "public registration records this route serves."
-        )
-    if entity_context and _OWNERSHIP.search(text) and not _OWNERSHIP_DEFINITION.search(text):
-        return Route(
-            unsupported="Ownership, branch and subsidiary relationships are not established by "
-            "these legal entity registration records."
-        )
     selected = _named_route(text)
     if (
         isinstance(selected, OrganizationRoute)

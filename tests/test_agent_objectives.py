@@ -31,7 +31,11 @@ PASSAGE = {
 def test_domain_check_cannot_answer_a_person_question(settings, task):
     with local(settings) as client:
         check = client.agent(
-            {"query": task, "inputs": {"domain": "example.org", "name": "Ada Lovelace"}}
+            {
+                "query": task,
+                "inputs": {"domain": "example.org", "name": "Ada Lovelace"},
+                "preview": True,
+            }
         )
         assert check.status == "review" and not check.plan.calls and not check.plan.candidates
         assert check.web_reader.objective.person_name == "Ada Lovelace"
@@ -49,6 +53,7 @@ def test_web_branch_is_private_replayable_and_offline(settings, tmp_path, monkey
             "topic": "session",
             "query": base.session,
             "inputs": {"part": "attach", "observation": PASSAGE},
+            "preview": True,
         }
         preview = client.agent(request)
         assert preview.status == "preview" and len(list(tmp_path.iterdir())) == 1
@@ -113,7 +118,11 @@ def test_person_selector_preserves_company_scope_and_cites_only_target(settings,
         row = client.agent(ordinary.citation).detail.rows[0]
         name = row.fields["contact.1.name"].value
         person = row.fields["contact.1.emails"]
-        request = {"query": "workflow prospect", "inputs": {**INPUTS, "person_name": name}}
+        request = {
+            "query": "workflow prospect",
+            "inputs": {**INPUTS, "person_name": name},
+            "preview": True,
+        }
         preview = client.agent(request)
         assert all(name not in c.model_dump_json() for c in preview.preview.calls)
         replanned = client.agent(preview.plan.handoff.mcp.arguments)
@@ -241,13 +250,21 @@ def test_natural_buyer_question_follows_only_real_contact_ids(settings):
 
     with local(settings, handler) as client:
         search = client.agent(
-            {"query": "Find published buyer contacts for open UK software contracts"}
+            {
+                "query": "Find published buyer contacts for open UK software contracts",
+                "preview": True,
+            }
         )
         assert not seen and search.status == "preview"
         notices = client.agent(search.run)
         assert notices.assessment.state == "unresolved" and len(seen) == 1
-        assert client.agent(notices.result.rows[0].actions[0]).status == "preview"
-        preview = client.agent(notices.follow_up)
+        assert (
+            client.agent(
+                notices.result.rows[0].actions[0].model_copy(update={"preview": True})
+            ).status
+            == "preview"
+        )
+        preview = client.agent(notices.follow_up.model_copy(update={"preview": True}))
         assert len(seen) == 1 and preview.preview.calls[0].options == {"notice_id": guid}
         answer = client.agent(preview.run)
         assert len(seen) == 2 and answer.assessment.state == "supported"

@@ -319,7 +319,7 @@ def test_federal_award_needs_the_recipient_street_and_searches_the_state(setting
     licenses = [
         _license("BA-1", "L1", "Quicker Contracting LLC", "701 AVENUE C"),
         _license("BA-2", "L2", "Other Remodeling LLC", "9 DIFFERENT AVE"),
-        _license("BA-3", "L3", "Smith"),
+        _license("BA-3", "L3", "Air Service LLC"),
     ]
     api, calls = _service(settings, licenses, (3, 3), 0, federal)
     assert requested(FEDERAL)
@@ -336,7 +336,8 @@ def test_federal_award_needs_the_recipient_street_and_searches_the_state(setting
     assert "federal_award" not in won["gaps"]
     other = by_name["Other Remodeling LLC"]
     assert "federal_award" not in other["fields"] and other["gaps"]["federal_award"]
-    assert "distinctive company or industry word" in by_name["Smith"]["gaps"]["federal_award"]
+    gap = by_name["Air Service LLC"]["gaps"]["federal_award"]
+    assert "distinctive company or industry word" in gap
     steps = report["coverage"]["investigations"]
     federal_step = steps["federal_awards"]
     assert federal_step["considered"] == 3 and federal_step["verified"] == 1

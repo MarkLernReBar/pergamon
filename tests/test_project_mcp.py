@@ -25,11 +25,14 @@ async def test_checkout_server_prepares_a_registry_read_without_network(checkout
         await client.initialize()
         tools = (await client.list_tools()).tools
         assert {t.name for t in tools} == {
+            "ask",
+            "execute",
+            "execute_batch",
             "plan",
+            "probe_account",
             "read_records",
             "research",
             "search_capabilities",
-            "execute",
         }
         assert all(t.annotations and t.annotations.readOnlyHint for t in tools)
         check = await client.call_tool(

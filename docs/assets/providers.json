@@ -16970,6 +16970,42 @@
     ]
   },
   {
+    "id": "lakehouse-table",
+    "name": "Custom Local Lakehouse Tables (DuckDB)",
+    "category": "Business & contacts",
+    "website": "https://duckdb.org/",
+    "license": "User-imported public open datasets.",
+    "credit": "Local registered public dataset table",
+    "setting": "PERGAMON_LAKEHOUSE_DIR",
+    "operations": [
+      {
+        "id": "tables.list",
+        "summary": "List locally registered custom lakehouse tables and their columns.",
+        "required": [],
+        "optional": [],
+        "example": {}
+      },
+      {
+        "id": "rows.query",
+        "summary": "Filter and sort rows in a registered custom lakehouse table.",
+        "required": [
+          "table"
+        ],
+        "optional": [
+          "contains",
+          "min_value",
+          "max_value",
+          "sort_by",
+          "limit"
+        ],
+        "example": {
+          "table": "fl_lodging",
+          "limit": 5
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-www-traffic4cyprus-org-cy",
     "name": "Cyprus National Access Point",
     "category": "Data catalogs",
@@ -28806,6 +28842,17 @@
         }
       },
       {
+        "id": "jobs.from_url",
+        "summary": "Read openings directly from a careers page URL.",
+        "required": [
+          "url"
+        ],
+        "optional": [],
+        "example": {
+          "url": "https://www.myguyhvac.com/employment/"
+        }
+      },
+      {
         "id": "hiring.notice",
         "summary": "Read a published hiring statement and confirm the employer's office.",
         "required": [
@@ -31303,6 +31350,29 @@
     ]
   },
   {
+    "id": "page-extract",
+    "name": "First-Party Webpage Sizing & Schema.org Extractor",
+    "category": "Business & contacts",
+    "website": "https://schema.org/",
+    "license": "Publicly published webpage metadata and text.",
+    "credit": "Target public webpage",
+    "operations": [
+      {
+        "id": "metrics.extract",
+        "summary": "Extract schema.org specs and cited sizing metrics from a public URL.",
+        "required": [
+          "url"
+        ],
+        "optional": [
+          "metrics"
+        ],
+        "example": {
+          "url": "https://stripe.com/"
+        }
+      }
+    ]
+  },
+  {
     "id": "portal-fiscalfocus-pittsburghpa-gov",
     "name": "Fiscal Focus Pittsburgh",
     "category": "Data catalogs",
@@ -31412,7 +31482,7 @@
     "operations": [
       {
         "id": "carriers.search",
-        "summary": "Which movers, haulers or private fleets in a state run 5 to 20 trucks? Find companies by trucks, drivers, place and operating authority, with address, phone and the email they filed.",
+        "summary": "Which movers, haulers or private fleets in a state run 5 to 20 trucks? Find companies by trucks, drivers, place and operating authority, with address, phone, email and officers.",
         "required": [],
         "optional": [
           "name",
@@ -65391,6 +65461,47 @@
     ]
   },
   {
+    "id": "osm-overpass",
+    "name": "OpenStreetMap Asset & Capacity Sizing (Overpass)",
+    "category": "Business & contacts",
+    "website": "https://wiki.openstreetmap.org/wiki/Overpass_API",
+    "discovery_hosts": [
+      "overpass.openstreetmap.fr",
+      "overpass-api.de"
+    ],
+    "license": "Open Database License (ODbL) 1.0.",
+    "credit": "OpenStreetMap contributors via Overpass API",
+    "operations": [
+      {
+        "id": "places.sizing",
+        "summary": "Find physical assets and capacity/sizing tags in a bounding box.",
+        "required": [
+          "min_lon",
+          "max_lon",
+          "min_lat",
+          "max_lat"
+        ],
+        "optional": [
+          "tag_key",
+          "tag_value",
+          "require_tag",
+          "query",
+          "limit"
+        ],
+        "example": {
+          "min_lon": -97.76,
+          "max_lon": -97.72,
+          "min_lat": 30.25,
+          "max_lat": 30.29,
+          "tag_key": "tourism",
+          "tag_value": "hotel",
+          "require_tag": "rooms",
+          "limit": 5
+        }
+      }
+    ]
+  },
+  {
     "id": "openverse",
     "name": "Openverse",
     "category": "Culture & arts",
@@ -75536,7 +75647,8 @@
         ],
         "optional": [
           "limit",
-          "page"
+          "page",
+          "include_sole_traders"
         ],
         "example": {
           "activity": "62.01Z",
@@ -83671,7 +83783,7 @@
     "operations": [
       {
         "id": "leagues.scoring_settings",
-        "summary": "Scoring settings and roster slots of a Sleeper-published example league season.",
+        "summary": "Scoring settings, roster slots and metadata of a Sleeper league.",
         "required": [],
         "optional": [
           "league_id"
@@ -83688,7 +83800,7 @@
       },
       {
         "id": "leagues.weekly_matchups",
-        "summary": "Team points and winners for one past week of a Sleeper-published example league. No players, owners or rosters.",
+        "summary": "Team points, winners, starters and players for one week of a Sleeper league.",
         "required": [
           "week"
         ],
@@ -85569,7 +85681,7 @@
     "operations": [
       {
         "id": "reviews.app",
-        "summary": "Total, positive and negative public review counts and the newest review IDs, timestamps and vote counts for a Steam app ID.",
+        "summary": "Total, positive and negative public review counts and recent reviews with text, author metadata, timestamps and vote counts for a Steam app ID.",
         "required": [
           "app_id"
         ],
@@ -90458,7 +90570,7 @@
       },
       {
         "id": "notices.buyer_contacts",
-        "summary": "Published buyer contact mailbox(es) of one UK Contracts Finder notice, read from its OCDS release by exact notice id.",
+        "summary": "Published buyer contact point(s) (name, email, telephone) of one UK Contracts Finder notice, read from its OCDS release by exact notice id.",
         "required": [
           "notice_id"
         ],

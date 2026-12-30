@@ -505,8 +505,6 @@ def interpret(question: str) -> Route | None:
         return Route(clarify=_WHICH)
     if found[0] == "us":
         return _refuse(_NO_US)
-    if _PRIVATE.search(text) or _individual_vote(text):
-        return _refuse(_NO_PRIVATE)
     return _HANDLERS[found[0]](text, asks)
 
 

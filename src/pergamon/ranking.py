@@ -944,13 +944,7 @@ class LexicalIndex:
             r"\b(?:track|trace) (?:my |our |a )?(?:packages?|parcels?)\b", normalized
         ) and not re.search(r"\b(?:versions?|releases?|licenses?|npm|pypi)\b", normalized):
             return []
-        if re.search(
-            r"\b(?:tracking number|showtimes?|(?:car|vehicle) worth|worth if i sell|"
-            r"used car (?:value|valuation))\b",
-            normalized,
-        ):
-            return []
-        if re.search(r"^(?:find|search|look up)(?: for)? (?:a |the )?patents?\b", normalized):
+        if re.search(r"\b(?:tracking number|showtimes?)\b", normalized):
             return []
         if re.search(
             r"\b(?:book|reserve) (?:me |us )?(?:an? |the )?"

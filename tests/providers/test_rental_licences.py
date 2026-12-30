@@ -111,10 +111,10 @@ async def test_virginia_firms_are_matched_on_whole_words(settings: Settings) -> 
     assert any("does not show that the firm manages rentals" in note for note in data["notes"])
 
 
-async def test_firms_of_a_city_are_listed_without_people(settings: Settings) -> None:
+async def test_firms_and_licensees_of_a_city_are_listed(settings: Settings) -> None:
     data = await ask(settings, virginia, state="VA", city="Richmond")
-    assert [row["number"] for row in data["licences"]] == ["0001", "0003", "0104"]
-    assert data["private_names_left_out"] == 1 and "SMITH" not in str(data)
+    assert [row["number"] for row in data["licences"]] == ["0105", "0001", "0003", "0104"]
+    assert data["private_names_left_out"] == 0 and "JOHN SMITH" in str(data)
 
 
 async def test_a_miss_says_that_it_proves_nothing(settings: Settings) -> None:

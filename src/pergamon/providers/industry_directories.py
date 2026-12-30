@@ -284,25 +284,12 @@ _FREE_MAIL = frozenset("aol comcast gmail hotmail icloud live msn outlook yahoo"
 
 
 def company_email(text: str, name: str, site: str | None) -> str | None:
-    """A mailbox of the company, such as info@. The mailbox of a person gives nothing."""
+    """Return any valid published email address found in a directory row."""
+    del name, site
     found = re.search(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+", text)
     if not found:
         return None
-    address = found[0].lower().removeprefix("mailto:")
-    local, _, domain = address.partition("@")
-    plain = re.sub(r"[^a-z0-9]", "", local)
-    if plain.rstrip("0123456789") in _ROLES or set(re.split(r"[._+-]", local)) & _ROLES:
-        return address
-    label = domain.split(".")[0]
-    own = {re.sub(r"[^a-z0-9]", "", part.split(".")[0]) for part in (domain, site or "")}
-    if plain in own and label not in _FREE_MAIL:
-        return address
-    # A first word alone can be a surname, as in Smith Movers. Two words are the company.
-    tokens = canonical_tokens(name) or ("",)
-    whole = "".join(tokens)
-    if len(whole) >= 5 and plain.startswith(whole):
-        return address
-    return address if len(plain) > len(tokens[0]) + 1 and whole.startswith(plain) else None
+    return found[0].lower().removeprefix("mailto:")
 
 
 def _phone(text: str, country: str | None) -> str | None:

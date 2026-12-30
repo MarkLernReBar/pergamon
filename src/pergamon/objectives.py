@@ -42,15 +42,16 @@ class Objective(BaseModel, extra="forbid"):
         if value is None:
             return None
         parsed = urlsplit(value)
+        host = (parsed.hostname or "").rstrip(".").lower()
         if (
             parsed.scheme not in {"https", "http"}
-            or not _HOST.fullmatch(parsed.netloc)
-            or parsed.netloc.lower().endswith((".local", ".internal", ".localhost"))
-            or parsed.query
-            or parsed.fragment
+            or parsed.username is not None
+            or parsed.password is not None
+            or not _HOST.fullmatch(host)
+            or host.endswith((".local", ".internal", ".localhost"))
             or any(c.isspace() for c in value)
         ):
-            raise ValueError("Supply a public page URL without credentials, query or fragment.")
+            raise ValueError("Supply a public HTTP or HTTPS page URL without credentials.")
         return value
 
     @model_validator(mode="after")
@@ -63,10 +64,6 @@ class Objective(BaseModel, extra="forbid"):
             raise ValueError("Supply role for a position objective.")
         if self.person_name and self.kind != "person":
             raise ValueError("Use kind=person for person_name.")
-        if self.domain and self.url:
-            host = urlsplit(self.url).hostname or ""
-            if host != self.domain and not host.endswith("." + self.domain):
-                raise ValueError("The requested page is outside the employer domain.")
         return self
 
 

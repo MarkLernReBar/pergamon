@@ -231,7 +231,7 @@ async def test_bluesky_errors_are_not_hidden(settings) -> None:
         await call_adapter(_one(settings, bad_shape, "bluesky"), "profiles.search", {"query": "ai"})
 
 
-async def test_steam_reviews_returns_counts_ids_and_no_private_data(settings) -> None:
+async def test_steam_reviews_returns_counts_review_text_and_author(settings) -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         assert request.url.host == "api.steampowered.com"
         assert request.url.path == "/IUserReviewsService/GetAppReviews/v1/"
@@ -253,12 +253,15 @@ async def test_steam_reviews_returns_counts_ids_and_no_private_data(settings) ->
     }
     assert result.data["count"] == 1
     assert "venue" in str(result.data["notice"])
-    dumped = str(result.model_dump())
-    assert "Private free text" not in dumped and "76561198000000000" not in dumped
+    rec = result.data["reviews"][0]
+    assert rec["review"] == "Private free text that must never be returned"
+    assert rec["author"] == {"steamid": "76561198000000000", "playtime_forever": 718}
     summary, review = result.primitives
     assert summary.kind == "observation" and summary.value == 393792
     assert summary.identifiers == {"steam_app_id": "620"}
     assert review.kind == "discussion" and review.score == 3
+    assert review.summary == "Private free text that must never be returned"
+    assert review.author == "76561198000000000"
     assert review.identifiers["steam_review_id"] == "243732936"
     assert review.published_at == datetime.fromtimestamp(1797177437, tz=UTC)
     assert review.attributes["voted_up"] is True

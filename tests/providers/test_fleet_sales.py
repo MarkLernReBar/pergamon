@@ -16,10 +16,11 @@ from pergamon.providers.fleet_sales import (
     build_adapters,
 )
 
-# Rows captured from the live dataset on 2026-12-13 (VIN column is never requested).
+# Rows captured from the live dataset on 2026-12-13.
 F150_ROWS = [
     {
         "equip_id": "32289",
+        "vin": "1FTFX1EF1DKE12345",
         "year": "2013",
         "make": "FORD",
         "model": "F150",
@@ -102,7 +103,7 @@ async def _search(settings, options, rows, **kwargs):
         await http.close()
 
 
-async def test_exact_make_model_query_is_deterministic_and_excludes_vin(settings) -> None:
+async def test_exact_make_model_query_is_deterministic_and_includes_vin(settings) -> None:
     seen: list[httpx.Request] = []
     result = await _search(
         settings, {"make": "ford", "model": "F150", "limit": 2}, F150_ROWS[:2], seen=seen
@@ -117,8 +118,8 @@ async def test_exact_make_model_query_is_deterministic_and_excludes_vin(settings
     assert params["$order"] == "sale_date DESC, equip_id ASC, :id ASC"
     assert params["$limit"] == "3"
     assert params["$offset"] == "0"
-    assert "vin" not in params["$select"].split(",")
-    assert "vin" not in str(result.data).lower()
+    assert "vin" in params["$select"].split(",")
+    assert result.data["records"][0]["vin"] == "1FTFX1EF1DKE12345"
     assert result.data["count"] == len(result.primitives) == 2
     assert result.data["has_more"] is False
     assert result.page is not None and result.page.next_cursor is None
@@ -131,6 +132,7 @@ async def test_record_carries_completed_price_stable_id_and_provenance(settings)
     assert record == {
         "sale_id": "32289:2026-09-10",
         "equipment_id": "32289",
+        "vin": "1FTFX1EF1DKE12345",
         "model_year": 2013,
         "make": "FORD",
         "model": "F150",
@@ -164,7 +166,10 @@ async def test_record_carries_completed_price_stable_id_and_provenance(settings)
     assert primitive.metric == "completed_sale_price"  # type: ignore[union-attr]
     assert primitive.value == 11450.0  # type: ignore[union-attr]
     assert primitive.unit == "USD"  # type: ignore[union-attr]
-    assert primitive.identifiers == {"seattle_equipment_id": "32289"}
+    assert primitive.identifiers == {
+        "seattle_equipment_id": "32289",
+        "vin": "1FTFX1EF1DKE12345",
+    }
     assert primitive.observed_at is not None and primitive.observed_at.date().isoformat() == (
         "2026-09-10"
     )

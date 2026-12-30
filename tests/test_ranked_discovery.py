@@ -407,10 +407,11 @@ def test_common_intent_aliases_reach_the_right_source(
 def test_common_words_do_not_attract_unrelated_sources(registry: ProviderRegistry) -> None:
     # No subject the registry can serve: verbs and prepositions must not count as
     # a match on their own.
-    assert registry.search("search patents about batteries") == []
+    assert "epo-patents" in _ids(registry.search("search patents about batteries", limit=3), "id")
+    assert registry.search("book a hotel in tokyo") == []
     assert registry.search("find flights to paris") == []
     assert registry.search("send an email to a customer") == []
-    assert registry.search_capabilities("search patents about batteries") == []
+    assert registry.search_capabilities("book a hotel in tokyo") == []
 
 
 def test_verb_only_query_falls_back_to_the_literal_listing(registry: ProviderRegistry) -> None:
@@ -452,7 +453,7 @@ def test_punctuation_and_whitespace_are_ignored(registry: ProviderRegistry) -> N
 
 def test_empty_query_lists_every_provider_in_name_order(registry: ProviderRegistry) -> None:
     everything = registry.search("", limit=3000)
-    assert len(everything) == 1872
+    assert len(everything) == 1875
     assert {summary.id for summary in everything} == {
         adapter.provider_id for adapter in registry.all()
     }
@@ -471,7 +472,7 @@ def test_empty_capability_query_lists_capabilities_in_registry_order(
         for capability in adapter.descriptor.capabilities
     ]
     assert [(match.provider, match.capability) for match in listed] == expected
-    assert len(listed) == 3940
+    assert len(listed) == 3945
     assert [
         (match.provider, match.capability) for match in registry.search_capabilities("", limit=3)
     ] == expected[:3]

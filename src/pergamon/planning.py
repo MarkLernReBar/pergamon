@@ -184,15 +184,22 @@ def build_plan(
 
 
 def _external(goal: Objective) -> TaskPlan:
+    hint = (
+        "Fetch the public page directly with page-extract:metrics.extract (or document reader "
+        "for PDF/XLSX/DOCX), or attach a cited passage to this session."
+        if goal.url
+        else "Run directory or web-page providers (allbiz, bbb, yellowpages, page-extract, "
+        "probe_account) or attach a cited passage to this session."
+        + (
+            " Supply company and location (US city and state) to run workflow prospect directly."
+            if goal.kind in ("organization", "person")
+            else ""
+        )
+    )
     return TaskPlan(
         route="unmatched", question_status="review", calls=[], candidates=[], objective=goal,
         web_reader=WebRead(objective=goal),
-        guidance=(
-            "Use an authorized web reader for the original publication. Pergamon will not "
-            "fetch the page. Run to save the question locally, then attach a cited passage."
-            + (" For a directory search supply company and location (US city and state)."
-               if goal.kind in ("organization", "person") and not goal.url else "")
-        ),
+        guidance=hint,
     )
 
 
@@ -277,17 +284,6 @@ def _route(
                     "following the generated detail ID to cite the recipient."
                 ),
             ))
-        if re.match(
-            r"how many (?:people work at|employees (?:work at|does))\b", request.task, re.I
-        ):
-            return TaskPlan(
-                route="unmatched", question_status="unsupported", calls=[], candidates=[],
-                guidance=(
-                    "Current headcount needs a dated employer disclosure. For a public issuer "
-                    "supply a CIK and filing source to workflow company. Job openings and "
-                    "individual profiles cannot establish headcount."
-                ),
-            )
     if enable_ask or request.as_question:
         from pergamon.intent import plan_question
 

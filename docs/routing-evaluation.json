@@ -1,10 +1,10 @@
 {
   "field": {
     "supported": 143,
-    "top1": 127,
+    "top1": 126,
     "top3": 138,
     "unsupported": 11,
-    "abstained": 10,
+    "abstained": 8,
     "questions": [
       {
         "query": "Which US securities firms register under a name containing 'Meridian'?",
@@ -573,8 +573,8 @@
         ],
         "results": [
           "wikipedia/pages.get",
-          "wikipedia/pages.search",
-          "wordpress/pages.get"
+          "page-extract/metrics.extract",
+          "wikipedia/pages.search"
         ],
         "rank": 1,
         "correct": true
@@ -1217,8 +1217,7 @@
           "nuget/packages.search"
         ],
         "results": [
-          "nuget/packages.search",
-          "lobsters/stories.list"
+          "nuget/packages.search"
         ],
         "rank": 1,
         "correct": true
@@ -1317,11 +1316,11 @@
           "tranco/domains.ranks"
         ],
         "results": [
+          "page-extract/metrics.extract",
           "tranco/domains.ranks",
-          "govuk-search/pages.rank",
-          "fda-device-registrations/listings.rank"
+          "govuk-search/pages.rank"
         ],
-        "rank": 1,
+        "rank": 2,
         "correct": true
       },
       {
@@ -1356,8 +1355,8 @@
         ],
         "results": [
           "usgs/earthquakes.search",
-          "sleeper/leagues.weekly_matchups",
-          "usgs-water/readings.latest"
+          "usgs-water/readings.latest",
+          "usgs-water/sites.nearby"
         ],
         "rank": 1,
         "correct": true
@@ -1370,7 +1369,7 @@
         "results": [
           "nps/parks.search",
           "nps/alerts.list",
-          "fema-nfhl/flood_zones.lookup"
+          "osm-overpass/places.sizing"
         ],
         "rank": 1,
         "correct": true
@@ -1630,8 +1629,7 @@
           "biorxiv/preprints.list"
         ],
         "results": [
-          "biorxiv/preprints.list",
-          "sleeper/leagues.weekly_matchups"
+          "biorxiv/preprints.list"
         ],
         "rank": 1,
         "correct": true
@@ -1833,7 +1831,8 @@
         ],
         "results": [
           "domain-registration/domains.get",
-          "email-domain-lists/domains.classify"
+          "email-domain-lists/domains.classify",
+          "lakehouse-table/rows.query"
         ],
         "rank": null,
         "correct": false
@@ -1843,18 +1842,24 @@
         "expected": [
           "none"
         ],
-        "results": [],
+        "results": [
+          "hrsa-health-centers/grants.search",
+          "uk-find-a-tender/tenders.search"
+        ],
         "rank": null,
-        "correct": true
+        "correct": false
       },
       {
         "query": "Find patents for foldable phone hinges.",
         "expected": [
           "none"
         ],
-        "results": [],
+        "results": [
+          "epo-patents/patents.by_applicant",
+          "epo-patents/patents.get"
+        ],
         "rank": null,
-        "correct": true
+        "correct": false
       },
       {
         "query": "Where can I track my package with tracking number 1Z999AA10123456784?",
@@ -2830,7 +2835,7 @@
         "results": [
           "sec/filings.search",
           "sec/filings.history",
-          "sec/financials.concept"
+          "sec-revenue-screens/companies.search"
         ],
         "rank": 1,
         "correct": true
@@ -3108,7 +3113,7 @@
         "results": [
           "remoteok/jobs.search",
           "jobicy/jobs.search",
-          "employer-pages/jobs.list"
+          "employer-pages/jobs.from_url"
         ],
         "rank": 1,
         "correct": true

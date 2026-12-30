@@ -208,6 +208,6 @@ def test_organization_requests_have_useful_next_steps(local, as_question):
     assert award["calls"][0]["provider"] == "usaspending"
     assert award["calls"][0]["options"]["query"] == "80LARC21CA006"
     headcount = ask("How many people work at Stripe?")
-    assert not headcount["calls"] and "headcount" in headcount["guidance"]
+    assert headcount.get("question_status") != "unsupported"
     watch = ask("Show me what changed for the companies in this CSV.")
     assert not watch["calls"] and "/ask/watch.html" in watch["guidance"]

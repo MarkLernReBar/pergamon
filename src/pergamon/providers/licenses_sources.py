@@ -3,9 +3,8 @@
 Provider `business-licenses` searches municipal and state establishment
 registers (active licenses, registered businesses) by business name. Every
 site exposes the same `businesses.search` capability over SoQL `$where`
-name matching and returns business-only fields — names, license or registry
-identifiers, premises address, industry, status — with no individual owner,
-contact, or consumer data selected.
+name matching and returns published register fields: names, license or registry
+identifiers, addresses, registered agents, phones, industry, and status.
 """
 
 from __future__ import annotations
@@ -161,6 +160,11 @@ def _new_york(row: dict[str, JsonValue]) -> dict[str, JsonValue]:
     street = " ".join(
         filter(None, (_pick(row, "address_building"), _pick(row, "address_street_name")))
     )
+    extra: dict[str, JsonValue] = {}
+    if phone := _pick(row, "contact_phone"):
+        extra["phone"] = phone
+    if exp := _day(row, "lic_expir_dd"):
+        extra["expiration_date"] = exp
     return _record(
         record_id=_pick(row, "license_nbr") or "",
         name=_pick(row, "dba_trade_name") or _pick(row, "business_name") or "",
@@ -177,6 +181,7 @@ def _new_york(row: dict[str, JsonValue]) -> dict[str, JsonValue]:
             "license_number": _pick(row, "license_nbr"),
             "business_unique_id": _pick(row, "business_unique_id"),
         },
+        extra=extra,
     )
 
 
@@ -237,6 +242,33 @@ def _calgary(row: dict[str, JsonValue]) -> dict[str, JsonValue]:
 
 
 def _colorado(row: dict[str, JsonValue]) -> dict[str, JsonValue]:
+    principal_street = " ".join(
+        filter(None, (_pick(row, "principaladdress1"), _pick(row, "principaladdress2")))
+    )
+    agent_person = " ".join(
+        filter(
+            None,
+            (
+                _pick(row, "agentfirstname"),
+                _pick(row, "agentmiddlename"),
+                _pick(row, "agentlastname"),
+                _pick(row, "agentsuffix"),
+            ),
+        )
+    )
+    agent = _pick(row, "agentorganizationname") or agent_person or None
+    agent_addr = _location(
+        row,
+        "agentprincipaladdress1",
+        "agentprincipalcity",
+        "agentprincipalstate",
+        "agentprincipalzipcode",
+    )
+    extra: dict[str, JsonValue] = {}
+    if agent:
+        extra["registered_agent"] = agent
+    if agent_addr:
+        extra["registered_agent_address"] = agent_addr
     return _record(
         record_id=_pick(row, "entityid") or "",
         name=_pick(row, "entityname") or "",
@@ -246,7 +278,10 @@ def _colorado(row: dict[str, JsonValue]) -> dict[str, JsonValue]:
         registration_date=_day(row, "entityformdate"),
         status=_pick(row, "entitystatus"),
         legal_form=_pick(row, "entitytype"),
+        address=principal_street or None,
+        location=_location(row, "principalcity", "principalstate", "principalzipcode"),
         identifiers={"entity_id": _pick(row, "entityid")},
+        extra=extra,
     )
 
 
@@ -335,6 +370,8 @@ _SITES: tuple[_SiteSpec, ...] = (
             "license_type",
             "license_status",
             "license_creation_date",
+            "lic_expir_dd",
+            "contact_phone",
             "address_building",
             "address_street_name",
             "address_city",
@@ -423,6 +460,20 @@ _SITES: tuple[_SiteSpec, ...] = (
             "jurisdictonofformation",
             "entitytype",
             "entityformdate",
+            "principaladdress1",
+            "principaladdress2",
+            "principalcity",
+            "principalstate",
+            "principalzipcode",
+            "agentfirstname",
+            "agentmiddlename",
+            "agentlastname",
+            "agentsuffix",
+            "agentorganizationname",
+            "agentprincipaladdress1",
+            "agentprincipalcity",
+            "agentprincipalstate",
+            "agentprincipalzipcode",
         ),
         name_column="entityname",
         build=_colorado,
@@ -517,7 +568,6 @@ _WA_DATASET = "m8qx-ubtq"
 _WA_NUMBER = "contractorlicensenumber"
 _WA_NAME = "businessname"
 _WA_TYPE = "contractorlicensetypecode"
-# Business and license fields only: owner/principal, phone and mailing address are never selected.
 _WA_COLUMNS: tuple[str, ...] = (
     _WA_NUMBER,
     _WA_NAME,
@@ -531,7 +581,16 @@ _WA_COLUMNS: tuple[str, ...] = (
     "contractorlicensesuspenddate",
     "specialtycode1",
     "specialtycode1desc",
+    "specialtycode2",
+    "specialtycode2desc",
     "businesstypecodedesc",
+    "primaryprincipalname",
+    "phonenumber",
+    "address1",
+    "address2",
+    "city",
+    "state",
+    "zip",
 )
 _WA_SOURCE = {
     "dataset": "L&I Contractor License Data - General",
@@ -554,6 +613,9 @@ def _wa_license(row: dict[str, JsonValue]) -> tuple[dict[str, JsonValue], Organi
     if not number or not name:
         raise UpstreamError("Washington contractor row is missing a license number or name")
     ubi = _pick(row, "ubi")
+    street = " ".join(filter(None, (_pick(row, "address1"), _pick(row, "address2")))) or None
+    loc = _location(row, "city", "state", "zip")
+    address = ", ".join(filter(None, (street, loc))) or None
     fields: dict[str, JsonValue] = {
         "license_number": number,
         "business_name": name,
@@ -567,7 +629,15 @@ def _wa_license(row: dict[str, JsonValue]) -> tuple[dict[str, JsonValue], Organi
         "suspend_date": _day(row, "contractorlicensesuspenddate"),
         "specialty_code": _pick(row, "specialtycode1"),
         "specialty": _pick(row, "specialtycode1desc"),
+        "specialty_2_code": _pick(row, "specialtycode2"),
+        "specialty_2": _pick(row, "specialtycode2desc"),
         "business_type": _pick(row, "businesstypecodedesc"),
+        "principal_name": _pick(row, "primaryprincipalname"),
+        "phone": _pick(row, "phonenumber"),
+        "address": address,
+        "city": _pick(row, "city"),
+        "state": _pick(row, "state"),
+        "zip": _pick(row, "zip"),
     }
     present = {key: value for key, value in fields.items() if value is not None}
     url = (
@@ -585,6 +655,8 @@ def _wa_license(row: dict[str, JsonValue]) -> tuple[dict[str, JsonValue], Organi
             **({"ubi": ubi} if ubi else {}),
         },
         jurisdiction="Washington, United States",
+        headquarters=address,
+        location=loc,
         industry=_pick(row, "contractorlicensetypecodedesc"),
         attributes={
             key: value

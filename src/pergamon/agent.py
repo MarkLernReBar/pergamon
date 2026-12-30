@@ -62,7 +62,7 @@ class AgentRequest(BaseModel, extra="forbid"):
     topic: Literal["agent", "session"] = "agent"
     query: Query
     inputs: dict[str, JsonValue] = Field(default_factory=dict)
-    preview: StrictBool = True
+    preview: StrictBool = False
     limit: Limit | None = None
     max_pages: int = Field(default=1, ge=1, strict=True)
     fresh: StrictBool = False
@@ -131,7 +131,7 @@ def search_tasks(
     if gaps := registry.not_covered(query):
         hits.extend(gap.model_dump(mode="json", exclude_none=True) for gap in gaps)
     elif not capabilities_only and 0 < len(query.strip()) <= 300:
-        plan = build_plan(registry, PlanRequest(task=query), enable_ask=False)
+        plan = build_plan(registry, PlanRequest(task=query), enable_ask=True)
         if plan.workflow or plan.objective:
             hits.append(
                 {
@@ -198,8 +198,8 @@ async def _read(
                 "Review the supplied passages with part=observations. External evidence "
                 "does not verify identity or mailbox ownership."
                 if saved.observations
-                else "No publisher contacted. Attach one original passage with part=attach, "
-                "observation={url, observed_at, excerpt} and preview=false."
+                else "No publisher contacted. Attach one original passage with part=attach and "
+                "observation={url, observed_at, excerpt}."
             ),
         )
     report = saved.report()
@@ -276,7 +276,7 @@ async def _read(
             if calls:
                 reply.follow_up = AgentRequest(query="workflow monitor", inputs={"calls": calls})
                 reply.guidance = (
-                    "Preview follow_up to read buyer contacts for the visible notices. "
+                    "Run follow_up to read buyer contacts for the visible notices. "
                     "The notice list alone cannot answer the contact question."
                 )
 
@@ -286,7 +286,7 @@ async def _read(
                 query=saved.id,
                 inputs={"part": part, **fields},
                 max_pages=budget,
-                preview=part not in ("continue", "refresh"),
+                preview=False,
             )
 
         if view.page < view.pages:
@@ -311,7 +311,7 @@ async def _read(
 
 
 async def run_agent(service: Research, store: SessionStore, request: AgentRequest) -> AgentReply:
-    """Default to a local preview, including when the next action would read another page."""
+    """Execute live by default; pass preview=True for an offline dry-run plan."""
     prior = None
     plan = None
     selection = Selection()
@@ -355,13 +355,15 @@ async def run_agent(service: Research, store: SessionStore, request: AgentReques
         plan = build_plan(
             service.registry,
             PlanRequest(task=request.query, inputs=request.inputs, as_question=True),
-            enable_ask=False,
+            enable_ask=True,
         )
         ready = _planned(plan, request)
         if ready is None:
             if plan.web_reader and plan.objective and not request.preview:
                 question = await store.checkpoint(plan.objective)
-                return await _read(store, question, selection, service.registry)
+                reply = await _read(store, question, selection, service.registry)
+                reply.plan = plan
+                return reply
             return AgentReply(
                 assessment=assess(plan.objective) if plan.objective else None,
                 web_reader=plan.web_reader,

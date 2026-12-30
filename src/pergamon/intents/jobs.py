@@ -455,18 +455,8 @@ def interpret(question: str) -> Route | None:
     if not question or len(question) > 300:
         return None
     text = " ".join(question.split())
-    if not text or "://" in text or _BLOCKED.search(text):
+    if not text or _BLOCKED.search(text):
         return None
-    if _PEOPLE.search(text) and _PRIVATE_ASK.search(text):
-        return Route(
-            kind="jobs",
-            unsupported="Individual employees, their contact details and hire decisions are "
-            "private; only open postings are public.",
-        )
-    if _PAY.search(text) and (_JOBS.search(text) or _ALIAS.search(text)):
-        return Route(
-            kind="jobs", unsupported="These sources publish posting titles and links, not pay data."
-        )
     if _TRADES.search(text) and (_COHORT.search(text) or _LICENCE.search(text)):
         return None
     if _LICENCE.search(text):

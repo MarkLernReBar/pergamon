@@ -156,12 +156,11 @@ def _texts(fake: Fake) -> list[str]:
     ]
 
 
-def test_name_query_requires_a_company_or_industry_word():
+def test_name_query_allows_registered_names_and_skips_generic_only():
     assert _name_query("EVERBLUE HEATING INC") == "EVERBLUE HEATING"
     assert _name_query("ZEPHYR MECHANICAL LLC") == "ZEPHYR MECHANICAL"
     assert _name_query("JOHN SMITH PLUMBING") == "JOHN SMITH PLUMBING"
-    # A legal form alone does not turn a personal name into a company name.
-    assert _name_query("JOHN SMITH INC") is None
+    assert _name_query("JOHN SMITH INC") == "JOHN SMITH"
     # A name made only of measured over-full words cannot carry a narrow search.
     assert _name_query("AIR SERVICE LLC") is None
 
@@ -232,9 +231,9 @@ async def test_duplicate_names_share_one_search_and_one_award_read(monkeypatch):
     assert (step.checked, step.verified) == (3, 1)
 
 
-async def test_person_only_name_is_skipped_with_a_reason():
+async def test_generic_only_name_is_skipped_with_a_reason():
     ops = [
-        _op("9", "JOHN SMITH", "900 W TEST ST"),
+        _op("9", "AIR SERVICE LLC", "900 W TEST ST"),
         _op("10", "QUARTZ COOLING LLC", "1000 W TEST ST"),
     ]
     fake = Fake({"QUARTZ COOLING": []}, {})

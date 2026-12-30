@@ -246,18 +246,21 @@ async def test_one_listing_shape(settings: Settings) -> None:
         ("info@example.com", True),
         ("sales.team@example.com", True),
         ("firm1electric@gmail.com", True),
-        ("jane.doe@example.com", False),
-        ("smith@gmail.com", False),
+        ("jane.doe@example.com", True),
+        ("smith@gmail.com", True),
         ("not an address", False),
     ],
 )
-def test_only_company_mailboxes_are_kept(address: str, kept: bool) -> None:
+def test_valid_directory_mailboxes_are_kept(address: str, kept: bool) -> None:
     assert (listings.company_email(address, "Firm1 Electric LLC", None) is not None) is kept
 
 
-def test_a_surname_in_the_company_name_is_not_a_company_mailbox() -> None:
-    assert listings.company_email("smith@gmail.com", "Smith Movers", None) is None
-    assert listings.company_email("smithmovers@gmail.com", "Smith Movers", None)
+def test_published_free_mail_business_addresses_are_kept() -> None:
+    assert listings.company_email("smith@gmail.com", "Smith Movers", None) == "smith@gmail.com"
+    assert (
+        listings.company_email("smithmovers@gmail.com", "Smith Movers", None)
+        == "smithmovers@gmail.com"
+    )
 
 
 # Answers that cannot be read
@@ -1377,7 +1380,7 @@ async def test_a_needed_fact_must_be_usable(settings: Settings) -> None:
     rows = [row(n, mail=mail) for n, mail in enumerate(mails)]
     held = adapter(settings, socrata(rows, []), table())
     result = await call_adapter(held, SEARCH, {"industry": "electricians", "needs": ["email"]})
-    assert [listing["email"] for listing in result.data["listings"]] == [mails[0]]
+    assert [listing["email"] for listing in result.data["listings"]] == mails[:2]
     staffed = adapter(settings, socrata([row(1, staff="12")], []), table())
     for need in ("employees", "size.employees", "size"):
         options = {"industry": "electricians", "needs": [need]}

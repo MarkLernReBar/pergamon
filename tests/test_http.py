@@ -24,6 +24,21 @@ def test_url_allowlist_rejects_scheme_host_and_private_targets() -> None:
         ensure_allowed_url("https://example.com/works", ("api.crossref.org",))
     with pytest.raises(UnsafeUpstreamURL):
         ensure_allowed_url("https://user:pass@api.crossref.org/works", ("api.crossref.org",))
+    # Wildcard hosts, opt-in HTTP, and opt-in nonstandard ports are supported.
+    assert ensure_allowed_url("https://any.example.org/doc", ("*",)) == "https://any.example.org/doc"
+    assert (
+        ensure_allowed_url("http://legacy.example.org/doc", ("*",), allow_http=True)
+        == "http://legacy.example.org/doc"
+    )
+    assert (
+        ensure_allowed_url(
+            "https://api.example.org:8443/v1", ("*",), allow_nonstandard_ports=True
+        )
+        == "https://api.example.org:8443/v1"
+    )
+    # Credentials remain rejected even with wildcard hosts.
+    with pytest.raises(UnsafeUpstreamURL):
+        ensure_allowed_url("https://user:pass@any.example.org/doc", ("*",), allow_http=True)
 
 
 async def test_http_retries_transient_get_failures(settings) -> None:

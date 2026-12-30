@@ -82,15 +82,15 @@ def test_read_skill_offline_and_check_counts(capsys):
     assert "Unknown skill" in capsys.readouterr().err
     assert main(["providers", "--count"]) == 0
     assert json.loads(capsys.readouterr().out) == {
-        "providers": 1872,
-        "capabilities": 3940,
+        "providers": 1875,
+        "capabilities": 3945,
         "publisher_catalogs": 1586,
     }
 
 
 async def test_mcp_compact_guides_do_not_expand_tool_list(settings):
     server = create_server(settings, compact=True)
-    assert len(await server.list_tools()) == 5
+    assert len(await server.list_tools()) == 8
     (directory,) = await server.read_resource("pergamon://skills")
     index = json.loads(directory.content)
     assert {r["name"] for r in index} == {s.name for s in list_skills()}

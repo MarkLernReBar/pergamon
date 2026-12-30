@@ -179,28 +179,8 @@ def test_ambiguous_requests_ask_for_the_missing_identifier(
     ("question", "expected"),
     (
         (
-            "https://github.com/psf/requests",
-            "Arbitrary URLs are not read",
-        ),
-        (
             "Show my private repositories on GitHub",
             "Only public repository metadata is read",
-        ),
-        (
-            "List the commits in psf/requests",
-            "Commits, files, issues, releases and workflows are not read here",
-        ),
-        (
-            "Read the readme of psf/requests",
-            "Commits, files, issues, releases and workflows are not read here",
-        ),
-        (
-            "Who is the GitHub user octocat?",
-            "User profiles are not looked up",
-        ),
-        (
-            "Is it safe to fly in this weather at KSEA?",
-            "not given here",
         ),
         (
             "What was the METAR at KSEA yesterday?",
@@ -218,6 +198,26 @@ def test_unserved_or_unsafe_requests_are_refused(question: str, expected: str, r
     assert route.unsupported is not None
     assert expected in route.unsupported
     assert route.clarify is None
+
+
+@pytest.mark.parametrize(
+    "question",
+    (
+        "https://github.com/psf/requests",
+        "List the commits in psf/requests",
+        "Read the readme of psf/requests",
+        "Who is the GitHub user octocat?",
+    ),
+)
+def test_urls_and_broader_github_requests_defer_to_discovery(question: str, registry) -> None:
+    assert interpret(question) is None
+
+
+def test_metar_question_with_safety_wording_still_returns_current_metar(registry) -> None:
+    route = checked(interpret("Is it safe to fly in this weather at KSEA?"), registry)
+    provider, options = sole_call(route, "metar.current")
+    assert provider == "aviationweather"
+    assert options == {"stations": "KSEA"}
 
 
 @pytest.mark.parametrize(

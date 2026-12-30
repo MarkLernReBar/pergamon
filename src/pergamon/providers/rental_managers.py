@@ -938,7 +938,7 @@ class RentalManagersAdapter(SourceAdapter):
         register = rental_licences.REGISTERS[options.state]
         found = await rental_licences.read_licences(options, self._http, self.provider_id)
         asked = _key(options.name) if options.name else ""
-        firms = [row for row in found.licences if _kind(row.name) != "person"]
+        firms = list(found.licences)
 
         def same(row: Licence) -> bool:
             return bool(asked) and asked in (_key(row.name), _key(row.also))

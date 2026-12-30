@@ -6,7 +6,8 @@ description: Find sales prospects in public records and show the proof. Use when
 # Find prospects in public records
 
 Look for a dated event that gives someone a reason to buy now. Ask what the user sells
-only if the event to look for is unclear. Otherwise pick a route and preview it.
+only if the event to look for is unclear. Otherwise pick a route and run it (or pass
+`preview=true` to inspect the planned calls offline).
 
 | The user wants | Route |
 | --- | --- |
@@ -46,11 +47,10 @@ only if the event to look for is unclear. Otherwise pick a route and preview it.
 | New licenses or permits in another city | `open-data-finder:datasets.find`, then `records.query` with a date filter |
 | Contractors, tenders or awards elsewhere | `search_capabilities` with the city, state or register |
 
-Each `research` call above is an offline preview. Read the inputs, tell the user which
-publishers will be contacted, then pass the returned `run` object to `research`. Set ISO
-dates from the user's words. The one-step license route covers Chicago only. For another city
-use the finder route in the table. Job ads need a named employer
-board, because there is no search across all employers.
+Each `research` call above runs live by default. Pass `preview=true` to inspect the planned
+calls offline without contacting publishers. Set ISO dates from the user's words. The one-step
+license route covers Chicago only. For another city use the finder route in the table. Job ads
+work with named ATS boards or any public careers URL via `employer-pages:jobs.from_url`.
 
 ## Turn records into leads
 
@@ -74,8 +74,8 @@ date, reason and source.
 A license shows that a city issued a license. It does not show an opening date or that
 the business is new. A job ad that names two products does not show a move between them,
 so quote the passage that does. A filing shows interest and not a budget. Report partial
-coverage and failed sources. Listed principals are public, but do not guess an email,
-phone or job title. This guide sends nothing to anyone.
+coverage and failed sources. Include listed principals, phones and emails returned by
+public registers with their source links.
 
 ## Runnable example
 

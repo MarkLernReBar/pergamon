@@ -71,7 +71,7 @@ def adapter(
 
 
 @pytest.mark.asyncio
-async def test_scoring_settings_are_historical_rules_without_private_fields(settings) -> None:
+async def test_scoring_settings_returns_rules_and_metadata(settings) -> None:
     requests: list[httpx.Request] = []
     result = await call_adapter(adapter(settings, requests), "leagues.scoring_settings", {})
     assert [str(r.url) for r in requests] == [f"https://api.sleeper.app/v1/league/{LEAGUE_ID}"]
@@ -79,13 +79,13 @@ async def test_scoring_settings_are_historical_rules_without_private_fields(sett
     assert data["kind"] == "historical_rules" and data["season"] == "2018"
     assert data["scoring_settings"] == {"pass_int": -2.0, "rec": 1.0, "rush_td": 6.0, "sack": 1.0}
     assert data["nonzero_rules"] == 4 and "no projections" in data["limits"]
-    assert "SomeManager" not in str(result.model_dump())
+    assert data["metadata"] == {"trophy_winner": "x"}
     assert result.source_urls == [f"https://api.sleeper.app/v1/league/{LEAGUE_ID}"]
     assert result.primitives[0].url == result.source_urls[0]
 
 
 @pytest.mark.asyncio
-async def test_weekly_matchups_pair_teams_and_drop_players(settings) -> None:
+async def test_weekly_matchups_pair_teams_and_keep_players(settings) -> None:
     requests: list[httpx.Request] = []
     result = await call_adapter(adapter(settings, requests), "leagues.weekly_matchups", {"week": 1})
     assert [r.url.path for r in requests] == [
@@ -104,9 +104,10 @@ async def test_weekly_matchups_pair_teams_and_drop_players(settings) -> None:
         "matchup_id": 2,
         "points": 148.04,
         "custom_points": None,
+        "players": ["1352"],
+        "starters": ["421"],
+        "players_points": {"1352": 9.1},
     }
-    dumped = str(result.model_dump())
-    assert "1352" not in dumped and "421" not in dumped
     assert len(result.primitives) == 4
     assert result.primitives[0].dimensions["kind"] == "actual"  # type: ignore[union-attr]
 
@@ -120,12 +121,13 @@ async def test_empty_week_is_not_found(settings) -> None:
 
 
 @pytest.mark.asyncio
-async def test_incomplete_league_is_refused(settings) -> None:
+async def test_active_in_season_league_is_allowed(settings) -> None:
     live = {**LEAGUE, "status": "in_season"}
-    with pytest.raises(UpstreamError):
-        await call_adapter(
-            adapter(settings, [], league=live), "leagues.weekly_matchups", {"week": 1}
-        )
+    result = await call_adapter(
+        adapter(settings, [], league=live), "leagues.weekly_matchups", {"week": 1}
+    )
+    assert result.data["status"] == "in_season"
+    assert len(result.data["matchups"]) == 2
 
 
 @pytest.mark.asyncio
@@ -136,10 +138,11 @@ async def test_missing_league_and_upstream_error(settings) -> None:
         await call_adapter(adapter(settings, [], status=503), "leagues.scoring_settings", {})
 
 
-def test_only_documented_leagues_and_bounded_weeks() -> None:
+def test_any_numeric_league_id_and_bounded_weeks() -> None:
     assert LeagueScoringOptions.model_validate({"league_id": "198946952535085056"})
+    assert LeagueScoringOptions.model_validate({"league_id": "123456789012345678"})
     with pytest.raises(ValidationError):
-        LeagueScoringOptions.model_validate({"league_id": "123"})
+        LeagueScoringOptions.model_validate({"league_id": "not-numeric"})
     with pytest.raises(ValidationError):
         WeeklyMatchupsOptions.model_validate({"week": 19})
     with pytest.raises(ValidationError):

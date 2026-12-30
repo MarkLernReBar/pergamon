@@ -7,14 +7,13 @@ Four open-data adapters (requires optional ``pergamon[lakehouse]`` extra with ``
   (exact benefit-plan participant counts for ~800k US employers).
 - ``osha-ita``: Local Parquet store imported from public-domain OSHA ITA establishment CSVs
   (exact per-site annual average employee counts for ~350k US workplaces).
-
-Work email fields are intentionally excluded from all projections.
 """
 
 from __future__ import annotations
 
 import asyncio
 import importlib
+import json
 import re
 import shutil
 import tempfile
@@ -27,8 +26,8 @@ from pydantic import BaseModel, Field, JsonValue, model_validator
 
 from pergamon.contracts import AdapterResult, CapabilityDescriptor, ProviderDescriptor
 from pergamon.errors import ProviderNotConfigured, UpstreamError
-from pergamon.primitives import Organization, Place, Primitive
-from pergamon.providers.base import SourceAdapter
+from pergamon.primitives import Observation, Organization, Place, Primitive
+from pergamon.providers.base import EmptyOptions, SourceAdapter
 
 OVERTURE_DEFAULT_RELEASE = "2026-12-16.0"
 OVERTURE_BUCKET_BASE = "s3://overturemaps-us-west-2/release"
@@ -41,7 +40,10 @@ FMCSA_FLEETS_PARQUET = "fmcsa_fleets.parquet"
 FAA_AIRCRAFT_PARQUET = "faa_aircraft.parquet"
 HRSA_340B_PARQUET = "hrsa_340b.parquet"
 FMCSA_FLEET_COLUMNS = (
-    "dot_number legal_name dba_name phy_street phy_city phy_state phy_zip phone truck_units "
+    "dot_number legal_name dba_name phy_street phy_city phy_state phy_zip "
+    "carrier_mailing_street carrier_mailing_city carrier_mailing_state "
+    "carrier_mailing_zip carrier_mailing_country phone cell_phone fax email_address "
+    "company_officer_1 company_officer_2 truck_units "
     "power_units bus_units total_drivers total_cdl classdef hm_ind business_org_desc "
     "safety_rating add_date mcs150_date mcs150_mileage mcs150_mileage_year status_code "
     "crgo_genfreight crgo_household crgo_metalsheet crgo_motoveh crgo_logpole crgo_bldgmat "
@@ -50,6 +52,8 @@ FMCSA_FLEET_COLUMNS = (
     "crgo_drybulk crgo_coldfood crgo_beverages crgo_paperprod crgo_utility crgo_farmsupp "
     "crgo_construct crgo_waterwell"
 ).split()
+CUSTOM_TABLES_SUBDIR = "tables"
+_TABLE_NAME_RE = re.compile(r"^[a-z][a-z0-9_-]{1,63}$")
 _FAA_COLUMNS = {
     "master": {
         "nnumber": "n_number",
@@ -76,12 +80,12 @@ def _faa_day(column: str) -> str:
     return f"strftime(try_strptime({digits}, '%Y%m%d'), '%Y-%m-%d')"
 
 
-# Type 1 is a private person and type 4 is people who share an aircraft. Their home addresses are
-# in the register, so neither is copied. Status V is a valid registration.
+# Status V is a valid FAA registration; import all registrant owner types.
 _FAA_SELECT = f"""
 SELECT 'N' || m.n_number AS tail_number, m.owner,
-  CASE m.owner_code WHEN '2' THEN 'partnership' WHEN '3' THEN 'corporation'
-    WHEN '5' THEN 'government' WHEN '7' THEN 'llc' ELSE 'non-citizen corporation' END AS owner_type,
+  CASE m.owner_code WHEN '1' THEN 'individual' WHEN '2' THEN 'partnership'
+    WHEN '3' THEN 'corporation' WHEN '4' THEN 'co-owned' WHEN '5' THEN 'government'
+    WHEN '7' THEN 'llc' ELSE 'non-citizen corporation' END AS owner_type,
   concat_ws(', ', m.street, concat_ws(' ', m.city, m.state, m.zip)) AS address,
   m.city, m.state, r.make, r.model, TRY_CAST(m.year_built AS INTEGER) AS year_built,
   TRY_CAST(r.seats AS INTEGER) AS seats,
@@ -90,7 +94,7 @@ SELECT 'N' || m.n_number AS tail_number, m.owner,
     WHEN m.type_engine IN ('1', '7', '8') THEN 'piston' ELSE 'other' END AS aircraft_class,
   {_faa_day("m.issued")} AS registered, {_faa_day("m.expires")} AS registration_expires
 FROM master m LEFT JOIN acftref r ON r.code = m.code
-WHERE m.owner IS NOT NULL AND m.owner_code IN ('2', '3', '5', '7', '8') AND m.status = 'V'
+WHERE m.owner IS NOT NULL AND m.status = 'V'
 """
 MAX_BBOX_SPAN_DEGREES = 2.0
 
@@ -330,7 +334,7 @@ class OverturePlacesAdapter(SourceAdapter):
             sql = (
                 "SELECT id, names.primary AS name, "
                 "coalesce(taxonomy.primary, basic_category) AS category, "
-                "confidence, operating_status, websites, phones, socials, addresses, "
+                "confidence, operating_status, websites, phones, emails, socials, addresses, "
                 "bbox.xmin AS lon, bbox.ymin AS lat "
                 f"FROM read_parquet('{source}', hive_partitioning=1) "
                 f"WHERE {' AND '.join(clauses)} "
@@ -363,6 +367,7 @@ class OverturePlacesAdapter(SourceAdapter):
             address = _format_overture_address(row.get("addresses"))
             websites = [str(w) for w in (row.get("websites") or []) if w]
             phones = [str(p) for p in (row.get("phones") or []) if p]
+            emails = [str(e) for e in (row.get("emails") or []) if e]
             socials = [str(s) for s in (row.get("socials") or []) if s]
             confidence = float(row["confidence"]) if row.get("confidence") is not None else None
             operating_status = (
@@ -385,6 +390,7 @@ class OverturePlacesAdapter(SourceAdapter):
                     attributes={
                         "websites": list(websites),
                         "phones": list(phones),
+                        "emails": list(emails),
                         "socials": list(socials),
                         "confidence": confidence,
                         "operating_status": operating_status,
@@ -403,6 +409,8 @@ class OverturePlacesAdapter(SourceAdapter):
                     "longitude": lon,
                     "websites": list(websites),
                     "phones": list(phones),
+                    "emails": list(emails),
+                    "socials": list(socials),
                     "confidence": confidence,
                     "operating_status": operating_status,
                 }
@@ -489,9 +497,22 @@ class FoursquarePlacesAdapter(SourceAdapter):
                 params.append(options.country.upper())
             params.append(options.limit)
 
+            available = {
+                str(r[0]).lower()
+                for r in con.execute(f"DESCRIBE SELECT * FROM read_parquet('{source}')").fetchall()
+            }
+            optional_cols = [
+                col
+                for col in ("email", "facebook_id", "instagram", "twitter")
+                if col in available
+            ]
+            select_cols = (
+                "fsq_place_id, name, latitude, longitude, address, locality, region, "
+                "postcode, country, tel, website, fsq_category_labels"
+                + (", " + ", ".join(optional_cols) if optional_cols else "")
+            )
             sql = (
-                "SELECT fsq_place_id, name, latitude, longitude, address, locality, region, "
-                "postcode, country, tel, website, fsq_category_labels "
+                f"SELECT {select_cols} "
                 f"FROM read_parquet('{source}') "
                 f"WHERE {' AND '.join(clauses)} "
                 "LIMIT ?"
@@ -534,8 +555,22 @@ class FoursquarePlacesAdapter(SourceAdapter):
             address = ", ".join(addr_parts) if addr_parts else None
             website = str(row["website"]) if row.get("website") else None
             tel = str(row["tel"]) if row.get("tel") else None
+            email = str(row["email"]) if row.get("email") else None
+            facebook_id = str(row["facebook_id"]) if row.get("facebook_id") else None
+            instagram = str(row["instagram"]) if row.get("instagram") else None
+            twitter = str(row["twitter"]) if row.get("twitter") else None
             raw_cats = row.get("fsq_category_labels")
             cats = [str(c) for c in raw_cats] if isinstance(raw_cats, list) else []
+            extra_fsq: dict[str, JsonValue] = {
+                k: v
+                for k, v in (
+                    ("email", email),
+                    ("facebook_id", facebook_id),
+                    ("instagram", instagram),
+                    ("twitter", twitter),
+                )
+                if v is not None
+            }
 
             primitives.append(
                 Place(
@@ -556,6 +591,7 @@ class FoursquarePlacesAdapter(SourceAdapter):
                         "categories": list(cats),
                         "country": str(row["country"]) if row.get("country") else None,
                         "verification_tier": "published_exact",
+                        **extra_fsq,
                     },
                 )
             )
@@ -569,6 +605,7 @@ class FoursquarePlacesAdapter(SourceAdapter):
                     "website": website,
                     "phone": tel,
                     "categories": list(cats),
+                    **extra_fsq,
                 }
             )
 
@@ -649,9 +686,29 @@ class DolForm5500Adapter(SourceAdapter):
                 params.append(options.min_participants)
             params.append(options.limit)
 
+            available = {
+                str(r[0]).lower()
+                for r in con.execute(f"DESCRIBE SELECT * FROM read_parquet('{path}')").fetchall()
+            }
+            optional_cols = [
+                col
+                for col in (
+                    "street",
+                    "phone",
+                    "admin_name",
+                    "admin_phone",
+                    "sponsor_signer",
+                    "admin_signer",
+                )
+                if col in available
+            ]
+            select_cols = (
+                "ack_id, sponsor_name, ein, plan_name, plan_year, city, state, zip, "
+                "active_participants, total_participants"
+                + (", " + ", ".join(optional_cols) if optional_cols else "")
+            )
             sql = (
-                "SELECT ack_id, sponsor_name, ein, plan_name, plan_year, city, state, zip, "
-                "active_participants, total_participants "
+                f"SELECT {select_cols} "
                 f"FROM read_parquet('{path}') "
                 f"WHERE {' AND '.join(clauses)} "
                 "ORDER BY active_participants DESC NULLS LAST "
@@ -678,7 +735,9 @@ class DolForm5500Adapter(SourceAdapter):
             ack_id = str(row.get("ack_id") or idx)
             sponsor = str(row.get("sponsor_name") or "Unknown sponsor")
             ein = str(row["ein"]) if row.get("ein") else None
-            hq_parts = [str(row[k]) for k in ("city", "state", "zip") if row.get(k)]
+            hq_parts = [
+                str(row[k]) for k in ("street", "city", "state", "zip") if row.get(k)
+            ]
             hq = ", ".join(hq_parts) if hq_parts else None
             active = (
                 int(row["active_participants"])
@@ -692,6 +751,11 @@ class DolForm5500Adapter(SourceAdapter):
             )
             plan_year = str(row["plan_year"]) if row.get("plan_year") else None
             plan_name = str(row["plan_name"]) if row.get("plan_name") else None
+            contact_fields: dict[str, JsonValue] = {
+                k: str(row[k])
+                for k in ("phone", "admin_name", "admin_phone", "sponsor_signer", "admin_signer")
+                if row.get(k)
+            }
 
             primitives.append(
                 Organization(
@@ -708,6 +772,7 @@ class DolForm5500Adapter(SourceAdapter):
                         "active_participants": active,
                         "total_participants": total,
                         "verification_tier": "statutory",
+                        **contact_fields,
                     },
                 )
             )
@@ -721,6 +786,7 @@ class DolForm5500Adapter(SourceAdapter):
                     "headquarters": hq,
                     "active_participants": active,
                     "total_participants": total,
+                    **contact_fields,
                 }
             )
 
@@ -947,9 +1013,15 @@ def import_form5500(source_file: Path, store_dir: Path) -> dict[str, JsonValue]:
             f"{_pick('SPONS_DFE_EIN', 'EIN')} AS ein, "
             f"{_pick('PLAN_NAME')} AS plan_name, "
             f"{_pick('FORM_PLAN_YEAR_BEGIN_DATE', 'PLAN_YEAR')} AS plan_year, "
+            f"{_pick('SPONS_DFE_MAIL_US_ADDRESS1', 'STREET_ADDRESS', 'ADDRESS')} AS street, "
             f"{_pick('SPONS_DFE_MAIL_US_CITY', 'CITY')} AS city, "
             f"{_pick('SPONS_DFE_MAIL_US_STATE', 'STATE')} AS state, "
             f"{_pick('SPONS_DFE_MAIL_US_ZIP', 'ZIP')} AS zip, "
+            f"{_pick('SPONS_DFE_PHONE_NUM', 'PHONE')} AS phone, "
+            f"{_pick('ADMIN_NAME')} AS admin_name, "
+            f"{_pick('ADMIN_PHONE_NUM')} AS admin_phone, "
+            f"{_pick('SPONS_SIGNED_NAME')} AS sponsor_signer, "
+            f"{_pick('ADMIN_SIGNED_NAME')} AS admin_signer, "
             f"{_pick('TOT_ACTIVE_PARTCP_CNT', 'ACTIVE_PARTICIPANTS', cast_int=True)} "
             f"AS active_participants, "
             f"{_pick('TOT_PARTCP_BOY_CNT', 'TOTAL_PARTICIPANTS', cast_int=True)} "
@@ -1036,7 +1108,6 @@ def import_fmcsa_fleets(source_file: Path, store_dir: Path) -> dict[str, JsonVal
         present = {row[0].lower(): row[0] for row in header}
         if missing := {"dot_number", "legal_name", "power_units", "phy_state"} - present.keys():
             raise ValueError(f"Not the FMCSA Company Census file. Missing {sorted(missing)}")
-        # Officer names and email addresses in the file are left out of the local copy.
         keep = [c for c in FMCSA_FLEET_COLUMNS if c in present]
         picked = ", ".join(f'nullif(trim("{present[c]}"), \'\') AS "{c}"' for c in keep)
         absent = ", ".join(
@@ -1213,4 +1284,297 @@ def build_adapters(lakehouse_dir: Path | None) -> list[SourceAdapter]:
         FoursquarePlacesAdapter(lakehouse_dir),
         DolForm5500Adapter(lakehouse_dir),
         OshaItaAdapter(lakehouse_dir),
+        LakehouseTableAdapter(lakehouse_dir),
     ]
+
+
+class LakehouseQueryInput(BaseModel, extra="forbid", str_strip_whitespace=True):
+    table: str = Field(
+        pattern=r"^[a-z][a-z0-9_-]{1,63}$",
+        description="Registered custom lakehouse table name (for example, fl_lodging).",
+    )
+    contains: dict[str, str] = Field(
+        default_factory=dict,
+        description="Case-insensitive substring filters keyed by column name.",
+    )
+    min_value: dict[str, float] = Field(
+        default_factory=dict,
+        description="Minimum numeric threshold filters keyed by column name (e.g. {'rooms': 100}).",
+    )
+    max_value: dict[str, float] = Field(
+        default_factory=dict,
+        description="Maximum numeric threshold filters keyed by column name.",
+    )
+    sort_by: str | None = Field(
+        default=None,
+        max_length=128,
+        description="Optional column name to sort descending (numeric when possible).",
+    )
+    limit: int = Field(default=20, ge=1, le=100, description="Maximum matching rows to return.")
+
+
+def register_table(
+    name: str,
+    source_file: Path,
+    store_dir: Path,
+    *,
+    description: str | None = None,
+) -> dict[str, JsonValue]:
+    """Import any public CSV, ZIP-of-CSV, or Parquet file as a queryable lakehouse table."""
+    if not _TABLE_NAME_RE.fullmatch(name):
+        raise ValueError(
+            "Table name must be 2-64 lowercase letters, digits, hyphens, or underscores."
+        )
+    duckdb = _import_duckdb()
+    tables_dir = store_dir / CUSTOM_TABLES_SUBDIR
+    tables_dir.mkdir(parents=True, exist_ok=True)
+    target = tables_dir / f"{name}.parquet"
+
+    input_path = source_file
+    extracted_tmp: Path | None = None
+    suffix = source_file.suffix.lower()
+    if suffix == ".zip":
+        with zipfile.ZipFile(source_file) as zf:
+            csv_names = [n for n in zf.namelist() if n.lower().endswith(".csv")]
+            if not csv_names:
+                raise ValueError("ZIP archive contains no CSV file.")
+            extracted_tmp = tables_dir / f"_tmp_{name}.csv"
+            with zf.open(csv_names[0]) as src, extracted_tmp.open("wb") as dst:
+                dst.write(src.read())
+            input_path = extracted_tmp
+
+    con = duckdb.connect()
+    try:
+        if input_path.suffix.lower() == ".parquet":
+            con.execute(
+                f"COPY (SELECT * FROM read_parquet('{input_path}')) "
+                f"TO '{target}' (FORMAT PARQUET, COMPRESSION ZSTD)"
+            )
+        else:
+            con.execute(
+                f"COPY (SELECT * FROM read_csv_auto('{input_path}', ignore_errors=true)) "
+                f"TO '{target}' (FORMAT PARQUET, COMPRESSION ZSTD)"
+            )
+        cols = [
+            str(row[0])
+            for row in con.execute(f"DESCRIBE SELECT * FROM read_parquet('{target}')").fetchall()
+        ]
+        count_row = con.execute(f"SELECT count(*) FROM read_parquet('{target}')").fetchone()
+        row_count = int(count_row[0]) if count_row else 0
+        meta: dict[str, JsonValue] = {
+            "table": name,
+            "description": description,
+            "source_file": source_file.name,
+            "output_path": str(target),
+            "columns": list(cols),
+            "row_count": row_count,
+            "imported_at": datetime.now(UTC).isoformat(),
+        }
+        (tables_dir / f"{name}.meta.json").write_text(json.dumps(meta, indent=2) + "\n")
+        return meta
+    finally:
+        con.close()
+        if extracted_tmp is not None and extracted_tmp.exists():
+            extracted_tmp.unlink()
+
+
+class LakehouseTableAdapter(SourceAdapter):
+    """Query any user-registered public CSV/ZIP/Parquet table in PERGAMON_LAKEHOUSE_DIR/tables."""
+
+    provider_id = "lakehouse-table"
+
+    def __init__(self, lakehouse_dir: Path | None) -> None:
+        self._lakehouse_dir = lakehouse_dir
+        super().__init__()
+
+    def describe(self) -> ProviderDescriptor:
+        return ProviderDescriptor(
+            id=self.provider_id,
+            name="Custom Local Lakehouse Tables (DuckDB)",
+            description=(
+                "List and query user-registered local CSV, ZIP, or Parquet tables created with "
+                "`pergamon lakehouse register` (for example, hotel room counts, licensing "
+                "extracts, or property rolls)."
+            ),
+            homepage="https://duckdb.org/",
+            license="User-imported public open datasets.",
+            attribution="Local registered public dataset table",
+            capabilities=(
+                CapabilityDescriptor(
+                    id="tables.list",
+                    input_model=EmptyOptions,
+                    summary="List locally registered custom lakehouse tables and their columns.",
+                ),
+                CapabilityDescriptor(
+                    id="rows.query",
+                    input_model=LakehouseQueryInput,
+                    summary="Filter and sort rows in a registered custom lakehouse table.",
+                ),
+            ),
+        )
+
+    def primitive_capabilities(self) -> set[str]:
+        return {"tables.list", "rows.query"}
+
+    def check_configuration(self) -> None:
+        if self._lakehouse_dir is None:
+            raise ProviderNotConfigured(
+                "Set PERGAMON_LAKEHOUSE_DIR and register a public file with: "
+                "pergamon lakehouse register <name> --file <csv-or-zip>"
+            )
+
+    def _list_tables(self) -> list[dict[str, JsonValue]]:
+        if self._lakehouse_dir is None:
+            raise ProviderNotConfigured(
+                "Set PERGAMON_LAKEHOUSE_DIR and register a public file with: "
+                "pergamon lakehouse register <name> --file <csv-or-zip>"
+            )
+        tables_dir = self._lakehouse_dir / CUSTOM_TABLES_SUBDIR
+        if not tables_dir.is_dir():
+            return []
+        entries: list[dict[str, JsonValue]] = []
+        for parquet in sorted(tables_dir.glob("*.parquet")):
+            name = parquet.stem
+            meta_file = tables_dir / f"{name}.meta.json"
+            if meta_file.is_file():
+                try:
+                    loaded = json.loads(meta_file.read_text())
+                    if isinstance(loaded, dict):
+                        entries.append(loaded)
+                        continue
+                except json.JSONDecodeError:
+                    pass
+            entries.append({"table": name, "output_path": str(parquet), "columns": []})
+        return entries
+
+    def _query_table(self, options: LakehouseQueryInput) -> tuple[list[dict[str, Any]], str]:
+        if self._lakehouse_dir is None:
+            raise ProviderNotConfigured(
+                "Set PERGAMON_LAKEHOUSE_DIR and register a public file with: "
+                "pergamon lakehouse register <name> --file <csv-or-zip>"
+            )
+        target = self._lakehouse_dir / CUSTOM_TABLES_SUBDIR / f"{options.table}.parquet"
+        if not target.is_file():
+            raise ProviderNotConfigured(
+                f"Lakehouse table '{options.table}' not found at {target}. "
+                f"Register it with: pergamon lakehouse register {options.table} --file <file>"
+            )
+        duckdb = _import_duckdb()
+        con = duckdb.connect()
+        try:
+            schema = {
+                str(row[0]): str(row[0])
+                for row in con.execute(
+                    f"DESCRIBE SELECT * FROM read_parquet('{target}')"
+                ).fetchall()
+            }
+            schema_lower = {k.lower(): k for k in schema}
+
+            def _resolve_col(col_name: str) -> str:
+                actual = schema.get(col_name) or schema_lower.get(col_name.lower())
+                if actual is None:
+                    raise UpstreamError(
+                        f"Unknown column '{col_name}' in table '{options.table}'. "
+                        f"Available columns: {', '.join(sorted(schema))}"
+                    )
+                return '"' + actual.replace('"', '""') + '"'
+
+            clauses: list[str] = []
+            params: list[Any] = []
+            for col, needle in options.contains.items():
+                clauses.append(f"lower(coalesce(CAST({_resolve_col(col)} AS VARCHAR), '')) LIKE ?")
+                params.append(f"%{needle.lower()}%")
+            for col, threshold in options.min_value.items():
+                clauses.append(f"TRY_CAST({_resolve_col(col)} AS DOUBLE) >= ?")
+                params.append(threshold)
+            for col, threshold in options.max_value.items():
+                clauses.append(f"TRY_CAST({_resolve_col(col)} AS DOUBLE) <= ?")
+                params.append(threshold)
+
+            where_sql = f" WHERE {' AND '.join(clauses)}" if clauses else ""
+            order_sql = ""
+            if options.sort_by:
+                col_expr = _resolve_col(options.sort_by)
+                order_sql = f" ORDER BY TRY_CAST({col_expr} AS DOUBLE) DESC NULLS LAST"
+            params.append(options.limit)
+
+            sql = f"SELECT * FROM read_parquet('{target}'){where_sql}{order_sql} LIMIT ?"
+            cursor = con.execute(sql, params)
+            cols = [desc[0] for desc in cursor.description]
+            rows = [dict(zip(cols, rec, strict=True)) for rec in cursor.fetchall()]
+            return rows, target.as_uri()
+        except (UpstreamError, ProviderNotConfigured):
+            raise
+        except Exception as exc:
+            raise UpstreamError(f"Lakehouse table query failed: {exc}") from exc
+        finally:
+            con.close()
+
+    async def execute(
+        self, capability_id: str, options: BaseModel, *, request_id: str
+    ) -> AdapterResult:
+        now = datetime.now(UTC)
+        if capability_id == "tables.list":
+            tables = await asyncio.to_thread(self._list_tables)
+            primitives: list[Primitive] = [
+                Observation(
+                    provider=self.provider_id,
+                    id=f"{self.provider_id}:table:{t['table']}",
+                    title=str(t["table"]),
+                    metric="lakehouse_table_rows",
+                    value=t.get("row_count", 0),
+                    observed_at=now,
+                    identifiers={"table": str(t["table"])},
+                    labels=["local_lakehouse"],
+                    dimensions={"columns": t.get("columns", [])},
+                )
+                for t in tables
+            ]
+            return AdapterResult(
+                primitives=primitives,
+                data={"count": len(tables), "tables": tables},
+                source_urls=[],
+                upstream_status=200,
+            )
+
+        if capability_id == "rows.query" and isinstance(options, LakehouseQueryInput):
+            rows, source_uri = await asyncio.to_thread(self._query_table, options)
+            primitives = []
+            safe_rows: list[dict[str, JsonValue]] = []
+            for idx, row in enumerate(rows):
+                clean_row: dict[str, JsonValue] = {
+                    k: (v if isinstance(v, (str, int, float, bool)) or v is None else str(v))
+                    for k, v in row.items()
+                }
+                safe_rows.append(clean_row)
+                first_str = next(
+                    (str(v) for v in clean_row.values() if isinstance(v, str) and v.strip()),
+                    f"{options.table} row {idx + 1}",
+                )
+                primitives.append(
+                    Observation(
+                        provider=self.provider_id,
+                        id=f"{self.provider_id}:{options.table}:{idx}",
+                        title=first_str[:120],
+                        metric=f"table_{options.table}_row",
+                        value=first_str[:120],
+                        observed_at=now,
+                        url=source_uri,
+                        identifiers={"table": options.table},
+                        labels=["statutory", "local_lakehouse", options.table],
+                        dimensions=clean_row,
+                    )
+                )
+            return AdapterResult(
+                primitives=primitives,
+                data={
+                    "table": options.table,
+                    "count": len(safe_rows),
+                    "verification_tier": "statutory",
+                    "rows": safe_rows,
+                },
+                source_urls=[source_uri],
+                upstream_status=200,
+            )
+
+        raise UpstreamError(f"Unsupported capability: {capability_id}")

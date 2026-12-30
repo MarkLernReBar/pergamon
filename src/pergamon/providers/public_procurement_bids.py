@@ -1,8 +1,6 @@
 """US state, county and city public procurement bids, solicitations and contracts.
 
-Reads seven live zero-key official Socrata procurement portals with server-side filtering and
-strict column projection so buyer emails, personal contact names and direct phone numbers are
-never requested or returned:
+Reads seven live zero-key official Socrata procurement portals with server-side filtering:
 
 - **New York City (`new-york-city`)** — City Record Online Procurement Solicitations & Notices
 - **Los Angeles (`los-angeles`)** — RAMP Open Bid Opportunities (City & County of LA)
@@ -44,7 +42,6 @@ ProcurementJurisdiction = Literal[
 NoticeKind = Literal["solicitation", "award", "all"]
 
 _TIMEOUT_SECONDS = 25.0
-_EMAIL_RE = re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b")
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 _SOLICITATION_FEEDS: tuple[ProcurementJurisdiction, ...] = (
@@ -286,8 +283,7 @@ FEEDS: dict[ProcurementJurisdiction, _BidFeedSpec] = {
 def _clean(value: object) -> str | None:
     if value is None:
         return None
-    text = _EMAIL_RE.sub("", str(value))
-    text = " ".join(text.split())
+    text = " ".join(str(value).split())
     if not text or text.upper() in ("NA", "N/A", "NONE", "NULL", "."):
         return None
     return text
@@ -750,8 +746,7 @@ class PublicProcurementBidsAdapter(SourceAdapter):
                 **({"warnings": cast(JsonValue, warnings)} if warnings else {}),
                 "note": (
                     "Official state, county and city public procurement notices from seven "
-                    "zero-key Socrata portals (NY, CA, DE, MD, LA, IL). Buyer emails and "
-                    "personal contact fields are never requested or returned. Other US cities "
+                    "zero-key Socrata portals (NY, CA, DE, MD, LA, IL). Other US cities "
                     "and states publish bids on separate portals that require logins."
                 ),
             },

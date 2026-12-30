@@ -11,6 +11,7 @@ from pergamon.config import Settings
 @pytest.fixture
 def settings() -> Settings:
     return Settings(
+        _env_file=None,
         env="development",
         min_host_interval_seconds=0,
         request_timeout_seconds=2,

@@ -1,8 +1,12 @@
 from __future__ import annotations
 
+import json
+
 import httpx
+import pytest
 from conftest import call_adapter
 
+from pergamon.errors import UpstreamRateLimited
 from pergamon.http import HttpGateway
 from pergamon.providers.opendata import (
     CKANAdapter,
@@ -21,16 +25,90 @@ async def test_socrata_query_uses_resource_path(settings) -> None:
         assert request.url.host == "data.cityofchicago.org"
         assert request.url.path == "/resource/ydr8-5enu.json"
         assert request.url.params["$limit"] == "1"
+        assert request.headers.get("x-app-token") == "my-socrata-token"
         return httpx.Response(200, json=[{"permit_": "1"}])
 
-    http = HttpGateway(settings, transport=httpx.MockTransport(handler), resolve_dns=False)
+    tokenized = settings.model_copy(update={"socrata_app_token": "my-socrata-token"})
+    http = HttpGateway(tokenized, transport=httpx.MockTransport(handler), resolve_dns=False)
     result = await call_adapter(
-        SocrataAdapter(settings, http),
+        SocrataAdapter(tokenized, http),
         "records.query",
         {"site": "chicago", "dataset_id": "ydr8-5enu", "limit": 1},
     )
     await http.close()
     assert result.data["records"] == [{"permit_": "1"}]
+    assert "my-socrata-token" not in result.model_dump_json()
+
+
+@pytest.mark.parametrize("reject_status", [403, 429])
+async def test_socrata_query_falls_back_to_soda3_on_403_or_429(
+    settings, reject_status: int
+) -> None:
+    requests_seen: list[tuple[str, str]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests_seen.append((request.method, request.url.path))
+        assert request.headers.get("x-app-token") == "socrata-tok"
+        if request.method == "GET":
+            return httpx.Response(reject_status, json={"message": "rejected"})
+        assert request.method == "POST"
+        assert request.url.path == "/api/v3/views/az4n-8mr2/query.json"
+        payload = json.loads(request.content)
+        assert payload["query"] == (
+            "SELECT dot_number,legal_name WHERE phy_state = 'OH' "
+            "ORDER BY dot_number LIMIT 5 OFFSET 2"
+        )
+        return httpx.Response(200, json=[{"dot_number": "123", "legal_name": "ACME TRUCKING"}])
+
+    tokenized = settings.model_copy(
+        update={
+            "socrata_app_token": "socrata-tok",
+            "socrata_sites": {
+                **settings.socrata_sites,
+                "transportation": "https://data.transportation.gov",
+            },
+        }
+    )
+    http = HttpGateway(tokenized, transport=httpx.MockTransport(handler), resolve_dns=False)
+    adapter = SocrataAdapter(tokenized, http)
+    query_opts = {
+        "site": "transportation",
+        "dataset_id": "az4n-8mr2",
+        "select": "dot_number,legal_name",
+        "where": "phy_state = 'OH'",
+        "order": "dot_number",
+        "limit": 5,
+        "offset": 2,
+    }
+    result = await call_adapter(adapter, "records.query", query_opts)
+    first_count = len(requests_seen)
+    second = await call_adapter(adapter, "records.query", query_opts)
+    await http.close()
+    assert requests_seen[0] == ("GET", "/resource/az4n-8mr2.json")
+    assert requests_seen[first_count - 1] == ("POST", "/api/v3/views/az4n-8mr2/query.json")
+    # Subsequent query on the same dataset skips SODA 2 retries and hits SODA 3 directly.
+    assert requests_seen[first_count:] == [("POST", "/api/v3/views/az4n-8mr2/query.json")]
+    assert result.data["records"] == [{"dot_number": "123", "legal_name": "ACME TRUCKING"}]
+    assert second.data["records"] == [{"dot_number": "123", "legal_name": "ACME TRUCKING"}]
+    assert result.source_urls == ["https://data.transportation.gov/api/v3/views/az4n-8mr2/query.json"]
+    assert "socrata-tok" not in result.model_dump_json()
+
+
+async def test_socrata_query_without_token_does_not_call_soda3_on_429(settings) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.method == "GET"
+        assert "x-app-token" not in request.headers
+        return httpx.Response(429, json={"message": "Too many requests"})
+
+    anon = settings.model_copy(update={"socrata_app_token": None})
+    http = HttpGateway(anon, transport=httpx.MockTransport(handler), resolve_dns=False)
+    with pytest.raises(UpstreamRateLimited):
+        await call_adapter(
+            SocrataAdapter(anon, http),
+            "records.query",
+            {"site": "chicago", "dataset_id": "ydr8-5enu", "limit": 1},
+        )
+    await http.close()
 
 
 async def test_ckan_package_search(settings) -> None:
